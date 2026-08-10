@@ -1,0 +1,22 @@
+# Project conventions
+
+- Use Phaser 4 APIs only. Do not introduce Phaser 3 APIs, plugins, or rendering pipelines.
+- Phaser 4.2.1's official AI skills are installed at `node_modules/phaser/skills/`. Before changing Phaser behavior, read the task-relevant `SKILL.md` there; do not load unrelated skills.
+- Use `game-setup-and-config` for game configuration, `scenes` for scene lifecycle, `input-keyboard-mouse-touch` for placement input, `sprites-and-images` for furniture rendering, `loading-assets` for assets, and `scale-and-responsive` for display sizing.
+- Keep all production source code under `src/`.
+- Keep rules and persistent state in `src/game`; scenes must only coordinate Phaser input and rendering.
+- Keep furniture properties, costs, placement footprint, and visual keys in data definitions rather than scattered conditional logic.
+- Expose game changes through named domain commands. UI and scenes must not mutate game state directly.
+- Treat domain state as the single source of truth. Phaser Game Objects are projections of that state and must be rebuilt or updated from it.
+- Keep in-game UI inside Phaser scenes. Do not add React, Zustand, or HTML DOM UI without an explicit request.
+- UI components must not import or access game state or `SaveRepository` directly. They receive display models and invoke explicit actions through their owning scene or a controller boundary.
+- Do not persist Phaser Game Objects. Persist the serializable `SaveData` domain model through `SaveRepository`.
+- During development, incompatible save changes reset existing local saves. Do not add save-version compatibility or migration logic unless explicitly requested.
+- Save only after meaningful state changes, never from a per-frame update loop; debounce automatic saves when they are implemented.
+- Prefer event-driven updates. Do not add `Scene.update()` work unless the behavior genuinely requires per-frame processing; profile before adding performance-oriented complexity.
+- Follow TDD for all behavior changes: write a failing test first, implement the smallest change that passes it, then refactor while tests stay green.
+- Keep unit tests next to the relevant source file as `*.test.ts`; run `npm test` and `npm run build` before handing off a completed change.
+- Do not implement a feature or fix a bug without adding or updating a test that proves its intended behavior.
+- Test pure game rules with unit tests, persistence through repository integration tests, and browser input or rendering only when those behaviors are implemented.
+- Name tests after observable behavior and avoid asserting private implementation details.
+- Add a dependency only when the current stack cannot meet the requirement cleanly, and document its purpose in the change.
