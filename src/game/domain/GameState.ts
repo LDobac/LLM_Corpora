@@ -1,8 +1,15 @@
-import type { SaveData } from './SaveData';
+export type GameStatus = 'active' | 'bankrupt';
 
-export function createInitialGameState(): SaveData {
+/**
+ * Canonical serializable game state. Subsequent domain slices add their own
+ * state here rather than coupling Phaser objects or content definitions to it.
+ */
+export interface GameState {
+  readonly status: GameStatus;
+}
+
+export function createInitialGameState(): GameState {
   return {
-    money: 0,
-    placedItems: [],
+    status: 'active',
   };
 }

@@ -1,14 +1,7 @@
-export type FurnitureType = 'desk' | 'chair' | 'computer' | 'plant';
+import type { GameState } from './GameState';
 
-export interface PlacedItem {
-  readonly id: string;
-  readonly type: FurnitureType;
-  readonly x: number;
-  readonly y: number;
-  readonly rotation: 0 | 90 | 180 | 270;
-}
-
-export interface SaveData {
-  readonly money: number;
-  readonly placedItems: readonly PlacedItem[];
-}
+/**
+ * The serializable domain state persisted by a save repository. Slots and
+ * player-wide settings are introduced in the following implementation phase.
+ */
+export type SaveData = GameState;
