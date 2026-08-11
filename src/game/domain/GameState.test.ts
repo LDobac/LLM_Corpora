@@ -2,10 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { createInitialGameState } from './GameState';
 
 describe('createInitialGameState', () => {
-  it('creates a serializable active domain state without Phaser objects', () => {
+  it('creates a serializable company with the approved starting resources', () => {
     const state = createInitialGameState();
 
-    expect(state).toEqual({ status: 'active' });
+    expect(state).toEqual({
+      status: 'active',
+      cash: 1500,
+      facilities: [{ id: 'home', type: 'home' }],
+      people: [{ id: 'founder', role: 'founder' }],
+      equipment: [
+        {
+          id: 'personal-pc',
+          type: 'personal-pc',
+          facilityId: 'home',
+          sellable: false,
+        },
+      ],
+      tutorial: {
+        status: 'active',
+        step: 'check-starting-state',
+      },
+    });
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 });

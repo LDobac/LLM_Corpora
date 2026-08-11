@@ -1,7 +1,11 @@
+import type { PlayerSettings } from '../domain/PlayerSettings';
+import type { SavedGame } from '../domain/SavedGame';
+import type { SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 
 export interface SaveRepository {
-  load(): Promise<SaveData | null>;
-  save(data: SaveData): Promise<void>;
-  clear(): Promise<void>;
+  loadSlot(slotId: SaveSlotId): Promise<SavedGame | null>;
+  saveSlot(slotId: SaveSlotId, data: SaveData, lastSavedAt: number): Promise<void>;
+  loadPlayerSettings(): Promise<PlayerSettings>;
+  savePlayerSettings(settings: PlayerSettings): Promise<void>;
 }

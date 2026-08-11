@@ -1,0 +1,28 @@
+import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createInitialGameState } from '../domain/GameState';
+import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
+
+afterEach(async () => {
+  await Dexie.delete(SAVE_DATABASE_NAME);
+});
+
+describe('DexieSaveRepository', () => {
+  it('persists slots independently from player-wide settings', async () => {
+    const repository = new DexieSaveRepository();
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: 700 }, 1000);
+    await repository.saveSlot('slot-2', createInitialGameState(), 2000);
+    await repository.savePlayerSettings({ tutorialCompleted: true });
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({
+      state: { cash: 700 },
+      lastSavedAt: 1000,
+    });
+    expect(await repository.loadSlot('slot-2')).toMatchObject({
+      state: { cash: 1500 },
+      lastSavedAt: 2000,
+    });
+    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+  });
+});

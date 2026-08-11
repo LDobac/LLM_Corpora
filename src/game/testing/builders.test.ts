@@ -5,7 +5,10 @@ describe('game test builders', () => {
   it('creates deterministic state, time, and random dependencies', () => {
     const dependencies = createFixedDomainDependencies({ now: 42, randomValues: [0.1, 0.9] });
 
-    expect(buildGameState({ status: 'bankrupt' })).toEqual({ status: 'bankrupt' });
+    expect(buildGameState({ status: 'bankrupt' })).toMatchObject({
+      status: 'bankrupt',
+      cash: 1500,
+    });
     expect(dependencies.clock.now()).toBe(42);
     expect(dependencies.random.next()).toBe(0.1);
     expect(dependencies.random.next()).toBe(0.9);

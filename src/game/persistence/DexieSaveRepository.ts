@@ -1,34 +1,56 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { PlayerSettings } from '../domain/PlayerSettings';
+import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
+import type { SavedGame } from '../domain/SavedGame';
+import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-interface SaveRecord {
-  id: 'current';
-  data: SaveData;
+export const SAVE_DATABASE_NAME = 'office-tycoon-v2';
+
+interface SaveSlotRecord {
+  id: SaveSlotId;
+  savedGame: SavedGame;
+}
+
+interface PlayerSettingsRecord {
+  id: 'player-settings';
+  settings: PlayerSettings;
 }
 
 class OfficeTycoonDatabase extends Dexie {
-  readonly saves!: EntityTable<SaveRecord, 'id'>;
+  readonly slots!: EntityTable<SaveSlotRecord, 'id'>;
+  readonly playerSettings!: EntityTable<PlayerSettingsRecord, 'id'>;
 
   constructor() {
-    super('office-tycoon');
-    this.version(1).stores({ saves: 'id' });
+    super(SAVE_DATABASE_NAME);
+    this.version(1).stores({ slots: 'id', playerSettings: 'id' });
   }
 }
 
 export class DexieSaveRepository implements SaveRepository {
   private readonly database = new OfficeTycoonDatabase();
 
-  async load(): Promise<SaveData | null> {
-    const record = await this.database.saves.get('current');
-    return record?.data ?? null;
+  async loadSlot(slotId: SaveSlotId): Promise<SavedGame | null> {
+    assertSaveSlotId(slotId);
+    const record = await this.database.slots.get(slotId);
+    return record?.savedGame ?? null;
   }
 
-  async save(data: SaveData): Promise<void> {
-    await this.database.saves.put({ id: 'current', data });
+  async saveSlot(slotId: SaveSlotId, data: SaveData, lastSavedAt: number): Promise<void> {
+    assertSaveSlotId(slotId);
+    await this.database.slots.put({
+      id: slotId,
+      savedGame: { state: data, lastSavedAt },
+    });
   }
 
-  async clear(): Promise<void> {
-    await this.database.saves.delete('current');
+  async loadPlayerSettings(): Promise<PlayerSettings> {
+    const record = await this.database.playerSettings.get('player-settings');
+    return record?.settings ?? DEFAULT_PLAYER_SETTINGS;
+  }
+
+  async savePlayerSettings(settings: PlayerSettings): Promise<void> {
+    await this.database.playerSettings.put({ id: 'player-settings', settings });
   }
 }

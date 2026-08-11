@@ -1,9 +1,9 @@
 import type { DomainDependencies } from '../domain/DomainDependencies';
-import type { GameState } from '../domain/GameState';
+import { createInitialGameState, type GameState } from '../domain/GameState';
 
 export function buildGameState(overrides: Partial<GameState> = {}): GameState {
   return {
-    status: 'active',
+    ...createInitialGameState(),
     ...overrides,
   };
 }

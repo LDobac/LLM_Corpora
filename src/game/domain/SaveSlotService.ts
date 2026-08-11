@@ -1,0 +1,73 @@
+import { createInitialGameState, type GameState } from './GameState';
+import type { GameClock } from './DomainDependencies';
+import { assertSaveSlotId, SAVE_SLOT_IDS, type SaveSlotId } from './SaveSlots';
+import type { SaveRepository } from '../persistence/SaveRepository';
+
+export type SaveSlotStatus = 'empty' | 'active' | 'bankrupt';
+
+export interface SaveSlotDisplayModel {
+  readonly id: SaveSlotId;
+  readonly status: SaveSlotStatus;
+  readonly lastSavedAt?: number;
+}
+
+export type CreateNewGameResult =
+  | { readonly ok: true; readonly state: GameState }
+  | { readonly ok: false; readonly reason: 'slot-occupied' };
+
+export type LoadGameResult =
+  | { readonly ok: true; readonly state: GameState; readonly lastSavedAt: number }
+  | { readonly ok: false; readonly reason: 'slot-empty' | 'game-over' };
+
+export async function listSaveSlots(
+  repository: SaveRepository,
+): Promise<readonly SaveSlotDisplayModel[]> {
+  return Promise.all(
+    SAVE_SLOT_IDS.map(async (id) => {
+      const savedGame = await repository.loadSlot(id);
+      return {
+        id,
+        status: savedGame === null ? 'empty' : savedGame.state.status,
+        ...(savedGame === null ? {} : { lastSavedAt: savedGame.lastSavedAt }),
+      };
+    }),
+  );
+}
+
+export async function createNewGameInSlot(
+  repository: SaveRepository,
+  slotId: SaveSlotId,
+  clock: GameClock,
+): Promise<CreateNewGameResult> {
+  assertSaveSlotId(slotId);
+
+  if ((await repository.loadSlot(slotId)) !== null) {
+    return { ok: false, reason: 'slot-occupied' };
+  }
+
+  const state = createInitialGameState(await repository.loadPlayerSettings());
+  await repository.saveSlot(slotId, state, clock.now());
+  return { ok: true, state };
+}
+
+export async function loadGameFromSlot(
+  repository: SaveRepository,
+  slotId: SaveSlotId,
+): Promise<LoadGameResult> {
+  assertSaveSlotId(slotId);
+  const savedGame = await repository.loadSlot(slotId);
+
+  if (savedGame === null) {
+    return { ok: false, reason: 'slot-empty' };
+  }
+
+  if (savedGame.state.status === 'bankrupt') {
+    return { ok: false, reason: 'game-over' };
+  }
+
+  return {
+    ok: true,
+    state: savedGame.state,
+    lastSavedAt: savedGame.lastSavedAt,
+  };
+}

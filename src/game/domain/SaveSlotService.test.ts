@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+import { createInitialGameState } from './GameState';
+import { createNewGameInSlot, listSaveSlots, loadGameFromSlot } from './SaveSlotService';
+import { createFixedDomainDependencies } from '../testing/builders';
+import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
+
+const clock = createFixedDomainDependencies({ now: 1000 }).clock;
+
+describe('save slots', () => {
+  it('creates and restores three independent games', async () => {
+    const repository = new InMemorySaveRepository();
+
+    await createNewGameInSlot(repository, 'slot-1', clock);
+    await createNewGameInSlot(repository, 'slot-2', clock);
+    await createNewGameInSlot(repository, 'slot-3', clock);
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: 900 }, 1100);
+    await repository.saveSlot(
+      'slot-2',
+      { ...createInitialGameState(), cash: 1200, tutorial: { status: 'skipped' } },
+      1200,
+    );
+    await repository.saveSlot(
+      'slot-3',
+      { ...createInitialGameState(), cash: 400, status: 'bankrupt' },
+      1300,
+    );
+
+    expect(await listSaveSlots(repository)).toEqual([
+      { id: 'slot-1', status: 'active', lastSavedAt: 1100 },
+      { id: 'slot-2', status: 'active', lastSavedAt: 1200 },
+      { id: 'slot-3', status: 'bankrupt', lastSavedAt: 1300 },
+    ]);
+    expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
+      ok: true,
+      state: expect.objectContaining({ cash: 900 }),
+      lastSavedAt: 1100,
+    });
+    expect(await loadGameFromSlot(repository, 'slot-2')).toEqual({
+      ok: true,
+      state: expect.objectContaining({
+        cash: 1200,
+        tutorial: { status: 'skipped' },
+      }),
+      lastSavedAt: 1200,
+    });
+    expect(await repository.loadSlot('slot-3')).toEqual({
+      state: expect.objectContaining({ cash: 400, status: 'bankrupt' }),
+      lastSavedAt: 1300,
+    });
+  });
+
+  it('rejects a fourth slot and a request to overwrite an occupied slot', async () => {
+    const repository = new InMemorySaveRepository();
+
+    await createNewGameInSlot(repository, 'slot-1', clock);
+
+    await expect(
+      createNewGameInSlot(repository, 'slot-4' as never, clock),
+    ).rejects.toThrow('Unknown save slot');
+    expect(await createNewGameInSlot(repository, 'slot-1', clock)).toEqual({
+      ok: false,
+      reason: 'slot-occupied',
+    });
+  });
+
+  it('does not load a bankrupt game', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot(
+      'slot-1',
+      { ...createInitialGameState(), status: 'bankrupt' },
+      1000,
+    );
+
+    expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
+      ok: false,
+      reason: 'game-over',
+    });
+  });
+});
+
+describe('player-wide tutorial settings', () => {
+  it('keeps tutorial completion outside the save slot and suppresses a new tutorial', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.savePlayerSettings({ tutorialCompleted: true });
+
+    const result = await createNewGameInSlot(repository, 'slot-1', clock);
+
+    expect(result).toEqual({
+      ok: true,
+      state: expect.objectContaining({
+        tutorial: { status: 'not-shown' },
+      }),
+    });
+    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await repository.loadSlot('slot-1')).not.toHaveProperty('playerSettings');
+  });
+
+  it('preserves a skipped tutorial in its game without completing it globally', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot(
+      'slot-1',
+      { ...createInitialGameState(), tutorial: { status: 'skipped' } },
+      1000,
+    );
+
+    expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
+      ok: true,
+      state: expect.objectContaining({ tutorial: { status: 'skipped' } }),
+      lastSavedAt: 1000,
+    });
+    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: false });
+  });
+});
