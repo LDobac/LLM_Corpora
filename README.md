@@ -5,6 +5,29 @@ Single-player office tycoon foundation built with Phaser 4, TypeScript, Vite, an
 Phaser's official AI skills are installed with the Phaser package at
 `node_modules/phaser/skills/`. Project-level usage rules are in `AGENTS.md`.
 
+## Docker + VS Code development
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
+VS Code's **Dev Containers** extension. Node.js is not required on the host.
+
+1. In VS Code, run **Dev Containers: Reopen in Container**.
+2. The first container creation installs dependencies with `npm ci`.
+3. In the integrated container terminal, run `npm run dev -- --host 0.0.0.0`.
+   VS Code forwards the Vite server on port 5173 automatically.
+
+The `node_modules` directory is a Docker named volume, so host and Linux
+container dependencies remain separate. To run verification commands, use the
+same container terminal:
+
+```bash
+npm test
+npm run build
+```
+
+Without VS Code, start the environment with `docker compose up -d`, then use
+`docker compose exec -u node app npm test` or
+`docker compose exec -u node app npm run build`.
+
 ## Commands
 
 ```bash

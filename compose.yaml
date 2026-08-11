@@ -1,0 +1,18 @@
+services:
+  app:
+    image: node:24
+    working_dir: /workspace
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/workspace
+      - node_modules:/workspace/node_modules
+    environment:
+      # File events from a Windows bind mount can be missed by Linux containers.
+      CHOKIDAR_USEPOLLING: "true"
+    # Docker creates a new named volume as root. Initialize its ownership before
+    # VS Code attaches as the unprivileged `node` user.
+    command: sh -c "chown -R node:node /workspace/node_modules && exec sleep infinity"
+
+volumes:
+  node_modules:
