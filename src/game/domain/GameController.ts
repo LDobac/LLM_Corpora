@@ -52,6 +52,9 @@ export function createGameController<
 
   return {
     dispatch(command) {
+      if (state.status === 'bankrupt') {
+        return { accepted: false, reason: 'game-over' };
+      }
       const handler = handlers[command.type as Command['type']] as CommandHandler<
         State,
         Command

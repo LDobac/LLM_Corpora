@@ -8,15 +8,19 @@ import { getServiceModelPerformance, type ModelBlockCatalog } from './ModelGraph
 import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOperations';
 import { advancePromotionCampaign, getCampaignPromotionBonus, type PromotionCampaignCatalog } from './PromotionCampaign';
 import { advanceCompanyContracts, getCompanyContractReservation, type CompanyContractCatalog } from './CompanyContracts';
+import { getMonthlyUpkeep, settleEconomyForDate, type LoanCatalog } from './Economy';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
   readonly facilityCatalog: FacilityCatalog;
   readonly customerCatalog?: GeneralCustomerCatalog;
   readonly modelBlockCatalog?: ModelBlockCatalog;
-  readonly serverCatalog?: ServerCatalog;
+  /** Required so installed-server capacity and monthly electricity cannot be bypassed. */
+  readonly serverCatalog: ServerCatalog;
   readonly promotionCampaignCatalog?: PromotionCampaignCatalog;
   readonly companyContractCatalog?: CompanyContractCatalog;
+  /** Required so upkeep, interest, and maturity always share the simulation clock. */
+  readonly loanCatalog: LoanCatalog;
 }
 
 export interface AdvanceRealTimeSimulationCommand {
@@ -36,7 +40,7 @@ export interface GameSimulationResult {
 /** UI/controller projection that always derives power and ETA from canonical game state. */
 export function getGameResearchProgressDisplay(
   state: GameState,
-  catalogs: GameSimulationCatalogs,
+  catalogs: Pick<GameSimulationCatalogs, 'researchCatalog' | 'facilityCatalog' | 'companyContractCatalog'>,
   _reservedForContracts = 0,
 ) {
   const reservation = catalogs.companyContractCatalog === undefined
@@ -59,20 +63,53 @@ export function executeGameSimulationCommand(
   catalogs: GameSimulationCatalogs,
   command: AdvanceRealTimeSimulationCommand,
 ): GameSimulationResult {
+  if (state.status === 'bankrupt') return { state, events: [] };
   const timeResult = advanceGameTime(state.time, command.elapsedRealMilliseconds);
   const elapsedGameHours = timeResult.events.filter((event) => event.type === 'simulation-tick').length;
   if (elapsedGameHours === 0) return { state: { ...state, time: timeResult.time }, events: timeResult.events };
   const serviceModel = catalogs.modelBlockCatalog === undefined ? null : getServiceModelPerformance(state.modelGraph, catalogs.modelBlockCatalog);
-  const serverCapacityPerDay = catalogs.serverCatalog === undefined ? 0 : getCompanyServerCapacityPerDay(state.servers, catalogs.serverCatalog);
-  const canAdvanceCustomers = catalogs.customerCatalog !== undefined && serviceModel !== null && catalogs.serverCatalog !== undefined;
+  const serverCapacityPerDay = getCompanyServerCapacityPerDay(state.servers, catalogs.serverCatalog);
+  const canAdvanceCustomers = catalogs.customerCatalog !== undefined && serviceModel !== null;
   const totalResearchPower = getTotalResearchPower(state.workforce, state.facilities, catalogs.facilityCatalog);
   let research = state.research;
   let customers = state.customers;
   let cash = state.cash;
   let promotionCampaign = state.promotionCampaign;
   let companyContracts = state.companyContracts;
-  for (const event of timeResult.events) {
+  let economy = state.economy;
+  let status: GameState['status'] = state.status;
+  let processedSimulationTicks = 0;
+  for (let eventIndex = 0; eventIndex < timeResult.events.length; eventIndex += 1) {
+    const event = timeResult.events[eventIndex]!;
     if (event.type !== 'simulation-tick') continue;
+    processedSimulationTicks += 1;
+    if (event.dateTime.hour === 0) {
+      const { hour: _hour, ...date } = event.dateTime;
+      const settlement = settleEconomyForDate(economy, cash, catalogs.loanCatalog, {
+        date,
+        monthlyUpkeep: getMonthlyUpkeep(state.facilities, state.servers, state.workforce, catalogs.facilityCatalog, catalogs.serverCatalog),
+        isMonthlyUpkeepDate: date.weekday === 'friday' && date.day <= 7,
+      });
+      economy = settlement.state;
+      cash = settlement.cash;
+      if (economy.bankruptcy !== null) {
+        status = 'bankrupt';
+        return {
+          state: {
+            ...state,
+            status,
+            time: { ...state.time, elapsedGameHours: state.time.elapsedGameHours + processedSimulationTicks, elapsedGameHourProgressNanoseconds: 0 },
+            research,
+            customers,
+            cash,
+            promotionCampaign,
+            companyContracts,
+            economy,
+          },
+          events: timeResult.events.slice(0, eventIndex + 1),
+        };
+      }
+    }
     const reservation = catalogs.companyContractCatalog === undefined ? { serverCapacityPerDay: 0, researchPower: 0 } : getCompanyContractReservation(companyContracts, catalogs.companyContractCatalog);
     research = advanceResearch(research, catalogs.researchCatalog, {
       elapsedGameHours: 1,
@@ -106,5 +143,5 @@ export function executeGameSimulationCommand(
       if (contractResult.trustChange !== 0) customers = { ...customers, trust: Math.max(0, customers.trust + contractResult.trustChange) };
     }
   }
-  return { state: { ...state, time: timeResult.time, research, customers, cash, promotionCampaign, companyContracts }, events: timeResult.events };
+  return { state: { ...state, status, time: timeResult.time, research, customers, cash, promotionCampaign, companyContracts, economy }, events: timeResult.events };
 }

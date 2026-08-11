@@ -2,11 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { advanceResearch, createResearchState, startResearch } from '../domain/Research';
 import { getModelGraphDisplay, createModelGraphState } from '../domain/ModelGraph';
-import { INITIAL_COMPANY_CONTRACT_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from './InitialGameContent';
+import { INITIAL_COMPANY_CONTRACT_CATALOG, INITIAL_LOAN_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from './InitialGameContent';
 
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('initial model block content', () => {
+  it('keeps the approved data-defined placeholder loan templates in content', () => {
+    expect(INITIAL_LOAN_CATALOG.products).toEqual([
+      { id: 'small', label: '소액 대출', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12 },
+      { id: 'medium', label: '중액 대출', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12 },
+      { id: 'large', label: '대액 대출', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12 },
+    ]);
+  });
+
   it('keeps the three editable placeholder campaign templates and approved launch values in data', () => {
     expect(INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns).toEqual([
       { id: 'local-launch', label: '지역 출시 홍보', costContentId: 'campaign/local-launch', durationGameHours: 72, promotionBonus: 2 },

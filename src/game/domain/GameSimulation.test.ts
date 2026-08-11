@@ -11,7 +11,7 @@ import { dismissResearcher } from './Workforce';
 import { createServerCatalog } from './ServerOperations';
 import { getCampaignPromotionBonus, startPromotionCampaign } from './PromotionCampaign';
 import { createCompanyContractCatalog } from './CompanyContracts';
-import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
+import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_LOAN_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 
 const costs = createCostCatalog([{ contentId: 'research/tutorial', amount: 100 }]);
 const researchCatalog = createResearchCatalog([
@@ -21,6 +21,8 @@ const facilityCatalog = createFacilityCatalog({
   facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
   inventoryItems: [{ id: 'seat', kind: 'furniture', visualKey: 'seat', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } }],
 }, costs);
+const economyServerCatalog = createServerCatalog({ personalPcCapacityPerDay: 15, racks: [], servers: [] }, facilityCatalog);
+const coreSimulationCatalogs = { researchCatalog, facilityCatalog, serverCatalog: economyServerCatalog, loanCatalog: INITIAL_LOAN_CATALOG };
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 function createRunningResearchState() {
@@ -46,15 +48,15 @@ function createRunningResearchState() {
 describe('game simulation research command', () => {
   it('advances research on simulation ticks using current assigned workforce and stops while paused', () => {
     const state = createRunningResearchState();
-    const oneHour = executeGameSimulationCommand(state, { researchCatalog, facilityCatalog }, {
+    const oneHour = executeGameSimulationCommand(state, coreSimulationCatalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
     });
     const dismissed = dismissResearcher(oneHour.state.workforce, { researcherId: 'researcher-1', confirmed: true });
     if (dismissed.status !== 'success') throw new Error('test setup failed');
-    const afterDismissal = executeGameSimulationCommand({ ...oneHour.state, workforce: dismissed.state }, { researchCatalog, facilityCatalog }, {
+    const afterDismissal = executeGameSimulationCommand({ ...oneHour.state, workforce: dismissed.state }, coreSimulationCatalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
     });
-    const paused = executeGameSimulationCommand({ ...afterDismissal.state, time: executeGameTimeCommand(afterDismissal.state.time, { type: 'time/pause' }) }, { researchCatalog, facilityCatalog }, {
+    const paused = executeGameSimulationCommand({ ...afterDismissal.state, time: executeGameTimeCommand(afterDismissal.state.time, { type: 'time/pause' }) }, coreSimulationCatalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 10_000, reservedForContracts: 0,
     });
 
@@ -76,7 +78,7 @@ describe('game simulation research command', () => {
       time: executeGameTimeCommand(state.time, { type: 'time/set-speed', speed: 3 }),
     };
 
-    const result = executeGameSimulationCommand(speedThree, { researchCatalog, facilityCatalog }, {
+    const result = executeGameSimulationCommand(speedThree, coreSimulationCatalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250 / 3, reservedForContracts: 0,
     });
 
@@ -112,7 +114,7 @@ describe('game simulation research command', () => {
     };
     const catalogs = {
       researchCatalog: INITIAL_RESEARCH_CATALOG, facilityCatalog, customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
-      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, serverCatalog,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, serverCatalog, loanCatalog: INITIAL_LOAN_CATALOG,
     };
     const batched = executeGameSimulationCommand(serving, catalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0,
@@ -148,13 +150,13 @@ describe('game simulation research command', () => {
     const started = startPromotionCampaign(initial.promotionCampaign, initial.cash, INITIAL_PROMOTION_CAMPAIGN_CATALOG, { campaignId: 'local-launch', date });
     if (started.status !== 'success') throw new Error('test setup failed');
     const paused = executeGameSimulationCommand({ ...initial, cash: started.cash, promotionCampaign: started.state }, {
-      researchCatalog, facilityCatalog, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+      ...coreSimulationCatalogs, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0 });
     const running = executeGameSimulationCommand({ ...paused.state, time: executeGameTimeCommand(paused.state.time, { type: 'time/set-speed', speed: 1 }) }, {
-      researchCatalog, facilityCatalog, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+      ...coreSimulationCatalogs, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
     const finished = executeGameSimulationCommand(running.state, {
-      researchCatalog, facilityCatalog, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+      ...coreSimulationCatalogs, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 71 * 1_250, reservedForContracts: 0 });
 
     expect(paused.state.promotionCampaign).toEqual(started.state);
@@ -183,7 +185,7 @@ describe('game simulation research command', () => {
         activeContract: { contractId: 'research-partner', remainingGameHours: 1 },
       },
     };
-    const result = executeGameSimulationCommand(state, { researchCatalog, facilityCatalog, modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, companyContractCatalog: contractCatalog }, {
+    const result = executeGameSimulationCommand(state, { ...coreSimulationCatalogs, modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, companyContractCatalog: contractCatalog }, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
     });
 
@@ -205,7 +207,7 @@ describe('game simulation research command', () => {
     const running = createRunningResearchState();
     const state = { ...running, companyContracts: { board: { candidateContractIds: ['research-partner', 'server-pilot'], remainingGameHoursUntilRefresh: 24, refreshSequence: 0 }, activeContract: { contractId: 'research-partner', remainingGameHours: 2 } } };
 
-    const result = executeGameSimulationCommand(state, { researchCatalog, facilityCatalog, companyContractCatalog: contractCatalog }, {
+    const result = executeGameSimulationCommand(state, { ...coreSimulationCatalogs, companyContractCatalog: contractCatalog }, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 2,
     });
 
@@ -215,5 +217,24 @@ describe('game simulation research command', () => {
     expect(result.state.research.activeResearch).toEqual({ researchId: 'tutorial', progress: 1 });
     expect(displayWithIgnoredZero?.availableResearchPower).toBe(1);
     expect(displayWithIgnoredExternalReservation?.availableResearchPower).toBe(1);
+  });
+
+  it('settles first-Friday upkeep through the simulation and stops a bankrupt game from advancing', () => {
+    const chargedFacilityCatalog = createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 1, floorTiles: [{ x: 0, y: 0 }] }],
+      inventoryItems: [],
+    }, costs);
+    const initial = createInitialGameState();
+    const running = { ...initial, cash: createCashState(0), time: executeGameTimeCommand(initial.time, { type: 'time/set-speed', speed: 1 }) };
+    const chargedServerCatalog = createServerCatalog({ personalPcCapacityPerDay: 15, racks: [], servers: [] }, chargedFacilityCatalog);
+    const bankrupt = executeGameSimulationCommand(running, { researchCatalog, facilityCatalog: chargedFacilityCatalog, serverCatalog: chargedServerCatalog, loanCatalog: INITIAL_LOAN_CATALOG }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 34 * 30_000, reservedForContracts: 0,
+    });
+    const afterGameOver = executeGameSimulationCommand(bankrupt.state, { researchCatalog, facilityCatalog: chargedFacilityCatalog, serverCatalog: chargedServerCatalog, loanCatalog: INITIAL_LOAN_CATALOG }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0,
+    });
+
+    expect(bankrupt.state).toMatchObject({ status: 'bankrupt', economy: { bankruptcy: { reason: 'monthly-upkeep', date: { year: 2026, month: 2, day: 6 } } } });
+    expect(afterGameOver).toEqual({ state: bankrupt.state, events: [] });
   });
 });

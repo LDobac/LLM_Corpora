@@ -5,12 +5,14 @@ import { createInitialGameState } from '../domain/GameState';
 import { createCashState } from '../domain/Cash';
 import { createCostCatalog } from '../domain/CostCatalog';
 import { createFacilityCatalog } from '../domain/Facilities';
+import { createServerCatalog } from '../domain/ServerOperations';
 import { executeGameTimeCommand } from '../domain/GameTime';
 import { executeGameSimulationCommand } from '../domain/GameSimulation';
 import { advanceResearch, createResearchCatalog, createResearchState, startResearch } from '../domain/Research';
 import { applyEditingModel, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
 import { startPromotionCampaign } from '../domain/PromotionCampaign';
-import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
+import { takeLoan } from '../domain/Economy';
+import { INITIAL_LOAN_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
 
 afterEach(async () => {
@@ -20,16 +22,17 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v4');
   await Dexie.delete('office-tycoon-v5');
   await Dexie.delete('office-tycoon-v6');
+  await Dexie.delete('office-tycoon-v7');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts from empty slots instead of loading incompatible v6 development saves without company-contract state', async () => {
-    const legacy = new Dexie('office-tycoon-v6');
+  it('starts from empty slots instead of loading incompatible v7 development saves without economy state', async () => {
+    const legacy = new Dexie('office-tycoon-v7');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({
       id: 'slot-1',
       savedGame: {
-        state: { ...createInitialGameState(), companyContracts: undefined },
+        state: { ...createInitialGameState(), economy: undefined },
         lastSavedAt: 1000,
       },
     });
@@ -116,6 +119,8 @@ describe('DexieSaveRepository', () => {
       facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
       inventoryItems: [],
     }, costs);
+    const serverCatalog = createServerCatalog({ personalPcCapacityPerDay: 15, racks: [], servers: [] }, facilityCatalog);
+    const simulationCatalogs = { researchCatalog, facilityCatalog, serverCatalog, loanCatalog: INITIAL_LOAN_CATALOG };
     const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
     const first = startResearch(createResearchState(), createCashState(100), researchCatalog, { researchId: 'first', date, confirmed: true });
     if (first.status !== 'success') throw new Error('test setup failed');
@@ -123,17 +128,17 @@ describe('DexieSaveRepository', () => {
     const firstDone = executeGameSimulationCommand({
       ...initial, cash: first.cash, research: first.state,
       time: executeGameTimeCommand(initial.time, { type: 'time/set-speed', speed: 1 }),
-    }, { researchCatalog, facilityCatalog }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
+    }, simulationCatalogs, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
     const second = startResearch(firstDone.state.research, firstDone.state.cash, researchCatalog, { researchId: 'second', date, confirmed: true });
     if (second.status !== 'success') throw new Error('test setup failed');
-    const partial = executeGameSimulationCommand({ ...firstDone.state, cash: second.cash, research: second.state }, { researchCatalog, facilityCatalog }, {
+    const partial = executeGameSimulationCommand({ ...firstDone.state, cash: second.cash, research: second.state }, simulationCatalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
     });
 
     await repository.saveSlot('slot-1', partial.state, 1000);
     const restored = await repository.loadSlot('slot-1');
     if (restored === null) throw new Error('test setup failed');
-    const resumed = executeGameSimulationCommand(restored.state, { researchCatalog, facilityCatalog }, {
+    const resumed = executeGameSimulationCommand(restored.state, simulationCatalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
     });
 
@@ -236,5 +241,18 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { companyContracts: state.companyContracts } });
+  });
+
+  it('round-trips active loans and an accrued economy settlement state', async () => {
+    const repository = new DexieSaveRepository();
+    const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
+    const initial = createInitialGameState();
+    const borrowed = takeLoan(initial.economy, initial.cash, INITIAL_LOAN_CATALOG, { productId: 'small', date });
+    if (borrowed.status !== 'success') throw new Error('test setup failed');
+    const state = { ...initial, cash: borrowed.cash, economy: borrowed.state };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { cash: borrowed.cash, economy: borrowed.state } });
   });
 });

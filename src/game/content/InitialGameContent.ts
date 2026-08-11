@@ -4,6 +4,7 @@ import type { InventoryItemDefinition } from '../domain/Facilities';
 import { createModelBlockCatalog } from '../domain/ModelGraph';
 import { createPromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import { createCompanyContractCatalog } from '../domain/CompanyContracts';
+import { createLoanCatalog } from '../domain/Economy';
 import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 
@@ -64,6 +65,13 @@ export const INITIAL_COMPANY_CONTRACT_CATALOG = createCompanyContractCatalog({
     { id: 'research-accelerator', label: '고도화 연구 협업', durationGameHours: 144, resource: { kind: 'research-power', amount: 2 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 65, successCashReward: 3_500, successTrustBonus: 18, failureTrustPenalty: 18 },
   ],
 });
+
+/** Placeholder loan templates. Amount, interest, and term stay fully data-driven for balancing. */
+export const INITIAL_LOAN_CATALOG = createLoanCatalog([
+  { id: 'small', label: '소액 대출', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12 },
+  { id: 'medium', label: '중액 대출', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12 },
+  { id: 'large', label: '대액 대출', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12 },
+]);
 
 /** Adjust these placeholder values during balancing without changing workforce rules. */
 export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({

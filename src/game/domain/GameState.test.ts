@@ -41,6 +41,7 @@ describe('createInitialGameState', () => {
         },
         activeContract: null,
       },
+      economy: { activeLoans: [], lastMonthlyUpkeepDateKey: null, bankruptcy: null },
       workforce: {
         founder: { id: 'founder', researchPower: 1 },
         researchers: [],
