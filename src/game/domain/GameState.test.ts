@@ -8,7 +8,10 @@ describe('createInitialGameState', () => {
     expect(state).toEqual({
       status: 'active',
       cash: { current: 1500, history: [] },
-      facilities: [{ id: 'home', type: 'home' }],
+      facilities: {
+        facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+        inventory: [],
+      },
       people: [{ id: 'founder', role: 'founder' }],
       equipment: [
         {

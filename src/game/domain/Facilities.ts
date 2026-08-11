@@ -1,0 +1,475 @@
+import { CashChangeReason, attemptContentExpense, recordCashIncome, type CashState } from './Cash';
+import { getContentCost, type CostCatalog } from './CostCatalog';
+import type { GameDate } from './GameTime';
+
+export interface TileCoordinate {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface TileFootprint {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface FacilityDefinition {
+  readonly id: string;
+  readonly visualKey: string;
+  readonly releasable: boolean;
+  readonly monthlyRent: number;
+  readonly floorTiles: readonly TileCoordinate[];
+  readonly contractCostContentId?: string;
+}
+
+export type InventoryItemKind = 'server' | 'server-rack' | 'furniture';
+
+export interface InventoryItemDefinition {
+  readonly id: string;
+  readonly kind: InventoryItemKind;
+  readonly visualKey: string;
+  readonly purchaseCostContentId?: string;
+  readonly resaleValue?: number;
+  readonly footprint?: TileFootprint;
+}
+
+export interface FacilityCatalogInput {
+  readonly facilities: readonly FacilityDefinition[];
+  readonly inventoryItems: readonly InventoryItemDefinition[];
+}
+
+export interface FacilityCatalog {
+  readonly costs: CostCatalog;
+  readonly facilitiesById: Readonly<Record<string, FacilityDefinition>>;
+  readonly inventoryItemsById: Readonly<Record<string, InventoryItemDefinition>>;
+}
+
+export interface InventoryItemState {
+  readonly id: string;
+  readonly definitionId: string;
+}
+
+export interface PlacedInventoryItemState {
+  readonly itemId: string;
+  readonly definitionId: string;
+  readonly origin: TileCoordinate;
+}
+
+export interface FacilityState {
+  readonly id: string;
+  readonly definitionId: string;
+  readonly placedItems: readonly PlacedInventoryItemState[];
+}
+
+export interface FacilityManagementState {
+  readonly facilities: readonly FacilityState[];
+  readonly inventory: readonly InventoryItemState[];
+}
+
+export interface ContractFacilityCommand {
+  readonly facilityId: string;
+  readonly facilityDefinitionId: string;
+  readonly date: GameDate;
+}
+
+export interface PurchaseInventoryItemCommand {
+  readonly itemId: string;
+  readonly definitionId: string;
+  readonly date: GameDate;
+}
+
+export interface PlaceInventoryItemCommand {
+  readonly itemId: string;
+  readonly facilityId: string;
+  readonly origin: TileCoordinate;
+}
+
+export type FacilityCashCommandResult =
+  | { readonly status: 'success'; readonly state: FacilityManagementState; readonly cash: CashState }
+  | {
+      readonly status: 'rejected';
+      readonly reason: string;
+      readonly state: FacilityManagementState;
+      readonly cash: CashState;
+    };
+
+export type FacilityCommandResult =
+  | { readonly status: 'success'; readonly state: FacilityManagementState }
+  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState }
+  | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState };
+
+export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
+  for (const definition of input.facilities) {
+    if (!Number.isFinite(definition.monthlyRent) || definition.monthlyRent < 0) {
+      throw new Error(`Invalid monthly rent for facility '${definition.id}'.`);
+    }
+    validateTiles(definition.floorTiles, `facility '${definition.id}'`);
+    if (definition.contractCostContentId !== undefined && getContentCost(costs, definition.contractCostContentId) === undefined) {
+      throw new Error(`Missing contract cost for facility '${definition.id}'.`);
+    }
+  }
+  for (const definition of input.inventoryItems) {
+    if (definition.footprint !== undefined) {
+      validateFootprint(definition.footprint, `item '${definition.id}'`);
+    }
+    if (definition.resaleValue !== undefined && definition.purchaseCostContentId === undefined) {
+      throw new Error(`Missing purchase cost for sellable item '${definition.id}'.`);
+    }
+    if (definition.purchaseCostContentId !== undefined) {
+      const cost = getContentCost(costs, definition.purchaseCostContentId);
+      if (cost === undefined) {
+        throw new Error(`Missing purchase cost for item '${definition.id}'.`);
+      }
+      if (definition.resaleValue !== undefined && (!Number.isFinite(definition.resaleValue) || definition.resaleValue <= 0 || definition.resaleValue >= cost)) {
+        throw new Error(`Invalid resale value for item '${definition.id}'.`);
+      }
+    }
+  }
+  return Object.freeze({
+    costs,
+    facilitiesById: createDefinitionsById(
+      input.facilities.map((definition) => ({
+        ...definition,
+        floorTiles: Object.freeze(definition.floorTiles.map((tile) => Object.freeze({ ...tile }))),
+      })),
+    ),
+    inventoryItemsById: createDefinitionsById(
+      input.inventoryItems.map((definition) => ({
+        ...definition,
+        ...(definition.footprint === undefined
+          ? {}
+          : { footprint: Object.freeze({ ...definition.footprint }) }),
+      })),
+    ),
+  });
+}
+
+export function createFacilityManagementState(homeDefinitionId: string): FacilityManagementState {
+  return {
+    facilities: [{ id: homeDefinitionId, definitionId: homeDefinitionId, placedItems: [] }],
+    inventory: [],
+  };
+}
+
+export function contractFacility(
+  state: FacilityManagementState,
+  cash: CashState,
+  costs: CostCatalog,
+  catalog: FacilityCatalog,
+  command: ContractFacilityCommand,
+): FacilityCashCommandResult {
+  const definition = catalog.facilitiesById[command.facilityDefinitionId];
+  if (costs !== catalog.costs) {
+    return rejectCashCommand(state, cash, 'cost-catalog-mismatch');
+  }
+  if (definition === undefined) {
+    return rejectCashCommand(state, cash, 'unknown-facility');
+  }
+  if (state.facilities.some((facility) => facility.definitionId === definition.id)) {
+    return rejectCashCommand(state, cash, 'facility-already-contracted');
+  }
+  if (state.facilities.some((facility) => facility.id === command.facilityId)) {
+    return rejectCashCommand(state, cash, 'facility-id-already-used');
+  }
+  if (definition.contractCostContentId === undefined) {
+    return rejectCashCommand(state, cash, 'facility-not-contractable');
+  }
+
+  const expense = attemptContentExpense(cash, costs, {
+    date: command.date,
+    reason: CashChangeReason.FacilityContract,
+    contentId: definition.contractCostContentId,
+  });
+  if (expense.status === 'rejected') {
+    return { ...expense, state };
+  }
+
+  return {
+    status: 'success',
+    cash: expense.cash,
+    state: {
+      ...state,
+      facilities: [
+        ...state.facilities,
+        { id: command.facilityId, definitionId: definition.id, placedItems: [] },
+      ],
+    },
+  };
+}
+
+export function purchaseInventoryItem(
+  state: FacilityManagementState,
+  cash: CashState,
+  costs: CostCatalog,
+  catalog: FacilityCatalog,
+  command: PurchaseInventoryItemCommand,
+): FacilityCashCommandResult {
+  const definition = catalog.inventoryItemsById[command.definitionId];
+  if (costs !== catalog.costs) {
+    return rejectCashCommand(state, cash, 'cost-catalog-mismatch');
+  }
+  if (definition === undefined || definition.purchaseCostContentId === undefined) {
+    return rejectCashCommand(state, cash, 'unknown-purchasable-item');
+  }
+  if (hasInventoryItem(state, command.itemId)) {
+    return rejectCashCommand(state, cash, 'inventory-item-id-already-used');
+  }
+
+  const expense = attemptContentExpense(cash, costs, {
+    date: command.date,
+    reason: CashChangeReason.Purchase,
+    contentId: definition.purchaseCostContentId,
+  });
+  if (expense.status === 'rejected') {
+    return { ...expense, state };
+  }
+
+  return {
+    status: 'success',
+    cash: expense.cash,
+    state: {
+      ...state,
+      inventory: [...state.inventory, { id: command.itemId, definitionId: definition.id }],
+    },
+  };
+}
+
+export function placeInventoryItem(
+  state: FacilityManagementState,
+  catalog: FacilityCatalog,
+  command: PlaceInventoryItemCommand,
+): FacilityCommandResult {
+  const item = state.inventory.find((candidate) => candidate.id === command.itemId);
+  if (item === undefined) {
+    return rejectCommand(state, 'item-not-in-inventory');
+  }
+  const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
+  const definition = catalog.inventoryItemsById[item.definitionId];
+  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
+  if (facility === undefined || facilityDefinition === undefined) {
+    return rejectCommand(state, 'unknown-facility');
+  }
+  if (definition?.footprint === undefined) {
+    return rejectCommand(state, 'item-not-placeable');
+  }
+  if (!canOccupy(facility, facilityDefinition, catalog, definition.footprint, command.origin)) {
+    return rejectCommand(state, 'invalid-placement');
+  }
+
+  return {
+    status: 'success',
+    state: {
+      facilities: state.facilities.map((candidate) =>
+        candidate.id === facility.id
+          ? {
+              ...candidate,
+              placedItems: [
+                ...candidate.placedItems,
+                { itemId: item.id, definitionId: item.definitionId, origin: command.origin },
+              ],
+            }
+          : candidate,
+      ),
+      inventory: state.inventory.filter((candidate) => candidate.id !== item.id),
+    },
+  };
+}
+
+export function movePlacedInventoryItem(
+  state: FacilityManagementState,
+  catalog: FacilityCatalog,
+  command: PlaceInventoryItemCommand,
+): FacilityCommandResult {
+  const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
+  const placedItem = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
+  const definition =
+    placedItem === undefined ? undefined : catalog.inventoryItemsById[placedItem.definitionId];
+  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
+  if (facility === undefined || placedItem === undefined || definition?.footprint === undefined || facilityDefinition === undefined) {
+    return rejectCommand(state, 'unknown-placed-item');
+  }
+  const withoutMovingItem = {
+    ...facility,
+    placedItems: facility.placedItems.filter((candidate) => candidate.itemId !== placedItem.itemId),
+  };
+  if (!canOccupy(withoutMovingItem, facilityDefinition, catalog, definition.footprint, command.origin)) {
+    return rejectCommand(state, 'invalid-placement');
+  }
+
+  return {
+    status: 'success',
+    state: {
+      ...state,
+      facilities: state.facilities.map((candidate) =>
+        candidate.id === facility.id
+          ? {
+              ...candidate,
+              placedItems: candidate.placedItems.map((item) =>
+                item.itemId === placedItem.itemId ? { ...item, origin: command.origin } : item,
+              ),
+            }
+          : candidate,
+      ),
+    },
+  };
+}
+
+export function removePlacedInventoryItem(
+  state: FacilityManagementState,
+  command: { readonly facilityId: string; readonly itemId: string },
+): FacilityCommandResult {
+  const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
+  const placedItem = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
+  if (facility === undefined || placedItem === undefined) {
+    return rejectCommand(state, 'unknown-placed-item');
+  }
+
+  return {
+    status: 'success',
+    state: {
+      facilities: state.facilities.map((candidate) =>
+        candidate.id === facility.id
+          ? {
+              ...candidate,
+              placedItems: candidate.placedItems.filter((item) => item.itemId !== placedItem.itemId),
+            }
+          : candidate,
+      ),
+      inventory: [
+        ...state.inventory,
+        { id: placedItem.itemId, definitionId: placedItem.definitionId },
+      ],
+    },
+  };
+}
+
+export function releaseFacility(
+  state: FacilityManagementState,
+  catalog: FacilityCatalog,
+  command: { readonly facilityId: string; readonly confirmed: boolean },
+): FacilityCommandResult {
+  const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
+  if (facility === undefined) {
+    return rejectCommand(state, 'unknown-facility');
+  }
+  if (catalog.facilitiesById[facility.definitionId]?.releasable !== true) {
+    return rejectCommand(state, 'starting-facility-cannot-be-released');
+  }
+  if (!command.confirmed) {
+    return { status: 'confirmation-required', state };
+  }
+
+  const returnedItems = facility.placedItems.map((placedItem) => ({
+    id: placedItem.itemId,
+    definitionId: placedItem.definitionId,
+  }));
+
+  return {
+    status: 'success',
+    state: {
+      facilities: state.facilities.filter((candidate) => candidate.id !== facility.id),
+      inventory: [...state.inventory, ...returnedItems],
+    },
+  };
+}
+
+export function sellInventoryItem(
+  state: FacilityManagementState,
+  cash: CashState,
+  catalog: FacilityCatalog,
+  command: { readonly itemId: string; readonly date: GameDate },
+): FacilityCashCommandResult {
+  const item = state.inventory.find((candidate) => candidate.id === command.itemId);
+  const definition = item === undefined ? undefined : catalog.inventoryItemsById[item.definitionId];
+  if (item === undefined || definition?.resaleValue === undefined) {
+    return rejectCashCommand(state, cash, 'item-not-sellable');
+  }
+
+  return {
+    status: 'success',
+    state: { ...state, inventory: state.inventory.filter((candidate) => candidate.id !== item.id) },
+    cash: recordCashIncome(cash, {
+      date: command.date,
+      amount: definition.resaleValue,
+      reason: CashChangeReason.EquipmentSale,
+      contentId: definition.id,
+    }),
+  };
+}
+
+function createDefinitionsById<T extends { readonly id: string }>(
+  definitions: readonly T[],
+): Readonly<Record<string, T>> {
+  const byId: Record<string, T> = {};
+  for (const definition of definitions) {
+    if (definition.id in byId) {
+      throw new Error(`Duplicate definition '${definition.id}'.`);
+    }
+    byId[definition.id] = Object.freeze({ ...definition });
+  }
+  return Object.freeze(byId);
+}
+
+function hasInventoryItem(state: FacilityManagementState, itemId: string): boolean {
+  return state.inventory.some((item) => item.id === itemId) || state.facilities.some((facility) =>
+    facility.placedItems.some((item) => item.itemId === itemId),
+  );
+}
+
+function canOccupy(
+  facility: FacilityState,
+  definition: FacilityDefinition,
+  catalog: FacilityCatalog,
+  footprint: TileFootprint,
+  origin: TileCoordinate,
+): boolean {
+  const requestedTiles = occupiedTiles(footprint, origin);
+  const allowedTiles = new Set(definition.floorTiles.map(tileKey));
+  if (requestedTiles.some((tile) => !allowedTiles.has(tileKey(tile)))) {
+    return false;
+  }
+  const occupied = new Set(
+    facility.placedItems.flatMap((placed) => {
+      const item = catalog.inventoryItemsById[placed.definitionId];
+      return item?.footprint === undefined ? [] : occupiedTiles(item.footprint, placed.origin).map(tileKey);
+    }),
+  );
+  return requestedTiles.every((tile) => !occupied.has(tileKey(tile)));
+}
+
+function occupiedTiles(footprint: TileFootprint, origin: TileCoordinate): TileCoordinate[] {
+  return Array.from({ length: footprint.width * footprint.height }, (_, index) => ({
+    x: origin.x + (index % footprint.width),
+    y: origin.y + Math.floor(index / footprint.width),
+  }));
+}
+
+function tileKey(tile: TileCoordinate): string {
+  return `${tile.x},${tile.y}`;
+}
+
+function validateTiles(tiles: readonly TileCoordinate[], label: string): void {
+  if (tiles.length === 0 || tiles.some((tile) => !Number.isInteger(tile.x) || !Number.isInteger(tile.y))) {
+    throw new Error(`Invalid floor tiles for ${label}.`);
+  }
+  if (new Set(tiles.map(tileKey)).size !== tiles.length) {
+    throw new Error(`Duplicate floor tiles for ${label}.`);
+  }
+}
+
+function validateFootprint(footprint: TileFootprint, label: string): void {
+  if (!Number.isInteger(footprint.width) || !Number.isInteger(footprint.height) || footprint.width <= 0 || footprint.height <= 0) {
+    throw new Error(`Invalid footprint for ${label}.`);
+  }
+}
+
+function rejectCashCommand(
+  state: FacilityManagementState,
+  cash: CashState,
+  reason: string,
+): FacilityCashCommandResult {
+  return { status: 'rejected', reason, state, cash };
+}
+
+function rejectCommand(state: FacilityManagementState, reason: string): FacilityCommandResult {
+  return { status: 'rejected', reason, state };
+}

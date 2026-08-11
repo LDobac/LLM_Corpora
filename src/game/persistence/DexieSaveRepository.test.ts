@@ -26,4 +26,38 @@ describe('DexieSaveRepository', () => {
     });
     expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
   });
+
+  it('round-trips independently placed equipment for every facility', async () => {
+    const repository = new DexieSaveRepository();
+    const state = {
+      ...createInitialGameState(),
+      facilities: {
+        facilities: [
+          {
+            id: 'home',
+            definitionId: 'home',
+            placedItems: [
+              { itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 } },
+            ],
+          },
+          {
+            id: 'office-1',
+            definitionId: 'office',
+            placedItems: [
+              { itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 1, y: 1 } },
+            ],
+          },
+        ],
+        inventory: [{ id: 'rack-inventory', definitionId: 'server-rack' }],
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({
+      state: {
+        facilities: state.facilities,
+      },
+    });
+  });
 });

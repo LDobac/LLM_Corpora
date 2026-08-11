@@ -1,0 +1,370 @@
+import { describe, expect, it } from 'vitest';
+import { CashChangeReason, createCashState } from './Cash';
+import { createCostCatalog } from './CostCatalog';
+import {
+  contractFacility,
+  createFacilityCatalog,
+  createFacilityManagementState,
+  movePlacedInventoryItem,
+  removePlacedInventoryItem,
+  placeInventoryItem,
+  purchaseInventoryItem,
+  releaseFacility,
+  sellInventoryItem,
+} from './Facilities';
+
+const DATE = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
+const costs = createCostCatalog([
+  { contentId: 'facility/office', amount: 500 },
+  { contentId: 'equipment/server-rack', amount: 400 },
+]);
+const catalog = createFacilityCatalog({
+  facilities: [
+    {
+      id: 'home',
+      visualKey: 'home',
+      releasable: false,
+      monthlyRent: 0,
+      floorTiles: [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1 },
+      ],
+    },
+    {
+      id: 'office',
+      visualKey: 'office',
+      releasable: true,
+      contractCostContentId: 'facility/office',
+      monthlyRent: 100,
+      floorTiles: [{ x: 0, y: 0 }],
+    },
+  ],
+  inventoryItems: [
+    {
+      id: 'server-rack',
+      kind: 'server-rack',
+      visualKey: 'server-rack',
+      purchaseCostContentId: 'equipment/server-rack',
+      resaleValue: 200,
+      footprint: { width: 1, height: 1 },
+    },
+    {
+      id: 'wide-rack',
+      kind: 'server-rack',
+      visualKey: 'wide-rack',
+      purchaseCostContentId: 'equipment/server-rack',
+      resaleValue: 200,
+      footprint: { width: 2, height: 1 },
+    },
+    { id: 'personal-pc', kind: 'server', visualKey: 'personal-pc' },
+  ],
+}, costs);
+
+describe('facility management', () => {
+  it('contracts different facility types cumulatively but rejects a duplicate type', () => {
+    const state = createFacilityManagementState('home');
+    const first = contractFacility(state, createCashState(1_500), costs, catalog, {
+      facilityId: 'office-1',
+      facilityDefinitionId: 'office',
+      date: DATE,
+    });
+
+    expect(first).toMatchObject({
+      status: 'success',
+      cash: { current: 1_000 },
+      state: {
+        facilities: [
+          expect.objectContaining({ definitionId: 'home' }),
+          expect.objectContaining({ definitionId: 'office' }),
+        ],
+      },
+    });
+    expect(
+      contractFacility(first.state, first.cash, costs, catalog, {
+        facilityId: 'office-2',
+        facilityDefinitionId: 'office',
+        date: DATE,
+      }),
+    ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'facility-already-contracted' }));
+  });
+
+  it('allows a released facility type to be contracted again and never releases home', () => {
+    const contracted = contractFacility(createFacilityManagementState('home'), createCashState(1_500), costs, catalog, {
+      facilityId: 'office',
+      facilityDefinitionId: 'office',
+      date: DATE,
+    });
+    const released = releaseFacility(contracted.state, catalog, { facilityId: 'office', confirmed: true });
+
+    expect(releaseFacility(released.state, catalog, { facilityId: 'home', confirmed: true })).toEqual(
+      expect.objectContaining({ status: 'rejected', reason: 'starting-facility-cannot-be-released' }),
+    );
+    expect(
+      contractFacility(released.state, contracted.cash, costs, catalog, {
+        facilityId: 'office-again',
+        facilityDefinitionId: 'office',
+        date: DATE,
+      }),
+    ).toEqual(expect.objectContaining({ status: 'success' }));
+  });
+
+  it('rejects invalid facility and item definitions at the catalog boundary', () => {
+    expect(() =>
+      createFacilityCatalog(
+        {
+          facilities: [{ id: 'broken', visualKey: 'broken', releasable: true, monthlyRent: -1, floorTiles: [] }],
+          inventoryItems: [],
+        },
+        costs,
+      ),
+    ).toThrow('Invalid monthly rent');
+    expect(() =>
+      createFacilityCatalog(
+        {
+          facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+          inventoryItems: [{ id: 'broken-rack', kind: 'server-rack', visualKey: 'rack', footprint: { width: 0, height: 1 } }],
+        },
+        costs,
+      ),
+    ).toThrow('Invalid footprint');
+    expect(() =>
+      createFacilityCatalog(
+        {
+          facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+          inventoryItems: [
+            { id: 'bad-sale', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', resaleValue: 0 },
+          ],
+        },
+        costs,
+      ),
+    ).toThrow('Invalid resale value');
+    for (const resaleValue of [400, 401]) {
+      expect(() =>
+        createFacilityCatalog(
+          {
+            facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+            inventoryItems: [{ id: 'bad-sale', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', resaleValue }],
+          },
+          costs,
+        ),
+      ).toThrow('Invalid resale value');
+    }
+  });
+
+  it('copies and freezes nested map data so later input mutation cannot change placement rules', () => {
+    const floorTile = { x: 0, y: 0 };
+    const footprint = { width: 1, height: 1 };
+    const mutableCatalog = createFacilityCatalog(
+      {
+        facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [floorTile] }],
+        inventoryItems: [{ id: 'rack', kind: 'server-rack', visualKey: 'rack', footprint }],
+      },
+      costs,
+    );
+    floorTile.x = 99;
+    footprint.width = 0;
+
+    expect(mutableCatalog.facilitiesById.home?.floorTiles).toEqual([{ x: 0, y: 0 }]);
+    expect(mutableCatalog.inventoryItemsById.rack?.footprint).toEqual({ width: 1, height: 1 });
+    expect(
+      placeInventoryItem(
+        { facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }], inventory: [{ id: 'rack-1', definitionId: 'rack' }] },
+        mutableCatalog,
+        { itemId: 'rack-1', facilityId: 'home', origin: { x: 0, y: 0 } },
+      ),
+    ).toEqual(expect.objectContaining({ status: 'success' }));
+  });
+
+  it('buys inventory, rejects overlapping placement, and moves or removes placed items', () => {
+    const purchased = purchaseInventoryItem(
+      createFacilityManagementState('home'),
+      createCashState(1_500),
+      costs,
+      catalog,
+      { itemId: 'rack-1', definitionId: 'server-rack', date: DATE },
+    );
+    const placed = placeInventoryItem(purchased.state, catalog, {
+      itemId: 'rack-1',
+      facilityId: 'home',
+      origin: { x: 0, y: 0 },
+    });
+
+    const secondPurchase = purchaseInventoryItem(placed.state, purchased.cash, costs, catalog, {
+      itemId: 'rack-2',
+      definitionId: 'server-rack',
+      date: DATE,
+    });
+
+    expect(placed).toEqual(expect.objectContaining({ status: 'success', state: expect.objectContaining({ inventory: [] }) }));
+    expect(
+      placeInventoryItem(secondPurchase.state, catalog, {
+        itemId: 'rack-2',
+        facilityId: 'home',
+        origin: { x: 0, y: 0 },
+      }),
+    ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-placement' }));
+    const moved = movePlacedInventoryItem(secondPurchase.state, catalog, {
+      itemId: 'rack-1',
+      facilityId: 'home',
+      origin: { x: 1, y: 0 },
+    });
+    const removed = removePlacedInventoryItem(moved.state, {
+      itemId: 'rack-1',
+      facilityId: 'home',
+    });
+
+    expect(moved).toEqual(expect.objectContaining({ status: 'success' }));
+    expect(removed).toEqual(
+      expect.objectContaining({
+        status: 'success',
+        state: expect.objectContaining({ inventory: expect.arrayContaining([{ id: 'rack-1', definitionId: 'server-rack' }]) }),
+      }),
+    );
+  });
+
+  it('leaves cash and state unchanged when a contract or purchase cannot pay its full cost', () => {
+    const state = createFacilityManagementState('home');
+    const cash = createCashState(399);
+
+    const contract = contractFacility(state, cash, costs, catalog, {
+      facilityId: 'office-1',
+      facilityDefinitionId: 'office',
+      date: DATE,
+    });
+    const purchase = purchaseInventoryItem(state, cash, costs, catalog, {
+      itemId: 'rack-1',
+      definitionId: 'server-rack',
+      date: DATE,
+    });
+
+    expect(contract).toEqual({ status: 'rejected', reason: 'insufficient-cash', state, cash });
+    expect(purchase).toEqual({ status: 'rejected', reason: 'insufficient-cash', state, cash });
+  });
+
+  it('rejects a command that supplies a cost catalog different from the catalog used to validate resale values', () => {
+    const state = createFacilityManagementState('home');
+    const cash = createCashState(1_500);
+    const changedCosts = createCostCatalog([
+      { contentId: 'facility/office', amount: 500 },
+      { contentId: 'equipment/server-rack', amount: 100 },
+    ]);
+
+    expect(
+      purchaseInventoryItem(state, cash, changedCosts, catalog, {
+        itemId: 'rack-1', definitionId: 'server-rack', date: DATE,
+      }),
+    ).toEqual({ status: 'rejected', reason: 'cost-catalog-mismatch', state, cash });
+  });
+
+  it('keeps facilities independent, rejects out-of-bounds placement, and serializes their placement state', () => {
+    const state = {
+      facilities: [
+        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] },
+        { id: 'office-1', definitionId: 'office', placedItems: [] },
+      ],
+      inventory: [{ id: 'rack-office', definitionId: 'server-rack' }],
+    };
+    const placedInOffice = placeInventoryItem(state, catalog, {
+      itemId: 'rack-office',
+      facilityId: 'office-1',
+      origin: { x: 0, y: 0 },
+    });
+    const outside = placeInventoryItem(
+      { ...state, inventory: [{ id: 'rack-outside', definitionId: 'server-rack' }] },
+      catalog,
+      { itemId: 'rack-outside', facilityId: 'home', origin: { x: 2, y: 2 } },
+    );
+
+    expect(placedInOffice).toEqual(expect.objectContaining({ status: 'success' }));
+    expect(outside).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-placement' }));
+    expect(JSON.parse(JSON.stringify(placedInOffice.state))).toEqual(placedInOffice.state);
+  });
+
+  it('uses each item definition footprint when checking occupied tiles', () => {
+    const state = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+      inventory: [
+        { id: 'wide-1', definitionId: 'wide-rack' },
+        { id: 'rack-1', definitionId: 'server-rack' },
+      ],
+    };
+    const widePlaced = placeInventoryItem(state, catalog, {
+      itemId: 'wide-1', facilityId: 'home', origin: { x: 0, y: 0 },
+    });
+
+    expect(
+      placeInventoryItem(widePlaced.state, catalog, {
+        itemId: 'rack-1', facilityId: 'home', origin: { x: 1, y: 0 },
+      }),
+    ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-placement' }));
+  });
+
+  it('requires confirmation before release and returns all placed equipment to company inventory', () => {
+    const state = {
+      facilities: [
+        { id: 'home', definitionId: 'home', placedItems: [] },
+        {
+          id: 'office-1',
+          definitionId: 'office',
+          placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }],
+        },
+      ],
+      inventory: [],
+    };
+
+    expect(releaseFacility(state, catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
+      expect.objectContaining({ status: 'confirmation-required' }),
+    );
+    expect(releaseFacility(state, catalog, { facilityId: 'office-1', confirmed: true })).toEqual({
+      status: 'success',
+      state: {
+        facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+        inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
+      },
+    });
+  });
+
+  it('sells only inventory equipment at its data-defined resale value', () => {
+    const result = sellInventoryItem(
+      {
+        facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+        inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
+      },
+      createCashState(1_000),
+      catalog,
+      { itemId: 'rack-1', date: DATE },
+    );
+
+    expect(result).toEqual({
+      status: 'success',
+      state: { facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }], inventory: [] },
+      cash: expect.objectContaining({
+        current: 1_200,
+        history: [expect.objectContaining({ reason: CashChangeReason.EquipmentSale, amount: 200 })],
+      }),
+    });
+  });
+
+  it('rejects sale of the starting personal PC because it has no resale definition', () => {
+    const state = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+      inventory: [{ id: 'personal-pc', definitionId: 'personal-pc' }],
+    };
+
+    expect(sellInventoryItem(state, createCashState(1_000), catalog, { itemId: 'personal-pc', date: DATE })).toEqual(
+      expect.objectContaining({ status: 'rejected', reason: 'item-not-sellable' }),
+    );
+  });
+
+  it('rejects selling installed equipment until it has been returned to inventory', () => {
+    const state = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] }],
+      inventory: [],
+    };
+
+    expect(sellInventoryItem(state, createCashState(1_000), catalog, { itemId: 'rack-1', date: DATE })).toEqual(
+      expect.objectContaining({ status: 'rejected', reason: 'item-not-sellable' }),
+    );
+  });
+});
