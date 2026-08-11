@@ -3,10 +3,16 @@ import { advanceGameTime, type GameTimeEvent } from './GameTime';
 import type { GameState } from './GameState';
 import { advanceResearch, getResearchProgressDisplay, type ResearchCatalog } from './Research';
 import { getTotalResearchPower } from './Workforce';
+import { advanceGeneralCustomers, type GeneralCustomerCatalog } from './CustomerOperations';
+import { getServiceModelPerformance, type ModelBlockCatalog } from './ModelGraph';
+import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOperations';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
   readonly facilityCatalog: FacilityCatalog;
+  readonly customerCatalog?: GeneralCustomerCatalog;
+  readonly modelBlockCatalog?: ModelBlockCatalog;
+  readonly serverCatalog?: ServerCatalog;
 }
 
 export interface AdvanceRealTimeSimulationCommand {
@@ -14,6 +20,8 @@ export interface AdvanceRealTimeSimulationCommand {
   readonly elapsedRealMilliseconds: number;
   /** Contract allocation is supplied by chapter 11; until then it is always zero. */
   readonly reservedForContracts: number;
+  /** Chapter 11 supplies this when a server-capacity contract is active. */
+  readonly reservedServerCapacityPerDay?: number;
 }
 
 export interface GameSimulationResult {
@@ -53,5 +61,23 @@ export function executeGameSimulationCommand(
     totalResearchPower,
     reservedForContracts: command.reservedForContracts,
   });
-  return { state: { ...state, time: timeResult.time, research }, events: timeResult.events };
+  const withResearch = { ...state, time: timeResult.time, research };
+  if (catalogs.customerCatalog === undefined || catalogs.modelBlockCatalog === undefined || catalogs.serverCatalog === undefined) return { state: withResearch, events: timeResult.events };
+  const serviceModel = getServiceModelPerformance(withResearch.modelGraph, catalogs.modelBlockCatalog);
+  const serverCapacityPerDay = getCompanyServerCapacityPerDay(withResearch.servers, catalogs.serverCatalog);
+  let customers = withResearch.customers;
+  let cash = withResearch.cash;
+  for (const event of timeResult.events) {
+    if (event.type !== 'simulation-tick') continue;
+    const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, {
+      date: event.dateTime,
+      elapsedGameHours: 1,
+      serviceModel,
+      serverCapacityPerDay,
+      reservedServerCapacityPerDay: command.reservedServerCapacityPerDay ?? 0,
+    });
+    customers = customerResult.state;
+    cash = customerResult.cash;
+  }
+  return { state: { ...withResearch, customers, cash }, events: timeResult.events };
 }

@@ -1,4 +1,5 @@
 import { createCostCatalog } from '../domain/CostCatalog';
+import { createGeneralCustomerCatalog } from '../domain/CustomerOperations';
 import type { InventoryItemDefinition } from '../domain/Facilities';
 import { createModelBlockCatalog } from '../domain/ModelGraph';
 import { createResearchCatalog } from '../domain/Research';
@@ -6,6 +7,30 @@ import { createWorkforceCatalog } from '../domain/Workforce';
 
 /** Approved early-playtest values. Later chapters consume the other costs. */
 export const INITIAL_STARTING_CASH = 1500;
+
+/** Placeholder customer balance. Tune these values without changing customer rules. */
+export const INITIAL_GENERAL_CUSTOMER_CATALOG = createGeneralCustomerCatalog({
+  basePromotion: 1,
+  wordOfMouthPromotionPerCustomer: 0.02,
+  acquisitionPerPromotionPerDay: 12,
+  qualityRetentionPerPointPerDay: 0.005,
+  trustRetentionPerPointPerDay: 0.0001,
+  hallucinationChurnPerPointPerDay: 0.002,
+  generationSpeedRetentionPerPointPerDay: 0.002,
+  contextWindowRetentionPerPointPerDay: 0.001,
+  baseDailyChurnRate: 0.02,
+  requestsPerCustomerPerDay: 1,
+  minimumModelServerLoad: 1,
+  fixedRevenuePerProcessedRequest: 3,
+  capacityLimitedGrowthMultiplier: 0.5,
+  initialTrust: 50,
+  stableTrustPerGameHour: 0.02,
+  overloadRecoveryPerGameHour: 1,
+  overloadStages: [
+    { id: 'response-delay', minimumOverloadRatio: 0.1, minimumConsecutiveGameHours: 24, customerChurnRatePerDay: 0.03, trustChangePerGameHour: -0.1 },
+    { id: 'outage', minimumOverloadRatio: 0.5, minimumConsecutiveGameHours: 72, customerChurnRatePerDay: 0.12, trustChangePerGameHour: -0.3 },
+  ],
+});
 
 export const INITIAL_COST_CATALOG = createCostCatalog([
   { contentId: 'research/tutorial-basic', amount: 100 },

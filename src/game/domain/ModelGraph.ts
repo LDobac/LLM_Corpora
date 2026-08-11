@@ -141,6 +141,11 @@ export function getModelGraphDisplay(state: ModelGraphState, research: ResearchS
   };
 }
 
+/** The only model performance that customer simulation may consume. */
+export function getServiceModelPerformance(state: ModelGraphState, catalog: ModelBlockCatalog): ModelBlockStats | null {
+  return state.service === null ? null : getConfigurationPerformance(state.service, catalog, state.service.enhancementSnapshotByContentId);
+}
+
 export function placeModelBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly blockId: string; readonly slotId: string; readonly confirmed?: boolean }): ModelGraphResult {
   const block = catalog.blocksById[command.blockId];
   if (block === undefined || !research.unlockedContentIds.includes(block.contentId)) return reject(state, block === undefined ? 'unknown-model-block-or-slot' : 'model-block-not-unlocked');

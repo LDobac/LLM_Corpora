@@ -5,8 +5,11 @@ import { createFacilityCatalog } from './Facilities';
 import { executeGameTimeCommand } from './GameTime';
 import { createInitialGameState } from './GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from './GameSimulation';
-import { createResearchCatalog, createResearchState, startResearch } from './Research';
+import { advanceResearch, createResearchCatalog, createResearchState, startResearch } from './Research';
+import { applyEditingModel, placeModelBlock } from './ModelGraph';
 import { dismissResearcher } from './Workforce';
+import { createServerCatalog } from './ServerOperations';
+import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 
 const costs = createCostCatalog([{ contentId: 'research/tutorial', amount: 100 }]);
 const researchCatalog = createResearchCatalog([
@@ -77,5 +80,54 @@ describe('game simulation research command', () => {
 
     expect(result.state.research.activeResearch).toEqual({ researchId: 'tutorial', progress: 3 });
     expect(result.events.filter((event) => event.type === 'simulation-tick')).toHaveLength(1);
+  });
+
+  it('automatically turns service-model customer demand into fixed-price revenue on game-time ticks', () => {
+    const facilityCatalog = createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      inventoryItems: [],
+    }, INITIAL_RESEARCH_CATALOG.costs);
+    const serverCatalog = createServerCatalog({ personalPcCapacityPerDay: 15, racks: [], servers: [] }, facilityCatalog);
+    const started = startResearch(createResearchState(), createCashState(1_500), INITIAL_RESEARCH_CATALOG, { researchId: 'tutorial-basic', date, confirmed: true });
+    if (started.status !== 'success') throw new Error('test setup failed');
+    const research = advanceResearch(started.state, INITIAL_RESEARCH_CATALOG, { elapsedGameHours: 120, totalResearchPower: 1, reservedForContracts: 0 });
+    let modelGraph = createInitialGameState().modelGraph;
+    for (const command of [
+      { blockId: 'starter-input', slotId: 'input-representation' },
+      { blockId: 'starter-core', slotId: 'core-architecture' },
+      { blockId: 'starter-output', slotId: 'output-generation' },
+    ]) {
+      const result = placeModelBlock(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG, { ...command, confirmed: true });
+      if (result.status !== 'success') throw new Error('test setup failed');
+      modelGraph = result.state;
+    }
+    const applied = applyEditingModel(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG);
+    if (applied.status !== 'success') throw new Error('test setup failed');
+    const initial = createInitialGameState();
+    const serving = {
+      ...initial, cash: started.cash, research, modelGraph: applied.state,
+      time: executeGameTimeCommand(initial.time, { type: 'time/set-speed', speed: 1 }),
+    };
+    const catalogs = {
+      researchCatalog: INITIAL_RESEARCH_CATALOG, facilityCatalog, customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, serverCatalog,
+    };
+    const batched = executeGameSimulationCommand(serving, catalogs, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0,
+    });
+    let tickByTick = serving;
+    for (let index = 0; index < 24; index += 1) {
+      tickByTick = executeGameSimulationCommand(tickByTick, catalogs, {
+        type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
+      }).state;
+    }
+    const twoDays = executeGameSimulationCommand(serving, catalogs, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 60_000, reservedForContracts: 0,
+    });
+
+    expect(batched.state).toEqual(tickByTick);
+    expect(batched.state.customers.customerCount).toBeGreaterThan(0);
+    expect(batched.state.cash.current).toBeGreaterThan(started.cash.current);
+    expect([...new Set(twoDays.state.cash.history.map((entry) => entry.date.day))]).toEqual([3, 4, 5]);
   });
 });

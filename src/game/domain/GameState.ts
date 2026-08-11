@@ -1,5 +1,6 @@
-import { INITIAL_STARTING_CASH, INITIAL_WORKFORCE_CATALOG } from '../content/InitialGameContent';
+import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_STARTING_CASH, INITIAL_WORKFORCE_CATALOG } from '../content/InitialGameContent';
 import { createCashState, type CashState } from './Cash';
+import { createGeneralCustomerState, type GeneralCustomerState } from './CustomerOperations';
 import { createFacilityManagementState, type FacilityManagementState } from './Facilities';
 import { createServerOperationsState, type ServerOperationsState } from './ServerOperations';
 import { createInitialGameTime, type GameTimeState } from './GameTime';
@@ -46,6 +47,7 @@ export interface GameState {
   readonly servers: ServerOperationsState;
   readonly research: ResearchState;
   readonly modelGraph: ModelGraphState;
+  readonly customers: GeneralCustomerState;
   readonly workforce: WorkforceState;
   readonly people: readonly PersonState[];
   readonly equipment: readonly EquipmentState[];
@@ -64,6 +66,7 @@ export function createInitialGameState(
     servers: createServerOperationsState(),
     research: createResearchState(),
     modelGraph: createModelGraphState(),
+    customers: createGeneralCustomerState(INITIAL_GENERAL_CUSTOMER_CATALOG),
     workforce: createWorkforceState(INITIAL_WORKFORCE_CATALOG, random),
     people: [{ id: 'founder', role: 'founder' }],
     equipment: [

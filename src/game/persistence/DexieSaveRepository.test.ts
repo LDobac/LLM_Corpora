@@ -16,16 +16,17 @@ afterEach(async () => {
   await Dexie.delete(SAVE_DATABASE_NAME);
   await Dexie.delete('office-tycoon-v2');
   await Dexie.delete('office-tycoon-v3');
+  await Dexie.delete('office-tycoon-v4');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts from empty slots instead of loading incompatible v3 development saves', async () => {
-    const legacy = new Dexie('office-tycoon-v3');
+  it('starts from empty slots instead of loading incompatible v4 development saves without customer state', async () => {
+    const legacy = new Dexie('office-tycoon-v4');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({
       id: 'slot-1',
       savedGame: {
-        state: { ...createInitialGameState(), modelGraph: undefined },
+        state: { ...createInitialGameState(), customers: undefined },
         lastSavedAt: 1000,
       },
     });
@@ -183,5 +184,25 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { workforce: state.workforce } });
+  });
+
+  it('round-trips aggregate customer demand, trust, and overload state', async () => {
+    const repository = new DexieSaveRepository();
+    const state = {
+      ...createInitialGameState(),
+      customers: {
+        customerCount: 24,
+        trust: 42.5,
+        overload: { consecutiveGameHours: 26, stage: 'response-delay' as const },
+        lastDemandRequestsPerDay: 24,
+        lastProcessedRequestsPerDay: 15,
+        lastUnprocessedRequestsPerDay: 9,
+        lastRevenuePerDay: 45,
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { customers: state.customers } });
   });
 });

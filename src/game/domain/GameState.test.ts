@@ -23,6 +23,15 @@ describe('createInitialGameState', () => {
         editing: { installations: [], enhancementSnapshotByContentId: {} },
         service: null,
       },
+      customers: {
+        customerCount: 0,
+        trust: 50,
+        overload: { consecutiveGameHours: 0, stage: 'normal' },
+        lastDemandRequestsPerDay: 0,
+        lastProcessedRequestsPerDay: 0,
+        lastUnprocessedRequestsPerDay: 0,
+        lastRevenuePerDay: 0,
+      },
       workforce: {
         founder: { id: 'founder', researchPower: 1 },
         researchers: [],
