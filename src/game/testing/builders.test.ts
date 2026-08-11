@@ -7,7 +7,7 @@ describe('game test builders', () => {
 
     expect(buildGameState({ status: 'bankrupt' })).toMatchObject({
       status: 'bankrupt',
-      cash: 1500,
+      cash: { current: 1500 },
     });
     expect(dependencies.clock.now()).toBe(42);
     expect(dependencies.random.next()).toBe(0.1);

@@ -7,7 +7,7 @@ describe('createInitialGameState', () => {
 
     expect(state).toEqual({
       status: 'active',
-      cash: 1500,
+      cash: { current: 1500, history: [] },
       facilities: [{ id: 'home', type: 'home' }],
       people: [{ id: 'founder', role: 'founder' }],
       equipment: [
@@ -21,6 +21,11 @@ describe('createInitialGameState', () => {
       tutorial: {
         status: 'active',
         step: 'check-starting-state',
+      },
+      time: {
+        speed: 0,
+        elapsedGameHours: 0,
+        elapsedGameHourProgressNanoseconds: 0,
       },
     });
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);

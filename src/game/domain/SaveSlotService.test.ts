@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialGameState } from './GameState';
+import { createCashState } from './Cash';
 import { createNewGameInSlot, listSaveSlots, loadGameFromSlot } from './SaveSlotService';
 import { createFixedDomainDependencies } from '../testing/builders';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
@@ -13,15 +14,15 @@ describe('save slots', () => {
     await createNewGameInSlot(repository, 'slot-1', clock);
     await createNewGameInSlot(repository, 'slot-2', clock);
     await createNewGameInSlot(repository, 'slot-3', clock);
-    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: 900 }, 1100);
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(900) }, 1100);
     await repository.saveSlot(
       'slot-2',
-      { ...createInitialGameState(), cash: 1200, tutorial: { status: 'skipped' } },
+      { ...createInitialGameState(), cash: createCashState(1200), tutorial: { status: 'skipped' } },
       1200,
     );
     await repository.saveSlot(
       'slot-3',
-      { ...createInitialGameState(), cash: 400, status: 'bankrupt' },
+      { ...createInitialGameState(), cash: createCashState(400), status: 'bankrupt' },
       1300,
     );
 
@@ -32,19 +33,19 @@ describe('save slots', () => {
     ]);
     expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
       ok: true,
-      state: expect.objectContaining({ cash: 900 }),
+      state: expect.objectContaining({ cash: { current: 900, history: [] } }),
       lastSavedAt: 1100,
     });
     expect(await loadGameFromSlot(repository, 'slot-2')).toEqual({
       ok: true,
       state: expect.objectContaining({
-        cash: 1200,
+        cash: { current: 1200, history: [] },
         tutorial: { status: 'skipped' },
       }),
       lastSavedAt: 1200,
     });
     expect(await repository.loadSlot('slot-3')).toEqual({
-      state: expect.objectContaining({ cash: 400, status: 'bankrupt' }),
+      state: expect.objectContaining({ cash: { current: 400, history: [] }, status: 'bankrupt' }),
       lastSavedAt: 1300,
     });
   });
