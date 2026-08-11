@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { createCashState } from './Cash';
+import { createCostCatalog } from './CostCatalog';
+import {
+  advanceResearch,
+  createResearchCatalog,
+  createResearchState,
+  getResearchTreeDisplay,
+  getResearchProgressDisplay,
+  getResearchStartConfirmationDisplay,
+  startResearch,
+} from './Research';
+
+const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
+const costs = createCostCatalog([
+  { contentId: 'research/basic', amount: 100 },
+  { contentId: 'research/advanced', amount: 600 },
+]);
+const catalog = createResearchCatalog([
+  {
+    id: 'basic', costContentId: 'research/basic', requiredResearchPoints: 10,
+    prerequisiteIds: [], rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }],
+  },
+  {
+    id: 'advanced', costContentId: 'research/advanced', requiredResearchPoints: 20,
+    prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }],
+  },
+], costs);
+
+describe('research', () => {
+  it('rejects cyclic research prerequisites so every data-defined tree is reachable', () => {
+    expect(() => createResearchCatalog([
+      { id: 'first', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['second'], rewards: [] },
+      { id: 'second', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['first'], rewards: [] },
+    ], costs)).toThrow("Cyclic research prerequisites");
+  });
+
+  it('shows every fixed tree node, including locked nodes and their data-defined rewards', () => {
+    const display = getResearchTreeDisplay(createResearchState(), catalog);
+
+    expect(display).toEqual([
+      expect.objectContaining({ id: 'basic', status: 'available', requiredResearchPoints: 10, rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] }),
+      expect.objectContaining({ id: 'advanced', status: 'locked', prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] }),
+    ]);
+  });
+
+  it('requires confirmation with a cost, reward, and time preview before charging research cost', () => {
+    const state = createResearchState();
+    const locked = startResearch(state, createCashState(1_000), catalog, { researchId: 'advanced', date });
+    const insufficient = startResearch(state, createCashState(99), catalog, { researchId: 'basic', date, confirmed: true });
+    const awaitingConfirmation = startResearch(state, createCashState(100), catalog, { researchId: 'basic', date, confirmed: false });
+    const started = startResearch(state, createCashState(100), catalog, { researchId: 'basic', date, confirmed: true });
+
+    expect(locked).toEqual(expect.objectContaining({ status: 'rejected', reason: 'research-prerequisites-not-met', state }));
+    expect(insufficient).toEqual(expect.objectContaining({ status: 'rejected', reason: 'insufficient-cash', state, cash: createCashState(99) }));
+    expect(awaitingConfirmation).toEqual(expect.objectContaining({ status: 'confirmation-required', state, cash: createCashState(100) }));
+    expect(getResearchStartConfirmationDisplay(state, catalog, 'basic', 2, 0)).toEqual({
+      researchId: 'basic', cost: 100, requiredResearchPoints: 10,
+      availableResearchPower: 2, estimatedGameHours: 5,
+      rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }],
+    });
+    expect(started).toEqual(expect.objectContaining({ status: 'success', cash: expect.objectContaining({ current: 0 }), state: expect.objectContaining({ activeResearch: { researchId: 'basic', progress: 0 } }) }));
+    expect(startResearch(started.state, started.cash, catalog, { researchId: 'basic', date, confirmed: true }))
+      .toEqual(expect.objectContaining({ status: 'rejected', reason: 'research-already-active' }));
+  });
+
+  it('uses only available research power, adapts estimated completion, completes once, and does not carry excess into later research', () => {
+    const started = startResearch(createResearchState(), createCashState(100), catalog, { researchId: 'basic', date, confirmed: true });
+    const pausedByContract = advanceResearch(started.state, catalog, { elapsedGameHours: 5, totalResearchPower: 2, reservedForContracts: 2 });
+    const partial = advanceResearch(started.state, catalog, { elapsedGameHours: 3, totalResearchPower: 2, reservedForContracts: 0 });
+    const completed = advanceResearch(partial, catalog, { elapsedGameHours: 10, totalResearchPower: 2, reservedForContracts: 0 });
+
+    expect(pausedByContract).toBe(started.state);
+    expect(getResearchProgressDisplay(started.state, catalog, 1, 0)?.estimatedRemainingGameHours).toBe(10);
+    expect(getResearchProgressDisplay(started.state, catalog, 4, 0)?.estimatedRemainingGameHours).toBe(3);
+    expect(getResearchProgressDisplay(partial, catalog, 2, 0)).toEqual({ researchId: 'basic', progress: 6, requiredResearchPoints: 10, availableResearchPower: 2, estimatedRemainingGameHours: 2 });
+    expect(completed).toEqual(expect.objectContaining({ activeResearch: null, completedResearchIds: ['basic'], unlockedContentIds: ['block/input-starter'] }));
+    expect(advanceResearch(completed, catalog, { elapsedGameHours: 100, totalResearchPower: 99, reservedForContracts: 0 })).toBe(completed);
+  });
+
+  it('never turns invalid or negative research and contract values into progress', () => {
+    const started = startResearch(createResearchState(), createCashState(100), catalog, { researchId: 'basic', date, confirmed: true });
+
+    expect(advanceResearch(started.state, catalog, { elapsedGameHours: 1, totalResearchPower: 1, reservedForContracts: -99 })).toBe(started.state);
+    expect(advanceResearch(started.state, catalog, { elapsedGameHours: 1, totalResearchPower: -1, reservedForContracts: 0 })).toBe(started.state);
+    expect(getResearchProgressDisplay(started.state, catalog, Number.NaN, 0)?.availableResearchPower).toBe(0);
+  });
+
+  it('applies data-defined enhancement rewards only after their prerequisite research completes', () => {
+    const basicStarted = startResearch(createResearchState(), createCashState(700), catalog, { researchId: 'basic', date, confirmed: true });
+    const basicDone = advanceResearch(basicStarted.state, catalog, { elapsedGameHours: 10, totalResearchPower: 1, reservedForContracts: 0 });
+    const advancedStarted = startResearch(basicDone, basicStarted.cash, catalog, { researchId: 'advanced', date, confirmed: true });
+    const advancedDone = advanceResearch(advancedStarted.state, catalog, { elapsedGameHours: 20, totalResearchPower: 1, reservedForContracts: 0 });
+
+    expect(advancedDone.enhancementsByContentId).toEqual({ 'block/input-starter': ['input-v2'] });
+    expect(startResearch(advancedDone, advancedStarted.cash, catalog, { researchId: 'advanced', date, confirmed: true }))
+      .toEqual(expect.objectContaining({ status: 'rejected', reason: 'research-already-completed' }));
+  });
+});

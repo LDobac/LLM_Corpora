@@ -1,5 +1,6 @@
 import { createCostCatalog } from '../domain/CostCatalog';
 import type { InventoryItemDefinition } from '../domain/Facilities';
+import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 
 /** Approved early-playtest values. Later chapters consume the other costs. */
@@ -27,6 +28,21 @@ export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({
     { rank: 5, researchPower: 5, monthlySalary: { min: 1_000, max: 1_200 }, hiringCostContentId: 'researcher/hire' },
   ],
 }, INITIAL_COST_CATALOG);
+
+/**
+ * Research is content data: new nodes can declare prerequisites, cost, work,
+ * and rewards here without changing the research rules. Block rewards start in
+ * chapter 8, once the block identifiers are defined.
+ */
+export const INITIAL_RESEARCH_CATALOG = createResearchCatalog([
+  {
+    id: 'tutorial-basic',
+    costContentId: 'research/tutorial-basic',
+    requiredResearchPoints: 120,
+    prerequisiteIds: [],
+    rewards: [],
+  },
+], INITIAL_COST_CATALOG);
 
 /** Placeholder furniture content; footprint, price, range, and bonuses are data, not rules. */
 export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [

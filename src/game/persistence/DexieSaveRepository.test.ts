@@ -3,13 +3,33 @@ import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createInitialGameState } from '../domain/GameState';
 import { createCashState } from '../domain/Cash';
+import { createCostCatalog } from '../domain/CostCatalog';
+import { createFacilityCatalog } from '../domain/Facilities';
+import { executeGameTimeCommand } from '../domain/GameTime';
+import { executeGameSimulationCommand } from '../domain/GameSimulation';
+import { createResearchCatalog, createResearchState, startResearch } from '../domain/Research';
 import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
 
 afterEach(async () => {
   await Dexie.delete(SAVE_DATABASE_NAME);
+  await Dexie.delete('office-tycoon-v2');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts from empty slots instead of loading incompatible v2 development saves', async () => {
+    const legacy = new Dexie('office-tycoon-v2');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: { ...createInitialGameState(), research: undefined },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('persists slots independently from player-wide settings', async () => {
     const repository = new DexieSaveRepository();
     await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(700) }, 1000);
@@ -73,6 +93,46 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { servers: state.servers } });
+  });
+
+  it('round-trips valid active research and rewards, then resumes on the next simulation tick', async () => {
+    const repository = new DexieSaveRepository();
+    const costs = createCostCatalog([
+      { contentId: 'research/first', amount: 50 },
+      { contentId: 'research/second', amount: 50 },
+    ]);
+    const researchCatalog = createResearchCatalog([
+      { id: 'first', costContentId: 'research/first', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] },
+      { id: 'second', costContentId: 'research/second', requiredResearchPoints: 10, prerequisiteIds: ['first'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] },
+    ], costs);
+    const facilityCatalog = createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      inventoryItems: [],
+    }, costs);
+    const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
+    const first = startResearch(createResearchState(), createCashState(100), researchCatalog, { researchId: 'first', date, confirmed: true });
+    if (first.status !== 'success') throw new Error('test setup failed');
+    const initial = createInitialGameState();
+    const firstDone = executeGameSimulationCommand({
+      ...initial, cash: first.cash, research: first.state,
+      time: executeGameTimeCommand(initial.time, { type: 'time/set-speed', speed: 1 }),
+    }, { researchCatalog, facilityCatalog }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
+    const second = startResearch(firstDone.state.research, firstDone.state.cash, researchCatalog, { researchId: 'second', date, confirmed: true });
+    if (second.status !== 'success') throw new Error('test setup failed');
+    const partial = executeGameSimulationCommand({ ...firstDone.state, cash: second.cash, research: second.state }, { researchCatalog, facilityCatalog }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
+    });
+
+    await repository.saveSlot('slot-1', partial.state, 1000);
+    const restored = await repository.loadSlot('slot-1');
+    if (restored === null) throw new Error('test setup failed');
+    const resumed = executeGameSimulationCommand(restored.state, { researchCatalog, facilityCatalog }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
+    });
+
+    expect(restored.state.research).toEqual(partial.state.research);
+    expect(restored.state.research).toMatchObject({ unlockedContentIds: ['block/input-starter'], activeResearch: { researchId: 'second', progress: 1 } });
+    expect(resumed.state.research.activeResearch).toEqual({ researchId: 'second', progress: 2 });
   });
 
   it('round-trips individual researcher pay and seat assignment', async () => {

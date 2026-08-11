@@ -6,7 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-export const SAVE_DATABASE_NAME = 'office-tycoon-v2';
+/** New required research state makes all prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v3';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

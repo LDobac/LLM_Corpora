@@ -13,6 +13,12 @@ describe('createInitialGameState', () => {
         inventory: [],
       },
       servers: { installedServers: [] },
+      research: {
+        completedResearchIds: [],
+        unlockedContentIds: [],
+        enhancementsByContentId: {},
+        activeResearch: null,
+      },
       workforce: {
         founder: { id: 'founder', researchPower: 1 },
         researchers: [],

@@ -4,6 +4,7 @@ import { createFacilityManagementState, type FacilityManagementState } from './F
 import { createServerOperationsState, type ServerOperationsState } from './ServerOperations';
 import { createInitialGameTime, type GameTimeState } from './GameTime';
 import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
+import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
 
 export type GameStatus = 'active' | 'bankrupt';
@@ -42,6 +43,7 @@ export interface GameState {
   readonly cash: CashState;
   readonly facilities: FacilityManagementState;
   readonly servers: ServerOperationsState;
+  readonly research: ResearchState;
   readonly workforce: WorkforceState;
   readonly people: readonly PersonState[];
   readonly equipment: readonly EquipmentState[];
@@ -58,6 +60,7 @@ export function createInitialGameState(
     cash: createCashState(INITIAL_STARTING_CASH),
     facilities: createFacilityManagementState('home'),
     servers: createServerOperationsState(),
+    research: createResearchState(),
     workforce: createWorkforceState(INITIAL_WORKFORCE_CATALOG, random),
     people: [{ id: 'founder', role: 'founder' }],
     equipment: [
