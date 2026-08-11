@@ -16,6 +16,7 @@ import {
 import { createCashState } from './Cash';
 import { createCostCatalog } from './CostCatalog';
 import { createFacilityCatalog } from './Facilities';
+import { createInitialGameState } from './GameState';
 
 const costs = createCostCatalog([
   { contentId: 'equipment/server-rack', amount: 400 },
@@ -141,7 +142,7 @@ describe('server operations', () => {
       inventory: [],
     };
     const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-office' }] };
-    const result = releaseFacilityWithServers(facilities, operations, facilityCatalog, { facilityId: 'office', confirmed: true });
+    const result = releaseFacilityWithServers(facilities, operations, createInitialGameState().workforce, facilityCatalog, { facilityId: 'office', confirmed: true });
 
     expect(result).toEqual(expect.objectContaining({ status: 'success', facilities: expect.objectContaining({ inventory: expect.arrayContaining([{ id: 'server-1', definitionId: 'beginner-server' }]) }) }));
     expect(getCompanyServerCapacityPerDay(result.operations, catalog)).toBe(15);
@@ -155,8 +156,8 @@ describe('server operations', () => {
     };
     const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };
 
-    expect(removeServerRack(facilities, operations, { facilityId: 'home', itemId: 'rack-1' }))
-      .toEqual({ status: 'rejected', reason: 'rack-has-installed-servers', facilities, operations });
+    expect(removeServerRack(facilities, operations, createInitialGameState().workforce, { facilityId: 'home', itemId: 'rack-1' }))
+      .toEqual(expect.objectContaining({ status: 'rejected', reason: 'rack-has-installed-servers', facilities, operations }));
   });
 
   it('rejects a server catalog whose equipment definitions do not match the facility catalog', () => {

@@ -1,5 +1,5 @@
 import { createInitialGameState, type GameState } from './GameState';
-import type { GameClock } from './DomainDependencies';
+import type { DomainDependencies } from './DomainDependencies';
 import { assertSaveSlotId, SAVE_SLOT_IDS, type SaveSlotId } from './SaveSlots';
 import type { SaveRepository } from '../persistence/SaveRepository';
 
@@ -37,7 +37,7 @@ export async function listSaveSlots(
 export async function createNewGameInSlot(
   repository: SaveRepository,
   slotId: SaveSlotId,
-  clock: GameClock,
+  dependencies: Pick<DomainDependencies, 'clock' | 'random'>,
 ): Promise<CreateNewGameResult> {
   assertSaveSlotId(slotId);
 
@@ -45,8 +45,8 @@ export async function createNewGameInSlot(
     return { ok: false, reason: 'slot-occupied' };
   }
 
-  const state = createInitialGameState(await repository.loadPlayerSettings());
-  await repository.saveSlot(slotId, state, clock.now());
+  const state = createInitialGameState(await repository.loadPlayerSettings(), () => dependencies.random.next());
+  await repository.saveSlot(slotId, state, dependencies.clock.now());
   return { ok: true, state };
 }
 

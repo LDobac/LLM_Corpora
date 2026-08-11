@@ -2,6 +2,7 @@ import { CashChangeReason, attemptContentExpense, recordCashIncome, type CashSta
 import { getContentCost, type CostCatalog } from './CostCatalog';
 import type { GameDate } from './GameTime';
 import type { ServerOperationsState } from './ServerOperations';
+import { unassignResearchersFromSeatItems, type WorkforceState } from './Workforce';
 
 export interface TileCoordinate {
   readonly x: number;
@@ -24,6 +25,15 @@ export interface FacilityDefinition {
 
 export type InventoryItemKind = 'server' | 'server-rack' | 'furniture';
 
+export type WorkforceEffectDefinition =
+  | { readonly type: 'research-seat' }
+  | {
+      readonly type: 'research-bonus';
+      readonly rangeTiles: number;
+      readonly researchPowerBonus: number;
+      readonly distance: 'manhattan';
+    };
+
 export interface InventoryItemDefinition {
   readonly id: string;
   readonly kind: InventoryItemKind;
@@ -31,6 +41,7 @@ export interface InventoryItemDefinition {
   readonly purchaseCostContentId?: string;
   readonly resaleValue?: number;
   readonly footprint?: TileFootprint;
+  readonly workforceEffect?: WorkforceEffectDefinition;
 }
 
 export interface FacilityCatalogInput {
@@ -99,9 +110,9 @@ export type FacilityCommandResult =
   | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState };
 
 export type FacilityServerCommandResult =
-  | { readonly status: 'success'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState }
-  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState; readonly operations: ServerOperationsState }
-  | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState };
+  | { readonly status: 'success'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
+  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
+  | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState };
 
 export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
   for (const definition of input.facilities) {
@@ -129,6 +140,7 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
         throw new Error(`Invalid resale value for item '${definition.id}'.`);
       }
     }
+    validateWorkforceEffect(definition);
   }
   return Object.freeze({
     costs,
@@ -144,6 +156,9 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
         ...(definition.footprint === undefined
           ? {}
           : { footprint: Object.freeze({ ...definition.footprint }) }),
+        ...(definition.workforceEffect === undefined
+          ? {}
+          : { workforceEffect: Object.freeze({ ...definition.workforceEffect }) }),
       })),
     ),
   });
@@ -322,15 +337,16 @@ export function movePlacedInventoryItem(
 export function removePlacedInventoryItem(
   state: FacilityManagementState,
   operations: ServerOperationsState,
+  workforce: WorkforceState,
   command: { readonly facilityId: string; readonly itemId: string },
 ): FacilityServerCommandResult {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
   const placedItem = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
   if (facility === undefined || placedItem === undefined) {
-    return rejectServerCommand(state, operations, 'unknown-placed-item');
+    return rejectServerCommand(state, operations, workforce, 'unknown-placed-item');
   }
   if (operations.installedServers.some((server) => server.rackItemId === command.itemId)) {
-    return rejectServerCommand(state, operations, 'rack-has-installed-servers');
+    return rejectServerCommand(state, operations, workforce, 'rack-has-installed-servers');
   }
 
   return {
@@ -350,24 +366,26 @@ export function removePlacedInventoryItem(
       ],
     },
     operations,
+    workforce: unassignResearchersFromSeatItems(workforce, [placedItem.itemId]),
   };
 }
 
 export function releaseFacility(
   state: FacilityManagementState,
   operations: ServerOperationsState,
+  workforce: WorkforceState,
   catalog: FacilityCatalog,
   command: { readonly facilityId: string; readonly confirmed: boolean },
 ): FacilityServerCommandResult {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
   if (facility === undefined) {
-    return rejectServerCommand(state, operations, 'unknown-facility');
+    return rejectServerCommand(state, operations, workforce, 'unknown-facility');
   }
   if (catalog.facilitiesById[facility.definitionId]?.releasable !== true) {
-    return rejectServerCommand(state, operations, 'starting-facility-cannot-be-released');
+    return rejectServerCommand(state, operations, workforce, 'starting-facility-cannot-be-released');
   }
   if (!command.confirmed) {
-    return { status: 'confirmation-required', state, operations };
+    return { status: 'confirmation-required', state, operations, workforce };
   }
 
   const returnedItems = facility.placedItems.map((placedItem) => ({
@@ -392,6 +410,7 @@ export function releaseFacility(
       ],
     },
     operations: { installedServers: operations.installedServers.filter((server) => !rackItemIds.has(server.rackItemId)) },
+    workforce: unassignResearchersFromSeatItems(workforce, facility.placedItems.map((item) => item.itemId)),
   };
 }
 
@@ -485,6 +504,20 @@ function validateFootprint(footprint: TileFootprint, label: string): void {
   }
 }
 
+function validateWorkforceEffect(definition: InventoryItemDefinition): void {
+  const effect = definition.workforceEffect;
+  if (effect === undefined) return;
+  if (definition.kind !== 'furniture' || definition.footprint === undefined) {
+    throw new Error(`Workforce effect item '${definition.id}' must be placeable furniture.`);
+  }
+  if (effect.type === 'research-bonus' && (
+    !Number.isInteger(effect.rangeTiles) || effect.rangeTiles < 0 ||
+    !Number.isFinite(effect.researchPowerBonus) || effect.researchPowerBonus <= 0
+  )) {
+    throw new Error(`Invalid workforce bonus for item '${definition.id}'.`);
+  }
+}
+
 function rejectCashCommand(
   state: FacilityManagementState,
   cash: CashState,
@@ -500,7 +533,8 @@ function rejectCommand(state: FacilityManagementState, reason: string): Facility
 function rejectServerCommand(
   state: FacilityManagementState,
   operations: ServerOperationsState,
+  workforce: WorkforceState,
   reason: string,
 ): FacilityServerCommandResult {
-  return { status: 'rejected', reason, state, operations };
+  return { status: 'rejected', reason, state, operations, workforce };
 }

@@ -1,9 +1,10 @@
-import { INITIAL_STARTING_CASH } from '../content/InitialGameContent';
+import { INITIAL_STARTING_CASH, INITIAL_WORKFORCE_CATALOG } from '../content/InitialGameContent';
 import { createCashState, type CashState } from './Cash';
 import { createFacilityManagementState, type FacilityManagementState } from './Facilities';
 import { createServerOperationsState, type ServerOperationsState } from './ServerOperations';
 import { createInitialGameTime, type GameTimeState } from './GameTime';
 import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
+import { createWorkforceState, type WorkforceState } from './Workforce';
 
 export type GameStatus = 'active' | 'bankrupt';
 
@@ -41,6 +42,7 @@ export interface GameState {
   readonly cash: CashState;
   readonly facilities: FacilityManagementState;
   readonly servers: ServerOperationsState;
+  readonly workforce: WorkforceState;
   readonly people: readonly PersonState[];
   readonly equipment: readonly EquipmentState[];
   readonly tutorial: TutorialState;
@@ -49,12 +51,14 @@ export interface GameState {
 
 export function createInitialGameState(
   playerSettings: PlayerSettings = DEFAULT_PLAYER_SETTINGS,
+  random: () => number = Math.random,
 ): GameState {
   return {
     status: 'active',
     cash: createCashState(INITIAL_STARTING_CASH),
     facilities: createFacilityManagementState('home'),
     servers: createServerOperationsState(),
+    workforce: createWorkforceState(INITIAL_WORKFORCE_CATALOG, random),
     people: [{ id: 'founder', role: 'founder' }],
     equipment: [
       {

@@ -7,6 +7,7 @@ import {
   type FacilityManagementState,
 } from './Facilities';
 import type { GameDate } from './GameTime';
+import type { WorkforceState } from './Workforce';
 
 export interface ServerRackDefinition {
   readonly definitionId: string;
@@ -42,6 +43,10 @@ export type ServerOperationResult =
   | { readonly status: 'success'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState }
   | { readonly status: 'rejected'; readonly reason: string; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState };
 
+export type ServerRackRemovalResult =
+  | { readonly status: 'success'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
+  | { readonly status: 'rejected'; readonly reason: string; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState };
+
 export type ServerPurchaseResult =
   | {
       readonly status: 'success';
@@ -56,9 +61,9 @@ export type ServerPurchaseResult =
     };
 
 export type ReleaseFacilityWithServersResult =
-  | { readonly status: 'success'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState }
-  | { readonly status: 'rejected'; readonly reason: string; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState }
-  | { readonly status: 'confirmation-required'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState };
+  | { readonly status: 'success'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
+  | { readonly status: 'rejected'; readonly reason: string; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
+  | { readonly status: 'confirmation-required'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState };
 
 export function createServerCatalog(input: {
   readonly personalPcCapacityPerDay: number;
@@ -227,20 +232,22 @@ export function purchaseServerRack(
 export function releaseFacilityWithServers(
   facilities: FacilityManagementState,
   operations: ServerOperationsState,
+  workforce: WorkforceState,
   facilityCatalog: FacilityCatalog,
   command: { readonly facilityId: string; readonly confirmed: boolean },
 ): ReleaseFacilityWithServersResult {
-  const released = releaseFacility(facilities, operations, facilityCatalog, command);
+  const released = releaseFacility(facilities, operations, workforce, facilityCatalog, command);
   if (released.status === 'confirmation-required') {
-    return { status: 'confirmation-required', facilities, operations };
+    return { status: 'confirmation-required', facilities, operations, workforce };
   }
   if ('reason' in released) {
-    return { status: 'rejected', reason: released.reason, facilities, operations };
+    return { status: 'rejected', reason: released.reason, facilities, operations, workforce };
   }
   return {
     status: 'success',
     facilities: released.state,
     operations: released.operations,
+    workforce: released.workforce,
   };
 }
 
@@ -248,14 +255,15 @@ export function releaseFacilityWithServers(
 export function removeServerRack(
   facilities: FacilityManagementState,
   operations: ServerOperationsState,
+  workforce: WorkforceState,
   command: { readonly facilityId: string; readonly itemId: string },
-): ServerOperationResult {
-  const result = removePlacedInventoryItem(facilities, operations, command);
+): ServerRackRemovalResult {
+  const result = removePlacedInventoryItem(facilities, operations, workforce, command);
   if (result.status === 'success') {
-    return { status: 'success', facilities: result.state, operations: result.operations };
+    return { status: 'success', facilities: result.state, operations: result.operations, workforce: result.workforce };
   }
   if ('reason' in result) {
-    return { status: 'rejected', reason: result.reason, facilities: result.state, operations: result.operations };
+    return { status: 'rejected', reason: result.reason, facilities: result.state, operations: result.operations, workforce: result.workforce };
   }
   throw new Error('Removing a placed inventory item cannot require confirmation.');
 }

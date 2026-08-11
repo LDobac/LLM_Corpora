@@ -13,6 +13,7 @@ import {
   sellInventoryItem,
 } from './Facilities';
 import { createServerOperationsState } from './ServerOperations';
+import { createInitialGameState } from './GameState';
 
 const DATE = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 const costs = createCostCatalog([
@@ -96,9 +97,9 @@ describe('facility management', () => {
       facilityDefinitionId: 'office',
       date: DATE,
     });
-    const released = releaseFacility(contracted.state, createServerOperationsState(), catalog, { facilityId: 'office', confirmed: true });
+    const released = releaseFacility(contracted.state, createServerOperationsState(), createInitialGameState().workforce, catalog, { facilityId: 'office', confirmed: true });
 
-    expect(releaseFacility(released.state, released.operations, catalog, { facilityId: 'home', confirmed: true })).toEqual(
+    expect(releaseFacility(released.state, released.operations, released.workforce, catalog, { facilityId: 'home', confirmed: true })).toEqual(
       expect.objectContaining({ status: 'rejected', reason: 'starting-facility-cannot-be-released' }),
     );
     expect(
@@ -156,18 +157,24 @@ describe('facility management', () => {
   it('copies and freezes nested map data so later input mutation cannot change placement rules', () => {
     const floorTile = { x: 0, y: 0 };
     const footprint = { width: 1, height: 1 };
+    const workforceEffect = { type: 'research-bonus' as const, distance: 'manhattan' as const, rangeTiles: 1, researchPowerBonus: 1 };
     const mutableCatalog = createFacilityCatalog(
       {
         facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [floorTile] }],
-        inventoryItems: [{ id: 'rack', kind: 'server-rack', visualKey: 'rack', footprint }],
+        inventoryItems: [
+          { id: 'rack', kind: 'server-rack', visualKey: 'rack', footprint },
+          { id: 'bonus', kind: 'furniture', visualKey: 'bonus', footprint, workforceEffect },
+        ],
       },
       costs,
     );
     floorTile.x = 99;
     footprint.width = 0;
+    workforceEffect.rangeTiles = 99;
 
     expect(mutableCatalog.facilitiesById.home?.floorTiles).toEqual([{ x: 0, y: 0 }]);
     expect(mutableCatalog.inventoryItemsById.rack?.footprint).toEqual({ width: 1, height: 1 });
+    expect(mutableCatalog.inventoryItemsById.bonus?.workforceEffect).toEqual({ type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 });
     expect(
       placeInventoryItem(
         { facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }], inventory: [{ id: 'rack-1', definitionId: 'rack' }] },
@@ -210,7 +217,7 @@ describe('facility management', () => {
       facilityId: 'home',
       origin: { x: 1, y: 0 },
     });
-    const removed = removePlacedInventoryItem(moved.state, createServerOperationsState(), {
+    const removed = removePlacedInventoryItem(moved.state, createServerOperationsState(), createInitialGameState().workforce, {
       itemId: 'rack-1',
       facilityId: 'home',
     });
@@ -302,6 +309,7 @@ describe('facility management', () => {
   });
 
   it('requires confirmation before release and returns all placed equipment to company inventory', () => {
+    const workforce = createInitialGameState(undefined, () => 0).workforce;
     const state = {
       facilities: [
         { id: 'home', definitionId: 'home', placedItems: [] },
@@ -314,16 +322,17 @@ describe('facility management', () => {
       inventory: [],
     };
 
-    expect(releaseFacility(state, createServerOperationsState(), catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
+    expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
       expect.objectContaining({ status: 'confirmation-required' }),
     );
-    expect(releaseFacility(state, createServerOperationsState(), catalog, { facilityId: 'office-1', confirmed: true })).toEqual({
+    expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: true })).toEqual({
       status: 'success',
       state: {
         facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
         inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
       },
       operations: { installedServers: [] },
+      workforce,
     });
   });
 

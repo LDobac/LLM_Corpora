@@ -3,7 +3,7 @@ import { createInitialGameState } from './GameState';
 
 describe('createInitialGameState', () => {
   it('creates a serializable company with the approved starting resources', () => {
-    const state = createInitialGameState();
+    const state = createInitialGameState(undefined, () => 0);
 
     expect(state).toEqual({
       status: 'active',
@@ -13,6 +13,19 @@ describe('createInitialGameState', () => {
         inventory: [],
       },
       servers: { installedServers: [] },
+      workforce: {
+        founder: { id: 'founder', researchPower: 1 },
+        researchers: [],
+        recruitment: {
+          candidates: [
+            { id: 'candidate-0', rank: 1, researchPower: 1, monthlySalary: 320, hiringCostContentId: 'researcher/hire' },
+            { id: 'candidate-1', rank: 1, researchPower: 1, monthlySalary: 320, hiringCostContentId: 'researcher/hire' },
+            { id: 'candidate-2', rank: 1, researchPower: 1, monthlySalary: 320, hiringCostContentId: 'researcher/hire' },
+          ],
+          nextRerollAtElapsedGameHours: 24,
+          nextCandidateSequence: 3,
+        },
+      },
       people: [{ id: 'founder', role: 'founder' }],
       equipment: [
         {
@@ -33,5 +46,11 @@ describe('createInitialGameState', () => {
       },
     });
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
+  });
+
+  it('uses the new-game random source to generate recruitment candidates', () => {
+    const state = createInitialGameState(undefined, () => 0.999);
+
+    expect(state.workforce.recruitment.candidates[0]).toMatchObject({ rank: 5, researchPower: 5 });
   });
 });

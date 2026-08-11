@@ -5,15 +5,15 @@ import { createNewGameInSlot, listSaveSlots, loadGameFromSlot } from './SaveSlot
 import { createFixedDomainDependencies } from '../testing/builders';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
 
-const clock = createFixedDomainDependencies({ now: 1000 }).clock;
+const dependencies = createFixedDomainDependencies({ now: 1000 });
 
 describe('save slots', () => {
   it('creates and restores three independent games', async () => {
     const repository = new InMemorySaveRepository();
 
-    await createNewGameInSlot(repository, 'slot-1', clock);
-    await createNewGameInSlot(repository, 'slot-2', clock);
-    await createNewGameInSlot(repository, 'slot-3', clock);
+    await createNewGameInSlot(repository, 'slot-1', dependencies);
+    await createNewGameInSlot(repository, 'slot-2', dependencies);
+    await createNewGameInSlot(repository, 'slot-3', dependencies);
     await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(900) }, 1100);
     await repository.saveSlot(
       'slot-2',
@@ -53,12 +53,12 @@ describe('save slots', () => {
   it('rejects a fourth slot and a request to overwrite an occupied slot', async () => {
     const repository = new InMemorySaveRepository();
 
-    await createNewGameInSlot(repository, 'slot-1', clock);
+    await createNewGameInSlot(repository, 'slot-1', dependencies);
 
     await expect(
-      createNewGameInSlot(repository, 'slot-4' as never, clock),
+      createNewGameInSlot(repository, 'slot-4' as never, dependencies),
     ).rejects.toThrow('Unknown save slot');
-    expect(await createNewGameInSlot(repository, 'slot-1', clock)).toEqual({
+    expect(await createNewGameInSlot(repository, 'slot-1', dependencies)).toEqual({
       ok: false,
       reason: 'slot-occupied',
     });
@@ -77,6 +77,20 @@ describe('save slots', () => {
       reason: 'game-over',
     });
   });
+
+  it('uses the injected random source for new-slot recruitment candidates', async () => {
+    const repository = new InMemorySaveRepository();
+    const result = await createNewGameInSlot(
+      repository,
+      'slot-1',
+      createFixedDomainDependencies({ now: 1000, randomValues: [0.999] }),
+    );
+
+    expect(result).toEqual(expect.objectContaining({
+      ok: true,
+      state: expect.objectContaining({ workforce: expect.objectContaining({ recruitment: expect.objectContaining({ candidates: expect.arrayContaining([expect.objectContaining({ rank: 5 })]) }) }) }),
+    }));
+  });
 });
 
 describe('player-wide tutorial settings', () => {
@@ -84,7 +98,7 @@ describe('player-wide tutorial settings', () => {
     const repository = new InMemorySaveRepository();
     await repository.savePlayerSettings({ tutorialCompleted: true });
 
-    const result = await createNewGameInSlot(repository, 'slot-1', clock);
+    const result = await createNewGameInSlot(repository, 'slot-1', dependencies);
 
     expect(result).toEqual({
       ok: true,

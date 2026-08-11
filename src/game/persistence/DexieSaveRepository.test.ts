@@ -74,4 +74,19 @@ describe('DexieSaveRepository', () => {
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { servers: state.servers } });
   });
+
+  it('round-trips individual researcher pay and seat assignment', async () => {
+    const repository = new DexieSaveRepository();
+    const state = {
+      ...createInitialGameState(),
+      workforce: {
+        ...createInitialGameState().workforce,
+        researchers: [{ id: 'researcher-1', rank: 2 as const, researchPower: 2, monthlySalary: 500, assignment: { seatItemId: 'seat-1' } }],
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { workforce: state.workforce } });
+  });
 });
