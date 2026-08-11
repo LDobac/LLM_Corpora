@@ -5,6 +5,7 @@ import { createFacilityManagementState, type FacilityManagementState } from './F
 import { createServerOperationsState, type ServerOperationsState } from './ServerOperations';
 import { createInitialGameTime, type GameTimeState } from './GameTime';
 import { createModelGraphState, type ModelGraphState } from './ModelGraph';
+import { createPromotionCampaignState, type PromotionCampaignState } from './PromotionCampaign';
 import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
 import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
@@ -48,6 +49,7 @@ export interface GameState {
   readonly research: ResearchState;
   readonly modelGraph: ModelGraphState;
   readonly customers: GeneralCustomerState;
+  readonly promotionCampaign: PromotionCampaignState;
   readonly workforce: WorkforceState;
   readonly people: readonly PersonState[];
   readonly equipment: readonly EquipmentState[];
@@ -67,6 +69,7 @@ export function createInitialGameState(
     research: createResearchState(),
     modelGraph: createModelGraphState(),
     customers: createGeneralCustomerState(INITIAL_GENERAL_CUSTOMER_CATALOG),
+    promotionCampaign: createPromotionCampaignState(),
     workforce: createWorkforceState(INITIAL_WORKFORCE_CATALOG, random),
     people: [{ id: 'founder', role: 'founder' }],
     equipment: [

@@ -2,11 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { advanceResearch, createResearchState, startResearch } from '../domain/Research';
 import { getModelGraphDisplay, createModelGraphState } from '../domain/ModelGraph';
-import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_RESEARCH_CATALOG } from './InitialGameContent';
+import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from './InitialGameContent';
 
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('initial model block content', () => {
+  it('keeps the three editable placeholder campaign templates and approved launch values in data', () => {
+    expect(INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns).toEqual([
+      { id: 'local-launch', label: '지역 출시 홍보', costContentId: 'campaign/local-launch', durationGameHours: 72, promotionBonus: 2 },
+      { id: 'growth-sprint', label: '성장 집중 홍보', costContentId: 'campaign/growth-sprint', durationGameHours: 120, promotionBonus: 5 },
+      { id: 'market-push', label: '시장 확장 홍보', costContentId: 'campaign/market-push', durationGameHours: 168, promotionBonus: 10 },
+    ]);
+    expect(INITIAL_PROMOTION_CAMPAIGN_CATALOG.costs.amountsByContentId).toMatchObject({
+      'campaign/local-launch': 300,
+      'campaign/growth-sprint': 800,
+      'campaign/market-push': 1_800,
+    });
+  });
+
   it('keeps editable placeholder main, auxiliary, and socket block templates in data', () => {
     expect(Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById)).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'starter-input', kind: 'main', compatibleSlotIds: ['input-representation'] }),

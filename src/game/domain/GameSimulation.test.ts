@@ -9,7 +9,8 @@ import { advanceResearch, createResearchCatalog, createResearchState, startResea
 import { applyEditingModel, placeModelBlock } from './ModelGraph';
 import { dismissResearcher } from './Workforce';
 import { createServerCatalog } from './ServerOperations';
-import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
+import { getCampaignPromotionBonus, startPromotionCampaign } from './PromotionCampaign';
+import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 
 const costs = createCostCatalog([{ contentId: 'research/tutorial', amount: 100 }]);
 const researchCatalog = createResearchCatalog([
@@ -124,10 +125,39 @@ describe('game simulation research command', () => {
     const twoDays = executeGameSimulationCommand(serving, catalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 60_000, reservedForContracts: 0,
     });
+    const campaignStarted = startPromotionCampaign(serving.promotionCampaign, serving.cash, INITIAL_PROMOTION_CAMPAIGN_CATALOG, {
+      campaignId: 'local-launch', date,
+    });
+    if (campaignStarted.status !== 'success') throw new Error('test setup failed');
+    const campaignBoosted = executeGameSimulationCommand({
+      ...serving, cash: campaignStarted.cash, promotionCampaign: campaignStarted.state,
+    }, { ...catalogs, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0,
+    });
 
     expect(batched.state).toEqual(tickByTick);
     expect(batched.state.customers.customerCount).toBeGreaterThan(0);
     expect(batched.state.cash.current).toBeGreaterThan(started.cash.current);
+    expect(campaignBoosted.state.customers.customerCount).toBeGreaterThan(batched.state.customers.customerCount);
     expect([...new Set(twoDays.state.cash.history.map((entry) => entry.date.day))]).toEqual([3, 4, 5]);
+  });
+
+  it('keeps campaign duration paused, applies its promotion to customer inflow, and removes it after game-time expiry', () => {
+    const initial = createInitialGameState();
+    const started = startPromotionCampaign(initial.promotionCampaign, initial.cash, INITIAL_PROMOTION_CAMPAIGN_CATALOG, { campaignId: 'local-launch', date });
+    if (started.status !== 'success') throw new Error('test setup failed');
+    const paused = executeGameSimulationCommand({ ...initial, cash: started.cash, promotionCampaign: started.state }, {
+      researchCatalog, facilityCatalog, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0 });
+    const running = executeGameSimulationCommand({ ...paused.state, time: executeGameTimeCommand(paused.state.time, { type: 'time/set-speed', speed: 1 }) }, {
+      researchCatalog, facilityCatalog, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
+    const finished = executeGameSimulationCommand(running.state, {
+      researchCatalog, facilityCatalog, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 71 * 1_250, reservedForContracts: 0 });
+
+    expect(paused.state.promotionCampaign).toEqual(started.state);
+    expect(running.state.promotionCampaign.activeCampaign).toEqual({ campaignId: 'local-launch', remainingGameHours: 71 });
+    expect(getCampaignPromotionBonus(finished.state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG)).toBe(0);
   });
 });

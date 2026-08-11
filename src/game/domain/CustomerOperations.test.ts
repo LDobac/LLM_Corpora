@@ -118,4 +118,17 @@ describe('general customer operations', () => {
       unprocessedRequestsPerDay: 2, revenuePerDay: 30, trust: 50, overloadStage: 'normal',
     }));
   });
+
+  it('applies a campaign bonus only while it is supplied by the campaign system', () => {
+    const state = createGeneralCustomerState(catalog);
+    const withoutCampaign = advanceGeneralCustomers(state, createCashState(0), catalog, {
+      date, elapsedGameHours: 24, serviceModel: model, serverCapacityPerDay: 15, reservedServerCapacityPerDay: 0,
+    });
+    const withCampaign = advanceGeneralCustomers(state, createCashState(0), catalog, {
+      date, elapsedGameHours: 24, serviceModel: model, serverCapacityPerDay: 15, reservedServerCapacityPerDay: 0, campaignPromotionBonus: 2,
+    });
+
+    expect(withCampaign.state.customerCount).toBeGreaterThan(withoutCampaign.state.customerCount);
+    expect(getGeneralCustomerDisplay(state, catalog, 2)).toMatchObject({ basePromotion: 1, wordOfMouthPromotion: 0, campaignPromotionBonus: 2, promotion: 3 });
+  });
 });

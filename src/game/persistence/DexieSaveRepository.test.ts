@@ -9,7 +9,8 @@ import { executeGameTimeCommand } from '../domain/GameTime';
 import { executeGameSimulationCommand } from '../domain/GameSimulation';
 import { advanceResearch, createResearchCatalog, createResearchState, startResearch } from '../domain/Research';
 import { applyEditingModel, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
-import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
+import { startPromotionCampaign } from '../domain/PromotionCampaign';
+import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
 
 afterEach(async () => {
@@ -17,16 +18,17 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v2');
   await Dexie.delete('office-tycoon-v3');
   await Dexie.delete('office-tycoon-v4');
+  await Dexie.delete('office-tycoon-v5');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts from empty slots instead of loading incompatible v4 development saves without customer state', async () => {
-    const legacy = new Dexie('office-tycoon-v4');
+  it('starts from empty slots instead of loading incompatible v5 development saves without campaign state', async () => {
+    const legacy = new Dexie('office-tycoon-v5');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({
       id: 'slot-1',
       savedGame: {
-        state: { ...createInitialGameState(), customers: undefined },
+        state: { ...createInitialGameState(), promotionCampaign: undefined },
         lastSavedAt: 1000,
       },
     });
@@ -204,5 +206,19 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { customers: state.customers } });
+  });
+
+  it('round-trips an active data-defined promotion campaign', async () => {
+    const repository = new DexieSaveRepository();
+    const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
+    const started = startPromotionCampaign(createInitialGameState().promotionCampaign, createCashState(1_500), INITIAL_PROMOTION_CAMPAIGN_CATALOG, {
+      campaignId: 'local-launch', date,
+    });
+    if (started.status !== 'success') throw new Error('test setup failed');
+    const state = { ...createInitialGameState(), cash: started.cash, promotionCampaign: started.state };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { cash: started.cash, promotionCampaign: started.state } });
   });
 });

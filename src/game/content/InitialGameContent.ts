@@ -2,6 +2,7 @@ import { createCostCatalog } from '../domain/CostCatalog';
 import { createGeneralCustomerCatalog } from '../domain/CustomerOperations';
 import type { InventoryItemDefinition } from '../domain/Facilities';
 import { createModelBlockCatalog } from '../domain/ModelGraph';
+import { createPromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 
@@ -39,7 +40,17 @@ export const INITIAL_COST_CATALOG = createCostCatalog([
   { contentId: 'furniture/research-seat', amount: 300 },
   { contentId: 'furniture/sofa', amount: 200 },
   { contentId: 'furniture/coffee-machine', amount: 250 },
+  { contentId: 'campaign/local-launch', amount: 300 },
+  { contentId: 'campaign/growth-sprint', amount: 800 },
+  { contentId: 'campaign/market-push', amount: 1_800 },
 ]);
+
+/** Placeholder campaign templates. Add, remove, or rebalance entries without changing campaign rules. */
+export const INITIAL_PROMOTION_CAMPAIGN_CATALOG = createPromotionCampaignCatalog([
+  { id: 'local-launch', label: '지역 출시 홍보', costContentId: 'campaign/local-launch', durationGameHours: 72, promotionBonus: 2 },
+  { id: 'growth-sprint', label: '성장 집중 홍보', costContentId: 'campaign/growth-sprint', durationGameHours: 120, promotionBonus: 5 },
+  { id: 'market-push', label: '시장 확장 홍보', costContentId: 'campaign/market-push', durationGameHours: 168, promotionBonus: 10 },
+], INITIAL_COST_CATALOG);
 
 /** Adjust these placeholder values during balancing without changing workforce rules. */
 export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({

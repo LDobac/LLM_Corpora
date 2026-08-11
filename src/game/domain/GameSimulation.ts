@@ -6,6 +6,7 @@ import { getTotalResearchPower } from './Workforce';
 import { advanceGeneralCustomers, type GeneralCustomerCatalog } from './CustomerOperations';
 import { getServiceModelPerformance, type ModelBlockCatalog } from './ModelGraph';
 import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOperations';
+import { advancePromotionCampaign, getCampaignPromotionBonus, type PromotionCampaignCatalog } from './PromotionCampaign';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
@@ -13,6 +14,7 @@ export interface GameSimulationCatalogs {
   readonly customerCatalog?: GeneralCustomerCatalog;
   readonly modelBlockCatalog?: ModelBlockCatalog;
   readonly serverCatalog?: ServerCatalog;
+  readonly promotionCampaignCatalog?: PromotionCampaignCatalog;
 }
 
 export interface AdvanceRealTimeSimulationCommand {
@@ -62,22 +64,29 @@ export function executeGameSimulationCommand(
     reservedForContracts: command.reservedForContracts,
   });
   const withResearch = { ...state, time: timeResult.time, research };
-  if (catalogs.customerCatalog === undefined || catalogs.modelBlockCatalog === undefined || catalogs.serverCatalog === undefined) return { state: withResearch, events: timeResult.events };
-  const serviceModel = getServiceModelPerformance(withResearch.modelGraph, catalogs.modelBlockCatalog);
-  const serverCapacityPerDay = getCompanyServerCapacityPerDay(withResearch.servers, catalogs.serverCatalog);
+  const canAdvanceCustomers = catalogs.customerCatalog !== undefined && catalogs.modelBlockCatalog !== undefined && catalogs.serverCatalog !== undefined;
+  const serviceModel = canAdvanceCustomers ? getServiceModelPerformance(withResearch.modelGraph, catalogs.modelBlockCatalog) : null;
+  const serverCapacityPerDay = canAdvanceCustomers ? getCompanyServerCapacityPerDay(withResearch.servers, catalogs.serverCatalog) : 0;
   let customers = withResearch.customers;
   let cash = withResearch.cash;
+  let promotionCampaign = withResearch.promotionCampaign;
   for (const event of timeResult.events) {
     if (event.type !== 'simulation-tick') continue;
-    const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, {
-      date: event.dateTime,
-      elapsedGameHours: 1,
-      serviceModel,
-      serverCapacityPerDay,
-      reservedServerCapacityPerDay: command.reservedServerCapacityPerDay ?? 0,
-    });
-    customers = customerResult.state;
-    cash = customerResult.cash;
+    if (canAdvanceCustomers) {
+      const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, {
+        date: event.dateTime,
+        elapsedGameHours: 1,
+        serviceModel,
+        serverCapacityPerDay,
+        reservedServerCapacityPerDay: command.reservedServerCapacityPerDay ?? 0,
+        campaignPromotionBonus: catalogs.promotionCampaignCatalog === undefined ? 0 : getCampaignPromotionBonus(promotionCampaign, catalogs.promotionCampaignCatalog),
+      });
+      customers = customerResult.state;
+      cash = customerResult.cash;
+    }
+    if (catalogs.promotionCampaignCatalog !== undefined) {
+      promotionCampaign = advancePromotionCampaign(promotionCampaign, catalogs.promotionCampaignCatalog, 1);
+    }
   }
-  return { state: { ...withResearch, customers, cash }, events: timeResult.events };
+  return { state: { ...withResearch, customers, cash, promotionCampaign }, events: timeResult.events };
 }

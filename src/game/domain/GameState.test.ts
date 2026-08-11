@@ -32,6 +32,7 @@ describe('createInitialGameState', () => {
         lastUnprocessedRequestsPerDay: 0,
         lastRevenuePerDay: 0,
       },
+      promotionCampaign: { activeCampaign: null },
       workforce: {
         founder: { id: 'founder', researchPower: 1 },
         researchers: [],

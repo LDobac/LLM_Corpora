@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** New required aggregate customer state makes all prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v5';
+/** New required active-campaign state makes all prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v6';
 
 interface SaveSlotRecord {
   id: SaveSlotId;
