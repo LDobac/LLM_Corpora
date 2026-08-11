@@ -7,22 +7,25 @@ import { createCostCatalog } from '../domain/CostCatalog';
 import { createFacilityCatalog } from '../domain/Facilities';
 import { executeGameTimeCommand } from '../domain/GameTime';
 import { executeGameSimulationCommand } from '../domain/GameSimulation';
-import { createResearchCatalog, createResearchState, startResearch } from '../domain/Research';
+import { advanceResearch, createResearchCatalog, createResearchState, startResearch } from '../domain/Research';
+import { applyEditingModel, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
+import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
 
 afterEach(async () => {
   await Dexie.delete(SAVE_DATABASE_NAME);
   await Dexie.delete('office-tycoon-v2');
+  await Dexie.delete('office-tycoon-v3');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts from empty slots instead of loading incompatible v2 development saves', async () => {
-    const legacy = new Dexie('office-tycoon-v2');
+  it('starts from empty slots instead of loading incompatible v3 development saves', async () => {
+    const legacy = new Dexie('office-tycoon-v3');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({
       id: 'slot-1',
       savedGame: {
-        state: { ...createInitialGameState(), research: undefined },
+        state: { ...createInitialGameState(), modelGraph: undefined },
         lastSavedAt: 1000,
       },
     });
@@ -133,6 +136,38 @@ describe('DexieSaveRepository', () => {
     expect(restored.state.research).toEqual(partial.state.research);
     expect(restored.state.research).toMatchObject({ unlockedContentIds: ['block/input-starter'], activeResearch: { researchId: 'second', progress: 1 } });
     expect(resumed.state.research.activeResearch).toEqual({ researchId: 'second', progress: 2 });
+  });
+
+  it('round-trips separate editing and applied representative model configurations', async () => {
+    const repository = new DexieSaveRepository();
+    const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
+    const started = startResearch(createResearchState(), createCashState(1_500), INITIAL_RESEARCH_CATALOG, {
+      researchId: 'tutorial-basic', date, confirmed: true,
+    });
+    if (started.status !== 'success') throw new Error('test setup failed');
+    const research = advanceResearch(started.state, INITIAL_RESEARCH_CATALOG, {
+      elapsedGameHours: 120, totalResearchPower: 1, reservedForContracts: 0,
+    });
+    let modelGraph = createInitialGameState().modelGraph;
+    for (const command of [
+      { blockId: 'starter-input', slotId: 'input-representation' },
+      { blockId: 'starter-core', slotId: 'core-architecture' },
+      { blockId: 'starter-output', slotId: 'output-generation' },
+    ]) {
+      const result = placeModelBlock(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG, { ...command, confirmed: true });
+      if (result.status !== 'success') throw new Error('test setup failed');
+      modelGraph = result.state;
+    }
+    const applied = applyEditingModel(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG);
+    if (applied.status !== 'success') throw new Error('test setup failed');
+    const edited = removeModelBlock(applied.state, INITIAL_MODEL_BLOCK_CATALOG, { slotId: 'core-architecture' });
+    if (edited.status !== 'success') throw new Error('test setup failed');
+    const state = { ...createInitialGameState(), research, modelGraph: edited.state };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { research, modelGraph: edited.state } });
+    expect(edited.state.editing).not.toEqual(edited.state.service);
   });
 
   it('round-trips individual researcher pay and seat assignment', async () => {

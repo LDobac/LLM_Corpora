@@ -1,5 +1,6 @@
 import { createCostCatalog } from '../domain/CostCatalog';
 import type { InventoryItemDefinition } from '../domain/Facilities';
+import { createModelBlockCatalog } from '../domain/ModelGraph';
 import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 
@@ -30,6 +31,30 @@ export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({
 }, INITIAL_COST_CATALOG);
 
 /**
+ * Adjust or extend these placeholder blocks as content data. The graph rules
+ * only interpret each block's compatible slots and public direct stats.
+ */
+export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
+  slots: [
+    { id: 'input-representation', kind: 'main', label: '입력 표현' },
+    { id: 'core-architecture', kind: 'main', label: '핵심 아키텍처' },
+    { id: 'output-generation', kind: 'main', label: '출력 생성' },
+    { id: 'input-auxiliary', kind: 'auxiliary', mainSlotId: 'input-representation', label: '입력 보조' },
+    { id: 'core-auxiliary', kind: 'auxiliary', mainSlotId: 'core-architecture', label: '핵심 보조' },
+    { id: 'output-auxiliary', kind: 'auxiliary', mainSlotId: 'output-generation', label: '출력 보조' },
+  ],
+  blocks: [
+    { id: 'starter-input', contentId: 'model-block/starter-input', label: '시작 입력 표현', visualKey: 'block-starter-input', kind: 'main', compatibleSlotIds: ['input-representation'], sockets: [{ id: 'cache-1', label: '입력 소켓 1', compatibleEnhancementBlockIds: ['placeholder-cache-enhancement'] }, { id: 'cache-2', label: '입력 소켓 2', compatibleEnhancementBlockIds: ['placeholder-cache-enhancement'] }], stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 } },
+    { id: 'starter-core', contentId: 'model-block/starter-core', label: '시작 핵심 아키텍처', visualKey: 'block-starter-core', kind: 'main', compatibleSlotIds: ['core-architecture'], sockets: [{ id: 'efficiency-1', label: '핵심 소켓 1', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }, { id: 'efficiency-2', label: '핵심 소켓 2', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }], enhancementStatsById: { 'core-v2': { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 0 } }, stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 1 } },
+    { id: 'starter-output', contentId: 'model-block/starter-output', label: '시작 출력 생성', visualKey: 'block-starter-output', kind: 'main', compatibleSlotIds: ['output-generation'], sockets: [{ id: 'output-1', label: '출력 소켓 1', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }, { id: 'output-2', label: '출력 소켓 2', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }], stats: { quality: 0, hallucinationRate: -1, generationSpeed: 1, contextWindow: 0, serverLoad: 0 } },
+    { id: 'placeholder-context-module', contentId: 'model-block/placeholder-context-module', label: '문맥 보조 모듈', visualKey: 'block-placeholder-context', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'], compatibleParentBlockIds: ['starter-input', 'starter-core'], stats: { quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 2, serverLoad: 1 } },
+    { id: 'placeholder-safety-module', contentId: 'model-block/placeholder-safety-module', label: '안정성 보조 모듈', visualKey: 'block-placeholder-safety', kind: 'auxiliary', compatibleSlotIds: ['output-auxiliary'], stats: { quality: 0, hallucinationRate: -2, generationSpeed: -1, contextWindow: 0, serverLoad: 0 } },
+    { id: 'placeholder-cache-enhancement', contentId: 'model-block/placeholder-cache-enhancement', label: '입력 캐시 강화', visualKey: 'block-placeholder-cache', kind: 'socket-enhancement', compatibleSlotIds: [], stats: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: -0.5 } },
+    { id: 'placeholder-efficiency-enhancement', contentId: 'model-block/placeholder-efficiency-enhancement', label: '핵심 효율 강화', visualKey: 'block-placeholder-efficiency', kind: 'socket-enhancement', compatibleSlotIds: [], stats: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: -0.5 } },
+  ],
+});
+
+/**
  * Research is content data: new nodes can declare prerequisites, cost, work,
  * and rewards here without changing the research rules. Block rewards start in
  * chapter 8, once the block identifiers are defined.
@@ -40,7 +65,11 @@ export const INITIAL_RESEARCH_CATALOG = createResearchCatalog([
     costContentId: 'research/tutorial-basic',
     requiredResearchPoints: 120,
     prerequisiteIds: [],
-    rewards: [],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/starter-input' },
+      { type: 'unlock-content', contentId: 'model-block/starter-core' },
+      { type: 'unlock-content', contentId: 'model-block/starter-output' },
+    ],
   },
 ], INITIAL_COST_CATALOG);
 

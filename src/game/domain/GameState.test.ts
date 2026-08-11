@@ -19,6 +19,10 @@ describe('createInitialGameState', () => {
         enhancementsByContentId: {},
         activeResearch: null,
       },
+      modelGraph: {
+        editing: { installations: [], enhancementSnapshotByContentId: {} },
+        service: null,
+      },
       workforce: {
         founder: { id: 'founder', researchPower: 1 },
         researchers: [],
