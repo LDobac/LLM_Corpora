@@ -7,6 +7,7 @@ import { advanceGeneralCustomers, type GeneralCustomerCatalog } from './Customer
 import { getServiceModelPerformance, type ModelBlockCatalog } from './ModelGraph';
 import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOperations';
 import { advancePromotionCampaign, getCampaignPromotionBonus, type PromotionCampaignCatalog } from './PromotionCampaign';
+import { advanceCompanyContracts, getCompanyContractReservation, type CompanyContractCatalog } from './CompanyContracts';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
@@ -15,14 +16,15 @@ export interface GameSimulationCatalogs {
   readonly modelBlockCatalog?: ModelBlockCatalog;
   readonly serverCatalog?: ServerCatalog;
   readonly promotionCampaignCatalog?: PromotionCampaignCatalog;
+  readonly companyContractCatalog?: CompanyContractCatalog;
 }
 
 export interface AdvanceRealTimeSimulationCommand {
   readonly type: 'simulation/advance-real-time';
   readonly elapsedRealMilliseconds: number;
-  /** Contract allocation is supplied by chapter 11; until then it is always zero. */
+  /** Legacy caller input; company-contract reservations are derived from state. */
   readonly reservedForContracts: number;
-  /** Chapter 11 supplies this when a server-capacity contract is active. */
+  /** Legacy caller input; company-contract reservations are derived from state. */
   readonly reservedServerCapacityPerDay?: number;
 }
 
@@ -35,13 +37,16 @@ export interface GameSimulationResult {
 export function getGameResearchProgressDisplay(
   state: GameState,
   catalogs: GameSimulationCatalogs,
-  reservedForContracts: number,
+  _reservedForContracts = 0,
 ) {
+  const reservation = catalogs.companyContractCatalog === undefined
+    ? { researchPower: 0 }
+    : getCompanyContractReservation(state.companyContracts, catalogs.companyContractCatalog);
   return getResearchProgressDisplay(
     state.research,
     catalogs.researchCatalog,
     getTotalResearchPower(state.workforce, state.facilities, catalogs.facilityCatalog),
-    reservedForContracts,
+    reservation.researchPower,
   );
 }
 
@@ -57,28 +62,30 @@ export function executeGameSimulationCommand(
   const timeResult = advanceGameTime(state.time, command.elapsedRealMilliseconds);
   const elapsedGameHours = timeResult.events.filter((event) => event.type === 'simulation-tick').length;
   if (elapsedGameHours === 0) return { state: { ...state, time: timeResult.time }, events: timeResult.events };
+  const serviceModel = catalogs.modelBlockCatalog === undefined ? null : getServiceModelPerformance(state.modelGraph, catalogs.modelBlockCatalog);
+  const serverCapacityPerDay = catalogs.serverCatalog === undefined ? 0 : getCompanyServerCapacityPerDay(state.servers, catalogs.serverCatalog);
+  const canAdvanceCustomers = catalogs.customerCatalog !== undefined && serviceModel !== null && catalogs.serverCatalog !== undefined;
   const totalResearchPower = getTotalResearchPower(state.workforce, state.facilities, catalogs.facilityCatalog);
-  const research = advanceResearch(state.research, catalogs.researchCatalog, {
-    elapsedGameHours,
-    totalResearchPower,
-    reservedForContracts: command.reservedForContracts,
-  });
-  const withResearch = { ...state, time: timeResult.time, research };
-  const canAdvanceCustomers = catalogs.customerCatalog !== undefined && catalogs.modelBlockCatalog !== undefined && catalogs.serverCatalog !== undefined;
-  const serviceModel = canAdvanceCustomers ? getServiceModelPerformance(withResearch.modelGraph, catalogs.modelBlockCatalog) : null;
-  const serverCapacityPerDay = canAdvanceCustomers ? getCompanyServerCapacityPerDay(withResearch.servers, catalogs.serverCatalog) : 0;
-  let customers = withResearch.customers;
-  let cash = withResearch.cash;
-  let promotionCampaign = withResearch.promotionCampaign;
+  let research = state.research;
+  let customers = state.customers;
+  let cash = state.cash;
+  let promotionCampaign = state.promotionCampaign;
+  let companyContracts = state.companyContracts;
   for (const event of timeResult.events) {
     if (event.type !== 'simulation-tick') continue;
+    const reservation = catalogs.companyContractCatalog === undefined ? { serverCapacityPerDay: 0, researchPower: 0 } : getCompanyContractReservation(companyContracts, catalogs.companyContractCatalog);
+    research = advanceResearch(research, catalogs.researchCatalog, {
+      elapsedGameHours: 1,
+      totalResearchPower,
+      reservedForContracts: reservation.researchPower,
+    });
     if (canAdvanceCustomers) {
       const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, {
         date: event.dateTime,
         elapsedGameHours: 1,
         serviceModel,
         serverCapacityPerDay,
-        reservedServerCapacityPerDay: command.reservedServerCapacityPerDay ?? 0,
+        reservedServerCapacityPerDay: reservation.serverCapacityPerDay,
         campaignPromotionBonus: catalogs.promotionCampaignCatalog === undefined ? 0 : getCampaignPromotionBonus(promotionCampaign, catalogs.promotionCampaignCatalog),
       });
       customers = customerResult.state;
@@ -87,6 +94,17 @@ export function executeGameSimulationCommand(
     if (catalogs.promotionCampaignCatalog !== undefined) {
       promotionCampaign = advancePromotionCampaign(promotionCampaign, catalogs.promotionCampaignCatalog, 1);
     }
+    if (catalogs.companyContractCatalog !== undefined) {
+      const contractResult = advanceCompanyContracts(companyContracts, cash, catalogs.companyContractCatalog, {
+        totalServerCapacityPerDay: serverCapacityPerDay,
+        totalResearchPower,
+        trust: customers.trust,
+        serviceModel,
+      }, { elapsedGameHours: 1, date: event.dateTime });
+      companyContracts = contractResult.state;
+      cash = contractResult.cash;
+      if (contractResult.trustChange !== 0) customers = { ...customers, trust: Math.max(0, customers.trust + contractResult.trustChange) };
+    }
   }
-  return { state: { ...withResearch, customers, cash, promotionCampaign }, events: timeResult.events };
+  return { state: { ...state, time: timeResult.time, research, customers, cash, promotionCampaign, companyContracts }, events: timeResult.events };
 }

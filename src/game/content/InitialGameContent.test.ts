@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { advanceResearch, createResearchState, startResearch } from '../domain/Research';
 import { getModelGraphDisplay, createModelGraphState } from '../domain/ModelGraph';
-import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from './InitialGameContent';
+import { INITIAL_COMPANY_CONTRACT_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from './InitialGameContent';
 
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
@@ -18,6 +18,16 @@ describe('initial model block content', () => {
       'campaign/growth-sprint': 800,
       'campaign/market-push': 1_800,
     });
+  });
+
+  it('keeps editable company-contract board and single-resource placeholder templates in data', () => {
+    expect(INITIAL_COMPANY_CONTRACT_CATALOG).toMatchObject({ candidateCount: 3, refreshIntervalGameHours: 168 });
+    expect(INITIAL_COMPANY_CONTRACT_CATALOG.contracts.map((contract) => contract.id)).toEqual([
+      'server-pilot', 'research-partner', 'server-scale', 'research-accelerator',
+    ]);
+    expect(INITIAL_COMPANY_CONTRACT_CATALOG.contracts.map((contract) => contract.resource.kind)).toEqual([
+      'server-capacity', 'research-power', 'server-capacity', 'research-power',
+    ]);
   });
 
   it('keeps editable placeholder main, auxiliary, and socket block templates in data', () => {

@@ -19,16 +19,17 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v3');
   await Dexie.delete('office-tycoon-v4');
   await Dexie.delete('office-tycoon-v5');
+  await Dexie.delete('office-tycoon-v6');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts from empty slots instead of loading incompatible v5 development saves without campaign state', async () => {
-    const legacy = new Dexie('office-tycoon-v5');
+  it('starts from empty slots instead of loading incompatible v6 development saves without company-contract state', async () => {
+    const legacy = new Dexie('office-tycoon-v6');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({
       id: 'slot-1',
       savedGame: {
-        state: { ...createInitialGameState(), promotionCampaign: undefined },
+        state: { ...createInitialGameState(), companyContracts: undefined },
         lastSavedAt: 1000,
       },
     });
@@ -220,5 +221,20 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { cash: started.cash, promotionCampaign: started.state } });
+  });
+
+  it('round-trips an active company contract and board refresh state', async () => {
+    const repository = new DexieSaveRepository();
+    const state = {
+      ...createInitialGameState(),
+      companyContracts: {
+        board: { candidateContractIds: ['research-partner', 'server-scale', 'research-accelerator'], remainingGameHoursUntilRefresh: 120, refreshSequence: 1 },
+        activeContract: { contractId: 'research-partner', remainingGameHours: 80 },
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { companyContracts: state.companyContracts } });
   });
 });

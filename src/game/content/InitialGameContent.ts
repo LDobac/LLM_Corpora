@@ -3,6 +3,7 @@ import { createGeneralCustomerCatalog } from '../domain/CustomerOperations';
 import type { InventoryItemDefinition } from '../domain/Facilities';
 import { createModelBlockCatalog } from '../domain/ModelGraph';
 import { createPromotionCampaignCatalog } from '../domain/PromotionCampaign';
+import { createCompanyContractCatalog } from '../domain/CompanyContracts';
 import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 
@@ -51,6 +52,18 @@ export const INITIAL_PROMOTION_CAMPAIGN_CATALOG = createPromotionCampaignCatalog
   { id: 'growth-sprint', label: '성장 집중 홍보', costContentId: 'campaign/growth-sprint', durationGameHours: 120, promotionBonus: 5 },
   { id: 'market-push', label: '시장 확장 홍보', costContentId: 'campaign/market-push', durationGameHours: 168, promotionBonus: 10 },
 ], INITIAL_COST_CATALOG);
+
+/** Placeholder company-contract board. Add, remove, or rebalance candidates without changing contract rules. */
+export const INITIAL_COMPANY_CONTRACT_CATALOG = createCompanyContractCatalog({
+  candidateCount: 3,
+  refreshIntervalGameHours: 168,
+  contracts: [
+    { id: 'server-pilot', label: '서버 파일럿 운영', durationGameHours: 72, resource: { kind: 'server-capacity', amount: 5 }, minimumModel: { quality: 2, maximumHallucinationRate: 0, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 50, successCashReward: 1_000, successTrustBonus: 10, failureTrustPenalty: 10 },
+    { id: 'research-partner', label: '연구 협력 프로젝트', durationGameHours: 96, resource: { kind: 'research-power', amount: 1 }, minimumModel: { quality: 2, maximumHallucinationRate: 0, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 55, successCashReward: 1_500, successTrustBonus: 12, failureTrustPenalty: 12 },
+    { id: 'server-scale', label: '대규모 추론 운영', durationGameHours: 120, resource: { kind: 'server-capacity', amount: 10 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 60, successCashReward: 2_400, successTrustBonus: 15, failureTrustPenalty: 15 },
+    { id: 'research-accelerator', label: '고도화 연구 협업', durationGameHours: 144, resource: { kind: 'research-power', amount: 2 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 65, successCashReward: 3_500, successTrustBonus: 18, failureTrustPenalty: 18 },
+  ],
+});
 
 /** Adjust these placeholder values during balancing without changing workforce rules. */
 export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({

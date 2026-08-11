@@ -1,4 +1,4 @@
-import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_STARTING_CASH, INITIAL_WORKFORCE_CATALOG } from '../content/InitialGameContent';
+import { INITIAL_COMPANY_CONTRACT_CATALOG, INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_STARTING_CASH, INITIAL_WORKFORCE_CATALOG } from '../content/InitialGameContent';
 import { createCashState, type CashState } from './Cash';
 import { createGeneralCustomerState, type GeneralCustomerState } from './CustomerOperations';
 import { createFacilityManagementState, type FacilityManagementState } from './Facilities';
@@ -6,6 +6,7 @@ import { createServerOperationsState, type ServerOperationsState } from './Serve
 import { createInitialGameTime, type GameTimeState } from './GameTime';
 import { createModelGraphState, type ModelGraphState } from './ModelGraph';
 import { createPromotionCampaignState, type PromotionCampaignState } from './PromotionCampaign';
+import { createCompanyContractState, type CompanyContractState } from './CompanyContracts';
 import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
 import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
@@ -50,6 +51,7 @@ export interface GameState {
   readonly modelGraph: ModelGraphState;
   readonly customers: GeneralCustomerState;
   readonly promotionCampaign: PromotionCampaignState;
+  readonly companyContracts: CompanyContractState;
   readonly workforce: WorkforceState;
   readonly people: readonly PersonState[];
   readonly equipment: readonly EquipmentState[];
@@ -70,6 +72,7 @@ export function createInitialGameState(
     modelGraph: createModelGraphState(),
     customers: createGeneralCustomerState(INITIAL_GENERAL_CUSTOMER_CATALOG),
     promotionCampaign: createPromotionCampaignState(),
+    companyContracts: createCompanyContractState(INITIAL_COMPANY_CONTRACT_CATALOG),
     workforce: createWorkforceState(INITIAL_WORKFORCE_CATALOG, random),
     people: [{ id: 'founder', role: 'founder' }],
     equipment: [

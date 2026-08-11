@@ -33,6 +33,14 @@ describe('createInitialGameState', () => {
         lastRevenuePerDay: 0,
       },
       promotionCampaign: { activeCampaign: null },
+      companyContracts: {
+        board: {
+          candidateContractIds: ['server-pilot', 'research-partner', 'server-scale'],
+          remainingGameHoursUntilRefresh: 168,
+          refreshSequence: 0,
+        },
+        activeContract: null,
+      },
       workforce: {
         founder: { id: 'founder', researchPower: 1 },
         researchers: [],

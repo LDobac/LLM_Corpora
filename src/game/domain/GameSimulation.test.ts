@@ -10,6 +10,7 @@ import { applyEditingModel, placeModelBlock } from './ModelGraph';
 import { dismissResearcher } from './Workforce';
 import { createServerCatalog } from './ServerOperations';
 import { getCampaignPromotionBonus, startPromotionCampaign } from './PromotionCampaign';
+import { createCompanyContractCatalog } from './CompanyContracts';
 import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 
 const costs = createCostCatalog([{ contentId: 'research/tutorial', amount: 100 }]);
@@ -159,5 +160,60 @@ describe('game simulation research command', () => {
     expect(paused.state.promotionCampaign).toEqual(started.state);
     expect(running.state.promotionCampaign.activeCampaign).toEqual({ campaignId: 'local-launch', remainingGameHours: 71 });
     expect(getCampaignPromotionBonus(finished.state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG)).toBe(0);
+  });
+
+  it('reserves company research power before player research and awards cash and trust when its duration completes', () => {
+    const contractCatalog = createCompanyContractCatalog({
+      candidateCount: 2,
+      refreshIntervalGameHours: 24,
+      contracts: [
+        { id: 'research-partner', label: '연구 협력', durationGameHours: 1, resource: { kind: 'research-power', amount: 2 }, minimumModel: { quality: 0, maximumHallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }, minimumTrust: 0, successCashReward: 500, successTrustBonus: 5, failureTrustPenalty: 5 },
+        { id: 'server-pilot', label: '서버 운영', durationGameHours: 2, resource: { kind: 'server-capacity', amount: 1 }, minimumModel: { quality: 0, maximumHallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }, minimumTrust: 0, successCashReward: 100, successTrustBonus: 1, failureTrustPenalty: 1 },
+      ],
+    });
+    const running = createRunningResearchState();
+    const state = {
+      ...running,
+      modelGraph: {
+        editing: { installations: [], enhancementSnapshotByContentId: {} },
+        service: { installations: [{ slotId: 'input-representation', blockId: 'starter-input' }, { slotId: 'core-architecture', blockId: 'starter-core' }, { slotId: 'output-generation', blockId: 'starter-output' }], enhancementSnapshotByContentId: {} },
+      },
+      companyContracts: {
+        board: { candidateContractIds: ['research-partner', 'server-pilot'], remainingGameHoursUntilRefresh: 24, refreshSequence: 0 },
+        activeContract: { contractId: 'research-partner', remainingGameHours: 1 },
+      },
+    };
+    const result = executeGameSimulationCommand(state, { researchCatalog, facilityCatalog, modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, companyContractCatalog: contractCatalog }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
+    });
+
+    expect(result.state.research.activeResearch).toEqual({ researchId: 'tutorial', progress: 1 });
+    expect(result.state.companyContracts.activeContract).toBeNull();
+    expect(result.state.cash.current).toBe(500);
+    expect(result.state.customers.trust).toBe(55);
+  });
+
+  it('derives contract reservations solely from state for simulation and research ETA', () => {
+    const contractCatalog = createCompanyContractCatalog({
+      candidateCount: 2,
+      refreshIntervalGameHours: 24,
+      contracts: [
+        { id: 'research-partner', label: 'Research partner', durationGameHours: 2, resource: { kind: 'research-power', amount: 2 }, minimumModel: { quality: 0, maximumHallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }, minimumTrust: 0, successCashReward: 500, successTrustBonus: 5, failureTrustPenalty: 5 },
+        { id: 'server-pilot', label: 'Server pilot', durationGameHours: 2, resource: { kind: 'server-capacity', amount: 1 }, minimumModel: { quality: 0, maximumHallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }, minimumTrust: 0, successCashReward: 100, successTrustBonus: 1, failureTrustPenalty: 1 },
+      ],
+    });
+    const running = createRunningResearchState();
+    const state = { ...running, companyContracts: { board: { candidateContractIds: ['research-partner', 'server-pilot'], remainingGameHoursUntilRefresh: 24, refreshSequence: 0 }, activeContract: { contractId: 'research-partner', remainingGameHours: 2 } } };
+
+    const result = executeGameSimulationCommand(state, { researchCatalog, facilityCatalog, companyContractCatalog: contractCatalog }, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 2,
+    });
+
+    const displayWithIgnoredZero = getGameResearchProgressDisplay(state, { researchCatalog, facilityCatalog, companyContractCatalog: contractCatalog }, 0);
+    const displayWithIgnoredExternalReservation = getGameResearchProgressDisplay(state, { researchCatalog, facilityCatalog, companyContractCatalog: contractCatalog }, 99);
+
+    expect(result.state.research.activeResearch).toEqual({ researchId: 'tutorial', progress: 1 });
+    expect(displayWithIgnoredZero?.availableResearchPower).toBe(1);
+    expect(displayWithIgnoredExternalReservation?.availableResearchPower).toBe(1);
   });
 });
