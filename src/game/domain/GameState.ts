@@ -1,6 +1,7 @@
 import { INITIAL_STARTING_CASH } from '../content/InitialGameContent';
 import { createCashState, type CashState } from './Cash';
 import { createFacilityManagementState, type FacilityManagementState } from './Facilities';
+import { createServerOperationsState, type ServerOperationsState } from './ServerOperations';
 import { createInitialGameTime, type GameTimeState } from './GameTime';
 import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
 
@@ -39,6 +40,7 @@ export interface GameState {
   readonly status: GameStatus;
   readonly cash: CashState;
   readonly facilities: FacilityManagementState;
+  readonly servers: ServerOperationsState;
   readonly people: readonly PersonState[];
   readonly equipment: readonly EquipmentState[];
   readonly tutorial: TutorialState;
@@ -52,6 +54,7 @@ export function createInitialGameState(
     status: 'active',
     cash: createCashState(INITIAL_STARTING_CASH),
     facilities: createFacilityManagementState('home'),
+    servers: createServerOperationsState(),
     people: [{ id: 'founder', role: 'founder' }],
     equipment: [
       {

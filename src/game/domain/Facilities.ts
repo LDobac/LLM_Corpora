@@ -1,6 +1,7 @@
 import { CashChangeReason, attemptContentExpense, recordCashIncome, type CashState } from './Cash';
 import { getContentCost, type CostCatalog } from './CostCatalog';
 import type { GameDate } from './GameTime';
+import type { ServerOperationsState } from './ServerOperations';
 
 export interface TileCoordinate {
   readonly x: number;
@@ -96,6 +97,11 @@ export type FacilityCommandResult =
   | { readonly status: 'success'; readonly state: FacilityManagementState }
   | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState }
   | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState };
+
+export type FacilityServerCommandResult =
+  | { readonly status: 'success'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState }
+  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState; readonly operations: ServerOperationsState }
+  | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState };
 
 export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
   for (const definition of input.facilities) {
@@ -315,12 +321,16 @@ export function movePlacedInventoryItem(
 
 export function removePlacedInventoryItem(
   state: FacilityManagementState,
+  operations: ServerOperationsState,
   command: { readonly facilityId: string; readonly itemId: string },
-): FacilityCommandResult {
+): FacilityServerCommandResult {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
   const placedItem = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
   if (facility === undefined || placedItem === undefined) {
-    return rejectCommand(state, 'unknown-placed-item');
+    return rejectServerCommand(state, operations, 'unknown-placed-item');
+  }
+  if (operations.installedServers.some((server) => server.rackItemId === command.itemId)) {
+    return rejectServerCommand(state, operations, 'rack-has-installed-servers');
   }
 
   return {
@@ -339,36 +349,49 @@ export function removePlacedInventoryItem(
         { id: placedItem.itemId, definitionId: placedItem.definitionId },
       ],
     },
+    operations,
   };
 }
 
 export function releaseFacility(
   state: FacilityManagementState,
+  operations: ServerOperationsState,
   catalog: FacilityCatalog,
   command: { readonly facilityId: string; readonly confirmed: boolean },
-): FacilityCommandResult {
+): FacilityServerCommandResult {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
   if (facility === undefined) {
-    return rejectCommand(state, 'unknown-facility');
+    return rejectServerCommand(state, operations, 'unknown-facility');
   }
   if (catalog.facilitiesById[facility.definitionId]?.releasable !== true) {
-    return rejectCommand(state, 'starting-facility-cannot-be-released');
+    return rejectServerCommand(state, operations, 'starting-facility-cannot-be-released');
   }
   if (!command.confirmed) {
-    return { status: 'confirmation-required', state };
+    return { status: 'confirmation-required', state, operations };
   }
 
   const returnedItems = facility.placedItems.map((placedItem) => ({
     id: placedItem.itemId,
     definitionId: placedItem.definitionId,
   }));
+  const rackItemIds = new Set(
+    facility.placedItems
+      .filter((item) => catalog.inventoryItemsById[item.definitionId]?.kind === 'server-rack')
+      .map((item) => item.itemId),
+  );
+  const installedServers = operations.installedServers.filter((server) => rackItemIds.has(server.rackItemId));
 
   return {
     status: 'success',
     state: {
       facilities: state.facilities.filter((candidate) => candidate.id !== facility.id),
-      inventory: [...state.inventory, ...returnedItems],
+      inventory: [
+        ...state.inventory,
+        ...returnedItems,
+        ...installedServers.map((server) => ({ id: server.serverItemId, definitionId: server.definitionId })),
+      ],
     },
+    operations: { installedServers: operations.installedServers.filter((server) => !rackItemIds.has(server.rackItemId)) },
   };
 }
 
@@ -472,4 +495,12 @@ function rejectCashCommand(
 
 function rejectCommand(state: FacilityManagementState, reason: string): FacilityCommandResult {
   return { status: 'rejected', reason, state };
+}
+
+function rejectServerCommand(
+  state: FacilityManagementState,
+  operations: ServerOperationsState,
+  reason: string,
+): FacilityServerCommandResult {
+  return { status: 'rejected', reason, state, operations };
 }

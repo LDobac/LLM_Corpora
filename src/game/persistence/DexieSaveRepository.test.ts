@@ -60,4 +60,18 @@ describe('DexieSaveRepository', () => {
       },
     });
   });
+
+  it('round-trips installed server identifiers independently from facility projections', async () => {
+    const repository = new DexieSaveRepository();
+    const state = {
+      ...createInitialGameState(),
+      servers: {
+        installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-home' }],
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { servers: state.servers } });
+  });
 });

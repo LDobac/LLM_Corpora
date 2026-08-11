@@ -12,6 +12,7 @@ import {
   releaseFacility,
   sellInventoryItem,
 } from './Facilities';
+import { createServerOperationsState } from './ServerOperations';
 
 const DATE = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 const costs = createCostCatalog([
@@ -95,9 +96,9 @@ describe('facility management', () => {
       facilityDefinitionId: 'office',
       date: DATE,
     });
-    const released = releaseFacility(contracted.state, catalog, { facilityId: 'office', confirmed: true });
+    const released = releaseFacility(contracted.state, createServerOperationsState(), catalog, { facilityId: 'office', confirmed: true });
 
-    expect(releaseFacility(released.state, catalog, { facilityId: 'home', confirmed: true })).toEqual(
+    expect(releaseFacility(released.state, released.operations, catalog, { facilityId: 'home', confirmed: true })).toEqual(
       expect.objectContaining({ status: 'rejected', reason: 'starting-facility-cannot-be-released' }),
     );
     expect(
@@ -209,7 +210,7 @@ describe('facility management', () => {
       facilityId: 'home',
       origin: { x: 1, y: 0 },
     });
-    const removed = removePlacedInventoryItem(moved.state, {
+    const removed = removePlacedInventoryItem(moved.state, createServerOperationsState(), {
       itemId: 'rack-1',
       facilityId: 'home',
     });
@@ -313,15 +314,16 @@ describe('facility management', () => {
       inventory: [],
     };
 
-    expect(releaseFacility(state, catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
+    expect(releaseFacility(state, createServerOperationsState(), catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
       expect.objectContaining({ status: 'confirmation-required' }),
     );
-    expect(releaseFacility(state, catalog, { facilityId: 'office-1', confirmed: true })).toEqual({
+    expect(releaseFacility(state, createServerOperationsState(), catalog, { facilityId: 'office-1', confirmed: true })).toEqual({
       status: 'success',
       state: {
         facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
         inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
       },
+      operations: { installedServers: [] },
     });
   });
 

@@ -12,6 +12,7 @@ describe('createInitialGameState', () => {
         facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
         inventory: [],
       },
+      servers: { installedServers: [] },
       people: [{ id: 'founder', role: 'founder' }],
       equipment: [
         {
