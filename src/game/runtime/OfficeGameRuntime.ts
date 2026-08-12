@@ -14,10 +14,10 @@ import { CashChangeReason, recordCashIncome } from '../domain/Cash';
 import { createGameController, type CommandResult, type GameController } from '../domain/GameController';
 import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
-import { contractFacility, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type TileCoordinate } from '../domain/Facilities';
+import { contractFacility, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type InventoryItemRenderDefinition, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
 import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
 import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
-import { getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
+import { getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch, type ResearchReward } from '../domain/Research';
 import { applyEditingModel, getModelGraphDisplay, getServiceModelPerformance, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
 import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampaign } from '../domain/PromotionCampaign';
 import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
@@ -64,19 +64,19 @@ export interface OfficeGameDisplayModel {
     readonly visualKey: string;
     readonly floorTiles: readonly TileCoordinate[];
     readonly releasable: boolean;
-    readonly placedItems: readonly { readonly itemId: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly visualKey: string; readonly origin: TileCoordinate; readonly footprint?: { readonly width: number; readonly height: number } }[];
+    readonly placedItems: readonly { readonly itemId: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly visualKey: string; readonly render: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly origin: TileCoordinate; readonly footprint: { readonly width: number; readonly height: number } }[];
     readonly validPlacementOriginsByItemId: Readonly<Record<string, readonly TileCoordinate[]>>;
   }[];
-  readonly facilityTemplates: readonly { readonly id: string; readonly monthlyRent: number; readonly contractCost: number | null }[];
-  readonly inventory: readonly { readonly id: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly footprint?: { readonly width: number; readonly height: number } }[];
-  readonly purchasableItems: readonly { readonly definitionId: string; readonly label: string; readonly kind: string; readonly cost: number }[];
+  readonly facilityTemplates: readonly { readonly id: string; readonly label: string; readonly monthlyRent: number; readonly contractCost: number | null }[];
+  readonly inventory: readonly { readonly id: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly render?: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly footprint?: { readonly width: number; readonly height: number } }[];
+  readonly purchasableItems: readonly { readonly definitionId: string; readonly label: string; readonly kind: string; readonly render?: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly cost: number }[];
   readonly server: {
     readonly totalCapacityPerDay: number;
     readonly personalPcCapacityPerDay: number;
     readonly installed: readonly { readonly serverItemId: string; readonly rackItemId: string; readonly definitionId: string }[];
     readonly racks: readonly { readonly itemId: string; readonly definitionId: string; readonly facilityId: string; readonly totalU: number; readonly usedU: number; readonly remainingU: number }[];
-    readonly rackTemplates: readonly { readonly definitionId: string; readonly totalU: number; readonly cost: number; readonly footprint: { readonly width: number; readonly height: number } }[];
-    readonly serverTemplates: readonly { readonly definitionId: string; readonly requiredU: number; readonly capacityPerDay: number; readonly monthlyElectricity: number; readonly cost: number }[];
+    readonly rackTemplates: readonly { readonly definitionId: string; readonly label: string; readonly totalU: number; readonly cost: number; readonly footprint: { readonly width: number; readonly height: number } }[];
+    readonly serverTemplates: readonly { readonly definitionId: string; readonly label: string; readonly requiredU: number; readonly capacityPerDay: number; readonly monthlyElectricity: number; readonly cost: number }[];
   };
   readonly workforce: { readonly founderResearchPower: number; readonly totalResearchPower: number; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
   readonly research: { readonly tree: ReturnType<typeof getResearchTreeDisplay>; readonly progress: ReturnType<typeof getGameResearchProgressDisplay>; readonly confirmation: ReturnType<typeof getResearchStartConfirmationDisplay> };
@@ -246,7 +246,7 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
   const racks = state.facilities.facilities.flatMap((facility) => facility.placedItems
     .filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.kind === 'server-rack')
     .map((item) => ({ itemId: item.itemId, definitionId: item.definitionId, facilityId: facility.id, ...getRackCapacity(state.facilities, state.servers, INITIAL_SERVER_CATALOG, item.itemId) })));
-  const power = getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG);
+  const power = getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat);
   return {
     status: state.status,
     cash: state.cash.current,
@@ -263,38 +263,41 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
         itemId,
         definition.floorTiles.filter((origin) => isFacilityPlacementValid(state.facilities, INITIAL_FACILITY_CATALOG, { facilityId: facility.id, itemId, origin })),
       ]));
-      return { id: facility.id, label: definition.id, visualKey: definition.visualKey, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, placedItems: facility.placedItems.map((item) => {
+      return { id: facility.id, label: definition.label ?? definition.id, visualKey: definition.visualKey, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, placedItems: facility.placedItems.map((item) => {
         const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
-        return { ...item, label: itemDefinition.id, kind: itemDefinition.kind, visualKey: itemDefinition.visualKey, ...(itemDefinition.footprint === undefined ? {} : { footprint: itemDefinition.footprint }) };
+        return { ...item, label: itemDefinition.label ?? itemDefinition.id, kind: itemDefinition.kind, visualKey: itemDefinition.visualKey, render: itemDefinition.render ?? { color: 0x61758a, height: 20 }, footprint: itemDefinition.footprint!, ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }) };
       }) };
     }),
     facilityTemplates: Object.values(INITIAL_FACILITY_CATALOG.facilitiesById).map((definition) => ({
       id: definition.id,
+      label: definition.label ?? definition.id,
       monthlyRent: definition.monthlyRent,
       contractCost: definition.contractCostContentId === undefined ? null : INITIAL_FACILITY_CATALOG.costs.amountsByContentId[definition.contractCostContentId]!,
     })),
     inventory: state.facilities.inventory.map((item) => {
       const definition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
-      return { ...item, label: definition.id, kind: definition.kind, ...(definition.footprint === undefined ? {} : { footprint: definition.footprint }) };
+      return { ...item, label: definition.label ?? definition.id, kind: definition.kind, ...(definition.render === undefined ? {} : { render: definition.render }), ...(definition.workforceEffect === undefined ? {} : { workforceEffect: definition.workforceEffect }), ...(definition.footprint === undefined ? {} : { footprint: definition.footprint }) };
     }),
     purchasableItems: Object.values(INITIAL_FACILITY_CATALOG.inventoryItemsById).flatMap((definition) => definition.purchaseCostContentId === undefined ? [] : [{
       definitionId: definition.id,
-      label: definition.id,
+      label: definition.label ?? definition.id,
       kind: definition.kind,
+      ...(definition.render === undefined ? {} : { render: definition.render }),
+      ...(definition.workforceEffect === undefined ? {} : { workforceEffect: definition.workforceEffect }),
       cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[definition.purchaseCostContentId]!,
     }]),
     server: {
-      totalCapacityPerDay: getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG),
+      totalCapacityPerDay: getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG, state.research.permanentBonuses),
       personalPcCapacityPerDay: INITIAL_SERVER_CATALOG.personalPcCapacityPerDay,
       installed: state.servers.installedServers,
       racks,
       rackTemplates: Object.values(INITIAL_SERVER_CATALOG.racksByDefinitionId).map((rack) => {
         const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[rack.definitionId]!;
-        return { ...rack, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]!, footprint: item.footprint! };
+        return { ...rack, label: item.label ?? item.id, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]!, footprint: item.footprint! };
       }),
       serverTemplates: Object.values(INITIAL_SERVER_CATALOG.serversByDefinitionId).map((server) => {
         const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[server.definitionId]!;
-        return { ...server, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]! };
+        return { ...server, label: item.label ?? item.id, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]! };
       }),
     },
     workforce: { founderResearchPower: state.workforce.founder.researchPower, totalResearchPower: power, hiringCapacity: getResearcherHiringCapacity(state.facilities, INITIAL_FACILITY_CATALOG), researchers: state.workforce.researchers, candidates: state.workforce.recruitment.candidates, nextRerollAtElapsedGameHours: state.workforce.recruitment.nextRerollAtElapsedGameHours },
@@ -331,8 +334,8 @@ function getLoanMaturityRisks(state: GameState): OfficeGameDisplayModel['loanMat
 function getConfirmationDetails(state: GameState, command: OfficeGameCommand | null): readonly string[] {
   if (command === null) return [];
   if (command.type === 'research/start') {
-    const details = getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, command.researchId, getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG), getCompanyContractReservation(state.companyContracts, INITIAL_COMPANY_CONTRACT_CATALOG).researchPower);
-    return details === null ? [] : [`비용 ${details.cost} C`, `필요 연구력 ${details.requiredResearchPoints}`, `예상 ${details.estimatedGameHours ?? '—'}시간`, `보상 ${details.rewards.map((reward) => reward.type === 'unlock-content' ? reward.contentId : `${reward.contentId} 강화`).join(', ') || '없음'}`];
+    const details = getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, command.researchId, getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat), getCompanyContractReservation(state.companyContracts, INITIAL_COMPANY_CONTRACT_CATALOG).researchPower);
+    return details === null ? [] : [`비용 ${details.cost} C`, `필요 연구력 ${details.requiredResearchPoints}`, `예상 ${details.estimatedGameHours ?? '—'}시간`, `보상 ${details.rewards.map(formatResearchReward).join(', ') || '없음'}`];
   }
   if (command.type === 'model/place-block') {
     const result = placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);
@@ -348,8 +351,8 @@ function getConfirmationDetails(state: GameState, command: OfficeGameCommand | n
     const electricity = releasedServers.reduce((total, item) => total + (INITIAL_SERVER_CATALOG.serversByDefinitionId[item.definitionId]?.monthlyElectricity ?? 0), 0);
     const rent = INITIAL_FACILITY_CATALOG.facilitiesById[facility.definitionId]?.monthlyRent ?? 0;
     const released = releaseFacilityWithServers(state.facilities, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, { facilityId: command.facilityId, confirmed: true });
-    const nextPower = released.status === 'success' ? getTotalResearchPower(released.workforce, released.facilities, INITIAL_FACILITY_CATALOG) : getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG);
-    const currentPower = getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG);
+    const nextPower = released.status === 'success' ? getTotalResearchPower(released.workforce, released.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat) : getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat);
+    const currentPower = getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat);
     return [`회수 장비 ${facility.placedItems.length}개 · 서버 ${releasedServers.length}대`, `미배치 연구원 ${unassignedResearchers}명 · 연구력 -${currentPower - nextPower}`, `가용량 -${capacity}/일 · 전기세 -${electricity} C/월`, `월세 -${rent} C/월`];
   }
   return command.type === 'workforce/dismiss' ? ['해고한 연구원은 즉시 연구력과 급여 대상에서 제거됩니다.'] : ['이 행동은 활성 기업 계약의 조건을 깨뜨릴 수 있습니다.'];
@@ -399,11 +402,18 @@ function guardContract(before: GameState, after: GameState, confirmed: boolean) 
 
 function contractContext(state: GameState) {
   return {
-    totalServerCapacityPerDay: getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG),
-    totalResearchPower: getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG),
+    totalServerCapacityPerDay: getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG, state.research.permanentBonuses),
+    totalResearchPower: getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat),
     trust: state.customers.trust,
     serviceModel: getServiceModelPerformance(state.modelGraph, INITIAL_MODEL_BLOCK_CATALOG),
   };
+}
+
+function formatResearchReward(reward: ResearchReward): string {
+  if (reward.type === 'unlock-content') return reward.contentId;
+  if (reward.type === 'enhance-content') return `${reward.contentId} 강화`;
+  if (reward.type === 'increase-server-capacity') return `서버 용량 ${reward.mode === 'percent' ? `${reward.amount}%` : reward.amount} 증가`;
+  return `회사 연구력 +${reward.amount}`;
 }
 
 function resultToState(state: GameState, result: { readonly status: string; readonly state: unknown; readonly reason?: string }) {

@@ -24,9 +24,23 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v6');
   await Dexie.delete('office-tycoon-v7');
   await Dexie.delete('office-tycoon-v8');
+  await Dexie.delete('office-tycoon-v9');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts from empty slots instead of loading incompatible v9 research without permanent bonuses', async () => {
+    const legacy = new Dexie('office-tycoon-v9');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    const { permanentBonuses: _permanentBonuses, ...legacyResearch } = current.research;
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: { ...current, research: legacyResearch }, lastSavedAt: 1000 },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts from empty slots instead of loading incompatible v8 development loans without repayment dates', async () => {
     const legacy = new Dexie('office-tycoon-v8');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -119,7 +133,12 @@ describe('DexieSaveRepository', () => {
       { contentId: 'research/second', amount: 50 },
     ]);
     const researchCatalog = createResearchCatalog([
-      { id: 'first', costContentId: 'research/first', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] },
+      { id: 'first', costContentId: 'research/first', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [
+        { type: 'unlock-content', contentId: 'block/input-starter' },
+        { type: 'increase-server-capacity', mode: 'flat', amount: 5 },
+        { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+        { type: 'increase-research-power', amount: 2 },
+      ] },
       { id: 'second', costContentId: 'research/second', requiredResearchPoints: 10, prerequisiteIds: ['first'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] },
     ], costs);
     const facilityCatalog = createFacilityCatalog({
@@ -150,8 +169,12 @@ describe('DexieSaveRepository', () => {
     });
 
     expect(restored.state.research).toEqual(partial.state.research);
-    expect(restored.state.research).toMatchObject({ unlockedContentIds: ['block/input-starter'], activeResearch: { researchId: 'second', progress: 1 } });
-    expect(resumed.state.research.activeResearch).toEqual({ researchId: 'second', progress: 2 });
+    expect(restored.state.research).toMatchObject({
+      unlockedContentIds: ['block/input-starter'],
+      permanentBonuses: { serverCapacityPerDayFlat: 5, serverCapacityPercent: 10, researchPowerFlat: 2 },
+      activeResearch: { researchId: 'second', progress: 3 },
+    });
+    expect(resumed.state.research.activeResearch).toEqual({ researchId: 'second', progress: 6 });
   });
 
   it('round-trips separate editing and applied representative model configurations', async () => {

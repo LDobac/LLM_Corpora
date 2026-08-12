@@ -4,7 +4,18 @@ import type { GameDate } from './GameTime';
 
 export type ResearchReward =
   | { readonly type: 'unlock-content'; readonly contentId: string }
-  | { readonly type: 'enhance-content'; readonly contentId: string; readonly enhancementId: string };
+  | { readonly type: 'enhance-content'; readonly contentId: string; readonly enhancementId: string }
+  | { readonly type: 'increase-server-capacity'; readonly mode: 'flat' | 'percent'; readonly amount: number }
+  | { readonly type: 'increase-research-power'; readonly amount: number };
+
+export interface ResearchPermanentBonuses {
+  /** Added after applying the percentage bonus to total hardware capacity. */
+  readonly serverCapacityPerDayFlat: number;
+  /** Additive percentage points; 10 means +10%, and 10 + 20 means +30%. */
+  readonly serverCapacityPercent: number;
+  /** Company-wide fixed research power added after founder, staff, and furniture power. */
+  readonly researchPowerFlat: number;
+}
 
 export interface ResearchDefinition {
   readonly id: string;
@@ -23,6 +34,7 @@ export interface ResearchState {
   readonly completedResearchIds: readonly string[];
   readonly unlockedContentIds: readonly string[];
   readonly enhancementsByContentId: Readonly<Record<string, readonly string[]>>;
+  readonly permanentBonuses: ResearchPermanentBonuses;
   readonly activeResearch: { readonly researchId: string; readonly progress: number } | null;
 }
 
@@ -71,7 +83,13 @@ export function createResearchCatalog(definitions: readonly ResearchDefinition[]
 }
 
 export function createResearchState(): ResearchState {
-  return { completedResearchIds: [], unlockedContentIds: [], enhancementsByContentId: {}, activeResearch: null };
+  return {
+    completedResearchIds: [],
+    unlockedContentIds: [],
+    enhancementsByContentId: {},
+    permanentBonuses: { serverCapacityPerDayFlat: 0, serverCapacityPercent: 0, researchPowerFlat: 0 },
+    activeResearch: null,
+  };
 }
 
 export function getResearchTreeDisplay(state: ResearchState, catalog: ResearchCatalog): readonly ResearchTreeDisplayItem[] {
@@ -165,14 +183,28 @@ export function getResearchProgressDisplay(
 function applyResearchRewards(state: ResearchState, definition: ResearchDefinition): ResearchState {
   let unlockedContentIds = state.unlockedContentIds;
   const enhancementsByContentId: Record<string, readonly string[]> = { ...state.enhancementsByContentId };
+  let permanentBonuses = state.permanentBonuses;
   for (const reward of definition.rewards) {
     if (reward.type === 'unlock-content' && !unlockedContentIds.includes(reward.contentId)) unlockedContentIds = [...unlockedContentIds, reward.contentId];
     if (reward.type === 'enhance-content') {
       const existing = enhancementsByContentId[reward.contentId] ?? [];
       if (!existing.includes(reward.enhancementId)) enhancementsByContentId[reward.contentId] = [...existing, reward.enhancementId];
     }
+    if (reward.type === 'increase-server-capacity') {
+      permanentBonuses = reward.mode === 'flat'
+        ? { ...permanentBonuses, serverCapacityPerDayFlat: permanentBonuses.serverCapacityPerDayFlat + reward.amount }
+        : { ...permanentBonuses, serverCapacityPercent: permanentBonuses.serverCapacityPercent + reward.amount };
+    }
+    if (reward.type === 'increase-research-power') {
+      permanentBonuses = { ...permanentBonuses, researchPowerFlat: permanentBonuses.researchPowerFlat + reward.amount };
+    }
   }
-  return { ...state, unlockedContentIds, enhancementsByContentId: Object.freeze(enhancementsByContentId) };
+  return {
+    ...state,
+    unlockedContentIds,
+    enhancementsByContentId: Object.freeze(enhancementsByContentId),
+    permanentBonuses: Object.freeze(permanentBonuses),
+  };
 }
 
 function hasPrerequisites(state: ResearchState, definition: ResearchDefinition): boolean {
@@ -187,8 +219,21 @@ function getAvailableResearchPower(totalResearchPower: number, reservedForContra
 function validateRewards(definition: ResearchDefinition): void {
   const keys = new Set<string>();
   for (const reward of definition.rewards) {
-    const key = reward.type === 'unlock-content' ? `${reward.type}:${reward.contentId}` : `${reward.type}:${reward.contentId}:${reward.enhancementId}`;
-    if (reward.contentId.trim() === '' || keys.has(key) || (reward.type === 'enhance-content' && reward.enhancementId.trim() === '')) throw new Error(`Invalid research reward '${definition.id}'.`);
+    let key: string;
+    if (reward.type === 'unlock-content') {
+      key = `${reward.type}:${reward.contentId}`;
+      if (reward.contentId.trim() === '') throw new Error(`Invalid research reward '${definition.id}'.`);
+    } else if (reward.type === 'enhance-content') {
+      key = `${reward.type}:${reward.contentId}:${reward.enhancementId}`;
+      if (reward.contentId.trim() === '' || reward.enhancementId.trim() === '') throw new Error(`Invalid research reward '${definition.id}'.`);
+    } else if (reward.type === 'increase-server-capacity') {
+      key = `${reward.type}:${reward.mode}`;
+      if (!Number.isFinite(reward.amount) || reward.amount <= 0) throw new Error(`Invalid research reward '${definition.id}'.`);
+    } else {
+      key = reward.type;
+      if (!Number.isFinite(reward.amount) || reward.amount <= 0) throw new Error(`Invalid research reward '${definition.id}'.`);
+    }
+    if (keys.has(key)) throw new Error(`Invalid research reward '${definition.id}'.`);
     keys.add(key);
   }
 }

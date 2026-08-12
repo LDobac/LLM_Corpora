@@ -133,6 +133,19 @@ describe('server operations', () => {
     expect(getServerCapacityBreakdown(operations, catalog, 46)).toEqual({ total: 45, reservedForContracts: 46, availableForGeneralCustomers: 0, contractCapacityShortfall: 1 });
   });
 
+  it('applies additive percentage rewards to hardware capacity before additive flat rewards', () => {
+    const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };
+    const bonuses = { serverCapacityPerDayFlat: 5, serverCapacityPercent: 20 };
+
+    expect(getCompanyServerCapacityPerDay(operations, catalog, bonuses)).toBe(59);
+    expect(getServerCapacityBreakdown(operations, catalog, 20, bonuses)).toEqual({
+      total: 59,
+      reservedForContracts: 20,
+      availableForGeneralCustomers: 39,
+      contractCapacityShortfall: 0,
+    });
+  });
+
   it('returns servers from released facilities to inventory so they no longer produce capacity or electricity', () => {
     const facilities = {
       facilities: [

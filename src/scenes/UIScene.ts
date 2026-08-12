@@ -21,7 +21,7 @@ type ManagementTab = 'overview' | 'facility' | 'servers' | 'staff' | 'research' 
 export class UIScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
   private root?: Phaser.GameObjects.Container;
-  private activeFacilityId = 'home';
+  private activeFacilityId: string | null = null;
   private tab: ManagementTab = 'overview';
   private selectedObjectLabel = '선택한 대상 없음';
   private selectedItem: { readonly facilityId: string; readonly itemId: string; readonly label: string } | null = null;
@@ -44,7 +44,7 @@ export class UIScene extends Phaser.Scene {
       const view = this.runtime.getDisplayModel();
       const item = selection.itemId === undefined ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((candidate) => candidate.itemId === selection.itemId);
       if (item?.kind === 'server-rack') this.tab = 'servers';
-      if (item?.definitionId === 'research-seat' || selection.researcherId !== undefined) this.tab = 'staff';
+      if (item?.workforceEffect?.type === 'research-seat' || selection.researcherId !== undefined) this.tab = 'staff';
       this.managementScroll = 0;
       this.render();
     });
@@ -65,7 +65,7 @@ export class UIScene extends Phaser.Scene {
     const root = this.add.container(0, 0).setScrollFactor(0);
     this.root = root;
     const view = this.runtime.getDisplayModel();
-    if (!view.facilities.some((facility) => facility.id === this.activeFacilityId)) this.activeFacilityId = view.facilities[0]?.id ?? 'home';
+    if (!view.facilities.some((facility) => facility.id === this.activeFacilityId)) this.activeFacilityId = view.facilities[0]?.id ?? null;
     this.renderTopBar(root, view);
     this.renderFacilityList(root, view);
     this.renderManager(root, view);
@@ -140,7 +140,7 @@ export class UIScene extends Phaser.Scene {
     root.add(this.text(962, y, '계약 가능한 시설', 14, '#b7cae0'));
     let cursor = y + 28;
     for (const template of view.facilityTemplates.filter((item) => item.contractCost !== null)) {
-      this.button(root, 1026, cursor, `${template.id} · ${template.contractCost}C`, () => this.runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: template.id, facilityId: `${template.id}-${this.nextGeneratedId++}` }), 'normal', 252);
+      this.button(root, 1026, cursor, `${template.label} · ${template.contractCost}C`, () => this.runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: template.id, facilityId: `${template.id}-${this.nextGeneratedId++}` }), 'normal', 252);
       cursor += 34;
     }
     for (const facility of view.facilities.filter((item) => item.releasable)) {
@@ -175,13 +175,13 @@ export class UIScene extends Phaser.Scene {
     root.add(this.text(962, cursor, '랙 구매 · 구매 후 시설 타일에 배치', 12, '#b7cae0'));
     cursor += 27;
     for (const rack of view.server.rackTemplates) {
-      this.button(root, 1026, cursor, `${rack.definitionId} ${rack.cost}C · ${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height}`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
+      this.button(root, 1026, cursor, `${rack.label} ${rack.cost}C · ${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height}`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
       cursor += 32;
     }
     root.add(this.text(962, cursor + 2, '서버 구매 · 랙 U 안에 설치', 12, '#b7cae0'));
     cursor += 31;
     for (const server of view.server.serverTemplates) {
-      this.button(root, 1026, cursor, `${server.definitionId} ${server.cost}C · ${server.requiredU}U · +${server.capacityPerDay}/일`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
+      this.button(root, 1026, cursor, `${server.label} ${server.cost}C · ${server.requiredU}U · +${server.capacityPerDay}/일`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
       root.add(this.text(962, cursor + 15, `전기 ${server.monthlyElectricity}C/월`, 10, '#9fb8cf'));
       cursor += 43;
     }
@@ -221,8 +221,8 @@ export class UIScene extends Phaser.Scene {
       this.button(root, 1026, cursor, `고용 R${candidate.rank} · ${candidate.researchPower}력 · ${candidate.monthlySalary}C/월`, () => this.runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: `researcher-${this.nextGeneratedId++}` }), 'accent', 252);
       cursor += 34;
     }
-    const selectedSeat = this.selectedItem === null ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === this.selectedItem?.itemId && item.definitionId === 'research-seat');
-    const firstSeat = selectedSeat ?? view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.definitionId === 'research-seat');
+    const selectedSeat = this.selectedItem === null ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === this.selectedItem?.itemId && item.workforceEffect?.type === 'research-seat');
+    const firstSeat = selectedSeat ?? view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.workforceEffect?.type === 'research-seat');
     if (selectedSeat !== undefined) root.add(this.text(962, cursor, `선택한 좌석: ${selectedSeat.itemId}`, 12, '#b9f6d6'));
     cursor += selectedSeat === undefined ? 0 : 18;
     for (const researcher of view.workforce.researchers.filter((item) => this.selectedResearcherId === null || item.id === this.selectedResearcherId)) {

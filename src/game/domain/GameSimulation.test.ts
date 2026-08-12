@@ -86,6 +86,27 @@ describe('game simulation research command', () => {
     expect(result.events.filter((event) => event.type === 'simulation-tick')).toHaveLength(1);
   });
 
+  it('uses the saved company-wide research bonus in simulation progress and ETA', () => {
+    const state = createRunningResearchState();
+    const boosted = {
+      ...state,
+      research: {
+        ...state.research,
+        permanentBonuses: { ...state.research.permanentBonuses, researchPowerFlat: 2 },
+      },
+    };
+
+    const result = executeGameSimulationCommand(boosted, coreSimulationCatalogs, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
+    });
+
+    expect(result.state.research.activeResearch).toEqual({ researchId: 'tutorial', progress: 5 });
+    expect(getGameResearchProgressDisplay(result.state, { researchCatalog, facilityCatalog })).toMatchObject({
+      availableResearchPower: 5,
+      estimatedRemainingGameHours: 3,
+    });
+  });
+
   it('automatically turns service-model customer demand into fixed-price revenue on game-time ticks', () => {
     const facilityCatalog = createFacilityCatalog({
       facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],

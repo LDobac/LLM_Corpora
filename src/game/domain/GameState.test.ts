@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { createGameContent } from '../content/GameContent';
+import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createInitialGameState } from './GameState';
 
 describe('createInitialGameState', () => {
@@ -17,6 +19,7 @@ describe('createInitialGameState', () => {
         completedResearchIds: [],
         unlockedContentIds: [],
         enhancementsByContentId: {},
+        permanentBonuses: { serverCapacityPerDayFlat: 0, serverCapacityPercent: 0, researchPowerFlat: 0 },
         activeResearch: null,
       },
       modelGraph: {
@@ -81,5 +84,35 @@ describe('createInitialGameState', () => {
     const state = createInitialGameState(undefined, () => 0.999);
 
     expect(state.workforce.recruitment.candidates[0]).toMatchObject({ rank: 5, researchPower: 5 });
+  });
+
+  it('builds starting company identities and location from content data', () => {
+    const content = createGameContent({
+      ...INITIAL_GAME_CONTENT,
+      setup: {
+        ...INITIAL_GAME_CONTENT.setup,
+        startingFacilityDefinitionId: 'starter-office',
+        founder: { id: 'custom-founder', role: 'founder' },
+        startingEquipment: [{
+          id: 'custom-pc',
+          type: 'personal-pc',
+          facilityId: 'starter-office',
+          sellable: false,
+        }],
+      },
+    });
+
+    const state = createInitialGameState(undefined, () => 0, content);
+
+    expect(state.facilities.facilities).toEqual([
+      { id: 'starter-office', definitionId: 'starter-office', placedItems: [] },
+    ]);
+    expect(state.people).toEqual([{ id: 'custom-founder', role: 'founder' }]);
+    expect(state.equipment).toEqual([{
+      id: 'custom-pc',
+      type: 'personal-pc',
+      facilityId: 'starter-office',
+      sellable: false,
+    }]);
   });
 });

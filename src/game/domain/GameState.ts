@@ -1,4 +1,5 @@
-import { INITIAL_COMPANY_CONTRACT_CATALOG, INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_STARTING_CASH, INITIAL_WORKFORCE_CATALOG } from '../content/InitialGameContent';
+import type { GameContent } from '../content/GameContent';
+import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createCashState, type CashState } from './Cash';
 import { createGeneralCustomerState, type GeneralCustomerState } from './CustomerOperations';
 import { createFacilityManagementState, type FacilityManagementState } from './Facilities';
@@ -15,14 +16,14 @@ import { createWorkforceState, type WorkforceState } from './Workforce';
 export type GameStatus = 'active' | 'bankrupt';
 
 export interface PersonState {
-  readonly id: 'founder';
+  readonly id: string;
   readonly role: 'founder';
 }
 
 export interface EquipmentState {
-  readonly id: 'personal-pc';
+  readonly id: string;
   readonly type: 'personal-pc';
-  readonly facilityId: 'home';
+  readonly facilityId: string;
   readonly sellable: false;
 }
 
@@ -64,28 +65,23 @@ export interface GameState {
 export function createInitialGameState(
   playerSettings: PlayerSettings = DEFAULT_PLAYER_SETTINGS,
   random: () => number = Math.random,
+  content: GameContent = INITIAL_GAME_CONTENT,
 ): GameState {
+  const setup = content.setup;
   return {
     status: 'active',
-    cash: createCashState(INITIAL_STARTING_CASH),
-    facilities: createFacilityManagementState('home'),
+    cash: createCashState(setup.startingCash),
+    facilities: createFacilityManagementState(setup.startingFacilityDefinitionId),
     servers: createServerOperationsState(),
     research: createResearchState(),
     modelGraph: createModelGraphState(),
-    customers: createGeneralCustomerState(INITIAL_GENERAL_CUSTOMER_CATALOG),
+    customers: createGeneralCustomerState(content.customerCatalog),
     promotionCampaign: createPromotionCampaignState(),
-    companyContracts: createCompanyContractState(INITIAL_COMPANY_CONTRACT_CATALOG),
+    companyContracts: createCompanyContractState(content.companyContractCatalog),
     economy: createEconomyState(),
-    workforce: createWorkforceState(INITIAL_WORKFORCE_CATALOG, random),
-    people: [{ id: 'founder', role: 'founder' }],
-    equipment: [
-      {
-        id: 'personal-pc',
-        type: 'personal-pc',
-        facilityId: 'home',
-        sellable: false,
-      },
-    ],
+    workforce: createWorkforceState(content.workforceCatalog, random),
+    people: [{ ...setup.founder }],
+    equipment: setup.startingEquipment.map((equipment) => ({ ...equipment })),
     tutorial: playerSettings.tutorialCompleted
       ? { status: 'not-shown' }
       : { status: 'active', step: 'check-starting-state' },

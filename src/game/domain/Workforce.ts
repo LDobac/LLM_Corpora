@@ -201,8 +201,9 @@ export function getTotalMonthlyResearcherSalary(state: WorkforceState): number {
   return state.researchers.reduce((total, researcher) => total + researcher.monthlySalary, 0);
 }
 
-export function getTotalResearchPower(state: WorkforceState, facilities: FacilityManagementState, catalog: FacilityCatalog): number {
-  return state.founder.researchPower + state.researchers.reduce((total, researcher) => {
+export function getTotalResearchPower(state: WorkforceState, facilities: FacilityManagementState, catalog: FacilityCatalog, companyPermanentBonus = 0): number {
+  if (!Number.isFinite(companyPermanentBonus) || companyPermanentBonus < 0) throw new Error('Invalid company research power bonus.');
+  return state.founder.researchPower + companyPermanentBonus + state.researchers.reduce((total, researcher) => {
     if (researcher.assignment === null) return total;
     const seat = findPlacedWorkforceItem(facilities, catalog, researcher.assignment.seatItemId);
     if (seat?.definition.workforceEffect?.type !== 'research-seat') return total;

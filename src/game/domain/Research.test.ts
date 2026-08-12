@@ -28,6 +28,14 @@ const catalog = createResearchCatalog([
 ], costs);
 
 describe('research', () => {
+  it('starts with zero company-wide permanent bonuses', () => {
+    expect(createResearchState().permanentBonuses).toEqual({
+      serverCapacityPerDayFlat: 0,
+      serverCapacityPercent: 0,
+      researchPowerFlat: 0,
+    });
+  });
+
   it('rejects cyclic research prerequisites so every data-defined tree is reachable', () => {
     expect(() => createResearchCatalog([
       { id: 'first', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['second'], rewards: [] },
@@ -95,5 +103,68 @@ describe('research', () => {
     expect(advancedDone.enhancementsByContentId).toEqual({ 'block/input-starter': ['input-v2'] });
     expect(startResearch(advancedDone, advancedStarted.cash, catalog, { researchId: 'advanced', date, confirmed: true }))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'research-already-completed' }));
+  });
+
+  it('adds flat rewards and additively accumulates percentage and company-wide research-power rewards once', () => {
+    const permanentCatalog = createResearchCatalog([
+      {
+        id: 'operations',
+        costContentId: 'research/basic',
+        requiredResearchPoints: 1,
+        prerequisiteIds: [],
+        rewards: [
+          { type: 'increase-server-capacity', mode: 'flat', amount: 5 },
+          { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+          { type: 'increase-research-power', amount: 2 },
+        ],
+      },
+      {
+        id: 'operations-2',
+        costContentId: 'research/basic',
+        requiredResearchPoints: 1,
+        prerequisiteIds: ['operations'],
+        rewards: [
+          { type: 'increase-server-capacity', mode: 'percent', amount: 20 },
+          { type: 'increase-research-power', amount: 3 },
+        ],
+      },
+    ], costs);
+    const started = startResearch(createResearchState(), createCashState(200), permanentCatalog, {
+      researchId: 'operations', date, confirmed: true,
+    });
+    if (started.status !== 'success') throw new Error('test setup failed');
+    const firstCompleted = advanceResearch(started.state, permanentCatalog, {
+      elapsedGameHours: 1, totalResearchPower: 1, reservedForContracts: 0,
+    });
+    const secondStarted = startResearch(firstCompleted, started.cash, permanentCatalog, {
+      researchId: 'operations-2', date, confirmed: true,
+    });
+    if (secondStarted.status !== 'success') throw new Error('test setup failed');
+    const completed = advanceResearch(secondStarted.state, permanentCatalog, {
+      elapsedGameHours: 1, totalResearchPower: 1, reservedForContracts: 0,
+    });
+
+    expect(completed.permanentBonuses).toEqual({
+      serverCapacityPerDayFlat: 5,
+      serverCapacityPercent: 30,
+      researchPowerFlat: 5,
+    });
+    expect(advanceResearch(completed, permanentCatalog, {
+      elapsedGameHours: 100, totalResearchPower: 100, reservedForContracts: 0,
+    })).toBe(completed);
+  });
+
+  it('rejects non-positive, non-finite, and duplicate permanent reward entries', () => {
+    const definition = (rewards: Parameters<typeof createResearchCatalog>[0][number]['rewards']) => [{
+      id: 'invalid', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards,
+    }];
+
+    expect(() => createResearchCatalog(definition([{ type: 'increase-server-capacity', mode: 'flat', amount: 0 }]), costs)).toThrow("Invalid research reward 'invalid'");
+    expect(() => createResearchCatalog(definition([{ type: 'increase-server-capacity', mode: 'percent', amount: Number.NaN }]), costs)).toThrow("Invalid research reward 'invalid'");
+    expect(() => createResearchCatalog(definition([{ type: 'increase-research-power', amount: Number.POSITIVE_INFINITY }]), costs)).toThrow("Invalid research reward 'invalid'");
+    expect(() => createResearchCatalog(definition([
+      { type: 'increase-research-power', amount: 1 },
+      { type: 'increase-research-power', amount: 2 },
+    ]), costs)).toThrow("Invalid research reward 'invalid'");
   });
 });

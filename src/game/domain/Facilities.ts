@@ -16,6 +16,8 @@ export interface TileFootprint {
 
 export interface FacilityDefinition {
   readonly id: string;
+  /** UI label. Legacy/test fixtures may omit it and display the stable id. */
+  readonly label?: string;
   readonly visualKey: string;
   readonly releasable: boolean;
   readonly monthlyRent: number;
@@ -24,6 +26,13 @@ export interface FacilityDefinition {
 }
 
 export type InventoryItemKind = 'server' | 'server-rack' | 'furniture';
+
+export interface InventoryItemRenderDefinition {
+  /** Placeholder isometric top-face color, encoded as 0xRRGGBB. */
+  readonly color: number;
+  /** Placeholder isometric prism height in logical Phaser pixels. */
+  readonly height: number;
+}
 
 export type WorkforceEffectDefinition =
   | { readonly type: 'research-seat' }
@@ -36,8 +45,11 @@ export type WorkforceEffectDefinition =
 
 export interface InventoryItemDefinition {
   readonly id: string;
+  /** UI label. Legacy/test fixtures may omit it and display the stable id. */
+  readonly label?: string;
   readonly kind: InventoryItemKind;
   readonly visualKey: string;
+  readonly render?: InventoryItemRenderDefinition;
   readonly purchaseCostContentId?: string;
   readonly resaleValue?: number;
   readonly footprint?: TileFootprint;
@@ -116,6 +128,7 @@ export type FacilityServerCommandResult =
 
 export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
   for (const definition of input.facilities) {
+    if (definition.label?.trim() === '' || definition.visualKey.trim() === '') throw new Error(`Invalid facility presentation '${definition.id}'.`);
     if (!Number.isFinite(definition.monthlyRent) || definition.monthlyRent < 0) {
       throw new Error(`Invalid monthly rent for facility '${definition.id}'.`);
     }
@@ -125,9 +138,11 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
     }
   }
   for (const definition of input.inventoryItems) {
+    if (definition.label?.trim() === '' || definition.visualKey.trim() === '') throw new Error(`Invalid item presentation '${definition.id}'.`);
     if (definition.footprint !== undefined) {
       validateFootprint(definition.footprint, `item '${definition.id}'`);
     }
+    if (definition.render !== undefined && (!Number.isInteger(definition.render.color) || definition.render.color < 0 || definition.render.color > 0xffffff || !Number.isFinite(definition.render.height) || definition.render.height <= 0)) throw new Error(`Invalid render data for item '${definition.id}'.`);
     if (definition.resaleValue !== undefined && definition.purchaseCostContentId === undefined) {
       throw new Error(`Missing purchase cost for sellable item '${definition.id}'.`);
     }
@@ -156,6 +171,9 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
         ...(definition.footprint === undefined
           ? {}
           : { footprint: Object.freeze({ ...definition.footprint }) }),
+        ...(definition.render === undefined
+          ? {}
+          : { render: Object.freeze({ ...definition.render }) }),
         ...(definition.workforceEffect === undefined
           ? {}
           : { workforceEffect: Object.freeze({ ...definition.workforceEffect }) }),

@@ -72,6 +72,7 @@ describe('workforce', () => {
     expect(state.founder).toEqual({ id: 'founder', researchPower: 1 });
     expect(getResearcherHiringCapacity(placedFacilities, facilities)).toBe(1);
     expect(getTotalResearchPower(state, placedFacilities, facilities)).toBe(1);
+    expect(getTotalResearchPower(state, placedFacilities, facilities, 3)).toBe(4);
   });
 
   it('shows immutable candidates and allows a time-gated reroll', () => {

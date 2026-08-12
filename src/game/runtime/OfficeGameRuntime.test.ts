@@ -12,9 +12,17 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime).not.toHaveProperty('getState');
     expect(runtime.getDisplayModel()).toMatchObject({
       status: 'active', cash: 1_500,
-      facilities: [{ id: 'home', visualKey: 'home' }],
+      facilities: [{ id: 'home', label: '가정 사무실', visualKey: 'home' }],
       server: { totalCapacityPerDay: 15 }, workforce: { totalResearchPower: 1 },
     });
+    expect(runtime.getDisplayModel().purchasableItems).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        definitionId: 'research-seat',
+        label: '연구 좌석',
+        render: { color: 0x527b9a, height: 14 },
+        workforceEffect: { type: 'research-seat' },
+      }),
+    ]));
   });
 
   it('sends UI facility and time actions through named domain commands', () => {

@@ -8,6 +8,7 @@ import { createLoanCatalog } from '../domain/Economy';
 import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 import { createServerCatalog, type ServerCatalog } from '../domain/ServerOperations';
+import { createGameContent } from './GameContent';
 
 /** Approved early-playtest values. Later chapters consume the other costs. */
 export const INITIAL_STARTING_CASH = 1500;
@@ -141,9 +142,9 @@ export const INITIAL_RESEARCH_CATALOG = createResearchCatalog([
 
 /** Placeholder furniture content; footprint, price, range, and bonuses are data, not rules. */
 export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
-  { id: 'research-seat', kind: 'furniture', visualKey: 'research-seat', purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } },
-  { id: 'sofa', kind: 'furniture', visualKey: 'sofa', purchaseCostContentId: 'furniture/sofa', resaleValue: 100, footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
-  { id: 'coffee-machine', kind: 'furniture', visualKey: 'coffee-machine', purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 125, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
+  { id: 'research-seat', label: '연구 좌석', kind: 'furniture', visualKey: 'research-seat', render: { color: 0x527b9a, height: 14 }, purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } },
+  { id: 'sofa', label: '소파', kind: 'furniture', visualKey: 'sofa', render: { color: 0x6e945d, height: 20 }, purchaseCostContentId: 'furniture/sofa', resaleValue: 100, footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
+  { id: 'coffee-machine', label: '커피 머신', kind: 'furniture', visualKey: 'coffee-machine', render: { color: 0x8d6f42, height: 20 }, purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 125, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
 ];
 
 /**
@@ -153,18 +154,18 @@ export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
  */
 export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
   facilities: [
-    { id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(7, 7) },
-    { id: 'starter-office', visualKey: 'starter-office', releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
-    { id: 'expansion-office', visualKey: 'expansion-office', releasable: true, monthlyRent: 650, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(12, 10) },
+    { id: 'home', label: '가정 사무실', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(7, 7) },
+    { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
+    { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', releasable: true, monthlyRent: 650, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(12, 10) },
   ],
   inventoryItems: [
     ...INITIAL_WORKFORCE_FURNITURE,
-    { id: 'compact-rack', kind: 'server-rack', visualKey: 'compact-rack', purchaseCostContentId: 'equipment/compact-rack', resaleValue: 150, footprint: { width: 1, height: 1 } },
-    { id: 'basic-rack', kind: 'server-rack', visualKey: 'basic-rack', purchaseCostContentId: 'equipment/basic-rack', resaleValue: 200, footprint: { width: 2, height: 1 } },
-    { id: 'expansion-rack', kind: 'server-rack', visualKey: 'expansion-rack', purchaseCostContentId: 'equipment/expansion-rack', resaleValue: 450, footprint: { width: 2, height: 2 } },
-    { id: 'efficient-server', kind: 'server', visualKey: 'efficient-server', purchaseCostContentId: 'equipment/efficient-server', resaleValue: 300 },
-    { id: 'basic-server', kind: 'server', visualKey: 'basic-server', purchaseCostContentId: 'equipment/basic-server', resaleValue: 400 },
-    { id: 'compute-server', kind: 'server', visualKey: 'compute-server', purchaseCostContentId: 'equipment/compute-server', resaleValue: 900 },
+    { id: 'compact-rack', label: '컴팩트 랙', kind: 'server-rack', visualKey: 'compact-rack', render: { color: 0x6f7f8f, height: 30 }, purchaseCostContentId: 'equipment/compact-rack', resaleValue: 150, footprint: { width: 1, height: 1 } },
+    { id: 'basic-rack', label: '기본 랙', kind: 'server-rack', visualKey: 'basic-rack', render: { color: 0x8d6f42, height: 30 }, purchaseCostContentId: 'equipment/basic-rack', resaleValue: 200, footprint: { width: 2, height: 1 } },
+    { id: 'expansion-rack', label: '확장 랙', kind: 'server-rack', visualKey: 'expansion-rack', render: { color: 0x5a6878, height: 30 }, purchaseCostContentId: 'equipment/expansion-rack', resaleValue: 450, footprint: { width: 2, height: 2 } },
+    { id: 'efficient-server', label: '고효율 서버', kind: 'server', visualKey: 'efficient-server', purchaseCostContentId: 'equipment/efficient-server', resaleValue: 300 },
+    { id: 'basic-server', label: '기본 서버', kind: 'server', visualKey: 'basic-server', purchaseCostContentId: 'equipment/basic-server', resaleValue: 400 },
+    { id: 'compute-server', label: '컴퓨트 서버', kind: 'server', visualKey: 'compute-server', purchaseCostContentId: 'equipment/compute-server', resaleValue: 900 },
   ],
 }, INITIAL_COST_CATALOG);
 
@@ -182,6 +183,28 @@ export const INITIAL_SERVER_CATALOG: ServerCatalog = createServerCatalog({
     { definitionId: 'compute-server', requiredU: 8, capacityPerDay: 80, monthlyElectricity: 180 },
   ],
 }, INITIAL_FACILITY_CATALOG);
+
+export const INITIAL_GAME_SETUP = {
+  startingCash: INITIAL_STARTING_CASH,
+  startingFacilityDefinitionId: 'home',
+  founder: { id: 'founder', role: 'founder' },
+  startingEquipment: [{ id: 'personal-pc', type: 'personal-pc', facilityId: 'home', sellable: false }],
+} as const;
+
+/** Single validated entry point consumed when a new game is assembled. */
+export const INITIAL_GAME_CONTENT = createGameContent({
+  setup: INITIAL_GAME_SETUP,
+  costCatalog: INITIAL_COST_CATALOG,
+  customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+  promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+  companyContractCatalog: INITIAL_COMPANY_CONTRACT_CATALOG,
+  loanCatalog: INITIAL_LOAN_CATALOG,
+  workforceCatalog: INITIAL_WORKFORCE_CATALOG,
+  modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+  researchCatalog: INITIAL_RESEARCH_CATALOG,
+  facilityCatalog: INITIAL_FACILITY_CATALOG,
+  serverCatalog: INITIAL_SERVER_CATALOG,
+});
 
 function rectangularTiles(width: number, height: number) {
   return Array.from({ length: width * height }, (_, index) => ({

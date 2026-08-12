@@ -105,11 +105,12 @@ export function createModelBlockCatalog(input: {
   const blocksById: Record<string, ModelBlockDefinition> = {};
   const contentIds = new Set<string>();
   const declaredBlockIds = new Set(input.blocks.map((block) => block.id));
+  const declaredMainBlockIds = new Set(input.blocks.filter((block) => block.kind === 'main').map((block) => block.id));
   for (const block of input.blocks) {
     if (block.id.trim() === '' || block.contentId.trim() === '' || block.label.trim() === '' || block.visualKey.trim() === '' || blocksById[block.id] !== undefined || contentIds.has(block.contentId)) throw new Error(`Invalid or duplicate model block '${block.id}'.`);
     const expected = block.kind === 'main' ? 'main' : block.kind === 'auxiliary' ? 'auxiliary' : 'socket';
     if (block.kind === 'socket-enhancement' ? block.compatibleSlotIds.length !== 0 : block.compatibleSlotIds.length === 0 || block.compatibleSlotIds.some((slotId) => slotsById[slotId]?.kind !== expected)) throw new Error(`Invalid model block compatibility '${block.id}'.`);
-    if (block.compatibleParentBlockIds?.some((id) => id === block.id || !declaredBlockIds.has(id))) throw new Error(`Invalid model block parent compatibility '${block.id}'.`);
+    if (block.compatibleParentBlockIds?.some((id) => id === block.id || !declaredBlockIds.has(id) || !declaredMainBlockIds.has(id))) throw new Error(`Invalid model block parent compatibility '${block.id}'.`);
     validateStats(block);
     const sockets = block.sockets ?? [];
     if (block.kind === 'main' && sockets.length !== 2) throw new Error(`A main model block requires exactly two sockets '${block.id}'.`);

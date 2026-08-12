@@ -5,6 +5,18 @@ Single-player office tycoon foundation built with Phaser 4, TypeScript, Vite, an
 Phaser's official AI skills are installed with the Phaser package at
 `node_modules/phaser/skills/`. Project-level usage rules are in `AGENTS.md`.
 
+## Content and balance editing
+
+Gameplay content and placeholder balance values are assembled in
+`src/game/content/InitialGameContent.ts` and validated across catalogs by
+`src/game/content/GameContent.ts`. Before adjusting values or adding/removing
+content, read the Korean LLM workflow and schema guide at
+`../LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md`.
+
+Any change to a content field, supported content kind, ID reference rule, or
+add/remove procedure must update that guide in the same change. Keep runtime
+data, tests, and documentation synchronized.
+
 ## Docker + VS Code development
 
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
@@ -41,11 +53,14 @@ npm test
 
 - `src/scenes`: Phaser lifecycle, rendering, and input entry points.
 - `src/game/domain`: serializable game state and game rules.
+- `src/game/content`: centralized game content, balance data, and cross-catalog validation.
 - `src/game/persistence`: IndexedDB save repository boundary.
 - `src/ui`: reusable Phaser canvas UI components.
 - `src/assets`: source assets used by the game.
 
-No gameplay, placement, or persistence behavior has been implemented yet.
+The current build includes domain gameplay, persistence, isometric placement,
+and a Phaser management UI. See `TODO.md` for completed checkpoints and the
+sibling documentation repository for the current specification.
 
 ## Tests
 

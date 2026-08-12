@@ -35,6 +35,25 @@ describe('model graph', () => {
     ] })).toThrow('exactly two sockets');
   });
 
+  it('rejects auxiliary content that names a non-main block as its compatible parent', () => {
+    expect(() => createModelBlockCatalog({
+      slots: Object.values(catalog.slotsById),
+      blocks: [
+        ...Object.values(catalog.blocksById),
+        {
+          id: 'broken-parent-module',
+          contentId: 'model-block/broken-parent-module',
+          label: '잘못된 부모 모듈',
+          visualKey: 'broken-parent-module',
+          kind: 'auxiliary',
+          compatibleSlotIds: ['input-aux'],
+          compatibleParentBlockIds: ['input-context'],
+          stats: { quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 },
+        },
+      ],
+    })).toThrow("Invalid model block parent compatibility 'broken-parent-module'");
+  });
+
   it('requires unlocked compatible blocks, confirmation for replacement, and a parent main block for auxiliary and socket blocks', () => {
     const empty = createModelGraphState();
     expect(placeModelBlock(empty, createResearchState(), catalog, { blockId: 'starter-input', slotId: 'input', confirmed: true })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'model-block-not-unlocked' }));

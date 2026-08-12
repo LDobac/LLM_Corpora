@@ -49,7 +49,7 @@ export function getGameResearchProgressDisplay(
   return getResearchProgressDisplay(
     state.research,
     catalogs.researchCatalog,
-    getTotalResearchPower(state.workforce, state.facilities, catalogs.facilityCatalog),
+    getTotalResearchPower(state.workforce, state.facilities, catalogs.facilityCatalog, state.research.permanentBonuses.researchPowerFlat),
     reservation.researchPower,
   );
 }
@@ -68,9 +68,7 @@ export function executeGameSimulationCommand(
   const elapsedGameHours = timeResult.events.filter((event) => event.type === 'simulation-tick').length;
   if (elapsedGameHours === 0) return { state: { ...state, time: timeResult.time }, events: timeResult.events };
   const serviceModel = catalogs.modelBlockCatalog === undefined ? null : getServiceModelPerformance(state.modelGraph, catalogs.modelBlockCatalog);
-  const serverCapacityPerDay = getCompanyServerCapacityPerDay(state.servers, catalogs.serverCatalog);
   const canAdvanceCustomers = catalogs.customerCatalog !== undefined && serviceModel !== null;
-  const totalResearchPower = getTotalResearchPower(state.workforce, state.facilities, catalogs.facilityCatalog);
   let research = state.research;
   let customers = state.customers;
   let cash = state.cash;
@@ -111,11 +109,24 @@ export function executeGameSimulationCommand(
       }
     }
     const reservation = catalogs.companyContractCatalog === undefined ? { serverCapacityPerDay: 0, researchPower: 0 } : getCompanyContractReservation(companyContracts, catalogs.companyContractCatalog);
+    const researchPowerBeforeCompletion = getTotalResearchPower(
+      state.workforce,
+      state.facilities,
+      catalogs.facilityCatalog,
+      research.permanentBonuses.researchPowerFlat,
+    );
     research = advanceResearch(research, catalogs.researchCatalog, {
       elapsedGameHours: 1,
-      totalResearchPower,
+      totalResearchPower: researchPowerBeforeCompletion,
       reservedForContracts: reservation.researchPower,
     });
+    const totalResearchPower = getTotalResearchPower(
+      state.workforce,
+      state.facilities,
+      catalogs.facilityCatalog,
+      research.permanentBonuses.researchPowerFlat,
+    );
+    const serverCapacityPerDay = getCompanyServerCapacityPerDay(state.servers, catalogs.serverCatalog, research.permanentBonuses);
     if (canAdvanceCustomers) {
       const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, {
         date: event.dateTime,

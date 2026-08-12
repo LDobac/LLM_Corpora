@@ -8,6 +8,7 @@ import {
 } from './Facilities';
 import type { GameDate } from './GameTime';
 import type { WorkforceState } from './Workforce';
+import type { ResearchPermanentBonuses } from './Research';
 
 export interface ServerRackDefinition {
   readonly definitionId: string;
@@ -138,8 +139,16 @@ export function removeServerFromRack(
   };
 }
 
-export function getCompanyServerCapacityPerDay(operations: ServerOperationsState, catalog: ServerCatalog): number {
-  return catalog.personalPcCapacityPerDay + operations.installedServers.reduce((total, item) => total + (catalog.serversByDefinitionId[item.definitionId]?.capacityPerDay ?? 0), 0);
+export function getCompanyServerCapacityPerDay(
+  operations: ServerOperationsState,
+  catalog: ServerCatalog,
+  bonuses: Pick<ResearchPermanentBonuses, 'serverCapacityPerDayFlat' | 'serverCapacityPercent'> = { serverCapacityPerDayFlat: 0, serverCapacityPercent: 0 },
+): number {
+  validateNonNegative(bonuses.serverCapacityPerDayFlat, 'server capacity flat bonus');
+  validateNonNegative(bonuses.serverCapacityPercent, 'server capacity percentage bonus');
+  const hardwareCapacity = catalog.personalPcCapacityPerDay
+    + operations.installedServers.reduce((total, item) => total + (catalog.serversByDefinitionId[item.definitionId]?.capacityPerDay ?? 0), 0);
+  return hardwareCapacity * (1 + bonuses.serverCapacityPercent / 100) + bonuses.serverCapacityPerDayFlat;
 }
 
 export function getInstalledServerMonthlyElectricity(operations: ServerOperationsState, catalog: ServerCatalog): number {
@@ -167,6 +176,7 @@ export function getServerCapacityBreakdown(
   operations: ServerOperationsState,
   catalog: ServerCatalog,
   reservedForContracts: number,
+  bonuses: Pick<ResearchPermanentBonuses, 'serverCapacityPerDayFlat' | 'serverCapacityPercent'> = { serverCapacityPerDayFlat: 0, serverCapacityPercent: 0 },
 ): {
   readonly total: number;
   readonly reservedForContracts: number;
@@ -176,13 +186,17 @@ export function getServerCapacityBreakdown(
   if (!Number.isFinite(reservedForContracts) || reservedForContracts < 0) {
     throw new Error('Reserved contract capacity must be a non-negative finite number.');
   }
-  const total = getCompanyServerCapacityPerDay(operations, catalog);
+  const total = getCompanyServerCapacityPerDay(operations, catalog, bonuses);
   return {
     total,
     reservedForContracts,
     availableForGeneralCustomers: Math.max(0, total - reservedForContracts),
     contractCapacityShortfall: Math.max(0, reservedForContracts - total),
   };
+}
+
+function validateNonNegative(value: number, label: string): void {
+  if (!Number.isFinite(value) || value < 0) throw new Error(`Invalid ${label}.`);
 }
 
 /** Purchases only a server definition declared by the server catalog, using the facility catalog's central cost catalog. */

@@ -18,7 +18,7 @@ const FLOOR_ORIGIN = { x: 525, y: 150 };
 export class OfficeScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
   private rendered?: Phaser.GameObjects.Container;
-  private activeFacilityId = 'home';
+  private activeFacilityId: string | null = null;
   private placement: { readonly mode: 'place' | 'move'; readonly itemId: string } | null = null;
   private hoveredTile: { x: number; y: number } | null = null;
   private cameraDrag: { x: number; y: number } | null = null;
@@ -91,9 +91,9 @@ export class OfficeScene extends Phaser.Scene {
     for (const item of [...facility.placedItems].sort((left, right) => left.origin.x + left.origin.y - right.origin.x - right.origin.y)) {
       const footprint = item.footprint ?? { width: 1, height: 1 };
       const base = getIsometricFootprintPolygon(item.origin, footprint, FLOOR_ORIGIN);
-      const objectHeight = item.kind === 'server-rack' ? 30 : item.visualKey === 'research-seat' ? 14 : 20;
+      const objectHeight = item.render.height;
       const top = base.map((point) => ({ x: point.x, y: point.y - objectHeight }));
-      const color = visualColor(item.visualKey);
+      const color = item.render.color;
       const object = this.add.graphics();
       object.fillStyle(0x263a49, 0.98);
       fillPolygon(object, [top[1], base[1], base[2], top[2]]);
@@ -151,7 +151,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private placeAt(origin: { x: number; y: number }): void {
-    if (this.placement === null) return;
+    if (this.placement === null || this.activeFacilityId === null) return;
     const result = this.placement.mode === 'place'
       ? this.runtime.dispatch({ type: 'facility/place-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin })
       : this.runtime.dispatch({ type: 'facility/move-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin });
@@ -175,16 +175,4 @@ function polygonCenter(points: readonly IsoPoint[]): IsoPoint {
     x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
     y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
   };
-}
-
-function visualColor(visualKey: string): number {
-  const colors: Readonly<Record<string, number>> = {
-    'compact-rack': 0x6f7f8f,
-    'basic-rack': 0x8d6f42,
-    'expansion-rack': 0x5a6878,
-    'research-seat': 0x527b9a,
-    sofa: 0x6e945d,
-    'coffee-machine': 0x8d6f42,
-  };
-  return colors[visualKey] ?? 0x61758a;
 }
