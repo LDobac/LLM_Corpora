@@ -14,13 +14,15 @@ export enum CashChangeReason {
   LoanDisbursement = 'loan-disbursement',
   LoanInterest = 'loan-interest',
   LoanRepayment = 'loan-repayment',
+  DeveloperCheat = 'developer-cheat',
 }
 
 export type CashIncomeReason =
   | CashChangeReason.GeneralCustomerRevenue
   | CashChangeReason.EquipmentSale
   | CashChangeReason.ContractReward
-  | CashChangeReason.LoanDisbursement;
+  | CashChangeReason.LoanDisbursement
+  | CashChangeReason.DeveloperCheat;
 
 export type CashExpenseReason =
   | CashChangeReason.Research

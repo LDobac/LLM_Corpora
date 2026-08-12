@@ -1,0 +1,422 @@
+import {
+  INITIAL_COMPANY_CONTRACT_CATALOG,
+  INITIAL_FACILITY_CATALOG,
+  INITIAL_GENERAL_CUSTOMER_CATALOG,
+  INITIAL_LOAN_CATALOG,
+  INITIAL_MODEL_BLOCK_CATALOG,
+  INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+  INITIAL_RESEARCH_CATALOG,
+  INITIAL_SERVER_CATALOG,
+  INITIAL_WORKFORCE_CATALOG,
+} from '../content/InitialGameContent';
+import { getCurrentGameDateTime, executeGameTimeCommand } from '../domain/GameTime';
+import { CashChangeReason, recordCashIncome } from '../domain/Cash';
+import { createGameController, type CommandResult, type GameController } from '../domain/GameController';
+import { createInitialGameState, type GameState } from '../domain/GameState';
+import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
+import { contractFacility, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type TileCoordinate } from '../domain/Facilities';
+import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
+import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
+import { getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
+import { applyEditingModel, getModelGraphDisplay, getServiceModelPerformance, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
+import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampaign } from '../domain/PromotionCampaign';
+import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
+import { getEconomyDisplay, getMonthlyUpkeep, repayLoan, takeLoan } from '../domain/Economy';
+
+export type OfficeGameCommand =
+  | { readonly type: 'time/pause' }
+  | { readonly type: 'time/set-speed'; readonly speed: 1 | 2 | 3 }
+  | { readonly type: 'simulation/advance-real-time'; readonly elapsedRealMilliseconds: number }
+  | { readonly type: 'facility/contract'; readonly facilityDefinitionId: string; readonly facilityId: string }
+  | { readonly type: 'facility/purchase-item'; readonly definitionId: string; readonly itemId: string }
+  | { readonly type: 'facility/place-item'; readonly facilityId: string; readonly itemId: string; readonly origin: TileCoordinate }
+  | { readonly type: 'facility/move-item'; readonly facilityId: string; readonly itemId: string; readonly origin: TileCoordinate; readonly confirmed?: boolean }
+  | { readonly type: 'facility/remove-item'; readonly facilityId: string; readonly itemId: string; readonly confirmed?: boolean }
+  | { readonly type: 'facility/sell-item'; readonly itemId: string }
+  | { readonly type: 'facility/release'; readonly facilityId: string; readonly confirmed?: boolean }
+  | { readonly type: 'server/install'; readonly serverItemId: string; readonly rackItemId: string; readonly confirmed?: boolean }
+  | { readonly type: 'server/remove'; readonly serverItemId: string; readonly confirmed?: boolean }
+  | { readonly type: 'workforce/reroll' }
+  | { readonly type: 'workforce/hire'; readonly candidateId: string; readonly researcherId: string }
+  | { readonly type: 'workforce/dismiss'; readonly researcherId: string; readonly confirmed?: boolean }
+  | { readonly type: 'workforce/assign-seat'; readonly researcherId: string; readonly seatItemId: string }
+  | { readonly type: 'workforce/unassign-seat'; readonly researcherId: string; readonly confirmed?: boolean }
+  | { readonly type: 'research/start'; readonly researchId: string; readonly confirmed?: boolean }
+  | { readonly type: 'model/place-block'; readonly blockId: string; readonly slotId: string; readonly confirmed?: boolean }
+  | { readonly type: 'model/remove-block'; readonly slotId: string; readonly confirmed?: boolean }
+  | { readonly type: 'model/apply'; readonly confirmed?: boolean }
+  | { readonly type: 'campaign/start'; readonly campaignId: string }
+  | { readonly type: 'campaign/cancel' }
+  | { readonly type: 'contract/start'; readonly contractId: string }
+  | { readonly type: 'loan/take'; readonly productId: 'small' | 'medium' | 'large' }
+  | { readonly type: 'loan/repay'; readonly productId: 'small' | 'medium' | 'large' }
+  | { readonly type: 'cheat/add-cash'; readonly amount: number };
+
+export interface OfficeGameDisplayModel {
+  readonly status: GameState['status'];
+  readonly cash: number;
+  readonly dateTime: ReturnType<typeof getCurrentGameDateTime>;
+  readonly speed: GameState['time']['speed'];
+  readonly elapsedGameHours: number;
+  readonly facilities: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly visualKey: string;
+    readonly floorTiles: readonly TileCoordinate[];
+    readonly releasable: boolean;
+    readonly placedItems: readonly { readonly itemId: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly visualKey: string; readonly origin: TileCoordinate; readonly footprint?: { readonly width: number; readonly height: number } }[];
+    readonly validPlacementOriginsByItemId: Readonly<Record<string, readonly TileCoordinate[]>>;
+  }[];
+  readonly facilityTemplates: readonly { readonly id: string; readonly monthlyRent: number; readonly contractCost: number | null }[];
+  readonly inventory: readonly { readonly id: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly footprint?: { readonly width: number; readonly height: number } }[];
+  readonly purchasableItems: readonly { readonly definitionId: string; readonly label: string; readonly kind: string; readonly cost: number }[];
+  readonly server: {
+    readonly totalCapacityPerDay: number;
+    readonly personalPcCapacityPerDay: number;
+    readonly installed: readonly { readonly serverItemId: string; readonly rackItemId: string; readonly definitionId: string }[];
+    readonly racks: readonly { readonly itemId: string; readonly definitionId: string; readonly facilityId: string; readonly totalU: number; readonly usedU: number; readonly remainingU: number }[];
+    readonly rackTemplates: readonly { readonly definitionId: string; readonly totalU: number; readonly cost: number; readonly footprint: { readonly width: number; readonly height: number } }[];
+    readonly serverTemplates: readonly { readonly definitionId: string; readonly requiredU: number; readonly capacityPerDay: number; readonly monthlyElectricity: number; readonly cost: number }[];
+  };
+  readonly workforce: { readonly founderResearchPower: number; readonly totalResearchPower: number; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
+  readonly research: { readonly tree: ReturnType<typeof getResearchTreeDisplay>; readonly progress: ReturnType<typeof getGameResearchProgressDisplay>; readonly confirmation: ReturnType<typeof getResearchStartConfirmationDisplay> };
+  readonly model: ReturnType<typeof getModelGraphDisplay>;
+  readonly customers: GameState['customers'];
+  readonly campaign: { readonly active: GameState['promotionCampaign']['activeCampaign']; readonly bonus: number; readonly templates: typeof INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns };
+  readonly contracts: { readonly boardIds: readonly string[]; readonly active: GameState['companyContracts']['activeContract']; readonly templates: typeof INITIAL_COMPANY_CONTRACT_CATALOG.contracts };
+  readonly economy: ReturnType<typeof getEconomyDisplay>;
+  readonly loanMaturityRisks: readonly { readonly date: ReturnType<typeof getCurrentGameDateTime>; readonly requiredCash: number; readonly shortfall: number }[];
+  readonly pendingConfirmation: OfficeGameCommand | null;
+  readonly confirmationDetails: readonly string[];
+  readonly pendingBreaksCompanyContract: boolean;
+  readonly developmentCheatsEnabled: boolean;
+}
+
+export interface OfficeGameRuntime {
+  dispatch(command: OfficeGameCommand): CommandResult;
+  getDisplayModel(): OfficeGameDisplayModel;
+  subscribe(listener: () => void): () => void;
+  confirmPending(): CommandResult | null;
+  cancelPending(): void;
+}
+
+export function createOfficeGameRuntime(options: { readonly initialState?: GameState; readonly random?: () => number; readonly now?: () => number; readonly developmentCheatsEnabled?: boolean } = {}): OfficeGameRuntime {
+  const random = options.random ?? Math.random;
+  const listeners = new Set<() => void>();
+  let pendingConfirmation: OfficeGameCommand | null = null;
+  const controller = createGameController<GameState, OfficeGameCommand>(
+    options.initialState ?? createInitialGameState(undefined, random),
+    createHandlers(options.developmentCheatsEnabled === true),
+    { clock: { now: options.now ?? Date.now }, random: { next: random } },
+    (state) => toDisplayModel(state, pendingConfirmation, options.developmentCheatsEnabled === true),
+  );
+
+  return {
+    dispatch(command) {
+      const result = controller.dispatch(command);
+      if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
+      if (result.accepted || (!result.accepted && result.reason === 'confirmation-required')) notify(listeners);
+      return result;
+    },
+    getDisplayModel: () => toDisplayModelFromController(controller, pendingConfirmation, options.developmentCheatsEnabled === true),
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    confirmPending() {
+      if (pendingConfirmation === null) return null;
+      const command = { ...pendingConfirmation, confirmed: true } as OfficeGameCommand;
+      const result = controller.dispatch(command);
+      if (result.accepted) pendingConfirmation = null;
+      notify(listeners);
+      return result;
+    },
+    cancelPending() { pendingConfirmation = null; notify(listeners); },
+  };
+}
+
+function createHandlers(developmentCheatsEnabled: boolean) {
+  return {
+    'time/pause': (state: GameState) => accept({ ...state, time: executeGameTimeCommand(state.time, { type: 'time/pause' }) }),
+    'time/set-speed': (state: GameState, command: Extract<OfficeGameCommand, { type: 'time/set-speed' }>) => accept({ ...state, time: executeGameTimeCommand(state.time, command) }),
+    'simulation/advance-real-time': (state: GameState, command: Extract<OfficeGameCommand, { type: 'simulation/advance-real-time' }>) => accept(executeGameSimulationCommand(state, simulationCatalogs, { ...command, reservedForContracts: 0 }).state),
+    'facility/contract': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/contract' }>) => {
+      const result = contractFacility(state.facilities, state.cash, INITIAL_FACILITY_CATALOG.costs, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success' ? accept({ ...state, facilities: result.state, cash: result.cash }) : reject(result.reason);
+    },
+    'facility/purchase-item': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/purchase-item' }>) => {
+      const result = purchaseInventoryItem(state.facilities, state.cash, INITIAL_FACILITY_CATALOG.costs, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success' ? accept({ ...state, facilities: result.state, cash: result.cash }) : reject(result.reason);
+    },
+    'facility/place-item': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/place-item' }>) => resultToState(state, placeInventoryItem(state.facilities, INITIAL_FACILITY_CATALOG, command)),
+    'facility/move-item': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/move-item' }>) => {
+      const result = movePlacedInventoryItem(state.facilities, INITIAL_FACILITY_CATALOG, command);
+      return result.status === 'success' ? guardContract(state, { ...state, facilities: result.state }, command.confirmed === true) : reject('reason' in result ? result.reason : 'confirmation-required');
+    },
+    'facility/remove-item': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/remove-item' }>) => {
+      const result = removePlacedInventoryItem(state.facilities, state.servers, state.workforce, command);
+      if (result.status !== 'success') return reject('reason' in result ? result.reason : 'confirmation-required');
+      return guardContract(state, { ...state, facilities: result.state, servers: result.operations, workforce: result.workforce }, command.confirmed === true);
+    },
+    'facility/sell-item': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/sell-item' }>) => {
+      const result = sellInventoryItem(state.facilities, state.cash, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success' ? accept({ ...state, facilities: result.state, cash: result.cash }) : reject(result.reason);
+    },
+    'facility/release': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/release' }>) => {
+      const result = releaseFacilityWithServers(state.facilities, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, { ...command, confirmed: command.confirmed === true });
+      if (result.status === 'confirmation-required') return reject('confirmation-required');
+      if (result.status === 'rejected') return reject(result.reason);
+      return guardContract(state, { ...state, facilities: result.facilities, servers: result.operations, workforce: result.workforce }, command.confirmed === true);
+    },
+    'server/install': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/install' }>) => {
+      const result = installServerInRack(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
+      return result.status === 'success' ? guardContract(state, { ...state, facilities: result.facilities, servers: result.operations }, command.confirmed === true) : reject(result.reason);
+    },
+    'server/remove': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/remove' }>) => {
+      const result = removeServerFromRack(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
+      return result.status === 'success' ? guardContract(state, { ...state, facilities: result.facilities, servers: result.operations }, command.confirmed === true) : reject(result.reason);
+    },
+    'workforce/reroll': (state: GameState, _command: Extract<OfficeGameCommand, { type: 'workforce/reroll' }>, dependencies: { readonly random: { next(): number } }) => resultToState(state, rerollRecruitmentCandidates(state.workforce, INITIAL_WORKFORCE_CATALOG, state.time.elapsedGameHours, dependencies.random.next)),
+    'workforce/hire': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/hire' }>) => {
+      const result = hireResearcher(state.workforce, state.cash, INITIAL_WORKFORCE_CATALOG, state.facilities, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success' ? accept({ ...state, workforce: result.state, cash: result.cash }) : reject(result.reason);
+    },
+    'workforce/dismiss': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/dismiss' }>) => {
+      const result = dismissResearcher(state.workforce, { ...command, confirmed: command.confirmed === true });
+      if (result.status === 'confirmation-required') return reject('confirmation-required');
+      return result.status === 'success'
+        ? guardContract(state, { ...state, workforce: result.state }, command.confirmed === true)
+        : reject(result.reason);
+    },
+    'workforce/assign-seat': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/assign-seat' }>) => resultToState(state, assignResearcherToSeat(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, command)),
+    'workforce/unassign-seat': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/unassign-seat' }>) => {
+      const researcher = state.workforce.researchers.find((item) => item.id === command.researcherId);
+      if (researcher === undefined) return reject('unknown-researcher');
+      if (researcher.assignment === null) return reject('researcher-not-assigned');
+      return guardContract(state, { ...state, workforce: { ...state.workforce, researchers: state.workforce.researchers.map((item) => item.id === researcher.id ? { ...item, assignment: null } : item) } }, command.confirmed === true);
+    },
+    'research/start': (state: GameState, command: Extract<OfficeGameCommand, { type: 'research/start' }>) => {
+      const result = startResearch(state.research, state.cash, INITIAL_RESEARCH_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success' ? accept({ ...state, research: result.state, cash: result.cash }) : result.status === 'confirmation-required' ? reject('confirmation-required') : reject(result.reason);
+    },
+    'model/place-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/place-block' }>) => {
+      const result = placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);
+      return result.status === 'confirmation-required' ? reject('confirmation-required') : resultToState(state, result);
+    },
+    'model/remove-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/remove-block' }>) => resultToState(state, removeModelBlock(state.modelGraph, INITIAL_MODEL_BLOCK_CATALOG, command)),
+    'model/apply': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/apply' }>) => {
+      const result = applyEditingModel(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG);
+      return result.status === 'success' ? guardContract(state, { ...state, modelGraph: result.state }, command.confirmed === true) : reject('reason' in result ? result.reason : 'confirmation-required');
+    },
+    'campaign/start': (state: GameState, command: Extract<OfficeGameCommand, { type: 'campaign/start' }>) => {
+      const result = startPromotionCampaign(state.promotionCampaign, state.cash, INITIAL_PROMOTION_CAMPAIGN_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success' ? accept({ ...state, promotionCampaign: result.state, cash: result.cash }) : reject(result.reason);
+    },
+    'campaign/cancel': (state: GameState) => {
+      const result = cancelPromotionCampaign(state.promotionCampaign);
+      return result.status === 'success' ? accept({ ...state, promotionCampaign: result.state }) : reject(result.reason);
+    },
+    'contract/start': (state: GameState, command: Extract<OfficeGameCommand, { type: 'contract/start' }>) => {
+      const result = startCompanyContract(state.companyContracts, state.cash, INITIAL_COMPANY_CONTRACT_CATALOG, contractContext(state), command);
+      return result.status === 'success' ? accept({ ...state, companyContracts: result.state, cash: result.cash }) : reject(result.reason);
+    },
+    'loan/take': (state: GameState, command: Extract<OfficeGameCommand, { type: 'loan/take' }>) => loanResultToState(state, takeLoan(state.economy, state.cash, INITIAL_LOAN_CATALOG, { ...command, date: dateOf(state) })),
+    'loan/repay': (state: GameState, command: Extract<OfficeGameCommand, { type: 'loan/repay' }>) => loanResultToState(state, repayLoan(state.economy, state.cash, INITIAL_LOAN_CATALOG, { ...command, date: dateOf(state) })),
+    'cheat/add-cash': (state: GameState, command: Extract<OfficeGameCommand, { type: 'cheat/add-cash' }>) => {
+      if (!developmentCheatsEnabled) return reject('development-cheats-disabled');
+      if (!Number.isFinite(command.amount) || command.amount <= 0) return reject('invalid-cheat-cash-amount');
+      return accept({ ...state, cash: recordCashIncome(state.cash, { date: dateOf(state), amount: command.amount, reason: CashChangeReason.DeveloperCheat, contentId: 'add-cash' }) });
+    },
+  } as const;
+}
+
+const simulationCatalogs = {
+  researchCatalog: INITIAL_RESEARCH_CATALOG,
+  facilityCatalog: INITIAL_FACILITY_CATALOG,
+  serverCatalog: INITIAL_SERVER_CATALOG,
+  loanCatalog: INITIAL_LOAN_CATALOG,
+  customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+  modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+  promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+  companyContractCatalog: INITIAL_COMPANY_CONTRACT_CATALOG,
+};
+
+function toDisplayModelFromController(controller: GameController<OfficeGameCommand>, pendingConfirmation: OfficeGameCommand | null, developmentCheatsEnabled: boolean): OfficeGameDisplayModel {
+  return { ...(controller.getDisplayModel() as OfficeGameDisplayModel), pendingConfirmation, developmentCheatsEnabled };
+}
+
+function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand | null, developmentCheatsEnabled = false): OfficeGameDisplayModel {
+  const racks = state.facilities.facilities.flatMap((facility) => facility.placedItems
+    .filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.kind === 'server-rack')
+    .map((item) => ({ itemId: item.itemId, definitionId: item.definitionId, facilityId: facility.id, ...getRackCapacity(state.facilities, state.servers, INITIAL_SERVER_CATALOG, item.itemId) })));
+  const power = getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG);
+  return {
+    status: state.status,
+    cash: state.cash.current,
+    dateTime: getCurrentGameDateTime(state.time),
+    speed: state.time.speed,
+    elapsedGameHours: state.time.elapsedGameHours,
+    facilities: state.facilities.facilities.map((facility) => {
+      const definition = INITIAL_FACILITY_CATALOG.facilitiesById[facility.definitionId]!;
+      const placeableItemIds = [
+        ...state.facilities.inventory.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.id),
+        ...facility.placedItems.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.itemId),
+      ];
+      const validPlacementOriginsByItemId = Object.fromEntries(placeableItemIds.map((itemId) => [
+        itemId,
+        definition.floorTiles.filter((origin) => isFacilityPlacementValid(state.facilities, INITIAL_FACILITY_CATALOG, { facilityId: facility.id, itemId, origin })),
+      ]));
+      return { id: facility.id, label: definition.id, visualKey: definition.visualKey, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, placedItems: facility.placedItems.map((item) => {
+        const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
+        return { ...item, label: itemDefinition.id, kind: itemDefinition.kind, visualKey: itemDefinition.visualKey, ...(itemDefinition.footprint === undefined ? {} : { footprint: itemDefinition.footprint }) };
+      }) };
+    }),
+    facilityTemplates: Object.values(INITIAL_FACILITY_CATALOG.facilitiesById).map((definition) => ({
+      id: definition.id,
+      monthlyRent: definition.monthlyRent,
+      contractCost: definition.contractCostContentId === undefined ? null : INITIAL_FACILITY_CATALOG.costs.amountsByContentId[definition.contractCostContentId]!,
+    })),
+    inventory: state.facilities.inventory.map((item) => {
+      const definition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
+      return { ...item, label: definition.id, kind: definition.kind, ...(definition.footprint === undefined ? {} : { footprint: definition.footprint }) };
+    }),
+    purchasableItems: Object.values(INITIAL_FACILITY_CATALOG.inventoryItemsById).flatMap((definition) => definition.purchaseCostContentId === undefined ? [] : [{
+      definitionId: definition.id,
+      label: definition.id,
+      kind: definition.kind,
+      cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[definition.purchaseCostContentId]!,
+    }]),
+    server: {
+      totalCapacityPerDay: getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG),
+      personalPcCapacityPerDay: INITIAL_SERVER_CATALOG.personalPcCapacityPerDay,
+      installed: state.servers.installedServers,
+      racks,
+      rackTemplates: Object.values(INITIAL_SERVER_CATALOG.racksByDefinitionId).map((rack) => {
+        const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[rack.definitionId]!;
+        return { ...rack, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]!, footprint: item.footprint! };
+      }),
+      serverTemplates: Object.values(INITIAL_SERVER_CATALOG.serversByDefinitionId).map((server) => {
+        const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[server.definitionId]!;
+        return { ...server, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]! };
+      }),
+    },
+    workforce: { founderResearchPower: state.workforce.founder.researchPower, totalResearchPower: power, hiringCapacity: getResearcherHiringCapacity(state.facilities, INITIAL_FACILITY_CATALOG), researchers: state.workforce.researchers, candidates: state.workforce.recruitment.candidates, nextRerollAtElapsedGameHours: state.workforce.recruitment.nextRerollAtElapsedGameHours },
+    research: { tree: getResearchTreeDisplay(state.research, INITIAL_RESEARCH_CATALOG), progress: getGameResearchProgressDisplay(state, simulationCatalogs), confirmation: pendingConfirmation?.type === 'research/start' ? getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, pendingConfirmation.researchId, power, getCompanyContractReservation(state.companyContracts, INITIAL_COMPANY_CONTRACT_CATALOG).researchPower) : null },
+    model: getModelGraphDisplay(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG),
+    customers: state.customers,
+    campaign: { active: state.promotionCampaign.activeCampaign, bonus: getCampaignPromotionBonus(state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG), templates: INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns },
+    contracts: { boardIds: state.companyContracts.board.candidateContractIds, active: state.companyContracts.activeContract, templates: INITIAL_COMPANY_CONTRACT_CATALOG.contracts },
+    economy: getEconomyDisplay(state.economy, INITIAL_LOAN_CATALOG, { time: state.time, monthlyUpkeep: getMonthlyUpkeep(state.facilities, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, INITIAL_SERVER_CATALOG) }),
+    loanMaturityRisks: getLoanMaturityRisks(state),
+    pendingConfirmation,
+    confirmationDetails: getConfirmationDetails(state, pendingConfirmation),
+    pendingBreaksCompanyContract: pendingBreaksCompanyContract(state, pendingConfirmation),
+    developmentCheatsEnabled,
+  };
+}
+
+function getLoanMaturityRisks(state: GameState): OfficeGameDisplayModel['loanMaturityRisks'] {
+  const upkeep = getEconomyDisplay(state.economy, INITIAL_LOAN_CATALOG, { time: state.time, monthlyUpkeep: getMonthlyUpkeep(state.facilities, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, INITIAL_SERVER_CATALOG) }).nextMonthlyUpkeep;
+  const groups = new Map<string, { date: typeof upkeep.date; principal: number; interest: number }>();
+  for (const loan of state.economy.activeLoans) {
+    const product = INITIAL_LOAN_CATALOG.productsById[loan.productId];
+    const key = `${loan.maturityDate.year}-${loan.maturityDate.month}-${loan.maturityDate.day}`;
+    const prior = groups.get(key) ?? { date: loan.maturityDate, principal: 0, interest: 0 };
+    groups.set(key, { date: loan.maturityDate, principal: prior.principal + loan.principal, interest: prior.interest + loan.principal * product.monthlyInterestRate });
+  }
+  return [...groups.values()].map((group) => {
+    const includesNextUpkeep = group.date.weekday === 'friday' && group.date.day <= 7;
+    const requiredCash = group.principal + group.interest + (includesNextUpkeep ? upkeep.amount.total : 0);
+    return { date: { ...group.date, hour: 0 }, requiredCash, shortfall: Math.max(0, requiredCash - state.cash.current) };
+  }).filter((risk) => risk.shortfall > 0);
+}
+
+function getConfirmationDetails(state: GameState, command: OfficeGameCommand | null): readonly string[] {
+  if (command === null) return [];
+  if (command.type === 'research/start') {
+    const details = getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, command.researchId, getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG), getCompanyContractReservation(state.companyContracts, INITIAL_COMPANY_CONTRACT_CATALOG).researchPower);
+    return details === null ? [] : [`비용 ${details.cost} C`, `필요 연구력 ${details.requiredResearchPoints}`, `예상 ${details.estimatedGameHours ?? '—'}시간`, `보상 ${details.rewards.map((reward) => reward.type === 'unlock-content' ? reward.contentId : `${reward.contentId} 강화`).join(', ') || '없음'}`];
+  }
+  if (command.type === 'model/place-block') {
+    const result = placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);
+    return result.status === 'confirmation-required' ? [`전: Q${result.comparison.previousStats.quality} / 환각${result.comparison.previousStats.hallucinationRate} / 속도${result.comparison.previousStats.generationSpeed} / 문맥${result.comparison.previousStats.contextWindow} / 부하${result.comparison.previousStats.serverLoad}`, `후: Q${result.comparison.nextStats.quality} / 환각${result.comparison.nextStats.hallucinationRate} / 속도${result.comparison.nextStats.generationSpeed} / 문맥${result.comparison.nextStats.contextWindow} / 부하${result.comparison.nextStats.serverLoad}`] : [];
+  }
+  if (command.type === 'facility/release') {
+    const facility = state.facilities.facilities.find((item) => item.id === command.facilityId);
+    if (facility === undefined) return [];
+    const rackIds = new Set(facility.placedItems.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.kind === 'server-rack').map((item) => item.itemId));
+    const releasedServers = state.servers.installedServers.filter((item) => rackIds.has(item.rackItemId));
+    const unassignedResearchers = state.workforce.researchers.filter((researcher) => researcher.assignment !== null && facility.placedItems.some((item) => item.itemId === researcher.assignment?.seatItemId)).length;
+    const capacity = releasedServers.reduce((total, item) => total + (INITIAL_SERVER_CATALOG.serversByDefinitionId[item.definitionId]?.capacityPerDay ?? 0), 0);
+    const electricity = releasedServers.reduce((total, item) => total + (INITIAL_SERVER_CATALOG.serversByDefinitionId[item.definitionId]?.monthlyElectricity ?? 0), 0);
+    const rent = INITIAL_FACILITY_CATALOG.facilitiesById[facility.definitionId]?.monthlyRent ?? 0;
+    const released = releaseFacilityWithServers(state.facilities, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, { facilityId: command.facilityId, confirmed: true });
+    const nextPower = released.status === 'success' ? getTotalResearchPower(released.workforce, released.facilities, INITIAL_FACILITY_CATALOG) : getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG);
+    const currentPower = getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG);
+    return [`회수 장비 ${facility.placedItems.length}개 · 서버 ${releasedServers.length}대`, `미배치 연구원 ${unassignedResearchers}명 · 연구력 -${currentPower - nextPower}`, `가용량 -${capacity}/일 · 전기세 -${electricity} C/월`, `월세 -${rent} C/월`];
+  }
+  return command.type === 'workforce/dismiss' ? ['해고한 연구원은 즉시 연구력과 급여 대상에서 제거됩니다.'] : ['이 행동은 활성 기업 계약의 조건을 깨뜨릴 수 있습니다.'];
+}
+
+function pendingBreaksCompanyContract(state: GameState, command: OfficeGameCommand | null): boolean {
+  if (command === null || state.companyContracts.activeContract === null) return false;
+  const contextAfter = (() => {
+    if (command.type === 'server/remove') {
+      const result = removeServerFromRack(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
+      return result.status === 'success' ? contractContext({ ...state, facilities: result.facilities, servers: result.operations }) : null;
+    }
+    if (command.type === 'facility/move-item') {
+      const result = movePlacedInventoryItem(state.facilities, INITIAL_FACILITY_CATALOG, command);
+      return result.status === 'success' ? contractContext({ ...state, facilities: result.state }) : null;
+    }
+    if (command.type === 'facility/remove-item') {
+      const result = removePlacedInventoryItem(state.facilities, state.servers, state.workforce, command);
+      return result.status === 'success' ? contractContext({ ...state, facilities: result.state, servers: result.operations, workforce: result.workforce }) : null;
+    }
+    if (command.type === 'facility/release') {
+      const result = releaseFacilityWithServers(state.facilities, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, { facilityId: command.facilityId, confirmed: true });
+      return result.status === 'success' ? contractContext({ ...state, facilities: result.facilities, servers: result.operations, workforce: result.workforce }) : null;
+    }
+    if (command.type === 'workforce/dismiss' || command.type === 'workforce/unassign-seat') {
+      const workforce = command.type === 'workforce/dismiss'
+        ? { ...state.workforce, researchers: state.workforce.researchers.filter((item) => item.id !== command.researcherId) }
+        : { ...state.workforce, researchers: state.workforce.researchers.map((item) => item.id === command.researcherId ? { ...item, assignment: null } : item) };
+      return contractContext({ ...state, workforce });
+    }
+    if (command.type === 'model/apply') {
+      const result = applyEditingModel(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG);
+      return result.status === 'success' ? contractContext({ ...state, modelGraph: result.state }) : null;
+    }
+    return null;
+  })();
+  if (contextAfter === null) return false;
+  return executeCompanyContractGuardedAction(state.companyContracts, state.cash, INITIAL_COMPANY_CONTRACT_CATALOG, { action: undefined, contextAfterAction: contextAfter }, { confirmed: false }).status === 'confirmation-required';
+}
+
+function guardContract(before: GameState, after: GameState, confirmed: boolean) {
+  const guarded = executeCompanyContractGuardedAction(before.companyContracts, before.cash, INITIAL_COMPANY_CONTRACT_CATALOG, { action: after, contextAfterAction: contractContext(after) }, { confirmed });
+  if (guarded.status === 'confirmation-required') return reject('confirmation-required');
+  const customers = guarded.trustChange === 0 ? after.customers : { ...after.customers, trust: Math.max(0, after.customers.trust + guarded.trustChange) };
+  return accept({ ...guarded.action, companyContracts: guarded.state, cash: guarded.cash, customers });
+}
+
+function contractContext(state: GameState) {
+  return {
+    totalServerCapacityPerDay: getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG),
+    totalResearchPower: getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG),
+    trust: state.customers.trust,
+    serviceModel: getServiceModelPerformance(state.modelGraph, INITIAL_MODEL_BLOCK_CATALOG),
+  };
+}
+
+function resultToState(state: GameState, result: { readonly status: string; readonly state: unknown; readonly reason?: string }) {
+  return result.status === 'success' ? accept({ ...state, ...(isFacilityState(result.state) ? { facilities: result.state } : isWorkforceState(result.state) ? { workforce: result.state } : { modelGraph: result.state as GameState['modelGraph'] }) }) : reject(result.reason ?? 'command-rejected');
+}
+
+function loanResultToState(state: GameState, result: ReturnType<typeof takeLoan>) {
+  return result.status === 'success' ? accept({ ...state, economy: result.state, cash: result.cash }) : reject(result.reason);
+}
+
+function isFacilityState(value: unknown): value is GameState['facilities'] { return typeof value === 'object' && value !== null && 'facilities' in value && 'inventory' in value; }
+function isWorkforceState(value: unknown): value is GameState['workforce'] { return typeof value === 'object' && value !== null && 'researchers' in value && 'recruitment' in value; }
+function dateOf(state: GameState) { const { hour: _hour, ...date } = getCurrentGameDateTime(state.time); return date; }
+function accept(state: GameState) { return { accepted: true as const, state }; }
+function reject(reason: string) { return { accepted: false as const, reason }; }
+function notify(listeners: ReadonlySet<() => void>) { for (const listener of listeners) listener(); }

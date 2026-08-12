@@ -8,27 +8,58 @@ import { createServerCatalog } from './ServerOperations';
 import { createWorkforceCatalog, createWorkforceState } from './Workforce';
 
 const catalog = createLoanCatalog([
-  { id: 'small', label: 'Small', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12 },
-  { id: 'medium', label: 'Medium', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12 },
-  { id: 'large', label: 'Large', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12 },
+  { id: 'small', label: 'Small', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'medium', label: 'Medium', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'large', label: 'Large', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12, minimumRepaymentMonths: 3 },
 ]);
 const jan31 = { year: 2026, month: 1, day: 31, weekday: 'saturday' } as const;
 const feb6 = { year: 2026, month: 2, day: 6, weekday: 'friday' } as const;
 const zeroUpkeep = { facilityRent: 0, serverElectricity: 0, researcherSalaries: 0, total: 0 } as const;
 
 describe('loan and upkeep economy', () => {
-  it('offers each data-defined loan once, disburses its fixed value, and permits reuse after full repayment', () => {
+  it('rejects invalid data-defined repayment waiting periods', () => {
+    const definitions = [
+      { id: 'small', label: 'Small', principal: 100, monthlyInterestRate: 0, termMonths: 12, minimumRepaymentMonths: 3 },
+      { id: 'medium', label: 'Medium', principal: 100, monthlyInterestRate: 0, termMonths: 12, minimumRepaymentMonths: 3 },
+      { id: 'large', label: 'Large', principal: 100, monthlyInterestRate: 0, termMonths: 12, minimumRepaymentMonths: 3 },
+    ] as const;
+
+    expect(() => createLoanCatalog(definitions.map((item) => item.id === 'small' ? { ...item, minimumRepaymentMonths: -1 } : item))).toThrow("Invalid loan product 'small'.");
+    expect(() => createLoanCatalog(definitions.map((item) => item.id === 'small' ? { ...item, minimumRepaymentMonths: 12 } : item))).toThrow("Invalid loan product 'small'.");
+  });
+
+  it('rejects repayment until the data-defined waiting period ends, then permits full repayment and reuse', () => {
     const initial = createEconomyState();
     const small = takeLoan(initial, createCashState(0), catalog, { productId: 'small', date: jan31 });
     if (small.status !== 'success') throw new Error('test setup failed');
     const duplicate = takeLoan(small.state, small.cash, catalog, { productId: 'small', date: jan31 });
-    const repaid = repayLoan(small.state, small.cash, catalog, { productId: 'small', date: jan31 });
+    const early = repayLoan(small.state, small.cash, catalog, { productId: 'small', date: { year: 2026, month: 4, day: 29, weekday: 'wednesday' } });
+    const repaid = repayLoan(small.state, small.cash, catalog, { productId: 'small', date: { year: 2026, month: 4, day: 30, weekday: 'thursday' } });
     if (repaid.status !== 'success') throw new Error('test setup failed');
-    const reused = takeLoan(repaid.state, repaid.cash, catalog, { productId: 'small', date: jan31 });
+    const reused = takeLoan(repaid.state, repaid.cash, catalog, { productId: 'small', date: { year: 2026, month: 4, day: 30, weekday: 'thursday' } });
 
-    expect(small).toMatchObject({ status: 'success', cash: { current: 2_000 }, state: { activeLoans: [{ productId: 'small', principal: 2_000, nextInterestDate: { year: 2026, month: 2, day: 28 }, maturityDate: { year: 2027, month: 1, day: 31 } }] } });
+    expect(small).toMatchObject({ status: 'success', cash: { current: 2_000 }, state: { activeLoans: [{ productId: 'small', principal: 2_000, earliestRepaymentDate: { year: 2026, month: 4, day: 30 }, nextInterestDate: { year: 2026, month: 2, day: 28 }, maturityDate: { year: 2027, month: 1, day: 31 } }] } });
     expect(duplicate).toMatchObject({ status: 'rejected', reason: 'loan-product-already-active', state: small.state, cash: small.cash });
+    expect(early).toMatchObject({ status: 'rejected', reason: 'repayment-waiting-period', state: small.state, cash: small.cash });
     expect(reused).toMatchObject({ status: 'success', cash: { current: 2_000 } });
+  });
+
+  it('uses the last day of February for non-leap and leap-year repayment dates', () => {
+    const oneMonthWaitCatalog = createLoanCatalog([
+      { id: 'small', label: 'Small', principal: 100, monthlyInterestRate: 0, termMonths: 12, minimumRepaymentMonths: 1 },
+      { id: 'medium', label: 'Medium', principal: 100, monthlyInterestRate: 0, termMonths: 12, minimumRepaymentMonths: 1 },
+      { id: 'large', label: 'Large', principal: 100, monthlyInterestRate: 0, termMonths: 12, minimumRepaymentMonths: 1 },
+    ]);
+    const nonLeap = takeLoan(createEconomyState(), createCashState(0), oneMonthWaitCatalog, { productId: 'small', date: { year: 2027, month: 1, day: 31, weekday: 'sunday' } });
+    const leap = takeLoan(createEconomyState(), createCashState(0), oneMonthWaitCatalog, { productId: 'small', date: { year: 2028, month: 1, day: 31, weekday: 'monday' } });
+    if (nonLeap.status !== 'success' || leap.status !== 'success') throw new Error('test setup failed');
+
+    expect(nonLeap.state.activeLoans[0]?.earliestRepaymentDate).toMatchObject({ year: 2027, month: 2, day: 28 });
+    expect(repayLoan(nonLeap.state, nonLeap.cash, oneMonthWaitCatalog, { productId: 'small', date: { year: 2027, month: 2, day: 27, weekday: 'saturday' } })).toMatchObject({ status: 'rejected', reason: 'repayment-waiting-period' });
+    expect(repayLoan(nonLeap.state, nonLeap.cash, oneMonthWaitCatalog, { productId: 'small', date: { year: 2027, month: 2, day: 28, weekday: 'sunday' } })).toMatchObject({ status: 'success' });
+    expect(leap.state.activeLoans[0]?.earliestRepaymentDate).toMatchObject({ year: 2028, month: 2, day: 29 });
+    expect(repayLoan(leap.state, leap.cash, oneMonthWaitCatalog, { productId: 'small', date: { year: 2028, month: 2, day: 28, weekday: 'monday' } })).toMatchObject({ status: 'rejected', reason: 'repayment-waiting-period' });
+    expect(repayLoan(leap.state, leap.cash, oneMonthWaitCatalog, { productId: 'small', date: { year: 2028, month: 2, day: 29, weekday: 'tuesday' } })).toMatchObject({ status: 'success' });
   });
 
   it('charges sufficient interest, capitalizes insufficient interest, and uses the increased principal next month', () => {
@@ -72,14 +103,14 @@ describe('loan and upkeep economy', () => {
 
     const display = getEconomyDisplay(borrowed.state, catalog, { time: createInitialGameTime(), monthlyUpkeep: { facilityRent: 10, serverElectricity: 20, researcherSalaries: 30, total: 60 } });
 
-    expect(display).toMatchObject({ availableLoanProductIds: ['medium', 'large'], nextMonthlyUpkeep: { date: feb6, amount: { total: 60 } } });
+    expect(display).toMatchObject({ activeLoans: [{ productId: 'small', repaymentAvailable: false, earliestRepaymentDate: { year: 2026, month: 4, day: 30 } }], availableLoanProductIds: ['medium', 'large'], nextMonthlyUpkeep: { date: feb6, amount: { total: 60 } } });
   });
 
   it('uses upkeep then interest then maturity when all three fall on the same date', () => {
     const oneMonthCatalog = createLoanCatalog([
-      { id: 'small', label: 'Small', principal: 100, monthlyInterestRate: 0.1, termMonths: 1 },
-      { id: 'medium', label: 'Medium', principal: 800, monthlyInterestRate: 0, termMonths: 1 },
-      { id: 'large', label: 'Large', principal: 2_000, monthlyInterestRate: 0, termMonths: 1 },
+      { id: 'small', label: 'Small', principal: 100, monthlyInterestRate: 0.1, termMonths: 1, minimumRepaymentMonths: 0 },
+      { id: 'medium', label: 'Medium', principal: 800, monthlyInterestRate: 0, termMonths: 1, minimumRepaymentMonths: 0 },
+      { id: 'large', label: 'Large', principal: 2_000, monthlyInterestRate: 0, termMonths: 1, minimumRepaymentMonths: 0 },
     ]);
     const jan6 = { year: 2026, month: 1, day: 6, weekday: 'tuesday' } as const;
     const borrowed = takeLoan(createEconomyState(), createCashState(0), oneMonthCatalog, { productId: 'small', date: jan6 });

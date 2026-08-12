@@ -23,16 +23,23 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v5');
   await Dexie.delete('office-tycoon-v6');
   await Dexie.delete('office-tycoon-v7');
+  await Dexie.delete('office-tycoon-v8');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts from empty slots instead of loading incompatible v7 development saves without economy state', async () => {
-    const legacy = new Dexie('office-tycoon-v7');
+  it('starts from empty slots instead of loading incompatible v8 development loans without repayment dates', async () => {
+    const legacy = new Dexie('office-tycoon-v8');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({
       id: 'slot-1',
       savedGame: {
-        state: { ...createInitialGameState(), economy: undefined },
+        state: {
+          ...createInitialGameState(),
+          economy: {
+            ...createInitialGameState().economy,
+            activeLoans: [{ productId: 'small', principal: 2_000, billingDay: 3, nextInterestDate: { year: 2026, month: 2, day: 3, weekday: 'tuesday' }, maturityDate: { year: 2027, month: 1, day: 3, weekday: 'sunday' } }],
+          },
+        },
         lastSavedAt: 1000,
       },
     });

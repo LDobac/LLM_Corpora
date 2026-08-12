@@ -1,12 +1,13 @@
 import { createCostCatalog } from '../domain/CostCatalog';
 import { createGeneralCustomerCatalog } from '../domain/CustomerOperations';
-import type { InventoryItemDefinition } from '../domain/Facilities';
+import { createFacilityCatalog, type FacilityCatalog, type InventoryItemDefinition } from '../domain/Facilities';
 import { createModelBlockCatalog } from '../domain/ModelGraph';
 import { createPromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import { createCompanyContractCatalog } from '../domain/CompanyContracts';
 import { createLoanCatalog } from '../domain/Economy';
 import { createResearchCatalog } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
+import { createServerCatalog, type ServerCatalog } from '../domain/ServerOperations';
 
 /** Approved early-playtest values. Later chapters consume the other costs. */
 export const INITIAL_STARTING_CASH = 1500;
@@ -42,6 +43,14 @@ export const INITIAL_COST_CATALOG = createCostCatalog([
   { contentId: 'furniture/research-seat', amount: 300 },
   { contentId: 'furniture/sofa', amount: 200 },
   { contentId: 'furniture/coffee-machine', amount: 250 },
+  { contentId: 'facility/starter-office', amount: 2_000 },
+  { contentId: 'facility/expansion-office', amount: 5_000 },
+  { contentId: 'equipment/basic-rack', amount: 400 },
+  { contentId: 'equipment/basic-server', amount: 800 },
+  { contentId: 'equipment/compact-rack', amount: 300 },
+  { contentId: 'equipment/expansion-rack', amount: 900 },
+  { contentId: 'equipment/efficient-server', amount: 600 },
+  { contentId: 'equipment/compute-server', amount: 1_800 },
   { contentId: 'campaign/local-launch', amount: 300 },
   { contentId: 'campaign/growth-sprint', amount: 800 },
   { contentId: 'campaign/market-push', amount: 1_800 },
@@ -68,9 +77,9 @@ export const INITIAL_COMPANY_CONTRACT_CATALOG = createCompanyContractCatalog({
 
 /** Placeholder loan templates. Amount, interest, and term stay fully data-driven for balancing. */
 export const INITIAL_LOAN_CATALOG = createLoanCatalog([
-  { id: 'small', label: '소액 대출', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12 },
-  { id: 'medium', label: '중액 대출', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12 },
-  { id: 'large', label: '대액 대출', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12 },
+  { id: 'small', label: '소액 대출', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'medium', label: '중액 대출', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'large', label: '대액 대출', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12, minimumRepaymentMonths: 3 },
 ]);
 
 /** Adjust these placeholder values during balancing without changing workforce rules. */
@@ -136,3 +145,47 @@ export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
   { id: 'sofa', kind: 'furniture', visualKey: 'sofa', purchaseCostContentId: 'furniture/sofa', resaleValue: 100, footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
   { id: 'coffee-machine', kind: 'furniture', visualKey: 'coffee-machine', purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 125, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
 ];
+
+/**
+ * Placeholder facility and equipment templates for the playable management
+ * screen. Floor layout, costs, rent, footprints and visual keys all remain
+ * content data so balancing and new offices do not require rule changes.
+ */
+export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
+  facilities: [
+    { id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(7, 7) },
+    { id: 'starter-office', visualKey: 'starter-office', releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
+    { id: 'expansion-office', visualKey: 'expansion-office', releasable: true, monthlyRent: 650, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(12, 10) },
+  ],
+  inventoryItems: [
+    ...INITIAL_WORKFORCE_FURNITURE,
+    { id: 'compact-rack', kind: 'server-rack', visualKey: 'compact-rack', purchaseCostContentId: 'equipment/compact-rack', resaleValue: 150, footprint: { width: 1, height: 1 } },
+    { id: 'basic-rack', kind: 'server-rack', visualKey: 'basic-rack', purchaseCostContentId: 'equipment/basic-rack', resaleValue: 200, footprint: { width: 2, height: 1 } },
+    { id: 'expansion-rack', kind: 'server-rack', visualKey: 'expansion-rack', purchaseCostContentId: 'equipment/expansion-rack', resaleValue: 450, footprint: { width: 2, height: 2 } },
+    { id: 'efficient-server', kind: 'server', visualKey: 'efficient-server', purchaseCostContentId: 'equipment/efficient-server', resaleValue: 300 },
+    { id: 'basic-server', kind: 'server', visualKey: 'basic-server', purchaseCostContentId: 'equipment/basic-server', resaleValue: 400 },
+    { id: 'compute-server', kind: 'server', visualKey: 'compute-server', purchaseCostContentId: 'equipment/compute-server', resaleValue: 900 },
+  ],
+}, INITIAL_COST_CATALOG);
+
+/** Placeholder server templates. Capacity, U demand, and power cost are data. */
+export const INITIAL_SERVER_CATALOG: ServerCatalog = createServerCatalog({
+  personalPcCapacityPerDay: 15,
+  racks: [
+    { definitionId: 'compact-rack', totalU: 6 },
+    { definitionId: 'basic-rack', totalU: 12 },
+    { definitionId: 'expansion-rack', totalU: 24 },
+  ],
+  servers: [
+    { definitionId: 'efficient-server', requiredU: 2, capacityPerDay: 20, monthlyElectricity: 30 },
+    { definitionId: 'basic-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 },
+    { definitionId: 'compute-server', requiredU: 8, capacityPerDay: 80, monthlyElectricity: 180 },
+  ],
+}, INITIAL_FACILITY_CATALOG);
+
+function rectangularTiles(width: number, height: number) {
+  return Array.from({ length: width * height }, (_, index) => ({
+    x: index % width,
+    y: Math.floor(index / width),
+  }));
+}

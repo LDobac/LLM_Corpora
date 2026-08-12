@@ -1,6 +1,6 @@
 import { attemptCashExpense, CashChangeReason, recordCashIncome, type CashState } from './Cash';
 import type { FacilityCatalog, FacilityManagementState } from './Facilities';
-import { getNextMonthlyUpkeepDate, type GameDate, type GameTimeState } from './GameTime';
+import { getCurrentGameDateTime, getNextMonthlyUpkeepDate, type GameDate, type GameTimeState } from './GameTime';
 import { getInstalledServerMonthlyElectricity, type ServerCatalog, type ServerOperationsState } from './ServerOperations';
 import { getTotalMonthlyResearcherSalary, type WorkforceState } from './Workforce';
 
@@ -13,6 +13,7 @@ export interface LoanProductDefinition {
   readonly principal: number;
   readonly monthlyInterestRate: number;
   readonly termMonths: number;
+  readonly minimumRepaymentMonths: number;
 }
 
 export interface LoanCatalog {
@@ -24,6 +25,7 @@ export interface ActiveLoan {
   readonly productId: LoanProductId;
   readonly principal: number;
   readonly billingDay: number;
+  readonly earliestRepaymentDate: GameDate;
   readonly nextInterestDate: GameDate;
   readonly maturityDate: GameDate;
 }
@@ -42,7 +44,7 @@ export interface MonthlyUpkeep {
 }
 
 export interface EconomyDisplay {
-  readonly activeLoans: readonly ActiveLoan[];
+  readonly activeLoans: readonly (ActiveLoan & { readonly repaymentAvailable: boolean })[];
   readonly availableLoanProductIds: readonly LoanProductId[];
   readonly nextMonthlyUpkeep: { readonly date: GameDate; readonly amount: MonthlyUpkeep };
   readonly bankruptcy: EconomyState['bankruptcy'];
@@ -50,7 +52,7 @@ export interface EconomyDisplay {
 
 export type LoanCommandResult =
   | { readonly status: 'success'; readonly state: EconomyState; readonly cash: CashState }
-  | { readonly status: 'rejected'; readonly reason: 'game-over' | 'unknown-loan-product' | 'loan-product-already-active' | 'insufficient-cash'; readonly state: EconomyState; readonly cash: CashState };
+  | { readonly status: 'rejected'; readonly reason: 'game-over' | 'unknown-loan-product' | 'loan-product-already-active' | 'repayment-waiting-period' | 'insufficient-cash'; readonly state: EconomyState; readonly cash: CashState };
 
 export interface EconomySettlementResult {
   readonly state: EconomyState;
@@ -62,7 +64,7 @@ export interface EconomySettlementResult {
 export function createLoanCatalog(input: readonly LoanProductDefinition[]): LoanCatalog {
   const productsById: Partial<Record<LoanProductId, LoanProductDefinition>> = {};
   for (const product of input) {
-    if (productsById[product.id] !== undefined || product.label.trim() === '' || !Number.isFinite(product.principal) || product.principal <= 0 || !Number.isFinite(product.monthlyInterestRate) || product.monthlyInterestRate < 0 || !Number.isInteger(product.termMonths) || product.termMonths <= 0) throw new Error(`Invalid loan product '${product.id}'.`);
+    if (productsById[product.id] !== undefined || product.label.trim() === '' || !Number.isFinite(product.principal) || product.principal <= 0 || !Number.isFinite(product.monthlyInterestRate) || product.monthlyInterestRate < 0 || !Number.isInteger(product.termMonths) || product.termMonths <= 0 || !Number.isInteger(product.minimumRepaymentMonths) || product.minimumRepaymentMonths < 0 || product.minimumRepaymentMonths >= product.termMonths) throw new Error(`Invalid loan product '${product.id}'.`);
     productsById[product.id] = Object.freeze({ ...product });
   }
   if (productsById.small === undefined || productsById.medium === undefined || productsById.large === undefined || input.length !== 3) throw new Error('Loan catalog requires small, medium, and large products exactly once.');
@@ -89,7 +91,7 @@ export function getMonthlyUpkeep(
 /** Read-only economic information for an owning scene/controller, never raw game state. */
 export function getEconomyDisplay(state: EconomyState, catalog: LoanCatalog, input: { readonly time: GameTimeState; readonly monthlyUpkeep: MonthlyUpkeep }): EconomyDisplay {
   return {
-    activeLoans: state.activeLoans,
+    activeLoans: state.activeLoans.map((loan) => ({ ...loan, repaymentAvailable: !isDateBefore(getCurrentGameDateTime(input.time), loan.earliestRepaymentDate) })),
     availableLoanProductIds: catalog.products.filter((product) => !state.activeLoans.some((loan) => loan.productId === product.id)).map((product) => product.id),
     nextMonthlyUpkeep: { date: getNextMonthlyUpkeepDate(input.time), amount: input.monthlyUpkeep },
     bankruptcy: state.bankruptcy,
@@ -101,7 +103,7 @@ export function takeLoan(state: EconomyState, cash: CashState, catalog: LoanCata
   const product = catalog.productsById[command.productId];
   if (product === undefined) return reject(state, cash, 'unknown-loan-product');
   if (state.activeLoans.some((loan) => loan.productId === product.id)) return reject(state, cash, 'loan-product-already-active');
-  const loan: ActiveLoan = { productId: product.id, principal: product.principal, billingDay: command.date.day, nextInterestDate: addMonths(command.date, 1, command.date.day), maturityDate: addMonths(command.date, product.termMonths, command.date.day) };
+  const loan: ActiveLoan = { productId: product.id, principal: product.principal, billingDay: command.date.day, earliestRepaymentDate: addMonths(command.date, product.minimumRepaymentMonths, command.date.day), nextInterestDate: addMonths(command.date, 1, command.date.day), maturityDate: addMonths(command.date, product.termMonths, command.date.day) };
   return { status: 'success', state: { ...state, activeLoans: [...state.activeLoans, loan] }, cash: recordCashIncome(cash, { date: command.date, amount: product.principal, reason: CashChangeReason.LoanDisbursement, contentId: product.id }) };
 }
 
@@ -109,6 +111,7 @@ export function repayLoan(state: EconomyState, cash: CashState, catalog: LoanCat
   if (state.bankruptcy !== null) return reject(state, cash, 'game-over');
   const loan = state.activeLoans.find((candidate) => candidate.productId === command.productId);
   if (loan === undefined || catalog.productsById[command.productId] === undefined) return reject(state, cash, 'unknown-loan-product');
+  if (isDateBefore(command.date, loan.earliestRepaymentDate)) return reject(state, cash, 'repayment-waiting-period');
   const expense = attemptCashExpense(cash, { date: command.date, amount: loan.principal, reason: CashChangeReason.LoanRepayment, contentId: loan.productId });
   if (expense.status === 'rejected') return reject(state, cash, 'insufficient-cash');
   return { status: 'success', state: { ...state, activeLoans: state.activeLoans.filter((candidate) => candidate !== loan) }, cash: expense.cash };
@@ -162,6 +165,7 @@ function bankrupt(state: EconomyState, cash: CashState, reason: BankruptcyReason
 function reject(state: EconomyState, cash: CashState, reason: Extract<LoanCommandResult, { readonly status: 'rejected' }>['reason']): LoanCommandResult { return { status: 'rejected', reason, state, cash }; }
 function toDateKey(date: GameDate): string { return `${date.year}-${date.month}-${date.day}`; }
 function isSameDate(left: GameDate, right: GameDate): boolean { return left.year === right.year && left.month === right.month && left.day === right.day; }
+function isDateBefore(left: GameDate, right: GameDate): boolean { return left.year < right.year || left.year === right.year && (left.month < right.month || left.month === right.month && left.day < right.day); }
 function addMonths(date: GameDate, months: number, billingDay: number): GameDate {
   const zeroBasedMonth = date.year * 12 + date.month - 1 + months;
   const year = Math.floor(zeroBasedMonth / 12);

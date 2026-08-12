@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MANAGEMENT_CONTENT_START_Y,
+  MANAGEMENT_HEADER_BOTTOM,
+  MANAGEMENT_HEADER_Y,
+  MANAGEMENT_TAB_BOTTOM,
+  MANAGEMENT_VIEWPORT_BOTTOM,
+  MANAGEMENT_VIEWPORT_HEIGHT,
+  MANAGEMENT_VIEWPORT_TOP,
+  getManagementScrollLimit,
+  isManagementControlFullyVisible,
+} from './ManagementLayout';
+
+describe('management panel layout', () => {
+  it('keeps the active section title below every tab and above scrolling content', () => {
+    expect(MANAGEMENT_TAB_BOTTOM).toBeLessThan(MANAGEMENT_HEADER_Y);
+    expect(MANAGEMENT_HEADER_BOTTOM).toBeLessThanOrEqual(MANAGEMENT_VIEWPORT_TOP);
+    expect(MANAGEMENT_CONTENT_START_Y).toBeGreaterThanOrEqual(MANAGEMENT_VIEWPORT_TOP);
+    expect(isManagementControlFullyVisible(MANAGEMENT_CONTENT_START_Y, 28)).toBe(true);
+  });
+
+  it('clips controls against the actual content viewport', () => {
+    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_TOP + 14, 28)).toBe(true);
+    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_TOP + 13, 28)).toBe(false);
+    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_BOTTOM - 14, 28)).toBe(true);
+    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_BOTTOM - 13, 28)).toBe(false);
+  });
+
+  it('derives the scroll range from the reduced viewport height', () => {
+    expect(getManagementScrollLimit(MANAGEMENT_VIEWPORT_HEIGHT - 1)).toBe(0);
+    expect(getManagementScrollLimit(MANAGEMENT_VIEWPORT_HEIGHT + 80)).toBe(80);
+  });
+});

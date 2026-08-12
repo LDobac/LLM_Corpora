@@ -334,6 +334,17 @@ export function movePlacedInventoryItem(
   };
 }
 
+export function isFacilityPlacementValid(
+  state: FacilityManagementState,
+  catalog: FacilityCatalog,
+  command: PlaceInventoryItemCommand,
+): boolean {
+  if (state.inventory.some((item) => item.id === command.itemId)) {
+    return placeInventoryItem(state, catalog, command).status === 'success';
+  }
+  return movePlacedInventoryItem(state, catalog, command).status === 'success';
+}
+
 export function removePlacedInventoryItem(
   state: FacilityManagementState,
   operations: ServerOperationsState,
