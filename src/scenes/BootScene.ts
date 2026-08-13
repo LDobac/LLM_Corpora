@@ -7,11 +7,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Shared assets and the initial save will be loaded here.
+    // Shared assets will be loaded here.
   }
 
   create(): void {
-    this.scene.start(SCENE_KEYS.office);
-    this.scene.launch(SCENE_KEYS.ui);
+    this.scene.start(SCENE_KEYS.mainMenu);
   }
 }

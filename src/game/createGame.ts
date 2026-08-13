@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from '../scenes/BootScene';
+import { MainMenuScene } from '../scenes/MainMenuScene';
 import { OfficeScene } from '../scenes/OfficeScene';
 import { UIScene } from '../scenes/UIScene';
-import { createOfficeGameRuntime } from './runtime/OfficeGameRuntime';
+import { DexieSaveRepository } from './persistence/DexieSaveRepository';
+import { SAVE_REPOSITORY_KEY } from './runtime/RegistryKeys';
 
-export const OFFICE_GAME_RUNTIME_KEY = 'office-game-runtime';
+export { OFFICE_GAME_RUNTIME_KEY } from './runtime/RegistryKeys';
 
 export function createGame(parent: string): Phaser.Game {
   const game = new Phaser.Game({
@@ -18,8 +20,8 @@ export function createGame(parent: string): Phaser.Game {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
-    scene: [BootScene, OfficeScene, UIScene],
+    scene: [BootScene, MainMenuScene, OfficeScene, UIScene],
   });
-  game.registry.set(OFFICE_GAME_RUNTIME_KEY, createOfficeGameRuntime({ developmentCheatsEnabled: import.meta.env.DEV }));
+  game.registry.set(SAVE_REPOSITORY_KEY, new DexieSaveRepository());
   return game;
 }

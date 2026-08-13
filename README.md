@@ -58,12 +58,15 @@ npm test
 - `src/ui`: reusable Phaser canvas UI components.
 - `src/assets`: source assets used by the game.
 
-The current build includes domain gameplay, persistence, isometric placement,
-and a Phaser management UI. See `TODO.md` for completed checkpoints and the
-sibling documentation repository for the current specification.
+The current build includes domain gameplay, persistence, a Phaser main menu
+with three save-slot entry points, isometric placement, and the in-game
+management UI. Options and credits currently use placeholder screens. See
+`TODO.md` for completed checkpoints and the sibling documentation folder for
+the current specification.
 
 ## Tests
 
 Unit tests use Vitest with a Node environment. Keep game-rule tests next to the
-corresponding source file as `*.test.ts`. Phaser scene, input, and rendering
-tests will be added later with a browser-test layer when those behaviors exist.
+corresponding source file as `*.test.ts`. Pure Phaser presentation and input
+policies are tested separately from the scenes, while rendered scene flows are
+verified in a browser when they change.

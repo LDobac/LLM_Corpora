@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { OFFICE_GAME_RUNTIME_KEY } from '../game/createGame';
+import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import {
