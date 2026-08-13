@@ -6,9 +6,14 @@ import { createInitialGameState } from './GameState';
 describe('createInitialGameState', () => {
   it('creates a serializable company with the approved starting resources', () => {
     const state = createInitialGameState(undefined, () => 0);
+    const initialContractIds = INITIAL_GAME_CONTENT.companyContractCatalog.contracts
+      .slice(0, INITIAL_GAME_CONTENT.companyContractCatalog.candidateCount)
+      .map((contract) => contract.id);
+    const rankOne = INITIAL_GAME_CONTENT.workforceCatalog.ranksByRank[1];
 
     expect(state).toEqual({
       status: 'active',
+      endReason: null,
       cash: { current: 1500, history: [] },
       facilities: {
         facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
@@ -38,7 +43,7 @@ describe('createInitialGameState', () => {
       promotionCampaign: { activeCampaign: null },
       companyContracts: {
         board: {
-          candidateContractIds: ['server-pilot', 'research-partner', 'server-scale'],
+          candidateContractIds: initialContractIds,
           remainingGameHoursUntilRefresh: 168,
           refreshSequence: 0,
         },
@@ -50,9 +55,9 @@ describe('createInitialGameState', () => {
         researchers: [],
         recruitment: {
           candidates: [
-            { id: 'candidate-0', rank: 1, researchPower: 1, monthlySalary: 320, hiringCostContentId: 'researcher/hire' },
-            { id: 'candidate-1', rank: 1, researchPower: 1, monthlySalary: 320, hiringCostContentId: 'researcher/hire' },
-            { id: 'candidate-2', rank: 1, researchPower: 1, monthlySalary: 320, hiringCostContentId: 'researcher/hire' },
+            { id: 'candidate-0', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-1', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-2', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
           ],
           nextRerollAtElapsedGameHours: 24,
           nextCandidateSequence: 3,

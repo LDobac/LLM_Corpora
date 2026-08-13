@@ -46,6 +46,42 @@ function createRunningResearchState() {
 }
 
 describe('game simulation research command', () => {
+  it('transitions singularity completion into a single ending event and immediately stops time and simulation', () => {
+    const singularityCatalog = createResearchCatalog([{
+      id: 'singularity', label: '특이점', phase: 'singularity', branch: 'common',
+      costContentId: 'research/tutorial', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [],
+    }], costs);
+    const started = startResearch(createResearchState(), createCashState(100), singularityCatalog, {
+      researchId: 'singularity', date, confirmed: true,
+    });
+    if (started.status !== 'success') throw new Error('test setup failed');
+    const initial = createInitialGameState();
+    const running = {
+      ...initial,
+      research: started.state,
+      cash: started.cash,
+      time: executeGameTimeCommand(initial.time, { type: 'time/set-speed', speed: 3 }),
+    };
+
+    const ended = executeGameSimulationCommand(running, {
+      ...coreSimulationCatalogs, researchCatalog: singularityCatalog,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 10_000, reservedForContracts: 0 });
+    const blocked = executeGameSimulationCommand(ended.state, {
+      ...coreSimulationCatalogs, researchCatalog: singularityCatalog,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 10_000, reservedForContracts: 0 });
+
+    expect(ended.state).toMatchObject({
+      status: 'ending',
+      endReason: 'singularity',
+      time: { speed: 0, elapsedGameHours: 1, elapsedGameHourProgressNanoseconds: 0 },
+      research: { activeResearch: null, completedResearchIds: ['singularity'] },
+    });
+    expect(ended.events.filter((event) => event.type === 'ending-started')).toEqual([
+      { type: 'ending-started', researchId: 'singularity' },
+    ]);
+    expect(blocked).toEqual({ state: ended.state, events: [] });
+  });
+
   it('advances research on simulation ticks using current assigned workforce and stops while paused', () => {
     const state = createRunningResearchState();
     const oneHour = executeGameSimulationCommand(state, coreSimulationCatalogs, {

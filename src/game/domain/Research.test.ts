@@ -18,11 +18,11 @@ const costs = createCostCatalog([
 ]);
 const catalog = createResearchCatalog([
   {
-    id: 'basic', costContentId: 'research/basic', requiredResearchPoints: 10,
+    id: 'basic', label: '기초 연구', phase: 'early', branch: 'common', costContentId: 'research/basic', requiredResearchPoints: 10,
     prerequisiteIds: [], rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }],
   },
   {
-    id: 'advanced', costContentId: 'research/advanced', requiredResearchPoints: 20,
+    id: 'advanced', label: '고급 연구', phase: 'growth', branch: 'quality', costContentId: 'research/advanced', requiredResearchPoints: 20,
     prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }],
   },
 ], costs);
@@ -43,12 +43,25 @@ describe('research', () => {
     ], costs)).toThrow("Cyclic research prerequisites");
   });
 
+  it('rejects blank optional presentation metadata while allowing legacy id fallback', () => {
+    const definition = (metadata: { readonly label?: string; readonly phase?: string; readonly branch?: string }) => [{
+      id: 'metadata', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [], ...metadata,
+    }];
+
+    expect(() => createResearchCatalog(definition({ label: ' ' }), costs)).toThrow("Invalid research label 'metadata'");
+    expect(() => createResearchCatalog(definition({ phase: '' }), costs)).toThrow("Invalid research phase 'metadata'");
+    expect(() => createResearchCatalog(definition({ branch: '' }), costs)).toThrow("Invalid research branch 'metadata'");
+    expect(getResearchTreeDisplay(createResearchState(), createResearchCatalog(definition({}), costs))[0]).toMatchObject({
+      id: 'metadata', label: 'metadata',
+    });
+  });
+
   it('shows every fixed tree node, including locked nodes and their data-defined rewards', () => {
     const display = getResearchTreeDisplay(createResearchState(), catalog);
 
     expect(display).toEqual([
-      expect.objectContaining({ id: 'basic', status: 'available', requiredResearchPoints: 10, rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] }),
-      expect.objectContaining({ id: 'advanced', status: 'locked', prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] }),
+      expect.objectContaining({ id: 'basic', label: '기초 연구', phase: 'early', branch: 'common', status: 'available', requiredResearchPoints: 10, rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] }),
+      expect.objectContaining({ id: 'advanced', label: '고급 연구', phase: 'growth', branch: 'quality', status: 'locked', prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] }),
     ]);
   });
 
@@ -63,7 +76,7 @@ describe('research', () => {
     expect(insufficient).toEqual(expect.objectContaining({ status: 'rejected', reason: 'insufficient-cash', state, cash: createCashState(99) }));
     expect(awaitingConfirmation).toEqual(expect.objectContaining({ status: 'confirmation-required', state, cash: createCashState(100) }));
     expect(getResearchStartConfirmationDisplay(state, catalog, 'basic', 2, 0)).toEqual({
-      researchId: 'basic', cost: 100, requiredResearchPoints: 10,
+      researchId: 'basic', researchLabel: '기초 연구', cost: 100, requiredResearchPoints: 10,
       availableResearchPower: 2, estimatedGameHours: 5,
       rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }],
     });
@@ -81,7 +94,7 @@ describe('research', () => {
     expect(pausedByContract).toBe(started.state);
     expect(getResearchProgressDisplay(started.state, catalog, 1, 0)?.estimatedRemainingGameHours).toBe(10);
     expect(getResearchProgressDisplay(started.state, catalog, 4, 0)?.estimatedRemainingGameHours).toBe(3);
-    expect(getResearchProgressDisplay(partial, catalog, 2, 0)).toEqual({ researchId: 'basic', progress: 6, requiredResearchPoints: 10, availableResearchPower: 2, estimatedRemainingGameHours: 2 });
+    expect(getResearchProgressDisplay(partial, catalog, 2, 0)).toEqual({ researchId: 'basic', researchLabel: '기초 연구', progress: 6, requiredResearchPoints: 10, availableResearchPower: 2, estimatedRemainingGameHours: 2 });
     expect(completed).toEqual(expect.objectContaining({ activeResearch: null, completedResearchIds: ['basic'], unlockedContentIds: ['block/input-starter'] }));
     expect(advanceResearch(completed, catalog, { elapsedGameHours: 100, totalResearchPower: 99, reservedForContracts: 0 })).toBe(completed);
   });

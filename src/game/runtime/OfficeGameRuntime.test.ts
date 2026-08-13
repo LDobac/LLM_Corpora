@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { takeLoan } from '../domain/Economy';
 import { createInitialGameState } from '../domain/GameState';
-import { INITIAL_LOAN_CATALOG } from '../content/InitialGameContent';
+import {
+  INITIAL_FACILITY_CATALOG,
+  INITIAL_LOAN_CATALOG,
+  INITIAL_SERVER_CATALOG,
+} from '../content/InitialGameContent';
 import { createOfficeGameRuntime } from './OfficeGameRuntime';
 
 describe('createOfficeGameRuntime', () => {
@@ -47,10 +51,19 @@ describe('createOfficeGameRuntime', () => {
   it('exposes and operates the data-defined starter server expansion path', () => {
     const initial = createInitialGameState();
     const runtime = createOfficeGameRuntime({ initialState: { ...initial, cash: createCashState(5_000) }, random: () => 0 });
+    const compactRack = INITIAL_SERVER_CATALOG.racksByDefinitionId['compact-rack']!;
+    const efficientServer = INITIAL_SERVER_CATALOG.serversByDefinitionId['efficient-server']!;
 
     expect(runtime.getDisplayModel().server).toMatchObject({
-      rackTemplates: expect.arrayContaining([expect.objectContaining({ definitionId: 'compact-rack', totalU: 6, cost: 300, footprint: { width: 1, height: 1 } })]),
-      serverTemplates: expect.arrayContaining([expect.objectContaining({ definitionId: 'efficient-server', requiredU: 2, capacityPerDay: 20, monthlyElectricity: 30, cost: 600 })]),
+      rackTemplates: expect.arrayContaining([expect.objectContaining({
+        ...compactRack,
+        cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId['equipment/compact-rack'],
+        footprint: INITIAL_FACILITY_CATALOG.inventoryItemsById['compact-rack']!.footprint,
+      })]),
+      serverTemplates: expect.arrayContaining([expect.objectContaining({
+        ...efficientServer,
+        cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId['equipment/efficient-server'],
+      })]),
     });
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'compact-rack', itemId: 'rack-1' })).toEqual({ accepted: true });
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'efficient-server', itemId: 'server-1' })).toEqual({ accepted: true });
@@ -83,25 +96,31 @@ describe('createOfficeGameRuntime', () => {
 
   it('includes maturity-day interest when projecting a bankruptcy risk', () => {
     const initial = createInitialGameState();
+    const smallLoan = INITIAL_LOAN_CATALOG.productsById.small;
     const borrowed = takeLoan(initial.economy, createCashState(50), INITIAL_LOAN_CATALOG, { productId: 'small', date: { year: 2026, month: 1, day: 3, weekday: 'saturday' } });
     const runtime = createOfficeGameRuntime({ initialState: { ...initial, cash: createCashState(2_050), economy: borrowed.state }, random: () => 0 });
+    const requiredCash = smallLoan.principal * (1 + smallLoan.monthlyInterestRate);
 
     expect(runtime.getDisplayModel().loanMaturityRisks).toEqual(expect.arrayContaining([
-      expect.objectContaining({ requiredCash: 2_100, shortfall: 50 }),
+      expect.objectContaining({ requiredCash, shortfall: requiredCash - 2_050 }),
     ]));
   });
 
   it('adds same-day upkeep to the aggregated loan maturity risk', () => {
     const initial = createInitialGameState();
+    const activePrincipal = 2_000;
+    const projectedInterest = activePrincipal * INITIAL_LOAN_CATALOG.productsById.small.monthlyInterestRate;
+    const starterOfficeRent = INITIAL_FACILITY_CATALOG.facilitiesById['starter-office']!.monthlyRent;
+    const requiredCash = activePrincipal + projectedInterest + starterOfficeRent;
     const runtime = createOfficeGameRuntime({ initialState: {
       ...initial,
       cash: createCashState(2_200),
       facilities: { ...initial.facilities, facilities: [...initial.facilities.facilities, { id: 'office-1', definitionId: 'starter-office', placedItems: [] }] },
-      economy: { ...initial.economy, activeLoans: [{ productId: 'small', principal: 2_000, billingDay: 6, earliestRepaymentDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, nextInterestDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, maturityDate: { year: 2026, month: 2, day: 6, weekday: 'friday' } }] },
+      economy: { ...initial.economy, activeLoans: [{ productId: 'small', principal: activePrincipal, billingDay: 6, earliestRepaymentDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, nextInterestDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, maturityDate: { year: 2026, month: 2, day: 6, weekday: 'friday' } }] },
     }, random: () => 0 });
 
     expect(runtime.getDisplayModel().loanMaturityRisks).toEqual(expect.arrayContaining([
-      expect.objectContaining({ requiredCash: 2_350, shortfall: 150 }),
+      expect.objectContaining({ requiredCash, shortfall: requiredCash - 2_200 }),
     ]));
   });
 
@@ -144,6 +163,23 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().cash).toBe(1_400);
   });
 
+  it('notifies scene subscribers only when a simulation pulse changes the visible game hour', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0 });
+    let notifications = 0;
+    runtime.subscribe(() => { notifications += 1; });
+
+    runtime.dispatch({ type: 'time/set-speed', speed: 1 });
+    notifications = 0;
+    for (let pulse = 0; pulse < 4; pulse += 1) {
+      expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 })).toEqual({ accepted: true });
+    }
+    expect(notifications).toBe(0);
+
+    expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 })).toEqual({ accepted: true });
+    expect(notifications).toBe(1);
+    expect(runtime.getDisplayModel().dateTime.hour).toBe(1);
+  });
+
   it('keeps a facility release unchanged until the UI confirms its warning', () => {
     const runtime = createOfficeGameRuntime({ initialState: { ...createInitialGameState(), cash: createCashState(5_000) }, random: () => 0 });
 
@@ -178,5 +214,18 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().workforce.researchers).toHaveLength(1);
     expect(runtime.confirmPending()).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().workforce.researchers).toHaveLength(0);
+  });
+
+  it('finishes the ending exactly once and blocks every company command before and after completion', () => {
+    const initial = { ...createInitialGameState(), status: 'ending' as const, endReason: 'singularity' as const };
+    const runtime = createOfficeGameRuntime({ initialState: initial, random: () => 0 });
+
+    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'blocked' }))
+      .toEqual({ accepted: false, reason: 'game-over' });
+    expect(runtime.dispatch({ type: 'ending/complete' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({ status: 'completed' });
+    expect(runtime.dispatch({ type: 'ending/complete' })).toEqual({ accepted: false, reason: 'game-over' });
+    expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 }))
+      .toEqual({ accepted: false, reason: 'game-over' });
   });
 });

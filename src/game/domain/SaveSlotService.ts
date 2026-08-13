@@ -3,7 +3,7 @@ import type { DomainDependencies } from './DomainDependencies';
 import { assertSaveSlotId, SAVE_SLOT_IDS, type SaveSlotId } from './SaveSlots';
 import type { SaveRepository } from '../persistence/SaveRepository';
 
-export type SaveSlotStatus = 'empty' | 'active' | 'bankrupt';
+export type SaveSlotStatus = 'empty' | GameState['status'];
 
 export interface SaveSlotDisplayModel {
   readonly id: SaveSlotId;
@@ -61,7 +61,7 @@ export async function loadGameFromSlot(
     return { ok: false, reason: 'slot-empty' };
   }
 
-  if (savedGame.state.status === 'bankrupt') {
+  if (savedGame.state.status === 'completed' || savedGame.state.status === 'bankrupt') {
     return { ok: false, reason: 'game-over' };
   }
 

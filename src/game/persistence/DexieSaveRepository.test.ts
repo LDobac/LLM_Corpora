@@ -25,9 +25,29 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v7');
   await Dexie.delete('office-tycoon-v8');
   await Dexie.delete('office-tycoon-v9');
+  await Dexie.delete('office-tycoon-v10');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts from empty slots instead of loading incompatible v10 states without an ending reason', async () => {
+    const legacy = new Dexie('office-tycoon-v10');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    const { endReason: _endReason, ...legacyState } = current;
+    await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: legacyState, lastSavedAt: 1000 } });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('round-trips a normal completion distinctly from bankruptcy', async () => {
+    const repository = new DexieSaveRepository();
+    const completed = { ...createInitialGameState(), status: 'completed' as const, endReason: 'singularity' as const };
+
+    await repository.saveSlot('slot-1', completed, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toEqual({ state: completed, lastSavedAt: 1000 });
+  });
+
   it('starts from empty slots instead of loading incompatible v9 research without permanent bonuses', async () => {
     const legacy = new Dexie('office-tycoon-v9');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });

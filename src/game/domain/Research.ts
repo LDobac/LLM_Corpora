@@ -19,6 +19,12 @@ export interface ResearchPermanentBonuses {
 
 export interface ResearchDefinition {
   readonly id: string;
+  /** Player-facing name. Older fixtures fall back to id until content supplies one. */
+  readonly label?: string;
+  /** Optional content-layout metadata preserved for research-tree grouping. */
+  readonly phase?: string;
+  /** Optional content-layout metadata preserved for branch grouping. */
+  readonly branch?: string;
   readonly costContentId: string;
   readonly requiredResearchPoints: number;
   readonly prerequisiteIds: readonly string[];
@@ -45,6 +51,9 @@ export type ResearchStartResult =
 
 export interface ResearchTreeDisplayItem {
   readonly id: string;
+  readonly label: string;
+  readonly phase?: string;
+  readonly branch?: string;
   readonly status: 'completed' | 'active' | 'available' | 'locked';
   readonly costContentId: string;
   readonly requiredResearchPoints: number;
@@ -54,6 +63,7 @@ export interface ResearchTreeDisplayItem {
 
 export interface ResearchStartConfirmationDisplay {
   readonly researchId: string;
+  readonly researchLabel: string;
   readonly cost: number;
   readonly requiredResearchPoints: number;
   readonly availableResearchPower: number;
@@ -65,6 +75,9 @@ export function createResearchCatalog(definitions: readonly ResearchDefinition[]
   const definitionsById: Record<string, ResearchDefinition> = {};
   for (const definition of definitions) {
     if (definition.id.trim() === '' || definitionsById[definition.id] !== undefined) throw new Error(`Invalid or duplicate research '${definition.id}'.`);
+    if (definition.label !== undefined && definition.label.trim() === '') throw new Error(`Invalid research label '${definition.id}'.`);
+    if (definition.phase !== undefined && definition.phase.trim() === '') throw new Error(`Invalid research phase '${definition.id}'.`);
+    if (definition.branch !== undefined && definition.branch.trim() === '') throw new Error(`Invalid research branch '${definition.id}'.`);
     if (!Number.isFinite(definition.requiredResearchPoints) || definition.requiredResearchPoints <= 0) throw new Error(`Invalid research requirement '${definition.id}'.`);
     if (costs.amountsByContentId[definition.costContentId] === undefined) throw new Error(`Missing research cost '${definition.id}'.`);
     if (new Set(definition.prerequisiteIds).size !== definition.prerequisiteIds.length || definition.prerequisiteIds.includes(definition.id)) throw new Error(`Invalid research prerequisites '${definition.id}'.`);
@@ -95,6 +108,9 @@ export function createResearchState(): ResearchState {
 export function getResearchTreeDisplay(state: ResearchState, catalog: ResearchCatalog): readonly ResearchTreeDisplayItem[] {
   return Object.values(catalog.definitionsById).map((definition) => ({
     id: definition.id,
+    label: definition.label ?? definition.id,
+    ...(definition.phase === undefined ? {} : { phase: definition.phase }),
+    ...(definition.branch === undefined ? {} : { branch: definition.branch }),
     status: state.completedResearchIds.includes(definition.id)
       ? 'completed'
       : state.activeResearch?.researchId === definition.id
@@ -137,6 +153,7 @@ export function getResearchStartConfirmationDisplay(
   const availableResearchPower = getAvailableResearchPower(totalResearchPower, reservedForContracts);
   return {
     researchId: definition.id,
+    researchLabel: definition.label ?? definition.id,
     cost: catalog.costs.amountsByContentId[definition.costContentId]!,
     requiredResearchPoints: definition.requiredResearchPoints,
     availableResearchPower,
@@ -166,13 +183,14 @@ export function getResearchProgressDisplay(
   catalog: ResearchCatalog,
   totalResearchPower: number,
   reservedForContracts: number,
-): { readonly researchId: string; readonly progress: number; readonly requiredResearchPoints: number; readonly availableResearchPower: number; readonly estimatedRemainingGameHours: number | null } | null {
+): { readonly researchId: string; readonly researchLabel: string; readonly progress: number; readonly requiredResearchPoints: number; readonly availableResearchPower: number; readonly estimatedRemainingGameHours: number | null } | null {
   if (state.activeResearch === null) return null;
   const definition = catalog.definitionsById[state.activeResearch.researchId];
   if (definition === undefined) throw new Error(`Unknown active research '${state.activeResearch.researchId}'.`);
   const availableResearchPower = getAvailableResearchPower(totalResearchPower, reservedForContracts);
   return {
     researchId: definition.id,
+    researchLabel: definition.label ?? definition.id,
     progress: state.activeResearch.progress,
     requiredResearchPoints: definition.requiredResearchPoints,
     availableResearchPower,

@@ -35,6 +35,11 @@ export interface GameController<Command extends DomainCommand> {
   getDisplayModel(): GameDisplayModel;
 }
 
+export interface GameControllerOptions<State extends GameState, Command extends DomainCommand> {
+  /** A narrow escape hatch for presentation-completion commands while gameplay is inactive. */
+  readonly canDispatchWhileInactive?: (state: State, command: Command) => boolean;
+}
+
 /**
  * Scene and UI code can only dispatch commands registered by the owning domain
  * slice. State replacement remains inside the command handlers.
@@ -47,12 +52,13 @@ export function createGameController<
   handlers: CommandHandlers<State, Command>,
   dependencies: DomainDependencies,
   toDisplayModel: (state: State) => GameDisplayModel = toGameDisplayModel,
+  options: GameControllerOptions<State, Command> = {},
 ): GameController<Command> {
   let state = initialState;
 
   return {
     dispatch(command) {
-      if (state.status === 'bankrupt') {
+      if (state.status !== 'active' && options.canDispatchWhileInactive?.(state, command) !== true) {
         return { accepted: false, reason: 'game-over' };
       }
       const handler = handlers[command.type as Command['type']] as CommandHandler<

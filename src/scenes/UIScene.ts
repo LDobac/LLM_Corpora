@@ -15,8 +15,20 @@ import {
   isManagementControlFullyVisible,
 } from './ManagementLayout';
 import { captureManagementWheel } from './SceneInputPolicy';
+import { shouldStartEndingPresentation } from './EndingPresentation';
+import {
+  getResearchContentHeight,
+  getResearchNodeSectionLabel,
+  RESEARCH_ROW_HEIGHT,
+  RESEARCH_SECTION_ROW_HEIGHT,
+} from './ResearchPresentation';
+import { PointerSafeRenderGate } from './PointerSafeRenderGate';
 
 type ManagementTab = 'overview' | 'facility' | 'servers' | 'staff' | 'research' | 'model' | 'campaign' | 'contracts' | 'loans';
+
+/** Placeholder presentation timing only; it has no effect on game-time balance. */
+export const ENDING_PLACEHOLDER_DURATION_MS = 1_800;
+export const SIMULATION_PULSE_MILLISECONDS = 250;
 
 export class UIScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
@@ -31,6 +43,8 @@ export class UIScene extends Phaser.Scene {
   private managementContent?: Phaser.GameObjects.Container;
   private cheatPanelOpen = false;
   private unsubscribe?: () => void;
+  private lastRenderedStatus: OfficeGameDisplayModel['status'] | null = null;
+  private readonly renderGate = new PointerSafeRenderGate();
 
   constructor() { super(SCENE_KEYS.ui); }
 
@@ -50,7 +64,14 @@ export class UIScene extends Phaser.Scene {
     });
     this.unsubscribe = this.runtime.subscribe(() => this.render());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
-    this.time.addEvent({ delay: 250, loop: true, callback: () => this.runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 }) });
+    this.time.addEvent({
+      delay: SIMULATION_PULSE_MILLISECONDS,
+      loop: true,
+      callback: () => this.runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: SIMULATION_PULSE_MILLISECONDS }),
+    });
+    this.input.on('pointerup', () => {
+      if (this.renderGate.release()) this.render();
+    });
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
       if (!captureManagementWheel(this.input, pointer)) return;
       const view = this.runtime.getDisplayModel();
@@ -61,16 +82,66 @@ export class UIScene extends Phaser.Scene {
   }
 
   private render(): void {
+    if (!this.renderGate.request(this.input.activePointer.primaryDown)) return;
+    const view = this.runtime.getDisplayModel();
+    const shouldStartEnding = shouldStartEndingPresentation(this.lastRenderedStatus, view.status);
+    if (view.status === 'ending' && !shouldStartEnding) return;
+    this.lastRenderedStatus = view.status;
     this.root?.destroy(true);
     const root = this.add.container(0, 0).setScrollFactor(0);
     this.root = root;
-    const view = this.runtime.getDisplayModel();
+    if (view.status === 'ending') {
+      this.renderEnding(root);
+      return;
+    }
+    if (view.status === 'completed' || view.status === 'bankrupt') {
+      this.renderTerminalState(root, view.status);
+      return;
+    }
     if (!view.facilities.some((facility) => facility.id === this.activeFacilityId)) this.activeFacilityId = view.facilities[0]?.id ?? null;
     this.renderTopBar(root, view);
     this.renderFacilityList(root, view);
     this.renderManager(root, view);
     if (view.developmentCheatsEnabled) this.renderCheatMenu(root, view);
     if (view.pendingConfirmation !== null) this.renderConfirmation(root, view);
+  }
+
+  private renderEnding(root: Phaser.GameObjects.Container): void {
+    root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.98).setInteractive());
+    const glow = this.add.circle(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 40, 84, 0x4ee2c0, 0.22).setScale(0.2).setAlpha(0);
+    const title = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 45, '특이점에 도달했습니다', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '36px', color: '#c9fff3', fontStyle: 'bold', align: 'center',
+    }).setOrigin(0.5).setAlpha(0);
+    const subtitle = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 25, '회사의 연구가 새로운 경계를 열었습니다.', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: '#b7cae0', align: 'center',
+    }).setOrigin(0.5).setAlpha(0);
+    root.add([glow, title, subtitle]);
+    this.tweens.add({
+      targets: glow,
+      alpha: 0.8,
+      scale: 3.4,
+      duration: ENDING_PLACEHOLDER_DURATION_MS,
+      ease: 'Cubic.easeOut',
+    });
+    this.tweens.add({
+      targets: [title, subtitle],
+      alpha: 1,
+      duration: ENDING_PLACEHOLDER_DURATION_MS,
+      ease: 'Sine.easeInOut',
+      onComplete: () => this.runtime.dispatch({ type: 'ending/complete' }),
+    });
+  }
+
+  private renderTerminalState(root: Phaser.GameObjects.Container, status: 'completed' | 'bankrupt'): void {
+    root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.98).setInteractive());
+    const title = status === 'completed' ? '정상 완료' : '파산';
+    const description = status === 'completed' ? '특이점 연구를 완료했습니다.' : '회사를 더 이상 운영할 수 없습니다.';
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 25, title, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '38px', color: status === 'completed' ? '#c9fff3' : '#ffbdc6', fontStyle: 'bold', align: 'center',
+    }).setOrigin(0.5));
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 30, description, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: '#b7cae0', align: 'center',
+    }).setOrigin(0.5));
   }
 
   private renderTopBar(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
@@ -126,7 +197,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   private overview(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    const activeResearch = view.research.progress === null ? '없음' : `${view.research.progress.researchId} ${view.research.progress.progress}/${view.research.progress.requiredResearchPoints}`;
+    const activeResearch = view.research.progress === null ? '없음' : `${view.research.progress.researchLabel} ${view.research.progress.progress}/${view.research.progress.requiredResearchPoints}`;
     const overload = view.customers.overload.stage;
     const upkeepRisk = view.cash < view.economy.nextMonthlyUpkeep.amount.total ? '\n경고: 다음 유지비를 낼 현금이 부족합니다.' : '';
     root.add(this.text(962, y, `고객 ${Math.floor(view.customers.customerCount)}\n요청 ${view.customers.lastDemandRequestsPerDay.toFixed(1)} / 처리 ${view.customers.lastProcessedRequestsPerDay.toFixed(1)}\n매출 ${view.customers.lastRevenuePerDay.toFixed(1)} C\n과부하 ${overload}\n연구력 ${view.workforce.totalResearchPower}\n진행 연구 ${activeResearch}\n다음 유지비 ${view.economy.nextMonthlyUpkeep.amount.total} C${upkeepRisk}`, 14));
@@ -237,9 +308,11 @@ export class UIScene extends Phaser.Scene {
   private research(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     let cursor = y;
     for (const node of view.research.tree) {
-      root.add(this.text(962, cursor, `${node.id}\n${node.status} · ${node.requiredResearchPoints} RP`, 12));
-      if (node.status === 'available') this.button(root, 1130, cursor + 12, '시작', () => this.runtime.dispatch({ type: 'research/start', researchId: node.id }), 'accent', 68, 24);
-      cursor += 52;
+      const sectionLabel = getResearchNodeSectionLabel(node);
+      const sectionLine = sectionLabel === null ? '' : `[${sectionLabel}]\n`;
+      root.add(this.text(962, cursor, `${sectionLine}${node.label}\n${node.status} · ${node.requiredResearchPoints} RP`, 12));
+      if (node.status === 'available') this.button(root, 1130, cursor + (sectionLabel === null ? 12 : 20), '시작', () => this.runtime.dispatch({ type: 'research/start', researchId: node.id }), 'accent', 68, 24);
+      cursor += sectionLabel === null ? RESEARCH_ROW_HEIGHT : RESEARCH_SECTION_ROW_HEIGHT;
     }
     if (view.research.progress !== null) root.add(this.text(962, cursor + 8, `진행 ${view.research.progress.progress}/${view.research.progress.requiredResearchPoints}\nETA ${view.research.progress.estimatedRemainingGameHours ?? '—'}시간`, 13, '#b9f6d6'));
   }
@@ -338,6 +411,7 @@ export class UIScene extends Phaser.Scene {
       case 'facility': return 150 + view.facilityTemplates.length * 34 + view.facilities.length * 34 + view.purchasableItems.length * 32 + view.inventory.filter((item) => item.footprint !== undefined).length * 32 + view.inventory.length * 32 + 110;
       case 'servers': return 180 + view.server.rackTemplates.length * 32 + view.server.serverTemplates.length * 43 + view.inventory.filter((item) => item.kind === 'server-rack').length * 32 + view.server.racks.length * 20 + view.inventory.filter((item) => item.kind === 'server').length * 34 + view.server.installed.length * 34;
       case 'staff': return 140 + view.workforce.candidates.length * 34 + view.workforce.researchers.length * 52;
+      case 'research': return getResearchContentHeight(view.research.tree, view.research.progress !== null);
       case 'model': return 170 + view.model.editing.slots.length * 24 + view.model.availableBlocks.length * 43;
       case 'campaign': return 100 + view.campaign.templates.length * 34;
       case 'contracts': return 80 + view.contracts.boardIds.length * 34;

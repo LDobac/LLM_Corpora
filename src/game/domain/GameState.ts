@@ -13,7 +13,8 @@ import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
 import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
 
-export type GameStatus = 'active' | 'bankrupt';
+export type GameStatus = 'active' | 'ending' | 'completed' | 'bankrupt';
+export type GameEndReason = 'singularity' | 'bankruptcy';
 
 export interface PersonState {
   readonly id: string;
@@ -46,6 +47,7 @@ export type TutorialState =
  */
 export interface GameState {
   readonly status: GameStatus;
+  readonly endReason: GameEndReason | null;
   readonly cash: CashState;
   readonly facilities: FacilityManagementState;
   readonly servers: ServerOperationsState;
@@ -70,6 +72,7 @@ export function createInitialGameState(
   const setup = content.setup;
   return {
     status: 'active',
+    endReason: null,
     cash: createCashState(setup.startingCash),
     facilities: createFacilityManagementState(setup.startingFacilityDefinitionId),
     servers: createServerOperationsState(),

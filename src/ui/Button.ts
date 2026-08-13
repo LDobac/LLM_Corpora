@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isPointInsideRectangle } from './ButtonPresentation';
 
 export interface ButtonConfig {
   readonly label: string;
@@ -31,5 +32,8 @@ export class Button extends Phaser.GameObjects.Container {
     background.on('pointerout', () => background.setFillStyle(colors.idle, 0.96));
     background.on('pointerup', () => config.onClick());
     this.add([background, label]);
+    if (config.enabled !== false && isPointInsideRectangle(scene.input.activePointer, background.getBounds())) {
+      background.setFillStyle(colors.hover, 1);
+    }
   }
 }

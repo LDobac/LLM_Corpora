@@ -22,6 +22,7 @@ import { applyEditingModel, getModelGraphDisplay, getServiceModelPerformance, pl
 import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampaign } from '../domain/PromotionCampaign';
 import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
 import { getEconomyDisplay, getMonthlyUpkeep, repayLoan, takeLoan } from '../domain/Economy';
+import { completeGameEnding } from '../domain/GameCompletion';
 
 export type OfficeGameCommand =
   | { readonly type: 'time/pause' }
@@ -50,6 +51,7 @@ export type OfficeGameCommand =
   | { readonly type: 'contract/start'; readonly contractId: string }
   | { readonly type: 'loan/take'; readonly productId: 'small' | 'medium' | 'large' }
   | { readonly type: 'loan/repay'; readonly productId: 'small' | 'medium' | 'large' }
+  | { readonly type: 'ending/complete' }
   | { readonly type: 'cheat/add-cash'; readonly amount: number };
 
 export interface OfficeGameDisplayModel {
@@ -104,18 +106,27 @@ export function createOfficeGameRuntime(options: { readonly initialState?: GameS
   const random = options.random ?? Math.random;
   const listeners = new Set<() => void>();
   let pendingConfirmation: OfficeGameCommand | null = null;
+  let simulationNotification = { visibleChange: false, becameInactive: false };
   const controller = createGameController<GameState, OfficeGameCommand>(
     options.initialState ?? createInitialGameState(undefined, random),
-    createHandlers(options.developmentCheatsEnabled === true),
+    createHandlers(options.developmentCheatsEnabled === true, (notification) => { simulationNotification = notification; }),
     { clock: { now: options.now ?? Date.now }, random: { next: random } },
     (state) => toDisplayModel(state, pendingConfirmation, options.developmentCheatsEnabled === true),
+    { canDispatchWhileInactive: (state, command) => state.status === 'ending' && command.type === 'ending/complete' },
   );
 
   return {
     dispatch(command) {
+      if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
       const result = controller.dispatch(command);
       if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
-      if (result.accepted || (!result.accepted && result.reason === 'confirmation-required')) notify(listeners);
+      if ((result.accepted && command.type === 'ending/complete') || simulationNotification.becameInactive) pendingConfirmation = null;
+      const acceptedVisibleSimulationChange = result.accepted
+        && command.type === 'simulation/advance-real-time'
+        && simulationNotification.visibleChange;
+      if ((result.accepted && command.type !== 'simulation/advance-real-time')
+        || acceptedVisibleSimulationChange
+        || (!result.accepted && result.reason === 'confirmation-required')) notify(listeners);
       return result;
     },
     getDisplayModel: () => toDisplayModelFromController(controller, pendingConfirmation, options.developmentCheatsEnabled === true),
@@ -132,11 +143,18 @@ export function createOfficeGameRuntime(options: { readonly initialState?: GameS
   };
 }
 
-function createHandlers(developmentCheatsEnabled: boolean) {
+function createHandlers(
+  developmentCheatsEnabled: boolean,
+  onSimulation: (notification: { readonly visibleChange: boolean; readonly becameInactive: boolean }) => void,
+) {
   return {
     'time/pause': (state: GameState) => accept({ ...state, time: executeGameTimeCommand(state.time, { type: 'time/pause' }) }),
     'time/set-speed': (state: GameState, command: Extract<OfficeGameCommand, { type: 'time/set-speed' }>) => accept({ ...state, time: executeGameTimeCommand(state.time, command) }),
-    'simulation/advance-real-time': (state: GameState, command: Extract<OfficeGameCommand, { type: 'simulation/advance-real-time' }>) => accept(executeGameSimulationCommand(state, simulationCatalogs, { ...command, reservedForContracts: 0 }).state),
+    'simulation/advance-real-time': (state: GameState, command: Extract<OfficeGameCommand, { type: 'simulation/advance-real-time' }>) => {
+      const result = executeGameSimulationCommand(state, simulationCatalogs, { ...command, reservedForContracts: 0 });
+      onSimulation({ visibleChange: result.events.length > 0 || result.state.status !== state.status, becameInactive: result.state.status !== 'active' });
+      return accept(result.state);
+    },
     'facility/contract': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/contract' }>) => {
       const result = contractFacility(state.facilities, state.cash, INITIAL_FACILITY_CATALOG.costs, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
       return result.status === 'success' ? accept({ ...state, facilities: result.state, cash: result.cash }) : reject(result.reason);
@@ -219,6 +237,10 @@ function createHandlers(developmentCheatsEnabled: boolean) {
     },
     'loan/take': (state: GameState, command: Extract<OfficeGameCommand, { type: 'loan/take' }>) => loanResultToState(state, takeLoan(state.economy, state.cash, INITIAL_LOAN_CATALOG, { ...command, date: dateOf(state) })),
     'loan/repay': (state: GameState, command: Extract<OfficeGameCommand, { type: 'loan/repay' }>) => loanResultToState(state, repayLoan(state.economy, state.cash, INITIAL_LOAN_CATALOG, { ...command, date: dateOf(state) })),
+    'ending/complete': (state: GameState) => {
+      const result = completeGameEnding(state);
+      return result.status === 'success' ? accept(result.state) : reject(result.reason);
+    },
     'cheat/add-cash': (state: GameState, command: Extract<OfficeGameCommand, { type: 'cheat/add-cash' }>) => {
       if (!developmentCheatsEnabled) return reject('development-cheats-disabled');
       if (!Number.isFinite(command.amount) || command.amount <= 0) return reject('invalid-cheat-cash-amount');

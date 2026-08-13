@@ -78,6 +78,26 @@ describe('save slots', () => {
     });
   });
 
+  it('reloads an ending only for its presentation flow but never resumes completed or bankrupt slots', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), status: 'ending', endReason: 'singularity' }, 1000);
+    await repository.saveSlot('slot-2', { ...createInitialGameState(), status: 'completed', endReason: 'singularity' }, 1100);
+    await repository.saveSlot('slot-3', { ...createInitialGameState(), status: 'bankrupt', endReason: 'bankruptcy' }, 1200);
+
+    expect(await listSaveSlots(repository)).toEqual([
+      { id: 'slot-1', status: 'ending', lastSavedAt: 1000 },
+      { id: 'slot-2', status: 'completed', lastSavedAt: 1100 },
+      { id: 'slot-3', status: 'bankrupt', lastSavedAt: 1200 },
+    ]);
+    expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
+      ok: true,
+      state: expect.objectContaining({ status: 'ending', endReason: 'singularity' }),
+      lastSavedAt: 1000,
+    });
+    expect(await loadGameFromSlot(repository, 'slot-2')).toEqual({ ok: false, reason: 'game-over' });
+    expect(await loadGameFromSlot(repository, 'slot-3')).toEqual({ ok: false, reason: 'game-over' });
+  });
+
   it('uses the injected random source for new-slot recruitment candidates', async () => {
     const repository = new InMemorySaveRepository();
     const result = await createNewGameInSlot(

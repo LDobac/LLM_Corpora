@@ -9,6 +9,7 @@ import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOper
 import { advancePromotionCampaign, getCampaignPromotionBonus, type PromotionCampaignCatalog } from './PromotionCampaign';
 import { advanceCompanyContracts, getCompanyContractReservation, type CompanyContractCatalog } from './CompanyContracts';
 import { getMonthlyUpkeep, settleEconomyForDate, type LoanCatalog } from './Economy';
+import { SINGULARITY_RESEARCH_ID } from './GameCompletion';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
@@ -34,8 +35,12 @@ export interface AdvanceRealTimeSimulationCommand {
 
 export interface GameSimulationResult {
   readonly state: GameState;
-  readonly events: readonly GameTimeEvent[];
+  readonly events: readonly GameSimulationEvent[];
 }
+
+export type GameSimulationEvent =
+  | GameTimeEvent
+  | { readonly type: 'ending-started'; readonly researchId: typeof SINGULARITY_RESEARCH_ID };
 
 /** UI/controller projection that always derives power and ETA from canonical game state. */
 export function getGameResearchProgressDisplay(
@@ -63,7 +68,7 @@ export function executeGameSimulationCommand(
   catalogs: GameSimulationCatalogs,
   command: AdvanceRealTimeSimulationCommand,
 ): GameSimulationResult {
-  if (state.status === 'bankrupt') return { state, events: [] };
+  if (state.status !== 'active') return { state, events: [] };
   const timeResult = advanceGameTime(state.time, command.elapsedRealMilliseconds);
   const elapsedGameHours = timeResult.events.filter((event) => event.type === 'simulation-tick').length;
   if (elapsedGameHours === 0) return { state: { ...state, time: timeResult.time }, events: timeResult.events };
@@ -96,6 +101,7 @@ export function executeGameSimulationCommand(
           state: {
             ...state,
             status,
+            endReason: 'bankruptcy',
             time: { ...state.time, elapsedGameHours: state.time.elapsedGameHours + processedSimulationTicks, elapsedGameHourProgressNanoseconds: 0 },
             research,
             customers,
@@ -115,11 +121,37 @@ export function executeGameSimulationCommand(
       catalogs.facilityCatalog,
       research.permanentBonuses.researchPowerFlat,
     );
+    const singularityWasCompleted = research.completedResearchIds.includes(SINGULARITY_RESEARCH_ID);
     research = advanceResearch(research, catalogs.researchCatalog, {
       elapsedGameHours: 1,
       totalResearchPower: researchPowerBeforeCompletion,
       reservedForContracts: reservation.researchPower,
     });
+    if (!singularityWasCompleted && research.completedResearchIds.includes(SINGULARITY_RESEARCH_ID)) {
+      return {
+        state: {
+          ...state,
+          status: 'ending',
+          endReason: 'singularity',
+          time: {
+            ...state.time,
+            speed: 0,
+            elapsedGameHours: state.time.elapsedGameHours + processedSimulationTicks,
+            elapsedGameHourProgressNanoseconds: 0,
+          },
+          research,
+          customers,
+          cash,
+          promotionCampaign,
+          companyContracts,
+          economy,
+        },
+        events: [
+          ...timeResult.events.slice(0, eventIndex + 1),
+          { type: 'ending-started', researchId: SINGULARITY_RESEARCH_ID },
+        ],
+      };
+    }
     const totalResearchPower = getTotalResearchPower(
       state.workforce,
       state.facilities,

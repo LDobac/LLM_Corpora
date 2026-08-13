@@ -5,7 +5,7 @@ import { createModelBlockCatalog } from '../domain/ModelGraph';
 import { createPromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import { createCompanyContractCatalog } from '../domain/CompanyContracts';
 import { createLoanCatalog } from '../domain/Economy';
-import { createResearchCatalog } from '../domain/Research';
+import { createResearchCatalog, type ResearchDefinition } from '../domain/Research';
 import { createWorkforceCatalog } from '../domain/Workforce';
 import { createServerCatalog, type ServerCatalog } from '../domain/ServerOperations';
 import { createGameContent } from './GameContent';
@@ -13,92 +13,161 @@ import { createGameContent } from './GameContent';
 /** Approved early-playtest values. Later chapters consume the other costs. */
 export const INITIAL_STARTING_CASH = 1500;
 
-/** Placeholder customer balance. Tune these values without changing customer rules. */
+/** General-customer balance baseline for the full first-play progression. */
 export const INITIAL_GENERAL_CUSTOMER_CATALOG = createGeneralCustomerCatalog({
   basePromotion: 1,
-  wordOfMouthPromotionPerCustomer: 0.02,
+  wordOfMouthPromotionPerCustomer: 0.002,
   acquisitionPerPromotionPerDay: 12,
-  qualityRetentionPerPointPerDay: 0.005,
-  trustRetentionPerPointPerDay: 0.0001,
-  hallucinationChurnPerPointPerDay: 0.002,
-  generationSpeedRetentionPerPointPerDay: 0.002,
-  contextWindowRetentionPerPointPerDay: 0.001,
-  baseDailyChurnRate: 0.02,
+  qualityRetentionPerPointPerDay: 0.008,
+  trustRetentionPerPointPerDay: 0.0004,
+  hallucinationChurnPerPointPerDay: 0.01,
+  generationSpeedRetentionPerPointPerDay: 0.003,
+  contextWindowRetentionPerPointPerDay: 0.002,
+  baseDailyChurnRate: 0.12,
   requestsPerCustomerPerDay: 1,
   minimumModelServerLoad: 1,
   fixedRevenuePerProcessedRequest: 3,
-  capacityLimitedGrowthMultiplier: 0.5,
+  capacityLimitedGrowthMultiplier: 0.35,
   initialTrust: 50,
-  stableTrustPerGameHour: 0.02,
-  overloadRecoveryPerGameHour: 1,
+  stableTrustPerGameHour: 0.01,
+  overloadRecoveryPerGameHour: 2,
   overloadStages: [
-    { id: 'response-delay', minimumOverloadRatio: 0.1, minimumConsecutiveGameHours: 24, customerChurnRatePerDay: 0.03, trustChangePerGameHour: -0.1 },
-    { id: 'outage', minimumOverloadRatio: 0.5, minimumConsecutiveGameHours: 72, customerChurnRatePerDay: 0.12, trustChangePerGameHour: -0.3 },
+    { id: 'response-delay', minimumOverloadRatio: 0.15, minimumConsecutiveGameHours: 24, customerChurnRatePerDay: 0.02, trustChangePerGameHour: -0.02 },
+    { id: 'outage', minimumOverloadRatio: 0.75, minimumConsecutiveGameHours: 72, customerChurnRatePerDay: 0.08, trustChangePerGameHour: -0.08 },
   ],
 });
 
 export const INITIAL_COST_CATALOG = createCostCatalog([
   { contentId: 'research/tutorial-basic', amount: 100 },
   { contentId: 'research/general-first', amount: 600 },
+  { contentId: 'research/serving-foundations', amount: 750 },
+  { contentId: 'research/evaluation-foundations', amount: 850 },
+  { contentId: 'research/scaling-foundations', amount: 950 },
+  { contentId: 'research/compact-inference', amount: 1_100 },
+  { contentId: 'research/quantized-serving', amount: 1_600 },
+  { contentId: 'research/response-cache', amount: 2_600 },
+  { contentId: 'research/batched-inference', amount: 4_200 },
+  { contentId: 'research/speculative-decoding', amount: 7_000 },
+  { contentId: 'research/distributed-serving', amount: 11_000 },
+  { contentId: 'research/elastic-inference', amount: 18_000 },
+  { contentId: 'research/systematic-evaluation', amount: 1_200 },
+  { contentId: 'research/curated-training-data', amount: 1_800 },
+  { contentId: 'research/instruction-tuning', amount: 2_900 },
+  { contentId: 'research/retrieval-grounding', amount: 4_800 },
+  { contentId: 'research/human-feedback-alignment', amount: 7_800 },
+  { contentId: 'research/constitutional-alignment', amount: 12_000 },
+  { contentId: 'research/trustworthy-service', amount: 20_000 },
+  { contentId: 'research/transformer-scaling', amount: 1_400 },
+  { contentId: 'research/long-context', amount: 2_200 },
+  { contentId: 'research/dense-scaling', amount: 3_600 },
+  { contentId: 'research/mixture-of-experts', amount: 6_000 },
+  { contentId: 'research/multimodal-reasoning', amount: 9_500 },
+  { contentId: 'research/autonomous-reasoning', amount: 15_000 },
+  { contentId: 'research/frontier-intelligence', amount: 24_000 },
+  { contentId: 'research/efficient-retrieval', amount: 9_000 },
+  { contentId: 'research/verified-inference', amount: 11_000 },
+  { contentId: 'research/sparse-alignment', amount: 14_000 },
+  { contentId: 'research/scalable-context', amount: 17_000 },
+  { contentId: 'research/aligned-agents', amount: 22_000 },
+  { contentId: 'research/production-mastery', amount: 25_000 },
+  { contentId: 'research/alignment-mastery', amount: 27_000 },
+  { contentId: 'research/intelligence-mastery', amount: 32_000 },
+  { contentId: 'research/singularity', amount: 80_000 },
   { contentId: 'researcher/hire', amount: 150 },
+  { contentId: 'researcher/hire-rank-2', amount: 350 },
+  { contentId: 'researcher/hire-rank-3', amount: 700 },
+  { contentId: 'researcher/hire-rank-4', amount: 1_300 },
+  { contentId: 'researcher/hire-rank-5', amount: 2_200 },
   { contentId: 'furniture/research-seat', amount: 300 },
-  { contentId: 'furniture/sofa', amount: 200 },
-  { contentId: 'furniture/coffee-machine', amount: 250 },
+  { contentId: 'furniture/sofa', amount: 700 },
+  { contentId: 'furniture/coffee-machine', amount: 500 },
   { contentId: 'facility/starter-office', amount: 2_000 },
-  { contentId: 'facility/expansion-office', amount: 5_000 },
+  { contentId: 'facility/expansion-office', amount: 7_000 },
+  { contentId: 'facility/data-center', amount: 20_000 },
+  { contentId: 'facility/ocean-facility', amount: 60_000 },
+  { contentId: 'facility/space-facility', amount: 150_000 },
   { contentId: 'equipment/basic-rack', amount: 400 },
-  { contentId: 'equipment/basic-server', amount: 800 },
-  { contentId: 'equipment/compact-rack', amount: 300 },
-  { contentId: 'equipment/expansion-rack', amount: 900 },
-  { contentId: 'equipment/efficient-server', amount: 600 },
+  { contentId: 'equipment/basic-server', amount: 900 },
+  { contentId: 'equipment/compact-rack', amount: 450 },
+  { contentId: 'equipment/expansion-rack', amount: 3_000 },
+  { contentId: 'equipment/high-density-rack', amount: 8_000 },
+  { contentId: 'equipment/efficient-server', amount: 850 },
   { contentId: 'equipment/compute-server', amount: 1_800 },
-  { contentId: 'campaign/local-launch', amount: 300 },
-  { contentId: 'campaign/growth-sprint', amount: 800 },
-  { contentId: 'campaign/market-push', amount: 1_800 },
+  { contentId: 'equipment/efficient-server-v2', amount: 2_000 },
+  { contentId: 'equipment/efficient-server-v3', amount: 6_500 },
+  { contentId: 'equipment/balanced-server-v2', amount: 2_800 },
+  { contentId: 'equipment/balanced-server-v3', amount: 9_000 },
+  { contentId: 'equipment/compute-server-v2', amount: 6_000 },
+  { contentId: 'equipment/compute-server-v3', amount: 20_000 },
+  { contentId: 'campaign/local-launch', amount: 170 },
+  { contentId: 'campaign/growth-sprint', amount: 600 },
+  { contentId: 'campaign/creator-partnership', amount: 2_000 },
+  { contentId: 'campaign/market-push', amount: 4_700 },
+  { contentId: 'campaign/national-campaign', amount: 9_200 },
+  { contentId: 'campaign/global-launch', amount: 16_000 },
+  { contentId: 'campaign/singularity-preview', amount: 29_000 },
 ]);
 
-/** Placeholder campaign templates. Add, remove, or rebalance entries without changing campaign rules. */
+/** Campaign tiers convert spare server capacity into faster customer growth. */
 export const INITIAL_PROMOTION_CAMPAIGN_CATALOG = createPromotionCampaignCatalog([
-  { id: 'local-launch', label: '지역 출시 홍보', costContentId: 'campaign/local-launch', durationGameHours: 72, promotionBonus: 2 },
-  { id: 'growth-sprint', label: '성장 집중 홍보', costContentId: 'campaign/growth-sprint', durationGameHours: 120, promotionBonus: 5 },
-  { id: 'market-push', label: '시장 확장 홍보', costContentId: 'campaign/market-push', durationGameHours: 168, promotionBonus: 10 },
+  { id: 'local-launch', label: '지역 커뮤니티 공개', costContentId: 'campaign/local-launch', durationGameHours: 72, promotionBonus: 0.5 },
+  { id: 'growth-sprint', label: '초기 사용자 모집', costContentId: 'campaign/growth-sprint', durationGameHours: 96, promotionBonus: 1 },
+  { id: 'creator-partnership', label: '크리에이터 체험단', costContentId: 'campaign/creator-partnership', durationGameHours: 144, promotionBonus: 1.5 },
+  { id: 'market-push', label: '산업 박람회 시연', costContentId: 'campaign/market-push', durationGameHours: 192, promotionBonus: 2 },
+  { id: 'national-campaign', label: '전국 브랜드 캠페인', costContentId: 'campaign/national-campaign', durationGameHours: 240, promotionBonus: 2.5 },
+  { id: 'global-launch', label: '글로벌 서비스 런칭', costContentId: 'campaign/global-launch', durationGameHours: 288, promotionBonus: 3 },
+  { id: 'singularity-preview', label: '특이점 기술 프리뷰', costContentId: 'campaign/singularity-preview', durationGameHours: 336, promotionBonus: 4 },
 ], INITIAL_COST_CATALOG);
 
-/** Placeholder company-contract board. Add, remove, or rebalance candidates without changing contract rules. */
+/** Contracts exchange reserved operating capacity for a risk-adjusted lump-sum reward. */
 export const INITIAL_COMPANY_CONTRACT_CATALOG = createCompanyContractCatalog({
   candidateCount: 3,
   refreshIntervalGameHours: 168,
   contracts: [
-    { id: 'server-pilot', label: '서버 파일럿 운영', durationGameHours: 72, resource: { kind: 'server-capacity', amount: 5 }, minimumModel: { quality: 2, maximumHallucinationRate: 0, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 50, successCashReward: 1_000, successTrustBonus: 10, failureTrustPenalty: 10 },
-    { id: 'research-partner', label: '연구 협력 프로젝트', durationGameHours: 96, resource: { kind: 'research-power', amount: 1 }, minimumModel: { quality: 2, maximumHallucinationRate: 0, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 55, successCashReward: 1_500, successTrustBonus: 12, failureTrustPenalty: 12 },
-    { id: 'server-scale', label: '대규모 추론 운영', durationGameHours: 120, resource: { kind: 'server-capacity', amount: 10 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 60, successCashReward: 2_400, successTrustBonus: 15, failureTrustPenalty: 15 },
-    { id: 'research-accelerator', label: '고도화 연구 협업', durationGameHours: 144, resource: { kind: 'research-power', amount: 2 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 65, successCashReward: 3_500, successTrustBonus: 18, failureTrustPenalty: 18 },
+    { id: 'local-api-pilot', label: '지역 상점 API 파일럿', durationGameHours: 96, resource: { kind: 'server-capacity', amount: 10 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 50, successCashReward: 170, successTrustBonus: 3, failureTrustPenalty: 5 },
+    { id: 'data-labeling-review', label: '공개 데이터 검수 협력', durationGameHours: 72, resource: { kind: 'research-power', amount: 1 }, minimumModel: { quality: 2, maximumHallucinationRate: 0, generationSpeed: 0, contextWindow: 1 }, minimumTrust: 50, successCashReward: 400, successTrustBonus: 4, failureTrustPenalty: 5 },
+    { id: 'education-lab-trial', label: '교육 연구실 시범 운영', durationGameHours: 120, resource: { kind: 'server-capacity', amount: 15 }, minimumModel: { quality: 3, maximumHallucinationRate: -2, generationSpeed: 0, contextWindow: 1 }, minimumTrust: 52, successCashReward: 340, successTrustBonus: 4, failureTrustPenalty: 6 },
+    { id: 'campus-safety-study', label: '캠퍼스 안전성 공동 연구', durationGameHours: 120, resource: { kind: 'research-power', amount: 1 }, minimumModel: { quality: 4, maximumHallucinationRate: -3, generationSpeed: 0, contextWindow: 1 }, minimumTrust: 55, successCashReward: 750, successTrustBonus: 5, failureTrustPenalty: 7 },
+    { id: 'retail-chat-launch', label: '유통 상담 챗봇 런칭', durationGameHours: 144, resource: { kind: 'server-capacity', amount: 65 }, minimumModel: { quality: 3, maximumHallucinationRate: 2, generationSpeed: 8, contextWindow: 0 }, minimumTrust: 58, successCashReward: 1_600, successTrustBonus: 7, failureTrustPenalty: 10 },
+    { id: 'workflow-adaptation-study', label: '업무 적응형 모델 연구', durationGameHours: 144, resource: { kind: 'research-power', amount: 2 }, minimumModel: { quality: 5, maximumHallucinationRate: -2, generationSpeed: 0, contextWindow: 2 }, minimumTrust: 60, successCashReward: 2_700, successTrustBonus: 8, failureTrustPenalty: 11 },
+    { id: 'document-search-service', label: '기업 문서 검색 서비스', durationGameHours: 192, resource: { kind: 'server-capacity', amount: 90 }, minimumModel: { quality: 7, maximumHallucinationRate: -4, generationSpeed: -2, contextWindow: 4 }, minimumTrust: 62, successCashReward: 1_600, successTrustBonus: 9, failureTrustPenalty: 12 },
+    { id: 'retrieval-evaluation-partner', label: '검색 증강 평가 파트너십', durationGameHours: 192, resource: { kind: 'research-power', amount: 3 }, minimumModel: { quality: 8, maximumHallucinationRate: -6, generationSpeed: -4, contextWindow: 4 }, minimumTrust: 65, successCashReward: 5_700, successTrustBonus: 10, failureTrustPenalty: 14 },
+    { id: 'festival-traffic-window', label: '대형 행사 트래픽 운영', durationGameHours: 192, resource: { kind: 'server-capacity', amount: 330 }, minimumModel: { quality: 3, maximumHallucinationRate: 2, generationSpeed: 8, contextWindow: 0 }, minimumTrust: 68, successCashReward: 12_500, successTrustBonus: 12, failureTrustPenalty: 18 },
+    { id: 'alignment-red-team', label: '정렬 모델 레드팀 검증', durationGameHours: 192, resource: { kind: 'research-power', amount: 6 }, minimumModel: { quality: 10, maximumHallucinationRate: -7, generationSpeed: -4, contextWindow: 4 }, minimumTrust: 72, successCashReward: 18_000, successTrustBonus: 14, failureTrustPenalty: 20 },
+    { id: 'regulated-inference-hosting', label: '규제 산업 추론 호스팅', durationGameHours: 240, resource: { kind: 'server-capacity', amount: 360 }, minimumModel: { quality: 10, maximumHallucinationRate: -8, generationSpeed: -4, contextWindow: 4 }, minimumTrust: 74, successCashReward: 9_000, successTrustBonus: 14, failureTrustPenalty: 22 },
+    { id: 'sparse-systems-study', label: '희소 시스템 확장 연구', durationGameHours: 240, resource: { kind: 'research-power', amount: 7 }, minimumModel: { quality: 16, maximumHallucinationRate: 3, generationSpeed: -2, contextWindow: 12 }, minimumTrust: 72, successCashReward: 28_000, successTrustBonus: 15, failureTrustPenalty: 22 },
+    { id: 'frontier-benchmark-hosting', label: '프런티어 벤치마크 호스팅', durationGameHours: 288, resource: { kind: 'server-capacity', amount: 440 }, minimumModel: { quality: 18, maximumHallucinationRate: 3, generationSpeed: -2, contextWindow: 14 }, minimumTrust: 76, successCashReward: 5_900, successTrustBonus: 16, failureTrustPenalty: 24 },
+    { id: 'autonomous-agent-audit', label: '자율 에이전트 안전 감사', durationGameHours: 288, resource: { kind: 'research-power', amount: 7 }, minimumModel: { quality: 18, maximumHallucinationRate: 0, generationSpeed: -4, contextWindow: 14 }, minimumTrust: 78, successCashReward: 34_000, successTrustBonus: 17, failureTrustPenalty: 25 },
+    { id: 'global-assistant-capacity', label: '글로벌 비서 서비스 증설', durationGameHours: 288, resource: { kind: 'server-capacity', amount: 900 }, minimumModel: { quality: 12, maximumHallucinationRate: -8, generationSpeed: -4, contextWindow: 6 }, minimumTrust: 82, successCashReward: 16_000, successTrustBonus: 18, failureTrustPenalty: 26 },
+    { id: 'frontier-alignment-consortium', label: '프런티어 정렬 컨소시엄', durationGameHours: 288, resource: { kind: 'research-power', amount: 10 }, minimumModel: { quality: 18, maximumHallucinationRate: -8, generationSpeed: -4, contextWindow: 8 }, minimumTrust: 85, successCashReward: 55_000, successTrustBonus: 20, failureTrustPenalty: 28 },
+    { id: 'singularity-compute-reservation', label: '특이점 연산 사전 예약', durationGameHours: 336, resource: { kind: 'server-capacity', amount: 1_400 }, minimumModel: { quality: 20, maximumHallucinationRate: 3, generationSpeed: -2, contextWindow: 16 }, minimumTrust: 88, successCashReward: 17_500, successTrustBonus: 22, failureTrustPenalty: 30 },
+    { id: 'singularity-theory-consortium', label: '특이점 이론 공동 연구', durationGameHours: 336, resource: { kind: 'research-power', amount: 12 }, minimumModel: { quality: 20, maximumHallucinationRate: -5, generationSpeed: -4, contextWindow: 14 }, minimumTrust: 90, successCashReward: 80_000, successTrustBonus: 24, failureTrustPenalty: 32 },
   ],
 });
 
-/** Placeholder loan templates. Amount, interest, and term stay fully data-driven for balancing. */
+/** Loan tiers for emergency, growth, and aggressive late-facility expansion. */
 export const INITIAL_LOAN_CATALOG = createLoanCatalog([
-  { id: 'small', label: '소액 대출', principal: 2_000, monthlyInterestRate: 0.05, termMonths: 12, minimumRepaymentMonths: 3 },
-  { id: 'medium', label: '중액 대출', principal: 8_000, monthlyInterestRate: 0.07, termMonths: 12, minimumRepaymentMonths: 3 },
-  { id: 'large', label: '대액 대출', principal: 20_000, monthlyInterestRate: 0.1, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'small', label: '소액 대출', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
+  { id: 'medium', label: '중액 대출', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'large', label: '대액 대출', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
 ]);
 
-/** Adjust these placeholder values during balancing without changing workforce rules. */
+/** Workforce grades trade salary efficiency for seat efficiency. */
 export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({
   founderResearchPower: 1,
   candidateCount: 3,
   rerollCooldownGameHours: 24,
   ranks: [
-    { rank: 1, researchPower: 1, monthlySalary: { min: 320, max: 320 }, hiringCostContentId: 'researcher/hire' },
-    { rank: 2, researchPower: 2, monthlySalary: { min: 400, max: 480 }, hiringCostContentId: 'researcher/hire' },
-    { rank: 3, researchPower: 3, monthlySalary: { min: 550, max: 650 }, hiringCostContentId: 'researcher/hire' },
-    { rank: 4, researchPower: 4, monthlySalary: { min: 750, max: 850 }, hiringCostContentId: 'researcher/hire' },
-    { rank: 5, researchPower: 5, monthlySalary: { min: 1_000, max: 1_200 }, hiringCostContentId: 'researcher/hire' },
+    { rank: 1, researchPower: 1, monthlySalary: { min: 300, max: 340 }, hiringCostContentId: 'researcher/hire' },
+    { rank: 2, researchPower: 2, monthlySalary: { min: 660, max: 740 }, hiringCostContentId: 'researcher/hire-rank-2' },
+    { rank: 3, researchPower: 3, monthlySalary: { min: 1_080, max: 1_200 }, hiringCostContentId: 'researcher/hire-rank-3' },
+    { rank: 4, researchPower: 4, monthlySalary: { min: 1_600, max: 1_760 }, hiringCostContentId: 'researcher/hire-rank-4' },
+    { rank: 5, researchPower: 5, monthlySalary: { min: 2_300, max: 2_500 }, hiringCostContentId: 'researcher/hire-rank-5' },
   ],
 }, INITIAL_COST_CATALOG);
 
 /**
- * Adjust or extend these placeholder blocks as content data. The graph rules
+ * Adjust or extend these blocks as content data. The graph rules
  * only interpret each block's compatible slots and public direct stats.
  */
 export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
@@ -111,26 +180,221 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
     { id: 'output-auxiliary', kind: 'auxiliary', mainSlotId: 'output-generation', label: '출력 보조' },
   ],
   blocks: [
-    { id: 'starter-input', contentId: 'model-block/starter-input', label: '시작 입력 표현', visualKey: 'block-starter-input', kind: 'main', compatibleSlotIds: ['input-representation'], sockets: [{ id: 'cache-1', label: '입력 소켓 1', compatibleEnhancementBlockIds: ['placeholder-cache-enhancement'] }, { id: 'cache-2', label: '입력 소켓 2', compatibleEnhancementBlockIds: ['placeholder-cache-enhancement'] }], stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 } },
-    { id: 'starter-core', contentId: 'model-block/starter-core', label: '시작 핵심 아키텍처', visualKey: 'block-starter-core', kind: 'main', compatibleSlotIds: ['core-architecture'], sockets: [{ id: 'efficiency-1', label: '핵심 소켓 1', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }, { id: 'efficiency-2', label: '핵심 소켓 2', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }], enhancementStatsById: { 'core-v2': { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 0 } }, stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 1 } },
-    { id: 'starter-output', contentId: 'model-block/starter-output', label: '시작 출력 생성', visualKey: 'block-starter-output', kind: 'main', compatibleSlotIds: ['output-generation'], sockets: [{ id: 'output-1', label: '출력 소켓 1', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }, { id: 'output-2', label: '출력 소켓 2', compatibleEnhancementBlockIds: ['placeholder-efficiency-enhancement'] }], stats: { quality: 0, hallucinationRate: -1, generationSpeed: 1, contextWindow: 0, serverLoad: 0 } },
-    { id: 'placeholder-context-module', contentId: 'model-block/placeholder-context-module', label: '문맥 보조 모듈', visualKey: 'block-placeholder-context', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'], compatibleParentBlockIds: ['starter-input', 'starter-core'], stats: { quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 2, serverLoad: 1 } },
-    { id: 'placeholder-safety-module', contentId: 'model-block/placeholder-safety-module', label: '안정성 보조 모듈', visualKey: 'block-placeholder-safety', kind: 'auxiliary', compatibleSlotIds: ['output-auxiliary'], stats: { quality: 0, hallucinationRate: -2, generationSpeed: -1, contextWindow: 0, serverLoad: 0 } },
-    { id: 'placeholder-cache-enhancement', contentId: 'model-block/placeholder-cache-enhancement', label: '입력 캐시 강화', visualKey: 'block-placeholder-cache', kind: 'socket-enhancement', compatibleSlotIds: [], stats: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: -0.5 } },
-    { id: 'placeholder-efficiency-enhancement', contentId: 'model-block/placeholder-efficiency-enhancement', label: '핵심 효율 강화', visualKey: 'block-placeholder-efficiency', kind: 'socket-enhancement', compatibleSlotIds: [], stats: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: -0.5 } },
+    {
+      id: 'starter-input', contentId: 'model-block/starter-input', label: '기초 토큰 표현', visualKey: 'block-starter-input', kind: 'main', compatibleSlotIds: ['input-representation'],
+      sockets: [
+        { id: 'input-efficiency', label: '입력 효율', compatibleEnhancementBlockIds: ['kv-cache', 'int8-quantization', 'retrieval-cache'] },
+        { id: 'input-context', label: '입력 문맥', compatibleEnhancementBlockIds: ['context-extension', 'dense-scaling', 'frontier-scaling'] },
+      ],
+      stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 },
+    },
+    {
+      id: 'starter-core', contentId: 'model-block/starter-core', label: '기초 순환형 코어', visualKey: 'block-starter-core', kind: 'main', compatibleSlotIds: ['core-architecture'],
+      sockets: [
+        { id: 'core-efficiency', label: '코어 효율', compatibleEnhancementBlockIds: ['kv-cache', 'int8-quantization', 'verified-batching'] },
+        { id: 'core-capability', label: '코어 역량', compatibleEnhancementBlockIds: ['instruction-tuning', 'dense-scaling', 'speculative-decoding'] },
+      ],
+      stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 1 },
+    },
+    {
+      id: 'starter-output', contentId: 'model-block/starter-output', label: '기초 자동회귀 출력', visualKey: 'block-starter-output', kind: 'main', compatibleSlotIds: ['output-generation'],
+      sockets: [
+        { id: 'output-speed', label: '출력 속도', compatibleEnhancementBlockIds: ['speculative-decoding', 'kv-cache', 'elastic-serving'] },
+        { id: 'output-safety', label: '출력 안정성', compatibleEnhancementBlockIds: ['instruction-tuning', 'constitutional-guardrails', 'verified-batching'] },
+      ],
+      stats: { quality: 0, hallucinationRate: -1, generationSpeed: 1, contextWindow: 0, serverLoad: 0 },
+    },
+    {
+      id: 'kv-cache', contentId: 'model-block/kv-cache', label: 'KV 캐시', visualKey: 'block-kv-cache', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: -0.25 },
+    },
+    {
+      id: 'safety-evaluator', contentId: 'model-block/safety-evaluator', label: '안전성 평가기', visualKey: 'block-safety-evaluator', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      compatibleParentBlockIds: ['starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe', 'starter-output', 'fast-decoder', 'verified-decoder', 'reasoning-decoder'],
+      stats: { quality: 1, hallucinationRate: -2, generationSpeed: -1, contextWindow: 0, serverLoad: 0.25 },
+    },
+    {
+      id: 'context-extension', contentId: 'model-block/context-extension', label: '문맥 확장', visualKey: 'block-context-extension', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 0, hallucinationRate: 0, generationSpeed: -1, contextWindow: 4, serverLoad: 0.5 },
+    },
+    {
+      id: 'compact-transformer', contentId: 'model-block/compact-transformer', label: '경량 Transformer', visualKey: 'block-compact-transformer', kind: 'main', compatibleSlotIds: ['core-architecture'],
+      sockets: [
+        { id: 'compact-efficiency', label: '경량 효율', compatibleEnhancementBlockIds: ['kv-cache', 'int8-quantization', 'elastic-serving'] },
+        { id: 'compact-speed', label: '경량 속도', compatibleEnhancementBlockIds: ['speculative-decoding', 'verified-batching', 'retrieval-cache'] },
+      ],
+      enhancementStatsById: { 'production-mastery': { quality: 1, hallucinationRate: 0, generationSpeed: 2, contextWindow: 0, serverLoad: -0.25 } },
+      stats: { quality: 2, hallucinationRate: 1, generationSpeed: 3, contextWindow: -1, serverLoad: 0.25 },
+    },
+    {
+      id: 'int8-quantization', contentId: 'model-block/int8-quantization', label: 'INT8 양자화', visualKey: 'block-int8-quantization', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: -1, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: -0.5 },
+    },
+    {
+      id: 'semantic-cache', contentId: 'model-block/semantic-cache', label: '의미 기반 캐시', visualKey: 'block-semantic-cache', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'],
+      compatibleParentBlockIds: ['starter-input', 'curated-embedding', 'long-context-embedding', 'starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe'],
+      stats: { quality: 1, hallucinationRate: -1, generationSpeed: 2, contextWindow: 1, serverLoad: 0.25 },
+    },
+    {
+      id: 'dynamic-batching', contentId: 'model-block/dynamic-batching', label: '동적 배치 처리', visualKey: 'block-dynamic-batching', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      compatibleParentBlockIds: ['starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe', 'starter-output', 'fast-decoder', 'verified-decoder', 'reasoning-decoder'],
+      stats: { quality: 0, hallucinationRate: 0, generationSpeed: 3, contextWindow: 0, serverLoad: 0.5 },
+    },
+    {
+      id: 'speculative-decoding', contentId: 'model-block/speculative-decoding', label: '추측 디코딩', visualKey: 'block-speculative-decoding', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 0, hallucinationRate: 0, generationSpeed: 3, contextWindow: 0, serverLoad: 0.25 },
+    },
+    {
+      id: 'fast-decoder', contentId: 'model-block/fast-decoder', label: '고속 디코더', visualKey: 'block-fast-decoder', kind: 'main', compatibleSlotIds: ['output-generation'],
+      sockets: [
+        { id: 'fast-path', label: '고속 경로', compatibleEnhancementBlockIds: ['speculative-decoding', 'kv-cache', 'elastic-serving'] },
+        { id: 'fast-quality', label: '출력 보정', compatibleEnhancementBlockIds: ['verified-batching', 'retrieval-cache', 'constitutional-guardrails'] },
+      ],
+      enhancementStatsById: { 'production-mastery': { quality: 1, hallucinationRate: 0, generationSpeed: 2, contextWindow: 0, serverLoad: -0.25 } },
+      stats: { quality: 0, hallucinationRate: 1, generationSpeed: 6, contextWindow: 0, serverLoad: 0.25 },
+    },
+    {
+      id: 'elastic-serving', contentId: 'model-block/elastic-serving', label: '탄력적 서빙', visualKey: 'block-elastic-serving', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 0, hallucinationRate: 0, generationSpeed: 2, contextWindow: 0, serverLoad: -0.5 },
+    },
+    {
+      id: 'evaluation-harness', contentId: 'model-block/evaluation-harness', label: '평가 하네스', visualKey: 'block-evaluation-harness', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      compatibleParentBlockIds: ['starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe', 'starter-output', 'fast-decoder', 'verified-decoder', 'reasoning-decoder'],
+      stats: { quality: 2, hallucinationRate: -2, generationSpeed: -1, contextWindow: 1, serverLoad: 0.25 },
+    },
+    {
+      id: 'curated-embedding', contentId: 'model-block/curated-embedding', label: '정제 데이터 임베딩', visualKey: 'block-curated-embedding', kind: 'main', compatibleSlotIds: ['input-representation'],
+      sockets: [
+        { id: 'curated-quality', label: '데이터 품질', compatibleEnhancementBlockIds: ['instruction-tuning', 'constitutional-guardrails', 'retrieval-cache'] },
+        { id: 'curated-context', label: '정제 문맥', compatibleEnhancementBlockIds: ['context-extension', 'aligned-routing', 'frontier-scaling'] },
+      ],
+      stats: { quality: 3, hallucinationRate: -2, generationSpeed: -1, contextWindow: 2, serverLoad: 0.5 },
+    },
+    {
+      id: 'instruction-tuning', contentId: 'model-block/instruction-tuning', label: '지시 미세조정', visualKey: 'block-instruction-tuning', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 2, hallucinationRate: -1, generationSpeed: 0, contextWindow: 0, serverLoad: 0 },
+    },
+    {
+      id: 'retrieval-grounding', contentId: 'model-block/retrieval-grounding', label: '검색 기반 근거화', visualKey: 'block-retrieval-grounding', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'],
+      compatibleParentBlockIds: ['starter-input', 'curated-embedding', 'long-context-embedding', 'starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe'],
+      stats: { quality: 3, hallucinationRate: -3, generationSpeed: -2, contextWindow: 3, serverLoad: 0.75 },
+    },
+    {
+      id: 'aligned-transformer', contentId: 'model-block/aligned-transformer', label: '정렬형 Transformer', visualKey: 'block-aligned-transformer', kind: 'main', compatibleSlotIds: ['core-architecture'],
+      sockets: [
+        { id: 'aligned-training', label: '정렬 학습', compatibleEnhancementBlockIds: ['instruction-tuning', 'constitutional-guardrails', 'aligned-routing'] },
+        { id: 'aligned-service', label: '정렬 서비스', compatibleEnhancementBlockIds: ['retrieval-cache', 'verified-batching', 'kv-cache'] },
+      ],
+      enhancementStatsById: { 'alignment-mastery': { quality: 2, hallucinationRate: -1, generationSpeed: 0, contextWindow: 1, serverLoad: 0.25 } },
+      stats: { quality: 5, hallucinationRate: -3, generationSpeed: -1, contextWindow: 2, serverLoad: 1 },
+    },
+    {
+      id: 'constitutional-guardrails', contentId: 'model-block/constitutional-guardrails', label: '원칙 기반 가드레일', visualKey: 'block-constitutional-guardrails', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 1, hallucinationRate: -3, generationSpeed: -1, contextWindow: 0, serverLoad: 0.25 },
+    },
+    {
+      id: 'verified-decoder', contentId: 'model-block/verified-decoder', label: '검증형 디코더', visualKey: 'block-verified-decoder', kind: 'main', compatibleSlotIds: ['output-generation'],
+      sockets: [
+        { id: 'verify-policy', label: '검증 정책', compatibleEnhancementBlockIds: ['constitutional-guardrails', 'instruction-tuning', 'aligned-routing'] },
+        { id: 'verify-runtime', label: '검증 실행', compatibleEnhancementBlockIds: ['verified-batching', 'retrieval-cache', 'kv-cache'] },
+      ],
+      enhancementStatsById: { 'alignment-mastery': { quality: 1, hallucinationRate: -1, generationSpeed: 0, contextWindow: 0, serverLoad: 0 } },
+      stats: { quality: 2, hallucinationRate: -4, generationSpeed: -2, contextWindow: 0, serverLoad: 0.5 },
+    },
+    {
+      id: 'transformer-core', contentId: 'model-block/transformer-core', label: '범용 Transformer', visualKey: 'block-transformer-core', kind: 'main', compatibleSlotIds: ['core-architecture'],
+      sockets: [
+        { id: 'transformer-scale', label: 'Transformer 규모', compatibleEnhancementBlockIds: ['dense-scaling', 'frontier-scaling', 'context-extension'] },
+        { id: 'transformer-runtime', label: 'Transformer 실행', compatibleEnhancementBlockIds: ['kv-cache', 'speculative-decoding', 'int8-quantization'] },
+      ],
+      stats: { quality: 4, hallucinationRate: 1, generationSpeed: 1, contextWindow: 2, serverLoad: 1.25 },
+    },
+    {
+      id: 'long-context-embedding', contentId: 'model-block/long-context-embedding', label: '장문 문맥 임베딩', visualKey: 'block-long-context-embedding', kind: 'main', compatibleSlotIds: ['input-representation'],
+      sockets: [
+        { id: 'long-context', label: '문맥 규모', compatibleEnhancementBlockIds: ['context-extension', 'dense-scaling', 'frontier-scaling'] },
+        { id: 'long-runtime', label: '문맥 실행', compatibleEnhancementBlockIds: ['kv-cache', 'int8-quantization', 'retrieval-cache'] },
+      ],
+      stats: { quality: 3, hallucinationRate: 0, generationSpeed: -1, contextWindow: 7, serverLoad: 1 },
+    },
+    {
+      id: 'dense-scaling', contentId: 'model-block/dense-scaling', label: '밀집 확장', visualKey: 'block-dense-scaling', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 3, hallucinationRate: 1, generationSpeed: 0, contextWindow: 1, serverLoad: 0.75 },
+    },
+    {
+      id: 'sparse-moe', contentId: 'model-block/sparse-moe', label: '희소 전문가 코어', visualKey: 'block-sparse-moe', kind: 'main', compatibleSlotIds: ['core-architecture'],
+      sockets: [
+        { id: 'moe-routing', label: '전문가 라우팅', compatibleEnhancementBlockIds: ['aligned-routing', 'dense-scaling', 'int8-quantization'] },
+        { id: 'moe-frontier', label: '전문가 확장', compatibleEnhancementBlockIds: ['frontier-scaling', 'elastic-serving', 'verified-batching'] },
+      ],
+      enhancementStatsById: { 'intelligence-mastery': { quality: 3, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: 0.5 } },
+      stats: { quality: 8, hallucinationRate: 2, generationSpeed: 2, contextWindow: 3, serverLoad: 2 },
+    },
+    {
+      id: 'multimodal-adapter', contentId: 'model-block/multimodal-adapter', label: '멀티모달 어댑터', visualKey: 'block-multimodal-adapter', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary'],
+      compatibleParentBlockIds: ['starter-input', 'curated-embedding', 'long-context-embedding'],
+      stats: { quality: 4, hallucinationRate: 1, generationSpeed: -1, contextWindow: 4, serverLoad: 1 },
+    },
+    {
+      id: 'reasoning-decoder', contentId: 'model-block/reasoning-decoder', label: '추론형 디코더', visualKey: 'block-reasoning-decoder', kind: 'main', compatibleSlotIds: ['output-generation'],
+      sockets: [
+        { id: 'reasoning-depth', label: '추론 깊이', compatibleEnhancementBlockIds: ['dense-scaling', 'frontier-scaling', 'context-extension'] },
+        { id: 'reasoning-safety', label: '추론 검증', compatibleEnhancementBlockIds: ['constitutional-guardrails', 'aligned-routing', 'verified-batching'] },
+      ],
+      enhancementStatsById: { 'intelligence-mastery': { quality: 3, hallucinationRate: -1, generationSpeed: 0, contextWindow: 1, serverLoad: 0.5 } },
+      stats: { quality: 7, hallucinationRate: 1, generationSpeed: -3, contextWindow: 4, serverLoad: 1.5 },
+    },
+    {
+      id: 'frontier-scaling', contentId: 'model-block/frontier-scaling', label: '프런티어 확장', visualKey: 'block-frontier-scaling', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 5, hallucinationRate: 1, generationSpeed: -1, contextWindow: 2, serverLoad: 1 },
+    },
+    {
+      id: 'retrieval-cache', contentId: 'model-block/retrieval-cache', label: '검색 캐시 결합', visualKey: 'block-retrieval-cache', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 2, hallucinationRate: -2, generationSpeed: 1, contextWindow: 2, serverLoad: 0.25 },
+    },
+    {
+      id: 'verified-batching', contentId: 'model-block/verified-batching', label: '검증형 배치 처리', visualKey: 'block-verified-batching', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 1, hallucinationRate: -1, generationSpeed: 2, contextWindow: 0, serverLoad: 0.25 },
+    },
+    {
+      id: 'aligned-routing', contentId: 'model-block/aligned-routing', label: '정렬형 전문가 라우팅', visualKey: 'block-aligned-routing', kind: 'socket-enhancement', compatibleSlotIds: [],
+      stats: { quality: 2, hallucinationRate: -2, generationSpeed: 0, contextWindow: 0, serverLoad: 0.25 },
+    },
+    {
+      id: 'distributed-context', contentId: 'model-block/distributed-context', label: '분산 문맥 처리', visualKey: 'block-distributed-context', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'],
+      compatibleParentBlockIds: ['long-context-embedding', 'transformer-core', 'sparse-moe'],
+      stats: { quality: 3, hallucinationRate: 0, generationSpeed: -1, contextWindow: 6, serverLoad: 0.75 },
+    },
+    {
+      id: 'reasoning-verifier', contentId: 'model-block/reasoning-verifier', label: '추론 검증기', visualKey: 'block-reasoning-verifier', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      compatibleParentBlockIds: ['aligned-transformer', 'transformer-core', 'sparse-moe', 'verified-decoder', 'reasoning-decoder'],
+      stats: { quality: 3, hallucinationRate: -4, generationSpeed: -2, contextWindow: 1, serverLoad: 0.5 },
+    },
   ],
 });
 
+export type InitialResearchPhase = 'introduction' | 'foundation' | 'growth' | 'survival' | 'maturity' | 'singularity';
+export type InitialResearchBranch = 'common' | 'efficiency' | 'trust' | 'scale' | 'cross' | 'convergence' | 'singularity';
+
 /**
- * Research is content data: new nodes can declare prerequisites, cost, work,
- * and rewards here without changing the research rules. Block rewards start in
- * chapter 8, once the block identifiers are defined.
+ * Content metadata is kept beside the executable research values. Label, phase,
+ * and branch flow through the research display model, while model connections
+ * are explicit unlock or enhancement rewards on each research definition.
  */
-export const INITIAL_RESEARCH_CATALOG = createResearchCatalog([
+export interface InitialResearchDefinition extends ResearchDefinition {
+  readonly label: string;
+  readonly phase: InitialResearchPhase;
+  readonly branch: InitialResearchBranch;
+}
+
+export const INITIAL_RESEARCH_DEFINITIONS = [
   {
     id: 'tutorial-basic',
+    label: '기초 언어 모델 연구',
+    phase: 'introduction',
+    branch: 'common',
     costContentId: 'research/tutorial-basic',
-    requiredResearchPoints: 120,
+    requiredResearchPoints: 24,
     prerequisiteIds: [],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/starter-input' },
@@ -138,49 +402,480 @@ export const INITIAL_RESEARCH_CATALOG = createResearchCatalog([
       { type: 'unlock-content', contentId: 'model-block/starter-output' },
     ],
   },
-], INITIAL_COST_CATALOG);
+  {
+    id: 'data-foundations',
+    label: '데이터 기초 공학',
+    phase: 'foundation',
+    branch: 'common',
+    costContentId: 'research/general-first',
+    requiredResearchPoints: 72,
+    prerequisiteIds: ['tutorial-basic'],
+    rewards: [],
+  },
+  {
+    id: 'serving-foundations',
+    label: '추론 서비스 기초',
+    phase: 'foundation',
+    branch: 'common',
+    costContentId: 'research/serving-foundations',
+    requiredResearchPoints: 120,
+    prerequisiteIds: ['data-foundations'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/kv-cache' },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 5 },
+    ],
+  },
+  {
+    id: 'evaluation-foundations',
+    label: '모델 평가 기초',
+    phase: 'foundation',
+    branch: 'common',
+    costContentId: 'research/evaluation-foundations',
+    requiredResearchPoints: 120,
+    prerequisiteIds: ['data-foundations'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/safety-evaluator' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'scaling-foundations',
+    label: '확장 법칙 탐구',
+    phase: 'foundation',
+    branch: 'common',
+    costContentId: 'research/scaling-foundations',
+    requiredResearchPoints: 144,
+    prerequisiteIds: ['data-foundations'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/context-extension' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 5 },
+    ],
+  },
+  {
+    id: 'compact-inference',
+    label: '경량 추론 아키텍처',
+    phase: 'foundation',
+    branch: 'efficiency',
+    costContentId: 'research/compact-inference',
+    requiredResearchPoints: 240,
+    prerequisiteIds: ['serving-foundations'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/compact-transformer' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+    ],
+  },
+  {
+    id: 'quantized-serving',
+    label: '정밀도 양자화',
+    phase: 'growth',
+    branch: 'efficiency',
+    costContentId: 'research/quantized-serving',
+    requiredResearchPoints: 720,
+    prerequisiteIds: ['compact-inference'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/int8-quantization' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+    ],
+  },
+  {
+    id: 'response-cache',
+    label: '응답 캐시 계층',
+    phase: 'growth',
+    branch: 'efficiency',
+    costContentId: 'research/response-cache',
+    requiredResearchPoints: 1_200,
+    prerequisiteIds: ['compact-inference'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/semantic-cache' },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 15 },
+    ],
+  },
+  {
+    id: 'batched-inference',
+    label: '동적 배치 추론',
+    phase: 'growth',
+    branch: 'efficiency',
+    costContentId: 'research/batched-inference',
+    requiredResearchPoints: 2_016,
+    prerequisiteIds: ['compact-inference'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/dynamic-batching' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
+    ],
+  },
+  {
+    id: 'speculative-decoding',
+    label: '추측 디코딩',
+    phase: 'survival',
+    branch: 'efficiency',
+    costContentId: 'research/speculative-decoding',
+    requiredResearchPoints: 3_456,
+    prerequisiteIds: ['batched-inference'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/speculative-decoding' },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 30 },
+    ],
+  },
+  {
+    id: 'distributed-serving',
+    label: '분산 서빙',
+    phase: 'survival',
+    branch: 'efficiency',
+    costContentId: 'research/distributed-serving',
+    requiredResearchPoints: 5_184,
+    prerequisiteIds: ['speculative-decoding'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/fast-decoder' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 20 },
+    ],
+  },
+  {
+    id: 'elastic-inference',
+    label: '탄력적 추론 플랫폼',
+    phase: 'maturity',
+    branch: 'efficiency',
+    costContentId: 'research/elastic-inference',
+    requiredResearchPoints: 7_680,
+    prerequisiteIds: ['distributed-serving'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/elastic-serving' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 25 },
+    ],
+  },
+  {
+    id: 'systematic-evaluation',
+    label: '체계적 모델 평가',
+    phase: 'foundation',
+    branch: 'trust',
+    costContentId: 'research/systematic-evaluation',
+    requiredResearchPoints: 264,
+    prerequisiteIds: ['evaluation-foundations'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/evaluation-harness' }],
+  },
+  {
+    id: 'curated-training-data',
+    label: '고품질 데이터 큐레이션',
+    phase: 'growth',
+    branch: 'trust',
+    costContentId: 'research/curated-training-data',
+    requiredResearchPoints: 840,
+    prerequisiteIds: ['systematic-evaluation'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/curated-embedding' }],
+  },
+  {
+    id: 'instruction-tuning',
+    label: '지시 미세조정',
+    phase: 'growth',
+    branch: 'trust',
+    costContentId: 'research/instruction-tuning',
+    requiredResearchPoints: 1_320,
+    prerequisiteIds: ['systematic-evaluation'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/instruction-tuning' }],
+  },
+  {
+    id: 'retrieval-grounding',
+    label: '검색 기반 생성',
+    phase: 'growth',
+    branch: 'trust',
+    costContentId: 'research/retrieval-grounding',
+    requiredResearchPoints: 2_184,
+    prerequisiteIds: ['instruction-tuning'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/retrieval-grounding' }],
+  },
+  {
+    id: 'human-feedback-alignment',
+    label: '인간 피드백 정렬',
+    phase: 'survival',
+    branch: 'trust',
+    costContentId: 'research/human-feedback-alignment',
+    requiredResearchPoints: 3_744,
+    prerequisiteIds: ['instruction-tuning'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/aligned-transformer' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'constitutional-alignment',
+    label: '원칙 기반 정렬',
+    phase: 'survival',
+    branch: 'trust',
+    costContentId: 'research/constitutional-alignment',
+    requiredResearchPoints: 5_616,
+    prerequisiteIds: ['human-feedback-alignment'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/constitutional-guardrails' }],
+  },
+  {
+    id: 'trustworthy-service',
+    label: '검증 가능한 서비스',
+    phase: 'maturity',
+    branch: 'trust',
+    costContentId: 'research/trustworthy-service',
+    requiredResearchPoints: 8_160,
+    prerequisiteIds: ['constitutional-alignment'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/verified-decoder' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'transformer-scaling',
+    label: 'Transformer 확장',
+    phase: 'foundation',
+    branch: 'scale',
+    costContentId: 'research/transformer-scaling',
+    requiredResearchPoints: 336,
+    prerequisiteIds: ['scaling-foundations'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/transformer-core' }],
+  },
+  {
+    id: 'long-context',
+    label: '장문 컨텍스트',
+    phase: 'growth',
+    branch: 'scale',
+    costContentId: 'research/long-context',
+    requiredResearchPoints: 960,
+    prerequisiteIds: ['transformer-scaling'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/long-context-embedding' }],
+  },
+  {
+    id: 'dense-scaling',
+    label: '밀집 모델 확장',
+    phase: 'growth',
+    branch: 'scale',
+    costContentId: 'research/dense-scaling',
+    requiredResearchPoints: 1_560,
+    prerequisiteIds: ['transformer-scaling'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/dense-scaling' }],
+  },
+  {
+    id: 'mixture-of-experts',
+    label: '희소 전문가 모델',
+    phase: 'growth',
+    branch: 'scale',
+    costContentId: 'research/mixture-of-experts',
+    requiredResearchPoints: 2_520,
+    prerequisiteIds: ['dense-scaling'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/sparse-moe' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 5 },
+    ],
+  },
+  {
+    id: 'multimodal-reasoning',
+    label: '멀티모달 추론',
+    phase: 'survival',
+    branch: 'scale',
+    costContentId: 'research/multimodal-reasoning',
+    requiredResearchPoints: 4_320,
+    prerequisiteIds: ['mixture-of-experts'],
+    rewards: [{ type: 'unlock-content', contentId: 'model-block/multimodal-adapter' }],
+  },
+  {
+    id: 'autonomous-reasoning',
+    label: '자율 추론',
+    phase: 'survival',
+    branch: 'scale',
+    costContentId: 'research/autonomous-reasoning',
+    requiredResearchPoints: 6_480,
+    prerequisiteIds: ['mixture-of-experts'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/reasoning-decoder' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'frontier-intelligence',
+    label: '프런티어 지능',
+    phase: 'maturity',
+    branch: 'scale',
+    costContentId: 'research/frontier-intelligence',
+    requiredResearchPoints: 9_600,
+    prerequisiteIds: ['autonomous-reasoning'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/frontier-scaling' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'efficient-retrieval',
+    label: '효율적 검색 증강',
+    phase: 'survival',
+    branch: 'cross',
+    costContentId: 'research/efficient-retrieval',
+    requiredResearchPoints: 4_032,
+    prerequisiteIds: ['response-cache', 'retrieval-grounding'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/retrieval-cache' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+    ],
+  },
+  {
+    id: 'verified-inference',
+    label: '검증형 고속 추론',
+    phase: 'survival',
+    branch: 'cross',
+    costContentId: 'research/verified-inference',
+    requiredResearchPoints: 4_800,
+    prerequisiteIds: ['batched-inference', 'human-feedback-alignment'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/verified-batching' },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 20 },
+    ],
+  },
+  {
+    id: 'sparse-alignment',
+    label: '희소 전문가 정렬',
+    phase: 'survival',
+    branch: 'cross',
+    costContentId: 'research/sparse-alignment',
+    requiredResearchPoints: 5_760,
+    prerequisiteIds: ['constitutional-alignment', 'mixture-of-experts'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/aligned-routing' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'scalable-context',
+    label: '대규모 컨텍스트 서빙',
+    phase: 'maturity',
+    branch: 'cross',
+    costContentId: 'research/scalable-context',
+    requiredResearchPoints: 6_720,
+    prerequisiteIds: ['distributed-serving', 'long-context'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/distributed-context' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
+    ],
+  },
+  {
+    id: 'aligned-agents',
+    label: '정렬된 자율 에이전트',
+    phase: 'maturity',
+    branch: 'cross',
+    costContentId: 'research/aligned-agents',
+    requiredResearchPoints: 8_640,
+    prerequisiteIds: ['trustworthy-service', 'autonomous-reasoning'],
+    rewards: [
+      { type: 'unlock-content', contentId: 'model-block/reasoning-verifier' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'production-mastery',
+    label: '프로덕션 시스템 수렴',
+    phase: 'maturity',
+    branch: 'convergence',
+    costContentId: 'research/production-mastery',
+    requiredResearchPoints: 8_640,
+    prerequisiteIds: ['elastic-inference', 'verified-inference'],
+    rewards: [
+      { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-mastery' },
+      { type: 'enhance-content', contentId: 'model-block/fast-decoder', enhancementId: 'production-mastery' },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 25 },
+    ],
+  },
+  {
+    id: 'alignment-mastery',
+    label: '신뢰 시스템 수렴',
+    phase: 'maturity',
+    branch: 'convergence',
+    costContentId: 'research/alignment-mastery',
+    requiredResearchPoints: 9_600,
+    prerequisiteIds: ['trustworthy-service', 'sparse-alignment'],
+    rewards: [
+      { type: 'enhance-content', contentId: 'model-block/aligned-transformer', enhancementId: 'alignment-mastery' },
+      { type: 'enhance-content', contentId: 'model-block/verified-decoder', enhancementId: 'alignment-mastery' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'intelligence-mastery',
+    label: '지능 시스템 수렴',
+    phase: 'maturity',
+    branch: 'convergence',
+    costContentId: 'research/intelligence-mastery',
+    requiredResearchPoints: 11_520,
+    prerequisiteIds: ['frontier-intelligence', 'scalable-context'],
+    rewards: [
+      { type: 'enhance-content', contentId: 'model-block/sparse-moe', enhancementId: 'intelligence-mastery' },
+      { type: 'enhance-content', contentId: 'model-block/reasoning-decoder', enhancementId: 'intelligence-mastery' },
+      { type: 'increase-research-power', amount: 1 },
+    ],
+  },
+  {
+    id: 'singularity',
+    label: '특이점',
+    phase: 'singularity',
+    branch: 'singularity',
+    costContentId: 'research/singularity',
+    requiredResearchPoints: 32_400,
+    prerequisiteIds: ['production-mastery', 'alignment-mastery', 'intelligence-mastery'],
+    rewards: [],
+  },
+] as const satisfies readonly InitialResearchDefinition[];
 
-/** Placeholder furniture content; footprint, price, range, and bonuses are data, not rules. */
+export const INITIAL_RESEARCH_CATALOG = createResearchCatalog(INITIAL_RESEARCH_DEFINITIONS, INITIAL_COST_CATALOG);
+
+/** Research furniture; footprint, price, range, and bonuses are data, not rules. */
 export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
-  { id: 'research-seat', label: '연구 좌석', kind: 'furniture', visualKey: 'research-seat', render: { color: 0x527b9a, height: 14 }, purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } },
-  { id: 'sofa', label: '소파', kind: 'furniture', visualKey: 'sofa', render: { color: 0x6e945d, height: 20 }, purchaseCostContentId: 'furniture/sofa', resaleValue: 100, footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
-  { id: 'coffee-machine', label: '커피 머신', kind: 'furniture', visualKey: 'coffee-machine', render: { color: 0x8d6f42, height: 20 }, purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 125, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
+  { id: 'research-seat', label: '연구 좌석', kind: 'furniture', visualKey: 'research-seat', render: { color: 0x527b9a, height: 14 }, purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-seat' } },
+  { id: 'sofa', label: '소파', kind: 'furniture', visualKey: 'sofa', render: { color: 0x6e945d, height: 20 }, purchaseCostContentId: 'furniture/sofa', resaleValue: 350, footprint: { width: 2, height: 2 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
+  { id: 'coffee-machine', label: '커피 머신', kind: 'furniture', visualKey: 'coffee-machine', render: { color: 0x8d6f42, height: 20 }, purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 250, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
 ];
 
 /**
- * Placeholder facility and equipment templates for the playable management
+ * Facility and equipment tiers for the playable management
  * screen. Floor layout, costs, rent, footprints and visual keys all remain
  * content data so balancing and new offices do not require rule changes.
  */
 export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
   facilities: [
-    { id: 'home', label: '가정 사무실', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(7, 7) },
+    { id: 'home', label: '가정 사무실', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
     { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
-    { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', releasable: true, monthlyRent: 650, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(12, 10) },
+    { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', releasable: true, monthlyRent: 850, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(14, 10) },
+    { id: 'data-center', label: '도심 데이터센터', visualKey: 'data-center', releasable: true, monthlyRent: 2_200, contractCostContentId: 'facility/data-center', floorTiles: rectangularTiles(16, 12) },
+    { id: 'ocean-facility', label: '해양 연구 시설', visualKey: 'ocean-facility', releasable: true, monthlyRent: 5_000, contractCostContentId: 'facility/ocean-facility', floorTiles: rectangularTiles(20, 14) },
+    { id: 'space-facility', label: '우주 연산 시설', visualKey: 'space-facility', releasable: true, monthlyRent: 10_000, contractCostContentId: 'facility/space-facility', floorTiles: rectangularTiles(24, 16) },
   ],
   inventoryItems: [
     ...INITIAL_WORKFORCE_FURNITURE,
-    { id: 'compact-rack', label: '컴팩트 랙', kind: 'server-rack', visualKey: 'compact-rack', render: { color: 0x6f7f8f, height: 30 }, purchaseCostContentId: 'equipment/compact-rack', resaleValue: 150, footprint: { width: 1, height: 1 } },
+    { id: 'compact-rack', label: '컴팩트 랙', kind: 'server-rack', visualKey: 'compact-rack', render: { color: 0x6f7f8f, height: 30 }, purchaseCostContentId: 'equipment/compact-rack', resaleValue: 225, footprint: { width: 1, height: 1 } },
     { id: 'basic-rack', label: '기본 랙', kind: 'server-rack', visualKey: 'basic-rack', render: { color: 0x8d6f42, height: 30 }, purchaseCostContentId: 'equipment/basic-rack', resaleValue: 200, footprint: { width: 2, height: 1 } },
-    { id: 'expansion-rack', label: '확장 랙', kind: 'server-rack', visualKey: 'expansion-rack', render: { color: 0x5a6878, height: 30 }, purchaseCostContentId: 'equipment/expansion-rack', resaleValue: 450, footprint: { width: 2, height: 2 } },
-    { id: 'efficient-server', label: '고효율 서버', kind: 'server', visualKey: 'efficient-server', purchaseCostContentId: 'equipment/efficient-server', resaleValue: 300 },
-    { id: 'basic-server', label: '기본 서버', kind: 'server', visualKey: 'basic-server', purchaseCostContentId: 'equipment/basic-server', resaleValue: 400 },
+    { id: 'expansion-rack', label: '확장 랙', kind: 'server-rack', visualKey: 'expansion-rack', render: { color: 0x5a6878, height: 30 }, purchaseCostContentId: 'equipment/expansion-rack', resaleValue: 1_500, footprint: { width: 2, height: 2 } },
+    { id: 'high-density-rack', label: '고밀도 랙', kind: 'server-rack', visualKey: 'high-density-rack', render: { color: 0x44566a, height: 34 }, purchaseCostContentId: 'equipment/high-density-rack', resaleValue: 4_000, footprint: { width: 2, height: 2 } },
+    { id: 'efficient-server', label: '고효율 서버', kind: 'server', visualKey: 'efficient-server', purchaseCostContentId: 'equipment/efficient-server', resaleValue: 425 },
+    { id: 'basic-server', label: '기본 서버', kind: 'server', visualKey: 'basic-server', purchaseCostContentId: 'equipment/basic-server', resaleValue: 450 },
     { id: 'compute-server', label: '컴퓨트 서버', kind: 'server', visualKey: 'compute-server', purchaseCostContentId: 'equipment/compute-server', resaleValue: 900 },
+    { id: 'efficient-server-v2', label: '고효율 서버 II', kind: 'server', visualKey: 'efficient-server-v2', purchaseCostContentId: 'equipment/efficient-server-v2', resaleValue: 1_000 },
+    { id: 'efficient-server-v3', label: '고효율 서버 III', kind: 'server', visualKey: 'efficient-server-v3', purchaseCostContentId: 'equipment/efficient-server-v3', resaleValue: 3_250 },
+    { id: 'balanced-server-v2', label: '균형 서버 II', kind: 'server', visualKey: 'balanced-server-v2', purchaseCostContentId: 'equipment/balanced-server-v2', resaleValue: 1_400 },
+    { id: 'balanced-server-v3', label: '균형 서버 III', kind: 'server', visualKey: 'balanced-server-v3', purchaseCostContentId: 'equipment/balanced-server-v3', resaleValue: 4_500 },
+    { id: 'compute-server-v2', label: '고밀도 서버 II', kind: 'server', visualKey: 'compute-server-v2', purchaseCostContentId: 'equipment/compute-server-v2', resaleValue: 3_000 },
+    { id: 'compute-server-v3', label: '고밀도 서버 III', kind: 'server', visualKey: 'compute-server-v3', purchaseCostContentId: 'equipment/compute-server-v3', resaleValue: 10_000 },
   ],
 }, INITIAL_COST_CATALOG);
 
-/** Placeholder server templates. Capacity, U demand, and power cost are data. */
+/** Server tiers. Capacity, U demand, and power cost are data. */
 export const INITIAL_SERVER_CATALOG: ServerCatalog = createServerCatalog({
   personalPcCapacityPerDay: 15,
   racks: [
     { definitionId: 'compact-rack', totalU: 6 },
     { definitionId: 'basic-rack', totalU: 12 },
-    { definitionId: 'expansion-rack', totalU: 24 },
+    { definitionId: 'expansion-rack', totalU: 36 },
+    { definitionId: 'high-density-rack', totalU: 60 },
   ],
   servers: [
     { definitionId: 'efficient-server', requiredU: 2, capacityPerDay: 20, monthlyElectricity: 30 },
     { definitionId: 'basic-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 },
-    { definitionId: 'compute-server', requiredU: 8, capacityPerDay: 80, monthlyElectricity: 180 },
+    { definitionId: 'compute-server', requiredU: 6, capacityPerDay: 70, monthlyElectricity: 160 },
+    { definitionId: 'efficient-server-v2', requiredU: 4, capacityPerDay: 60, monthlyElectricity: 60 },
+    { definitionId: 'balanced-server-v2', requiredU: 8, capacityPerDay: 110, monthlyElectricity: 180 },
+    { definitionId: 'compute-server-v2', requiredU: 12, capacityPerDay: 240, monthlyElectricity: 600 },
+    { definitionId: 'efficient-server-v3', requiredU: 8, capacityPerDay: 180, monthlyElectricity: 120 },
+    { definitionId: 'balanced-server-v3', requiredU: 16, capacityPerDay: 330, monthlyElectricity: 500 },
+    { definitionId: 'compute-server-v3', requiredU: 24, capacityPerDay: 720, monthlyElectricity: 1_800 },
   ],
 }, INITIAL_FACILITY_CATALOG);
 
