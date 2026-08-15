@@ -10,8 +10,24 @@ import {
   resolveBridgeBayVisualStateLayers,
   verifyBridgeBayAcceptanceLocks,
 } from './BridgeBayRuntimePackage';
+import { assertSha256 } from './RuntimeAssetIntegrity';
+import authoritySyncManifest from '../../../public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.manifest.json?raw';
+import authoritySyncAcceptance from '../../../public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.acceptance.json?raw';
 
 describe('Bridge Bay runtime package boundary', () => {
+  it('preserves detached authority-sync bytes across Windows checkouts', async () => {
+    await assertSha256(
+      new TextEncoder().encode(authoritySyncManifest),
+      BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.manifest.sha256,
+      'authority sync manifest',
+    );
+    await assertSha256(
+      new TextEncoder().encode(authoritySyncAcceptance),
+      BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.acceptance.sha256,
+      'authority sync acceptance',
+    );
+  });
+
   it('supersedes C0 with exact revisioned o000 and o090 keys and public URLs', () => {
     expect(BRIDGE_BAY_PACKAGE_REVISION).toBe('bridge-bay-r02p01');
     expect(BRIDGE_BAY_PRIMARY_CANDIDATE_KEY).toBe('furniture/research-seat.bridge-bay-r02p01');
