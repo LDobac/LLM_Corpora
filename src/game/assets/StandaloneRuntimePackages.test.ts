@@ -1,0 +1,217 @@
+import { describe, expect, it } from 'vitest';
+import {
+  STANDALONE_RUNTIME_BOOTSTRAPS,
+  createStandaloneRuntimePreloadPlan,
+  parseStandaloneRuntimePackages,
+  resolveStandaloneRuntimeProjection,
+  resolveStandaloneRuntimeFailure,
+  type StandaloneRuntimeBootstrap,
+  type StandaloneRuntimePackageSource,
+} from './StandaloneRuntimePackages';
+import sofaAcceptance from '../../../public/assets/runtime/furniture/sofa/c1-r02p02/acceptance.json?raw';
+import sofaManifest from '../../../public/assets/runtime/furniture/sofa/c1-r02p02/manifest.json?raw';
+import sofaO000 from '../../../public/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02.metadata.json?raw';
+import sofaO090 from '../../../public/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02.metadata.json?raw';
+import coffeeAcceptance from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/acceptance.json?raw';
+import coffeeManifest from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/manifest.json?raw';
+import coffeeO000 from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02.metadata.json?raw';
+import coffeeO090 from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02.metadata.json?raw';
+import rackAcceptance from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/acceptance.json?raw';
+import rackManifest from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/manifest.json?raw';
+import rackO000 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/equipment_compact-rack_o000_c3-b-r01p02.metadata.json?raw';
+import rackO090 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/equipment_compact-rack_o090_c3-b-r01p02.metadata.json?raw';
+
+describe('standalone runtime packages', () => {
+  it('pins the r02c01 successor acceptances while preserving immutable payload identities', () => {
+    expect(STANDALONE_RUNTIME_BOOTSTRAPS.map((item) => ({
+      visualKey: item.visualKey,
+      acceptanceRevision: item.acceptanceRevision,
+      payloadRevision: item.payloadRevision,
+      acceptanceSha256: item.acceptance.sha256,
+      authoritySemantics: item.authoritySemantics,
+    }))).toEqual([
+      {
+        visualKey: 'sofa', acceptanceRevision: 'c1-r02p02c01', payloadRevision: 'c1-r02p02',
+        acceptanceSha256: '14893804BF3F3B88CC16712D7C075F62E256C79B93BE57182EEB7C69A0ACD2BF',
+        authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
+      },
+      {
+        visualKey: 'coffee-machine', acceptanceRevision: 'c2-b-r01p02', payloadRevision: 'c2-b-r01p02',
+        acceptanceSha256: '5D290C7F82A9825D641E037A027A20C7A798B76035326AC0058B7A4FE56E18E5',
+        authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
+      },
+      {
+        visualKey: 'compact-rack', acceptanceRevision: 'c3-b-r01p02', payloadRevision: 'c3-b-r01p02',
+        acceptanceSha256: 'ABAFA3015B35310627B6365F72E70E3A14031DA0958E261C91922457AFE2035D',
+        authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
+      },
+    ]);
+  });
+
+  it('creates collision-free A3 preload plans without authoring masters', () => {
+    const oneX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '1x');
+    const twoX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '2x');
+
+    expect(oneX.images).toHaveLength(5);
+    expect(twoX.images).toHaveLength(5);
+    expect(oneX.images.every((image) => image.displayScale === 1)).toBe(true);
+    expect(twoX.images.every((image) => image.displayScale === 0.5)).toBe(true);
+    expect([...oneX.texts.map((file) => file.url), ...oneX.images.map((image) => image.url)].some((url) => url.includes('master'))).toBe(false);
+    expect(new Set(oneX.images.map((image) => image.key)).size).toBe(oneX.images.length);
+    expect(oneX.images.filter((image) => image.key.includes('equipment/compact-rack')).every((image) => image.key.includes('::o000::'))).toBe(true);
+  });
+
+  it('rejects texture-key collisions and competing revisions for one stable asset', () => {
+    const sofa = STANDALONE_RUNTIME_BOOTSTRAPS[0]!;
+    const coffee = STANDALONE_RUNTIME_BOOTSTRAPS[1]!;
+    expect(() => createStandaloneRuntimePreloadPlan([sofa, sofa], '1x')).toThrow(/supersession|stable asset/i);
+    const collidingCoffee = {
+      ...coffee,
+      images: coffee.images.map((image, index) => index === 0 ? { ...image, texture_key: sofa.images[0]!.texture_key } : image),
+    } satisfies StandaloneRuntimeBootstrap;
+    expect(() => createStandaloneRuntimePreloadPlan([sofa, collidingCoffee], '1x')).toThrow(/texture key collision/i);
+  });
+
+  it('strictly parses detached acceptance, A3 payload, footprint, hit, depth, and S2 shadow metadata', () => {
+    const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map(makeSource));
+
+    expect(Object.keys(parsed.byVisualKey)).toEqual(['sofa', 'coffee-machine', 'compact-rack']);
+    expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.logicalFootprint).toEqual([2, 2]);
+    expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o000.logicalFootprint).toEqual([1, 1]);
+    expect(parsed.byVisualKey['compact-rack']?.metadataByOrientation.o000.shadow.ringCount).toBe(8);
+    expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.hitPolygonPixels1x.length).toBeGreaterThanOrEqual(3);
+    expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.depthAnchorPixels1x).toEqual([128, 128]);
+  });
+
+  it('parses the byte-copied accepted public contract records', () => {
+    const texts = [
+      [sofaAcceptance, sofaManifest, sofaO000, sofaO090],
+      [coffeeAcceptance, coffeeManifest, coffeeO000, coffeeO090],
+      [rackAcceptance, rackManifest, rackO000, rackO090],
+    ] as const;
+    const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map((bootstrap, index) => ({
+      bootstrap,
+      acceptance: JSON.parse(texts[index]![0]) as unknown,
+      manifest: JSON.parse(texts[index]![1]) as unknown,
+      metadataByOrientation: {
+        o000: JSON.parse(texts[index]![2]) as unknown,
+        o090: JSON.parse(texts[index]![3]) as unknown,
+      },
+    })));
+
+    expect(parsed.byVisualKey.sofa?.manifest.packageRevision).toBe('c1-r02p02');
+    expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o090.orientation).toBe('o090');
+    expect(parsed.byVisualKey['compact-rack']?.rotationPolicy).toBe('fixed-o000');
+  });
+
+  it('uses both furniture orientations but fixes server racks to o000', () => {
+    const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map(makeSource));
+    const sofa = resolveStandaloneRuntimeProjection(parsed, 'sofa', 'o090', '2x');
+    const coffee = resolveStandaloneRuntimeProjection(parsed, 'coffee-machine', 'o090', '1x');
+    const rack = resolveStandaloneRuntimeProjection(parsed, 'compact-rack', 'o090', '2x');
+
+    expect([sofa.orientation, sofa.displayScale, sofa.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::furniture/sofa::c1-r02p02::o090::2x']);
+    expect(coffee.orientation).toBe('o090');
+    expect([rack.orientation, rack.displayScale, rack.representation.texture_key]).toEqual(['o000', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r01p02::o000::2x']);
+  });
+
+  it('fails closed on detached-chain or schema changes and only permits explicit development fallback', () => {
+    const source = makeSource(STANDALONE_RUNTIME_BOOTSTRAPS[1]!);
+    const acceptanceRecord = source.acceptance as ReturnType<typeof makeAcceptance>;
+    const o000 = source.metadataByOrientation.o000 as ReturnType<typeof makeMetadata>;
+    expect(() => parseStandaloneRuntimePackages([{ ...source, acceptance: { ...acceptanceRecord, unexpected: true } }])).toThrow(/unknown field/i);
+    expect(() => parseStandaloneRuntimePackages([{ ...source, metadataByOrientation: {
+      ...source.metadataByOrientation,
+      o000: { ...o000, shadow: { ...o000.shadow, ring_count: 7 } },
+    } }])).toThrow(/ring_count/i);
+    expect(() => parseStandaloneRuntimePackages([{ ...source, metadataByOrientation: {
+      ...source.metadataByOrientation,
+      o000: { ...o000, shadow: { ...o000.shadow, baked_into_body_png: true } },
+    } }])).toThrow(/baked/i);
+    expect(() => parseStandaloneRuntimePackages([{ ...source, acceptance: {
+      ...acceptanceRecord,
+      locked_files: acceptanceRecord.locked_files.filter((file) => file.sha256 !== source.bootstrap.authoritySync.sha256),
+    } }])).toThrow(/authority.*sync/i);
+    expect(resolveStandaloneRuntimeFailure({ production: true, explicitDevelopmentFallback: true })).toBe('fail-closed');
+    expect(resolveStandaloneRuntimeFailure({ production: false, explicitDevelopmentFallback: false })).toBe('fail-closed');
+    expect(resolveStandaloneRuntimeFailure({ production: false, explicitDevelopmentFallback: true })).toBe('graphics-fallback');
+  });
+});
+
+function makeSource(bootstrap: StandaloneRuntimeBootstrap): StandaloneRuntimePackageSource {
+  return {
+    bootstrap,
+    acceptance: makeAcceptance(bootstrap),
+    manifest: makeManifest(bootstrap),
+    metadataByOrientation: {
+      o000: makeMetadata(bootstrap, 'o000'),
+      o090: makeMetadata(bootstrap, 'o090'),
+    },
+  };
+}
+
+function makeAcceptance(bootstrap: StandaloneRuntimeBootstrap) {
+  return {
+    schema_version: '1.0.0', record_type: 'runtime-package-acceptance', status: 'accepted',
+    stable_asset_id: bootstrap.stableAssetId, package_revision: bootstrap.acceptanceRevision,
+    candidate_key: `${bootstrap.stableAssetId}.${bootstrap.acceptanceRevision}`,
+    accepted_at: '2026-08-15T23:15:15+09:00', authority: 'runtime-package-promotion-authority',
+    contract_decisions: {
+      identity_resolution: 'A3-revisioned-key-1x-default-explicit-2x-tier',
+      depth_shadow: 'shared-world-depth-Y-X-stable-ID-and-S2-eight-ring-shadow',
+      schema_acceptance: 'strict-production-fail-closed-explicit-dev-fallback-detached-hash-lock',
+    },
+    locked_files: [bootstrap.authoritySync, bootstrap.index, bootstrap.manifest].map((pointer) => ({
+      role: `locked-${pointer.key}`, path: `C:\\Workspace\\${pointer.key}`, sha256: pointer.sha256, runtime_deployed: false,
+    })).concat([{
+      role: 'canonical-production-material-authority', path: 'C:\\Workspace\\r02c01.yaml',
+      sha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928', runtime_deployed: false,
+    }]),
+    immutability: 'any-locked-byte-or-contract-semantic-change-requires-new-package-revision',
+  };
+}
+
+function makeManifest(bootstrap: StandaloneRuntimeBootstrap) {
+  return {
+    schema_version: '1.0.0', record_type: 'runtime-package-manifest', stable_asset_id: bootstrap.stableAssetId,
+    package_revision: bootstrap.payloadRevision, candidate_key: `${bootstrap.stableAssetId}.${bootstrap.payloadRevision}`,
+    status: 'accepted', logical_pixel_unit: '1x-pixel', tile_basis_1x: [64, 32], default_resolution: '1x',
+    master_runtime_allowed: false,
+    orientations: (['o000', 'o090'] as const).map((orientation) => ({
+      orientation,
+      metadata_public_url: bootstrap.metadata.find((pointer) => pointer.orientation === orientation)!.url,
+      representations: bootstrap.images.filter((image) => image.texture_key.includes(`::${orientation}::`)),
+    })),
+  };
+}
+
+function makeMetadata(bootstrap: StandaloneRuntimeBootstrap, orientation: 'o000' | 'o090') {
+  const [width, height] = bootstrap.logicalFootprint;
+  const origin = [128, 128] as const;
+  return {
+    schema_version: '1.0.0', record_type: 'runtime-orientation-metadata', stable_asset_id: bootstrap.stableAssetId,
+    package_revision: bootstrap.payloadRevision, candidate_key: `${bootstrap.stableAssetId}.${bootstrap.payloadRevision}`,
+    orientation, logical_footprint: [width, height], canvas_pixels_1x: [256, 205],
+    pixel_authoritative_origin_1x: origin,
+    runtime_footprint_polygon_1x: [
+      [origin[0], origin[1] - height * 16], [origin[0] + width * 32, origin[1]],
+      [origin[0], origin[1] + height * 16], [origin[0] - width * 32, origin[1]],
+    ],
+    ground_contact: { plane_z_bu: 0, footprint_center_pixels_1x: origin, physical_support_count: 4, all_supports_inside_footprint: true },
+    alpha_geometry: {
+      visible_bounds_1x: { x: 96, y: 64, width: 64, height: 96 }, opaque_bounds_1x: { x: 97, y: 65, width: 62, height: 94 },
+      hit_polygon_pixels_1x: [[96, 128], [128, 64], [160, 128], [128, 160]], visible_threshold: 1, opaque_threshold: 128, transparent_rgb: [0, 0, 0],
+    },
+    depth_anchor: { reference: 'physical-ground-support-with-maximum-grid-x-plus-y', object: 'support', pixels_1x: origin },
+    occlusion: { strategy: 'single-anchor', anchors: [{ id: 'body-depth', pixels_1x: origin }] },
+    shadow: {
+      enabled: true, shape: 'ellipse', center_pixels_1x: [128, 144], radius_pixels_1x: [24, 4], soft_radius_pixels_1x: 3,
+      alpha: 0.19, color_srgb: '#0B1722', blend_mode: 'normal-source-over', ring_count: 8, baked_into_body_png: false,
+    },
+    axis_mapping: {
+      source_basis: [[32, -16], [-32, -16]], runtime_basis: [[32, 16], [-32, 16]],
+      source_world_to_runtime_grid_formula: 'runtime_x=1.5-source_y; runtime_y=1.5-source_x', changes_global_projection: false,
+    },
+    source_metadata: { path: 'C:\\Workspace\\source.blend', sha256: 'A'.repeat(64) },
+  };
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "record_type": "c2-coffee-machine-production-package-index",
+  "stable_asset_id": "furniture/coffee-machine",
+  "content_kind": "furniture",
+  "package_revision": "c2-b-r01p02",
+  "candidate_key": "furniture/coffee-machine.c2-b-r01p02",
+  "selected_visual": "C2-B-portal-frame",
+  "supersedes": {
+    "package_revision": "c2-b-r01p01",
+    "acceptance_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-b-r01p01.runtime-package-acceptance.json",
+    "acceptance_sha256": "0E896B9B822A1E41F0D8F432AA551B13E43F296E25D34A37316F2DEC2827FDE8",
+    "reason": "synchronize-unchanged-approved-C2-bytes-to-active-common-R2-production-material-authority",
+    "previous_acceptance_preserved": true
+  },
+  "logical_footprint": {
+    "o000": [
+      1,
+      1
+    ],
+    "o090": [
+      1,
+      1
+    ]
+  },
+  "a3_resolution": {
+    "default": "1x",
+    "explicit_2x_pixel_scale": 2,
+    "explicit_2x_display_scale": 0.5,
+    "master_runtime_allowed": false
+  },
+  "identity_audit": {
+    "source": "C:\\Users\\yikol\\.codex\\worktrees\\d015\\LLM_Corpora\\src\\game\\content\\InitialGameContent.ts",
+    "sha256": "E6D0C73D8BA798683AAAC951ED9B043B1695315D12DD22ACDAEEDE0E7EF1897D",
+    "matched_definition": {
+      "id": "coffee-machine",
+      "kind": "furniture",
+      "visualKey": "coffee-machine",
+      "purchaseCostContentId": "furniture/coffee-machine",
+      "footprint": {
+        "width": 1,
+        "height": 1
+      }
+    },
+    "asset_catalog": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\catalog\\assets.yaml",
+    "asset_catalog_sha256": "C42559EE3162441A45E1AAACE47C7649D4032BAA7A8D3E5C46974A13C9B250E1",
+    "dedicated_asset_entry_found": false,
+    "resolution": "preserve-existing-runtime-content-id-and-kind-without-writing-catalog",
+    "superseded_unapproved_visual_stage_proposal": "equipment/standalone-coffee-machine"
+  },
+  "production_material_authority": {
+    "revision": "R2",
+    "authority_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+    "authority_sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "canonical_data_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+    "canonical_data_sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+    "allowlist_id": "c2_portal_frame_B",
+    "approved_consumer": "C2-B-portal-frame-r01",
+    "role_mapping": {
+      "outer_body": "molded_plastic_steel_blue",
+      "dark_structure": "powder_coated_steel",
+      "inner_bay": "molded_plastic_graphite",
+      "metal_trim": "anodized_aluminum",
+      "display": "frosted_glass"
+    },
+    "mapping_semantics": "compatibility-allowlist-match-not-new-individual-asset-assignment-authority",
+    "material_or_visual_numeric_change": false
+  },
+  "runtime_handoff": {
+    "package_relative_root": "furniture/coffee-machine/c2-b-r01p02",
+    "manifest_public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/manifest.json",
+    "manifest_package_relative_path": "furniture/coffee-machine/c2-b-r01p02/manifest.json",
+    "entries": [
+      {
+        "orientation": "o000",
+        "metadata_public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02.metadata.json",
+        "metadata_package_relative_path": "furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02.metadata.json",
+        "representations": [
+          {
+            "resolution": "1x",
+            "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p02::o000::1x",
+            "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02_1x.png",
+            "package_relative_path": "furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02_1x.png"
+          },
+          {
+            "resolution": "2x",
+            "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p02::o000::2x",
+            "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02_2x.png",
+            "package_relative_path": "furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02_2x.png"
+          }
+        ]
+      },
+      {
+        "orientation": "o090",
+        "metadata_public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02.metadata.json",
+        "metadata_package_relative_path": "furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02.metadata.json",
+        "representations": [
+          {
+            "resolution": "1x",
+            "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p02::o090::1x",
+            "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02_1x.png",
+            "package_relative_path": "furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02_1x.png"
+          },
+          {
+            "resolution": "2x",
+            "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p02::o090::2x",
+            "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02_2x.png",
+            "package_relative_path": "furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02_2x.png"
+          }
+        ]
+      }
+    ]
+  },
+  "deployment": {
+    "public_urls_declared": true,
+    "runtime_files_copied": false,
+    "runtime_registered": false,
+    "catalog_modified": false
+  },
+  "excluded_scope": [
+    "cup",
+    "consumables",
+    "character-interaction",
+    "runtime-Phaser-registration",
+    "mass-production"
+  ]
+}

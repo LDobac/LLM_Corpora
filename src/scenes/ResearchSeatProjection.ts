@@ -23,3 +23,14 @@ export function createResearchSeatProjection(position: WorldDepthPoint, metadata
     worldDepthAnchor: projectPixelDepthAnchor(position, metadata.pixelAuthoritativeOrigin1x, metadata.depthAnchorPixels1x),
   };
 }
+
+export function selectFrontmostResearchSeatDepthAnchor(
+  projections: readonly Pick<ResearchSeatProjection, 'worldDepthAnchor'>[],
+): WorldDepthPoint {
+  if (projections.length === 0) throw new Error('A Bridge Bay composition requires at least one depth anchor.');
+  return projections.map((projection) => projection.worldDepthAnchor).reduce((frontmost, candidate) => (
+    candidate.y > frontmost.y || (candidate.y === frontmost.y && candidate.x > frontmost.x)
+      ? candidate
+      : frontmost
+  ));
+}

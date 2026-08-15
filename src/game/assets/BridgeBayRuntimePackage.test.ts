@@ -7,6 +7,7 @@ import {
   parseBridgeBayIntegratedIndex,
   parseBridgeBayRuntimePackage,
   resolveBridgeBayEmptySeatLayers,
+  resolveBridgeBayVisualStateLayers,
   verifyBridgeBayAcceptanceLocks,
 } from './BridgeBayRuntimePackage';
 
@@ -16,9 +17,19 @@ describe('Bridge Bay runtime package boundary', () => {
     expect(BRIDGE_BAY_PRIMARY_CANDIDATE_KEY).toBe('furniture/research-seat.bridge-bay-r02p01');
     expect(BRIDGE_BAY_RUNTIME_BOOTSTRAP.acceptance.sha256).toBe('BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED');
     expect(BRIDGE_BAY_RUNTIME_BOOTSTRAP.index.sha256).toBe('249C1A052D67961BD934A5B28E2CA044A812468B2689B9AEF0A54716F70F0C1F');
+    expect(BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync).toEqual({
+      manifest: expect.objectContaining({
+        url: '/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.manifest.json',
+        sha256: 'D826155A6CC293120A6533664E9038E826265FE0EA3F5344D2B2C7CB1B5E73C3',
+      }),
+      acceptance: expect.objectContaining({
+        url: '/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.acceptance.json',
+        sha256: 'B808DAD5DC64D526419C49013053570F63D58E9C73BB4C8D5C0720C05960858C',
+      }),
+    });
 
     const plan = createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, '1x');
-    expect(plan.images.map((image) => [image.key, image.url, image.displayScale])).toEqual([
+    expect(plan.images.slice(0, 4).map((image) => [image.key, image.url, image.displayScale])).toEqual([
       [
         'llm.asset::furniture/research-seat::bridge-bay-r02p01::o000::1x',
         '/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01_1x.png',
@@ -45,13 +56,28 @@ describe('Bridge Bay runtime package boundary', () => {
 
   it('keeps A3 logical coordinates while selecting the explicit 2x tier at scale 0.5', () => {
     const plan = createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, '2x');
-    expect(plan.images.map((image) => [image.key, image.displayScale])).toEqual([
+    expect(plan.images.slice(0, 4).map((image) => [image.key, image.displayScale])).toEqual([
       ['llm.asset::furniture/research-seat::bridge-bay-r02p01::o000::2x', 0.5],
       ['llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::2x', 0.5],
       ['llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::2x', 0.5],
       ['llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::2x', 0.5],
     ]);
     expect(plan.images.every((image) => !image.url.includes('master'))).toBe(true);
+  });
+
+  it('preloads every accepted layer used by empty and six-state visual projection for both orientations', () => {
+    const plan = createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, '1x');
+
+    expect(BRIDGE_BAY_RUNTIME_BOOTSTRAP.components).toHaveLength(12);
+    expect(plan.images).toHaveLength(22);
+    expect(plan.images.map((entry) => entry.key)).toEqual(expect.arrayContaining([
+      'llm.asset::character/researcher-bridge-bay-approach::bridge-bay-r02p01::o000::1x',
+      'llm.asset::character/researcher-bridge-bay-depart::bridge-bay-r02p01::o090::1x',
+      'llm.asset::furniture/research-seat-work-visible::bridge-bay-r02p01::o000::1x',
+      'llm.asset::character/researcher-bridge-bay-work-visible::bridge-bay-r02p01::o090::1x',
+      'llm.asset::furniture/research-seat-chair-in-work-visible::bridge-bay-r02p01::o090::1x',
+    ]));
+    expect(plan.images.some((entry) => entry.key.includes('researcher-bridge-bay-work::'))).toBe(false);
   });
 
   it('accepts only the character-free empty composition and rejects unsupported state registration', () => {
@@ -82,7 +108,7 @@ describe('Bridge Bay runtime package boundary', () => {
     ])).toThrow(/not locked by the detached acceptance/);
   });
 
-  it('strictly parses the two accepted empty-seat components with one shared origin and 2x2 footprint', () => {
+  it('strictly parses the accepted component set with one shared origin and 2x2 footprint', () => {
     const parsed = parseBridgeBayRuntimePackage(makePackageSource());
 
     expect(parsed.components.static.manifest.stableAssetId).toBe('furniture/research-seat');
@@ -90,6 +116,17 @@ describe('Bridge Bay runtime package boundary', () => {
     expect(parsed.components.static.metadataByOrientation.o000.pixelAuthoritativeOrigin1x).toEqual([128.000046, 118.637338]);
     expect(parsed.components.chairIn.metadataByOrientation.o000.logicalFootprint).toEqual([2, 2]);
     expect(parsed.components.static.requireSingleAnchor('o000').id).toBe('depth');
+    expect(parsed.authoritySync).toEqual({
+      syncRevision: 'authority-pointer-sync-r02c01',
+      canonicalAuthoritySha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928',
+    });
+  });
+
+  it('rejects a pointer sync that does not lock the canonical r02c01 correction chain', () => {
+    const source = structuredClone(makePackageSource());
+    source.authoritySyncManifest.canonical_authority.sha256 = 'A'.repeat(64);
+
+    expect(() => parseBridgeBayRuntimePackage(source)).toThrow(/canonical r02c01 authority/i);
   });
 
   it('projects only static then chair-in for the runtime o000 empty seat', () => {
@@ -112,6 +149,20 @@ describe('Bridge Bay runtime package boundary', () => {
       ['chair-in', 'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::1x', 1],
     ]);
     expect(layers.every((layer) => layer.metadata.orientation === 'o090')).toBe(true);
+  });
+
+  it('resolves the package-authored alpha-over order for all six visual states in either orientation', () => {
+    const parsed = parseBridgeBayRuntimePackage(makePackageSource());
+
+    expect(resolveBridgeBayVisualStateLayers(parsed, '1x', 'o000', 'approach').map((layer) => layer.component)).toEqual([
+      'static', 'character-approach', 'chair-out',
+    ]);
+    expect(resolveBridgeBayVisualStateLayers(parsed, '1x', 'o090', 'work').map((layer) => layer.component)).toEqual([
+      'work-static-visible', 'work-character-visible', 'work-chair-visible',
+    ]);
+    expect(resolveBridgeBayVisualStateLayers(parsed, '2x', 'o090', 'depart').every((layer) => (
+      layer.representation.texture_key.includes('::o090::2x') && layer.displayScale === 0.5
+    ))).toBe(true);
   });
 });
 
@@ -234,11 +285,70 @@ function makePackageSource() {
   return {
     acceptance,
     index: makeIndex(),
-    components: [
-      makeComponent('furniture/research-seat', bootstraps[0]),
-      makeComponent('furniture/research-seat-chair-in', bootstraps[1]),
-    ],
+    authoritySyncManifest: makeAuthoritySyncManifest(),
+    authoritySyncAcceptance: makeAuthoritySyncAcceptance(),
+    components: bootstraps.map((bootstrap) => makeComponent(bootstrap.stableAssetId, bootstrap)),
   } as const;
+}
+
+function makeAuthoritySyncManifest() {
+  return {
+    schema_version: 1,
+    record_type: 'runtime-package-authority-pointer-sync-manifest',
+    status: 'validated-pointer-only-successor',
+    stable_asset_id: 'furniture/research-seat',
+    package_revision: 'bridge-bay-r02p01',
+    candidate_key: 'furniture/research-seat.bridge-bay-r02p01',
+    sync_revision: 'authority-pointer-sync-r02c01',
+    historical_authority: { path: 'C:\\old.yaml', sha256: '2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115', disposition: 'preserved-invalid-YAML-history-do-not-edit' },
+    canonical_authority: { path: 'C:\\r02c01.yaml', sha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928', authority_revision: 'r02c01', status: 'active-production-authority' },
+    correction_chain: {
+      approval: { path: 'C:\\approval.yaml', sha256: 'D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2' },
+      yaml_1_2_validation: { path: 'C:\\validation.json', sha256: '3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990', result: 'PASS', passed: 18, failed: 0 },
+    },
+    bridge_bay_authority: { path: 'C:\\bridge-bay.yaml', sha256: '86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B' },
+    predecessor_runtime_acceptance: { path: 'C:\\acceptance.json', sha256: 'BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED', disposition: 'immutable-payload-acceptance-history' },
+    unchanged_runtime_payload: {
+      integrated_index_sha256: '249C1A052D67961BD934A5B28E2CA044A812468B2689B9AEF0A54716F70F0C1F',
+      package_revision_unchanged: true, candidate_key_unchanged: true, texture_keys_unchanged: true,
+      public_urls_unchanged: true, manifest_metadata_png_hashes_unchanged: true, payload_rebuild_required: false,
+    },
+    authority_pointer: {
+      canonical_path: 'C:\\r02c01.yaml',
+      canonical_sha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928',
+      mapping_semantics: 'compatibility-allowlist-not-individual-asset-assignment',
+    },
+    activation_rule: 'predecessor-runtime-acceptance-plus-this-sync-manifest-plus-detached-sync-acceptance',
+    immutability: 'new-revision-required',
+  };
+}
+
+function makeAuthoritySyncAcceptance() {
+  return {
+    schema_version: 1,
+    record_type: 'runtime-package-authority-pointer-sync-acceptance',
+    status: 'accepted', accepted_on: '2026-08-15', authority: 'runtime-package-promotion-authority',
+    stable_asset_id: 'furniture/research-seat', package_revision: 'bridge-bay-r02p01',
+    candidate_key: 'furniture/research-seat.bridge-bay-r02p01', sync_revision: 'authority-pointer-sync-r02c01',
+    sync_manifest: {
+      path: 'C:\\sync.json',
+      public_url: '/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.manifest.json',
+      sha256: 'D826155A6CC293120A6533664E9038E826265FE0EA3F5344D2B2C7CB1B5E73C3',
+    },
+    locked_chain: [
+      { role: 'predecessor-runtime-acceptance', path: 'C:\\old-acceptance.json', sha256: 'BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED' },
+      { role: 'canonical-production-material-authority', path: 'C:\\r02c01.yaml', sha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928' },
+      { role: 'authority-syntax-correction-approval', path: 'C:\\approval.yaml', sha256: 'D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2' },
+      { role: 'authority-yaml-1.2-validation', path: 'C:\\validation.json', sha256: '3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990' },
+      { role: 'bridge-bay-active-authority', path: 'C:\\bridge-bay.yaml', sha256: '86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B' },
+    ],
+    effects: {
+      canonical_authority_pointer_updated: true, runtime_payload_rebuilt: false, runtime_payload_hashes_changed: false,
+      texture_keys_changed: false, public_asset_urls_changed: false, geometry_origin_depth_shadow_changed: false,
+      material_role_mapping_changed: false,
+    },
+    historical_authority_disposition: 'old-history', activation_rule: 'locked', immutability: 'new-revision-required',
+  };
 }
 
 function makeComponent(stableAssetId: string, bootstrap: typeof BRIDGE_BAY_RUNTIME_BOOTSTRAP.components[number]) {

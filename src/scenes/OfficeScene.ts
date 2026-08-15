@@ -3,10 +3,11 @@ import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
 import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import {
-  resolveBridgeBayEmptySeatLayers,
+  resolveBridgeBayVisualStateLayers,
   type ParsedBridgeBayRuntimePackage,
 } from '../game/assets/BridgeBayRuntimePackage';
 import { createBridgeBayProjectionPolicy } from '../game/assets/BridgeBayProjectionPolicy';
+import { BridgeBayVisualStateController, createBridgeBaySeatAssignmentProjections } from '../game/assets/BridgeBayVisualState';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, type FurnitureOrientation } from '../game/domain/Facilities';
@@ -21,9 +22,14 @@ import {
   type IsoPoint,
 } from './IsometricGeometry';
 import { bindPlacementTileInput, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
-import { createResearchSeatProjection } from './ResearchSeatProjection';
+import { createResearchSeatProjection, selectFrontmostResearchSeatDepthAnchor } from './ResearchSeatProjection';
 import { createEllipseShadowRings } from './RuntimeShadow';
 import { compareWorldDepth, createWorldDepthKey, type WorldDepthKey } from './WorldDepth';
+import {
+  STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
+  resolveStandaloneRuntimeProjection,
+  type ParsedStandaloneRuntimePackages,
+} from '../game/assets/StandaloneRuntimePackages';
 
 const FLOOR_ORIGIN = { x: 525, y: 150 };
 
@@ -35,11 +41,20 @@ export class OfficeScene extends Phaser.Scene {
   private hoveredTile: { x: number; y: number } | null = null;
   private cameraDrag: { x: number; y: number } | null = null;
   private unsubscribe?: () => void;
+  private bridgeBayVisualStates?: BridgeBayVisualStateController;
 
   constructor() { super(SCENE_KEYS.office); }
 
   create(): void {
     this.runtime = this.registry.get(OFFICE_GAME_RUNTIME_KEY) as OfficeGameRuntime;
+    this.bridgeBayVisualStates = new BridgeBayVisualStateController(
+      (delay, callback) => {
+        const timer = this.time.delayedCall(delay, callback);
+        return { cancel: () => timer.remove(false) };
+      },
+      () => this.render(),
+    );
+    this.bridgeBayVisualStates.rebuild(this.getBridgeBaySeatAssignments());
     this.cameras.main.setZoom(0.95);
     this.cameras.main.setBounds(-450, -300, GAME_WIDTH + 900, GAME_HEIGHT + 600);
     this.events.on('facility-select', (facilityId: string) => { this.activeFacilityId = facilityId; this.placement = null; this.render(); });
@@ -51,8 +66,15 @@ export class OfficeScene extends Phaser.Scene {
       this.hoveredTile = null;
       this.render();
     });
-    this.unsubscribe = this.runtime.subscribe(() => this.render());
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
+    this.unsubscribe = this.runtime.subscribe(() => {
+      this.bridgeBayVisualStates?.reconcile(this.getBridgeBaySeatAssignments());
+      this.render();
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.unsubscribe?.();
+      this.bridgeBayVisualStates?.dispose();
+      this.bridgeBayVisualStates = undefined;
+    });
     this.configureCameraInput();
     this.configurePlacementRotationInput();
     this.render();
@@ -136,6 +158,7 @@ export class OfficeScene extends Phaser.Scene {
     root.add(shadowPass);
     const worldEntries: { readonly key: WorldDepthKey; readonly object: Phaser.GameObjects.Container }[] = [];
     const runtimePackage = this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined;
+    const standaloneRuntimePackages = this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined;
     const runtimeResolution = (this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) ?? '1x') as RuntimeAssetResolution;
     const suppressedLegacyResearcherSeatIds = new Set<string>();
 
@@ -143,20 +166,26 @@ export class OfficeScene extends Phaser.Scene {
       const footprint = item.footprint ?? { width: 1, height: 1 };
       const base = getIsometricFootprintPolygon(item.origin, footprint, FLOOR_ORIGIN);
       if (item.visualKey === 'research-seat' && runtimePackage !== undefined) {
+        const visualState = this.bridgeBayVisualStates?.get(item.itemId)
+          ?? { phase: 'empty' as const, actorResearcherId: null };
         const policy = createBridgeBayProjectionPolicy({
           seat: item,
           researchers: display.workforce.researchers,
           capabilities: {
             furnitureLayersAvailable: true,
-            externalActorLayerAvailable: false,
-            staticWorkStateAvailable: false,
+            externalActorLayerAvailable: visualState.actorResearcherId !== null,
+            staticWorkStateAvailable: visualState.phase === 'work',
             runtimeBodyIncludesCharacter: runtimePackage.index.containsCharacter,
           },
         });
         if (policy.suppressLegacyResearcherMarker) suppressedLegacyResearcherSeatIds.add(item.itemId);
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
-        for (const [layerIndex, layer] of resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution, item.orientation).entries()) {
+        const layers = resolveBridgeBayVisualStateLayers(runtimePackage, runtimeResolution, item.orientation, visualState.phase);
+        const layerObjects: Phaser.GameObjects.Image[] = [];
+        const layerProjections: ReturnType<typeof createResearchSeatProjection>[] = [];
+        for (const layer of layers) {
           const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
+          layerProjections.push(projection);
           for (const ring of createEllipseShadowRings(layer.metadata.shadow)) {
             shadowPass.fillStyle(ring.color, ring.alpha);
             shadowPass.fillEllipse(
@@ -173,13 +202,53 @@ export class OfficeScene extends Phaser.Scene {
             const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
             image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains, true);
             image.input!.cursor = 'pointer';
-            image.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+            const actorLayer = layer.component.startsWith('character-') || layer.component === 'work-character-visible';
+            image.on('pointerup', () => actorLayer && visualState.actorResearcherId !== null
+              ? this.events.emit('office-selection', { kind: 'researcher', facilityId: facility.id, researcherId: visualState.actorResearcherId, label: `${visualState.actorResearcherId} (연구원)` })
+              : this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
           }
-          const layerContainer = this.add.container(0, 0, image);
-          const key = createWorldDepthKey(projection.worldDepthAnchor, `item:${item.itemId}:${layerIndex}:${layer.component}`);
-          layerContainer.setDepth(key.quantizedY);
-          worldEntries.push({ key, object: layerContainer });
+          layerObjects.push(image);
         }
+        const composition = this.add.container(0, 0, layerObjects);
+        const key = createWorldDepthKey(selectFrontmostResearchSeatDepthAnchor(layerProjections), `item:${item.itemId}:bridge-bay`);
+        composition.setDepth(key.quantizedY);
+        worldEntries.push({ key, object: composition });
+        continue;
+      }
+
+      if (standaloneRuntimePackages?.byVisualKey[item.visualKey] !== undefined) {
+        const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
+        const layer = resolveStandaloneRuntimeProjection(
+          standaloneRuntimePackages,
+          item.visualKey,
+          item.orientation,
+          runtimeResolution,
+        );
+        const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
+        if (layer.metadata.shadow.enabled) {
+          for (const ring of createEllipseShadowRings(layer.metadata.shadow)) {
+            shadowPass.fillStyle(ring.color, ring.alpha);
+            shadowPass.fillEllipse(
+              position.x + ring.centerX - layer.metadata.pixelAuthoritativeOrigin1x[0],
+              position.y + ring.centerY - layer.metadata.pixelAuthoritativeOrigin1x[1],
+              ring.radiusX * 2,
+              ring.radiusY * 2,
+            );
+          }
+        }
+        const image = this.add.image(position.x, position.y, layer.representation.texture_key)
+          .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+          .setScale(layer.displayScale);
+        if (objectSelectionEnabled) {
+          const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
+          image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains, true);
+          image.input!.cursor = 'pointer';
+          image.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+        }
+        const itemContainer = this.add.container(0, 0, image);
+        const key = createWorldDepthKey(projection.worldDepthAnchor, `item:${item.itemId}:standalone-runtime`);
+        itemContainer.setDepth(key.quantizedY);
+        worldEntries.push({ key, object: itemContainer });
         continue;
       }
 
@@ -265,6 +334,14 @@ export class OfficeScene extends Phaser.Scene {
       this.placement = null;
       this.events.emit('placement-select', null);
     }
+  }
+
+  private getBridgeBaySeatAssignments() {
+    const display = this.runtime.getDisplayModel();
+    return createBridgeBaySeatAssignmentProjections(
+      display.facilities.flatMap((facility) => facility.placedItems),
+      display.workforce.researchers,
+    );
   }
 }
 

@@ -11,6 +11,13 @@ import {
 } from '../game/assets/BridgeBayRuntimePackage';
 import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_DEV_FALLBACK_KEY, RUNTIME_ASSET_DIAGNOSTIC_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import { createRuntimeAssetDiagnostic } from '../game/assets/RuntimeAssetDiagnostic';
+import {
+  STANDALONE_RUNTIME_BOOTSTRAPS,
+  STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
+  createStandaloneRuntimePreloadPlan,
+  parseStandaloneRuntimePackages,
+  type ParsedStandaloneRuntimePackages,
+} from '../game/assets/StandaloneRuntimePackages';
 
 export class BootScene extends Phaser.Scene {
   private loadFailed = false;
@@ -22,12 +29,17 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.resolution = resolveAssetResolution(this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY));
-    const plan = createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, this.resolution);
+    const plans = [
+      createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, this.resolution),
+      createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution),
+    ];
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => { this.loadFailed = true; });
-    for (const file of plan.texts) this.load.text(file.key, file.url);
-    for (const image of plan.images) {
-      this.load.image(image.key, image.url);
-      this.load.binary(image.binaryKey, image.url);
+    for (const plan of plans) {
+      for (const file of plan.texts) this.load.text(file.key, file.url);
+      for (const image of plan.images) {
+        this.load.image(image.key, image.url);
+        this.load.binary(image.binaryKey, image.url);
+      }
     }
   }
 
@@ -38,8 +50,10 @@ export class BootScene extends Phaser.Scene {
   private async validateAndContinue(): Promise<void> {
     try {
       if (this.loadFailed) throw new Error('One or more accepted runtime package files failed to load.');
-      const parsed = await this.validatePackage();
-      this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, parsed);
+      const bridgeBay = await this.validatePackage();
+      const standalone = await this.validateStandalonePackages();
+      this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
+      this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
       this.registry.remove(RUNTIME_ASSET_DIAGNOSTIC_KEY);
       this.scene.start(SCENE_KEYS.mainMenu);
     } catch (error) {
@@ -51,6 +65,7 @@ export class BootScene extends Phaser.Scene {
         const diagnostic = createRuntimeAssetDiagnostic(this.registry, error);
         console.warn(diagnostic, error);
         this.registry.remove(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY);
+        this.registry.remove(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY);
         this.scene.start(SCENE_KEYS.mainMenu);
         return;
       }
@@ -64,6 +79,8 @@ export class BootScene extends Phaser.Scene {
     const bootstrap = BRIDGE_BAY_RUNTIME_BOOTSTRAP;
     const acceptanceText = this.requiredText(bootstrap.acceptance.key);
     const indexText = this.requiredText(bootstrap.index.key);
+    const authoritySyncManifestText = this.requiredText(bootstrap.authoritySync.manifest.key);
+    const authoritySyncAcceptanceText = this.requiredText(bootstrap.authoritySync.acceptance.key);
     const componentTexts = bootstrap.components.map((component) => ({
       manifest: this.requiredText(component.manifest.key),
       metadataByOrientation: Object.fromEntries(component.metadata.map((pointer) => [
@@ -89,6 +106,8 @@ export class BootScene extends Phaser.Scene {
     return parseBridgeBayRuntimePackage({
       acceptance: JSON.parse(acceptanceText) as unknown,
       index: JSON.parse(indexText) as unknown,
+      authoritySyncManifest: JSON.parse(authoritySyncManifestText) as unknown,
+      authoritySyncAcceptance: JSON.parse(authoritySyncAcceptanceText) as unknown,
       components: componentTexts.map((component) => ({
         manifest: JSON.parse(component.manifest) as unknown,
         metadataByOrientation: {
@@ -97,6 +116,35 @@ export class BootScene extends Phaser.Scene {
         },
       })) as unknown as BridgeBayRuntimePackageSource['components'],
     });
+  }
+
+  private async validateStandalonePackages(): Promise<ParsedStandaloneRuntimePackages> {
+    const plan = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution);
+    await Promise.all(plan.texts.map((pointer) => assertSha256(
+      new TextEncoder().encode(this.requiredText(pointer.key)),
+      pointer.sha256,
+      pointer.key,
+    )));
+    for (const image of plan.images) {
+      const bytes = this.cache.binary.get(image.binaryKey) as ArrayBuffer | undefined;
+      if (bytes === undefined) throw new Error(`Missing integrity bytes for ${image.key}.`);
+      await assertSha256(bytes, image.sha256, image.key);
+      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
+      if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) throw new Error(`${image.key} dimensions do not match the accepted manifest.`);
+    }
+    return parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map((bootstrap) => {
+      JSON.parse(this.requiredText(bootstrap.authoritySync.key)) as unknown;
+      JSON.parse(this.requiredText(bootstrap.index.key)) as unknown;
+      return {
+        bootstrap,
+        acceptance: JSON.parse(this.requiredText(bootstrap.acceptance.key)) as unknown,
+        manifest: JSON.parse(this.requiredText(bootstrap.manifest.key)) as unknown,
+        metadataByOrientation: {
+          o000: JSON.parse(this.requiredText(bootstrap.metadata.find((pointer) => pointer.orientation === 'o000')!.key)) as unknown,
+          o090: JSON.parse(this.requiredText(bootstrap.metadata.find((pointer) => pointer.orientation === 'o090')!.key)) as unknown,
+        },
+      };
+    }));
   }
 
   private requiredText(key: string): string {
