@@ -1,0 +1,210 @@
+import {
+  resolveBridgeBayEmptySeatLayers,
+  type ParsedBridgeBayRuntimePackage,
+} from '../game/assets/BridgeBayRuntimePackage';
+import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import {
+  resolveFacilityTileAtlasProjection,
+  type FacilityTileAtlasPackage,
+} from '../game/assets/FacilityTileAtlasPackage';
+import {
+  resolveStandaloneRuntimeProjection,
+  type ParsedStandaloneRuntimePackages,
+} from '../game/assets/StandaloneRuntimePackages';
+import {
+  resolveCharacterProjection,
+  resolvePlaceableProjection,
+  resolveServerAssetProjection,
+  type CharacterAnimationDirection,
+  type CharacterAnimationState,
+  type VisualProductionPackage,
+} from '../game/assets/VisualProductionPackage';
+
+export interface UiAssetPreviewBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface UiAssetPreview {
+  readonly layers: readonly UiAssetPreviewLayer[];
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+  readonly displayWidth: number;
+  readonly displayHeight: number;
+  readonly frame?: number;
+  readonly state?: CharacterAnimationState;
+  readonly direction?: CharacterAnimationDirection;
+}
+
+export interface UiAssetPreviewLayer {
+  readonly textureKey: string;
+  readonly frame?: number | string;
+}
+
+export interface UiAssetPreviewPackages {
+  readonly facilityTiles: FacilityTileAtlasPackage | null;
+  readonly visualProduction: VisualProductionPackage | null;
+  readonly researchSeat: ParsedBridgeBayRuntimePackage | null;
+  readonly standalone: ParsedStandaloneRuntimePackages | null;
+}
+
+export type EquipmentPreviewComposition = 'auto' | 'research-seat-empty';
+
+export type CharacterCardPreviewRole = 'candidate' | 'researcher-assigned' | 'researcher-unassigned';
+
+export function createFacilityCardPreview(
+  runtimePackages: UiAssetPreviewPackages,
+  visualKey: string,
+  resolution: RuntimeAssetResolution,
+  bounds: UiAssetPreviewBounds,
+): UiAssetPreview | null {
+  const runtimePackage = runtimePackages.facilityTiles;
+  if (runtimePackage === null || runtimePackage.atlasesByVisualKey[visualKey as keyof typeof runtimePackage.atlasesByVisualKey] === undefined) return null;
+  const projection = resolveFacilityTileAtlasProjection(runtimePackage, visualKey, resolution);
+  return fitRepresentations(['floor-a', 'rear-corner'].map((frame) => ({
+    textureKey: projection.representation.textureKey,
+    displayScale: projection.displayScale,
+    dimensions: [
+      runtimePackage.projection.framePixels1x[0] * projection.representation.pixelScale,
+      runtimePackage.projection.framePixels1x[1] * projection.representation.pixelScale,
+    ] as const,
+    frame,
+  })), bounds);
+}
+
+export function createRackCardPreview(
+  runtimePackages: UiAssetPreviewPackages,
+  visualKey: string,
+  resolution: RuntimeAssetResolution,
+  bounds: UiAssetPreviewBounds,
+): UiAssetPreview | null {
+  return createEquipmentCardPreview(runtimePackages, visualKey, resolution, bounds);
+}
+
+export function createServerCardPreview(
+  runtimePackages: UiAssetPreviewPackages,
+  visualKey: string,
+  resolution: RuntimeAssetResolution,
+  bounds: UiAssetPreviewBounds,
+): UiAssetPreview | null {
+  const runtimePackage = runtimePackages.visualProduction;
+  if (runtimePackage === null || runtimePackage.serverAssetsByVisualKey[visualKey] === undefined) return null;
+  const projection = resolveServerAssetProjection(runtimePackage, visualKey, resolution);
+  return fitRepresentations([{
+    textureKey: projection.representation.textureKey,
+    displayScale: projection.displayScale,
+    dimensions: projection.representation.dimensions,
+  }], bounds);
+}
+
+export function createEquipmentCardPreview(
+  runtimePackages: UiAssetPreviewPackages,
+  visualKey: string,
+  resolution: RuntimeAssetResolution,
+  bounds: UiAssetPreviewBounds,
+  composition: EquipmentPreviewComposition = 'auto',
+): UiAssetPreview | null {
+  if (composition === 'research-seat-empty') {
+    if (runtimePackages.researchSeat === null) return null;
+    const layers = resolveBridgeBayEmptySeatLayers(runtimePackages.researchSeat, resolution, 'o000');
+    return fitRepresentations(layers.map((layer) => ({
+      textureKey: layer.representation.texture_key,
+      displayScale: layer.displayScale,
+      dimensions: layer.representation.dimensions,
+    })), bounds);
+  }
+
+  if (runtimePackages.standalone?.byVisualKey[visualKey] !== undefined) {
+    const projection = resolveStandaloneRuntimeProjection(runtimePackages.standalone, visualKey, 'o000', resolution);
+    return fitRepresentations([{
+      textureKey: projection.representation.texture_key,
+      displayScale: projection.displayScale,
+      dimensions: projection.representation.dimensions,
+    }], bounds);
+  }
+
+  const production = runtimePackages.visualProduction;
+  if (production?.placeablesByVisualKey[visualKey] !== undefined) {
+    const projection = resolvePlaceableProjection(production, visualKey, resolution);
+    return fitRepresentations([{
+      textureKey: projection.representation.textureKey,
+      displayScale: projection.displayScale,
+      dimensions: projection.representation.dimensions,
+    }], bounds);
+  }
+  if (production?.serverAssetsByVisualKey[visualKey] !== undefined) {
+    return createServerCardPreview(runtimePackages, visualKey, resolution, bounds);
+  }
+  return null;
+}
+
+export function createCharacterCardPreview(
+  runtimePackages: UiAssetPreviewPackages,
+  resolution: RuntimeAssetResolution,
+  role: CharacterCardPreviewRole,
+  stableIdentity: string,
+  bounds: UiAssetPreviewBounds,
+): UiAssetPreview | null {
+  const runtimePackage = runtimePackages.visualProduction;
+  if (runtimePackage === null) return null;
+  const projection = resolveCharacterProjection(runtimePackage, resolution);
+  const state: CharacterAnimationState = role === 'researcher-assigned' ? 'work' : 'idle';
+  const direction: CharacterAnimationDirection = role === 'researcher-assigned' ? 'right' : 'front';
+  const animation = projection.asset.animations.find((candidate) => candidate.state === state && candidate.direction === direction);
+  if (animation === undefined || animation.frames.length === 0) return null;
+  const frame = animation.frames[stableIndex(stableIdentity, animation.frames.length)]!;
+  const frameDimensions = [
+    projection.asset.framePixels1x[0] * projection.representation.pixelScale,
+    projection.asset.framePixels1x[1] * projection.representation.pixelScale,
+  ] as const;
+  return {
+    ...fitRepresentations([{
+      textureKey: projection.representation.textureKey,
+      displayScale: projection.displayScale,
+      dimensions: frameDimensions,
+      frame,
+    }], bounds),
+    frame,
+    state,
+    direction,
+  };
+}
+
+interface PreviewRepresentation {
+  readonly textureKey: string;
+  readonly displayScale: number;
+  readonly dimensions: readonly [number, number];
+  readonly frame?: number | string;
+}
+
+function fitRepresentations(
+  representations: readonly PreviewRepresentation[],
+  bounds: UiAssetPreviewBounds,
+): UiAssetPreview {
+  const logicalWidth = Math.max(...representations.map((representation) => representation.dimensions[0] * representation.displayScale));
+  const logicalHeight = Math.max(...representations.map((representation) => representation.dimensions[1] * representation.displayScale));
+  const fitMultiplier = Math.min(1, bounds.width / logicalWidth, bounds.height / logicalHeight);
+  return {
+    layers: representations.map((representation) => ({
+      textureKey: representation.textureKey,
+      ...(representation.frame === undefined ? {} : { frame: representation.frame }),
+    })),
+    x: bounds.x + bounds.width / 2,
+    y: bounds.y + bounds.height / 2,
+    scale: representations[0]!.displayScale * fitMultiplier,
+    displayWidth: logicalWidth * fitMultiplier,
+    displayHeight: logicalHeight * fitMultiplier,
+  };
+}
+
+function stableIndex(value: string, modulo: number): number {
+  let hash = 2_166_136_261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16_777_619);
+  }
+  return (hash >>> 0) % modulo;
+}

@@ -38,4 +38,31 @@ describe('system workspace content layout', () => {
 
     expect(bottomAtMaximumScroll(layout.contentHeight, lastRowBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
   });
+
+  it('keeps the empty facility-inventory message visible at maximum scroll', () => {
+    const layout = createFacilityWorkspaceLayout({
+      facilityTemplateCount: 6,
+      releasableFacilityCount: 0,
+      hasSelectedItem: false,
+      purchasableItemCount: 16,
+      inventoryItemCount: 0,
+    });
+    const emptyMessageBottom = layout.inventoryCardsTop + 10 + 24;
+
+    expect(bottomAtMaximumScroll(layout.contentHeight, emptyMessageBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
+  });
+
+  it('keeps the empty rack-installation message visible at maximum scroll', () => {
+    const layout = createServerWorkspaceLayout({
+      rackTemplateCount: 4,
+      serverTemplateCount: 9,
+      inventoryRackCount: 0,
+      placedRackCount: 0,
+      looseServerCount: 0,
+      installedServerCount: 0,
+    });
+    const emptyMessageBottom = layout.placedRackCardsTop + 12 + 24;
+
+    expect(bottomAtMaximumScroll(layout.contentHeight, emptyMessageBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
+  });
 });

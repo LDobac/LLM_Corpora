@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "facility-tile-atlas-technical-validation",
+  "status": "pass",
+  "checks": {
+    "six_theme_atlases": true,
+    "nine_frames_per_atlas": true,
+    "one_x_two_x_pairs": true,
+    "measured_runtime_basis": true,
+    "origin_inside_frame": true,
+    "rgba_atlas_dimensions": true,
+    "imagegen_absent": true,
+    "body_shadows_absent": true,
+    "monolithic_runtime_disabled": true
+  },
+  "measured": {
+    "origin1x": [
+      80.000057,
+      115.272689
+    ],
+    "runtimeBasis1x": [
+      [
+        31.999998,
+        15.999997
+      ],
+      [
+        -32.000003,
+        16.000008
+      ]
+    ],
+    "themeCount": 6,
+    "frameCount": 108
+  },
+  "source": {
+    "blendFile": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facility-tile-atlas-r01\\facility-tile-atlas-r01.blend",
+    "blendSha256": "A88AE7877181AFA42312AE0D7896D95E4AE09E83737F9BB22A6F2373D17C088C",
+    "designAnchor": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facility-tile-atlas-r01\\facility-tile-atlas-r01.design-anchor.md",
+    "designAnchorSha256": "BC08D21D5E750B6358B793D2D51A5109A551CEBC7FB5621A08452318299DCECC",
+    "scriptFile": "C:\\Workspace\\LLM_Corpora\\tools\\facility-tile-atlas\\build_facility_tile_atlas_r01.py",
+    "scriptSha256": "0800C2413D8E1B4A1394F588A235E6FE5FD3B6A2B10254EAF557EBE0E1B7EB7E",
+    "manifestFile": "C:\\Workspace\\LLM_Corpora\\public\\assets\\runtime\\facility-tile-atlas\\r01\\facility-tile-atlas-r01.manifest.json",
+    "manifestSha256": "59EA3A3A8A7EE3E6E193A5979374C08858DB0C3DBFA8AB97107F841B06D8C39B"
+  }
+}

@@ -21,6 +21,25 @@ const BRANCH_LABELS: Readonly<Record<string, string>> = {
   singularity: '특이점',
 };
 
+const PHASE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  introduction: '회사 운영과 첫 연구 파이프라인을 세우는 단계입니다.',
+  foundation: '핵심 인프라와 모델 기반을 다져 이후 성장 경로를 엽니다.',
+  growth: '연구 생산성과 서비스 경쟁력을 함께 끌어올리는 단계입니다.',
+  survival: '증가한 수요를 견디도록 운영 규모와 안정성을 확장합니다.',
+  maturity: '축적한 기술을 정교하게 결합해 고도화된 성능을 만듭니다.',
+  singularity: '모든 연구 흐름을 통합해 최종 지능 도약을 완성합니다.',
+};
+
+const BRANCH_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  common: '회사 전체가 공유하는 기반 역량을 강화합니다.',
+  efficiency: '같은 자원으로 더 높은 처리량과 연구 효율을 확보합니다.',
+  trust: '정확성과 신뢰도를 높여 지속 가능한 서비스를 만듭니다.',
+  scale: '시설과 연산 자원을 확장해 더 큰 수요에 대응합니다.',
+  cross: '서로 다른 연구 성과를 연결해 새로운 시너지를 만듭니다.',
+  convergence: '분기별 전문성을 하나의 고성능 체계로 수렴시킵니다.',
+  singularity: '완성된 연구망을 특이점 단계의 단일 목표로 집중합니다.',
+};
+
 export interface ResearchNodeLayout extends ResearchOverlayNode {
   readonly x: number;
   readonly y: number;
@@ -35,6 +54,18 @@ export interface ResearchConnectionLayout {
   readonly fromY: number;
   readonly toX: number;
   readonly toY: number;
+}
+
+export function createResearchDescription(
+  node: Pick<ResearchOverlayNode, 'label' | 'phase' | 'branch'>,
+): string {
+  const phaseLabel = PHASE_LABELS[node.phase ?? ''] ?? node.phase ?? '다음';
+  const branchLabel = BRANCH_LABELS[node.branch ?? ''] ?? node.branch ?? '공통';
+  const phaseDescription = PHASE_DESCRIPTIONS[node.phase ?? '']
+    ?? `${phaseLabel} 단계에서 회사의 다음 기술 기반을 구축합니다.`;
+  const branchDescription = BRANCH_DESCRIPTIONS[node.branch ?? '']
+    ?? `${branchLabel} 역량을 중심으로 새로운 운영 선택지를 확장합니다.`;
+  return `‘${node.label}’ 연구는 ${phaseDescription} ${branchDescription}`;
 }
 
 export function createResearchTreeLayout(
@@ -109,7 +140,7 @@ export function createResearchInspectorPresentation(
     statusLabel,
     phaseLabel,
     branchLabel,
-    description: `${phaseLabel} · ${branchLabel} 계열 연구입니다. 세부 설명 문구는 콘텐츠 확정 후 교체됩니다.`,
+    description: createResearchDescription(node),
     costLabel: `${node.cost.toLocaleString()} C`,
     requirementLabel: `${node.requiredResearchPoints.toLocaleString()} RP`,
     estimatedTimeLabel: estimatedGameHours === null ? '예상 시간 —' : `예상 ${estimatedGameHours.toLocaleString()}시간`,

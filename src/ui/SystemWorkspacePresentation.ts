@@ -54,6 +54,13 @@ export function getFacilityTemplateAction(
     : { kind: 'select', label: '보기', enabled: true, facilityId: owned.id };
 }
 
+export function createFacilityLeaseLines(monthlyRent: number, contractCost: number | null): readonly [string, string] {
+  return [
+    `월세 ${monthlyRent.toLocaleString()} C`,
+    contractCost === null ? '기본 시설' : `계약 ${contractCost.toLocaleString()} C`,
+  ];
+}
+
 export function createModelBlockCardStatLines(stats: ModelBlockStats, preview: ModelBlockPlacementPreview | null): readonly string[] {
   const line = (prefix: string, values: ModelBlockStats, signed: boolean) => `${prefix} 품${formatStat(values.quality, signed)} · 환${formatStat(values.hallucinationRate, signed)} · 속${formatStat(values.generationSpeed, signed)} · 문${formatStat(values.contextWindow, signed)} · 부${formatStat(values.serverLoad, signed)}`;
   if (preview === null) return [line('기본', stats, false), '호환되는 빈 슬롯 없음'];

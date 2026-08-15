@@ -30,9 +30,9 @@ export type FurnitureOrientation = 'o000' | 'o090';
 export const DEFAULT_FURNITURE_ORIENTATION: FurnitureOrientation = 'o000';
 
 export interface InventoryItemRenderDefinition {
-  /** Placeholder isometric top-face color, encoded as 0xRRGGBB. */
+  /** Explicit development-fallback top-face color, encoded as 0xRRGGBB. */
   readonly color: number;
-  /** Placeholder isometric prism height in logical Phaser pixels. */
+  /** Explicit development-fallback prism height in logical Phaser pixels. */
   readonly height: number;
 }
 

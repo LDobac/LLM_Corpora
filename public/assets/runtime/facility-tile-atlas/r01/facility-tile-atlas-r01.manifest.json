@@ -1,0 +1,908 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "facility-tile-atlas-runtime-package",
+  "packageRevision": "facility-tile-atlas-r01",
+  "status": "first-pass-integrated",
+  "authoritySha256": "BC08D21D5E750B6358B793D2D51A5109A551CEBC7FB5621A08452318299DCECC",
+  "projection": {
+    "tileBasis1x": [
+      64,
+      32
+    ],
+    "sourceBasis1x": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtimeBasis1x": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "framePixels1x": [
+      160,
+      160
+    ],
+    "origin1x": [
+      80.000057,
+      115.272689
+    ],
+    "bodyShadowBaked": false
+  },
+  "atlases": [
+    {
+      "visualKey": "home",
+      "stableAssetId": "facility-atlas/home",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility-atlas/home::facility-tile-atlas-r01::1x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/home_1x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/home_1x.atlas.json",
+          "imageSha256": "0AA2AE108960ACB06416C535660CA4CFD71B86D505D473C4985A2F6B59CF4FC5",
+          "atlasSha256": "233B8F4995DC5DAB7977DEC3A480770FB1FC779C5092DF609E67068845337927",
+          "dimensions": [
+            480,
+            480
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-b": {
+              "x": 160,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-cable": {
+              "x": 320,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-y": {
+              "x": 160,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-corner": {
+              "x": 320,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-y": {
+              "x": 160,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-corner": {
+              "x": 320,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            }
+          }
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility-atlas/home::facility-tile-atlas-r01::2x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/home_2x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/home_2x.atlas.json",
+          "imageSha256": "8AAE47F77BF871D4290884D7DE159CF8DC298BAE64838E0FEBB30252C7B36B5E",
+          "atlasSha256": "F07BB60226BDFBB97C05DDE9548D03306E6286095735C7CD1119BD7FDC73BE89",
+          "dimensions": [
+            960,
+            960
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-b": {
+              "x": 320,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-cable": {
+              "x": 640,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-y": {
+              "x": 320,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-corner": {
+              "x": 640,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-y": {
+              "x": 320,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-corner": {
+              "x": 640,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            }
+          }
+        }
+      ]
+    },
+    {
+      "visualKey": "starter-office",
+      "stableAssetId": "facility-atlas/starter-office",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility-atlas/starter-office::facility-tile-atlas-r01::1x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_1x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_1x.atlas.json",
+          "imageSha256": "21571342747E03726D4D1132BAF168BEF229033D9BB0ECB05A63E079B882A3FE",
+          "atlasSha256": "DB67D08A1A24A1E6B267CF7D2BC1A2E19C2AA81FE9CC409B61492D06FD984642",
+          "dimensions": [
+            480,
+            480
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-b": {
+              "x": 160,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-cable": {
+              "x": 320,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-y": {
+              "x": 160,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-corner": {
+              "x": 320,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-y": {
+              "x": 160,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-corner": {
+              "x": 320,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            }
+          }
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility-atlas/starter-office::facility-tile-atlas-r01::2x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_2x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_2x.atlas.json",
+          "imageSha256": "37FE9D5075FEE39F0337CC4C0F7DD39A1C51435F6E25A9B817133689BDC9ED5F",
+          "atlasSha256": "757F66EAC46FDF46AF01DD0794D0C76A4BDD4DF53452D994990A9EF1A8CD539B",
+          "dimensions": [
+            960,
+            960
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-b": {
+              "x": 320,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-cable": {
+              "x": 640,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-y": {
+              "x": 320,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-corner": {
+              "x": 640,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-y": {
+              "x": 320,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-corner": {
+              "x": 640,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            }
+          }
+        }
+      ]
+    },
+    {
+      "visualKey": "expansion-office",
+      "stableAssetId": "facility-atlas/expansion-office",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility-atlas/expansion-office::facility-tile-atlas-r01::1x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_1x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_1x.atlas.json",
+          "imageSha256": "BBC05C2C81235BDFE916F94DEBE95FA6EC6E68448ADB69298E956BFFC1BB6524",
+          "atlasSha256": "378DBEEF6566BB5F524C0431E23C7FA3A3929D5017B1424AB35E08B6081E4B82",
+          "dimensions": [
+            480,
+            480
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-b": {
+              "x": 160,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-cable": {
+              "x": 320,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-y": {
+              "x": 160,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-corner": {
+              "x": 320,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-y": {
+              "x": 160,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-corner": {
+              "x": 320,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            }
+          }
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility-atlas/expansion-office::facility-tile-atlas-r01::2x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_2x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_2x.atlas.json",
+          "imageSha256": "A9D205DA9F2306BBEBCF254A55A2CA298F159B7A9DC79AE57F5616506865963D",
+          "atlasSha256": "E63C1FDEB1CCE19136E40ED097768F59702EABE2F82744210350A17D5A5E53C1",
+          "dimensions": [
+            960,
+            960
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-b": {
+              "x": 320,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-cable": {
+              "x": 640,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-y": {
+              "x": 320,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-corner": {
+              "x": 640,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-y": {
+              "x": 320,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-corner": {
+              "x": 640,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            }
+          }
+        }
+      ]
+    },
+    {
+      "visualKey": "data-center",
+      "stableAssetId": "facility-atlas/data-center",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility-atlas/data-center::facility-tile-atlas-r01::1x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_1x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_1x.atlas.json",
+          "imageSha256": "4DD47A9B514B982CA617F85BC41FF46BDBB5708531850D3FBF8880265A6E40DF",
+          "atlasSha256": "B4347F5AD765319A5F3AF72C60594042F51F81A6333BAA422BF2776140EE1CFE",
+          "dimensions": [
+            480,
+            480
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-b": {
+              "x": 160,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-cable": {
+              "x": 320,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-y": {
+              "x": 160,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-corner": {
+              "x": 320,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-y": {
+              "x": 160,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-corner": {
+              "x": 320,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            }
+          }
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility-atlas/data-center::facility-tile-atlas-r01::2x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_2x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_2x.atlas.json",
+          "imageSha256": "270715E37CBABCC32AAFB2236F71890069C1DF097ADC77D191B1223036FCFB59",
+          "atlasSha256": "66A076E59184CD94CFF4D686741DADBC54E1654FA6DDA2FD52927C93E62E3055",
+          "dimensions": [
+            960,
+            960
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-b": {
+              "x": 320,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-cable": {
+              "x": 640,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-y": {
+              "x": 320,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-corner": {
+              "x": 640,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-y": {
+              "x": 320,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-corner": {
+              "x": 640,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            }
+          }
+        }
+      ]
+    },
+    {
+      "visualKey": "ocean-facility",
+      "stableAssetId": "facility-atlas/ocean-facility",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility-atlas/ocean-facility::facility-tile-atlas-r01::1x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_1x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_1x.atlas.json",
+          "imageSha256": "1AE2BE77EA52DDD21F72688C5D58ED21479DDE81612D3CD40F325402441D9DEE",
+          "atlasSha256": "84658EEEE15E43B3D9B99006DC9BE42A19077C22DB4BFB9ACF6B9DD4BEA605EA",
+          "dimensions": [
+            480,
+            480
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-b": {
+              "x": 160,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-cable": {
+              "x": 320,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-y": {
+              "x": 160,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-corner": {
+              "x": 320,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-y": {
+              "x": 160,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-corner": {
+              "x": 320,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            }
+          }
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility-atlas/ocean-facility::facility-tile-atlas-r01::2x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_2x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_2x.atlas.json",
+          "imageSha256": "EBDC31B401BE4ABAD1CB36952E226D157BA8F278330D85245EEE75852753C70B",
+          "atlasSha256": "F546363D8D50F9159F18BF94B797DE787D8DB6A7C295EB3778BC274F92F257F7",
+          "dimensions": [
+            960,
+            960
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-b": {
+              "x": 320,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-cable": {
+              "x": 640,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-y": {
+              "x": 320,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-corner": {
+              "x": 640,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-y": {
+              "x": 320,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-corner": {
+              "x": 640,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            }
+          }
+        }
+      ]
+    },
+    {
+      "visualKey": "space-facility",
+      "stableAssetId": "facility-atlas/space-facility",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility-atlas/space-facility::facility-tile-atlas-r01::1x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_1x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_1x.atlas.json",
+          "imageSha256": "762DBFC9F57DBC1AAA9A8C22E1C6DDA6D0CC4099143871ED5FD1968F47E209BB",
+          "atlasSha256": "A8EDE2BE75407971D9ED688C7FAFF5DF0ACCBA144BE3A2E2A3C4FA54137714D2",
+          "dimensions": [
+            480,
+            480
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-b": {
+              "x": 160,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "floor-cable": {
+              "x": 320,
+              "y": 0,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-wall-y": {
+              "x": 160,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "rear-corner": {
+              "x": 320,
+              "y": 160,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-plinth-y": {
+              "x": 160,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            },
+            "front-corner": {
+              "x": 320,
+              "y": 320,
+              "width": 160,
+              "height": 160
+            }
+          }
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility-atlas/space-facility::facility-tile-atlas-r01::2x",
+          "imageUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_2x.png",
+          "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_2x.atlas.json",
+          "imageSha256": "1E2B1549CA03D091C8561EE728E92C864583C1FF4A50E273BBB29E862D935045",
+          "atlasSha256": "900AC25115A068D151FC2875DAE65487084B81AEAFE78CA7A4BEB41BE43CA1A9",
+          "dimensions": [
+            960,
+            960
+          ],
+          "frames": {
+            "floor-a": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-b": {
+              "x": 320,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "floor-cable": {
+              "x": 640,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-x": {
+              "x": 0,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-wall-y": {
+              "x": 320,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "rear-corner": {
+              "x": 640,
+              "y": 320,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-x": {
+              "x": 0,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-plinth-y": {
+              "x": 320,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            },
+            "front-corner": {
+              "x": 640,
+              "y": 640,
+              "width": 320,
+              "height": 320
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

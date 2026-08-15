@@ -18,10 +18,54 @@ import {
   parseStandaloneRuntimePackages,
   type ParsedStandaloneRuntimePackages,
 } from '../game/assets/StandaloneRuntimePackages';
+import {
+  VISUAL_PRODUCTION_MANIFEST_CACHE_KEY,
+  VISUAL_PRODUCTION_MANIFEST_SHA256,
+  VISUAL_PRODUCTION_MANIFEST_URL,
+  VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
+  assertVisualProductionTextureDimensions,
+  createVisualProductionPreloadPlan,
+  parseVisualProductionPackage,
+  type VisualProductionPackage,
+  type VisualProductionPreloadPlan,
+} from '../game/assets/VisualProductionPackage';
+import {
+  FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
+  FACILITY_TILE_ATLAS_MANIFEST_SHA256,
+  FACILITY_TILE_ATLAS_MANIFEST_URL,
+  FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY,
+  FACILITY_TILE_FRAME_NAMES,
+  assertFacilityTileAtlasTextureContract,
+  createFacilityTileAtlasPreloadPlan,
+  parseFacilityTileAtlasPackage,
+  type FacilityTileAtlasPackage,
+  type FacilityTileAtlasPreloadPlan,
+} from '../game/assets/FacilityTileAtlasPackage';
+import {
+  MONITOR_META_MANIFEST_CACHE_KEY,
+  MONITOR_META_MANIFEST_SHA256,
+  MONITOR_META_MANIFEST_URL,
+  MONITOR_META_PACKAGE_REGISTRY_KEY,
+  assertMonitorMetaTextureDimensions,
+  createMonitorMetaPreloadPlan,
+  parseMonitorMetaPackage,
+  type MonitorMetaPackage,
+  type MonitorMetaPreloadPlan,
+} from '../game/assets/MonitorMetaPackage';
+import { getMonitorRoomAsset } from './MonitorPresentation';
 
 export class BootScene extends Phaser.Scene {
   private loadFailed = false;
   private resolution: RuntimeAssetResolution = '1x';
+  private visualProductionPackage?: VisualProductionPackage;
+  private visualProductionPlan?: VisualProductionPreloadPlan;
+  private visualProductionContractError?: Error;
+  private facilityTileAtlasPackage?: FacilityTileAtlasPackage;
+  private facilityTileAtlasPlan?: FacilityTileAtlasPreloadPlan;
+  private facilityTileAtlasContractError?: Error;
+  private monitorMetaPackage?: MonitorMetaPackage;
+  private monitorMetaPlan?: MonitorMetaPreloadPlan;
+  private monitorMetaContractError?: Error;
 
   constructor() {
     super(SCENE_KEYS.boot);
@@ -33,13 +77,52 @@ export class BootScene extends Phaser.Scene {
       createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, this.resolution),
       createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution),
     ];
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => { this.loadFailed = true; });
+    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => { this.loadFailed = true; });
     for (const plan of plans) {
       for (const file of plan.texts) this.load.text(file.key, file.url);
       for (const image of plan.images) {
         this.load.image(image.key, image.url);
         this.load.binary(image.binaryKey, image.url);
       }
+    }
+    const cachedManifest = this.cache.text.get(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY) as string | undefined;
+    if (cachedManifest !== undefined) {
+      this.queueVisualProductionAssets(cachedManifest);
+    } else {
+      this.load.once(`filecomplete-text-${VISUAL_PRODUCTION_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
+        if (typeof data !== 'string') {
+          this.visualProductionContractError = new Error('Visual-production manifest did not load as text.');
+          return;
+        }
+        this.queueVisualProductionAssets(data);
+      });
+      this.load.text(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY, VISUAL_PRODUCTION_MANIFEST_URL);
+    }
+    const cachedFacilityAtlasManifest = this.cache.text.get(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY) as string | undefined;
+    if (cachedFacilityAtlasManifest !== undefined) {
+      this.queueFacilityTileAtlasAssets(cachedFacilityAtlasManifest);
+    } else {
+      this.load.once(`filecomplete-text-${FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
+        if (typeof data !== 'string') {
+          this.facilityTileAtlasContractError = new Error('Facility tile atlas manifest did not load as text.');
+          return;
+        }
+        this.queueFacilityTileAtlasAssets(data);
+      });
+      this.load.text(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY, FACILITY_TILE_ATLAS_MANIFEST_URL);
+    }
+    const cachedMonitorMetaManifest = this.cache.text.get(MONITOR_META_MANIFEST_CACHE_KEY) as string | undefined;
+    if (cachedMonitorMetaManifest !== undefined) {
+      this.queueMonitorMetaAssets(cachedMonitorMetaManifest);
+    } else {
+      this.load.once(`filecomplete-text-${MONITOR_META_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
+        if (typeof data !== 'string') {
+          this.monitorMetaContractError = new Error('Monitor meta manifest did not load as text.');
+          return;
+        }
+        this.queueMonitorMetaAssets(data);
+      });
+      this.load.text(MONITOR_META_MANIFEST_CACHE_KEY, MONITOR_META_MANIFEST_URL);
     }
   }
 
@@ -52,8 +135,14 @@ export class BootScene extends Phaser.Scene {
       if (this.loadFailed) throw new Error('One or more accepted runtime package files failed to load.');
       const bridgeBay = await this.validatePackage();
       const standalone = await this.validateStandalonePackages();
+      const visualProduction = await this.validateVisualProductionPackage();
+      const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
+      const monitorMeta = await this.validateMonitorMetaPackage();
       this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
       this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
+      this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
+      this.registry.set(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY, facilityTileAtlas);
+      this.registry.set(MONITOR_META_PACKAGE_REGISTRY_KEY, monitorMeta);
       this.registry.remove(RUNTIME_ASSET_DIAGNOSTIC_KEY);
       this.scene.start(SCENE_KEYS.mainMenu);
     } catch (error) {
@@ -66,6 +155,9 @@ export class BootScene extends Phaser.Scene {
         console.warn(diagnostic, error);
         this.registry.remove(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY);
         this.registry.remove(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY);
+        this.registry.remove(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY);
+        this.registry.remove(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY);
+        this.registry.remove(MONITOR_META_PACKAGE_REGISTRY_KEY);
         this.scene.start(SCENE_KEYS.mainMenu);
         return;
       }
@@ -145,6 +237,145 @@ export class BootScene extends Phaser.Scene {
         },
       };
     }));
+  }
+
+  private queueVisualProductionAssets(manifestText: string): void {
+    try {
+      this.visualProductionPackage = parseVisualProductionPackage(JSON.parse(manifestText) as unknown);
+      this.visualProductionPlan = createVisualProductionPreloadPlan(this.visualProductionPackage, this.resolution);
+      for (const image of this.visualProductionPlan.images) {
+        this.load.image(image.key, image.url);
+        this.load.binary(image.binaryKey, image.url);
+      }
+      for (const spriteSheet of this.visualProductionPlan.spriteSheets) {
+        this.load.spritesheet(spriteSheet.key, spriteSheet.url, {
+          frameWidth: spriteSheet.frameWidth,
+          frameHeight: spriteSheet.frameHeight,
+          endFrame: spriteSheet.endFrame,
+        });
+        this.load.binary(spriteSheet.binaryKey, spriteSheet.url);
+      }
+    } catch (error) {
+      this.visualProductionContractError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
+  private queueFacilityTileAtlasAssets(manifestText: string): void {
+    try {
+      this.facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
+      this.facilityTileAtlasPlan = createFacilityTileAtlasPreloadPlan(this.facilityTileAtlasPackage, this.resolution);
+      for (const atlas of this.facilityTileAtlasPlan.atlases) {
+        this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
+        this.load.binary(atlas.imageBinaryKey, atlas.imageUrl);
+        this.load.text(atlas.atlasTextKey, atlas.atlasUrl);
+      }
+    } catch (error) {
+      this.facilityTileAtlasContractError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
+  private queueMonitorMetaAssets(manifestText: string): void {
+    try {
+      this.monitorMetaPackage = parseMonitorMetaPackage(JSON.parse(manifestText) as unknown);
+      this.monitorMetaPlan = createMonitorMetaPreloadPlan(this.monitorMetaPackage, this.resolution);
+      const expectedTitleRoom = getMonitorRoomAsset(this.resolution);
+      const actualTitleRoom = this.monitorMetaPlan.titleRoom;
+      if (actualTitleRoom.key !== expectedTitleRoom.textureKey
+        || actualTitleRoom.url !== expectedTitleRoom.publicUrl
+        || actualTitleRoom.dimensions[0] !== expectedTitleRoom.dimensions[0]
+        || actualTitleRoom.dimensions[1] !== expectedTitleRoom.dimensions[1]) {
+        throw new Error('Monitor meta title-room representation does not match MonitorPresentation.');
+      }
+      for (const image of this.monitorMetaPlan.images) {
+        this.load.image(image.key, image.url);
+        this.load.binary(image.binaryKey, image.url);
+      }
+    } catch (error) {
+      this.monitorMetaContractError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
+  private async validateVisualProductionPackage(): Promise<VisualProductionPackage> {
+    if (this.visualProductionContractError !== undefined) throw this.visualProductionContractError;
+    const manifestText = this.requiredText(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY);
+    await assertSha256(
+      new TextEncoder().encode(manifestText),
+      VISUAL_PRODUCTION_MANIFEST_SHA256,
+      VISUAL_PRODUCTION_MANIFEST_CACHE_KEY,
+    );
+    const runtimePackage = this.visualProductionPackage ?? parseVisualProductionPackage(JSON.parse(manifestText) as unknown);
+    const plan = this.visualProductionPlan ?? createVisualProductionPreloadPlan(runtimePackage, this.resolution);
+    const assets = [...plan.images, ...plan.spriteSheets];
+    await Promise.all(assets.map(async (asset) => {
+      const bytes = this.cache.binary.get(asset.binaryKey) as ArrayBuffer | undefined;
+      if (bytes === undefined) throw new Error(`Missing integrity bytes for ${asset.key}.`);
+      await assertSha256(bytes, asset.sha256, asset.key);
+    }));
+    assertVisualProductionTextureDimensions(plan, (textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
+      return [source.width, source.height];
+    });
+    return runtimePackage;
+  }
+
+  private async validateFacilityTileAtlasPackage(): Promise<FacilityTileAtlasPackage> {
+    if (this.facilityTileAtlasContractError !== undefined) throw this.facilityTileAtlasContractError;
+    const manifestText = this.requiredText(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY);
+    await assertSha256(
+      new TextEncoder().encode(manifestText),
+      FACILITY_TILE_ATLAS_MANIFEST_SHA256,
+      FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
+    );
+    const runtimePackage = this.facilityTileAtlasPackage ?? parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
+    const plan = this.facilityTileAtlasPlan ?? createFacilityTileAtlasPreloadPlan(runtimePackage, this.resolution);
+    await Promise.all(plan.atlases.flatMap((atlas) => [
+      this.assertRequiredBinarySha256(atlas.imageBinaryKey, atlas.imageSha256, atlas.key),
+      assertSha256(
+        new TextEncoder().encode(this.requiredText(atlas.atlasTextKey)),
+        atlas.atlasSha256,
+        atlas.atlasTextKey,
+      ),
+    ]));
+    assertFacilityTileAtlasTextureContract(plan, (textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const texture = this.textures.get(textureKey);
+      const source = texture.getSourceImage() as HTMLImageElement;
+      return {
+        dimensions: [source.width, source.height],
+        frames: Object.fromEntries(FACILITY_TILE_FRAME_NAMES.map((frameName) => {
+          if (!texture.has(frameName)) return [frameName, undefined];
+          const frame = texture.get(frameName);
+          return [frameName, { x: frame.cutX, y: frame.cutY, width: frame.cutWidth, height: frame.cutHeight }];
+        })),
+      };
+    });
+    return runtimePackage;
+  }
+
+  private async validateMonitorMetaPackage(): Promise<MonitorMetaPackage> {
+    if (this.monitorMetaContractError !== undefined) throw this.monitorMetaContractError;
+    const manifestText = this.requiredText(MONITOR_META_MANIFEST_CACHE_KEY);
+    await assertSha256(
+      new TextEncoder().encode(manifestText),
+      MONITOR_META_MANIFEST_SHA256,
+      MONITOR_META_MANIFEST_CACHE_KEY,
+    );
+    const runtimePackage = this.monitorMetaPackage ?? parseMonitorMetaPackage(JSON.parse(manifestText) as unknown);
+    const plan = this.monitorMetaPlan ?? createMonitorMetaPreloadPlan(runtimePackage, this.resolution);
+    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
+    assertMonitorMetaTextureDimensions(plan, (textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
+      return [source.width, source.height];
+    });
+    return runtimePackage;
+  }
+
+  private async assertRequiredBinarySha256(binaryKey: string, sha256: string, label: string): Promise<void> {
+    const bytes = this.cache.binary.get(binaryKey) as ArrayBuffer | undefined;
+    if (bytes === undefined) throw new Error(`Missing integrity bytes for ${label}.`);
+    await assertSha256(bytes, sha256, label);
   }
 
   private requiredText(key: string): string {

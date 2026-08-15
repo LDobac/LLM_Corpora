@@ -8,6 +8,7 @@ import {
   MANAGEMENT_VIEWPORT_HEIGHT,
   MANAGEMENT_VIEWPORT_TOP,
   MANAGEMENT_SCROLL_STEP,
+  getManagementScrollIndicator,
   getManagementScrollLimit,
   isManagementControlFullyVisible,
 } from './ManagementLayout';
@@ -31,5 +32,19 @@ describe('management panel layout', () => {
     expect(MANAGEMENT_SCROLL_STEP).toBe(96);
     expect(getManagementScrollLimit(MANAGEMENT_VIEWPORT_HEIGHT - 1)).toBe(0);
     expect(getManagementScrollLimit(MANAGEMENT_VIEWPORT_HEIGHT + 80)).toBe(80);
+  });
+
+  it('projects a proportional scroll thumb and hides it for short content', () => {
+    expect(getManagementScrollIndicator(MANAGEMENT_VIEWPORT_HEIGHT, 0)).toBeNull();
+
+    const top = getManagementScrollIndicator(MANAGEMENT_VIEWPORT_HEIGHT * 2, 0);
+    const middle = getManagementScrollIndicator(MANAGEMENT_VIEWPORT_HEIGHT * 2, MANAGEMENT_VIEWPORT_HEIGHT / 2);
+    const bottom = getManagementScrollIndicator(MANAGEMENT_VIEWPORT_HEIGHT * 2, MANAGEMENT_VIEWPORT_HEIGHT);
+
+    expect(top).toMatchObject({ canScrollUp: false, canScrollDown: true });
+    expect(middle).toMatchObject({ canScrollUp: true, canScrollDown: true });
+    expect(bottom).toMatchObject({ canScrollUp: true, canScrollDown: false });
+    expect(middle!.thumbTop).toBe((top!.thumbTop + bottom!.thumbTop) / 2);
+    expect(top!.thumbHeight).toBe(bottom!.thumbHeight);
   });
 });

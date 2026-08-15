@@ -11,7 +11,6 @@ import {
   type RuntimeOrientationMetadata,
   type RuntimePreloadPlan,
 } from './RuntimeAssetContract';
-import type { BridgeBayVisualPhase } from './BridgeBayVisualState';
 
 export const BRIDGE_BAY_PACKAGE_REVISION = 'bridge-bay-r02p01';
 export const BRIDGE_BAY_PRIMARY_CANDIDATE_KEY = 'furniture/research-seat.bridge-bay-r02p01';
@@ -100,7 +99,6 @@ export interface ParsedBridgeBayIntegratedIndex {
   readonly containsCharacter: false;
   readonly runtimeOrientation: 'o000';
   readonly unsupportedStates: readonly ['approach', 'pre_sit', 'sit_out', 'work', 'exit_sit', 'depart'];
-  readonly visualOnlyStateCompositions: Readonly<Record<Exclude<BridgeBayVisualPhase, 'empty'>, readonly BridgeBayComponentName[]>>;
   getStateComposition(state: string): null;
 }
 
@@ -121,15 +119,14 @@ export interface ParsedBridgeBayRuntimePackage {
     readonly syncRevision: 'authority-pointer-sync-r02c01';
     readonly canonicalAuthoritySha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
   }>;
-  readonly componentsByName: Readonly<Record<BridgeBayComponentName, ParsedRuntimePackage>>;
   readonly components: Readonly<{
     static: ParsedRuntimePackage;
     chairIn: ParsedRuntimePackage;
   }>;
 }
 
-export interface BridgeBayEmptySeatLayer {
-  readonly component: BridgeBayComponentName;
+export interface BridgeBayEmptySeatLayer<Component extends 'static' | 'chair-in' = 'static' | 'chair-in'> {
+  readonly component: Component;
   readonly representation: RuntimeImagePointer;
   readonly metadata: RuntimeOrientationMetadata;
   readonly displayScale: 1 | 0.5;
@@ -144,7 +141,7 @@ export function createBridgeBayPreloadPlan(bootstrap: BridgeBayRuntimeBootstrap,
     ...bootstrap.components.flatMap((component) => [component.manifest, ...component.metadata]),
   ]);
   const images = bootstrap.components
-    .filter((component) => component.component !== 'character-work')
+    .filter((component) => component.component === 'static' || component.component === 'chair-in')
     .flatMap((component) => component.images)
     .filter((entry) => entry.resolution === resolution)
     .map((entry) => ({
@@ -154,7 +151,7 @@ export function createBridgeBayPreloadPlan(bootstrap: BridgeBayRuntimeBootstrap,
       binaryKey: `${entry.texture_key}::sha256`,
       displayScale: 1 / entry.pixel_scale,
     }));
-  if (images.length !== 22) throw new Error(`Bridge Bay visual-state composition must provide exactly 22 ${resolution} images.`);
+  if (images.length !== 4) throw new Error(`Bridge Bay approved empty composition must provide exactly 4 ${resolution} images.`);
   if (images.some((entry) => entry.url.includes('master'))) {
     throw new Error('A master render entered the Bridge Bay runtime preload plan.');
   }
@@ -210,15 +207,18 @@ export function parseBridgeBayRuntimePackage(source: BridgeBayRuntimePackageSour
       }
     }
   }
-  return { index, authoritySync, componentsByName, components: { static: staticComponent, chairIn } };
+  return { index, authoritySync, components: { static: staticComponent, chairIn } };
 }
 
 export function resolveBridgeBayEmptySeatLayers(
   runtimePackage: ParsedBridgeBayRuntimePackage,
   resolution: RuntimeAssetResolution,
   orientation: Extract<RuntimeOrientation, 'o000' | 'o090'> = BRIDGE_BAY_RUNTIME_ORIENTATION,
-): readonly [BridgeBayEmptySeatLayer, BridgeBayEmptySeatLayer] {
-  const resolve = (component: 'static' | 'chair-in', parsed: ParsedRuntimePackage): BridgeBayEmptySeatLayer => {
+): readonly [BridgeBayEmptySeatLayer<'static'>, BridgeBayEmptySeatLayer<'chair-in'>] {
+  const resolve = <Component extends 'static' | 'chair-in'>(
+    component: Component,
+    parsed: ParsedRuntimePackage,
+  ): BridgeBayEmptySeatLayer<Component> => {
     const representation = parsed.manifest.representations.find((candidate) => candidate.resolution === resolution
       && candidate.texture_key.includes(`::${orientation}::`));
     if (representation === undefined) throw new Error(`Missing ${component} ${orientation} ${resolution} representation.`);
@@ -233,27 +233,6 @@ export function resolveBridgeBayEmptySeatLayers(
     resolve('static', runtimePackage.components.static),
     resolve('chair-in', runtimePackage.components.chairIn),
   ];
-}
-
-export function resolveBridgeBayVisualStateLayers(
-  runtimePackage: ParsedBridgeBayRuntimePackage,
-  resolution: RuntimeAssetResolution,
-  orientation: Extract<RuntimeOrientation, 'o000' | 'o090'>,
-  phase: BridgeBayVisualPhase,
-): readonly BridgeBayEmptySeatLayer[] {
-  if (phase === 'empty') return resolveBridgeBayEmptySeatLayers(runtimePackage, resolution, orientation);
-  return runtimePackage.index.visualOnlyStateCompositions[phase].map((component) => {
-    const parsed = runtimePackage.componentsByName[component];
-    const representation = parsed.manifest.representations.find((candidate) => candidate.resolution === resolution
-      && candidate.texture_key.includes(`::${orientation}::`));
-    if (representation === undefined) throw new Error(`Missing ${component} ${orientation} ${resolution} representation.`);
-    return {
-      component,
-      representation,
-      metadata: parsed.metadataByOrientation[orientation],
-      displayScale: resolution === '1x' ? 1 : 0.5,
-    };
-  });
 }
 
 export function parseBridgeBayIntegratedIndex(value: unknown): ParsedBridgeBayIntegratedIndex {
@@ -272,7 +251,7 @@ export function parseBridgeBayIntegratedIndex(value: unknown): ParsedBridgeBayIn
   literal(record.status, 'authoring-package-not-runtime-registered-not-production-approved', 'status');
   parseSharedContract(record);
   parseComponentIndex(record.components);
-  const { unsupportedStates, visualOnlyStateCompositions } = parseStates(record.states);
+  const unsupportedStates = parseStates(record.states);
   parseOcclusionContract(record.occlusion_parts);
   parseContactContract(record.contact_and_state_metadata);
   parseDepthContract(record.world_depth_inputs);
@@ -288,7 +267,6 @@ export function parseBridgeBayIntegratedIndex(value: unknown): ParsedBridgeBayIn
     containsCharacter: false,
     runtimeOrientation: BRIDGE_BAY_RUNTIME_ORIENTATION,
     unsupportedStates,
-    visualOnlyStateCompositions,
     getStateComposition: () => null,
   };
 }
@@ -562,12 +540,8 @@ function parseIndexPointer(value: unknown, label: string): void {
   string(pointer.path, `${label}.path`); publicUrl(pointer.runtime_target_url, `${label}.runtime_target_url`); hash(pointer.sha256, `${label}.sha256`);
 }
 
-function parseStates(value: unknown): {
-  readonly unsupportedStates: readonly ['approach', 'pre_sit', 'sit_out', 'work', 'exit_sit', 'depart'];
-  readonly visualOnlyStateCompositions: Readonly<Record<Exclude<BridgeBayVisualPhase, 'empty'>, readonly BridgeBayComponentName[]>>;
-} {
+function parseStates(value: unknown): readonly ['approach', 'pre_sit', 'sit_out', 'work', 'exit_sit', 'depart'] {
   const expected = ['approach', 'pre_sit', 'sit_out', 'work', 'exit_sit', 'depart'] as const;
-  const compositions = {} as Record<Exclude<BridgeBayVisualPhase, 'empty'>, readonly BridgeBayComponentName[]>;
   const entries = array(value, 'states');
   if (entries.length !== expected.length) throw new Error('states must preserve all six Bridge Bay states.');
   for (const [index, stateValue] of entries.entries()) {
@@ -582,9 +556,8 @@ function parseStates(value: unknown): {
     stringArray(state.alpha_over_order, expectedComposition, `states[${index}].alpha_over_order`);
     if (state.runtime_supported !== false) throw new Error(`${expected[index]} must remain runtime_supported=false until a new accepted package enables it.`);
     string(state.production_visual_status, 'state.production_visual_status');
-    compositions[expected[index]] = expectedComposition;
   }
-  return { unsupportedStates: expected, visualOnlyStateCompositions: compositions };
+  return expected;
 }
 
 function parseOcclusionContract(value: unknown): void {

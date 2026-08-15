@@ -12,7 +12,7 @@ export interface OverloadStageDefinition {
   readonly trustChangePerGameHour: number;
 }
 
-/** All placeholder customer, revenue, trust, and overload balance values live here. */
+/** All first-pass customer, revenue, trust, and overload tuning values live here. */
 export interface GeneralCustomerCatalog {
   readonly basePromotion: number;
   readonly wordOfMouthPromotionPerCustomer: number;

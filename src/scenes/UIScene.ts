@@ -1,5 +1,19 @@
 import Phaser from 'phaser';
-import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
+import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
+import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import {
+  FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY,
+  type FacilityTileAtlasPackage,
+} from '../game/assets/FacilityTileAtlasPackage';
+import {
+  STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
+  type ParsedStandaloneRuntimePackages,
+} from '../game/assets/StandaloneRuntimePackages';
+import {
+  VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
+  type VisualProductionPackage,
+} from '../game/assets/VisualProductionPackage';
+import { OFFICE_GAME_RUNTIME_KEY, RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { Button } from '../ui/Button';
@@ -19,7 +33,7 @@ import { OverlaySurface } from '../ui/OverlaySurface';
 import { Panel } from '../ui/Panel';
 import { ResearchNodeButton } from '../ui/ResearchNodeButton';
 import { createResearchInspectorPresentation, createResearchTreeLayout } from '../ui/ResearchOverlayPresentation';
-import { FINANCE_WORKSPACE_TABS, createModelBlockCardStatLines, getFacilityTemplateAction, getOverloadStageLabel, getSystemWorkspaceMeta } from '../ui/SystemWorkspacePresentation';
+import { FINANCE_WORKSPACE_TABS, createFacilityLeaseLines, createModelBlockCardStatLines, getFacilityTemplateAction, getOverloadStageLabel, getSystemWorkspaceMeta } from '../ui/SystemWorkspacePresentation';
 import { createFacilityWorkspaceLayout, createServerWorkspaceLayout } from '../ui/SystemWorkspaceLayout';
 import { createUiIcon } from '../ui/UiIcon';
 import { UI_THEME } from '../ui/UiTheme';
@@ -29,16 +43,57 @@ import {
   MANAGEMENT_SCROLL_STEP,
   MANAGEMENT_VIEWPORT_BOTTOM,
   MANAGEMENT_VIEWPORT_TOP,
+  getManagementScrollIndicator,
   getManagementScrollLimit,
   isManagementControlFullyVisible,
 } from './ManagementLayout';
 import { captureManagementWheel } from './SceneInputPolicy';
-import { shouldStartEndingPresentation } from './EndingPresentation';
+import {
+  MONITOR_META_PACKAGE_REGISTRY_KEY,
+  type MonitorMetaPackage,
+} from '../game/assets/MonitorMetaPackage';
+import {
+  createEndingMonitorAssetPlan,
+  createEndingSequencePresentation,
+  shouldCompleteEndingAt,
+  shouldStartEndingPresentation,
+  type EndingMonitorAssetFrame,
+  type EndingSequencePresentation,
+} from './EndingPresentation';
+import {
+  completeEndingBeforeTitle,
+  EndingFlowRunIdentity,
+  persistEndingBeforePresentation,
+  retryCompletedEndingBeforeTitle,
+  type EndingFlowRunToken,
+} from './EndingPersistenceFlow';
+import {
+  MONITOR_STATIC_REFRESH_MS,
+  createMonitorScanlinePresentation,
+  createMonitorStaticSequence,
+  type MonitorStaticSequence,
+} from './MonitorPresentation';
+import type { OfficeScene } from './OfficeScene';
 import { PointerSafeRenderGate } from './PointerSafeRenderGate';
+import { SceneListenerLifecycle } from './SceneListenerLifecycle';
+import {
+  createCharacterCardPreview,
+  createEquipmentCardPreview,
+  createFacilityCardPreview,
+  createRackCardPreview,
+  createServerCardPreview,
+  type UiAssetPreview,
+  type UiAssetPreviewPackages,
+} from './UiAssetPreviewPresentation';
 
-/** Placeholder presentation timing only; it has no effect on game-time balance. */
-export const ENDING_PLACEHOLDER_DURATION_MS = 1_800;
 export const SIMULATION_PULSE_MILLISECONDS = 250;
+
+interface OfficeSelection {
+  readonly label: string;
+  readonly facilityId: string;
+  readonly itemId?: string;
+  readonly researcherId?: string;
+}
 
 export class UIScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
@@ -57,34 +112,50 @@ export class UIScene extends Phaser.Scene {
   private unsubscribe?: () => void;
   private lastRenderedStatus: OfficeGameDisplayModel['status'] | null = null;
   private readonly renderGate = new PointerSafeRenderGate();
+  private simulationPulseTimer?: Phaser.Time.TimerEvent;
+  private endingStaticTimer?: Phaser.Time.TimerEvent;
+  private readonly endingStaticSequences: MonitorStaticSequence[] = [];
+  private readonly endingTimers: Phaser.Time.TimerEvent[] = [];
+  private endingActive = false;
+  private endingPreparationActive = false;
+  private endingCompletionDispatched = false;
+  private readonly endingFlowRuns = new EndingFlowRunIdentity();
+  private endingFlowRunToken: EndingFlowRunToken = 0;
+  private readonly officeSelectionListenerLifecycle = new SceneListenerLifecycle();
 
   constructor() { super(SCENE_KEYS.ui); }
 
+  init(): void {
+    this.root = undefined;
+    this.lastRenderedStatus = null;
+    this.simulationPulseTimer = undefined;
+    this.endingStaticTimer = undefined;
+    this.endingStaticSequences.length = 0;
+    this.endingTimers.length = 0;
+    this.endingActive = false;
+    this.endingPreparationActive = false;
+    this.endingCompletionDispatched = false;
+    this.endingFlowRunToken = this.endingFlowRuns.beginRun();
+  }
+
   create(): void {
     this.runtime = this.registry.get(OFFICE_GAME_RUNTIME_KEY) as OfficeGameRuntime;
+    this.input.enabled = true;
     const office = this.scene.get(SCENE_KEYS.office);
-    office.events.on('office-selection', (selection: { readonly label: string; readonly facilityId: string; readonly itemId?: string; readonly researcherId?: string }) => {
-      this.selectedObjectLabel = selection.label;
-      this.selectedItem = selection.itemId === undefined ? null : { facilityId: selection.facilityId, itemId: selection.itemId, label: selection.label };
-      this.selectedResearcherId = selection.researcherId ?? null;
-      const view = this.runtime.getDisplayModel();
-      const item = selection.itemId === undefined ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((candidate) => candidate.itemId === selection.itemId);
-      this.tab = getManagementTabForOfficeSelection(this.tab, {
-        ...(selection.researcherId === undefined ? {} : { researcherId: selection.researcherId }),
-        ...(item === undefined ? {} : { item: { kind: item.kind, workforceEffectType: item.workforceEffect?.type } }),
-      });
-      this.workspaceOpen = true;
-      this.managementScroll = 0;
-      this.render();
-    });
+    this.officeSelectionListenerLifecycle.bind(
+      () => office.events.on('office-selection', this.handleOfficeSelection),
+      () => office.events.off('office-selection', this.handleOfficeSelection),
+    );
     this.unsubscribe = this.runtime.subscribe(() => this.render());
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
     this.input.keyboard?.on('keydown-ESC', this.handleEscape, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-ESC', this.handleEscape, this));
-    this.time.addEvent({
+    this.simulationPulseTimer = this.time.addEvent({
       delay: SIMULATION_PULSE_MILLISECONDS,
       loop: true,
-      callback: () => this.runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: SIMULATION_PULSE_MILLISECONDS }),
+      callback: () => {
+        if (!this.endingActive) this.runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: SIMULATION_PULSE_MILLISECONDS });
+      },
     });
     this.input.on('pointerup', () => {
       if (this.renderGate.release()) this.render();
@@ -99,20 +170,22 @@ export class UIScene extends Phaser.Scene {
   }
 
   private render(): void {
-    if (!this.renderGate.request(this.input.activePointer.primaryDown)) return;
     const view = this.runtime.getDisplayModel();
     const shouldStartEnding = shouldStartEndingPresentation(this.lastRenderedStatus, view.status);
-    if (view.status === 'ending' && !shouldStartEnding) return;
+    if (view.status === 'ending') {
+      this.lastRenderedStatus = view.status;
+      if (shouldStartEnding && !this.endingActive && !this.endingPreparationActive) this.prepareEndingPresentation();
+      return;
+    }
+    if (this.endingActive) return;
+    if (!this.renderGate.request(this.input.activePointer.primaryDown)) return;
     this.lastRenderedStatus = view.status;
     this.root?.destroy(true);
     const root = this.add.container(0, 0).setScrollFactor(0);
     this.root = root;
-    if (view.status === 'ending') {
-      this.renderEnding(root);
-      return;
-    }
-    if (view.status === 'completed' || view.status === 'bankrupt') {
-      this.renderTerminalState(root, view.status);
+    if (view.status === 'completed') return;
+    if (view.status === 'bankrupt') {
+      this.renderTerminalState(root);
       return;
     }
     if (!view.facilities.some((facility) => facility.id === this.activeFacilityId)) this.activeFacilityId = view.facilities[0]?.id ?? null;
@@ -126,40 +199,261 @@ export class UIScene extends Phaser.Scene {
     if (view.pendingConfirmation !== null) this.renderConfirmation(root, view);
   }
 
-  private renderEnding(root: Phaser.GameObjects.Container): void {
-    root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.98).setInteractive());
-    const glow = this.add.circle(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 40, 84, 0x4ee2c0, 0.22).setScale(0.2).setAlpha(0);
-    const title = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 45, '특이점에 도달했습니다', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '36px', color: '#c9fff3', fontStyle: 'bold', align: 'center',
-    }).setOrigin(0.5).setAlpha(0);
-    const subtitle = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 25, '회사의 연구가 새로운 경계를 열었습니다.', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: '#b7cae0', align: 'center',
-    }).setOrigin(0.5).setAlpha(0);
-    root.add([glow, title, subtitle]);
-    this.tweens.add({
-      targets: glow,
-      alpha: 0.8,
-      scale: 3.4,
-      duration: ENDING_PLACEHOLDER_DURATION_MS,
-      ease: 'Cubic.easeOut',
-    });
-    this.tweens.add({
-      targets: [title, subtitle],
-      alpha: 1,
-      duration: ENDING_PLACEHOLDER_DURATION_MS,
-      ease: 'Sine.easeInOut',
-      onComplete: () => this.runtime.dispatch({ type: 'ending/complete' }),
+  private beginEndingPresentation(): void {
+    this.endingActive = true;
+    this.input.enabled = false;
+    this.simulationPulseTimer?.remove(false);
+    this.simulationPulseTimer = undefined;
+    this.root?.destroy(true);
+
+    const root = this.add.container(0, 0).setScrollFactor(0);
+    this.root = root;
+    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+    const presentation = createEndingSequencePresentation(
+      GAME_WIDTH,
+      GAME_HEIGHT,
+      office.getEndingTargetSources(),
+    );
+    office.playEndingTargetSequence(presentation);
+    this.renderEndingMonitor(root, presentation);
+  }
+
+  private prepareEndingPresentation(): void {
+    if (this.endingPreparationActive || this.endingActive) return;
+    const runToken = this.endingFlowRunToken;
+    if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    this.endingPreparationActive = true;
+    this.input.enabled = false;
+    this.simulationPulseTimer?.remove(false);
+    this.simulationPulseTimer = undefined;
+    void persistEndingBeforePresentation(this.runtime, () => {
+      this.endingFlowRuns.runIfCurrent(runToken, () => this.beginEndingPresentation());
+    }).catch(() => {
+      this.endingFlowRuns.runIfCurrent(runToken, () => this.renderEndingPersistenceFailure('ending', runToken));
+    }).finally(() => {
+      this.endingFlowRuns.runIfCurrent(runToken, () => { this.endingPreparationActive = false; });
     });
   }
 
-  private renderTerminalState(root: Phaser.GameObjects.Container, status: 'completed' | 'bankrupt'): void {
-    root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.98).setInteractive());
-    const title = status === 'completed' ? '정상 완료' : '파산';
-    const description = status === 'completed' ? '특이점 연구를 완료했습니다.' : '회사를 더 이상 운영할 수 없습니다.';
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 25, title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '38px', color: status === 'completed' ? '#c9fff3' : '#ffbdc6', fontStyle: 'bold', align: 'center',
+  private renderEndingMonitor(
+    root: Phaser.GameObjects.Container,
+    presentation: EndingSequencePresentation,
+  ): void {
+    const resolution = this.runtimeAssetResolution();
+    const runtimePackage = this.registry.get(MONITOR_META_PACKAGE_REGISTRY_KEY) as MonitorMetaPackage | undefined;
+    if (runtimePackage === undefined) throw new Error('Required monitor-meta runtime package was not registered.');
+    const assetPlan = createEndingMonitorAssetPlan(runtimePackage, resolution);
+    const close = this.createEndingLiveMonitorLayer(assetPlan.staticFade.to, 0x51a9_17e3).setAlpha(0);
+    const mid = this.createEndingLiveMonitorLayer(assetPlan.monitorReveal.to, 0xb74d_28a1).setAlpha(0);
+    const wide = this.createEndingLiveMonitorLayer(assetPlan.roomReveal.to, 0x2cf6_9d85).setAlpha(0);
+    const wideBlack = this.createEndingMonitorBitmapLayer(assetPlan.powerOff.to).setAlpha(0);
+    root.add([close, mid, wide, wideBlack]);
+    const drawStatic = () => {
+      close.emit('ending-static-draw');
+      mid.emit('ending-static-draw');
+      wide.emit('ending-static-draw');
+    };
+    drawStatic();
+    this.endingStaticTimer = this.time.addEvent({ delay: MONITOR_STATIC_REFRESH_MS, loop: true, callback: drawStatic });
+    this.tweens.add({
+      targets: close,
+      alpha: 1,
+      delay: presentation.timeline.staticFade.startMs,
+      duration: presentation.timeline.staticFade.durationMs,
+      ease: 'Sine.easeIn',
+    });
+    this.scheduleEndingCallback(presentation.timeline.monitorReveal.startMs, () => {
+      this.tweens.add({
+        targets: close,
+        alpha: 0,
+        duration: presentation.timeline.monitorReveal.durationMs,
+        ease: 'Sine.easeInOut',
+      });
+      this.tweens.add({
+        targets: mid,
+        alpha: 1,
+        duration: presentation.timeline.monitorReveal.durationMs,
+        ease: 'Sine.easeInOut',
+      });
+    });
+    this.scheduleEndingCallback(presentation.timeline.roomReveal.startMs, () => {
+      this.tweens.add({
+        targets: mid,
+        alpha: 0,
+        duration: presentation.timeline.roomReveal.durationMs,
+        ease: 'Sine.easeInOut',
+      });
+      this.tweens.add({
+        targets: wide,
+        alpha: 1,
+        duration: presentation.timeline.roomReveal.durationMs,
+        ease: 'Sine.easeInOut',
+      });
+    });
+    this.scheduleEndingCallback(presentation.timeline.powerOff.startMs, () => {
+      this.stopEndingStatic();
+      close.setVisible(false);
+      mid.setVisible(false);
+      wide.setVisible(false);
+      wideBlack.setAlpha(1);
+    });
+    this.scheduleEndingCallback(presentation.timeline.completionAtMs, () => {
+      if (this.endingCompletionDispatched || !shouldCompleteEndingAt(presentation.timeline.totalDurationMs, presentation)) return;
+      const runToken = this.endingFlowRunToken;
+      if (!this.endingFlowRuns.isCurrent(runToken)) return;
+      this.endingCompletionDispatched = true;
+      void completeEndingBeforeTitle(this.runtime, () => {
+        this.endingFlowRuns.runIfCurrent(runToken, () => this.returnToTitle(runToken));
+      }).then((result) => {
+        this.endingFlowRuns.runIfCurrent(runToken, () => {
+          if (!result.accepted) this.endingCompletionDispatched = false;
+        });
+      }).catch(() => {
+        this.endingFlowRuns.runIfCurrent(runToken, () => {
+          this.endingCompletionDispatched = false;
+          this.renderEndingPersistenceFailure('completed', runToken);
+        });
+      });
+    });
+  }
+
+  private renderEndingPersistenceFailure(phase: 'ending' | 'completed', runToken: EndingFlowRunToken): void {
+    if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    this.input.enabled = true;
+    this.root?.destroy(true);
+    const root = this.add.container(0, 0).setScrollFactor(0);
+    this.root = root;
+    root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x020407, 0.98).setInteractive());
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 38, '세이브 저장에 실패했습니다', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 30, description, {
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, '진행 상태를 보호하기 위해 타이틀로 이동하지 않았습니다.', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#b7cae0', align: 'center',
+    }).setOrigin(0.5));
+    root.add(new Button(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 66, {
+      label: '저장 다시 시도',
+      width: 220,
+      height: 40,
+      tone: 'accent',
+      onClick: () => {
+        if (!this.endingFlowRuns.isCurrent(runToken)) return;
+        if (phase === 'ending') {
+          this.prepareEndingPresentation();
+          return;
+        }
+        this.input.enabled = false;
+        void retryCompletedEndingBeforeTitle(this.runtime, () => {
+          this.endingFlowRuns.runIfCurrent(runToken, () => this.returnToTitle(runToken));
+        }).catch(() => {
+          this.endingFlowRuns.runIfCurrent(runToken, () => this.renderEndingPersistenceFailure('completed', runToken));
+        });
+      },
+    }));
+  }
+
+  private returnToTitle(runToken: EndingFlowRunToken): void {
+    if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    this.scene.stop(SCENE_KEYS.office);
+    this.scene.start(SCENE_KEYS.mainMenu);
+  }
+
+  private createEndingMonitorBitmapLayer(frame: EndingMonitorAssetFrame): Phaser.GameObjects.Container {
+    if (!this.textures.exists(frame.textureKey)) {
+      throw new Error(`Required ending monitor texture '${frame.textureKey}' was not preloaded.`);
+    }
+    return this.add.container(0, 0, [
+      this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x020407, 1),
+      this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, frame.textureKey).setScale(frame.displayScale),
+    ]);
+  }
+
+  private createEndingLiveMonitorLayer(frame: EndingMonitorAssetFrame, seed: number): Phaser.GameObjects.Container {
+    const layer = this.createEndingMonitorBitmapLayer(frame);
+    const screen = frame.screenRect1x;
+    const signal = this.add.graphics();
+    signal.fillStyle(0x030b11, 0.78);
+    signal.fillRect(screen.x, screen.y, screen.width, screen.height);
+    signal.fillStyle(0x163647, 0.24);
+    signal.fillRect(screen.x + 1, screen.y + 1, screen.width - 2, screen.height - 2);
+    layer.add(signal);
+    const staticGraphics = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    layer.add(staticGraphics);
+    const scanlines = this.add.graphics();
+    scanlines.lineStyle(1, 0x071018, 0.46);
+    for (const y of createMonitorScanlinePresentation(screen)) {
+      scanlines.lineBetween(screen.x + 1, y, screen.x + screen.width - 1, y);
+    }
+    layer.add(scanlines);
+    const sequence = createMonitorStaticSequence(seed);
+    this.endingStaticSequences.push(sequence);
+    layer.on('ending-static-draw', () => {
+      if (!staticGraphics.active) return;
+      const staticFrame = sequence.next(screen);
+      if (staticFrame === null) return;
+      staticGraphics.clear();
+      staticGraphics.fillStyle(0xa9e4ef, 0.2 + staticFrame.flickerAlpha * 4);
+      staticGraphics.fillRect(screen.x + 1, screen.y + 1, screen.width - 2, screen.height - 2);
+      for (const segment of staticFrame.segments) {
+        staticGraphics.fillStyle(segment.tone === 'cool' ? 0x54cbe9 : 0xeaf8fa, Math.min(0.72, segment.alpha * 3.4));
+        staticGraphics.fillRect(segment.x, segment.y, segment.width, segment.height);
+      }
+    });
+    return layer;
+  }
+
+  private scheduleEndingCallback(atMs: number, callback: () => void): void {
+    if (atMs === 0) {
+      callback();
+      return;
+    }
+    this.endingTimers.push(this.time.delayedCall(atMs, callback));
+  }
+
+  private stopEndingStatic(): void {
+    for (const sequence of this.endingStaticSequences) sequence.stop();
+    this.endingStaticSequences.length = 0;
+    this.endingStaticTimer?.remove(false);
+    this.endingStaticTimer = undefined;
+  }
+
+  private readonly handleOfficeSelection = (selection: OfficeSelection): void => {
+    this.selectedObjectLabel = selection.label;
+    this.selectedItem = selection.itemId === undefined ? null : { facilityId: selection.facilityId, itemId: selection.itemId, label: selection.label };
+    this.selectedResearcherId = selection.researcherId ?? null;
+    const view = this.runtime.getDisplayModel();
+    const item = selection.itemId === undefined ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((candidate) => candidate.itemId === selection.itemId);
+    this.tab = getManagementTabForOfficeSelection(this.tab, {
+      ...(selection.researcherId === undefined ? {} : { researcherId: selection.researcherId }),
+      ...(item === undefined ? {} : { item: { kind: item.kind, workforceEffectType: item.workforceEffect?.type } }),
+    });
+    this.workspaceOpen = true;
+    this.managementScroll = 0;
+    this.render();
+  };
+
+  private dispose(): void {
+    this.endingFlowRuns.invalidate(this.endingFlowRunToken);
+    this.officeSelectionListenerLifecycle.dispose();
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+    this.simulationPulseTimer?.remove(false);
+    this.simulationPulseTimer = undefined;
+    this.stopEndingStatic();
+    for (const timer of this.endingTimers) timer.remove(false);
+    this.endingTimers.length = 0;
+    this.root = undefined;
+    this.endingActive = false;
+    this.endingPreparationActive = false;
+    this.endingCompletionDispatched = false;
+    this.input.enabled = true;
+  }
+
+  private renderTerminalState(root: Phaser.GameObjects.Container): void {
+    root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.98).setInteractive());
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 25, '파산', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '38px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
+    }).setOrigin(0.5));
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 30, '회사를 더 이상 운영할 수 없습니다.', {
       fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: '#b7cae0', align: 'center',
     }).setOrigin(0.5));
   }
@@ -405,6 +699,14 @@ export class UIScene extends Phaser.Scene {
       case 'contracts': this.contracts(content, view, contentY); break;
       case 'loans': this.loans(content, view, contentY); break;
     }
+    const scrollIndicator = getManagementScrollIndicator(this.managementContentHeight(view), this.managementScroll);
+    if (scrollIndicator !== null) {
+      const scrollBar = this.add.graphics();
+      const scrollX = workspace.right - 9;
+      scrollBar.fillStyle(UI_THEME.color.surface300, 0.78).fillRoundedRect(scrollX - 2, scrollIndicator.trackTop, 4, scrollIndicator.trackHeight, 2);
+      scrollBar.fillStyle(UI_THEME.color.primary600, 0.88).fillRoundedRect(scrollX - 3, scrollIndicator.thumbTop, 6, scrollIndicator.thumbHeight, 3);
+      root.add(scrollBar);
+    }
   }
 
   private renderSystemContextBand(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, menu: Exclude<ReturnType<typeof getPrimaryMenuForManagementTab>, 'research'>, left: number, centerY: number, width: number): void {
@@ -470,6 +772,8 @@ export class UIScene extends Phaser.Scene {
 
   private facility(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     const releasable = view.facilities.filter((facility) => facility.releasable);
+    const previewPackages = this.uiAssetPreviewPackages();
+    const assetResolution = this.runtimeAssetResolution();
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: view.facilityTemplates.length,
       releasableFacilityCount: releasable.length,
@@ -483,8 +787,12 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.facilityCardsTop + Math.floor(index / 3) * 92;
       if (!this.workspaceItemFullyVisible(top, 76)) return;
       this.workspaceCard(root, left, top, 368, 76);
-      this.workspaceText(root, left + 16, top + 13, template.label, 12, UI_THEME.text.strong, 184, 20, true);
-      this.workspaceText(root, left + 16, top + 37, `월세 ${template.monthlyRent.toLocaleString()} C${template.contractCost === null ? ' · 기본 시설' : ` · 계약 ${template.contractCost.toLocaleString()} C`}`, 10, UI_THEME.text.muted, 210, 20);
+      const preview = createFacilityCardPreview(previewPackages, template.id, assetResolution, { x: left + 8, y: top + 8, width: 76, height: 60 });
+      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 8, width: 76, height: 60 });
+      const textLeft = preview === null ? left + 16 : left + 96;
+      const leaseLines = createFacilityLeaseLines(template.monthlyRent, template.contractCost);
+      this.workspaceText(root, textLeft, top + 9, template.label, 12, UI_THEME.text.strong, preview === null ? 184 : 134, 20, true);
+      this.workspaceText(root, textLeft, top + 31, leaseLines.join('\n'), 9, UI_THEME.text.muted, preview === null ? 210 : 134, 36);
       const action = getFacilityTemplateAction(template.id, view.facilities, this.activeFacilityId);
       this.workspaceButton(root, left + 294, top + 38, action.label, () => {
         if (action.kind === 'contract') this.runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: template.id, facilityId: `${template.id}-${this.nextGeneratedId++}` });
@@ -498,7 +806,9 @@ export class UIScene extends Phaser.Scene {
         const top = y + layout.operatingCardsTop! + Math.floor(index / 3) * 76;
         if (!this.workspaceItemFullyVisible(top, 60)) return;
         this.workspaceCard(root, left, top, 368, 60);
-        this.workspaceText(root, left + 16, top + 20, facility.label, 12, UI_THEME.text.strong, 130, 20, true);
+        const preview = createFacilityCardPreview(previewPackages, facility.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 46 });
+        this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 46 });
+        this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 20, facility.label, 12, UI_THEME.text.strong, preview === null ? 130 : 116, 20, true);
         this.workspaceButton(root, left + 226, top + 30, '보기', () => this.selectFacility(facility.id), 'ghost', 80, 28);
         this.workspaceButton(root, left + 316, top + 30, '해지', () => this.runtime.dispatch({ type: 'facility/release', facilityId: facility.id }), 'danger', 80, 28);
       });
@@ -507,7 +817,16 @@ export class UIScene extends Phaser.Scene {
       const selectedTop = y + layout.selectedCardTop;
       if (this.workspaceItemFullyVisible(selectedTop, 58)) {
         this.workspaceCard(root, 56, selectedTop, 1168, 58, 'selected');
-        this.workspaceText(root, 74, selectedTop + 19, `선택한 장비 · ${this.selectedItem.label}`, 12, UI_THEME.text.strong, 500, 20, true);
+        const selectedEquipment = view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === this.selectedItem?.itemId);
+        const preview = selectedEquipment === undefined ? null : createEquipmentCardPreview(
+          previewPackages,
+          selectedEquipment.visualKey,
+          assetResolution,
+          { x: 64, y: selectedTop + 7, width: 46, height: 44 },
+          selectedEquipment.workforceEffect?.type === 'research-seat' ? 'research-seat-empty' : 'auto',
+        );
+        this.workspaceAssetPreview(root, preview, { x: 64, y: selectedTop + 7, width: 46, height: 44 });
+        this.workspaceText(root, preview === null ? 74 : 122, selectedTop + 19, `선택한 장비 · ${this.selectedItem.label}`, 12, UI_THEME.text.strong, 760, 20, true);
         this.workspaceButton(root, 1038, selectedTop + 29, '이동', () => this.selectMove(this.selectedItem!.itemId), 'primary', 86, 30);
         this.workspaceButton(root, 1134, selectedTop + 29, '회수', () => this.runtime.dispatch({ type: 'facility/remove-item', facilityId: this.selectedItem!.facilityId, itemId: this.selectedItem!.itemId }), 'danger', 86, 30);
       }
@@ -518,8 +837,17 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.purchaseCardsTop + Math.floor(index / 3) * 82;
       if (!this.workspaceItemFullyVisible(top, 66)) return;
       this.workspaceCard(root, left, top, 368, 66);
-      this.workspaceText(root, left + 16, top + 13, item.label, 12, UI_THEME.text.strong, 180, 20, true);
-      this.workspaceText(root, left + 16, top + 38, `${item.cost.toLocaleString()} C · ${this.inventoryKindLabel(item.kind)}`, 10, UI_THEME.text.muted, 190, 18);
+      const preview = createEquipmentCardPreview(
+        previewPackages,
+        item.definitionId,
+        assetResolution,
+        { x: left + 7, y: top + 7, width: 54, height: 52 },
+        item.workforceEffect?.type === 'research-seat' ? 'research-seat-empty' : 'auto',
+      );
+      this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 54, height: 52 });
+      const textLeft = preview === null ? left + 16 : left + 72;
+      this.workspaceText(root, textLeft, top + 13, item.label, 12, UI_THEME.text.strong, preview === null ? 180 : 156, 20, true);
+      this.workspaceText(root, textLeft, top + 38, `${item.cost.toLocaleString()} C · ${this.inventoryKindLabel(item.kind)}`, 10, UI_THEME.text.muted, preview === null ? 190 : 156, 18);
       this.workspaceButton(root, left + 300, top + 33, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: item.definitionId, itemId: `${item.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 104, 30);
     });
     this.workspaceText(root, 56, y + layout.inventoryTitle, '보유 장비', 14, UI_THEME.text.strong, 500, 24, true);
@@ -529,7 +857,15 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.inventoryCardsTop + Math.floor(index / 3) * 72;
       if (!this.workspaceItemFullyVisible(top, 58)) return;
       this.workspaceCard(root, left, top, 368, 58);
-      this.workspaceText(root, left + 16, top + 19, item.label, 12, UI_THEME.text.strong, 150, 20, true);
+      const preview = createEquipmentCardPreview(
+        previewPackages,
+        item.definitionId,
+        assetResolution,
+        { x: left + 7, y: top + 7, width: 46, height: 44 },
+        item.workforceEffect?.type === 'research-seat' ? 'research-seat-empty' : 'auto',
+      );
+      this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 44 });
+      this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 19, item.label, 12, UI_THEME.text.strong, preview === null ? 150 : 108, 20, true);
       if (item.footprint !== undefined) this.workspaceButton(root, left + 226, top + 29, '배치', () => this.selectPlacement(item.id), 'primary', 80, 28);
       this.workspaceButton(root, left + 316, top + 29, '판매', () => this.runtime.dispatch({ type: 'facility/sell-item', itemId: item.id }), 'danger', 80, 28);
     });
@@ -537,6 +873,8 @@ export class UIScene extends Phaser.Scene {
 
   private servers(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     const inventoryRacks = view.inventory.filter((item) => item.kind === 'server-rack');
+    const previewPackages = this.uiAssetPreviewPackages();
+    const assetResolution = this.runtimeAssetResolution();
     const selectedRack = this.selectedItem === null ? undefined : view.server.racks.find((rack) => rack.itemId === this.selectedItem?.itemId);
     const targetRack = selectedRack ?? view.server.racks[0];
     const looseServers = view.inventory.filter((item) => item.kind === 'server');
@@ -555,8 +893,11 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.rackTemplateCardsTop + Math.floor(index / 4) * 96;
       if (!this.workspaceItemFullyVisible(top, 80)) return;
       this.workspaceCard(root, left, top, 268, 80);
-      this.workspaceText(root, left + 14, top + 12, rack.label, 12, UI_THEME.text.strong, 150, 20, true);
-      this.workspaceText(root, left + 14, top + 36, `${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height} 타일\n${rack.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, 130, 36);
+      const preview = createRackCardPreview(previewPackages, rack.definitionId, assetResolution, { x: left + 8, y: top + 9, width: 54, height: 62 });
+      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 9, width: 54, height: 62 });
+      const textLeft = preview === null ? left + 14 : left + 70;
+      this.workspaceText(root, textLeft, top + 12, rack.label, 12, UI_THEME.text.strong, preview === null ? 150 : 98, 20, true);
+      this.workspaceText(root, textLeft, top + 36, `${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height} 타일\n${rack.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, preview === null ? 130 : 98, 36);
       this.workspaceButton(root, left + 212, top + 40, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 84, 30);
     });
     this.workspaceText(root, 56, y + layout.serverCatalogTitle, '서버 카탈로그', 14, UI_THEME.text.strong, 500, 24, true);
@@ -565,8 +906,11 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.serverTemplateCardsTop + Math.floor(index / 3) * 100;
       if (!this.workspaceItemFullyVisible(top, 84)) return;
       this.workspaceCard(root, left, top, 368, 84);
-      this.workspaceText(root, left + 16, top + 13, server.label, 12, UI_THEME.text.strong, 170, 20, true);
-      this.workspaceText(root, left + 16, top + 38, `${server.requiredU}U · +${server.capacityPerDay.toLocaleString()} /일\n전력 ${server.monthlyElectricity.toLocaleString()} C/월 · ${server.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, 220, 38);
+      const preview = createServerCardPreview(previewPackages, server.definitionId, assetResolution, { x: left + 9, y: top + 11, width: 70, height: 62 });
+      this.workspaceAssetPreview(root, preview, { x: left + 9, y: top + 11, width: 70, height: 62 });
+      const textLeft = preview === null ? left + 16 : left + 90;
+      this.workspaceText(root, textLeft, top + 13, server.label, 12, UI_THEME.text.strong, preview === null ? 170 : 164, 20, true);
+      this.workspaceText(root, textLeft, top + 38, `${server.requiredU}U · +${server.capacityPerDay.toLocaleString()} /일\n전력 ${server.monthlyElectricity.toLocaleString()} C/월 · ${server.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, preview === null ? 220 : 166, 38);
       this.workspaceButton(root, left + 306, top + 42, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 92, 30);
     });
     if (layout.inventoryRackTitle !== null && layout.inventoryRackCardsTop !== null) {
@@ -576,7 +920,9 @@ export class UIScene extends Phaser.Scene {
         const top = y + layout.inventoryRackCardsTop! + Math.floor(index / 3) * 66;
         if (!this.workspaceItemFullyVisible(top, 52)) return;
         this.workspaceCard(root, left, top, 368, 52);
-        this.workspaceText(root, left + 16, top + 16, rack.label, 12, UI_THEME.text.strong, 180, 20, true);
+        const preview = createRackCardPreview(previewPackages, rack.definitionId, assetResolution, { x: left + 7, y: top + 6, width: 44, height: 40 });
+        this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 6, width: 44, height: 40 });
+        this.workspaceText(root, preview === null ? left + 16 : left + 62, top + 16, rack.label, 12, UI_THEME.text.strong, preview === null ? 180 : 174, 20, true);
         this.workspaceButton(root, left + 306, top + 26, '시설에 배치', () => this.selectPlacement(rack.id), 'primary', 112, 28);
       });
     }
@@ -589,8 +935,11 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.placedRackCardsTop + Math.floor(index / 3) * 76;
       if (!this.workspaceItemFullyVisible(top, 60)) return;
       this.workspaceCard(root, left, top, 368, 60, rack.itemId === targetRack?.itemId ? 'selected' : 'normal');
-      this.workspaceText(root, left + 16, top + 12, template?.label ?? '서버 랙', 12, UI_THEME.text.strong, 168, 20, true);
-      this.workspaceText(root, left + 16, top + 36, `${facility?.label ?? '시설'} · ${rack.usedU}/${rack.totalU}U`, 10, UI_THEME.text.muted, 190, 18);
+      const preview = createRackCardPreview(previewPackages, rack.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 46 });
+      this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 46 });
+      const textLeft = preview === null ? left + 16 : left + 66;
+      this.workspaceText(root, textLeft, top + 12, template?.label ?? '서버 랙', 12, UI_THEME.text.strong, preview === null ? 168 : 174, 20, true);
+      this.workspaceText(root, textLeft, top + 36, `${facility?.label ?? '시설'} · ${rack.usedU}/${rack.totalU}U`, 10, UI_THEME.text.muted, preview === null ? 190 : 174, 18);
       this.workspaceButton(root, left + 306, top + 30, rack.itemId === targetRack?.itemId ? '설치 대상' : '선택', () => { this.selectedItem = { facilityId: rack.facilityId, itemId: rack.itemId, label: template?.label ?? '서버 랙' }; this.render(); }, rack.itemId === targetRack?.itemId ? 'primary' : 'ghost', 104, 28);
     });
     looseServers.forEach((server, index) => {
@@ -598,7 +947,9 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.looseServerCardsTop + Math.floor(index / 3) * 66;
       if (!this.workspaceItemFullyVisible(top, 52)) return;
       this.workspaceCard(root, left, top, 368, 52);
-      this.workspaceText(root, left + 16, top + 16, server.label, 12, UI_THEME.text.strong, 170, 20, true);
+      const preview = createServerCardPreview(previewPackages, server.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 38 });
+      this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 38 });
+      this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 16, server.label, 12, UI_THEME.text.strong, preview === null ? 170 : 174, 20, true);
       this.workspaceButton(root, left + 306, top + 26, targetRack === undefined ? '랙 필요' : '설치', () => { if (targetRack !== undefined) this.runtime.dispatch({ type: 'server/install', serverItemId: server.id, rackItemId: targetRack.itemId }); }, targetRack === undefined ? 'ghost' : 'primary', 104, 28, targetRack !== undefined);
     });
     installed.forEach((server, index) => {
@@ -607,13 +958,17 @@ export class UIScene extends Phaser.Scene {
       const top = y + layout.installedServerCardsTop + Math.floor(index / 3) * 66;
       if (!this.workspaceItemFullyVisible(top, 52)) return;
       this.workspaceCard(root, left, top, 368, 52);
-      this.workspaceText(root, left + 16, top + 16, template?.label ?? '설치 서버', 12, UI_THEME.text.strong, 170, 20, true);
+      const preview = createServerCardPreview(previewPackages, server.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 38 });
+      this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 38 });
+      this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 16, template?.label ?? '설치 서버', 12, UI_THEME.text.strong, preview === null ? 170 : 174, 20, true);
       this.workspaceButton(root, left + 306, top + 26, '제거', () => this.runtime.dispatch({ type: 'server/remove', serverItemId: server.serverItemId }), 'danger', 104, 28);
     });
   }
 
   private staff(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     let cursor = y;
+    const previewPackages = this.uiAssetPreviewPackages();
+    const assetResolution = this.runtimeAssetResolution();
     this.workspaceText(root, 56, cursor, '모집 후보', 14, UI_THEME.text.strong, 500, 24, true);
     cursor += 30;
     if (view.workforce.candidates.length === 0) this.workspaceText(root, 56, cursor + 12, '현재 모집 후보가 없습니다. 후보 다시 찾기를 이용하세요.', 12, UI_THEME.text.muted, 700, 24);
@@ -622,8 +977,11 @@ export class UIScene extends Phaser.Scene {
       const top = cursor + Math.floor(index / 3) * 104;
       if (!this.workspaceItemFullyVisible(top, 88)) return;
       this.workspaceCard(root, left, top, 368, 88);
-      this.workspaceText(root, left + 16, top + 13, `후보 ${String.fromCharCode(65 + index)}`, 12, UI_THEME.text.strong, 160, 20, true);
-      this.workspaceText(root, left + 16, top + 39, `랭크 ${candidate.rank} · 연구력 ${candidate.researchPower} RP\n월 급여 ${candidate.monthlySalary.toLocaleString()} C`, 10, UI_THEME.text.muted, 190, 36);
+      const preview = createCharacterCardPreview(previewPackages, assetResolution, 'candidate', candidate.id, { x: left + 8, y: top + 8, width: 70, height: 72 });
+      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 8, width: 70, height: 72 });
+      const textLeft = preview === null ? left + 16 : left + 90;
+      this.workspaceText(root, textLeft, top + 13, `후보 ${String.fromCharCode(65 + index)}`, 12, UI_THEME.text.strong, preview === null ? 160 : 154, 20, true);
+      this.workspaceText(root, textLeft, top + 39, `랭크 ${candidate.rank} · 연구력 ${candidate.researchPower} RP\n월 급여 ${candidate.monthlySalary.toLocaleString()} C`, 10, UI_THEME.text.muted, preview === null ? 190 : 166, 36);
       this.workspaceButton(root, left + 304, top + 44, '채용', () => this.runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: `researcher-${this.nextGeneratedId++}` }), 'primary', 96, 32, view.workforce.researchers.length < view.workforce.hiringCapacity);
     });
     cursor += Math.max(1, Math.ceil(view.workforce.candidates.length / 3)) * 104 + 14;
@@ -638,8 +996,11 @@ export class UIScene extends Phaser.Scene {
       if (!this.workspaceItemFullyVisible(top, 82)) return;
       const selected = researcher.id === this.selectedResearcherId;
       this.workspaceCard(root, left, top, 568, 82, selected ? 'selected' : 'normal');
-      this.workspaceText(root, left + 16, top + 13, `연구원 ${String(index + 1).padStart(2, '0')}`, 12, UI_THEME.text.strong, 150, 20, true);
-      this.workspaceText(root, left + 16, top + 38, `랭크 ${researcher.rank} · 연구력 ${researcher.researchPower} RP · 월 급여 ${researcher.monthlySalary.toLocaleString()} C\n${researcher.assignment === null ? '좌석 미배치' : '연구 좌석 배치 완료'}`, 10, UI_THEME.text.muted, 270, 38);
+      const preview = createCharacterCardPreview(previewPackages, assetResolution, researcher.assignment === null ? 'researcher-unassigned' : 'researcher-assigned', researcher.id, { x: left + 8, y: top + 7, width: 70, height: 68 });
+      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 7, width: 70, height: 68 });
+      const textLeft = preview === null ? left + 16 : left + 90;
+      this.workspaceText(root, textLeft, top + 13, `연구원 ${String(index + 1).padStart(2, '0')}`, 12, UI_THEME.text.strong, preview === null ? 150 : 250, 20, true);
+      this.workspaceText(root, textLeft, top + 38, `랭크 ${researcher.rank} · 연구력 ${researcher.researchPower} RP · 월 급여 ${researcher.monthlySalary.toLocaleString()} C\n${researcher.assignment === null ? '좌석 미배치' : '연구 좌석 배치 완료'}`, 10, UI_THEME.text.muted, preview === null ? 270 : 252, 38);
       const canAssign = researcher.assignment === null && firstSeat !== undefined;
       this.workspaceButton(root, left + 418, top + 41, researcher.assignment === null ? firstSeat === undefined ? '좌석 필요' : '좌석 배치' : '좌석 해제', () => researcher.assignment === null ? firstSeat === undefined ? undefined : this.runtime.dispatch({ type: 'workforce/assign-seat', researcherId: researcher.id, seatItemId: firstSeat.itemId }) : this.runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: researcher.id }), 'ghost', 112, 30, researcher.assignment !== null || canAssign);
       this.workspaceButton(root, left + 514, top + 41, '해고', () => this.runtime.dispatch({ type: 'workforce/dismiss', researcherId: researcher.id }), 'danger', 72, 30);
@@ -822,6 +1183,18 @@ export class UIScene extends Phaser.Scene {
     graphics.lineStyle(1, tone === 'selected' ? UI_THEME.color.primary600 : tone === 'warning' ? UI_THEME.color.warning : UI_THEME.color.surface300, 1).strokeRoundedRect(left, top, width, height, 12);
     root.add(graphics);
   }
+  private workspaceAssetPreview(
+    root: Phaser.GameObjects.Container,
+    preview: UiAssetPreview | null,
+    bounds: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
+  ): void {
+    if (preview === null || preview.layers.some((layer) => !this.textures.exists(layer.textureKey))) return;
+    const tile = this.add.graphics();
+    tile.fillStyle(UI_THEME.color.chrome900, 0.085).fillRoundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 9);
+    tile.lineStyle(1, UI_THEME.color.primary600, 0.2).strokeRoundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 9);
+    root.add(tile);
+    root.add(preview.layers.map((layer) => this.add.image(preview.x, preview.y, layer.textureKey, layer.frame).setScale(preview.scale).setAlpha(0.96)));
+  }
   private workspaceText(root: Phaser.GameObjects.Container, x: number, y: number, value: string, size: number, color: string, width: number, height: number, bold = false): void {
     if (y < MANAGEMENT_VIEWPORT_TOP || y + height > MANAGEMENT_VIEWPORT_BOTTOM) return;
     root.add(this.add.text(x, y, value, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal', lineSpacing: 3, wordWrap: { width } }));
@@ -832,6 +1205,17 @@ export class UIScene extends Phaser.Scene {
   }
   private inventoryKindLabel(kind: string): string {
     return kind === 'furniture' ? '사무 가구' : kind === 'server-rack' ? '서버 랙' : kind === 'server' ? '서버 장비' : '장비';
+  }
+  private uiAssetPreviewPackages(): UiAssetPreviewPackages {
+    return {
+      facilityTiles: (this.registry.get(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY) as FacilityTileAtlasPackage | undefined) ?? null,
+      visualProduction: (this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined) ?? null,
+      researchSeat: (this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined) ?? null,
+      standalone: (this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined) ?? null,
+    };
+  }
+  private runtimeAssetResolution(): RuntimeAssetResolution {
+    return this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) === '2x' ? '2x' : '1x';
   }
   private button(root: Phaser.GameObjects.Container, x: number, y: number, label: string, onClick: () => void, tone: 'normal' | 'accent' | 'danger', width = 100, height = 28): void {
     const isContentButton = root === this.managementContent;

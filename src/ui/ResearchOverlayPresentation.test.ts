@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createResearchDescription,
   createResearchInspectorPresentation,
   createResearchTreeLayout,
   type ResearchOverlayNode,
@@ -19,6 +20,16 @@ const node = (input: Partial<ResearchOverlayNode> & Pick<ResearchOverlayNode, 'i
 });
 
 describe('research overlay presentation', () => {
+  it('builds durable player-facing research copy from content, phase, and branch data', () => {
+    expect(createResearchDescription(node({ id: 'foundation-common', label: '연구 프로토콜', phase: 'foundation', branch: 'common' }))).toBe(
+      "‘연구 프로토콜’ 연구는 핵심 인프라와 모델 기반을 다져 이후 성장 경로를 엽니다. 회사 전체가 공유하는 기반 역량을 강화합니다.",
+    );
+    expect(createResearchDescription(node({ id: 'maturity-trust', label: '검증 자동화', phase: 'maturity', branch: 'trust' }))).toBe(
+      "‘검증 자동화’ 연구는 축적한 기술을 정교하게 결합해 고도화된 성능을 만듭니다. 정확성과 신뢰도를 높여 지속 가능한 서비스를 만듭니다.",
+    );
+    expect(createResearchDescription(node({ id: 'custom', label: '새 연구', phase: 'custom-phase', branch: 'custom-branch' }))).not.toContain('교체');
+  });
+
   it('lays out every phase in columns, keeps nodes in bounds, and preserves prerequisite connections', () => {
     const nodes = [
       node({ id: 'start', label: '시작', phase: 'introduction', status: 'completed' }),
@@ -69,6 +80,7 @@ describe('research overlay presentation', () => {
         { id: 'missing', label: 'missing', completed: false },
       ],
       rewards: ['서버 용량 +10%'],
+      description: "‘고급 연구’ 연구는 핵심 인프라와 모델 기반을 다져 이후 성장 경로를 엽니다. 회사 전체가 공유하는 기반 역량을 강화합니다.",
     });
   });
 

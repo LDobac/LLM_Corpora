@@ -1,0 +1,1069 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "visual-production-package",
+  "packageRevision": "visual-production-r01",
+  "status": "first-pass-integrated",
+  "authoritySha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+  "projection": {
+    "tileBasis1x": [
+      64,
+      32
+    ],
+    "sourceBasis1x": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtimeBasis1x": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "characterStandingHeight1x": 80,
+    "bodyShadowBaked": false
+  },
+  "facilityShells": [
+    {
+      "visualKey": "home",
+      "stableAssetId": "facility/home-shell",
+      "footprint": [
+        6,
+        5
+      ],
+      "origin1x": [
+        207.999928,
+        109.163704
+      ],
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility/home-shell::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/home_1x.png",
+          "sha256": "D3109A004C2B2B7B8E6B249CDF8042DC973A6FCA0AE0B3635E409351EAFFD6C5",
+          "dimensions": [
+            448,
+            320
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility/home-shell::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/home_2x.png",
+          "sha256": "F2B0396646E09CFEFF76EEF0DE496B784076FA9F5E3794471E7AA6C1AF13E4FA",
+          "dimensions": [
+            896,
+            640
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "starter-office",
+      "stableAssetId": "facility/starter-office-shell",
+      "footprint": [
+        10,
+        8
+      ],
+      "origin1x": [
+        304.000122,
+        109.163735
+      ],
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility/starter-office-shell::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/starter-office_1x.png",
+          "sha256": "6CB13067560DB0E3F97E2756A5D87BE81ADB3388085CDF327C3C665D38E44ED7",
+          "dimensions": [
+            672,
+            432
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility/starter-office-shell::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/starter-office_2x.png",
+          "sha256": "89340F3F1C37D3081D8448827D7933A7E08C0B561D252FAE8255DD33157EA14A",
+          "dimensions": [
+            1344,
+            864
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "expansion-office",
+      "stableAssetId": "facility/expansion-office-shell",
+      "footprint": [
+        14,
+        10
+      ],
+      "origin1x": [
+        368.000012,
+        109.163735
+      ],
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility/expansion-office-shell::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/expansion-office_1x.png",
+          "sha256": "ADF1F74C7B6E00B0C148AC67E0D919A8BEB2805708643ACC3870C217827DA6B8",
+          "dimensions": [
+            864,
+            528
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility/expansion-office-shell::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/expansion-office_2x.png",
+          "sha256": "C44F5855EB41DEFB85CC77EE01F475667AF7943AC195674BFF16C62428CB3971",
+          "dimensions": [
+            1728,
+            1056
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "data-center",
+      "stableAssetId": "facility/data-center-shell",
+      "footprint": [
+        16,
+        12
+      ],
+      "origin1x": [
+        432.000209,
+        109.163578
+      ],
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility/data-center-shell::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/data-center_1x.png",
+          "sha256": "75B4A681D2A2567382B1A7644E50EBD402D89118CAF2C360C9CBCBA66CFB4777",
+          "dimensions": [
+            992,
+            592
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility/data-center-shell::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/data-center_2x.png",
+          "sha256": "CA036D34D30C37672B3F403E78B457EF14E4DAF4F297320843E786F9DF819A45",
+          "dimensions": [
+            1984,
+            1184
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "ocean-facility",
+      "stableAssetId": "facility/ocean-facility-shell",
+      "footprint": [
+        20,
+        14
+      ],
+      "origin1x": [
+        496.000128,
+        109.163776
+      ],
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility/ocean-facility-shell::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/ocean-facility_1x.png",
+          "sha256": "698FBCD9631C8B7006498745AFE7B72955193C32B20AE60084CDF3D1794D455B",
+          "dimensions": [
+            1184,
+            688
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility/ocean-facility-shell::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/ocean-facility_2x.png",
+          "sha256": "29DC4E0FAA6DA236635302DC721C0EE20D73549184608290CD4C8CF7D9669345",
+          "dimensions": [
+            2368,
+            1376
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "space-facility",
+      "stableAssetId": "facility/space-facility-shell",
+      "footprint": [
+        24,
+        16
+      ],
+      "origin1x": [
+        559.99998,
+        109.163713
+      ],
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::facility/space-facility-shell::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/space-facility_1x.png",
+          "sha256": "964DF9AD8B9C7848AFFFD1A5ED177AE445FB8D73952BD0D4E15D694A5FF7420A",
+          "dimensions": [
+            1376,
+            784
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::facility/space-facility-shell::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/facility/space-facility_2x.png",
+          "sha256": "B86867FEE5D25EDEC6EDE4BBDF97B47DEBC47A3A6CED4C4937A41108C28933D7",
+          "dimensions": [
+            2752,
+            1568
+          ]
+        }
+      ]
+    }
+  ],
+  "placeables": [
+    {
+      "visualKey": "basic-rack",
+      "stableAssetId": "equipment/basic-rack",
+      "footprint": [
+        2,
+        1
+      ],
+      "orientation": "o000",
+      "origin1x": [
+        111.999985,
+        129.772707
+      ],
+      "hitPolygon1x": [
+        [
+          111.999985,
+          113.772704
+        ],
+        [
+          175.999985,
+          145.772704
+        ],
+        [
+          143.999985,
+          161.772704
+        ],
+        [
+          79.999977,
+          129.772707
+        ]
+      ],
+      "depthAnchor1x": [
+        143.999985,
+        161.772704
+      ],
+      "shadow": {
+        "enabled": true,
+        "centerPixels1x": [
+          128.999981,
+          163.772704
+        ],
+        "radiusPixels1x": [
+          48.000004,
+          5.28
+        ],
+        "softRadiusPixels1x": 3.0,
+        "alpha": 0.19,
+        "color": "#0B1722",
+        "ringCount": 8,
+        "bakedIntoBody": false
+      },
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_1x.png",
+          "sha256": "C59AA3DA246A5CA8867CFEDD59822F02EEEBA32DB9F426A5D55825D112816D5E",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_2x.png",
+          "sha256": "FED46224543B7CB7FF479DA2BD9B48500622E32BD71A511CA3050B4402CEFCEA",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "expansion-rack",
+      "stableAssetId": "equipment/expansion-rack",
+      "footprint": [
+        2,
+        2
+      ],
+      "orientation": "o000",
+      "origin1x": [
+        128.0,
+        121.772703
+      ],
+      "hitPolygon1x": [
+        [
+          128.0,
+          105.772706
+        ],
+        [
+          192.0,
+          137.772706
+        ],
+        [
+          128.0,
+          169.772703
+        ],
+        [
+          64.0,
+          137.772706
+        ]
+      ],
+      "depthAnchor1x": [
+        128.0,
+        169.772703
+      ],
+      "shadow": {
+        "enabled": true,
+        "centerPixels1x": [
+          129.0,
+          171.772703
+        ],
+        "radiusPixels1x": [
+          64.0,
+          7.04
+        ],
+        "softRadiusPixels1x": 3.0,
+        "alpha": 0.19,
+        "color": "#0B1722",
+        "ringCount": 8,
+        "bakedIntoBody": false
+      },
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_1x.png",
+          "sha256": "1B0EE9FFE9CDF8CA6F78C9DD1672A13F183DA0BC477CDCB1E9E2F1184B90F330",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_2x.png",
+          "sha256": "9144391A3A8A770CF4B2B94D7B46C5FE96DF376B9F9DFAF10D1E8508B08DAAFB",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "high-density-rack",
+      "stableAssetId": "equipment/high-density-rack",
+      "footprint": [
+        2,
+        2
+      ],
+      "orientation": "o000",
+      "origin1x": [
+        128.0,
+        121.772703
+      ],
+      "hitPolygon1x": [
+        [
+          128.0,
+          105.772706
+        ],
+        [
+          192.0,
+          137.772706
+        ],
+        [
+          128.0,
+          169.772703
+        ],
+        [
+          64.0,
+          137.772706
+        ]
+      ],
+      "depthAnchor1x": [
+        128.0,
+        169.772703
+      ],
+      "shadow": {
+        "enabled": true,
+        "centerPixels1x": [
+          129.0,
+          171.772703
+        ],
+        "radiusPixels1x": [
+          64.0,
+          7.04
+        ],
+        "softRadiusPixels1x": 3.0,
+        "alpha": 0.19,
+        "color": "#0B1722",
+        "ringCount": 8,
+        "bakedIntoBody": false
+      },
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_1x.png",
+          "sha256": "CC07CE2D3F9CA3B0B1BA62266075D9FCF7864A90B7F15AAD53AE09F40BBDC5A7",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_2x.png",
+          "sha256": "2BBA52BE8B55F9D678BDE6CB8965F0743EEB943E8E2C88365B88339331EDBFE8",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "personal-pc-station",
+      "stableAssetId": "equipment/personal-pc-station",
+      "footprint": [
+        2,
+        2
+      ],
+      "orientation": "o000",
+      "origin1x": [
+        128.0,
+        121.772703
+      ],
+      "hitPolygon1x": [
+        [
+          128.0,
+          105.772706
+        ],
+        [
+          192.0,
+          137.772706
+        ],
+        [
+          128.0,
+          169.772703
+        ],
+        [
+          64.0,
+          137.772706
+        ]
+      ],
+      "depthAnchor1x": [
+        128.0,
+        169.772703
+      ],
+      "shadow": {
+        "enabled": true,
+        "centerPixels1x": [
+          129.0,
+          171.772703
+        ],
+        "radiusPixels1x": [
+          64.0,
+          7.04
+        ],
+        "softRadiusPixels1x": 3.0,
+        "alpha": 0.19,
+        "color": "#0B1722",
+        "ringCount": 8,
+        "bakedIntoBody": false
+      },
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::equipment/personal-pc-station::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/personal-pc-station_1x.png",
+          "sha256": "C692E4402A8D8F2A156A542AADD7723CD11AAF3B72CE611725B8CCCC7C883140",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::equipment/personal-pc-station::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/equipment/personal-pc-station_2x.png",
+          "sha256": "5B83BB4598E872CCC9B87586E6CCBDB3C3B82A285797C7829A66EA491D3CBEDF",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ],
+  "serverAssets": [
+    {
+      "visualKey": "efficient-server",
+      "stableAssetId": "server/efficient-server",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/efficient-server::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_1x.png",
+          "sha256": "EFB4C0DC719B700345EA2D94A821968B832AF7D53B3C66545650EB3E9CEF44AE",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/efficient-server::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_2x.png",
+          "sha256": "96E90934296462363630A3E08C2785358003562AFB68F35B1BB4A65CBEE36F72",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "basic-server",
+      "stableAssetId": "server/basic-server",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/basic-server::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_1x.png",
+          "sha256": "1CBF305E341AC6E2167F58741B0FEDE2C99C3CDDC66D138213CA72E0C7C51C60",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/basic-server::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_2x.png",
+          "sha256": "E3A5D049ACF2DE41D74D5081C3B703B1A8A9CF4D358BB45258144BA251F00188",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "compute-server",
+      "stableAssetId": "server/compute-server",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/compute-server::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_1x.png",
+          "sha256": "16C7DCCC35DE2A6EFECBFEF23C4BAB881C7F378B6DD042CA271687DBCE4B7F33",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/compute-server::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_2x.png",
+          "sha256": "61E79318C75D553A2C8FBF3E4F987E9B7871C3E299115BBA5FF52241A536E587",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "efficient-server-v2",
+      "stableAssetId": "server/efficient-server-v2",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/efficient-server-v2::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_1x.png",
+          "sha256": "1443F0BCD459A35FA0EC58C0BDD6C91332EFA30F21262A69326045BB095E5C69",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/efficient-server-v2::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_2x.png",
+          "sha256": "A480CADED6E054A72D0448247DDF0F73605195FA2852BFBB6CDB3AD75AC65E07",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "efficient-server-v3",
+      "stableAssetId": "server/efficient-server-v3",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/efficient-server-v3::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_1x.png",
+          "sha256": "C929C8EFD43778C55FE9962650E7C7D757687F017D8E958E9EAEB82A5F234225",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/efficient-server-v3::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_2x.png",
+          "sha256": "2AFFD145D63040901D4B47710F3124A1FBBE5109422A133F336E1856B8DBCB42",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "balanced-server-v2",
+      "stableAssetId": "server/balanced-server-v2",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/balanced-server-v2::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_1x.png",
+          "sha256": "FDDBED425731F50DA54A82405B22F4521651596DB8889A2EF8903D211BF646B2",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/balanced-server-v2::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_2x.png",
+          "sha256": "CC5DDC54A97FEDACB16CB6C16B18E96D0EAD3327FA6BC76D81C5E2723BA42FE2",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "balanced-server-v3",
+      "stableAssetId": "server/balanced-server-v3",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/balanced-server-v3::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_1x.png",
+          "sha256": "D37FDD04AA52E7039D06F725970A901195FE6B10E02F40C78010B6A1F61B3AC3",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/balanced-server-v3::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_2x.png",
+          "sha256": "D1A61AD9EC6CF4C378ED7B60C26AED482768F7B7E4FB6FCDFF00F0B16F6315F3",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "compute-server-v2",
+      "stableAssetId": "server/compute-server-v2",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/compute-server-v2::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_1x.png",
+          "sha256": "00EAA99270D350E10DF62829D9729763366911A495249F1A3FEE70F62224BB3F",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/compute-server-v2::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_2x.png",
+          "sha256": "23EC5C33930BEAE665A24EE97E57D836BFD908A326720EC45656A203BB02CBFC",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    },
+    {
+      "visualKey": "compute-server-v3",
+      "stableAssetId": "server/compute-server-v3",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixelScale": 1,
+          "textureKey": "llm.visual::server/compute-server-v3::visual-production-r01::1x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_1x.png",
+          "sha256": "AC9E657C8D37041AEFC68D7119508B15792942AD6ED2F7A2DF9335DDC98A18F7",
+          "dimensions": [
+            128,
+            64
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixelScale": 2,
+          "textureKey": "llm.visual::server/compute-server-v3::visual-production-r01::2x",
+          "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_2x.png",
+          "sha256": "BC0CCC11BC8991852E9967EC25978689DDDC322F6F34E11D9B00B909EBCA29C1",
+          "dimensions": [
+            256,
+            128
+          ]
+        }
+      ]
+    }
+  ],
+  "character": {
+    "stableAssetId": "character/staff-c",
+    "framePixels1x": [
+      128,
+      128
+    ],
+    "columns": 12,
+    "rows": 8,
+    "standingHeight1x": 80,
+    "representations": [
+      {
+        "resolution": "1x",
+        "pixelScale": 1,
+        "textureKey": "llm.visual::character/staff-c::visual-production-r01::1x",
+        "publicUrl": "/assets/runtime/visual-production/r01/character/staff-c_1x.png",
+        "sha256": "5353569AD569506666A3B6E2E9F1A6393638742E56F5F0123D3E9F04E6247FCD",
+        "dimensions": [
+          1536,
+          1024
+        ]
+      },
+      {
+        "resolution": "2x",
+        "pixelScale": 2,
+        "textureKey": "llm.visual::character/staff-c::visual-production-r01::2x",
+        "publicUrl": "/assets/runtime/visual-production/r01/character/staff-c_2x.png",
+        "sha256": "00EA34C1670D608D02655E67993B5165277CBFD5C448ABCD089F92B06D6BB866",
+        "dimensions": [
+          3072,
+          2048
+        ]
+      }
+    ],
+    "animations": [
+      {
+        "direction": "front",
+        "state": "idle",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "front",
+        "state": "walk",
+        "frames": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "front",
+        "state": "sit-idle",
+        "frames": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "front",
+        "state": "work",
+        "frames": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "right",
+        "state": "idle",
+        "frames": [
+          24,
+          25,
+          26,
+          27
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "right",
+        "state": "walk",
+        "frames": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "right",
+        "state": "sit-idle",
+        "frames": [
+          36,
+          37,
+          38,
+          39
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "right",
+        "state": "work",
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "back",
+        "state": "idle",
+        "frames": [
+          48,
+          49,
+          50,
+          51
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "back",
+        "state": "walk",
+        "frames": [
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "back",
+        "state": "sit-idle",
+        "frames": [
+          60,
+          61,
+          62,
+          63
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "back",
+        "state": "work",
+        "frames": [
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "left",
+        "state": "idle",
+        "frames": [
+          72,
+          73,
+          74,
+          75
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "left",
+        "state": "walk",
+        "frames": [
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83
+        ],
+        "fps": 8,
+        "repeat": -1
+      },
+      {
+        "direction": "left",
+        "state": "sit-idle",
+        "frames": [
+          84,
+          85,
+          86,
+          87
+        ],
+        "fps": 4,
+        "repeat": -1
+      },
+      {
+        "direction": "left",
+        "state": "work",
+        "frames": [
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ],
+        "fps": 8,
+        "repeat": -1
+      }
+    ]
+  }
+}

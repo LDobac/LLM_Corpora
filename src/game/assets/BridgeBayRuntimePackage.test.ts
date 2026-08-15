@@ -7,7 +7,6 @@ import {
   parseBridgeBayIntegratedIndex,
   parseBridgeBayRuntimePackage,
   resolveBridgeBayEmptySeatLayers,
-  resolveBridgeBayVisualStateLayers,
   verifyBridgeBayAcceptanceLocks,
 } from './BridgeBayRuntimePackage';
 import { assertSha256 } from './RuntimeAssetIntegrity';
@@ -81,19 +80,20 @@ describe('Bridge Bay runtime package boundary', () => {
     expect(plan.images.every((image) => !image.url.includes('master'))).toBe(true);
   });
 
-  it('preloads every accepted layer used by empty and six-state visual projection for both orientations', () => {
+  it('preloads only the approved character-free empty composition for both orientations', () => {
     const plan = createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, '1x');
 
     expect(BRIDGE_BAY_RUNTIME_BOOTSTRAP.components).toHaveLength(12);
-    expect(plan.images).toHaveLength(22);
-    expect(plan.images.map((entry) => entry.key)).toEqual(expect.arrayContaining([
-      'llm.asset::character/researcher-bridge-bay-approach::bridge-bay-r02p01::o000::1x',
-      'llm.asset::character/researcher-bridge-bay-depart::bridge-bay-r02p01::o090::1x',
-      'llm.asset::furniture/research-seat-work-visible::bridge-bay-r02p01::o000::1x',
-      'llm.asset::character/researcher-bridge-bay-work-visible::bridge-bay-r02p01::o090::1x',
-      'llm.asset::furniture/research-seat-chair-in-work-visible::bridge-bay-r02p01::o090::1x',
-    ]));
-    expect(plan.images.some((entry) => entry.key.includes('researcher-bridge-bay-work::'))).toBe(false);
+    expect(plan.images.map((entry) => entry.key)).toEqual([
+      'llm.asset::furniture/research-seat::bridge-bay-r02p01::o000::1x',
+      'llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::1x',
+      'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::1x',
+      'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::1x',
+    ]);
+    expect(plan.images.every((entry) => (
+      entry.key.includes('furniture/research-seat::')
+      || entry.key.includes('furniture/research-seat-chair-in::')
+    ))).toBe(true);
   });
 
   it('accepts only the character-free empty composition and rejects unsupported state registration', () => {
@@ -167,18 +167,13 @@ describe('Bridge Bay runtime package boundary', () => {
     expect(layers.every((layer) => layer.metadata.orientation === 'o090')).toBe(true);
   });
 
-  it('resolves the package-authored alpha-over order for all six visual states in either orientation', () => {
+  it('does not expose the six non-runtime state compositions as a runtime resolver', () => {
     const parsed = parseBridgeBayRuntimePackage(makePackageSource());
 
-    expect(resolveBridgeBayVisualStateLayers(parsed, '1x', 'o000', 'approach').map((layer) => layer.component)).toEqual([
-      'static', 'character-approach', 'chair-out',
-    ]);
-    expect(resolveBridgeBayVisualStateLayers(parsed, '1x', 'o090', 'work').map((layer) => layer.component)).toEqual([
-      'work-static-visible', 'work-character-visible', 'work-chair-visible',
-    ]);
-    expect(resolveBridgeBayVisualStateLayers(parsed, '2x', 'o090', 'depart').every((layer) => (
-      layer.representation.texture_key.includes('::o090::2x') && layer.displayScale === 0.5
-    ))).toBe(true);
+    expect(parsed.index.getStateComposition('approach')).toBeNull();
+    expect(parsed.index.getStateComposition('work')).toBeNull();
+    expect('visualOnlyStateCompositions' in parsed.index).toBe(false);
+    expect('componentsByName' in parsed).toBe(false);
   });
 });
 

@@ -275,4 +275,68 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 }))
       .toEqual({ accepted: false, reason: 'game-over' });
   });
+
+  it('persists the exact serializable ending state before presentation without exposing it to the scene', async () => {
+    const ending = {
+      ...createInitialGameState(),
+      status: 'ending' as const,
+      endReason: 'singularity' as const,
+      cash: createCashState(4_321),
+    };
+    const savedStates: typeof ending[] = [];
+    const runtime = createOfficeGameRuntime({
+      initialState: ending,
+      random: () => 0,
+      endStatePersistence: { save: async (state) => { savedStates.push(state as typeof ending); } },
+    });
+
+    expect(runtime).not.toHaveProperty('getState');
+    await runtime.persistEndState();
+
+    expect(savedStates).toEqual([ending]);
+  });
+
+  it('dispatches the named completion command and resolves only after the completed state is durable', async () => {
+    const ending = { ...createInitialGameState(), status: 'ending' as const, endReason: 'singularity' as const };
+    let releaseSave!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const savedStatuses: string[] = [];
+    const runtime = createOfficeGameRuntime({
+      initialState: ending,
+      random: () => 0,
+      endStatePersistence: {
+        save: async (state) => {
+          savedStatuses.push(state.status);
+          await saveGate;
+        },
+      },
+    });
+
+    let settled = false;
+    const completion = runtime.completeEndingAndPersist().then((result) => {
+      settled = true;
+      return result;
+    });
+    await Promise.resolve();
+
+    expect(runtime.getDisplayModel().status).toBe('completed');
+    expect(savedStatuses).toEqual(['completed']);
+    expect(settled).toBe(false);
+
+    releaseSave();
+    await expect(completion).resolves.toEqual({ accepted: true });
+    expect(settled).toBe(true);
+  });
+
+  it('surfaces end-state persistence failures instead of reporting a durable completion', async () => {
+    const ending = { ...createInitialGameState(), status: 'ending' as const, endReason: 'singularity' as const };
+    const runtime = createOfficeGameRuntime({
+      initialState: ending,
+      random: () => 0,
+      endStatePersistence: { save: async () => { throw new Error('storage unavailable'); } },
+    });
+
+    await expect(runtime.persistEndState()).rejects.toThrow('storage unavailable');
+    await expect(runtime.completeEndingAndPersist()).rejects.toThrow('storage unavailable');
+  });
 });

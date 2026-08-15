@@ -1,0 +1,315 @@
+import { describe, expect, it } from 'vitest';
+import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
+import {
+  BRIDGE_BAY_RUNTIME_BOOTSTRAP,
+  parseBridgeBayRuntimePackage,
+  resolveBridgeBayEmptySeatLayers,
+  type BridgeBayRuntimePackageSource,
+} from './BridgeBayRuntimePackage';
+import {
+  STANDALONE_RUNTIME_BOOTSTRAPS,
+  parseStandaloneRuntimePackages,
+  resolveStandaloneRuntimeProjection,
+  type StandaloneRuntimePackageSource,
+} from './StandaloneRuntimePackages';
+import { parseFacilityTileAtlasPackage, type FacilityTileAtlasPackage } from './FacilityTileAtlasPackage';
+import {
+  parseVisualProductionPackage,
+  type VisualProductionPackage,
+} from './VisualProductionPackage';
+import visualProductionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
+import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r01/facility-tile-atlas-r01.manifest.json?raw';
+
+const RESOLUTIONS = ['1x', '2x'] as const;
+const STARTING_EQUIPMENT_VISUAL_KEYS = {
+  'personal-pc': 'personal-pc-station',
+} as const;
+const runtimeJsonTextByPath = import.meta.glob('../../../public/assets/runtime/**/*.json', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Readonly<Record<string, string>>;
+
+type CoverageKind = 'facility' | 'furniture' | 'rack' | 'server' | 'starting-equipment' | 'character';
+type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r01' | 'visual-production-r01';
+
+interface VisualTarget {
+  readonly kind: CoverageKind;
+  readonly visualKey: string;
+}
+
+interface RuntimeVisualClaim extends VisualTarget {
+  readonly source: RuntimeVisualSource;
+  readonly stableAssetId: string;
+  readonly resolutions: ReadonlySet<typeof RESOLUTIONS[number]>;
+}
+
+describe('runtime visual coverage', () => {
+  const bridgeBayPackage = parseBridgeBayRuntimePackage(loadBridgeBaySource());
+  const standalonePackages = parseStandaloneRuntimePackages(loadStandaloneSources());
+  const facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(facilityTileAtlasManifestRaw) as unknown);
+  const visualProductionPackage = parseVisualProductionPackage(JSON.parse(visualProductionManifestRaw) as unknown);
+  const catalogTargets = collectCatalogTargets();
+  const runtimeClaims = collectRuntimeClaims(bridgeBayPackage, standalonePackages, facilityTileAtlasPackage, visualProductionPackage);
+
+  it('maps all 6 facilities, 3 furniture items, 4 racks, and 9 servers to exactly one approved source', () => {
+    const counts = countByKind(catalogTargets);
+
+    expect(counts).toEqual({
+      facility: 6,
+      furniture: 3,
+      rack: 4,
+      server: 9,
+      'starting-equipment': 1,
+      character: 1,
+    });
+    expect(() => assertExactCoverage(catalogTargets, runtimeClaims)).not.toThrow();
+  });
+
+  it('keeps the observable catalog-to-source allocation collision-free', () => {
+    expect(toAllocation(runtimeClaims)).toEqual({
+      facility: {
+        home: 'facility-tile-atlas-r01',
+        'starter-office': 'facility-tile-atlas-r01',
+        'expansion-office': 'facility-tile-atlas-r01',
+        'data-center': 'facility-tile-atlas-r01',
+        'ocean-facility': 'facility-tile-atlas-r01',
+        'space-facility': 'facility-tile-atlas-r01',
+      },
+      furniture: {
+        'research-seat': 'bridge-bay-approved-empty-seat',
+        sofa: 'standalone-accepted',
+        'coffee-machine': 'standalone-accepted',
+      },
+      rack: {
+        'compact-rack': 'standalone-accepted',
+        'basic-rack': 'visual-production-r01',
+        'expansion-rack': 'visual-production-r01',
+        'high-density-rack': 'visual-production-r01',
+      },
+      server: {
+        'efficient-server': 'visual-production-r01',
+        'basic-server': 'visual-production-r01',
+        'compute-server': 'visual-production-r01',
+        'efficient-server-v2': 'visual-production-r01',
+        'efficient-server-v3': 'visual-production-r01',
+        'balanced-server-v2': 'visual-production-r01',
+        'balanced-server-v3': 'visual-production-r01',
+        'compute-server-v2': 'visual-production-r01',
+        'compute-server-v3': 'visual-production-r01',
+      },
+      'starting-equipment': {
+        'personal-pc-station': 'visual-production-r01',
+      },
+      character: {
+        'character/staff-c': 'visual-production-r01',
+      },
+    });
+  });
+
+  it('provides both 1x and 2x runtime representations for every mapped visual', () => {
+    assertExactCoverage(catalogTargets, runtimeClaims);
+
+    expect(runtimeClaims.filter((claim) => (
+      claim.resolutions.size !== RESOLUTIONS.length
+      || RESOLUTIONS.some((resolution) => !claim.resolutions.has(resolution))
+    ))).toEqual([]);
+  });
+});
+
+function collectCatalogTargets(): readonly VisualTarget[] {
+  const facilities = Object.values(INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById)
+    .map((definition) => target('facility', definition.visualKey));
+  const inventory = Object.values(INITIAL_GAME_CONTENT.facilityCatalog.inventoryItemsById);
+  const furniture = inventory
+    .filter((definition) => definition.kind === 'furniture')
+    .map((definition) => target('furniture', definition.visualKey));
+  const racks = Object.values(INITIAL_GAME_CONTENT.serverCatalog.racksByDefinitionId)
+    .map((definition) => requireInventoryTarget('rack', definition.definitionId));
+  const servers = Object.values(INITIAL_GAME_CONTENT.serverCatalog.serversByDefinitionId)
+    .map((definition) => requireInventoryTarget('server', definition.definitionId));
+  const startingEquipment = INITIAL_GAME_CONTENT.setup.startingEquipment.map((definition) => {
+    const visualKey = STARTING_EQUIPMENT_VISUAL_KEYS[definition.type];
+    if (visualKey === undefined) throw new Error(`Missing starting-equipment visual mapping for '${definition.type}'.`);
+    return target('starting-equipment', visualKey);
+  });
+
+  return [
+    ...facilities,
+    ...furniture,
+    ...racks,
+    ...servers,
+    ...startingEquipment,
+    target('character', 'character/staff-c'),
+  ];
+}
+
+function collectRuntimeClaims(
+  bridgeBayPackage: ReturnType<typeof parseBridgeBayRuntimePackage>,
+  standalonePackages: ReturnType<typeof parseStandaloneRuntimePackages>,
+  facilityTileAtlasPackage: FacilityTileAtlasPackage,
+  visualProductionPackage: VisualProductionPackage,
+): readonly RuntimeVisualClaim[] {
+  const bridgeResolutions = new Set(RESOLUTIONS.filter((resolution) => (
+    resolveBridgeBayEmptySeatLayers(bridgeBayPackage, resolution).length === 2
+  )));
+  const bridgeStableAssetId = bridgeBayPackage.components.static.manifest.stableAssetId;
+  const bridgeClaims: RuntimeVisualClaim[] = [{
+    kind: 'furniture',
+    visualKey: requireStableVisualKey(bridgeStableAssetId, 'furniture/'),
+    source: 'bridge-bay-approved-empty-seat',
+    stableAssetId: bridgeStableAssetId,
+    resolutions: bridgeResolutions,
+  }];
+
+  const standaloneClaims = Object.values(standalonePackages.byVisualKey).map((runtimePackage): RuntimeVisualClaim => {
+    const kind = runtimePackage.stableAssetId.startsWith('furniture/') ? 'furniture' : 'rack';
+    return {
+      kind,
+      visualKey: runtimePackage.visualKey,
+      source: 'standalone-accepted',
+      stableAssetId: runtimePackage.stableAssetId,
+      resolutions: new Set(RESOLUTIONS.filter((resolution) => (
+        resolveStandaloneRuntimeProjection(standalonePackages, runtimePackage.visualKey, 'o000', resolution) !== undefined
+      ))),
+    };
+  });
+
+  const productionClaims: RuntimeVisualClaim[] = [
+    ...Object.values(facilityTileAtlasPackage.atlasesByVisualKey).map((asset) => claimFromRepresentations(
+      'facility',
+      asset,
+      asset.representations,
+      'facility-tile-atlas-r01',
+    )),
+    ...Object.values(visualProductionPackage.placeablesByVisualKey).map((asset) => claimFromRepresentations(
+      asset.visualKey === 'personal-pc-station' ? 'starting-equipment' : 'rack',
+      asset,
+      asset.representations,
+    )),
+    ...Object.values(visualProductionPackage.serverAssetsByVisualKey).map((asset) => claimFromRepresentations('server', asset, asset.representations)),
+    {
+      kind: 'character',
+      visualKey: visualProductionPackage.character.stableAssetId,
+      source: 'visual-production-r01',
+      stableAssetId: visualProductionPackage.character.stableAssetId,
+      resolutions: new Set(visualProductionPackage.character.representations.map((entry) => entry.resolution)),
+    },
+  ];
+
+  return [...bridgeClaims, ...standaloneClaims, ...productionClaims];
+}
+
+function claimFromRepresentations(
+  kind: CoverageKind,
+  asset: { readonly visualKey: string; readonly stableAssetId: string },
+  representations: readonly { readonly resolution: typeof RESOLUTIONS[number] }[],
+  source: RuntimeVisualSource = 'visual-production-r01',
+): RuntimeVisualClaim {
+  return {
+    kind,
+    visualKey: asset.visualKey,
+    source,
+    stableAssetId: asset.stableAssetId,
+    resolutions: new Set(representations.map((entry) => entry.resolution)),
+  };
+}
+
+function assertExactCoverage(targets: readonly VisualTarget[], claims: readonly RuntimeVisualClaim[]): void {
+  const targetIds = new Set(targets.map(targetId));
+  const missing: string[] = [];
+  const duplicates: string[] = [];
+  for (const targetValue of targets) {
+    const owners = claims.filter((claim) => targetId(claim) === targetId(targetValue));
+    if (owners.length === 0) missing.push(targetId(targetValue));
+    if (owners.length > 1) duplicates.push(`${targetId(targetValue)} -> ${owners.map((owner) => owner.source).join(', ')}`);
+  }
+  const unexpected = claims.filter((claim) => !targetIds.has(targetId(claim))).map(targetId);
+  if (missing.length !== 0 || duplicates.length !== 0 || unexpected.length !== 0) {
+    throw new Error([
+      'Runtime visual coverage is not exact; a normal catalog entry could reach Graphics fallback.',
+      `Missing: ${missing.join(', ') || 'none'}.`,
+      `Duplicates: ${duplicates.join('; ') || 'none'}.`,
+      `Unexpected: ${unexpected.join(', ') || 'none'}.`,
+    ].join(' '));
+  }
+}
+
+function loadBridgeBaySource(): BridgeBayRuntimePackageSource {
+  return {
+    acceptance: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.acceptance.url),
+    index: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.index.url),
+    authoritySyncManifest: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.manifest.url),
+    authoritySyncAcceptance: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.acceptance.url),
+    components: BRIDGE_BAY_RUNTIME_BOOTSTRAP.components.map((component) => ({
+      manifest: readPublicJson(component.manifest.url),
+      metadataByOrientation: {
+        o000: readPublicJson(requireOrientationUrl(component.metadata, 'o000')),
+        o090: readPublicJson(requireOrientationUrl(component.metadata, 'o090')),
+      },
+    })),
+  };
+}
+
+function loadStandaloneSources(): readonly StandaloneRuntimePackageSource[] {
+  return STANDALONE_RUNTIME_BOOTSTRAPS.map((bootstrap) => ({
+    bootstrap,
+    acceptance: readPublicJson(bootstrap.acceptance.url),
+    manifest: readPublicJson(bootstrap.manifest.url),
+    metadataByOrientation: {
+      o000: readPublicJson(requireOrientationUrl(bootstrap.metadata, 'o000')),
+      o090: readPublicJson(requireOrientationUrl(bootstrap.metadata, 'o090')),
+    },
+  }));
+}
+
+function readPublicJson(publicUrl: string): unknown {
+  const modulePath = `../../../public${publicUrl}`;
+  const text = runtimeJsonTextByPath[modulePath];
+  if (text === undefined) throw new Error(`Missing public runtime contract '${publicUrl}'.`);
+  return JSON.parse(text) as unknown;
+}
+
+function requireOrientationUrl(
+  pointers: readonly { readonly orientation: string; readonly url: string }[],
+  orientation: 'o000' | 'o090',
+): string {
+  const pointer = pointers.find((candidate) => candidate.orientation === orientation);
+  if (pointer === undefined) throw new Error(`Missing ${orientation} metadata pointer.`);
+  return pointer.url;
+}
+
+function requireInventoryTarget(kind: 'rack' | 'server', definitionId: string): VisualTarget {
+  const inventoryDefinition = INITIAL_GAME_CONTENT.facilityCatalog.inventoryItemsById[definitionId];
+  if (inventoryDefinition === undefined) throw new Error(`Missing inventory definition '${definitionId}'.`);
+  return target(kind, inventoryDefinition.visualKey);
+}
+
+function requireStableVisualKey(stableAssetId: string, prefix: string): string {
+  if (!stableAssetId.startsWith(prefix) || stableAssetId.length === prefix.length) {
+    throw new Error(`Stable asset '${stableAssetId}' does not provide a ${prefix} visual key.`);
+  }
+  return stableAssetId.slice(prefix.length);
+}
+
+function target(kind: CoverageKind, visualKey: string): VisualTarget {
+  return { kind, visualKey };
+}
+
+function targetId(value: VisualTarget): string {
+  return `${value.kind}:${value.visualKey}`;
+}
+
+function countByKind(targets: readonly VisualTarget[]): Record<CoverageKind, number> {
+  return targets.reduce<Record<CoverageKind, number>>((counts, current) => ({
+    ...counts,
+    [current.kind]: counts[current.kind] + 1,
+  }), { facility: 0, furniture: 0, rack: 0, server: 0, 'starting-equipment': 0, character: 0 });
+}
+
+function toAllocation(claims: readonly RuntimeVisualClaim[]): Record<CoverageKind, Record<string, RuntimeVisualSource>> {
+  return claims.reduce<Record<CoverageKind, Record<string, RuntimeVisualSource>>>((allocation, claim) => ({
+    ...allocation,
+    [claim.kind]: { ...allocation[claim.kind], [claim.visualKey]: claim.source },
+  }), { facility: {}, furniture: {}, rack: {}, server: {}, 'starting-equipment': {}, character: {} });
+}

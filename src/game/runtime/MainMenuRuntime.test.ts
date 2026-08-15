@@ -49,7 +49,7 @@ describe('createMainMenuRuntime', () => {
     expect(await runtime.selectSaveSlot('slot-3')).toEqual({ ok: false, reason: 'game-over' });
   });
 
-  it('shows placeholder options and credits screens and returns to the main menu', () => {
+  it('opens options and credits screens and returns to the main menu', () => {
     const runtime = createMainMenuRuntime(new InMemorySaveRepository(), createFixedDomainDependencies());
 
     runtime.openOptions();

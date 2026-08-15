@@ -38,6 +38,8 @@ export interface GameController<Command extends DomainCommand> {
 export interface GameControllerOptions<State extends GameState, Command extends DomainCommand> {
   /** A narrow escape hatch for presentation-completion commands while gameplay is inactive. */
   readonly canDispatchWhileInactive?: (state: State, command: Command) => boolean;
+  /** Keeps runtime-owned side-effect boundaries synchronized without exposing canonical state to scenes. */
+  readonly onStateCommitted?: (state: State, command: Command) => void;
 }
 
 /**
@@ -69,6 +71,7 @@ export function createGameController<
 
       if (result.accepted) {
         state = result.state;
+        options.onStateCommitted?.(state, command);
         return { accepted: true };
       }
 

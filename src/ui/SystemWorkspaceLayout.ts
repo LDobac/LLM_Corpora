@@ -1,4 +1,7 @@
 const BOTTOM_REVEAL_PADDING = 16;
+const EMPTY_STATE_MESSAGE_HEIGHT = 24;
+const FACILITY_EMPTY_STATE_TOP_INSET = 10;
+const SERVER_EMPTY_STATE_TOP_INSET = 12;
 
 export interface FacilityWorkspaceLayoutInput {
   readonly facilityTemplateCount: number;
@@ -32,7 +35,7 @@ export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInpu
   const inventoryCardsTop = cursor;
   const inventoryBottom = input.inventoryItemCount > 0
     ? inventoryCardsTop + (rows(input.inventoryItemCount, 3) - 1) * 72 + 58
-    : inventoryCardsTop + 24;
+    : inventoryCardsTop + FACILITY_EMPTY_STATE_TOP_INSET + EMPTY_STATE_MESSAGE_HEIGHT;
 
   return {
     facilityTitle,
@@ -88,7 +91,7 @@ export function createServerWorkspaceLayout(input: ServerWorkspaceLayoutInput) {
       ? looseServerCardsTop + (rows(input.looseServerCount, 3) - 1) * 66 + 52
       : input.placedRackCount > 0
         ? placedRackCardsTop + (rows(input.placedRackCount, 3) - 1) * 76 + 60
-        : placedRackCardsTop + 24;
+        : placedRackCardsTop + SERVER_EMPTY_STATE_TOP_INSET + EMPTY_STATE_MESSAGE_HEIGHT;
 
   return {
     rackCatalogTitle,

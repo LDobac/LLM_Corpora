@@ -103,35 +103,69 @@ export interface OfficeGameRuntime {
   subscribe(listener: () => void): () => void;
   confirmPending(): CommandResult | null;
   cancelPending(): void;
+  /** Persists an ending/completed snapshot without exposing canonical state to the scene. */
+  persistEndState(): Promise<void>;
+  /** Runs the named completion command and resolves only after its completed snapshot is durable. */
+  completeEndingAndPersist(): Promise<CommandResult>;
 }
 
-export function createOfficeGameRuntime(options: { readonly initialState?: GameState; readonly random?: () => number; readonly now?: () => number; readonly developmentCheatsEnabled?: boolean } = {}): OfficeGameRuntime {
+export interface OfficeGameEndStatePersistence {
+  save(state: GameState): Promise<void>;
+}
+
+export function createOfficeGameRuntime(options: {
+  readonly initialState?: GameState;
+  readonly random?: () => number;
+  readonly now?: () => number;
+  readonly developmentCheatsEnabled?: boolean;
+  readonly endStatePersistence?: OfficeGameEndStatePersistence;
+} = {}): OfficeGameRuntime {
   const random = options.random ?? Math.random;
   const listeners = new Set<() => void>();
   let pendingConfirmation: OfficeGameCommand | null = null;
   let simulationNotification = { visibleChange: false, becameInactive: false };
+  let canonicalState = options.initialState ?? createInitialGameState(undefined, random);
+  let persistenceQueue: Promise<void> = Promise.resolve();
   const controller = createGameController<GameState, OfficeGameCommand>(
-    options.initialState ?? createInitialGameState(undefined, random),
+    canonicalState,
     createHandlers(options.developmentCheatsEnabled === true, (notification) => { simulationNotification = notification; }),
     { clock: { now: options.now ?? Date.now }, random: { next: random } },
     (state) => toDisplayModel(state, pendingConfirmation, options.developmentCheatsEnabled === true),
-    { canDispatchWhileInactive: (state, command) => state.status === 'ending' && command.type === 'ending/complete' },
+    {
+      canDispatchWhileInactive: (state, command) => state.status === 'ending' && command.type === 'ending/complete',
+      onStateCommitted: (state) => { canonicalState = state; },
+    },
   );
 
+  const dispatch = (command: OfficeGameCommand): CommandResult => {
+    if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
+    const result = controller.dispatch(command);
+    if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
+    if ((result.accepted && command.type === 'ending/complete') || simulationNotification.becameInactive) pendingConfirmation = null;
+    const acceptedVisibleSimulationChange = result.accepted
+      && command.type === 'simulation/advance-real-time'
+      && simulationNotification.visibleChange;
+    if ((result.accepted && command.type !== 'simulation/advance-real-time')
+      || acceptedVisibleSimulationChange
+      || (!result.accepted && result.reason === 'confirmation-required')) notify(listeners);
+    return result;
+  };
+
+  const persistEndState = (): Promise<void> => {
+    if ((canonicalState.status !== 'ending' && canonicalState.status !== 'completed') || canonicalState.endReason !== 'singularity') {
+      return Promise.reject(new Error(`Cannot persist non-ending game state '${canonicalState.status}'.`));
+    }
+    if (options.endStatePersistence === undefined) {
+      return Promise.reject(new Error('End-state persistence is not configured.'));
+    }
+    const snapshot = canonicalState;
+    const save = persistenceQueue.then(() => options.endStatePersistence!.save(snapshot));
+    persistenceQueue = save.catch(() => undefined);
+    return save;
+  };
+
   return {
-    dispatch(command) {
-      if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
-      const result = controller.dispatch(command);
-      if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
-      if ((result.accepted && command.type === 'ending/complete') || simulationNotification.becameInactive) pendingConfirmation = null;
-      const acceptedVisibleSimulationChange = result.accepted
-        && command.type === 'simulation/advance-real-time'
-        && simulationNotification.visibleChange;
-      if ((result.accepted && command.type !== 'simulation/advance-real-time')
-        || acceptedVisibleSimulationChange
-        || (!result.accepted && result.reason === 'confirmation-required')) notify(listeners);
-      return result;
-    },
+    dispatch,
     getDisplayModel: () => toDisplayModelFromController(controller, pendingConfirmation, options.developmentCheatsEnabled === true),
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     confirmPending() {
@@ -143,6 +177,13 @@ export function createOfficeGameRuntime(options: { readonly initialState?: GameS
       return result;
     },
     cancelPending() { pendingConfirmation = null; notify(listeners); },
+    persistEndState,
+    async completeEndingAndPersist() {
+      const result = dispatch({ type: 'ending/complete' });
+      if (!result.accepted) return result;
+      await persistEndState();
+      return result;
+    },
   };
 }
 

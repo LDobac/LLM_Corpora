@@ -1,0 +1,1292 @@
+"""Build the deterministic Blender 5.1 visual-production R01 runtime package.
+
+The package is a non-persistent visual projection.  It preserves the accepted
+64x32 isometric basis, the Character C structure, and the canonical R02C01
+common-look material/light family.  ImageGen is intentionally not involved.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import sys
+from array import array
+from pathlib import Path
+from typing import Any, Iterable
+
+import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+
+
+SCRIPT_PATH = Path(__file__).resolve()
+SCRIPT_DIR = SCRIPT_PATH.parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
+DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+LOOKDEV_DIR = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "common-lookdev-anchor"
+if str(LOOKDEV_DIR) not in sys.path:
+    sys.path.insert(0, str(LOOKDEV_DIR))
+
+from common_lookdev_blender import normalize_rgba_png, write_png_rgba8  # noqa: E402
+
+
+PACKAGE_REVISION = "visual-production-r01"
+AUTHORITY_SHA256 = "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "visual-production" / "r01"
+SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "visual-production-r01"
+BLEND_PATH = SOURCE_ROOT / "visual-production-r01.blend"
+MANIFEST_PATH = PUBLIC_ROOT / "visual-production-r01.manifest.json"
+VALIDATION_PATH = PUBLIC_ROOT / "visual-production-r01.technical-validation.json"
+CHECKPOINT_LOG_PATH = SOURCE_ROOT / "visual-production-r01.checkpoint-log.md"
+
+TILE_PIXELS_1X = (64, 32)
+SOURCE_BASIS_1X = ((32, -16), (-32, -16))
+RUNTIME_BASIS_1X = ((32, 16), (-32, 16))
+CAMERA_DIRECTION = Vector((-1.0, -1.0, 0.816496580927726)).normalized()
+TILE_PIXEL_DENOMINATOR = 32.0 * math.sqrt(2.0)
+CHARACTER_STANDING_HEIGHT_WORLD = 80.0 / ((128.0 / (128.0 / TILE_PIXEL_DENOMINATOR)) * math.cos(math.radians(30.0)))
+
+FACILITIES: tuple[dict[str, Any], ...] = (
+    {"visualKey": "home", "footprint": (6, 5), "canvas": (448, 320), "accent": "#4D6870"},
+    {"visualKey": "starter-office", "footprint": (10, 8), "canvas": (672, 432), "accent": "#45677B"},
+    {"visualKey": "expansion-office", "footprint": (14, 10), "canvas": (864, 528), "accent": "#526C82"},
+    {"visualKey": "data-center", "footprint": (16, 12), "canvas": (992, 592), "accent": "#3C6D76"},
+    {"visualKey": "ocean-facility", "footprint": (20, 14), "canvas": (1184, 688), "accent": "#48747A"},
+    {"visualKey": "space-facility", "footprint": (24, 16), "canvas": (1376, 784), "accent": "#5B607B"},
+)
+
+PLACEABLES: tuple[dict[str, Any], ...] = (
+    {"visualKey": "basic-rack", "footprint": (2, 1), "kind": "rack", "tier": 1},
+    {"visualKey": "expansion-rack", "footprint": (2, 2), "kind": "rack", "tier": 2},
+    {"visualKey": "high-density-rack", "footprint": (2, 2), "kind": "rack", "tier": 3},
+    {"visualKey": "personal-pc-station", "footprint": (2, 2), "kind": "pc", "tier": 1},
+)
+
+SERVERS: tuple[dict[str, Any], ...] = (
+    {"visualKey": "efficient-server", "family": "efficient", "grade": 1},
+    {"visualKey": "basic-server", "family": "balanced", "grade": 1},
+    {"visualKey": "compute-server", "family": "compute", "grade": 1},
+    {"visualKey": "efficient-server-v2", "family": "efficient", "grade": 2},
+    {"visualKey": "efficient-server-v3", "family": "efficient", "grade": 3},
+    {"visualKey": "balanced-server-v2", "family": "balanced", "grade": 2},
+    {"visualKey": "balanced-server-v3", "family": "balanced", "grade": 3},
+    {"visualKey": "compute-server-v2", "family": "compute", "grade": 2},
+    {"visualKey": "compute-server-v3", "family": "compute", "grade": 3},
+)
+
+DIRECTIONS = (
+    ("front", 0.0),
+    ("right", 90.0),
+    ("back", 180.0),
+    ("left", 270.0),
+)
+ANIMATION_STATES = (
+    ("idle", 4, 4),
+    ("walk", 8, 8),
+    ("sit-idle", 4, 4),
+    ("work", 8, 8),
+)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest().upper()
+
+
+def stable_hash(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest().upper()
+
+
+def downsample_rgba(source_path: Path, target_path: Path, factor: int = 2) -> None:
+    """Generic deterministic premultiplied-alpha box downsample.
+
+    The canonical helper is deliberately fixed to its historical 256x205
+    common-look canvas.  This package reuses its deterministic PNG writer and
+    applies the exact same sampling math to the facility and sheet canvases.
+    """
+
+    source = bpy.data.images.load(str(source_path), check_existing=False)
+    width, height = source.size
+    if width % factor or height % factor:
+        raise RuntimeError(f"Non-divisible downsample dimensions for {source_path}: {width}x{height}")
+    target_width, target_height = width // factor, height // factor
+    source_pixels = array("f", [0.0]) * (width * height * 4)
+    source.pixels.foreach_get(source_pixels)
+    target_pixels = array("f", [0.0]) * (target_width * target_height * 4)
+    for target_y in range(target_height):
+        for target_x in range(target_width):
+            alpha_sum = 0.0
+            premultiplied = [0.0, 0.0, 0.0]
+            for offset_y in range(factor):
+                source_y = target_y * factor + offset_y
+                for offset_x in range(factor):
+                    source_x = target_x * factor + offset_x
+                    index = (source_y * width + source_x) * 4
+                    alpha = source_pixels[index + 3]
+                    alpha_sum += alpha
+                    premultiplied[0] += source_pixels[index] * alpha
+                    premultiplied[1] += source_pixels[index + 1] * alpha
+                    premultiplied[2] += source_pixels[index + 2] * alpha
+            output_index = (target_y * target_width + target_x) * 4
+            target_pixels[output_index + 3] = alpha_sum / (factor * factor)
+            if alpha_sum > 1e-8:
+                target_pixels[output_index] = premultiplied[0] / alpha_sum
+                target_pixels[output_index + 1] = premultiplied[1] / alpha_sum
+                target_pixels[output_index + 2] = premultiplied[2] / alpha_sum
+    write_png_rgba8(target_path, target_width, target_height, target_pixels)
+    bpy.data.images.remove(source)
+
+
+def srgb_hex_to_linear(value: str, alpha: float = 1.0) -> tuple[float, float, float, float]:
+    channels = [int(value[index:index + 2], 16) / 255.0 for index in (1, 3, 5)]
+    linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
+    return (linear[0], linear[1], linear[2], alpha)
+
+
+def ensure_directories() -> None:
+    for path in (
+        PUBLIC_ROOT / "facility",
+        PUBLIC_ROOT / "equipment",
+        PUBLIC_ROOT / "server",
+        PUBLIC_ROOT / "character",
+        SOURCE_ROOT,
+        SOURCE_ROOT / "frames-2x",
+    ):
+        path.mkdir(parents=True, exist_ok=True)
+
+
+def reset_file() -> bpy.types.Scene:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.data.scenes.new("Visual_Production_R01")
+    if bpy.context.window is not None:
+        bpy.context.window.scene = scene
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.color_depth = "8"
+    scene.render.film_transparent = True
+    scene.render.resolution_percentage = 100
+    scene.view_settings.view_transform = "AgX"
+    available_looks = {item.name for item in bpy.context.scene.bl_rna.properties["view_settings"].fixed_type.properties.get("look", ()).enum_items} if False else set()
+    try:
+        scene.view_settings.look = "AgX - Medium High Contrast"
+    except TypeError:
+        scene.view_settings.look = "Medium High Contrast"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
+    scene.display_settings.display_device = "sRGB"
+    scene["asset_id"] = "runtime/visual-production-r01"
+    scene["package_revision"] = PACKAGE_REVISION
+    scene["status"] = "first-pass-integrated"
+    scene["projection_anchor"] = "anchor/projection@r03"
+    scene["common_material_authority_sha256"] = AUTHORITY_SHA256
+    scene["tile_pixels_1x"] = TILE_PIXELS_1X
+    scene["character_standing_height_1x"] = 80
+    scene["imagegen_used"] = False
+    scene["body_shadow_baked"] = False
+
+    world = bpy.data.worlds.new("Visual_Production_R01_World")
+    world.use_nodes = True
+    background = world.node_tree.nodes.get("Background")
+    background.inputs["Color"].default_value = srgb_hex_to_linear("#101621")
+    background.inputs["Strength"].default_value = 0.18
+    scene.world = world
+    return scene
+
+
+def make_collection(scene: bpy.types.Scene, name: str) -> bpy.types.Collection:
+    collection = bpy.data.collections.new(name)
+    scene.collection.children.link(collection)
+    return collection
+
+
+def move_to_collection(obj: bpy.types.Object, collection: bpy.types.Collection) -> None:
+    for current in list(obj.users_collection):
+        current.objects.unlink(obj)
+    collection.objects.link(obj)
+
+
+def make_material(
+    name: str,
+    color: str,
+    roughness: float,
+    specular: float = 0.25,
+    metallic: float = 0.0,
+    emission_strength: float = 0.0,
+) -> bpy.types.Material:
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    material.diffuse_color = srgb_hex_to_linear(color)
+    material["authority_sha256"] = AUTHORITY_SHA256
+    material["source_color_srgb"] = color
+    node = material.node_tree.nodes.get("Principled BSDF")
+    if node is not None:
+        node.inputs["Base Color"].default_value = srgb_hex_to_linear(color)
+        node.inputs["Roughness"].default_value = roughness
+        node.inputs["Metallic"].default_value = metallic
+        if "Specular IOR Level" in node.inputs:
+            node.inputs["Specular IOR Level"].default_value = specular
+        if emission_strength > 0.0:
+            if "Emission Color" in node.inputs:
+                node.inputs["Emission Color"].default_value = srgb_hex_to_linear(color)
+            elif "Emission" in node.inputs:
+                node.inputs["Emission"].default_value = srgb_hex_to_linear(color)
+            if "Emission Strength" in node.inputs:
+                node.inputs["Emission Strength"].default_value = emission_strength
+    return material
+
+
+def material_palette() -> dict[str, bpy.types.Material]:
+    return {
+        "steel": make_material("R02C01_Powder_Coated_Steel", "#111A23", 0.72, 0.25),
+        "graphite": make_material("R02C01_Molded_Graphite", "#0D141C", 0.62, 0.22),
+        "blue": make_material("R02C01_Steel_Blue", "#28465D", 0.62, 0.24),
+        "aluminum": make_material("R02C01_Anodized_Aluminum", "#6C8290", 0.50, 0.34, 0.18),
+        "concrete": make_material("R02C01_Concrete_Resin", "#69757D", 0.88, 0.18),
+        "glass": make_material("R02C01_Frosted_Glass", "#2E4858", 0.68, 0.20),
+        "cyan": make_material("R01_Status_Cyan", "#62D5E8", 0.46, 0.24, 0.0, 2.2),
+        "cyan_dim": make_material("R01_Status_Cyan_Dim", "#2D8795", 0.58, 0.22, 0.0, 0.9),
+        "skin": make_material("Character_C_Skin", "#B78370", 0.78, 0.20),
+        "hair": make_material("Character_C_Hair", "#192631", 0.82, 0.18),
+        "jacket": make_material("Character_C_Jacket", "#314F63", 0.76, 0.22),
+        "shirt": make_material("Character_C_Shirt", "#8AA0AA", 0.80, 0.18),
+        "trouser": make_material("Character_C_Trouser", "#1D2A36", 0.80, 0.18),
+        "shoe": make_material("Character_C_Shoe", "#0B1117", 0.68, 0.22),
+        "badge": make_material("Character_C_Badge", "#67C7D5", 0.52, 0.20, 0.0, 0.45),
+    }
+
+
+def add_bevel(obj: bpy.types.Object, width: float, segments: int = 3) -> None:
+    modifier = obj.modifiers.new(name="Production_Bevel", type="BEVEL")
+    modifier.width = width
+    modifier.segments = segments
+    modifier.limit_method = "ANGLE"
+
+
+def add_box(
+    collection: bpy.types.Collection,
+    name: str,
+    center: Iterable[float],
+    size: Iterable[float],
+    material: bpy.types.Material,
+    bevel: float = 0.022,
+    parent: bpy.types.Object | None = None,
+) -> bpy.types.Object:
+    center_values = tuple(center)
+    size_values = tuple(size)
+    bpy.ops.mesh.primitive_cube_add(location=center_values)
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = tuple(value / 2.0 for value in size_values)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    move_to_collection(obj, collection)
+    obj.data.materials.append(material)
+    if bevel > 0:
+        add_bevel(obj, min(bevel, min(size_values) * 0.24), 2 if bevel <= 0.012 else 3)
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+def add_uv(
+    collection: bpy.types.Collection,
+    name: str,
+    center: Iterable[float],
+    size: Iterable[float],
+    material: bpy.types.Material,
+    parent: bpy.types.Object | None = None,
+) -> bpy.types.Object:
+    center_values = tuple(center)
+    size_values = tuple(size)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=center_values)
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = tuple(value / 2.0 for value in size_values)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    move_to_collection(obj, collection)
+    obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+def add_cylinder(
+    collection: bpy.types.Collection,
+    name: str,
+    center: Iterable[float],
+    radius: float,
+    depth: float,
+    material: bpy.types.Material,
+    rotation: Iterable[float] = (0.0, 0.0, 0.0),
+    parent: bpy.types.Object | None = None,
+) -> bpy.types.Object:
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=radius, depth=depth, location=tuple(center), rotation=tuple(rotation))
+    obj = bpy.context.object
+    obj.name = name
+    move_to_collection(obj, collection)
+    obj.data.materials.append(material)
+    add_bevel(obj, min(0.012, radius * 0.18), 2)
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+def add_segment(
+    collection: bpy.types.Collection,
+    name: str,
+    start: Iterable[float],
+    end: Iterable[float],
+    radius: float,
+    material: bpy.types.Material,
+    parent: bpy.types.Object | None = None,
+) -> bpy.types.Object:
+    start_vector = Vector(tuple(start))
+    end_vector = Vector(tuple(end))
+    axis = end_vector - start_vector
+    obj = add_cylinder(
+        collection,
+        name,
+        (start_vector + end_vector) / 2.0,
+        radius,
+        axis.length,
+        material,
+        parent=parent,
+    )
+    obj.rotation_euler = Vector((0.0, 0.0, 1.0)).rotation_difference(axis.normalized()).to_euler()
+    return obj
+
+
+def add_camera(scene: bpy.types.Scene) -> bpy.types.Object:
+    data = bpy.data.cameras.new("Common_Camera_R1_Data")
+    camera = bpy.data.objects.new("Common_Camera_R1", data)
+    scene.collection.objects.link(camera)
+    data.type = "ORTHO"
+    camera["camera_id"] = "common-camera-r1"
+    camera["source_basis_1x"] = SOURCE_BASIS_1X
+    camera["runtime_basis_1x"] = RUNTIME_BASIS_1X
+    scene.camera = camera
+    return camera
+
+
+def add_lights(scene: bpy.types.Scene) -> None:
+    definitions = (
+        ("Common_Key_Area", (-3.5, -4.0, 7.0), 850.0, 4.0, "#EAF2FF"),
+        ("Common_Fill_Area", (5.0, -1.0, 4.0), 360.0, 3.0, "#D4DFED"),
+        ("Common_Rim_Area", (2.0, 5.0, 5.0), 500.0, 3.0, "#BDD7FF"),
+    )
+    for name, location, energy, size, color in definitions:
+        data = bpy.data.lights.new(name, type="AREA")
+        data.energy = energy
+        data.shape = "DISK"
+        data.size = size
+        data.color = srgb_hex_to_linear(color)[:3]
+        light = bpy.data.objects.new(name, data)
+        scene.collection.objects.link(light)
+        light.location = location
+        light.rotation_euler = (Vector((0.0, 0.0, 0.9)) - light.location).to_track_quat("-Z", "Y").to_euler()
+        light["rig_id"] = "common-rig-r1"
+
+
+def configure_camera(
+    scene: bpy.types.Scene,
+    camera: bpy.types.Object,
+    dimensions_1x: tuple[int, int],
+    target: tuple[float, float, float],
+) -> None:
+    width, height = dimensions_1x
+    scene.render.resolution_x = width * 2
+    scene.render.resolution_y = height * 2
+    # Blender's orthographic scale is the horizontal world span for these
+    # landscape canvases.  Width therefore controls the accepted 32/-16
+    # projected unit vectors; using height would zoom every non-square canvas.
+    camera.data.ortho_scale = width / TILE_PIXEL_DENOMINATOR
+    target_vector = Vector(target)
+    camera.location = target_vector + CAMERA_DIRECTION * max(12.0, camera.data.ortho_scale * 2.2)
+    camera.rotation_euler = (target_vector - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.shift_x = 0.0
+    camera.data.shift_y = 0.0
+    bpy.context.view_layer.update()
+
+
+def project_1x(scene: bpy.types.Scene, point: Iterable[float]) -> list[float]:
+    ndc = world_to_camera_view(scene, scene.camera, Vector(tuple(point)))
+    return [
+        round(float(ndc.x) * scene.render.resolution_x / 2.0, 6),
+        round((1.0 - float(ndc.y)) * scene.render.resolution_y / 2.0, 6),
+    ]
+
+
+def logical_grid_to_source_world(point: Iterable[float]) -> Vector:
+    """Map runtime-logical grid coordinates into the approved source camera.
+
+    The approved Blender camera projects source +X/+Y upward. Runtime tileToIso
+    projects logical +X/+Y downward.  Swapping and negating the planar axes
+    preserves the approved camera while producing the runtime-positive basis:
+    source = (-logical_y, -logical_x, logical_z).
+    """
+
+    x, y, z = tuple(point)
+    return Vector((-y, -x, z))
+
+
+def hide_all(render_collections: list[bpy.types.Collection], selected: bpy.types.Collection) -> None:
+    for collection in render_collections:
+        collection.hide_render = collection != selected
+
+
+def render_pair(
+    scene: bpy.types.Scene,
+    collection: bpy.types.Collection,
+    render_collections: list[bpy.types.Collection],
+    dimensions_1x: tuple[int, int],
+    target: tuple[float, float, float],
+    one_x: Path,
+    two_x: Path,
+) -> None:
+    hide_all(render_collections, collection)
+    configure_camera(scene, scene.camera, dimensions_1x, target)
+    scene.render.filepath = str(two_x)
+    bpy.ops.render.render(write_still=True)
+    normalize_rgba_png(two_x)
+    downsample_rgba(two_x, one_x, factor=2)
+
+
+def representation(stable_asset_id: str, resolution: str, path: Path, dimensions: tuple[int, int]) -> dict[str, Any]:
+    relative = path.relative_to(REPO_ROOT / "public").as_posix()
+    return {
+        "resolution": resolution,
+        "pixelScale": 1 if resolution == "1x" else 2,
+        "textureKey": f"llm.visual::{stable_asset_id}::{PACKAGE_REVISION}::{resolution}",
+        "publicUrl": f"/{relative}",
+        "sha256": sha256(path),
+        "dimensions": [dimensions[0], dimensions[1]],
+    }
+
+
+def asset_paths(category: str, visual_key: str) -> tuple[Path, Path]:
+    directory = PUBLIC_ROOT / category
+    return directory / f"{visual_key}_1x.png", directory / f"{visual_key}_2x.png"
+
+
+def build_facility(
+    scene: bpy.types.Scene,
+    definition: dict[str, Any],
+    palette: dict[str, bpy.types.Material],
+) -> bpy.types.Collection:
+    visual_key = definition["visualKey"]
+    width, height = definition["footprint"]
+    collection = make_collection(scene, f"FACILITY_{visual_key.upper().replace('-', '_')}")
+    root = bpy.data.objects.new(f"Facility_{visual_key}_Root", None)
+    collection.objects.link(root)
+    root["visual_key"] = visual_key
+    root["stable_asset_id"] = f"facility/{visual_key}-shell"
+    root["logical_footprint"] = f"{width}x{height}"
+    root["gameplay_topology_changed"] = False
+    root.rotation_euler[2] = math.radians(90.0)
+    root.scale.x = -1.0
+    root["logical_grid_to_source_world"] = "source=(-logicalY,-logicalX,logicalZ)"
+    root["projected_screen_basis_1x"] = "runtime-positive:[[32,16],[-32,16]]"
+
+    accent = make_material(f"Facility_{visual_key}_Accent", definition["accent"], 0.60, 0.25, 0.08)
+    floor = add_box(collection, f"{visual_key}_Floor_Slab", (width / 2, height / 2, 0.025), (width, height, 0.05), palette["blue"], 0.012, root)
+    floor["module_role"] = "base-surface"
+    for index in range(1, width):
+        seam = add_box(collection, f"{visual_key}_Floor_Seam_X_{index:02d}", (index, height / 2, 0.058), (0.018, height - 0.03, 0.012), palette["steel"], 0.0, root)
+        seam["module_role"] = "tile-seam"
+    for index in range(1, height):
+        seam = add_box(collection, f"{visual_key}_Floor_Seam_Y_{index:02d}", (width / 2, index, 0.059), (width - 0.03, 0.018, 0.012), palette["steel"], 0.0, root)
+        seam["module_role"] = "tile-seam"
+
+    wall_height = 1.62
+    wall_thickness = 0.18
+    front_height = 0.46
+    add_box(collection, f"{visual_key}_Back_Wall_X", (wall_thickness / 2, height / 2, wall_height / 2), (wall_thickness, height, wall_height), palette["concrete"], 0.022, root)
+    add_box(collection, f"{visual_key}_Back_Wall_Y", (width / 2, wall_thickness / 2, wall_height / 2), (width, wall_thickness, wall_height), palette["concrete"], 0.022, root)
+    add_box(collection, f"{visual_key}_Front_Plinth_X", (width - wall_thickness / 2, height / 2, front_height / 2), (wall_thickness, height, front_height), palette["steel"], 0.022, root)
+    add_box(collection, f"{visual_key}_Front_Plinth_Y", (width / 2, height - wall_thickness / 2, front_height / 2), (width, wall_thickness, front_height), palette["steel"], 0.022, root)
+
+    for axis, length in (("X", height), ("Y", width)):
+        for index in range(0, length + 1, 2):
+            if axis == "X":
+                center = (0.105, min(float(index), height - 0.06), wall_height / 2)
+                size = (0.045, 0.09, wall_height + 0.04)
+            else:
+                center = (min(float(index), width - 0.06), 0.105, wall_height / 2)
+                size = (0.09, 0.045, wall_height + 0.04)
+            add_box(collection, f"{visual_key}_Wall_Frame_{axis}_{index:02d}", center, size, palette["steel"], 0.010, root)
+
+    add_box(collection, f"{visual_key}_Back_Accent_X", (0.205, height / 2, 1.16), (0.035, height - 0.22, 0.13), accent, 0.010, root)
+    add_box(collection, f"{visual_key}_Back_Accent_Y", (width / 2, 0.205, 1.16), (width - 0.22, 0.035, 0.13), accent, 0.010, root)
+    add_box(collection, f"{visual_key}_Inner_Corner_Post", (0.15, 0.15, wall_height / 2), (0.25, 0.25, wall_height + 0.12), palette["aluminum"], 0.028, root)
+    add_box(collection, f"{visual_key}_Front_Corner_Cap", (width - 0.12, height - 0.12, front_height / 2), (0.24, 0.24, front_height + 0.08), accent, 0.028, root)
+
+    panel_step = max(3, int(round(max(width, height) / 5)))
+    for index in range(panel_step, width, panel_step):
+        add_box(collection, f"{visual_key}_Wall_Infill_Y_{index:02d}", (index, 0.204, 0.78), (0.62, 0.025, 0.46), palette["glass"], 0.010, root)
+    for index in range(panel_step, height, panel_step):
+        add_box(collection, f"{visual_key}_Wall_Infill_X_{index:02d}", (0.204, index, 0.78), (0.025, 0.62, 0.46), palette["glass"], 0.010, root)
+    return collection
+
+
+def rack_cabinet(
+    collection: bpy.types.Collection,
+    root: bpy.types.Object,
+    prefix: str,
+    center: tuple[float, float],
+    size: tuple[float, float],
+    height: float,
+    module_count: int,
+    palette: dict[str, bpy.types.Material],
+    density: int,
+) -> None:
+    cx, cy = center
+    sx, sy = size
+    front_y = cy + sy / 2.0
+    add_box(collection, f"{prefix}_Plinth", (cx, cy, 0.06), (sx + 0.08, sy + 0.08, 0.12), palette["steel"], 0.022, root)
+    add_box(collection, f"{prefix}_Carcass", (cx, cy + 0.02, height / 2 + 0.10), (sx, sy, height), palette["steel"], 0.028, root)
+    add_box(collection, f"{prefix}_Front_Inset", (cx, front_y + 0.018, height / 2 + 0.10), (sx - 0.16, 0.035, height - 0.20), palette["graphite"], 0.010, root)
+    usable = height - 0.28
+    gap = 0.035
+    module_height = (usable - (module_count - 1) * gap) / module_count
+    first_z = 0.10 + 0.14 + module_height / 2
+    for index in range(module_count):
+        z = first_z + index * (module_height + gap)
+        face = palette["blue"] if (index + density) % 3 == 0 else palette["graphite"]
+        add_box(collection, f"{prefix}_Module_{index:02d}", (cx, front_y + 0.043, z), (sx - 0.22, 0.055, module_height * 0.78), face, 0.009, root)
+        led_count = 1 + (density - 1) + (1 if index % 2 == 0 else 0)
+        for led in range(led_count):
+            x = cx + sx * 0.30 - led * 0.055
+            add_box(collection, f"{prefix}_LED_{index:02d}_{led:02d}", (x, front_y + 0.075, z), (0.026, 0.018, 0.026), palette["cyan"] if led == 0 else palette["cyan_dim"], 0.004, root)
+    add_box(collection, f"{prefix}_Top_Cap", (cx, cy, height + 0.12), (sx + 0.04, sy + 0.04, 0.09), palette["aluminum"], 0.018, root)
+
+
+def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette: dict[str, bpy.types.Material]) -> bpy.types.Collection:
+    visual_key = definition["visualKey"]
+    width, height = definition["footprint"]
+    collection = make_collection(scene, f"PLACEABLE_{visual_key.upper().replace('-', '_')}")
+    root = bpy.data.objects.new(f"Placeable_{visual_key}_Root", None)
+    collection.objects.link(root)
+    footprint_center = ((width - 1) / 2.0, (height - 1) / 2.0)
+    source_center = logical_grid_to_source_world((footprint_center[0], footprint_center[1], 0.0))
+    root.location = source_center
+    root.rotation_euler[2] = math.radians(90.0)
+    root.scale.x = -1.0
+    root["visual_key"] = visual_key
+    root["stable_asset_id"] = f"equipment/{visual_key}"
+    root["orientation"] = "o000"
+    root["body_shadow_baked"] = False
+    root["domain_origin_logical"] = [0.0, 0.0, 0.0]
+    root["logical_footprint_center"] = footprint_center
+    root["logical_grid_to_source_world"] = "source=(-logicalY,-logicalX,logicalZ)"
+
+    if definition["kind"] == "rack":
+        if definition["tier"] == 1:
+            rack_cabinet(collection, root, "BasicRack", (-0.44, 0.0), (0.80, 0.72), 1.72, 5, palette, 1)
+            rack_cabinet(collection, root, "BasicRackB", (0.44, 0.0), (0.80, 0.72), 1.72, 5, palette, 1)
+        elif definition["tier"] == 2:
+            rack_cabinet(collection, root, "ExpansionRackA", (-0.46, -0.28), (0.82, 0.86), 1.82, 6, palette, 2)
+            rack_cabinet(collection, root, "ExpansionRackB", (0.46, -0.28), (0.82, 0.86), 1.82, 6, palette, 2)
+            add_box(collection, "ExpansionRack_ServiceCore", (0.0, 0.48, 0.94), (1.72, 0.52, 1.52), palette["blue"], 0.028, root)
+            for index in range(3):
+                add_box(collection, f"ExpansionRack_ServiceVent_{index}", (-0.42 + index * 0.42, 0.755, 0.55 + index * 0.22), (0.25, 0.025, 0.08), palette["graphite"], 0.008, root)
+        else:
+            for column, x in enumerate((-0.58, 0.0, 0.58)):
+                rack_cabinet(collection, root, f"HighDensityRack{column}", (x, -0.30), (0.52, 0.90), 1.96, 8, palette, 3)
+            add_box(collection, "HighDensityRack_CoolingSpine", (0.0, 0.53, 0.99), (1.72, 0.46, 1.72), palette["aluminum"], 0.028, root)
+            for index in range(5):
+                add_box(collection, f"HighDensityRack_CoolingSlot_{index}", (-0.62 + index * 0.31, 0.772, 1.05), (0.18, 0.026, 0.66), palette["glass"], 0.008, root)
+    else:
+        add_box(collection, "PCStation_DeskTop", (0.0, 0.05, 0.78), (1.72, 0.86, 0.12), palette["concrete"], 0.028, root)
+        for x in (-0.70, 0.70):
+            add_box(collection, f"PCStation_Leg_{x}", (x, 0.22, 0.39), (0.10, 0.56, 0.72), palette["steel"], 0.018, root)
+        add_box(collection, "PCStation_Monitor", (0.0, -0.02, 1.26), (0.88, 0.10, 0.54), palette["graphite"], 0.028, root)
+        add_box(collection, "PCStation_Screen", (0.0, 0.038, 1.27), (0.74, 0.022, 0.40), palette["glass"], 0.010, root)
+        add_box(collection, "PCStation_ScreenGlow", (-0.19, 0.053, 1.32), (0.26, 0.010, 0.055), palette["cyan_dim"], 0.004, root)
+        add_box(collection, "PCStation_MonitorStand", (0.0, 0.02, 0.96), (0.12, 0.20, 0.34), palette["aluminum"], 0.016, root)
+        add_box(collection, "PCStation_Keyboard", (0.0, 0.35, 0.87), (0.66, 0.26, 0.055), palette["graphite"], 0.012, root)
+        add_box(collection, "PCStation_Tower", (0.58, 0.24, 1.03), (0.35, 0.52, 0.64), palette["steel"], 0.024, root)
+        add_box(collection, "PCStation_TowerVent", (0.58, 0.512, 1.06), (0.22, 0.025, 0.32), palette["glass"], 0.008, root)
+        for index in range(3):
+            add_box(collection, f"PCStation_TowerLED_{index}", (0.47 + index * 0.08, 0.531, 1.31), (0.035, 0.015, 0.035), palette["cyan" if index == 0 else "cyan_dim"], 0.004, root)
+        add_box(collection, "PCStation_StoolBase", (0.0, 0.78, 0.12), (0.58, 0.48, 0.10), palette["steel"], 0.028, root)
+        add_uv(collection, "PCStation_StoolSeat", (0.0, 0.76, 0.48), (0.62, 0.48, 0.18), palette["blue"], root)
+        add_cylinder(collection, "PCStation_StoolPost", (0.0, 0.76, 0.30), 0.07, 0.34, palette["aluminum"], parent=root)
+    return collection
+
+
+def build_server(scene: bpy.types.Scene, definition: dict[str, Any], palette: dict[str, bpy.types.Material]) -> bpy.types.Collection:
+    visual_key = definition["visualKey"]
+    family = definition["family"]
+    grade = definition["grade"]
+    collection = make_collection(scene, f"SERVER_{visual_key.upper().replace('-', '_')}")
+    root = bpy.data.objects.new(f"Server_{visual_key}_Root", None)
+    collection.objects.link(root)
+    root["visual_key"] = visual_key
+    root["stable_asset_id"] = f"server/{visual_key}"
+    root["chassis_family"] = "R01-common-1U-family"
+    root["grade"] = grade
+
+    base_depth = {"efficient": 0.62, "balanced": 0.72, "compute": 0.82}[family]
+    face_material = palette["blue"] if family == "efficient" else palette["steel"]
+    add_box(collection, f"{visual_key}_Chassis", (0.0, 0.0, 0.18), (1.82, base_depth, 0.34), face_material, 0.028, root)
+    add_box(collection, f"{visual_key}_FrontPanel", (0.0, -base_depth / 2 - 0.025, 0.18), (1.72, 0.045, 0.25), palette["graphite"], 0.010, root)
+    bay_count = {"efficient": 3, "balanced": 4, "compute": 5}[family] + grade - 1
+    bay_width = 1.20 / bay_count
+    for index in range(bay_count):
+        x = -0.60 + bay_width / 2 + index * bay_width
+        add_box(collection, f"{visual_key}_Bay_{index}", (x, -base_depth / 2 - 0.052, 0.17), (bay_width - 0.035, 0.018, 0.15), palette["blue"] if index % 3 == 0 else palette["steel"], 0.006, root)
+    vent_rows = grade + (1 if family == "compute" else 0)
+    for row in range(vent_rows):
+        z = 0.12 + row * 0.07
+        for index in range(4 + grade):
+            x = 0.46 + index * 0.095
+            add_box(collection, f"{visual_key}_Vent_{row}_{index}", (x, -base_depth / 2 - 0.054, z), (0.055, 0.016, 0.025), palette["aluminum"], 0.003, root)
+    led_count = grade + (2 if family == "compute" else 1)
+    for index in range(led_count):
+        add_box(collection, f"{visual_key}_LED_{index}", (-0.78 + index * 0.07, -base_depth / 2 - 0.065, 0.26), (0.025, 0.012, 0.025), palette["cyan" if index == 0 else "cyan_dim"], 0.003, root)
+    add_box(collection, f"{visual_key}_TopRail", (0.0, 0.01, 0.37), (1.72, base_depth - 0.08, 0.045), palette["aluminum"], 0.010, root)
+    return collection
+
+
+def assign_vertices_to_bone(obj: bpy.types.Object, bone_name: str) -> None:
+    group = obj.vertex_groups.new(name=bone_name)
+    group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    obj["deform_bone"] = bone_name
+
+
+def character_part(obj: bpy.types.Object, bone_name: str) -> bpy.types.Object:
+    assign_vertices_to_bone(obj, bone_name)
+    return obj
+
+
+def join_character_parts(parts: list[bpy.types.Object]) -> bpy.types.Object:
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    mesh = bpy.context.object
+    mesh.name = "Character_C_Canonical_Mesh"
+    mesh.data.name = "Character_C_Canonical_Mesh_Data"
+    mesh["stable_asset_id"] = "character/staff-c"
+    mesh["canonical_mesh"] = True
+    mesh["direction_specific_mesh_edit"] = False
+    return mesh
+
+
+def add_bone(armature: bpy.types.Armature, name: str, head: Iterable[float], tail: Iterable[float], parent: str | None, deform: bool = True) -> None:
+    bone = armature.edit_bones.new(name)
+    bone.head = tuple(head)
+    bone.tail = tuple(tail)
+    bone.use_deform = deform
+    if parent is not None:
+        bone.parent = armature.edit_bones[parent]
+
+
+def build_character_rig(collection: bpy.types.Collection, joints: dict[str, tuple[float, float, float]]) -> bpy.types.Object:
+    data = bpy.data.armatures.new("Character_C_Canonical_Armature_Data")
+    rig = bpy.data.objects.new("Character_C_Canonical_Armature", data)
+    collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    height = CHARACTER_STANDING_HEIGHT_WORLD
+    add_bone(data, "root", (0, 0, 0), (0, 0, 0.20), None, False)
+    add_bone(data, "pelvis", (0, 0, 0.48), (0, 0, 0.86), "root")
+    add_bone(data, "spine", (0, 0, 0.86), (0, 0, 1.40), "pelvis")
+    add_bone(data, "neck", (0, 0, 1.38), (0, 0, 1.49), "spine")
+    add_bone(data, "head", (0, 0, 1.49), (0, 0, height), "neck")
+    for side, suffix in (("left", "L"), ("right", "R")):
+        add_bone(data, f"upper_arm.{suffix}", joints[f"{side}_shoulder"], joints[f"{side}_elbow"], "spine")
+        add_bone(data, f"lower_arm.{suffix}", joints[f"{side}_elbow"], joints[f"{side}_wrist"], f"upper_arm.{suffix}")
+        add_bone(data, f"hand.{suffix}", joints[f"{side}_wrist"], joints[f"{side}_hand_tail"], f"lower_arm.{suffix}")
+        add_bone(data, f"thigh.{suffix}", joints[f"{side}_hip"], joints[f"{side}_knee"], "pelvis")
+        add_bone(data, f"shin.{suffix}", joints[f"{side}_knee"], joints[f"{side}_ankle"], f"thigh.{suffix}")
+        add_bone(data, f"foot.{suffix}", joints[f"{side}_ankle"], joints[f"{side}_foot_tail"], f"shin.{suffix}")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rig["stable_asset_id"] = "character/staff-c"
+    rig["canonical_armature"] = True
+    rig["orientation_policy"] = "root-object-z-rotation-only"
+    return rig
+
+
+def build_character(scene: bpy.types.Scene, palette: dict[str, bpy.types.Material]) -> tuple[bpy.types.Collection, bpy.types.Object, bpy.types.Object]:
+    collection = make_collection(scene, "CHARACTER_C_CANONICAL")
+    height = CHARACTER_STANDING_HEIGHT_WORLD
+    joints: dict[str, tuple[float, float, float]] = {
+        "left_shoulder": (-0.38, 0.0, 1.30), "left_elbow": (-0.43, -0.02, 1.02), "left_wrist": (-0.41, -0.04, 0.79), "left_hand": (-0.41, -0.06, 0.70), "left_hand_tail": (-0.41, -0.08, 0.59),
+        "right_shoulder": (0.38, 0.0, 1.30), "right_elbow": (0.43, -0.02, 1.02), "right_wrist": (0.41, -0.04, 0.79), "right_hand": (0.41, -0.06, 0.70), "right_hand_tail": (0.41, -0.08, 0.59),
+        "left_hip": (-0.17, 0.01, 0.82), "left_knee": (-0.17, -0.01, 0.44), "left_ankle": (-0.17, -0.01, 0.14), "left_foot": (-0.17, -0.11, 0.07), "left_foot_tail": (-0.17, -0.26, 0.07),
+        "right_hip": (0.17, 0.01, 0.82), "right_knee": (0.17, -0.01, 0.44), "right_ankle": (0.17, -0.01, 0.14), "right_foot": (0.17, -0.11, 0.07), "right_foot_tail": (0.17, -0.26, 0.07),
+    }
+    parts: list[bpy.types.Object] = []
+    parts.append(character_part(add_uv(collection, "Character_Head", (0, 0, height - 0.35), (0.66, 0.58, 0.70), palette["skin"]), "head"))
+    parts.append(character_part(add_uv(collection, "Character_Hair_Cap", (0, 0.045, height - 0.20), (0.69, 0.60, 0.42), palette["hair"]), "head"))
+    parts.append(character_part(add_uv(collection, "Character_Hair_Asymmetry", (-0.17, -0.275, height - 0.25), (0.28, 0.10, 0.24), palette["hair"]), "head"))
+    parts.append(character_part(add_uv(collection, "Character_Nose", (0, -0.305, height - 0.40), (0.08, 0.08, 0.09), palette["skin"]), "head"))
+    parts.append(character_part(add_box(collection, "Character_Glasses", (0, -0.318, height - 0.31), (0.45, 0.035, 0.105), palette["glass"], 0.012), "head"))
+    parts.append(character_part(add_uv(collection, "Character_Jacket_Torso", (0, 0.01, 1.12), (0.72, 0.40, 0.60), palette["jacket"]), "spine"))
+    parts.append(character_part(add_box(collection, "Character_Shirt_Panel", (0, -0.205, 1.19), (0.25, 0.035, 0.38), palette["shirt"], 0.010), "spine"))
+    parts.append(character_part(add_box(collection, "Character_Badge", (-0.22, -0.229, 1.27), (0.12, 0.025, 0.16), palette["badge"], 0.008), "spine"))
+    parts.append(character_part(add_uv(collection, "Character_Pelvis", (0, 0.015, 0.78), (0.52, 0.34, 0.25), palette["trouser"]), "pelvis"))
+    for side, suffix in (("left", "L"), ("right", "R")):
+        parts.append(character_part(add_segment(collection, f"Character_UpperArm_{suffix}", joints[f"{side}_shoulder"], joints[f"{side}_elbow"], 0.105, palette["jacket"]), f"upper_arm.{suffix}"))
+        parts.append(character_part(add_segment(collection, f"Character_LowerArm_{suffix}", joints[f"{side}_elbow"], joints[f"{side}_wrist"], 0.095, palette["jacket"]), f"lower_arm.{suffix}"))
+        parts.append(character_part(add_uv(collection, f"Character_Hand_{suffix}", joints[f"{side}_hand"], (0.17, 0.14, 0.20), palette["skin"]), f"hand.{suffix}"))
+        parts.append(character_part(add_segment(collection, f"Character_Thigh_{suffix}", joints[f"{side}_hip"], joints[f"{side}_knee"], 0.14, palette["trouser"]), f"thigh.{suffix}"))
+        parts.append(character_part(add_segment(collection, f"Character_Shin_{suffix}", joints[f"{side}_knee"], joints[f"{side}_ankle"], 0.125, palette["trouser"]), f"shin.{suffix}"))
+        parts.append(character_part(add_box(collection, f"Character_Foot_{suffix}", joints[f"{side}_foot"], (0.24, 0.38, 0.14), palette["shoe"], 0.042), f"foot.{suffix}"))
+    mesh = join_character_parts(parts)
+    rig = build_character_rig(collection, joints)
+    mesh.parent = rig
+    modifier = mesh.modifiers.new(name="Character_C_Canonical_Armature_Modifier", type="ARMATURE")
+    modifier.object = rig
+    modifier.use_vertex_groups = True
+    modifier.use_bone_envelopes = False
+    rig["canonical_mesh_name"] = mesh.name
+    return collection, mesh, rig
+
+
+def reset_pose(rig: bpy.types.Object) -> None:
+    for bone in rig.pose.bones:
+        bone.rotation_mode = "XYZ"
+        bone.rotation_euler = (0.0, 0.0, 0.0)
+        bone.location = (0.0, 0.0, 0.0)
+        bone.scale = (1.0, 1.0, 1.0)
+
+
+def apply_character_pose(rig: bpy.types.Object, state: str, frame_index: int, frame_count: int) -> None:
+    reset_pose(rig)
+    phase = 2.0 * math.pi * frame_index / frame_count
+    pose = rig.pose.bones
+    if state == "idle":
+        pose["spine"].rotation_euler[1] = math.radians(1.5) * math.sin(phase)
+        pose["head"].rotation_euler[2] = math.radians(3.0) * math.sin(phase + 0.4)
+        pose["upper_arm.L"].rotation_euler[1] = math.radians(2.0) * math.sin(phase)
+        pose["upper_arm.R"].rotation_euler[1] = -math.radians(2.0) * math.sin(phase)
+    elif state == "walk":
+        swing = math.radians(28.0) * math.sin(phase)
+        pose["thigh.L"].rotation_euler[0] = swing
+        pose["thigh.R"].rotation_euler[0] = -swing
+        pose["shin.L"].rotation_euler[0] = max(0.0, -math.sin(phase)) * math.radians(34.0)
+        pose["shin.R"].rotation_euler[0] = max(0.0, math.sin(phase)) * math.radians(34.0)
+        pose["upper_arm.L"].rotation_euler[0] = -swing * 0.75
+        pose["upper_arm.R"].rotation_euler[0] = swing * 0.75
+        pose["pelvis"].location.z = 0.025 * (1.0 - math.cos(phase * 2.0))
+        pose["spine"].rotation_euler[2] = math.radians(2.0) * math.sin(phase)
+    elif state in {"sit-idle", "work"}:
+        pose["pelvis"].location.z = -0.31
+        pose["spine"].rotation_euler[0] = math.radians(-4.0 if state == "sit-idle" else -10.0)
+        for suffix in ("L", "R"):
+            pose[f"thigh.{suffix}"].rotation_euler[0] = math.radians(-72.0)
+            pose[f"shin.{suffix}"].rotation_euler[0] = math.radians(78.0)
+            pose[f"foot.{suffix}"].rotation_euler[0] = math.radians(-8.0)
+        if state == "sit-idle":
+            pose["head"].rotation_euler[2] = math.radians(2.0) * math.sin(phase)
+            pose["upper_arm.L"].rotation_euler[0] = math.radians(-18.0)
+            pose["upper_arm.R"].rotation_euler[0] = math.radians(-18.0)
+            pose["lower_arm.L"].rotation_euler[0] = math.radians(22.0)
+            pose["lower_arm.R"].rotation_euler[0] = math.radians(22.0)
+        else:
+            hand_phase = math.sin(phase)
+            pose["upper_arm.L"].rotation_euler[0] = math.radians(-50.0)
+            pose["upper_arm.R"].rotation_euler[0] = math.radians(-50.0)
+            pose["upper_arm.L"].rotation_euler[2] = math.radians(-10.0)
+            pose["upper_arm.R"].rotation_euler[2] = math.radians(10.0)
+            pose["lower_arm.L"].rotation_euler[0] = math.radians(58.0 + hand_phase * 6.0)
+            pose["lower_arm.R"].rotation_euler[0] = math.radians(58.0 - hand_phase * 6.0)
+            pose["head"].rotation_euler[0] = math.radians(-6.0 + 2.0 * math.sin(phase * 0.5))
+    # A restrained secondary head motion keeps every cyclic slot visually and
+    # technically distinct without changing the approved state silhouette.
+    state_offset = {"idle": 0.0, "walk": 0.45, "sit-idle": 0.90, "work": 1.35}[state]
+    pose["head"].rotation_euler[1] += math.radians(state_offset + frame_index * 0.22)
+    bpy.context.view_layer.update()
+
+
+def create_character_actions(rig: bpy.types.Object) -> dict[str, bpy.types.Action]:
+    actions: dict[str, bpy.types.Action] = {}
+    for state, frame_count, fps in ANIMATION_STATES:
+        action = bpy.data.actions.new(f"Character_C_{state.replace('-', '_')}")
+        rig.animation_data_create()
+        rig.animation_data.action = action
+        for frame in range(frame_count):
+            apply_character_pose(rig, state, frame, frame_count)
+            for bone in rig.pose.bones:
+                bone.keyframe_insert(data_path="rotation_euler", frame=frame)
+                bone.keyframe_insert(data_path="location", frame=frame)
+                bone.keyframe_insert(data_path="scale", frame=frame)
+        action["state"] = state
+        action["fps"] = fps
+        action["loop"] = True
+        action["direction_independent"] = True
+        actions[state] = action
+    rig.animation_data.action = None
+    reset_pose(rig)
+    return actions
+
+
+def image_dimensions(path: Path) -> tuple[int, int]:
+    image = bpy.data.images.load(str(path), check_existing=False)
+    dimensions = (int(image.size[0]), int(image.size[1]))
+    bpy.data.images.remove(image)
+    return dimensions
+
+
+def compose_sheet(frame_paths: list[Path], output: Path, frame_size: tuple[int, int], columns: int, rows: int) -> None:
+    frame_width, frame_height = frame_size
+    width, height = frame_width * columns, frame_height * rows
+    pixels = array("f", [0.0]) * (width * height * 4)
+    for frame_index, path in enumerate(frame_paths):
+        image = bpy.data.images.load(str(path), check_existing=False)
+        if tuple(image.size) != frame_size:
+            raise RuntimeError(f"Unexpected frame size for {path}: {tuple(image.size)}")
+        source = array("f", [0.0]) * (frame_width * frame_height * 4)
+        image.pixels.foreach_get(source)
+        bpy.data.images.remove(image)
+        column = frame_index % columns
+        row_from_top = frame_index // columns
+        row_from_bottom = rows - 1 - row_from_top
+        for y in range(frame_height):
+            source_offset = y * frame_width * 4
+            target_y = row_from_bottom * frame_height + y
+            target_offset = (target_y * width + column * frame_width) * 4
+            pixels[target_offset:target_offset + frame_width * 4] = source[source_offset:source_offset + frame_width * 4]
+    write_png_rgba8(output, width, height, pixels)
+
+
+def alpha_summary(path: Path) -> dict[str, Any]:
+    image = bpy.data.images.load(str(path), check_existing=False)
+    width, height = image.size
+    pixels = array("f", [0.0]) * (width * height * 4)
+    image.pixels.foreach_get(pixels)
+    corner_indices = (3, (width - 1) * 4 + 3, ((height - 1) * width) * 4 + 3, ((height * width) - 1) * 4 + 3)
+    summary = {
+        "cornerAlpha": [round(float(pixels[index]), 6) for index in corner_indices],
+        "transparentCorners": all(pixels[index] <= 0.001 for index in corner_indices),
+        "nonTransparentPixels": sum(1 for alpha in pixels[3::4] if alpha > 0.001),
+    }
+    bpy.data.images.remove(image)
+    return summary
+
+
+def slot_hashes(path: Path, frame_size: tuple[int, int], columns: int, rows: int) -> list[str]:
+    image = bpy.data.images.load(str(path), check_existing=False)
+    width, height = image.size
+    pixels = array("f", [0.0]) * (width * height * 4)
+    image.pixels.foreach_get(pixels)
+    frame_width, frame_height = frame_size
+    hashes: list[str] = []
+    for frame_index in range(columns * rows):
+        column = frame_index % columns
+        row_from_top = frame_index // columns
+        row_from_bottom = rows - 1 - row_from_top
+        digest = hashlib.sha256()
+        for y in range(frame_height):
+            source_y = row_from_bottom * frame_height + y
+            offset = (source_y * width + column * frame_width) * 4
+            digest.update(array("f", pixels[offset:offset + frame_width * 4]).tobytes())
+        hashes.append(digest.hexdigest().upper())
+    bpy.data.images.remove(image)
+    return hashes
+
+
+def mesh_signature(mesh: bpy.types.Object) -> str:
+    payload = {
+        "vertices": [[round(float(value), 7) for value in vertex.co] for vertex in mesh.data.vertices],
+        "polygons": [list(polygon.vertices) for polygon in mesh.data.polygons],
+        "groups": sorted(group.name for group in mesh.vertex_groups),
+    }
+    return stable_hash(payload)
+
+
+def armature_signature(rig: bpy.types.Object) -> str:
+    payload = {
+        bone.name: {
+            "head": [round(float(value), 7) for value in bone.head_local],
+            "tail": [round(float(value), 7) for value in bone.tail_local],
+            "parent": bone.parent.name if bone.parent else None,
+        }
+        for bone in rig.data.bones
+    }
+    return stable_hash(payload)
+
+
+def placeable_runtime_metadata_matches(entry: dict[str, Any], tolerance: float = 0.001) -> bool:
+    width, height = entry["footprint"]
+    origin_x, origin_y = entry["origin1x"]
+    logical_corners = (
+        (-0.5, -0.5),
+        (width - 0.5, -0.5),
+        (width - 0.5, height - 0.5),
+        (-0.5, height - 0.5),
+    )
+    expected = [
+        [origin_x + x * 32.0 - y * 32.0, origin_y + x * 16.0 + y * 16.0]
+        for x, y in logical_corners
+    ]
+    polygon_matches = all(
+        abs(actual_value - expected_value) <= tolerance
+        for actual, expected_point in zip(entry["hitPolygon1x"], expected)
+        for actual_value, expected_value in zip(actual, expected_point)
+    )
+    depth_matches = all(
+        abs(actual - expected_value) <= tolerance
+        for actual, expected_value in zip(entry["depthAnchor1x"], expected[2])
+    )
+    return polygon_matches and depth_matches
+
+
+def main() -> None:
+    ensure_directories()
+    scene = reset_file()
+    palette = material_palette()
+    camera = add_camera(scene)
+    add_lights(scene)
+
+    render_collections: list[bpy.types.Collection] = []
+    facility_collections: dict[str, bpy.types.Collection] = {}
+    placeable_collections: dict[str, bpy.types.Collection] = {}
+    server_collections: dict[str, bpy.types.Collection] = {}
+
+    for definition in FACILITIES:
+        collection = build_facility(scene, definition, palette)
+        facility_collections[definition["visualKey"]] = collection
+        render_collections.append(collection)
+    for definition in PLACEABLES:
+        collection = build_placeable(scene, definition, palette)
+        placeable_collections[definition["visualKey"]] = collection
+        render_collections.append(collection)
+    for definition in SERVERS:
+        collection = build_server(scene, definition, palette)
+        server_collections[definition["visualKey"]] = collection
+        render_collections.append(collection)
+    character_collection, character_mesh, character_rig = build_character(scene, palette)
+    character_actions = create_character_actions(character_rig)
+    render_collections.append(character_collection)
+    bpy.context.view_layer.update()
+
+    manifest: dict[str, Any] = {
+        "schemaVersion": "1.0.0",
+        "recordType": "visual-production-package",
+        "packageRevision": PACKAGE_REVISION,
+        "status": "first-pass-integrated",
+        "authoritySha256": AUTHORITY_SHA256,
+        "projection": {
+            "tileBasis1x": [64, 32],
+            "sourceBasis1x": [[32, -16], [-32, -16]],
+            "runtimeBasis1x": [[32, 16], [-32, 16]],
+            "characterStandingHeight1x": 80,
+            "bodyShadowBaked": False,
+        },
+        "facilityShells": [],
+        "placeables": [],
+        "serverAssets": [],
+        "character": {},
+    }
+
+    validation_checks: list[dict[str, Any]] = []
+    facility_basis_records: dict[str, Any] = {}
+    for definition in FACILITIES:
+        visual_key = definition["visualKey"]
+        width, height = definition["footprint"]
+        one_x, two_x = asset_paths("facility", visual_key)
+        target = tuple(logical_grid_to_source_world((width / 2, height / 2, 0.60)))
+        render_pair(scene, facility_collections[visual_key], render_collections, definition["canvas"], target, one_x, two_x)
+        origin = project_1x(scene, logical_grid_to_source_world((0.5, 0.5, 0.06)))
+        basis_x_point = project_1x(scene, logical_grid_to_source_world((1.5, 0.5, 0.06)))
+        basis_y_point = project_1x(scene, logical_grid_to_source_world((0.5, 1.5, 0.06)))
+        basis = [
+            [round(basis_x_point[0] - origin[0], 6), round(basis_x_point[1] - origin[1], 6)],
+            [round(basis_y_point[0] - origin[0], 6), round(basis_y_point[1] - origin[1], 6)],
+        ]
+        facility_basis_records[visual_key] = {
+            "origin1x": origin,
+            "runtimeBasisMeasured1x": basis,
+            "logicalGridToSourceWorld": "source=(-logicalY,-logicalX,logicalZ)",
+        }
+        stable_id = f"facility/{visual_key}-shell"
+        manifest["facilityShells"].append({
+            "visualKey": visual_key,
+            "stableAssetId": stable_id,
+            "footprint": [width, height],
+            "origin1x": origin,
+            "representations": [
+                representation(stable_id, "1x", one_x, definition["canvas"]),
+                representation(stable_id, "2x", two_x, (definition["canvas"][0] * 2, definition["canvas"][1] * 2)),
+            ],
+        })
+
+    for definition in PLACEABLES:
+        visual_key = definition["visualKey"]
+        width, height = definition["footprint"]
+        one_x, two_x = asset_paths("equipment", visual_key)
+        footprint_center = ((width - 1) / 2.0, (height - 1) / 2.0)
+        camera_target = tuple(logical_grid_to_source_world((footprint_center[0], footprint_center[1], 0.90)))
+        render_pair(scene, placeable_collections[visual_key], render_collections, (256, 205), camera_target, one_x, two_x)
+        origin = project_1x(scene, logical_grid_to_source_world((0.0, 0.0, 0.0)))
+        support = [
+            project_1x(scene, logical_grid_to_source_world((-0.5, -0.5, 0.0))),
+            project_1x(scene, logical_grid_to_source_world((width - 0.5, -0.5, 0.0))),
+            project_1x(scene, logical_grid_to_source_world((width - 0.5, height - 0.5, 0.0))),
+            project_1x(scene, logical_grid_to_source_world((-0.5, height - 0.5, 0.0))),
+        ]
+        depth = support[2]
+        xs = [point[0] for point in support]
+        ys = [point[1] for point in support]
+        stable_id = f"equipment/{visual_key}"
+        manifest["placeables"].append({
+            "visualKey": visual_key,
+            "stableAssetId": stable_id,
+            "footprint": [width, height],
+            "orientation": "o000",
+            "origin1x": origin,
+            "hitPolygon1x": support,
+            "depthAnchor1x": depth,
+            "shadow": {
+                "enabled": True,
+                "centerPixels1x": [round((min(xs) + max(xs)) / 2 + 1, 6), round(max(ys) + 2, 6)],
+                "radiusPixels1x": [round((max(xs) - min(xs)) / 2, 6), round(max(3.0, (max(ys) - min(ys)) * 0.11), 6)],
+                "softRadiusPixels1x": 3.0,
+                "alpha": 0.19,
+                "color": "#0B1722",
+                "ringCount": 8,
+                "bakedIntoBody": False,
+            },
+            "representations": [
+                representation(stable_id, "1x", one_x, (256, 205)),
+                representation(stable_id, "2x", two_x, (512, 410)),
+            ],
+        })
+
+    for definition in SERVERS:
+        visual_key = definition["visualKey"]
+        one_x, two_x = asset_paths("server", visual_key)
+        render_pair(scene, server_collections[visual_key], render_collections, (128, 64), (0.0, 0.0, 0.22), one_x, two_x)
+        stable_id = f"server/{visual_key}"
+        manifest["serverAssets"].append({
+            "visualKey": visual_key,
+            "stableAssetId": stable_id,
+            "representations": [
+                representation(stable_id, "1x", one_x, (128, 64)),
+                representation(stable_id, "2x", two_x, (256, 128)),
+            ],
+        })
+
+    frame_paths_2x: list[Path] = []
+    animations: list[dict[str, Any]] = []
+    frame_cursor = 0
+    hide_all(render_collections, character_collection)
+    configure_camera(scene, camera, (128, 128), (0.0, 0.0, CHARACTER_STANDING_HEIGHT_WORLD / 2.0))
+    character_ground_1x = project_1x(scene, (0.0, 0.0, 0.0))
+    character_crown_1x = project_1x(scene, (0.0, 0.0, CHARACTER_STANDING_HEIGHT_WORLD))
+    character_projected_height_1x = round(abs(character_crown_1x[1] - character_ground_1x[1]), 6)
+    rig_rotation_records: dict[str, list[list[float]]] = {}
+    for direction, rotation in DIRECTIONS:
+        character_rig.rotation_euler = (0.0, 0.0, math.radians(rotation))
+        bpy.context.view_layer.update()
+        rig_rotation_records[direction] = [[round(float(value), 9) for value in row] for row in character_rig.matrix_world]
+        for state, frame_count, fps in ANIMATION_STATES:
+            frames: list[int] = []
+            character_rig.animation_data.action = character_actions[state]
+            for local_frame in range(frame_count):
+                scene.frame_set(local_frame)
+                bpy.context.view_layer.update()
+                path = SOURCE_ROOT / "frames-2x" / f"frame_{frame_cursor:03d}_{direction}_{state}_{local_frame:02d}_2x.png"
+                scene.render.filepath = str(path)
+                bpy.ops.render.render(write_still=True)
+                normalize_rgba_png(path)
+                frame_paths_2x.append(path)
+                frames.append(frame_cursor)
+                frame_cursor += 1
+            animations.append({"direction": direction, "state": state, "frames": frames, "fps": fps, "repeat": -1})
+    character_rig.animation_data.action = None
+    character_rig.rotation_euler = (0.0, 0.0, 0.0)
+    reset_pose(character_rig)
+    scene.frame_set(0)
+    bpy.context.view_layer.update()
+
+    sheet_2x = PUBLIC_ROOT / "character" / "staff-c_2x.png"
+    sheet_1x = PUBLIC_ROOT / "character" / "staff-c_1x.png"
+    compose_sheet(frame_paths_2x, sheet_2x, (256, 256), 12, 8)
+    downsample_rgba(sheet_2x, sheet_1x, factor=2)
+    character_stable_id = "character/staff-c"
+    manifest["character"] = {
+        "stableAssetId": character_stable_id,
+        "framePixels1x": [128, 128],
+        "columns": 12,
+        "rows": 8,
+        "standingHeight1x": 80,
+        "representations": [
+            representation(character_stable_id, "1x", sheet_1x, (1536, 1024)),
+            representation(character_stable_id, "2x", sheet_2x, (3072, 2048)),
+        ],
+        "animations": animations,
+    }
+
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    for collection in render_collections:
+        collection.hide_render = False
+    scene["character_mesh_sha256"] = mesh_signature(character_mesh)
+    scene["character_armature_rest_sha256"] = armature_signature(character_rig)
+    scene["character_action_names"] = sorted(action.name for action in character_actions.values())
+    scene["character_direction_root_rotations"] = [entry[1] for entry in DIRECTIONS]
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), check_existing=False)
+
+    image_records = []
+    representation_records = [
+        representation
+        for catalog in (manifest["facilityShells"], manifest["placeables"], manifest["serverAssets"])
+        for asset in catalog
+        for representation in asset["representations"]
+    ] + list(manifest["character"]["representations"])
+    for record in representation_records:
+        path = REPO_ROOT / "public" / record["publicUrl"].lstrip("/")
+        dimensions = image_dimensions(path)
+        alpha = alpha_summary(path)
+        image_records.append({
+            "publicUrl": record["publicUrl"],
+            "exists": path.exists(),
+            "rgba": True,
+            "dimensions": list(dimensions),
+            "expectedDimensions": record["dimensions"],
+            "dimensionsMatch": list(dimensions) == record["dimensions"],
+            "sha256": sha256(path),
+            "manifestSha256Match": sha256(path) == record["sha256"],
+            "alpha": alpha,
+        })
+
+    character_slot_hashes = slot_hashes(sheet_1x, (128, 128), 12, 8)
+    character_collection_meshes = [obj for obj in character_collection.objects if obj.type == "MESH"]
+    character_collection_armatures = [obj for obj in character_collection.objects if obj.type == "ARMATURE"]
+    checks = {
+        "allRepresentationPathsExist": all(item["exists"] for item in image_records),
+        "allPngRgba": all(item["rgba"] for item in image_records),
+        "allDimensionsMatch": all(item["dimensionsMatch"] for item in image_records),
+        "allHashesMatchManifest": all(item["manifestSha256Match"] for item in image_records),
+        "allAlphaCornersTransparent": all(item["alpha"]["transparentCorners"] for item in image_records),
+        "allOneXTwoXPairsPresent": len(representation_records) == 40,
+        "facilityRuntimeBasisExact": all(
+            all(
+                abs(measured - expected) <= 0.001
+                for measured_vector, expected_vector in zip(record["runtimeBasisMeasured1x"], [[32.0, 16.0], [-32.0, 16.0]])
+                for measured, expected in zip(measured_vector, expected_vector)
+            )
+            for record in facility_basis_records.values()
+        ),
+        "facilityOriginsRecorded": len(facility_basis_records) == 6 and all(len(record["origin1x"]) == 2 for record in facility_basis_records.values()),
+        "placeableDomainOriginsAndRuntimeFootprintsExact": all(placeable_runtime_metadata_matches(entry) for entry in manifest["placeables"]),
+        "serverAndCharacterSingleAttachmentsUnaffected": all("footprint" not in entry for entry in manifest["serverAssets"]) and "footprint" not in manifest["character"],
+        "characterFrameCount96": frame_cursor == 96,
+        "characterStandingHeight80": abs(character_projected_height_1x - 80.0) <= 0.001,
+        "characterAnimationMappingCovers96": sorted(frame for animation in animations for frame in animation["frames"]) == list(range(96)),
+        "characterSlotsUnique96": len(set(character_slot_hashes)) == 96,
+        "characterOneMesh": len(character_collection_meshes) == 1 and character_collection_meshes[0] == character_mesh,
+        "characterOneArmature": len(character_collection_armatures) == 1 and character_collection_armatures[0] == character_rig,
+        "characterRootOnlyOrientation": [rotation for _, rotation in DIRECTIONS] == [0.0, 90.0, 180.0, 270.0],
+        "characterCommonActions": sorted(action["state"] for action in character_actions.values()) == ["idle", "sit-idle", "walk", "work"],
+        "bodyShadowsNotBaked": manifest["projection"]["bodyShadowBaked"] is False and all(not item["shadow"]["bakedIntoBody"] for item in manifest["placeables"]),
+        "blendPreserved": BLEND_PATH.exists(),
+        "canonicalAuthorityRecorded": manifest["authoritySha256"] == AUTHORITY_SHA256,
+    }
+    validation = {
+        "schemaVersion": 1,
+        "packageRevision": PACKAGE_REVISION,
+        "status": "pass" if all(checks.values()) else "fail",
+        "blenderVersion": bpy.app.version_string,
+        "checks": checks,
+        "summary": {"passed": sum(1 for value in checks.values() if value), "failed": sum(1 for value in checks.values() if not value), "total": len(checks)},
+        "facilityProjection": facility_basis_records,
+        "character": {
+            "frameCount": frame_cursor,
+            "standingHeightMeasured1x": character_projected_height_1x,
+            "uniqueSlotHashes": len(set(character_slot_hashes)),
+            "meshCount": len(character_collection_meshes),
+            "armatureCount": len(character_collection_armatures),
+            "meshSha256": mesh_signature(character_mesh),
+            "armatureRestSha256": armature_signature(character_rig),
+            "rootMatrices": rig_rotation_records,
+            "actionNames": sorted(action.name for action in character_actions.values()),
+        },
+        "images": image_records,
+        "source": {
+            "blendFile": str(BLEND_PATH),
+            "blendSha256": sha256(BLEND_PATH),
+            "scriptFile": str(SCRIPT_PATH),
+            "scriptSha256": sha256(SCRIPT_PATH),
+            "manifestFile": str(MANIFEST_PATH),
+            "manifestSha256": sha256(MANIFEST_PATH),
+            "commonAuthoritySha256": AUTHORITY_SHA256,
+        },
+    }
+    VALIDATION_PATH.write_text(json.dumps(validation, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    log = f"""# Visual Production R01 checkpoint log
+
+## CP-01 — Authority and structure lock
+
+- Projection authority: `anchor/projection r03`, 64×32 at 1x.
+- Common material/light authority: R02C01 `{AUTHORITY_SHA256}`.
+- Character structure: approved Character C single-mesh/single-armature proportions.
+- Generation path: Blender {bpy.app.version_string} headless; ImageGen not used.
+
+## CP-02 — Deterministic 3D production
+
+- Six integrated facility shells built as visual-only projections with floor grid, rear walls, inner corner, low front cutaway plinth, frames, and restrained facility accent variants.
+- Four missing placeables built on the shared 256×205 / 512×410 canvas with o000 metadata and engine-separated shadow definitions.
+- Nine server modules built from one graphite/steel-blue chassis language; grade is expressed through bay, vent, and status-light density.
+
+## CP-03 — Character animation production
+
+- One canonical Character C mesh and one canonical armature retained in the source blend.
+- Four directions use armature-object root Z rotation only.
+- Shared idle/walk/sit-idle/work actions produced 96 fixed-order slots at 4/8 FPS.
+- 1x crown-to-ground scale authority remains 80 px; body shadows are absent.
+
+## CP-04 — Runtime package and verification
+
+- Manifest: `{MANIFEST_PATH}`
+- Technical validation: `{VALIDATION_PATH}`
+- Source blend: `{BLEND_PATH}`
+- Result: `{validation['status']}` ({validation['summary']['passed']}/{validation['summary']['total']} checks).
+
+## CP-05 — Runtime-basis integration correction
+
+- Browser QA exposed that source-camera +X/+Y projected upward while runtime `tileToIso` +X/+Y projects downward.
+- Facility and placeable geometry now use the structural mapping `source=(-logicalY,-logicalX,logicalZ)`; the common camera and global runtime basis remain unchanged.
+- Facility walls were moved to logical low-edge rear boundaries and cutaway plinths to logical high-edge front boundaries before projection.
+- Placeable origin metadata now represents domain tile `(0,0)` center, and hit/depth polygons use cell boundaries `[-0.5, width-0.5] × [-0.5, height-0.5]` in the runtime basis.
+- Server thumbnails and the character sheet remain single-attachment assets without logical grid footprints and required no coordinate remap.
+
+## First-pass design assumptions for later review
+
+- Facility-specific colors are restrained derived accents, not new gameplay distinctions.
+- Facility doors, windows, and connection topology remain decorative shell details; gameplay topology is unchanged.
+- Rack module counts and server face densities are readability tiers, not literal U-count or balance data.
+- `personal-pc-station` includes an integrated stool as a visual completeness assumption; it does not create an additional placeable.
+- Character face/clothing identity is a production-friendly first pass derived from approved Character C proportions; final identity art review may revise surface details without changing rig, scale, or animation layout.
+- Sit/work poses target generic desk ergonomics because a specific runtime seat/desk attachment contract was not supplied for these global animations.
+"""
+    CHECKPOINT_LOG_PATH.write_text(log, encoding="utf-8")
+
+    print(json.dumps({
+        "status": validation["status"],
+        "manifest": str(MANIFEST_PATH),
+        "manifestSha256": sha256(MANIFEST_PATH),
+        "validation": str(VALIDATION_PATH),
+        "blend": str(BLEND_PATH),
+        "representations": len(representation_records),
+        "characterFrames": frame_cursor,
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    main()

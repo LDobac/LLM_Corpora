@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FINANCE_WORKSPACE_TABS,
+  createFacilityLeaseLines,
   createModelBlockCardStatLines,
   getFacilityTemplateAction,
   getOverloadStageLabel,
@@ -42,6 +43,11 @@ describe('system workspace presentation', () => {
     expect(getFacilityTemplateAction('starter-office', owned, 'home')).toEqual({ kind: 'select', label: '보기', enabled: true, facilityId: 'office-1' });
     expect(getFacilityTemplateAction('starter-office', owned, 'office-1')).toEqual({ kind: 'selected', label: '선택됨', enabled: false, facilityId: 'office-1' });
     expect(getFacilityTemplateAction('starter-office', owned.filter((facility) => facility.definitionId !== 'starter-office'), 'home')).toEqual({ kind: 'contract', label: '계약', enabled: true });
+  });
+
+  it('keeps facility rent and contract prices on separate compact card lines', () => {
+    expect(createFacilityLeaseLines(0, null)).toEqual(['월세 0 C', '기본 시설']);
+    expect(createFacilityLeaseLines(10_000, 150_000)).toEqual(['월세 10,000 C', '계약 150,000 C']);
   });
 
   it('formats basic, actual after-placement, and direct delta values for a model block card', () => {

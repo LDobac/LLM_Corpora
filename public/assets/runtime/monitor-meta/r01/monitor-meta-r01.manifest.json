@@ -1,0 +1,447 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "monitor-meta-package",
+  "packageRevision": "monitor-meta-r01",
+  "status": "first-pass-integrated",
+  "authoritySha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+  "logicalCanvas1x": [
+    1280,
+    720
+  ],
+  "qualityTiers": {
+    "default": "1x",
+    "1x": {
+      "dimensions": [
+        1280,
+        720
+      ],
+      "displayScale": 1.0
+    },
+    "2x": {
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "displayScale": 0.5
+    }
+  },
+  "cameraPath": {
+    "type": "perspective-dolly",
+    "viewOrder": [
+      "monitor-close",
+      "monitor-mid",
+      "room-wide"
+    ],
+    "entryOrder": [
+      "room-wide",
+      "monitor-mid",
+      "monitor-close",
+      "in-game"
+    ],
+    "endingOrder": [
+      "in-game",
+      "monitor-close",
+      "monitor-mid",
+      "room-wide",
+      "room-wide/black"
+    ],
+    "sharedLensMm": 50.0,
+    "sensorWidthMm": 36.0,
+    "targetWorld": [
+      0.0,
+      -0.43,
+      2.72
+    ],
+    "axisWorld": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "interpolation": "screen-normal-dolly"
+  },
+  "proceduralOverlay": {
+    "staticNoiseBaked": false,
+    "screenUiBaked": false,
+    "liveSignal": "procedural-static",
+    "blackSignal": "unlit-black",
+    "clipRegion": "screenRect1x",
+    "uiRegion": "safeAreaRect1x",
+    "recommendedLayers": [
+      "blue-black-signal",
+      "static-noise",
+      "scanlines",
+      "chromatic-drift",
+      "title-ui"
+    ]
+  },
+  "views": [
+    {
+      "viewId": "monitor-close",
+      "narrativeRole": "title-and-screen-threshold",
+      "camera": {
+        "location": [
+          0.0,
+          -6.769987,
+          2.72
+        ],
+        "target": [
+          0.0,
+          -0.43,
+          2.72
+        ],
+        "lensMm": 50.0,
+        "distanceFromScreen": 6.339987
+      },
+      "screenQuad1x": [
+        [
+          190,
+          107
+        ],
+        [
+          1090,
+          107
+        ],
+        [
+          1090,
+          613
+        ],
+        [
+          190,
+          613
+        ]
+      ],
+      "screenRect1x": {
+        "x": 190,
+        "y": 107,
+        "width": 900,
+        "height": 506
+      },
+      "screenCenter1x": [
+        640.0,
+        360.0
+      ],
+      "safeAreaRect1x": {
+        "x": 244.0,
+        "y": 147.48,
+        "width": 792.0,
+        "height": 425.04
+      },
+      "powerLed1x": {
+        "center": [
+          1073.537,
+          671.076
+        ],
+        "radius": 11.824
+      },
+      "representations": [
+        {
+          "state": "live",
+          "screenSignal": "procedural-static",
+          "powerIndicator": "cyan-on",
+          "resolution": "1x",
+          "pixelScale": 1,
+          "displayScale": 1.0,
+          "textureKey": "llm.presentation::monitor-meta/room::monitor-meta-r01::1x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_1x.png",
+          "sha256": "79AFAD5ABF225CE22EFAE75B255153E8081B2FEFBDE4E782A39A0730E3C557CA",
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "state": "live",
+          "screenSignal": "procedural-static",
+          "powerIndicator": "cyan-on",
+          "resolution": "2x",
+          "pixelScale": 2,
+          "displayScale": 0.5,
+          "textureKey": "llm.presentation::monitor-meta/room::monitor-meta-r01::2x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png",
+          "sha256": "95920191793DFBAFBB070D5FE3703A58079A9243985E0E7DBDBE6CFF78CCDB20",
+          "dimensions": [
+            2560,
+            1440
+          ]
+        },
+        {
+          "state": "black",
+          "screenSignal": "unlit-black",
+          "powerIndicator": "off",
+          "resolution": "1x",
+          "pixelScale": 1,
+          "displayScale": 1.0,
+          "textureKey": "llm.presentation::monitor-meta/monitor-close/black::monitor-meta-r01::1x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_black_1x.png",
+          "sha256": "E1B257AA5A2C8CAE91B665292034CABC40E7D73E2E5581BB925EC39BEF2A09B2",
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "state": "black",
+          "screenSignal": "unlit-black",
+          "powerIndicator": "off",
+          "resolution": "2x",
+          "pixelScale": 2,
+          "displayScale": 0.5,
+          "textureKey": "llm.presentation::monitor-meta/monitor-close/black::monitor-meta-r01::2x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_black_2x.png",
+          "sha256": "A9C6B057E98D0CC16120904D5F2B828AD67D02CA65BA68893000BBE386CDDB29",
+          "dimensions": [
+            2560,
+            1440
+          ]
+        }
+      ]
+    },
+    {
+      "viewId": "monitor-mid",
+      "narrativeRole": "entry-ending-transition-bridge",
+      "camera": {
+        "location": [
+          0.0,
+          -10.25698,
+          2.72
+        ],
+        "target": [
+          0.0,
+          -0.43,
+          2.72
+        ],
+        "lensMm": 50.0,
+        "distanceFromScreen": 9.82698
+      },
+      "screenQuad1x": [
+        [
+          349.987,
+          196.948
+        ],
+        [
+          930.013,
+          196.948
+        ],
+        [
+          930.013,
+          523.052
+        ],
+        [
+          349.987,
+          523.052
+        ]
+      ],
+      "screenRect1x": {
+        "x": 349.987,
+        "y": 196.948,
+        "width": 580.026,
+        "height": 326.104
+      },
+      "screenCenter1x": [
+        640.0,
+        360.0
+      ],
+      "safeAreaRect1x": {
+        "x": 384.789,
+        "y": 223.036,
+        "width": 510.423,
+        "height": 273.927
+      },
+      "powerLed1x": {
+        "center": [
+          919.309,
+          560.413
+        ],
+        "radius": 7.617
+      },
+      "representations": [
+        {
+          "state": "live",
+          "screenSignal": "procedural-static",
+          "powerIndicator": "cyan-on",
+          "resolution": "1x",
+          "pixelScale": 1,
+          "displayScale": 1.0,
+          "textureKey": "llm.presentation::monitor-meta/monitor-mid/live::monitor-meta-r01::1x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_live_1x.png",
+          "sha256": "E7490DE631E30CFCA1A8D44BC46E814B6315D3185BC0AED31D54B6B6F5F7E39C",
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "state": "live",
+          "screenSignal": "procedural-static",
+          "powerIndicator": "cyan-on",
+          "resolution": "2x",
+          "pixelScale": 2,
+          "displayScale": 0.5,
+          "textureKey": "llm.presentation::monitor-meta/monitor-mid/live::monitor-meta-r01::2x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_live_2x.png",
+          "sha256": "2CA574D5DCA843445FBD8E494BF30AAE54F8F6E1B63C930E257C0AAE3C351029",
+          "dimensions": [
+            2560,
+            1440
+          ]
+        },
+        {
+          "state": "black",
+          "screenSignal": "unlit-black",
+          "powerIndicator": "off",
+          "resolution": "1x",
+          "pixelScale": 1,
+          "displayScale": 1.0,
+          "textureKey": "llm.presentation::monitor-meta/monitor-mid/black::monitor-meta-r01::1x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_black_1x.png",
+          "sha256": "F68C3E67AC45E6754FC4C9821EA6C34C0652E4E024CA7B6AE2A4D93C26BD9A04",
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "state": "black",
+          "screenSignal": "unlit-black",
+          "powerIndicator": "off",
+          "resolution": "2x",
+          "pixelScale": 2,
+          "displayScale": 0.5,
+          "textureKey": "llm.presentation::monitor-meta/monitor-mid/black::monitor-meta-r01::2x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_black_2x.png",
+          "sha256": "73E3DA08156939ABB015D203C285B66D8797C55DB65C52A4AA3B9759190576E3",
+          "dimensions": [
+            2560,
+            1440
+          ]
+        }
+      ]
+    },
+    {
+      "viewId": "room-wide",
+      "narrativeRole": "dark-observation-room-reveal",
+      "camera": {
+        "location": [
+          0.0,
+          -16.596968,
+          2.72
+        ],
+        "target": [
+          0.0,
+          -0.43,
+          2.72
+        ],
+        "lensMm": 50.0,
+        "distanceFromScreen": 16.166967
+      },
+      "screenQuad1x": [
+        [
+          463.851,
+          260.966
+        ],
+        [
+          816.149,
+          260.966
+        ],
+        [
+          816.149,
+          459.035
+        ],
+        [
+          463.851,
+          459.035
+        ]
+      ],
+      "screenRect1x": {
+        "x": 463.851,
+        "y": 260.966,
+        "width": 352.298,
+        "height": 198.069
+      },
+      "screenCenter1x": [
+        640.0,
+        360.0
+      ],
+      "safeAreaRect1x": {
+        "x": 484.989,
+        "y": 276.812,
+        "width": 310.022,
+        "height": 166.378
+      },
+      "powerLed1x": {
+        "center": [
+          809.606,
+          481.698
+        ],
+        "radius": 4.626
+      },
+      "representations": [
+        {
+          "state": "live",
+          "screenSignal": "procedural-static",
+          "powerIndicator": "cyan-on",
+          "resolution": "1x",
+          "pixelScale": 1,
+          "displayScale": 1.0,
+          "textureKey": "llm.presentation::monitor-meta/room-wide/live::monitor-meta-r01::1x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_live_1x.png",
+          "sha256": "68112741F4EAEB461841039216424E71438B743F225C6E8BA54F4D06AA6039A1",
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "state": "live",
+          "screenSignal": "procedural-static",
+          "powerIndicator": "cyan-on",
+          "resolution": "2x",
+          "pixelScale": 2,
+          "displayScale": 0.5,
+          "textureKey": "llm.presentation::monitor-meta/room-wide/live::monitor-meta-r01::2x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_live_2x.png",
+          "sha256": "121BED3DDBE8564D8818CC40D4D65AD1FBE1B34CBEC549A082DBA05A0F533A3B",
+          "dimensions": [
+            2560,
+            1440
+          ]
+        },
+        {
+          "state": "black",
+          "screenSignal": "unlit-black",
+          "powerIndicator": "off",
+          "resolution": "1x",
+          "pixelScale": 1,
+          "displayScale": 1.0,
+          "textureKey": "llm.presentation::monitor-meta/room-wide/black::monitor-meta-r01::1x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_black_1x.png",
+          "sha256": "9209280160AA3D9252AF1B1569A61A1F400EE2D00FCC47D566B428B4C179D33A",
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "state": "black",
+          "screenSignal": "unlit-black",
+          "powerIndicator": "off",
+          "resolution": "2x",
+          "pixelScale": 2,
+          "displayScale": 0.5,
+          "textureKey": "llm.presentation::monitor-meta/room-wide/black::monitor-meta-r01::2x",
+          "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_black_2x.png",
+          "sha256": "045EF076D914E6C6657E21570F9A5CCA58B5CD279E8F83E1E8CD15BF323A7F90",
+          "dimensions": [
+            2560,
+            1440
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "blendFile": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\monitor-meta-r01\\monitor-meta-r01.blend",
+    "buildScript": "C:\\Workspace\\LLM_Corpora\\tools\\monitor-meta\\build_monitor_meta_r01.py",
+    "imageGenerationUsed": false
+  }
+}
