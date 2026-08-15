@@ -9,6 +9,7 @@ import {
 import { createBridgeBayProjectionPolicy } from '../game/assets/BridgeBayProjectionPolicy';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
+import { DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, type FurnitureOrientation } from '../game/domain/Facilities';
 import {
   getIsometricFootprintPolygon,
   getIsometricPrismSilhouette,
@@ -19,7 +20,7 @@ import {
   tileToIso,
   type IsoPoint,
 } from './IsometricGeometry';
-import { bindPlacementTileInput, enablesOfficeObjectSelection } from './SceneInputPolicy';
+import { bindPlacementTileInput, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
 import { createResearchSeatProjection } from './ResearchSeatProjection';
 import { createEllipseShadowRings } from './RuntimeShadow';
 import { compareWorldDepth, createWorldDepthKey, type WorldDepthKey } from './WorldDepth';
@@ -30,7 +31,7 @@ export class OfficeScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
   private rendered?: Phaser.GameObjects.Container;
   private activeFacilityId: string | null = null;
-  private placement: { readonly mode: 'place' | 'move'; readonly itemId: string } | null = null;
+  private placement: { readonly mode: 'place' | 'move'; readonly itemId: string; readonly orientation: FurnitureOrientation } | null = null;
   private hoveredTile: { x: number; y: number } | null = null;
   private cameraDrag: { x: number; y: number } | null = null;
   private unsubscribe?: () => void;
@@ -42,11 +43,37 @@ export class OfficeScene extends Phaser.Scene {
     this.cameras.main.setZoom(0.95);
     this.cameras.main.setBounds(-450, -300, GAME_WIDTH + 900, GAME_HEIGHT + 600);
     this.events.on('facility-select', (facilityId: string) => { this.activeFacilityId = facilityId; this.placement = null; this.render(); });
-    this.events.on('placement-select', (placement: { readonly mode: 'place' | 'move'; readonly itemId: string } | null) => { this.placement = placement; this.hoveredTile = null; this.render(); });
+    this.events.on('placement-select', (placement: { readonly mode: 'place' | 'move'; readonly itemId: string } | null) => {
+      const placedOrientation = placement?.mode === 'move'
+        ? this.runtime.getDisplayModel().facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === placement.itemId)?.orientation
+        : undefined;
+      this.placement = placement === null ? null : { ...placement, orientation: placedOrientation ?? DEFAULT_FURNITURE_ORIENTATION };
+      this.hoveredTile = null;
+      this.render();
+    });
     this.unsubscribe = this.runtime.subscribe(() => this.render());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
     this.configureCameraInput();
+    this.configurePlacementRotationInput();
     this.render();
+  }
+
+  private configurePlacementRotationInput(): void {
+    const rotate = (event: KeyboardEvent) => {
+      if (this.placement === null) return;
+      const selected = this.runtime.getDisplayModel().inventory.find((item) => item.id === this.placement?.itemId);
+      if (selected === undefined) return;
+      const next = nextFurniturePlacementOrientation(this.placement.orientation, {
+        mode: this.placement.mode,
+        itemKind: selected.kind,
+        repeated: event.repeat,
+      });
+      if (next === this.placement.orientation) return;
+      this.placement = { ...this.placement, orientation: next };
+      this.render();
+    };
+    this.input.keyboard?.on('keydown-R', rotate);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-R', rotate));
   }
 
   private configureCameraInput(): void {
@@ -128,7 +155,7 @@ export class OfficeScene extends Phaser.Scene {
         });
         if (policy.suppressLegacyResearcherMarker) suppressedLegacyResearcherSeatIds.add(item.itemId);
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
-        for (const [layerIndex, layer] of resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution).entries()) {
+        for (const [layerIndex, layer] of resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution, item.orientation).entries()) {
           const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
           for (const ring of createEllipseShadowRings(layer.metadata.shadow)) {
             shadowPass.fillStyle(ring.color, ring.alpha);
@@ -213,8 +240,12 @@ export class OfficeScene extends Phaser.Scene {
         ? display.inventory.find((item) => item.id === this.placement?.itemId)
         : facility.placedItems.find((item) => item.itemId === this.placement?.itemId);
       if (selected?.footprint !== undefined) {
-        const canPlace = facility.validPlacementOriginsByItemId[this.placement.itemId]?.some((origin) => origin.x === this.hoveredTile?.x && origin.y === this.hoveredTile.y) === true;
-        const footprintPolygon = getIsometricFootprintPolygon(this.hoveredTile, selected.footprint, FLOOR_ORIGIN);
+        const footprint = this.placement.mode === 'place'
+          ? getOrientedFootprint(selected.footprint, this.placement.orientation)
+          : selected.footprint;
+        const canPlace = facility.validPlacementOriginsByItemIdAndOrientation[this.placement.itemId]?.[this.placement.orientation]
+          ?.some((origin) => origin.x === this.hoveredTile?.x && origin.y === this.hoveredTile.y) === true;
+        const footprintPolygon = getIsometricFootprintPolygon(this.hoveredTile, footprint, FLOOR_ORIGIN);
         const marker = this.add.graphics();
         marker.fillStyle(canPlace ? 0x41c989 : 0xd85262, 0.62);
         fillPolygon(marker, footprintPolygon);
@@ -228,7 +259,7 @@ export class OfficeScene extends Phaser.Scene {
   private placeAt(origin: { x: number; y: number }): void {
     if (this.placement === null || this.activeFacilityId === null) return;
     const result = this.placement.mode === 'place'
-      ? this.runtime.dispatch({ type: 'facility/place-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin })
+      ? this.runtime.dispatch({ type: 'facility/place-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin, orientation: this.placement.orientation })
       : this.runtime.dispatch({ type: 'facility/move-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin });
     if (result.accepted) {
       this.placement = null;

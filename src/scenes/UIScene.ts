@@ -166,7 +166,7 @@ export class UIScene extends Phaser.Scene {
     root.add(this.text(20, y + 12, '선택', 13, '#92aec7'));
     root.add(this.text(20, y + 34, this.selectedObjectLabel, 13));
     root.add(this.text(20, 590, '조작', 13, '#92aec7'));
-    root.add(this.text(20, 612, '휠: 확대/축소\n중간 버튼 드래그: 이동\n인벤토리 물건: 타일 클릭 배치', 12, '#d4e4f1'));
+    root.add(this.text(20, 612, '휠: 확대/축소\n중간 버튼 드래그: 이동\n가구 배치 중 R: 90° 회전\n인벤토리 물건: 타일 클릭 배치', 12, '#d4e4f1'));
   }
 
   private renderManager(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {

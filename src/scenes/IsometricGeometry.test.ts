@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getOrientedFootprint } from '../game/domain/Facilities';
 import {
   getIsometricFootprintPolygon,
   getIsometricPrismSilhouette,
@@ -63,6 +64,11 @@ describe('isometric scene geometry', () => {
     ]);
     expect(oneByTwo[3]).toEqual({ x: tileToIso(0, 1, origin).x - 32, y: tileToIso(0, 1, origin).y });
     expect(getPolygonBounds(oneByTwo)).toEqual({ x: 461, y: 134, width: 96, height: 48 });
+    expect(getIsometricFootprintPolygon(
+      { x: 0, y: 0 },
+      getOrientedFootprint({ width: 2, height: 1 }, 'o090'),
+      origin,
+    )).toEqual(oneByTwo);
 
     const twoByTwo = getIsometricFootprintPolygon({ x: 0, y: 0 }, { width: 2, height: 2 }, origin);
     expect(twoByTwo).toEqual([

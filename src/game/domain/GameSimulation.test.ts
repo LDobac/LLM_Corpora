@@ -35,7 +35,7 @@ function createRunningResearchState() {
     research: started.state,
     time: executeGameTimeCommand(initial.time, { type: 'time/set-speed', speed: 1 }),
     facilities: {
-      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'seat', origin: { x: 0, y: 0 } }] }],
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
       inventory: [],
     },
     workforce: {

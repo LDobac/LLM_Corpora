@@ -5,6 +5,7 @@ import {
   contractFacility,
   createFacilityCatalog,
   createFacilityManagementState,
+  getOrientedFootprint,
   movePlacedInventoryItem,
   removePlacedInventoryItem,
   placeInventoryItem,
@@ -64,6 +65,54 @@ const catalog = createFacilityCatalog({
 }, costs);
 
 describe('facility management', () => {
+  it('rotates every furniture footprint between o000 and o090 and persists the selected orientation', () => {
+    const rotationCatalog = createFacilityCatalog({
+      facilities: [{
+        id: 'strip', visualKey: 'strip', releasable: false, monthlyRent: 0,
+        floorTiles: [{ x: 0, y: 0 }, { x: 0, y: 1 }],
+      }],
+      inventoryItems: [{ id: 'desk', kind: 'furniture', visualKey: 'desk', footprint: { width: 2, height: 1 } }],
+    }, createCostCatalog([]));
+    const state = {
+      facilities: [{ id: 'strip', definitionId: 'strip', placedItems: [] }],
+      inventory: [{ id: 'desk-1', definitionId: 'desk' }],
+    };
+
+    expect(getOrientedFootprint({ width: 2, height: 1 }, 'o000')).toEqual({ width: 2, height: 1 });
+    expect(getOrientedFootprint({ width: 2, height: 1 }, 'o090')).toEqual({ width: 1, height: 2 });
+    expect(placeInventoryItem(state, rotationCatalog, {
+      itemId: 'desk-1', facilityId: 'strip', origin: { x: 0, y: 0 }, orientation: 'o000',
+    })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-placement' }));
+    const rotated = placeInventoryItem(state, rotationCatalog, {
+      itemId: 'desk-1', facilityId: 'strip', origin: { x: 0, y: 0 }, orientation: 'o090',
+    });
+    expect(rotated).toEqual(expect.objectContaining({
+      status: 'success',
+      state: expect.objectContaining({ facilities: [expect.objectContaining({
+        placedItems: [{ itemId: 'desk-1', definitionId: 'desk', origin: { x: 0, y: 0 }, orientation: 'o090' }],
+      })] }),
+    }));
+    if (rotated.status !== 'success') throw new Error('test setup failed');
+    expect(movePlacedInventoryItem(rotated.state, rotationCatalog, {
+      itemId: 'desk-1', facilityId: 'strip', origin: { x: 0, y: 0 },
+    })).toEqual(expect.objectContaining({
+      status: 'success',
+      state: expect.objectContaining({ facilities: [expect.objectContaining({
+        placedItems: [expect.objectContaining({ orientation: 'o090' })],
+      })] }),
+    }));
+  });
+
+  it('does not apply furniture rotation to server racks', () => {
+    const state = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+      inventory: [{ id: 'rack-1', definitionId: 'wide-rack' }],
+    };
+
+    expect(placeInventoryItem(state, catalog, {
+      itemId: 'rack-1', facilityId: 'home', origin: { x: 0, y: 0 }, orientation: 'o090',
+    })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'item-not-rotatable' }));
+  });
   it('contracts different facility types cumulatively but rejects a duplicate type', () => {
     const state = createFacilityManagementState('home');
     const first = contractFacility(state, createCashState(1_500), costs, catalog, {
@@ -268,7 +317,7 @@ describe('facility management', () => {
   it('keeps facilities independent, rejects out-of-bounds placement, and serializes their placement state', () => {
     const state = {
       facilities: [
-        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] },
+        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
         { id: 'office-1', definitionId: 'office', placedItems: [] },
       ],
       inventory: [{ id: 'rack-office', definitionId: 'server-rack' }],
@@ -316,7 +365,7 @@ describe('facility management', () => {
         {
           id: 'office-1',
           definitionId: 'office',
-          placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }],
+          placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }],
         },
       ],
       inventory: [],
@@ -370,7 +419,7 @@ describe('facility management', () => {
 
   it('rejects selling installed equipment until it has been returned to inventory', () => {
     const state = {
-      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] }],
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
       inventory: [],
     };
 

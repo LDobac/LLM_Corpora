@@ -14,7 +14,7 @@ import { CashChangeReason, recordCashIncome } from '../domain/Cash';
 import { createGameController, type CommandResult, type GameController } from '../domain/GameController';
 import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
-import { contractFacility, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type InventoryItemRenderDefinition, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
+import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
 import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
 import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
 import { getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch, type ResearchReward } from '../domain/Research';
@@ -30,7 +30,7 @@ export type OfficeGameCommand =
   | { readonly type: 'simulation/advance-real-time'; readonly elapsedRealMilliseconds: number }
   | { readonly type: 'facility/contract'; readonly facilityDefinitionId: string; readonly facilityId: string }
   | { readonly type: 'facility/purchase-item'; readonly definitionId: string; readonly itemId: string }
-  | { readonly type: 'facility/place-item'; readonly facilityId: string; readonly itemId: string; readonly origin: TileCoordinate }
+  | { readonly type: 'facility/place-item'; readonly facilityId: string; readonly itemId: string; readonly origin: TileCoordinate; readonly orientation?: FurnitureOrientation }
   | { readonly type: 'facility/move-item'; readonly facilityId: string; readonly itemId: string; readonly origin: TileCoordinate; readonly confirmed?: boolean }
   | { readonly type: 'facility/remove-item'; readonly facilityId: string; readonly itemId: string; readonly confirmed?: boolean }
   | { readonly type: 'facility/sell-item'; readonly itemId: string }
@@ -66,11 +66,12 @@ export interface OfficeGameDisplayModel {
     readonly visualKey: string;
     readonly floorTiles: readonly TileCoordinate[];
     readonly releasable: boolean;
-    readonly placedItems: readonly { readonly itemId: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly visualKey: string; readonly render: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly origin: TileCoordinate; readonly footprint: { readonly width: number; readonly height: number } }[];
+    readonly placedItems: readonly { readonly itemId: string; readonly definitionId: string; readonly label: string; readonly kind: InventoryItemKind; readonly visualKey: string; readonly render: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly origin: TileCoordinate; readonly orientation: FurnitureOrientation; readonly footprint: { readonly width: number; readonly height: number } }[];
     readonly validPlacementOriginsByItemId: Readonly<Record<string, readonly TileCoordinate[]>>;
+    readonly validPlacementOriginsByItemIdAndOrientation: Readonly<Record<string, Readonly<Record<FurnitureOrientation, readonly TileCoordinate[]>>>>;
   }[];
   readonly facilityTemplates: readonly { readonly id: string; readonly label: string; readonly monthlyRent: number; readonly contractCost: number | null }[];
-  readonly inventory: readonly { readonly id: string; readonly definitionId: string; readonly label: string; readonly kind: string; readonly render?: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly footprint?: { readonly width: number; readonly height: number } }[];
+  readonly inventory: readonly { readonly id: string; readonly definitionId: string; readonly label: string; readonly kind: InventoryItemKind; readonly render?: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly footprint?: { readonly width: number; readonly height: number } }[];
   readonly purchasableItems: readonly { readonly definitionId: string; readonly label: string; readonly kind: string; readonly render?: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly cost: number }[];
   readonly server: {
     readonly totalCapacityPerDay: number;
@@ -281,13 +282,22 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
         ...state.facilities.inventory.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.id),
         ...facility.placedItems.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.itemId),
       ];
-      const validPlacementOriginsByItemId = Object.fromEntries(placeableItemIds.map((itemId) => [
-        itemId,
-        definition.floorTiles.filter((origin) => isFacilityPlacementValid(state.facilities, INITIAL_FACILITY_CATALOG, { facilityId: facility.id, itemId, origin })),
-      ]));
-      return { id: facility.id, label: definition.label ?? definition.id, visualKey: definition.visualKey, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, placedItems: facility.placedItems.map((item) => {
+      const validPlacementOriginsByItemIdAndOrientation = Object.fromEntries(placeableItemIds.map((itemId) => {
+        const inventoryItem = state.facilities.inventory.find((item) => item.id === itemId);
+        const placedItem = facility.placedItems.find((item) => item.itemId === itemId);
+        const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[(inventoryItem ?? placedItem)!.definitionId]!;
+        const validFor = (orientation: FurnitureOrientation) => itemDefinition.kind !== 'furniture' && orientation === 'o090'
+          ? []
+          : definition.floorTiles.filter((origin) => isFacilityPlacementValid(state.facilities, INITIAL_FACILITY_CATALOG, { facilityId: facility.id, itemId, origin, orientation }));
+        return [itemId, { o000: validFor('o000'), o090: validFor('o090') }];
+      }));
+      const validPlacementOriginsByItemId = Object.fromEntries(placeableItemIds.map((itemId) => {
+        const current = facility.placedItems.find((item) => item.itemId === itemId)?.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
+        return [itemId, validPlacementOriginsByItemIdAndOrientation[itemId]![current]];
+      }));
+      return { id: facility.id, label: definition.label ?? definition.id, visualKey: definition.visualKey, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, validPlacementOriginsByItemIdAndOrientation, placedItems: facility.placedItems.map((item) => {
         const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
-        return { ...item, label: itemDefinition.label ?? itemDefinition.id, kind: itemDefinition.kind, visualKey: itemDefinition.visualKey, render: itemDefinition.render ?? { color: 0x61758a, height: 20 }, footprint: itemDefinition.footprint!, ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }) };
+        return { ...item, label: itemDefinition.label ?? itemDefinition.id, kind: itemDefinition.kind, visualKey: itemDefinition.visualKey, render: itemDefinition.render ?? { color: 0x61758a, height: 20 }, footprint: getOrientedFootprint(itemDefinition.footprint!, item.orientation), ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }) };
       }) };
     }),
     facilityTemplates: Object.values(INITIAL_FACILITY_CATALOG.facilitiesById).map((definition) => ({

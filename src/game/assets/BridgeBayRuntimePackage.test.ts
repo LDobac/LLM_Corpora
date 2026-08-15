@@ -11,7 +11,7 @@ import {
 } from './BridgeBayRuntimePackage';
 
 describe('Bridge Bay runtime package boundary', () => {
-  it('supersedes C0 with exact revisioned o000 keys and public URLs', () => {
+  it('supersedes C0 with exact revisioned o000 and o090 keys and public URLs', () => {
     expect(BRIDGE_BAY_PACKAGE_REVISION).toBe('bridge-bay-r02p01');
     expect(BRIDGE_BAY_PRIMARY_CANDIDATE_KEY).toBe('furniture/research-seat.bridge-bay-r02p01');
     expect(BRIDGE_BAY_RUNTIME_BOOTSTRAP.acceptance.sha256).toBe('BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED');
@@ -25,19 +25,31 @@ describe('Bridge Bay runtime package boundary', () => {
         1,
       ],
       [
+        'llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::1x',
+        '/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01_1x.png',
+        1,
+      ],
+      [
         'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::1x',
         '/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01_1x.png',
         1,
       ],
+      [
+        'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::1x',
+        '/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01_1x.png',
+        1,
+      ],
     ]);
-    expect(plan.images.every((image) => !image.key.includes('c0-r02t01') && !image.key.includes('::o090::'))).toBe(true);
+    expect(plan.images.every((image) => !image.key.includes('c0-r02t01'))).toBe(true);
   });
 
   it('keeps A3 logical coordinates while selecting the explicit 2x tier at scale 0.5', () => {
     const plan = createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, '2x');
     expect(plan.images.map((image) => [image.key, image.displayScale])).toEqual([
       ['llm.asset::furniture/research-seat::bridge-bay-r02p01::o000::2x', 0.5],
+      ['llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::2x', 0.5],
       ['llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::2x', 0.5],
+      ['llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::2x', 0.5],
     ]);
     expect(plan.images.every((image) => !image.url.includes('master'))).toBe(true);
   });
@@ -89,6 +101,17 @@ describe('Bridge Bay runtime package boundary', () => {
       ['chair-in', 'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::2x', 0.5],
     ]);
     expect(layers.every((layer) => layer.metadata.orientation === 'o000')).toBe(true);
+  });
+
+  it('projects the accepted o090 empty-seat layers without changing A3 scale', () => {
+    const parsed = parseBridgeBayRuntimePackage(makePackageSource());
+    const layers = resolveBridgeBayEmptySeatLayers(parsed, '1x', 'o090');
+
+    expect(layers.map((layer) => [layer.component, layer.representation.texture_key, layer.displayScale])).toEqual([
+      ['static', 'llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::1x', 1],
+      ['chair-in', 'llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::1x', 1],
+    ]);
+    expect(layers.every((layer) => layer.metadata.orientation === 'o090')).toBe(true);
   });
 });
 

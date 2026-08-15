@@ -26,9 +26,30 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v8');
   await Dexie.delete('office-tycoon-v9');
   await Dexie.delete('office-tycoon-v10');
+  await Dexie.delete('office-tycoon-v11');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts from empty slots instead of loading v11 placement states without orientation', async () => {
+    const legacy = new Dexie('office-tycoon-v11');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const state = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...state,
+          facilities: {
+            facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 } }] }],
+            inventory: [],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
   it('starts from empty slots instead of loading incompatible v10 states without an ending reason', async () => {
     const legacy = new Dexie('office-tycoon-v10');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -108,14 +129,15 @@ describe('DexieSaveRepository', () => {
             id: 'home',
             definitionId: 'home',
             placedItems: [
-              { itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 } },
+              { itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
             ],
           },
           {
             id: 'office-1',
             definitionId: 'office',
             placedItems: [
-              { itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 1, y: 1 } },
+              { itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 1, y: 1 }, orientation: 'o000' as const },
+              { itemId: 'seat-office', definitionId: 'research-seat', origin: { x: 2, y: 1 }, orientation: 'o090' as const },
             ],
           },
         ],

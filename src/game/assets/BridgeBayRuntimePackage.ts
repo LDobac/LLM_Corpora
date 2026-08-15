@@ -4,6 +4,7 @@ import {
   parseRuntimeOrientationMetadata,
   type ParsedRuntimePackage,
   type RuntimeAssetResolution,
+  type RuntimeOrientation,
   type RuntimeBootstrap,
   type RuntimeFilePointer,
   type RuntimeImagePointer,
@@ -122,7 +123,7 @@ export function createBridgeBayPreloadPlan(bootstrap: BridgeBayRuntimeBootstrap,
     ...bootstrap.components.flatMap((component) => [component.manifest, ...component.metadata]),
   ]);
   const images = bootstrap.components.flatMap((component) => component.images)
-    .filter((entry) => entry.texture_key.includes(`::${BRIDGE_BAY_RUNTIME_ORIENTATION}::`) && entry.resolution === resolution)
+    .filter((entry) => entry.resolution === resolution)
     .map((entry) => ({
       key: entry.texture_key,
       url: entry.public_url,
@@ -130,9 +131,9 @@ export function createBridgeBayPreloadPlan(bootstrap: BridgeBayRuntimeBootstrap,
       binaryKey: `${entry.texture_key}::sha256`,
       displayScale: 1 / entry.pixel_scale,
     }));
-  if (images.length !== 2) throw new Error(`Bridge Bay empty-seat composition must provide exactly two ${resolution} o000 images.`);
-  if (images.some((entry) => entry.url.includes('master') || entry.key.includes('::o090::'))) {
-    throw new Error('Unsupported orientation or master render entered the Bridge Bay runtime preload plan.');
+  if (images.length !== 4) throw new Error(`Bridge Bay empty-seat composition must provide exactly four ${resolution} o000/o090 images.`);
+  if (images.some((entry) => entry.url.includes('master'))) {
+    throw new Error('A master render entered the Bridge Bay runtime preload plan.');
   }
   return { texts, images };
 }
@@ -175,15 +176,16 @@ export function parseBridgeBayRuntimePackage(source: BridgeBayRuntimePackageSour
 export function resolveBridgeBayEmptySeatLayers(
   runtimePackage: ParsedBridgeBayRuntimePackage,
   resolution: RuntimeAssetResolution,
+  orientation: Extract<RuntimeOrientation, 'o000' | 'o090'> = BRIDGE_BAY_RUNTIME_ORIENTATION,
 ): readonly [BridgeBayEmptySeatLayer, BridgeBayEmptySeatLayer] {
   const resolve = (component: 'static' | 'chair-in', parsed: ParsedRuntimePackage): BridgeBayEmptySeatLayer => {
     const representation = parsed.manifest.representations.find((candidate) => candidate.resolution === resolution
-      && candidate.texture_key.includes(`::${BRIDGE_BAY_RUNTIME_ORIENTATION}::`));
-    if (representation === undefined) throw new Error(`Missing ${component} ${BRIDGE_BAY_RUNTIME_ORIENTATION} ${resolution} representation.`);
+      && candidate.texture_key.includes(`::${orientation}::`));
+    if (representation === undefined) throw new Error(`Missing ${component} ${orientation} ${resolution} representation.`);
     return {
       component,
       representation,
-      metadata: parsed.metadataByOrientation[BRIDGE_BAY_RUNTIME_ORIENTATION],
+      metadata: parsed.metadataByOrientation[orientation],
       displayScale: resolution === '1x' ? 1 : 0.5,
     };
   };

@@ -1,4 +1,5 @@
 import { MANAGEMENT_VIEWPORT_BOTTOM, MANAGEMENT_VIEWPORT_TOP } from './ManagementLayout';
+import type { FurnitureOrientation, InventoryItemKind } from '../game/domain/Facilities';
 
 const MANAGEMENT_VIEWPORT_LEFT = 930;
 
@@ -19,6 +20,18 @@ export function captureManagementWheel(
 
 export function enablesOfficeObjectSelection(placementActive: boolean): boolean {
   return !placementActive;
+}
+
+export function nextFurniturePlacementOrientation(
+  current: FurnitureOrientation,
+  input: {
+    readonly mode: 'place' | 'move';
+    readonly itemKind: InventoryItemKind;
+    readonly repeated: boolean;
+  },
+): FurnitureOrientation {
+  if (input.mode !== 'place' || input.itemKind !== 'furniture' || input.repeated) return current;
+  return current === 'o000' ? 'o090' : 'o000';
 }
 
 export function bindPlacementTileInput(

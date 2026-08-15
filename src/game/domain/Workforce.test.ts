@@ -43,9 +43,9 @@ const catalog = createWorkforceCatalog({
 }, costs);
 const placedFacilities = {
   facilities: [{ id: 'home', definitionId: 'home', placedItems: [
-    { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 } },
-    { itemId: 'sofa-1', definitionId: 'sofa', origin: { x: 1, y: 0 } },
-    { itemId: 'coffee-1', definitionId: 'coffee-machine', origin: { x: 2, y: 0 } },
+    { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+    { itemId: 'sofa-1', definitionId: 'sofa', origin: { x: 1, y: 0 }, orientation: 'o000' as const },
+    { itemId: 'coffee-1', definitionId: 'coffee-machine', origin: { x: 2, y: 0 }, orientation: 'o000' as const },
   ] }],
   inventory: [],
 };
@@ -131,8 +131,8 @@ describe('workforce', () => {
   it('rejects insufficient hiring cash and a second researcher on an occupied seat', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const twoSeats = { facilities: [{ id: 'home', definitionId: 'home', placedItems: [
-      { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 } },
-      { itemId: 'seat-2', definitionId: 'research-seat', origin: { x: 1, y: 0 } },
+      { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+      { itemId: 'seat-2', definitionId: 'research-seat', origin: { x: 1, y: 0 }, orientation: 'o000' as const },
     ] }], inventory: [] };
     expect(hireResearcher(initial, createCashState(149), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'insufficient-cash', state: initial }));
@@ -162,7 +162,7 @@ describe('workforce', () => {
     const officeFacilities = {
       facilities: [
         { id: 'home', definitionId: 'home', placedItems: [] },
-        { id: 'office-1', definitionId: 'office', placedItems: [{ itemId: 'seat-office', definitionId: 'research-seat', origin: { x: 0, y: 0 } }] },
+        { id: 'office-1', definitionId: 'office', placedItems: [{ itemId: 'seat-office', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
       ],
       inventory: [],
     };

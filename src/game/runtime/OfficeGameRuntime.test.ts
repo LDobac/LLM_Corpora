@@ -87,7 +87,7 @@ describe('createOfficeGameRuntime', () => {
     const runtime = createOfficeGameRuntime({ initialState: {
       ...createInitialGameState(),
       workforce: { ...createInitialGameState().workforce, researchers: [{ id: 'researcher-1', rank: 1, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'seat-1' } }] },
-      facilities: { facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 } }] }], inventory: [] },
+      facilities: { facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' }] }], inventory: [] },
     }, random: () => 0 });
 
     expect(runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: 'researcher-1' })).toEqual({ accepted: true });
@@ -148,14 +148,18 @@ describe('createOfficeGameRuntime', () => {
     expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toHaveLength(20);
     expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 4, y: 3 });
     expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).not.toContainEqual({ x: 4, y: 4 });
+    expect(homeBeforePlacement.validPlacementOriginsByItemIdAndOrientation['seat-preview']?.o090).toEqual(
+      homeBeforePlacement.validPlacementOriginsByItemId['seat-preview'],
+    );
     expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 4 } })).toEqual({ accepted: false, reason: 'invalid-placement' });
 
-    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 3 } })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 3 }, orientation: 'o090' })).toEqual({ accepted: true });
     const homeAfterPlacement = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
     expect(homeAfterPlacement.placedItems).toContainEqual(expect.objectContaining({
       itemId: 'seat-preview',
       footprint: { width: 2, height: 2 },
       origin: { x: 4, y: 3 },
+      orientation: 'o090',
     }));
     expect(homeAfterPlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 4, y: 3 });
   });

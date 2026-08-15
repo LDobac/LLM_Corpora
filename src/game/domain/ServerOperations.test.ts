@@ -45,8 +45,8 @@ describe('server operations', () => {
   it('installs inventory servers only into placed racks with enough U and aggregates company capacity', () => {
     const state = {
       facilities: [
-        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] },
-        { id: 'office', definitionId: 'office', placedItems: [{ itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] },
+        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
+        { id: 'office', definitionId: 'office', placedItems: [{ itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
       ],
       inventory: [
         { id: 'server-1', definitionId: 'beginner-server' },
@@ -65,7 +65,7 @@ describe('server operations', () => {
 
   it('rejects installation when the rack does not have enough remaining U without changing state', () => {
     const facilities = {
-      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] }],
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
       inventory: [{ id: 'server-1', definitionId: 'beginner-server' }],
     };
     const operations = {
@@ -81,7 +81,7 @@ describe('server operations', () => {
   });
 
   it('rejects installation into an inventory rack and restores a removed rack U total', () => {
-    const facilities = { facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] }], inventory: [{ id: 'server-1', definitionId: 'beginner-server' }] };
+    const facilities = { facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }], inventory: [{ id: 'server-1', definitionId: 'beginner-server' }] };
     const operations = { installedServers: [{ serverItemId: 'server-2', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };
 
     expect(installServerInRack(facilities, operations, catalog, { serverItemId: 'server-1', rackItemId: 'missing-rack' }))
@@ -92,7 +92,7 @@ describe('server operations', () => {
 
   it('returns removed servers to inventory and excludes inventory servers from capacity and electricity', () => {
     const facilities = {
-      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] }],
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
       inventory: [],
     };
     const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };
@@ -150,7 +150,7 @@ describe('server operations', () => {
     const facilities = {
       facilities: [
         { id: 'home', definitionId: 'home', placedItems: [] },
-        { id: 'office', definitionId: 'office', placedItems: [{ itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] },
+        { id: 'office', definitionId: 'office', placedItems: [{ itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
       ],
       inventory: [],
     };
@@ -164,7 +164,7 @@ describe('server operations', () => {
 
   it('does not let a rack be removed while it still contains installed servers', () => {
     const facilities = {
-      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 } }] }],
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
       inventory: [],
     };
     const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };

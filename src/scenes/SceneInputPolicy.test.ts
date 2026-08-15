@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindPlacementTileInput, captureManagementWheel, capturesManagementWheel, enablesOfficeObjectSelection } from './SceneInputPolicy';
+import { bindPlacementTileInput, captureManagementWheel, capturesManagementWheel, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
 
 describe('scene input priority', () => {
   it('captures wheel input only inside the management content viewport', () => {
@@ -34,5 +34,13 @@ describe('scene input priority', () => {
     expect(hovers).toBe(1);
     expect(placements).toBe(1);
     expect(handlers.has('pointerup')).toBe(false);
+  });
+
+  it('toggles furniture placement o000 and o090 on non-repeated R presses only', () => {
+    expect(nextFurniturePlacementOrientation('o000', { mode: 'place', itemKind: 'furniture', repeated: false })).toBe('o090');
+    expect(nextFurniturePlacementOrientation('o090', { mode: 'place', itemKind: 'furniture', repeated: false })).toBe('o000');
+    expect(nextFurniturePlacementOrientation('o000', { mode: 'place', itemKind: 'furniture', repeated: true })).toBe('o000');
+    expect(nextFurniturePlacementOrientation('o000', { mode: 'move', itemKind: 'furniture', repeated: false })).toBe('o000');
+    expect(nextFurniturePlacementOrientation('o000', { mode: 'place', itemKind: 'server-rack', repeated: false })).toBe('o000');
   });
 });

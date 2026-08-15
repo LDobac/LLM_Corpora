@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** Required ending status and reason make all prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v11';
+/** Required placed-furniture orientation makes all prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v12';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

@@ -26,6 +26,8 @@ export interface FacilityDefinition {
 }
 
 export type InventoryItemKind = 'server' | 'server-rack' | 'furniture';
+export type FurnitureOrientation = 'o000' | 'o090';
+export const DEFAULT_FURNITURE_ORIENTATION: FurnitureOrientation = 'o000';
 
 export interface InventoryItemRenderDefinition {
   /** Placeholder isometric top-face color, encoded as 0xRRGGBB. */
@@ -76,6 +78,7 @@ export interface PlacedInventoryItemState {
   readonly itemId: string;
   readonly definitionId: string;
   readonly origin: TileCoordinate;
+  readonly orientation: FurnitureOrientation;
 }
 
 export interface FacilityState {
@@ -105,6 +108,18 @@ export interface PlaceInventoryItemCommand {
   readonly itemId: string;
   readonly facilityId: string;
   readonly origin: TileCoordinate;
+  readonly orientation?: FurnitureOrientation;
+}
+
+export type MovePlacedInventoryItemCommand = Omit<PlaceInventoryItemCommand, 'orientation'>;
+
+export function getOrientedFootprint(
+  footprint: TileFootprint,
+  orientation: FurnitureOrientation,
+): TileFootprint {
+  return orientation === 'o000'
+    ? footprint
+    : { width: footprint.height, height: footprint.width };
 }
 
 export type FacilityCashCommandResult =
@@ -290,7 +305,12 @@ export function placeInventoryItem(
   if (definition?.footprint === undefined) {
     return rejectCommand(state, 'item-not-placeable');
   }
-  if (!canOccupy(facility, facilityDefinition, catalog, definition.footprint, command.origin)) {
+  const orientation = command.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
+  if (orientation !== DEFAULT_FURNITURE_ORIENTATION && definition.kind !== 'furniture') {
+    return rejectCommand(state, 'item-not-rotatable');
+  }
+  const footprint = getOrientedFootprint(definition.footprint, orientation);
+  if (!canOccupy(facility, facilityDefinition, catalog, footprint, command.origin)) {
     return rejectCommand(state, 'invalid-placement');
   }
 
@@ -303,7 +323,7 @@ export function placeInventoryItem(
               ...candidate,
               placedItems: [
                 ...candidate.placedItems,
-                { itemId: item.id, definitionId: item.definitionId, origin: command.origin },
+                { itemId: item.id, definitionId: item.definitionId, origin: command.origin, orientation },
               ],
             }
           : candidate,
@@ -316,7 +336,7 @@ export function placeInventoryItem(
 export function movePlacedInventoryItem(
   state: FacilityManagementState,
   catalog: FacilityCatalog,
-  command: PlaceInventoryItemCommand,
+  command: MovePlacedInventoryItemCommand,
 ): FacilityCommandResult {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
   const placedItem = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
@@ -326,11 +346,15 @@ export function movePlacedInventoryItem(
   if (facility === undefined || placedItem === undefined || definition?.footprint === undefined || facilityDefinition === undefined) {
     return rejectCommand(state, 'unknown-placed-item');
   }
+  const orientation = placedItem.orientation;
+  if (orientation !== DEFAULT_FURNITURE_ORIENTATION && definition.kind !== 'furniture') {
+    return rejectCommand(state, 'item-not-rotatable');
+  }
   const withoutMovingItem = {
     ...facility,
     placedItems: facility.placedItems.filter((candidate) => candidate.itemId !== placedItem.itemId),
   };
-  if (!canOccupy(withoutMovingItem, facilityDefinition, catalog, definition.footprint, command.origin)) {
+  if (!canOccupy(withoutMovingItem, facilityDefinition, catalog, getOrientedFootprint(definition.footprint, orientation), command.origin)) {
     return rejectCommand(state, 'invalid-placement');
   }
 
@@ -343,7 +367,7 @@ export function movePlacedInventoryItem(
           ? {
               ...candidate,
               placedItems: candidate.placedItems.map((item) =>
-                item.itemId === placedItem.itemId ? { ...item, origin: command.origin } : item,
+                item.itemId === placedItem.itemId ? { ...item, origin: command.origin, orientation } : item,
               ),
             }
           : candidate,
@@ -360,7 +384,11 @@ export function isFacilityPlacementValid(
   if (state.inventory.some((item) => item.id === command.itemId)) {
     return placeInventoryItem(state, catalog, command).status === 'success';
   }
-  return movePlacedInventoryItem(state, catalog, command).status === 'success';
+  return movePlacedInventoryItem(state, catalog, {
+    itemId: command.itemId,
+    facilityId: command.facilityId,
+    origin: command.origin,
+  }).status === 'success';
 }
 
 export function removePlacedInventoryItem(
@@ -501,7 +529,10 @@ function canOccupy(
   const occupied = new Set(
     facility.placedItems.flatMap((placed) => {
       const item = catalog.inventoryItemsById[placed.definitionId];
-      return item?.footprint === undefined ? [] : occupiedTiles(item.footprint, placed.origin).map(tileKey);
+      return item?.footprint === undefined ? [] : occupiedTiles(
+        getOrientedFootprint(item.footprint, placed.orientation ?? DEFAULT_FURNITURE_ORIENTATION),
+        placed.origin,
+      ).map(tileKey);
     }),
   );
   return requestedTiles.every((tile) => !occupied.has(tileKey(tile)));
