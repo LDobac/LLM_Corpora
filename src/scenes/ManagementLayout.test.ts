@@ -7,6 +7,7 @@ import {
   MANAGEMENT_VIEWPORT_BOTTOM,
   MANAGEMENT_VIEWPORT_HEIGHT,
   MANAGEMENT_VIEWPORT_TOP,
+  MANAGEMENT_SCROLL_STEP,
   getManagementScrollLimit,
   isManagementControlFullyVisible,
 } from './ManagementLayout';
@@ -27,6 +28,7 @@ describe('management panel layout', () => {
   });
 
   it('derives the scroll range from the reduced viewport height', () => {
+    expect(MANAGEMENT_SCROLL_STEP).toBe(96);
     expect(getManagementScrollLimit(MANAGEMENT_VIEWPORT_HEIGHT - 1)).toBe(0);
     expect(getManagementScrollLimit(MANAGEMENT_VIEWPORT_HEIGHT + 80)).toBe(80);
   });

@@ -8,10 +8,11 @@ export const MANAGEMENT_TAB_BOTTOM = MANAGEMENT_TAB_FIRST_Y
 
 export const MANAGEMENT_HEADER_Y = 174;
 export const MANAGEMENT_HEADER_BOTTOM = 199;
-export const MANAGEMENT_VIEWPORT_TOP = 204;
-export const MANAGEMENT_VIEWPORT_BOTTOM = 682;
+export const MANAGEMENT_VIEWPORT_TOP = 218;
+export const MANAGEMENT_VIEWPORT_BOTTOM = 622;
 export const MANAGEMENT_VIEWPORT_HEIGHT = MANAGEMENT_VIEWPORT_BOTTOM - MANAGEMENT_VIEWPORT_TOP;
-export const MANAGEMENT_CONTENT_START_Y = 220;
+export const MANAGEMENT_CONTENT_START_Y = 234;
+export const MANAGEMENT_SCROLL_STEP = 96;
 
 export function isManagementControlFullyVisible(y: number, height: number): boolean {
   return y - height / 2 >= MANAGEMENT_VIEWPORT_TOP && y + height / 2 <= MANAGEMENT_VIEWPORT_BOTTOM;

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { isPointInsideRectangle } from './ButtonPresentation';
+import { UI_THEME } from './UiTheme';
 
 export interface ButtonConfig {
   readonly label: string;
@@ -18,15 +19,15 @@ export class Button extends Phaser.GameObjects.Container {
     const width = config.width ?? 116;
     const height = config.height ?? 30;
     const colors = config.tone === 'danger'
-      ? { idle: 0x8b3340, hover: 0xb54455 }
+      ? { idle: UI_THEME.color.danger, hover: 0x9f4650 }
       : config.tone === 'accent'
-        ? { idle: 0x287a78, hover: 0x369d99 }
-        : { idle: 0x33465a, hover: 0x45617c };
+        ? { idle: UI_THEME.color.primary600, hover: UI_THEME.color.primary700 }
+        : { idle: UI_THEME.color.chrome800, hover: UI_THEME.color.chromeBorder };
     const background = scene.add.rectangle(0, 0, width, height, colors.idle, config.enabled === false ? 0.5 : 0.96)
-      .setStrokeStyle(1, 0x91a8be, 0.45);
+      .setStrokeStyle(1, UI_THEME.color.chromeBorder, 0.7);
     if (config.enabled !== false) background.setInteractive({ useHandCursor: true });
     const label = scene.add.text(0, 0, config.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: '#edf5ff', align: 'center',
+      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.onDark, align: 'center',
     }).setOrigin(0.5);
     background.on('pointerover', () => background.setFillStyle(colors.hover, 1));
     background.on('pointerout', () => background.setFillStyle(colors.idle, 0.96));

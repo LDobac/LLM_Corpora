@@ -64,7 +64,7 @@ export interface ModelGraphState {
 }
 
 export interface ModelConfigurationDisplay {
-  readonly slots: readonly ({ readonly id: string; readonly kind: ModelSlotKind; readonly label: string; readonly mainSlotId?: string; readonly blockId: string | null })[];
+  readonly slots: readonly ({ readonly id: string; readonly kind: ModelSlotKind; readonly label: string; readonly mainSlotId?: string; readonly blockId: string | null; readonly compatibleBlockIds: readonly string[] })[];
   readonly connections: readonly { readonly fromSlotId: string; readonly toSlotId: string }[];
   readonly performance: ModelBlockStats;
 }
@@ -72,7 +72,14 @@ export interface ModelConfigurationDisplay {
 export interface ModelGraphDisplay {
   readonly editing: ModelConfigurationDisplay;
   readonly service: ModelConfigurationDisplay | null;
-  readonly availableBlocks: readonly ModelBlockDefinition[];
+  readonly availableBlocks: readonly (ModelBlockDefinition & { readonly placementPreview: ModelBlockPlacementPreview | null })[];
+}
+
+export interface ModelBlockPlacementPreview {
+  readonly targetSlotId: string;
+  readonly before: ModelBlockStats;
+  readonly after: ModelBlockStats;
+  readonly delta: ModelBlockStats;
 }
 
 export type ModelGraphResult =
@@ -134,12 +141,37 @@ export function createModelGraphState(): ModelGraphState {
 }
 
 export function getModelGraphDisplay(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog): ModelGraphDisplay {
-  const availableBlocks = Object.values(catalog.blocksById).filter((block) => research.unlockedContentIds.includes(block.contentId));
+  const editing = toConfigurationDisplay(state.editing, catalog, research.enhancementsByContentId);
+  const availableBlocks = Object.values(catalog.blocksById)
+    .filter((block) => research.unlockedContentIds.includes(block.contentId))
+    .map((block) => ({
+      ...block,
+      placementPreview: createModelBlockPlacementPreview(state.editing, editing, catalog, research.enhancementsByContentId, block),
+    }));
   return {
-    editing: toConfigurationDisplay(state.editing, catalog, research.enhancementsByContentId),
+    editing,
     service: state.service === null ? null : toConfigurationDisplay(state.service, catalog, state.service.enhancementSnapshotByContentId),
     availableBlocks,
   };
+}
+
+function createModelBlockPlacementPreview(
+  configuration: ModelConfiguration,
+  display: ModelConfigurationDisplay,
+  catalog: ModelBlockCatalog,
+  enhancements: Readonly<Record<string, readonly string[]>>,
+  block: ModelBlockDefinition,
+): ModelBlockPlacementPreview | null {
+  const slot = display.slots.find((candidate) => candidate.blockId === null && candidate.compatibleBlockIds.includes(block.id));
+  if (slot === undefined) return null;
+  const target = resolveTargetSlot(configuration, catalog, slot.id);
+  if (target === undefined) return null;
+  const before = display.performance;
+  const after = getConfigurationPerformance({
+    ...configuration,
+    installations: installationsAfterPlacement(configuration.installations, catalog, target, block, slot.id),
+  }, catalog, enhancements);
+  return { targetSlotId: slot.id, before, after, delta: subtractStats(after, before) };
 }
 
 /** The only model performance that customer simulation may consume. */
@@ -200,12 +232,19 @@ function resolveTargetSlot(configuration: ModelConfiguration, catalog: ModelBloc
 }
 
 function toConfigurationDisplay(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelConfigurationDisplay {
-  const slots: ModelConfigurationDisplay['slots'][number][] = Object.values(catalog.slotsById).map((slot) => ({ ...slot, blockId: configuration.installations.find((installation) => installation.slotId === slot.id)?.blockId ?? null }));
+  const slots: ModelConfigurationDisplay['slots'][number][] = Object.values(catalog.slotsById).map((slot) => {
+    const parentBlock = slot.mainSlotId === undefined ? undefined : getInstalledBlock(configuration, catalog, slot.mainSlotId);
+    const compatibleBlockIds = Object.values(catalog.blocksById)
+      .filter((block) => block.kind === slot.kind && block.compatibleSlotIds.includes(slot.id))
+      .filter((block) => slot.kind !== 'auxiliary' || parentBlock !== undefined && (block.compatibleParentBlockIds === undefined || block.compatibleParentBlockIds.includes(parentBlock.id)))
+      .map((block) => block.id);
+    return { ...slot, blockId: configuration.installations.find((installation) => installation.slotId === slot.id)?.blockId ?? null, compatibleBlockIds };
+  });
   for (const mainSlotId of catalog.mainSlotIds) {
     const main = getInstalledBlock(configuration, catalog, mainSlotId);
     for (const socket of main?.sockets ?? []) {
       const id = dynamicSocketId(mainSlotId, socket.id);
-      slots.push({ id, kind: 'socket', label: socket.label, mainSlotId, blockId: configuration.installations.find((installation) => installation.slotId === id)?.blockId ?? null });
+      slots.push({ id, kind: 'socket', label: socket.label, mainSlotId, blockId: configuration.installations.find((installation) => installation.slotId === id)?.blockId ?? null, compatibleBlockIds: socket.compatibleEnhancementBlockIds });
     }
   }
   const connections = catalog.mainSlotIds.slice(0, -1).flatMap((fromSlotId, index) => isInstalled(configuration, fromSlotId) && isInstalled(configuration, catalog.mainSlotIds[index + 1]) ? [{ fromSlotId, toSlotId: catalog.mainSlotIds[index + 1] }] : []);
@@ -221,6 +260,16 @@ function getConfigurationPerformance(configuration: ModelConfiguration, catalog:
     return addStats(sum, enhanced);
   }, zeroStats());
   return { ...total, serverLoad: Math.max(0, total.serverLoad) };
+}
+
+function subtractStats(after: ModelBlockStats, before: ModelBlockStats): ModelBlockStats {
+  return {
+    quality: after.quality - before.quality,
+    hallucinationRate: after.hallucinationRate - before.hallucinationRate,
+    generationSpeed: after.generationSpeed - before.generationSpeed,
+    contextWindow: after.contextWindow - before.contextWindow,
+    serverLoad: after.serverLoad - before.serverLoad,
+  };
 }
 
 function isDependentOnMainSlot(installation: ModelInstallation, catalog: ModelBlockCatalog, mainSlotId: string, nextMainBlockId: string | undefined): boolean {

@@ -56,6 +56,7 @@ export interface ResearchTreeDisplayItem {
   readonly branch?: string;
   readonly status: 'completed' | 'active' | 'available' | 'locked';
   readonly costContentId: string;
+  readonly cost: number;
   readonly requiredResearchPoints: number;
   readonly prerequisiteIds: readonly string[];
   readonly rewards: readonly ResearchReward[];
@@ -117,6 +118,7 @@ export function getResearchTreeDisplay(state: ResearchState, catalog: ResearchCa
         ? 'active'
         : hasPrerequisites(state, definition) ? 'available' : 'locked',
     costContentId: definition.costContentId,
+    cost: catalog.costs.amountsByContentId[definition.costContentId]!,
     requiredResearchPoints: definition.requiredResearchPoints,
     prerequisiteIds: definition.prerequisiteIds,
     rewards: definition.rewards,

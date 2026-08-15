@@ -60,8 +60,8 @@ describe('research', () => {
     const display = getResearchTreeDisplay(createResearchState(), catalog);
 
     expect(display).toEqual([
-      expect.objectContaining({ id: 'basic', label: '기초 연구', phase: 'early', branch: 'common', status: 'available', requiredResearchPoints: 10, rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] }),
-      expect.objectContaining({ id: 'advanced', label: '고급 연구', phase: 'growth', branch: 'quality', status: 'locked', prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] }),
+      expect.objectContaining({ id: 'basic', label: '기초 연구', phase: 'early', branch: 'common', status: 'available', cost: 100, requiredResearchPoints: 10, rewards: [{ type: 'unlock-content', contentId: 'block/input-starter' }] }),
+      expect.objectContaining({ id: 'advanced', label: '고급 연구', phase: 'growth', branch: 'quality', status: 'locked', cost: 600, prerequisiteIds: ['basic'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] }),
     ]);
   });
 

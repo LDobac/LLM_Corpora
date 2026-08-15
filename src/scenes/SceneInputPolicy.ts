@@ -1,10 +1,12 @@
 import { MANAGEMENT_VIEWPORT_BOTTOM, MANAGEMENT_VIEWPORT_TOP } from './ManagementLayout';
 import type { FurnitureOrientation, InventoryItemKind } from '../game/domain/Facilities';
 
-const MANAGEMENT_VIEWPORT_LEFT = 930;
+const MANAGEMENT_VIEWPORT_LEFT = 40;
+const MANAGEMENT_VIEWPORT_RIGHT = 1240;
 
 export function capturesManagementWheel(pointer: { readonly x: number; readonly y: number }): boolean {
   return pointer.x >= MANAGEMENT_VIEWPORT_LEFT
+    && pointer.x <= MANAGEMENT_VIEWPORT_RIGHT
     && pointer.y >= MANAGEMENT_VIEWPORT_TOP
     && pointer.y <= MANAGEMENT_VIEWPORT_BOTTOM;
 }

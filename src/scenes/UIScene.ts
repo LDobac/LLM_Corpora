@@ -3,28 +3,38 @@ import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { Button } from '../ui/Button';
+import { DockButton } from '../ui/DockButton';
+import {
+  createStatusBarPresentation,
+  createStatusBarInputFromDisplayModel,
+  getOverlayChromeLayout,
+  getManagementTabForOfficeSelection,
+  getPrimaryMenuForManagementTab,
+  getWorkspaceTransition,
+  PRIMARY_MENU_ITEMS,
+  WORKSPACE_BACKDROP_ALPHA,
+  type ManagementTab,
+} from '../ui/OverlayUiPresentation';
+import { OverlaySurface } from '../ui/OverlaySurface';
 import { Panel } from '../ui/Panel';
+import { ResearchNodeButton } from '../ui/ResearchNodeButton';
+import { createResearchInspectorPresentation, createResearchTreeLayout } from '../ui/ResearchOverlayPresentation';
+import { FINANCE_WORKSPACE_TABS, createModelBlockCardStatLines, getFacilityTemplateAction, getOverloadStageLabel, getSystemWorkspaceMeta } from '../ui/SystemWorkspacePresentation';
+import { createFacilityWorkspaceLayout, createServerWorkspaceLayout } from '../ui/SystemWorkspaceLayout';
+import { createUiIcon } from '../ui/UiIcon';
+import { UI_THEME } from '../ui/UiTheme';
+import { WorkspaceActionButton } from '../ui/WorkspaceActionButton';
 import {
   MANAGEMENT_CONTENT_START_Y,
-  MANAGEMENT_HEADER_Y,
-  MANAGEMENT_TAB_FIRST_Y,
-  MANAGEMENT_TAB_ROW_GAP,
-  MANAGEMENT_VIEWPORT_HEIGHT,
+  MANAGEMENT_SCROLL_STEP,
+  MANAGEMENT_VIEWPORT_BOTTOM,
   MANAGEMENT_VIEWPORT_TOP,
   getManagementScrollLimit,
   isManagementControlFullyVisible,
 } from './ManagementLayout';
 import { captureManagementWheel } from './SceneInputPolicy';
 import { shouldStartEndingPresentation } from './EndingPresentation';
-import {
-  getResearchContentHeight,
-  getResearchNodeSectionLabel,
-  RESEARCH_ROW_HEIGHT,
-  RESEARCH_SECTION_ROW_HEIGHT,
-} from './ResearchPresentation';
 import { PointerSafeRenderGate } from './PointerSafeRenderGate';
-
-type ManagementTab = 'overview' | 'facility' | 'servers' | 'staff' | 'research' | 'model' | 'campaign' | 'contracts' | 'loans';
 
 /** Placeholder presentation timing only; it has no effect on game-time balance. */
 export const ENDING_PLACEHOLDER_DURATION_MS = 1_800;
@@ -35,6 +45,8 @@ export class UIScene extends Phaser.Scene {
   private root?: Phaser.GameObjects.Container;
   private activeFacilityId: string | null = null;
   private tab: ManagementTab = 'overview';
+  private workspaceOpen = false;
+  private selectedResearchId: string | null = null;
   private selectedObjectLabel = '선택한 대상 없음';
   private selectedItem: { readonly facilityId: string; readonly itemId: string; readonly label: string } | null = null;
   private selectedResearcherId: string | null = null;
@@ -57,13 +69,18 @@ export class UIScene extends Phaser.Scene {
       this.selectedResearcherId = selection.researcherId ?? null;
       const view = this.runtime.getDisplayModel();
       const item = selection.itemId === undefined ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((candidate) => candidate.itemId === selection.itemId);
-      if (item?.kind === 'server-rack') this.tab = 'servers';
-      if (item?.workforceEffect?.type === 'research-seat' || selection.researcherId !== undefined) this.tab = 'staff';
+      this.tab = getManagementTabForOfficeSelection(this.tab, {
+        ...(selection.researcherId === undefined ? {} : { researcherId: selection.researcherId }),
+        ...(item === undefined ? {} : { item: { kind: item.kind, workforceEffectType: item.workforceEffect?.type } }),
+      });
+      this.workspaceOpen = true;
       this.managementScroll = 0;
       this.render();
     });
     this.unsubscribe = this.runtime.subscribe(() => this.render());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
+    this.input.keyboard?.on('keydown-ESC', this.handleEscape, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-ESC', this.handleEscape, this));
     this.time.addEvent({
       delay: SIMULATION_PULSE_MILLISECONDS,
       loop: true,
@@ -73,9 +90,9 @@ export class UIScene extends Phaser.Scene {
       if (this.renderGate.release()) this.render();
     });
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
-      if (!captureManagementWheel(this.input, pointer)) return;
+      if (!this.workspaceOpen || this.tab === 'research' || !captureManagementWheel(this.input, pointer)) return;
       const view = this.runtime.getDisplayModel();
-      this.managementScroll = Phaser.Math.Clamp(this.managementScroll + Math.sign(dy) * 48, 0, getManagementScrollLimit(this.managementContentHeight(view)));
+      this.managementScroll = Phaser.Math.Clamp(this.managementScroll + Math.sign(dy) * MANAGEMENT_SCROLL_STEP, 0, getManagementScrollLimit(this.managementContentHeight(view)));
       this.render();
     });
     this.render();
@@ -99,10 +116,13 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     if (!view.facilities.some((facility) => facility.id === this.activeFacilityId)) this.activeFacilityId = view.facilities[0]?.id ?? null;
+    if (this.workspaceOpen) {
+      if (this.tab === 'research') this.renderResearchWorkspace(root, view);
+      else this.renderSystemWorkspace(root, view);
+    }
     this.renderTopBar(root, view);
-    this.renderFacilityList(root, view);
-    this.renderManager(root, view);
-    if (view.developmentCheatsEnabled) this.renderCheatMenu(root, view);
+    this.renderBottomDock(root);
+    if (view.developmentCheatsEnabled && !this.workspaceOpen) this.renderCheatMenu(root, view);
     if (view.pendingConfirmation !== null) this.renderConfirmation(root, view);
   }
 
@@ -145,41 +165,233 @@ export class UIScene extends Phaser.Scene {
   }
 
   private renderTopBar(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    const panel = new Panel(this, GAME_WIDTH / 2, 27, GAME_WIDTH - 12, 48, 0.96);
-    root.add(panel);
-    root.add(this.text(18, 15, `현금  ${view.cash.toLocaleString()} C`, 17, '#b9f6d6'));
-    root.add(this.text(235, 15, `${view.dateTime.year}-${String(view.dateTime.month).padStart(2, '0')}-${String(view.dateTime.day).padStart(2, '0')} ${String(view.dateTime.hour).padStart(2, '0')}:00`, 15));
-    root.add(this.text(520, 15, `고객 ${Math.floor(view.customers.customerCount)} · 신뢰 ${view.customers.trust.toFixed(1)} · 서버 ${view.server.totalCapacityPerDay}/일`, 14));
-    this.button(root, 1010, 27, '정지', () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', 58);
-    ([1, 2, 3] as const).forEach((speed, index) => this.button(root, 1075 + index * 58, 27, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', 52));
+    const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).statusBar;
+    root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
+    const status = createStatusBarPresentation(createStatusBarInputFromDisplayModel(view));
+
+    root.add(createUiIcon(this, 'calendar', 31, 40, 20, UI_THEME.color.textMutedDark));
+    root.add(this.add.text(49, 24, status.date, { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.mutedDark }));
+    root.add(this.add.text(49, 40, status.time, { fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: UI_THEME.text.onDark, fontStyle: 'bold' }));
+
+    const metricX = [238, 398, 570, 742, 920];
+    status.metrics.forEach((metric, index) => {
+      const x = metricX[index]!;
+      root.add(createUiIcon(this, metric.id, x, 40, 19, index === 0 ? UI_THEME.color.accentCyan : UI_THEME.color.textMutedDark));
+      root.add(this.add.text(x + 18, 23, metric.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.mutedDark }));
+      root.add(this.add.text(x + 18, 38, metric.value, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: index === 0 ? UI_THEME.text.accent : UI_THEME.text.onDark, fontStyle: 'bold' }));
+    });
+
+    this.button(root, 1060, 40, 'Ⅱ', () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', 42, 34);
+    ([1, 2, 3] as const).forEach((speed, index) => this.button(root, 1114 + index * 51, 40, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', 44, 34));
   }
 
-  private renderFacilityList(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    const panel = new Panel(this, 122, 353, 232, 650);
-    root.add(panel);
-    root.add(this.text(20, 72, '시설 목록', 18, '#d6eaff'));
-    let y = 110;
-    for (const facility of view.facilities) {
-      this.button(root, 122, y, facility.label, () => this.selectFacility(facility.id), facility.id === this.activeFacilityId ? 'accent' : 'normal', 190);
-      y += 39;
+  private renderBottomDock(root: Phaser.GameObjects.Container): void {
+    const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).bottomDock;
+    root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
+    const itemWidth = (layout.width - 16) / PRIMARY_MENU_ITEMS.length;
+    const activeMenu = getPrimaryMenuForManagementTab(this.tab);
+    PRIMARY_MENU_ITEMS.forEach((item, index) => {
+      const x = layout.x + 8 + itemWidth * (index + 0.5);
+      root.add(new DockButton(this, x, layout.y + layout.height / 2, itemWidth - 6, layout.height - 12, item, this.workspaceOpen && item.id === activeMenu, () => {
+        const transition = getWorkspaceTransition(activeMenu, this.workspaceOpen, item.id);
+        this.workspaceOpen = transition.open;
+        this.tab = transition.tab;
+        this.managementScroll = transition.managementScroll;
+        this.render();
+      }));
+    });
+  }
+
+  private renderResearchWorkspace(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+    const workspace = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).workspace;
+    const backdrop = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, WORKSPACE_BACKDROP_ALPHA)
+      .setInteractive({ useHandCursor: false });
+    backdrop.on('pointerup', () => { this.workspaceOpen = false; this.render(); });
+    root.add(backdrop);
+    root.add(new OverlaySurface(this, workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 'workspace'));
+    root.add(this.add.rectangle(workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 0x000000, 0.001).setInteractive());
+
+    const headerBottom = workspace.y + 72;
+    const headerLine = this.add.graphics();
+    headerLine.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(workspace.x, headerBottom, workspace.right, headerBottom);
+    root.add(headerLine);
+    const iconTile = this.add.graphics();
+    iconTile.fillStyle(UI_THEME.color.primary600, 1).fillRoundedRect(workspace.x + 18, workspace.y + 13, 46, 46, 12);
+    iconTile.lineStyle(1, UI_THEME.color.primary700, 1).strokeRoundedRect(workspace.x + 18, workspace.y + 13, 46, 46, 12);
+    root.add(iconTile);
+    root.add(createUiIcon(this, 'flask', workspace.x + 41, workspace.y + 36, 24, 0xffffff));
+    root.add(this.add.text(workspace.x + 78, workspace.y + 15, 'RESEARCH WORKSPACE', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold', letterSpacing: 1.3,
+    }));
+    root.add(this.add.text(workspace.x + 78, workspace.y + 30, '연구 트리', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '21px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(workspace.x + 78, workspace.y + 54, '전체 기술 경로를 탐색하고 다음 연구를 선택하세요.', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.muted,
+    }));
+    root.add(new WorkspaceActionButton(this, workspace.right - 28, workspace.y + 36, {
+      label: '×', width: 36, height: 36, tone: 'ghost', onClick: () => { this.workspaceOpen = false; this.render(); },
+    }));
+
+    const inspectorWidth = 310;
+    const treeLeft = workspace.x;
+    const treeTop = headerBottom;
+    const treeWidth = workspace.width - inspectorWidth;
+    const treeHeight = workspace.bottom - treeTop;
+    const surfaces = this.add.graphics();
+    surfaces.fillStyle(UI_THEME.color.surface200, 0.56).fillRect(treeLeft, treeTop, treeWidth, treeHeight);
+    surfaces.fillStyle(UI_THEME.color.surface100, 0.92).fillRect(workspace.right - inspectorWidth, treeTop, inspectorWidth, treeHeight);
+    surfaces.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(workspace.right - inspectorWidth, treeTop, workspace.right - inspectorWidth, workspace.bottom);
+    surfaces.lineStyle(1, UI_THEME.color.line, 0.14);
+    for (let x = treeLeft + 14; x < treeLeft + treeWidth; x += 28) surfaces.lineBetween(x, treeTop, x, workspace.bottom);
+    for (let y = treeTop + 14; y < workspace.bottom; y += 28) surfaces.lineBetween(treeLeft, y, treeLeft + treeWidth, y);
+    root.add(surfaces);
+
+    const tree = view.research.tree;
+    const selected = tree.find((item) => item.id === this.selectedResearchId)
+      ?? tree.find((item) => item.status === 'active')
+      ?? tree.find((item) => item.status === 'available')
+      ?? tree[0];
+    if (selected === undefined) return;
+    this.selectedResearchId = selected.id;
+    const canvas = { x: treeLeft + 12, y: treeTop + 2, width: treeWidth - 24, height: treeHeight - 8 };
+    const layout = createResearchTreeLayout(tree, { width: canvas.width, height: canvas.height });
+    const treeGraphics = this.add.graphics();
+    for (const phase of layout.phaseColumns) {
+      treeGraphics.lineStyle(1, UI_THEME.color.line, 0.22).lineBetween(canvas.x + phase.x, canvas.y + 36, canvas.x + phase.x, canvas.y + canvas.height - 5);
     }
-    root.add(this.text(20, y + 12, '선택', 13, '#92aec7'));
-    root.add(this.text(20, y + 34, this.selectedObjectLabel, 13));
-    root.add(this.text(20, 590, '조작', 13, '#92aec7'));
-    root.add(this.text(20, 612, '휠: 확대/축소\n중간 버튼 드래그: 이동\n가구 배치 중 R: 90° 회전\n인벤토리 물건: 타일 클릭 배치', 12, '#d4e4f1'));
+    const relatedIds = new Set(layout.connections.filter((line) => line.fromId === selected.id || line.toId === selected.id).flatMap((line) => [line.fromId, line.toId]));
+    for (const connection of layout.connections) {
+      const emphasized = relatedIds.has(connection.fromId) && relatedIds.has(connection.toId);
+      treeGraphics.lineStyle(emphasized ? 2 : 1.3, emphasized ? UI_THEME.color.primary600 : UI_THEME.color.line, emphasized ? 0.78 : 0.56);
+      const fromX = canvas.x + connection.fromX;
+      const fromY = canvas.y + connection.fromY;
+      const toX = canvas.x + connection.toX;
+      const toY = canvas.y + connection.toY;
+      const midpoint = (fromX + toX) / 2;
+      treeGraphics.lineBetween(fromX, fromY, midpoint, fromY);
+      treeGraphics.lineBetween(midpoint, fromY, midpoint, toY);
+      treeGraphics.lineBetween(midpoint, toY, toX, toY);
+    }
+    root.add(treeGraphics);
+    for (const phase of layout.phaseColumns) {
+      root.add(this.add.text(canvas.x + phase.x, canvas.y + 12, phase.label, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted, fontStyle: 'bold',
+      }).setOrigin(0.5));
+    }
+    for (const node of layout.nodes) {
+      root.add(new ResearchNodeButton(this, { ...node, x: canvas.x + node.x, y: canvas.y + node.y }, node.id === selected.id, () => {
+        this.selectedResearchId = node.id;
+        this.render();
+      }));
+    }
+    this.renderResearchInspector(root, view, selected, workspace.right - inspectorWidth, treeTop, inspectorWidth, treeHeight);
   }
 
-  private renderManager(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    const panel = new Panel(this, 1108, 380, 330, 630);
-    root.add(panel);
-    const tabs: readonly ManagementTab[] = ['overview', 'facility', 'servers', 'staff', 'research', 'model', 'campaign', 'contracts', 'loans'];
-    const tabLabels: Record<ManagementTab, string> = { overview: '현황', facility: '시설', servers: '서버', staff: '직원', research: '연구', model: '모델', campaign: '홍보', contracts: '계약', loans: '대출' };
-    tabs.forEach((tab, index) => this.button(root, 992 + (index % 3) * 114, MANAGEMENT_TAB_FIRST_Y + Math.floor(index / 3) * MANAGEMENT_TAB_ROW_GAP, tabLabels[tab], () => { this.tab = tab; this.managementScroll = 0; this.render(); }, this.tab === tab ? 'accent' : 'normal', 104, 26));
-    root.add(this.text(962, MANAGEMENT_HEADER_Y, tabLabels[this.tab], 19, '#d6eaff'));
-    const clip = this.add.graphics();
-    clip.fillRect(946, MANAGEMENT_VIEWPORT_TOP, 324, MANAGEMENT_VIEWPORT_HEIGHT).setVisible(false);
-    root.add(clip);
-    const content = this.add.container(0, 0).setMask(new Phaser.Display.Masks.GeometryMask(this, clip));
+  private renderResearchInspector(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+    selected: OfficeGameDisplayModel['research']['tree'][number],
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ): void {
+    const inspector = createResearchInspectorPresentation(selected, view.research.tree, {
+      cash: view.cash,
+      availableResearchPower: view.research.availableResearchPower,
+      researchInProgress: view.research.progress !== null,
+    });
+    const icon = this.add.graphics();
+    icon.fillStyle(UI_THEME.color.primary600, 1).fillRoundedRect(left + 20, top + 18, 52, 52, 14);
+    icon.lineStyle(1, UI_THEME.color.primary700, 1).strokeRoundedRect(left + 20, top + 18, 52, 52, 14);
+    root.add(icon);
+    root.add(createUiIcon(this, selected.id === 'singularity' ? 'research-power' : 'flask', left + 46, top + 44, 26, 0xffffff));
+    root.add(this.add.text(left + 84, top + 18, `${inspector.statusLabel} · ${inspector.phaseLabel} / ${inspector.branchLabel}`, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(left + 84, top + 36, inspector.title, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '18px', color: UI_THEME.text.strong, fontStyle: 'bold', wordWrap: { width: width - 105 },
+    }));
+    root.add(this.add.text(left + 20, top + 82, inspector.description, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 3, wordWrap: { width: width - 40 },
+    }));
+    let cursor = top + 132;
+    const line = this.add.graphics();
+    line.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(left + 20, cursor, left + width - 20, cursor);
+    root.add(line);
+    cursor += 14;
+    const requirementRows = [
+      ['연구 비용', inspector.costLabel],
+      ['연구 요구량', inspector.requirementLabel],
+      ['완료 시간', inspector.estimatedTimeLabel],
+    ] as const;
+    for (const [label, value] of requirementRows) {
+      root.add(this.add.text(left + 20, cursor, label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
+      root.add(this.add.text(left + width - 20, cursor, value, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.strong, fontStyle: 'bold' }).setOrigin(1, 0));
+      cursor += 19;
+    }
+    cursor += 5;
+    root.add(this.add.text(left + 20, cursor, '선행 연구', { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    cursor += 18;
+    const prerequisites = inspector.prerequisites.length === 0 ? [{ id: '', label: '없음', completed: true }] : inspector.prerequisites;
+    for (const item of prerequisites.slice(0, 3)) {
+      root.add(this.add.text(left + 22, cursor, `${item.completed ? '✓' : '○'} ${item.label}`, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: item.completed ? UI_THEME.text.primary : UI_THEME.text.muted }));
+      cursor += 16;
+    }
+    cursor += 5;
+    root.add(this.add.text(left + 20, cursor, '연구 효과', { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    cursor += 18;
+    const rewards = inspector.rewards.length === 0 ? ['승리 조건 달성'] : inspector.rewards;
+    for (const reward of rewards.slice(0, 3)) {
+      root.add(this.add.text(left + 22, cursor, `• ${reward}`, { fontFamily: 'system-ui, sans-serif', fontSize: '9.5px', color: UI_THEME.text.body, wordWrap: { width: width - 44 } }));
+      cursor += 17;
+    }
+    if (view.research.progress?.researchId === selected.id) {
+      const progressRatio = Phaser.Math.Clamp(view.research.progress.progress / view.research.progress.requiredResearchPoints, 0, 1);
+      const progressY = top + height - 75;
+      const progressBar = this.add.graphics();
+      progressBar.fillStyle(UI_THEME.color.surface300, 1).fillRoundedRect(left + 20, progressY, width - 40, 7, 4);
+      progressBar.fillStyle(UI_THEME.color.accentCyan, 1).fillRoundedRect(left + 20, progressY, (width - 40) * progressRatio, 7, 4);
+      root.add(progressBar);
+      root.add(this.add.text(left + 20, progressY - 17, `진행 ${Math.floor(progressRatio * 100)}%`, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold' }));
+    }
+    root.add(new WorkspaceActionButton(this, left + width / 2, top + height - 30, {
+      label: inspector.actionLabel,
+      width: width - 40,
+      height: 40,
+      enabled: inspector.canStart,
+      onClick: () => this.runtime.dispatch({ type: 'research/start', researchId: selected.id }),
+    }));
+  }
+
+  private renderSystemWorkspace(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+    const workspace = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).workspace;
+    const backdrop = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, WORKSPACE_BACKDROP_ALPHA).setInteractive();
+    backdrop.on('pointerup', () => { this.workspaceOpen = false; this.render(); });
+    root.add(backdrop);
+    root.add(new OverlaySurface(this, workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 'workspace'));
+    root.add(this.add.rectangle(workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 0x000000, 0.001).setInteractive());
+    const menu = getPrimaryMenuForManagementTab(this.tab);
+    if (menu === 'research') return;
+    const meta = getSystemWorkspaceMeta(menu);
+    const iconTile = this.add.graphics();
+    iconTile.fillStyle(UI_THEME.color.primary600, 1).fillRoundedRect(workspace.x + 18, workspace.y + 13, 46, 46, 12);
+    iconTile.lineStyle(1, UI_THEME.color.primary700, 1).strokeRoundedRect(workspace.x + 18, workspace.y + 13, 46, 46, 12);
+    root.add(iconTile);
+    root.add(createUiIcon(this, meta.icon, workspace.x + 41, workspace.y + 36, 24, 0xffffff));
+    root.add(this.add.text(workspace.x + 78, workspace.y + 15, meta.kicker, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold', letterSpacing: 1.3 }));
+    root.add(this.add.text(workspace.x + 78, workspace.y + 30, meta.title, { fontFamily: 'system-ui, sans-serif', fontSize: '21px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    root.add(this.add.text(workspace.x + 78, workspace.y + 54, meta.description, { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.muted }));
+    root.add(new WorkspaceActionButton(this, workspace.right - 28, workspace.y + 36, { label: '×', width: 36, height: 36, tone: 'ghost', onClick: () => { this.workspaceOpen = false; this.render(); } }));
+    const surfaces = this.add.graphics();
+    surfaces.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(workspace.x, workspace.y + 72, workspace.right, workspace.y + 72);
+    surfaces.fillStyle(UI_THEME.color.surface200, 0.62).fillRect(workspace.x, workspace.y + 72, workspace.width, workspace.height - 72);
+    surfaces.fillStyle(UI_THEME.color.surface100, 0.94).fillRoundedRect(workspace.x + 16, workspace.y + 82, workspace.width - 32, 52, 12);
+    surfaces.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(workspace.x + 16, workspace.y + 82, workspace.width - 32, 52, 12);
+    root.add(surfaces);
+    this.renderSystemContextBand(root, view, menu, workspace.x + 24, workspace.y + 108, workspace.width - 48);
+    const content = this.add.container(0, 0);
     this.managementContent = content;
     root.add(content);
     const contentY = MANAGEMENT_CONTENT_START_Y - this.managementScroll;
@@ -188,7 +400,6 @@ export class UIScene extends Phaser.Scene {
       case 'facility': this.facility(content, view, contentY); break;
       case 'servers': this.servers(content, view, contentY); break;
       case 'staff': this.staff(content, view, contentY); break;
-      case 'research': this.research(content, view, contentY); break;
       case 'model': this.model(content, view, contentY); break;
       case 'campaign': this.campaign(content, view, contentY); break;
       case 'contracts': this.contracts(content, view, contentY); break;
@@ -196,211 +407,432 @@ export class UIScene extends Phaser.Scene {
     }
   }
 
+  private renderSystemContextBand(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, menu: Exclude<ReturnType<typeof getPrimaryMenuForManagementTab>, 'research'>, left: number, centerY: number, width: number): void {
+    if (menu === 'finance') {
+      FINANCE_WORKSPACE_TABS.forEach((item, index) => {
+        root.add(new WorkspaceActionButton(this, left + 83 + index * 176, centerY, {
+          label: item.label,
+          width: 164,
+          height: 34,
+          tone: this.tab === item.tab ? 'primary' : 'ghost',
+          onClick: () => { this.tab = item.tab; this.managementScroll = 0; this.render(); },
+        }));
+      });
+      this.workspaceMetric(root, left + width - 318, centerY, '현재 자금', `${view.cash.toLocaleString()} C`, 144);
+      this.workspaceMetric(root, left + width - 156, centerY, '다음 유지비', `${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C`, 144);
+      return;
+    }
+    if (menu === 'staff') {
+      this.workspaceMetric(root, left + 80, centerY, '총 연구력', `${view.workforce.totalResearchPower} RP`, 146);
+      this.workspaceMetric(root, left + 244, centerY, '고용 현황', `${view.workforce.researchers.length} / ${view.workforce.hiringCapacity}`, 146);
+      this.workspaceMetric(root, left + 408, centerY, '후보 갱신', `${Math.max(0, view.workforce.nextRerollAtElapsedGameHours - view.elapsedGameHours)}시간`, 146);
+      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, { label: '후보 다시 찾기', width: 190, height: 34, tone: 'ghost', onClick: () => this.runtime.dispatch({ type: 'workforce/reroll' }) }));
+      return;
+    }
+    if (menu === 'servers') {
+      this.workspaceMetric(root, left + 80, centerY, '전사 가용량', `${view.server.totalCapacityPerDay.toLocaleString()} /일`, 146);
+      this.workspaceMetric(root, left + 244, centerY, '개인 PC', `${view.server.personalPcCapacityPerDay.toLocaleString()} /일`, 146);
+      this.workspaceMetric(root, left + 408, centerY, '설치 서버', `${view.server.installed.length}대`, 146);
+      this.workspaceMetric(root, left + 572, centerY, '배치 랙', `${view.server.racks.length}개`, 146);
+      return;
+    }
+    if (menu === 'model') {
+      const performance = view.model.editing.performance;
+      ([['품질', performance.quality], ['환각률', performance.hallucinationRate], ['생성 속도', performance.generationSpeed], ['문맥', performance.contextWindow], ['서버 부담', performance.serverLoad]] as const).forEach(([label, value], index) => this.workspaceMetric(root, left + 66 + index * 132, centerY, label, String(value), 118));
+      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, { label: '서비스에 적용', width: 190, height: 34, onClick: () => this.runtime.dispatch({ type: 'model/apply' }) }));
+      return;
+    }
+    const activeFacility = view.facilities.find((facility) => facility.id === this.activeFacilityId);
+    this.workspaceMetric(root, left + 84, centerY, '현재 시설', activeFacility?.label ?? '없음', 154);
+    this.workspaceMetric(root, left + 256, centerY, '보유 장비', `${view.inventory.length}개`, 154);
+    this.workspaceMetric(root, left + 428, centerY, '선택 대상', this.selectedObjectLabel, 154);
+    view.facilities.slice(0, 4).forEach((facility, index) => root.add(new WorkspaceActionButton(this, left + width - 350 + index * 86, centerY, { label: facility.label, width: 80, height: 34, tone: facility.id === this.activeFacilityId ? 'primary' : 'ghost', onClick: () => this.selectFacility(facility.id) })));
+  }
+
   private overview(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    const activeResearch = view.research.progress === null ? '없음' : `${view.research.progress.researchLabel} ${view.research.progress.progress}/${view.research.progress.requiredResearchPoints}`;
-    const overload = view.customers.overload.stage;
-    const upkeepRisk = view.cash < view.economy.nextMonthlyUpkeep.amount.total ? '\n경고: 다음 유지비를 낼 현금이 부족합니다.' : '';
-    root.add(this.text(962, y, `고객 ${Math.floor(view.customers.customerCount)}\n요청 ${view.customers.lastDemandRequestsPerDay.toFixed(1)} / 처리 ${view.customers.lastProcessedRequestsPerDay.toFixed(1)}\n매출 ${view.customers.lastRevenuePerDay.toFixed(1)} C\n과부하 ${overload}\n연구력 ${view.workforce.totalResearchPower}\n진행 연구 ${activeResearch}\n다음 유지비 ${view.economy.nextMonthlyUpkeep.amount.total} C${upkeepRisk}`, 14));
-    const loanRisk = view.loanMaturityRisks
-      .map((risk) => `${risk.date.year}-${risk.date.month}-${risk.date.day} 만기, ${risk.shortfall} C 부족`)
-      .join('\n');
-    root.add(this.text(962, y + 190, `활성 캠페인: ${view.campaign.active?.campaignId ?? '없음'}\n활성 계약: ${view.contracts.active?.contractId ?? '없음'}\n대출: ${view.economy.activeLoans.length}건${loanRisk === '' ? '' : `\n만기 파산 위험:\n${loanRisk}`}`, 14, loanRisk === '' ? '#b7cae0' : '#ffbdc6'));
+    const activeResearch = view.research.progress?.researchLabel ?? '진행 중인 연구 없음';
+    const activeCampaign = view.campaign.templates.find((item) => item.id === view.campaign.active?.campaignId)?.label ?? '활성 프로모션 없음';
+    const activeContract = view.contracts.templates.find((item) => item.id === view.contracts.active?.contractId)?.label ?? '활성 계약 없음';
+    const cardWidth = 368;
+    [56, 456, 856].forEach((left) => this.workspaceCard(root, left, y, cardWidth, 168));
+    this.workspaceText(root, 76, y + 18, '현금 흐름', 13, UI_THEME.text.primary, 320, 22, true);
+    this.workspaceText(root, 76, y + 48, `보유 자금  ${view.cash.toLocaleString()} C\n다음 유지비  ${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C\n시설 임대  ${view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString()} C\n서버 전력  ${view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString()} C\n연구원 급여  ${view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()} C`, 12, UI_THEME.text.body, 320, 106);
+    this.workspaceText(root, 476, y + 18, '서비스 운영', 13, UI_THEME.text.primary, 320, 22, true);
+    this.workspaceText(root, 476, y + 48, `고객  ${Math.floor(view.customers.customerCount).toLocaleString()}명\n요청  ${view.customers.lastDemandRequestsPerDay.toFixed(1)} /일\n처리  ${view.customers.lastProcessedRequestsPerDay.toFixed(1)} /일\n매출  ${view.customers.lastRevenuePerDay.toFixed(1)} C /일\n과부하 단계  ${getOverloadStageLabel(view.customers.overload.stage)}`, 12, UI_THEME.text.body, 320, 106);
+    this.workspaceText(root, 876, y + 18, '현재 운영', 13, UI_THEME.text.primary, 320, 22, true);
+    this.workspaceText(root, 876, y + 48, `연구  ${activeResearch}\n프로모션  ${activeCampaign}\n기업 계약  ${activeContract}\n활성 대출  ${view.economy.activeLoans.length}건`, 12, UI_THEME.text.body, 320, 106);
+    this.workspaceCard(root, 56, y + 188, 1168, 124, view.loanMaturityRisks.length > 0 || view.cash < view.economy.nextMonthlyUpkeep.amount.total ? 'warning' : 'normal');
+    this.workspaceText(root, 76, y + 206, '재무 위험 알림', 13, view.loanMaturityRisks.length > 0 ? UI_THEME.text.danger : UI_THEME.text.primary, 1120, 22, true);
+    const risks = view.loanMaturityRisks.map((risk) => `${risk.date.year}.${risk.date.month}.${risk.date.day} 대출 만기 시 ${risk.shortfall.toLocaleString()} C 부족`).join('\n');
+    const upkeepRisk = view.cash < view.economy.nextMonthlyUpkeep.amount.total ? `다음 유지비까지 ${(view.economy.nextMonthlyUpkeep.amount.total - view.cash).toLocaleString()} C 부족` : '다음 정기 유지비 지불 가능';
+    this.workspaceText(root, 76, y + 238, risks === '' ? upkeepRisk : `${upkeepRisk}\n${risks}`, 12, risks === '' ? UI_THEME.text.body : UI_THEME.text.danger, 1120, 62);
   }
 
   private facility(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    root.add(this.text(962, y, '계약 가능한 시설', 14, '#b7cae0'));
-    let cursor = y + 28;
-    for (const template of view.facilityTemplates.filter((item) => item.contractCost !== null)) {
-      this.button(root, 1026, cursor, `${template.label} · ${template.contractCost}C`, () => this.runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: template.id, facilityId: `${template.id}-${this.nextGeneratedId++}` }), 'normal', 252);
-      cursor += 34;
+    const releasable = view.facilities.filter((facility) => facility.releasable);
+    const layout = createFacilityWorkspaceLayout({
+      facilityTemplateCount: view.facilityTemplates.length,
+      releasableFacilityCount: releasable.length,
+      hasSelectedItem: this.selectedItem !== null,
+      purchasableItemCount: view.purchasableItems.length,
+      inventoryItemCount: view.inventory.length,
+    });
+    this.workspaceText(root, 56, y + layout.facilityTitle, '시설 포트폴리오', 14, UI_THEME.text.strong, 500, 24, true);
+    view.facilityTemplates.forEach((template, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.facilityCardsTop + Math.floor(index / 3) * 92;
+      if (!this.workspaceItemFullyVisible(top, 76)) return;
+      this.workspaceCard(root, left, top, 368, 76);
+      this.workspaceText(root, left + 16, top + 13, template.label, 12, UI_THEME.text.strong, 184, 20, true);
+      this.workspaceText(root, left + 16, top + 37, `월세 ${template.monthlyRent.toLocaleString()} C${template.contractCost === null ? ' · 기본 시설' : ` · 계약 ${template.contractCost.toLocaleString()} C`}`, 10, UI_THEME.text.muted, 210, 20);
+      const action = getFacilityTemplateAction(template.id, view.facilities, this.activeFacilityId);
+      this.workspaceButton(root, left + 294, top + 38, action.label, () => {
+        if (action.kind === 'contract') this.runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: template.id, facilityId: `${template.id}-${this.nextGeneratedId++}` });
+        else this.selectFacility(action.facilityId);
+      }, 'ghost', 116, 30, action.enabled);
+    });
+    if (layout.operatingTitle !== null && layout.operatingCardsTop !== null) {
+      this.workspaceText(root, 56, y + layout.operatingTitle, '운영 중인 확장 시설', 14, UI_THEME.text.strong, 500, 24, true);
+      releasable.forEach((facility, index) => {
+        const left = 56 + (index % 3) * 400;
+        const top = y + layout.operatingCardsTop! + Math.floor(index / 3) * 76;
+        if (!this.workspaceItemFullyVisible(top, 60)) return;
+        this.workspaceCard(root, left, top, 368, 60);
+        this.workspaceText(root, left + 16, top + 20, facility.label, 12, UI_THEME.text.strong, 130, 20, true);
+        this.workspaceButton(root, left + 226, top + 30, '보기', () => this.selectFacility(facility.id), 'ghost', 80, 28);
+        this.workspaceButton(root, left + 316, top + 30, '해지', () => this.runtime.dispatch({ type: 'facility/release', facilityId: facility.id }), 'danger', 80, 28);
+      });
     }
-    for (const facility of view.facilities.filter((item) => item.releasable)) {
-      this.button(root, 1026, cursor, `해지: ${facility.label}`, () => this.runtime.dispatch({ type: 'facility/release', facilityId: facility.id }), 'danger', 252);
-      cursor += 34;
+    if (this.selectedItem !== null && layout.selectedCardTop !== null) {
+      const selectedTop = y + layout.selectedCardTop;
+      if (this.workspaceItemFullyVisible(selectedTop, 58)) {
+        this.workspaceCard(root, 56, selectedTop, 1168, 58, 'selected');
+        this.workspaceText(root, 74, selectedTop + 19, `선택한 장비 · ${this.selectedItem.label}`, 12, UI_THEME.text.strong, 500, 20, true);
+        this.workspaceButton(root, 1038, selectedTop + 29, '이동', () => this.selectMove(this.selectedItem!.itemId), 'primary', 86, 30);
+        this.workspaceButton(root, 1134, selectedTop + 29, '회수', () => this.runtime.dispatch({ type: 'facility/remove-item', facilityId: this.selectedItem!.facilityId, itemId: this.selectedItem!.itemId }), 'danger', 86, 30);
+      }
     }
-    root.add(this.text(962, cursor + 10, '구매 / 배치', 14, '#b7cae0'));
-    cursor += 38;
-    for (const item of view.purchasableItems) {
-      this.button(root, 1026, cursor, `${item.label} ${item.cost}C`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: item.definitionId, itemId: `${item.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
-      cursor += 32;
-    }
-    for (const item of view.inventory.filter((item) => item.footprint !== undefined)) {
-      this.button(root, 1026, cursor, `배치: ${item.label}`, () => this.selectPlacement(item.id), 'accent', 252);
-      cursor += 32;
-    }
-    if (this.selectedItem !== null) {
-      this.button(root, 1026, cursor, `이동: ${this.selectedItem.label}`, () => this.selectMove(this.selectedItem!.itemId), 'accent', 252);
-      cursor += 32;
-      this.button(root, 1026, cursor, `회수: ${this.selectedItem.label}`, () => this.runtime.dispatch({ type: 'facility/remove-item', facilityId: this.selectedItem!.facilityId, itemId: this.selectedItem!.itemId }), 'danger', 252);
-    }
-    cursor += 34;
-    for (const item of view.inventory) {
-      this.button(root, 1026, cursor, `판매: ${item.label}`, () => this.runtime.dispatch({ type: 'facility/sell-item', itemId: item.id }), 'danger', 252);
-      cursor += 32;
-    }
+    this.workspaceText(root, 56, y + layout.purchaseTitle, '장비 구매', 14, UI_THEME.text.strong, 500, 24, true);
+    view.purchasableItems.forEach((item, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.purchaseCardsTop + Math.floor(index / 3) * 82;
+      if (!this.workspaceItemFullyVisible(top, 66)) return;
+      this.workspaceCard(root, left, top, 368, 66);
+      this.workspaceText(root, left + 16, top + 13, item.label, 12, UI_THEME.text.strong, 180, 20, true);
+      this.workspaceText(root, left + 16, top + 38, `${item.cost.toLocaleString()} C · ${this.inventoryKindLabel(item.kind)}`, 10, UI_THEME.text.muted, 190, 18);
+      this.workspaceButton(root, left + 300, top + 33, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: item.definitionId, itemId: `${item.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 104, 30);
+    });
+    this.workspaceText(root, 56, y + layout.inventoryTitle, '보유 장비', 14, UI_THEME.text.strong, 500, 24, true);
+    if (view.inventory.length === 0) this.workspaceText(root, 56, y + layout.inventoryCardsTop + 10, '보유 중인 미배치 장비가 없습니다.', 12, UI_THEME.text.muted, 500, 24);
+    view.inventory.forEach((item, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.inventoryCardsTop + Math.floor(index / 3) * 72;
+      if (!this.workspaceItemFullyVisible(top, 58)) return;
+      this.workspaceCard(root, left, top, 368, 58);
+      this.workspaceText(root, left + 16, top + 19, item.label, 12, UI_THEME.text.strong, 150, 20, true);
+      if (item.footprint !== undefined) this.workspaceButton(root, left + 226, top + 29, '배치', () => this.selectPlacement(item.id), 'primary', 80, 28);
+      this.workspaceButton(root, left + 316, top + 29, '판매', () => this.runtime.dispatch({ type: 'facility/sell-item', itemId: item.id }), 'danger', 80, 28);
+    });
   }
 
   private servers(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    root.add(this.text(962, y, `전사 가용량 ${view.server.totalCapacityPerDay}/일 · 개인 PC ${view.server.personalPcCapacityPerDay}/일`, 13));
-    let cursor = y + 32;
-    root.add(this.text(962, cursor, '랙 구매 · 구매 후 시설 타일에 배치', 12, '#b7cae0'));
-    cursor += 27;
-    for (const rack of view.server.rackTemplates) {
-      this.button(root, 1026, cursor, `${rack.label} ${rack.cost}C · ${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height}`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
-      cursor += 32;
-    }
-    root.add(this.text(962, cursor + 2, '서버 구매 · 랙 U 안에 설치', 12, '#b7cae0'));
-    cursor += 31;
-    for (const server of view.server.serverTemplates) {
-      this.button(root, 1026, cursor, `${server.label} ${server.cost}C · ${server.requiredU}U · +${server.capacityPerDay}/일`, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'normal', 252);
-      root.add(this.text(962, cursor + 15, `전기 ${server.monthlyElectricity}C/월`, 10, '#9fb8cf'));
-      cursor += 43;
-    }
     const inventoryRacks = view.inventory.filter((item) => item.kind === 'server-rack');
-    if (inventoryRacks.length > 0) {
-      root.add(this.text(962, cursor + 2, `보유 랙 배치 · 현재 시설: ${this.activeFacilityId}`, 12, '#b7cae0'));
-      cursor += 30;
-      for (const rack of inventoryRacks) {
-        this.button(root, 1026, cursor, `배치: ${rack.label}`, () => this.selectPlacement(rack.id), 'accent', 252);
-        cursor += 32;
-      }
-    }
-    root.add(this.text(962, cursor + 2, '설치된 랙', 12, '#b7cae0'));
-    cursor += 28;
-    for (const rack of view.server.racks) {
-      root.add(this.text(962, cursor, `${rack.itemId} (${rack.facilityId}) · ${rack.usedU}/${rack.totalU}U`, 12, rack.itemId === this.selectedItem?.itemId ? '#b9f6d6' : '#e6f0f8'));
-      cursor += 20;
-    }
     const selectedRack = this.selectedItem === null ? undefined : view.server.racks.find((rack) => rack.itemId === this.selectedItem?.itemId);
-    const firstRack = selectedRack ?? view.server.racks[0];
-    if (selectedRack !== undefined) { root.add(this.text(962, cursor, `설치 대상: ${selectedRack.itemId}`, 12, '#b9f6d6')); cursor += 18; }
-    for (const server of view.inventory.filter((item) => item.kind === 'server')) {
-      this.button(root, 1026, cursor + 12, firstRack === undefined ? `먼저 랙 배치: ${server.label}` : `설치: ${server.label} → ${firstRack.itemId}`, () => firstRack === undefined ? undefined : this.runtime.dispatch({ type: 'server/install', serverItemId: server.id, rackItemId: firstRack.itemId }), 'accent', 252);
-      cursor += 34;
+    const targetRack = selectedRack ?? view.server.racks[0];
+    const looseServers = view.inventory.filter((item) => item.kind === 'server');
+    const installed = view.server.installed.filter((item) => selectedRack === undefined || item.rackItemId === selectedRack.itemId);
+    const layout = createServerWorkspaceLayout({
+      rackTemplateCount: view.server.rackTemplates.length,
+      serverTemplateCount: view.server.serverTemplates.length,
+      inventoryRackCount: inventoryRacks.length,
+      placedRackCount: view.server.racks.length,
+      looseServerCount: looseServers.length,
+      installedServerCount: installed.length,
+    });
+    this.workspaceText(root, 56, y + layout.rackCatalogTitle, '랙 카탈로그', 14, UI_THEME.text.strong, 500, 24, true);
+    view.server.rackTemplates.forEach((rack, index) => {
+      const left = 56 + (index % 4) * 300;
+      const top = y + layout.rackTemplateCardsTop + Math.floor(index / 4) * 96;
+      if (!this.workspaceItemFullyVisible(top, 80)) return;
+      this.workspaceCard(root, left, top, 268, 80);
+      this.workspaceText(root, left + 14, top + 12, rack.label, 12, UI_THEME.text.strong, 150, 20, true);
+      this.workspaceText(root, left + 14, top + 36, `${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height} 타일\n${rack.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, 130, 36);
+      this.workspaceButton(root, left + 212, top + 40, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 84, 30);
+    });
+    this.workspaceText(root, 56, y + layout.serverCatalogTitle, '서버 카탈로그', 14, UI_THEME.text.strong, 500, 24, true);
+    view.server.serverTemplates.forEach((server, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.serverTemplateCardsTop + Math.floor(index / 3) * 100;
+      if (!this.workspaceItemFullyVisible(top, 84)) return;
+      this.workspaceCard(root, left, top, 368, 84);
+      this.workspaceText(root, left + 16, top + 13, server.label, 12, UI_THEME.text.strong, 170, 20, true);
+      this.workspaceText(root, left + 16, top + 38, `${server.requiredU}U · +${server.capacityPerDay.toLocaleString()} /일\n전력 ${server.monthlyElectricity.toLocaleString()} C/월 · ${server.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, 220, 38);
+      this.workspaceButton(root, left + 306, top + 42, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 92, 30);
+    });
+    if (layout.inventoryRackTitle !== null && layout.inventoryRackCardsTop !== null) {
+      this.workspaceText(root, 56, y + layout.inventoryRackTitle, '미배치 랙', 14, UI_THEME.text.strong, 500, 24, true);
+      inventoryRacks.forEach((rack, index) => {
+        const left = 56 + (index % 3) * 400;
+        const top = y + layout.inventoryRackCardsTop! + Math.floor(index / 3) * 66;
+        if (!this.workspaceItemFullyVisible(top, 52)) return;
+        this.workspaceCard(root, left, top, 368, 52);
+        this.workspaceText(root, left + 16, top + 16, rack.label, 12, UI_THEME.text.strong, 180, 20, true);
+        this.workspaceButton(root, left + 306, top + 26, '시설에 배치', () => this.selectPlacement(rack.id), 'primary', 112, 28);
+      });
     }
-    for (const installed of view.server.installed.filter((item) => selectedRack === undefined || item.rackItemId === selectedRack.itemId)) {
-      this.button(root, 1026, cursor + 12, `제거: ${installed.serverItemId}`, () => this.runtime.dispatch({ type: 'server/remove', serverItemId: installed.serverItemId }), 'danger', 252);
-      cursor += 34;
-    }
+    this.workspaceText(root, 56, y + layout.installationTitle, '설치 관리', 14, UI_THEME.text.strong, 500, 24, true);
+    if (view.server.racks.length === 0) this.workspaceText(root, 56, y + layout.placedRackCardsTop + 12, '시설에 랙을 먼저 배치하면 서버를 설치할 수 있습니다.', 12, UI_THEME.text.muted, 700, 24);
+    view.server.racks.forEach((rack, index) => {
+      const template = view.server.rackTemplates.find((item) => item.definitionId === rack.definitionId);
+      const facility = view.facilities.find((item) => item.id === rack.facilityId);
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.placedRackCardsTop + Math.floor(index / 3) * 76;
+      if (!this.workspaceItemFullyVisible(top, 60)) return;
+      this.workspaceCard(root, left, top, 368, 60, rack.itemId === targetRack?.itemId ? 'selected' : 'normal');
+      this.workspaceText(root, left + 16, top + 12, template?.label ?? '서버 랙', 12, UI_THEME.text.strong, 168, 20, true);
+      this.workspaceText(root, left + 16, top + 36, `${facility?.label ?? '시설'} · ${rack.usedU}/${rack.totalU}U`, 10, UI_THEME.text.muted, 190, 18);
+      this.workspaceButton(root, left + 306, top + 30, rack.itemId === targetRack?.itemId ? '설치 대상' : '선택', () => { this.selectedItem = { facilityId: rack.facilityId, itemId: rack.itemId, label: template?.label ?? '서버 랙' }; this.render(); }, rack.itemId === targetRack?.itemId ? 'primary' : 'ghost', 104, 28);
+    });
+    looseServers.forEach((server, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.looseServerCardsTop + Math.floor(index / 3) * 66;
+      if (!this.workspaceItemFullyVisible(top, 52)) return;
+      this.workspaceCard(root, left, top, 368, 52);
+      this.workspaceText(root, left + 16, top + 16, server.label, 12, UI_THEME.text.strong, 170, 20, true);
+      this.workspaceButton(root, left + 306, top + 26, targetRack === undefined ? '랙 필요' : '설치', () => { if (targetRack !== undefined) this.runtime.dispatch({ type: 'server/install', serverItemId: server.id, rackItemId: targetRack.itemId }); }, targetRack === undefined ? 'ghost' : 'primary', 104, 28, targetRack !== undefined);
+    });
+    installed.forEach((server, index) => {
+      const template = view.server.serverTemplates.find((item) => item.definitionId === server.definitionId);
+      const left = 56 + (index % 3) * 400;
+      const top = y + layout.installedServerCardsTop + Math.floor(index / 3) * 66;
+      if (!this.workspaceItemFullyVisible(top, 52)) return;
+      this.workspaceCard(root, left, top, 368, 52);
+      this.workspaceText(root, left + 16, top + 16, template?.label ?? '설치 서버', 12, UI_THEME.text.strong, 170, 20, true);
+      this.workspaceButton(root, left + 306, top + 26, '제거', () => this.runtime.dispatch({ type: 'server/remove', serverItemId: server.serverItemId }), 'danger', 104, 28);
+    });
   }
 
   private staff(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    root.add(this.text(962, y, `연구력 ${view.workforce.totalResearchPower} · 고용 ${view.workforce.researchers.length}/${view.workforce.hiringCapacity}\n리롤까지 ${Math.max(0, view.workforce.nextRerollAtElapsedGameHours - view.elapsedGameHours)}시간`, 14));
-    this.button(root, 1026, y + 34, '모집 후보 리롤', () => this.runtime.dispatch({ type: 'workforce/reroll' }), 'normal', 252);
-    let cursor = y + 82;
-    for (const candidate of view.workforce.candidates) {
-      this.button(root, 1026, cursor, `고용 R${candidate.rank} · ${candidate.researchPower}력 · ${candidate.monthlySalary}C/월`, () => this.runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: `researcher-${this.nextGeneratedId++}` }), 'accent', 252);
-      cursor += 34;
-    }
+    let cursor = y;
+    this.workspaceText(root, 56, cursor, '모집 후보', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
+    if (view.workforce.candidates.length === 0) this.workspaceText(root, 56, cursor + 12, '현재 모집 후보가 없습니다. 후보 다시 찾기를 이용하세요.', 12, UI_THEME.text.muted, 700, 24);
+    view.workforce.candidates.forEach((candidate, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = cursor + Math.floor(index / 3) * 104;
+      if (!this.workspaceItemFullyVisible(top, 88)) return;
+      this.workspaceCard(root, left, top, 368, 88);
+      this.workspaceText(root, left + 16, top + 13, `후보 ${String.fromCharCode(65 + index)}`, 12, UI_THEME.text.strong, 160, 20, true);
+      this.workspaceText(root, left + 16, top + 39, `랭크 ${candidate.rank} · 연구력 ${candidate.researchPower} RP\n월 급여 ${candidate.monthlySalary.toLocaleString()} C`, 10, UI_THEME.text.muted, 190, 36);
+      this.workspaceButton(root, left + 304, top + 44, '채용', () => this.runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: `researcher-${this.nextGeneratedId++}` }), 'primary', 96, 32, view.workforce.researchers.length < view.workforce.hiringCapacity);
+    });
+    cursor += Math.max(1, Math.ceil(view.workforce.candidates.length / 3)) * 104 + 14;
+    this.workspaceText(root, 56, cursor, '현재 연구원', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
     const selectedSeat = this.selectedItem === null ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === this.selectedItem?.itemId && item.workforceEffect?.type === 'research-seat');
     const firstSeat = selectedSeat ?? view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.workforceEffect?.type === 'research-seat');
-    if (selectedSeat !== undefined) root.add(this.text(962, cursor, `선택한 좌석: ${selectedSeat.itemId}`, 12, '#b9f6d6'));
-    cursor += selectedSeat === undefined ? 0 : 18;
-    for (const researcher of view.workforce.researchers.filter((item) => this.selectedResearcherId === null || item.id === this.selectedResearcherId)) {
-      root.add(this.text(962, cursor, `${researcher.id} R${researcher.rank} · 연구력 ${researcher.researchPower} · 급여 ${researcher.monthlySalary}C\n${researcher.assignment === null ? '미배치' : `좌석 ${researcher.assignment.seatItemId}`}`, 12, researcher.id === this.selectedResearcherId ? '#b9f6d6' : '#e6f0f8'));
-      this.button(root, 1072, cursor + 22, '해고', () => this.runtime.dispatch({ type: 'workforce/dismiss', researcherId: researcher.id }), 'danger', 72, 24);
-      if (researcher.assignment === null && firstSeat !== undefined) this.button(root, 993, cursor + 22, '좌석 배치', () => this.runtime.dispatch({ type: 'workforce/assign-seat', researcherId: researcher.id, seatItemId: firstSeat.itemId }), 'normal', 80, 24);
-      if (researcher.assignment !== null) this.button(root, 993, cursor + 22, '좌석 해제', () => this.runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: researcher.id }), 'normal', 80, 24);
-      cursor += 52;
-    }
-  }
-
-  private research(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    let cursor = y;
-    for (const node of view.research.tree) {
-      const sectionLabel = getResearchNodeSectionLabel(node);
-      const sectionLine = sectionLabel === null ? '' : `[${sectionLabel}]\n`;
-      root.add(this.text(962, cursor, `${sectionLine}${node.label}\n${node.status} · ${node.requiredResearchPoints} RP`, 12));
-      if (node.status === 'available') this.button(root, 1130, cursor + (sectionLabel === null ? 12 : 20), '시작', () => this.runtime.dispatch({ type: 'research/start', researchId: node.id }), 'accent', 68, 24);
-      cursor += sectionLabel === null ? RESEARCH_ROW_HEIGHT : RESEARCH_SECTION_ROW_HEIGHT;
-    }
-    if (view.research.progress !== null) root.add(this.text(962, cursor + 8, `진행 ${view.research.progress.progress}/${view.research.progress.requiredResearchPoints}\nETA ${view.research.progress.estimatedRemainingGameHours ?? '—'}시간`, 13, '#b9f6d6'));
+    if (view.workforce.researchers.length === 0) this.workspaceText(root, 56, cursor + 12, '아직 고용한 연구원이 없습니다.', 12, UI_THEME.text.muted, 700, 24);
+    view.workforce.researchers.forEach((researcher, index) => {
+      const left = 56 + (index % 2) * 600;
+      const top = cursor + Math.floor(index / 2) * 98;
+      if (!this.workspaceItemFullyVisible(top, 82)) return;
+      const selected = researcher.id === this.selectedResearcherId;
+      this.workspaceCard(root, left, top, 568, 82, selected ? 'selected' : 'normal');
+      this.workspaceText(root, left + 16, top + 13, `연구원 ${String(index + 1).padStart(2, '0')}`, 12, UI_THEME.text.strong, 150, 20, true);
+      this.workspaceText(root, left + 16, top + 38, `랭크 ${researcher.rank} · 연구력 ${researcher.researchPower} RP · 월 급여 ${researcher.monthlySalary.toLocaleString()} C\n${researcher.assignment === null ? '좌석 미배치' : '연구 좌석 배치 완료'}`, 10, UI_THEME.text.muted, 270, 38);
+      const canAssign = researcher.assignment === null && firstSeat !== undefined;
+      this.workspaceButton(root, left + 418, top + 41, researcher.assignment === null ? firstSeat === undefined ? '좌석 필요' : '좌석 배치' : '좌석 해제', () => researcher.assignment === null ? firstSeat === undefined ? undefined : this.runtime.dispatch({ type: 'workforce/assign-seat', researcherId: researcher.id, seatItemId: firstSeat.itemId }) : this.runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: researcher.id }), 'ghost', 112, 30, researcher.assignment !== null || canAssign);
+      this.workspaceButton(root, left + 514, top + 41, '해고', () => this.runtime.dispatch({ type: 'workforce/dismiss', researcherId: researcher.id }), 'danger', 72, 30);
+    });
   }
 
   private model(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     let cursor = y;
-    const performance = view.model.editing.performance;
-    root.add(this.text(962, cursor, `편집 성능: Q ${performance.quality} · 환각 ${performance.hallucinationRate} · 속도 ${performance.generationSpeed} · 문맥 ${performance.contextWindow} · 부하 ${performance.serverLoad}`, 11, '#b9f6d6'));
-    cursor += 28;
-    for (const slot of view.model.editing.slots) {
-      root.add(this.text(962, cursor, `${slot.label}: ${slot.blockId ?? '비어 있음'}`, 12));
-      if (slot.blockId !== null) this.button(root, 1170, cursor + 8, '제거', () => this.runtime.dispatch({ type: 'model/remove-block', slotId: slot.id }), 'danger', 52, 20);
-      cursor += 24;
-    }
-    cursor += 12;
-    for (const block of view.model.availableBlocks) {
-      this.button(root, 1026, cursor, `장착: ${block.label}`, () => {
-        const target = view.model.editing.slots.find((slot) => slot.blockId === null && (block.kind === 'socket-enhancement' ? slot.kind === 'socket' : block.compatibleSlotIds.includes(slot.id)));
-        if (target !== undefined) this.runtime.dispatch({ type: 'model/place-block', blockId: block.id, slotId: target.id });
-      }, 'normal', 252);
-      root.add(this.text(962, cursor + 15, `Q ${block.stats.quality} · 환각 ${block.stats.hallucinationRate} · 속도 ${block.stats.generationSpeed} · 문맥 ${block.stats.contextWindow} · 부하 ${block.stats.serverLoad}`, 10, '#9fb8cf'));
-      cursor += 43;
-    }
-    this.button(root, 1026, cursor + 8, '변경 적용', () => this.runtime.dispatch({ type: 'model/apply' }), 'accent', 252);
+    this.workspaceText(root, 56, cursor, '편집 중인 모델 그래프', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
+    view.model.editing.slots.forEach((slot, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = cursor + Math.floor(index / 3) * 78;
+      if (!this.workspaceItemFullyVisible(top, 64)) return;
+      const block = slot.blockId === null ? undefined : view.model.availableBlocks.find((item) => item.id === slot.blockId);
+      this.workspaceCard(root, left, top, 368, 64, slot.blockId === null ? 'normal' : 'selected');
+      this.workspaceText(root, left + 16, top + 12, slot.label, 10, UI_THEME.text.muted, 160, 18);
+      this.workspaceText(root, left + 16, top + 34, block?.label ?? (slot.blockId === null ? '비어 있음' : '장착된 블록'), 12, UI_THEME.text.strong, 190, 20, true);
+      if (slot.blockId !== null) this.workspaceButton(root, left + 312, top + 32, '제거', () => this.runtime.dispatch({ type: 'model/remove-block', slotId: slot.id }), 'danger', 88, 28);
+    });
+    cursor += Math.ceil(view.model.editing.slots.length / 3) * 78 + 14;
+    this.workspaceText(root, 56, cursor, '사용 가능한 모델 블록', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
+    if (view.model.availableBlocks.length === 0) this.workspaceText(root, 56, cursor + 12, '연구를 완료하면 모델 블록이 이곳에 표시됩니다.', 12, UI_THEME.text.muted, 700, 24);
+    view.model.availableBlocks.forEach((block, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = cursor + Math.floor(index / 3) * 98;
+      if (!this.workspaceItemFullyVisible(top, 82)) return;
+      this.workspaceCard(root, left, top, 368, 82);
+      this.workspaceText(root, left + 16, top + 12, block.label, 12, UI_THEME.text.strong, 190, 20, true);
+      this.workspaceText(root, left + 16, top + 34, createModelBlockCardStatLines(block.stats, block.placementPreview).join('\n'), 8.5, UI_THEME.text.muted, 238, 44);
+      const targetSlotId = block.placementPreview?.targetSlotId;
+      this.workspaceButton(root, left + 308, top + 41, targetSlotId === undefined ? '슬롯 없음' : '장착', () => {
+        if (targetSlotId !== undefined) this.runtime.dispatch({ type: 'model/place-block', blockId: block.id, slotId: targetSlotId });
+      }, targetSlotId === undefined ? 'ghost' : 'primary', 96, 30, targetSlotId !== undefined);
+    });
   }
 
   private campaign(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    root.add(this.text(962, y, `활성: ${view.campaign.active?.campaignId ?? '없음'} · 보너스 ${view.campaign.bonus}`, 14));
-    let cursor = y + 34;
-    for (const campaign of view.campaign.templates) { this.button(root, 1026, cursor, `${campaign.label} (+${campaign.promotionBonus})`, () => this.runtime.dispatch({ type: 'campaign/start', campaignId: campaign.id }), 'accent', 252); cursor += 34; }
-    this.button(root, 1026, cursor + 6, '활성 캠페인 취소', () => this.runtime.dispatch({ type: 'campaign/cancel' }), 'danger', 252);
+    let cursor = y;
+    const active = view.campaign.templates.find((item) => item.id === view.campaign.active?.campaignId);
+    if (this.workspaceItemFullyVisible(cursor, 62)) {
+      this.workspaceCard(root, 56, cursor, 1168, 62, active === undefined ? 'normal' : 'selected');
+      this.workspaceText(root, 74, cursor + 12, '활성 프로모션', 10, UI_THEME.text.muted, 160, 18);
+      this.workspaceText(root, 74, cursor + 33, active?.label ?? '진행 중인 프로모션 없음', 13, UI_THEME.text.strong, 380, 22, true);
+      this.workspaceText(root, 500, cursor + 22, `현재 유입 보너스 +${view.campaign.bonus}`, 12, UI_THEME.text.primary, 240, 22, true);
+      this.workspaceButton(root, 1144, cursor + 31, '프로모션 취소', () => this.runtime.dispatch({ type: 'campaign/cancel' }), 'danger', 132, 32, active !== undefined);
+    }
+    cursor += 80;
+    this.workspaceText(root, 56, cursor, '프로모션 카탈로그', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
+    view.campaign.templates.forEach((campaign, index) => {
+      const left = 56 + (index % 3) * 400;
+      const top = cursor + Math.floor(index / 3) * 106;
+      if (!this.workspaceItemFullyVisible(top, 90)) return;
+      this.workspaceCard(root, left, top, 368, 90, campaign.id === active?.id ? 'selected' : 'normal');
+      this.workspaceText(root, left + 16, top + 12, campaign.label, 12, UI_THEME.text.strong, 200, 20, true);
+      this.workspaceText(root, left + 16, top + 38, `${campaign.durationGameHours}시간 · 유입 +${campaign.promotionBonus}\n비용 ${campaign.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, 190, 38);
+      this.workspaceButton(root, left + 306, top + 45, campaign.id === active?.id ? '진행 중' : '시작', () => this.runtime.dispatch({ type: 'campaign/start', campaignId: campaign.id }), campaign.id === active?.id ? 'ghost' : 'primary', 96, 30, active === undefined);
+    });
   }
 
   private contracts(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    root.add(this.text(962, y, `활성: ${view.contracts.active?.contractId ?? '없음'}`, 14));
-    let cursor = y + 34;
-    for (const id of view.contracts.boardIds) {
-      const contract = view.contracts.templates.find((candidate) => candidate.id === id);
-      if (contract === undefined) continue;
-      this.button(root, 1026, cursor, `${contract.label}`, () => this.runtime.dispatch({ type: 'contract/start', contractId: contract.id }), 'normal', 252);
-      cursor += 34;
+    let cursor = y;
+    const active = view.contracts.templates.find((item) => item.id === view.contracts.active?.contractId);
+    if (this.workspaceItemFullyVisible(cursor, 62)) {
+      this.workspaceCard(root, 56, cursor, 1168, 62, active === undefined ? 'normal' : 'selected');
+      this.workspaceText(root, 74, cursor + 12, '활성 기업 계약', 10, UI_THEME.text.muted, 160, 18);
+      this.workspaceText(root, 74, cursor + 33, active?.label ?? '진행 중인 기업 계약 없음', 13, UI_THEME.text.strong, 500, 22, true);
+      if (active !== undefined) this.workspaceText(root, 740, cursor + 22, `성공 보상 ${active.successCashReward.toLocaleString()} C · 신뢰 +${active.successTrustBonus}`, 11, UI_THEME.text.primary, 420, 20, true);
     }
+    cursor += 80;
+    this.workspaceText(root, 56, cursor, '계약 보드', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
+    view.contracts.boardIds.forEach((id, index) => {
+      const contract = view.contracts.templates.find((candidate) => candidate.id === id);
+      if (contract === undefined) return;
+      const left = 56 + (index % 2) * 600;
+      const top = cursor + Math.floor(index / 2) * 132;
+      if (!this.workspaceItemFullyVisible(top, 116)) return;
+      this.workspaceCard(root, left, top, 568, 116);
+      this.workspaceText(root, left + 16, top + 12, contract.label, 12, UI_THEME.text.strong, 310, 20, true);
+      const resource = contract.resource.kind === 'server-capacity' ? `서버 용량 ${contract.resource.amount}/일` : `연구력 ${contract.resource.amount} RP`;
+      this.workspaceText(root, left + 16, top + 38, `${contract.durationGameHours}시간 · ${resource} · 신뢰 ${contract.minimumTrust}\n모델: 품질 ${contract.minimumModel.quality} / 환각 ≤${contract.minimumModel.maximumHallucinationRate} / 속도 ${contract.minimumModel.generationSpeed} / 문맥 ${contract.minimumModel.contextWindow}\n보상 ${contract.successCashReward.toLocaleString()} C · 신뢰 +${contract.successTrustBonus}`, 10, UI_THEME.text.muted, 410, 58);
+      this.workspaceButton(root, left + 500, top + 58, '수주', () => this.runtime.dispatch({ type: 'contract/start', contractId: contract.id }), 'primary', 104, 32, active === undefined);
+    });
   }
 
   private loans(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     let cursor = y;
-    for (const productId of view.economy.availableLoanProductIds) {
-      this.button(root, 1026, cursor, `${productId} 대출`, () => this.runtime.dispatch({ type: 'loan/take', productId }), 'accent', 252);
-      cursor += 34;
-    }
-    for (const loan of view.economy.activeLoans) {
-      if (loan.repaymentAvailable) {
-        this.button(root, 1026, cursor, `${loan.productId} 상환 ${loan.principal}C`, () => this.runtime.dispatch({ type: 'loan/repay', productId: loan.productId }), 'danger', 252);
-      } else {
-        root.add(this.text(962, cursor - 8, `${loan.productId} 상환 대기 · ${loan.earliestRepaymentDate.year}-${loan.earliestRepaymentDate.month}-${loan.earliestRepaymentDate.day}부터`, 12, '#9fb8cf'));
-      }
-      cursor += 34;
-    }
-    root.add(this.text(962, cursor + 16, `다음 유지비 ${view.economy.nextMonthlyUpkeep.amount.total} C\n${view.economy.nextMonthlyUpkeep.date.year}-${view.economy.nextMonthlyUpkeep.date.month}-${view.economy.nextMonthlyUpkeep.date.day}`, 13, '#b7cae0'));
+    this.workspaceText(root, 56, cursor, '대출 상품', 14, UI_THEME.text.strong, 500, 24, true);
+    cursor += 30;
+    view.economy.loanTemplates.forEach((product, index) => {
+      const left = 56 + index * 400;
+      const active = view.economy.activeLoans.find((loan) => loan.productId === product.id);
+      this.workspaceCard(root, left, cursor, 368, 126, active === undefined ? 'normal' : 'selected');
+      this.workspaceText(root, left + 16, cursor + 14, product.label, 13, UI_THEME.text.strong, 180, 22, true);
+      this.workspaceText(root, left + 16, cursor + 43, `한도 ${product.principal.toLocaleString()} C\n월 이자 ${(product.monthlyInterestRate * 100).toFixed(1)}% · ${product.termMonths}개월\n최소 ${product.minimumRepaymentMonths}개월 후 상환`, 10, UI_THEME.text.muted, 210, 56);
+      if (active === undefined) this.workspaceButton(root, left + 306, cursor + 63, '대출 실행', () => this.runtime.dispatch({ type: 'loan/take', productId: product.id }), 'primary', 104, 32);
+      else this.workspaceButton(root, left + 306, cursor + 63, active.repaymentAvailable ? '상환' : '상환 대기', () => this.runtime.dispatch({ type: 'loan/repay', productId: product.id }), active.repaymentAvailable ? 'danger' : 'ghost', 104, 32, active.repaymentAvailable);
+    });
+    cursor += 146;
+    this.workspaceCard(root, 56, cursor, 1168, 112);
+    this.workspaceText(root, 74, cursor + 15, '다음 정기 유지비', 13, UI_THEME.text.primary, 260, 22, true);
+    this.workspaceText(root, 74, cursor + 43, `${view.economy.nextMonthlyUpkeep.date.year}.${view.economy.nextMonthlyUpkeep.date.month}.${view.economy.nextMonthlyUpkeep.date.day} · 총 ${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C`, 12, UI_THEME.text.strong, 450, 22, true);
+    this.workspaceText(root, 560, cursor + 18, `시설 ${view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString()} C\n전력 ${view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString()} C\n급여 ${view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()} C`, 11, UI_THEME.text.body, 300, 70);
+    const risk = view.loanMaturityRisks.map((item) => `${item.date.month}/${item.date.day} 부족 ${item.shortfall.toLocaleString()} C`).join(' · ');
+    this.workspaceText(root, 880, cursor + 34, risk === '' ? '확인된 만기 부족 위험 없음' : `만기 위험 · ${risk}`, 11, risk === '' ? UI_THEME.text.primary : UI_THEME.text.danger, 300, 48, true);
   }
 
   private renderConfirmation(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    const panel = new Panel(this, GAME_WIDTH / 2, GAME_HEIGHT / 2, 430, 130, 0.98);
-    root.add(panel);
+    const width = 520;
+    const height = 280;
+    const centerX = GAME_WIDTH / 2;
+    const centerY = GAME_HEIGHT / 2;
+    root.add(this.add.rectangle(centerX, centerY, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, 0.32).setInteractive());
+    root.add(new OverlaySurface(this, centerX, centerY, width, height, 'workspace'));
     const contractRisk = view.pendingBreaksCompanyContract;
-    root.add(this.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 45, contractRisk ? '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.' : '확인이 필요한 행동입니다. 계속하면 해당 변경이 적용됩니다.', 15, '#fff0bc').setOrigin(0.5));
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 16, view.confirmationDetails.join('\n'), { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#d8e8f6', align: 'center' }).setOrigin(0.5));
-    this.button(root, GAME_WIDTH / 2 - 68, GAME_HEIGHT / 2 + 22, '확인', () => this.runtime.confirmPending(), 'danger', 110);
-    this.button(root, GAME_WIDTH / 2 + 68, GAME_HEIGHT / 2 + 22, '취소', () => this.runtime.cancelPending(), 'normal', 110);
-    root.add(this.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 52, `대상: ${view.pendingConfirmation?.type ?? ''}`, 11, '#c6d9ec').setOrigin(0.5));
+    const iconTile = this.add.graphics();
+    iconTile.fillStyle(contractRisk ? UI_THEME.color.danger : UI_THEME.color.primary600, 1).fillRoundedRect(centerX - width / 2 + 24, centerY - height / 2 + 22, 48, 48, 12);
+    root.add(iconTile);
+    root.add(createUiIcon(this, contractRisk ? 'electricity' : 'research-power', centerX - width / 2 + 48, centerY - height / 2 + 46, 24, 0xffffff));
+    root.add(this.add.text(centerX - width / 2 + 86, centerY - height / 2 + 22, contractRisk ? '위험한 변경 확인' : '행동 확인', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '18px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(centerX - width / 2 + 86, centerY - height / 2 + 48, contractRisk ? '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.' : '확인 후 변경 사항이 적용됩니다.', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: contractRisk ? UI_THEME.text.danger : UI_THEME.text.muted,
+    }));
+    const divider = this.add.graphics();
+    divider.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(centerX - width / 2 + 24, centerY - height / 2 + 86, centerX + width / 2 - 24, centerY - height / 2 + 86);
+    root.add(divider);
+    root.add(this.add.text(centerX - width / 2 + 28, centerY - height / 2 + 104, view.confirmationDetails.join('\n'), {
+      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 5, wordWrap: { width: width - 56 },
+    }));
+    root.add(new WorkspaceActionButton(this, centerX - 112, centerY + height / 2 - 34, {
+      label: '확인', width: 200, height: 40, tone: contractRisk ? 'danger' : 'primary', onClick: () => { this.runtime.confirmPending(); },
+    }));
+    root.add(new WorkspaceActionButton(this, centerX + 112, centerY + height / 2 - 34, {
+      label: '취소', width: 200, height: 40, tone: 'ghost', onClick: () => { this.runtime.cancelPending(); },
+    }));
   }
 
   private renderCheatMenu(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    this.button(root, 834, 698, '치트 메뉴', () => { this.cheatPanelOpen = !this.cheatPanelOpen; this.render(); }, 'danger', 112, 28);
+    this.button(root, 1210, 92, 'DEV', () => { this.cheatPanelOpen = !this.cheatPanelOpen; this.render(); }, 'danger', 64, 24);
     if (!this.cheatPanelOpen) return;
-    const panel = new Panel(this, 820, 575, 250, 190, 0.98);
+    const panel = new Panel(this, 1140, 204, 250, 190, 0.98);
     root.add(panel);
-    root.add(this.text(710, 498, '개발용 치트 메뉴', 17, '#fff0bc'));
-    root.add(this.text(710, 527, `현재 현금: ${view.cash.toLocaleString()} C`, 13));
-    root.add(this.text(710, 552, '돈 추가', 14, '#d6eaff'));
-    this.button(root, 753, 586, '+1,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 }), 'accent', 100, 28);
-    this.button(root, 872, 586, '+10,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 10_000 }), 'accent', 110, 28);
-    this.button(root, 820, 626, '닫기', () => { this.cheatPanelOpen = false; this.render(); }, 'normal', 80, 26);
+    root.add(this.text(1030, 127, '개발용 치트 메뉴', 17, '#fff0bc'));
+    root.add(this.text(1030, 156, `현재 현금: ${view.cash.toLocaleString()} C`, 13));
+    root.add(this.text(1030, 181, '돈 추가', 14, '#d6eaff'));
+    this.button(root, 1073, 215, '+1,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 }), 'accent', 100, 28);
+    this.button(root, 1192, 215, '+10,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 10_000 }), 'accent', 110, 28);
+    this.button(root, 1140, 255, '닫기', () => { this.cheatPanelOpen = false; this.render(); }, 'normal', 80, 26);
+  }
+
+  private handleEscape(): void {
+    if (this.runtime.getDisplayModel().pendingConfirmation !== null) {
+      this.runtime.cancelPending();
+      return;
+    }
+    if (!this.workspaceOpen) return;
+    this.workspaceOpen = false;
+    this.render();
   }
 
   private selectFacility(id: string): void { this.activeFacilityId = id; this.managementScroll = 0; this.scene.get(SCENE_KEYS.office).events.emit('facility-select', id); this.render(); }
   private selectPlacement(itemId: string): void { this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'place', itemId }); }
   private selectMove(itemId: string): void { this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'move', itemId }); }
+  private workspaceMetric(root: Phaser.GameObjects.Container, centerX: number, centerY: number, label: string, value: string, width: number): void {
+    root.add(this.add.text(centerX - width / 2, centerY - 14, label, { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted }));
+    root.add(this.add.text(centerX - width / 2, centerY + 2, value, { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+  }
+  private workspaceItemFullyVisible(top: number, height: number): boolean {
+    return top >= MANAGEMENT_VIEWPORT_TOP && top + height <= MANAGEMENT_VIEWPORT_BOTTOM;
+  }
+  private workspaceCard(root: Phaser.GameObjects.Container, left: number, top: number, width: number, height: number, tone: 'normal' | 'selected' | 'warning' = 'normal'): void {
+    if (top < MANAGEMENT_VIEWPORT_TOP || top + height > MANAGEMENT_VIEWPORT_BOTTOM) return;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(tone === 'selected' ? UI_THEME.color.primarySoft : tone === 'warning' ? 0xf8eee2 : UI_THEME.color.surface100, 0.98).fillRoundedRect(left, top, width, height, 12);
+    graphics.lineStyle(1, tone === 'selected' ? UI_THEME.color.primary600 : tone === 'warning' ? UI_THEME.color.warning : UI_THEME.color.surface300, 1).strokeRoundedRect(left, top, width, height, 12);
+    root.add(graphics);
+  }
+  private workspaceText(root: Phaser.GameObjects.Container, x: number, y: number, value: string, size: number, color: string, width: number, height: number, bold = false): void {
+    if (y < MANAGEMENT_VIEWPORT_TOP || y + height > MANAGEMENT_VIEWPORT_BOTTOM) return;
+    root.add(this.add.text(x, y, value, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal', lineSpacing: 3, wordWrap: { width } }));
+  }
+  private workspaceButton(root: Phaser.GameObjects.Container, x: number, y: number, label: string, onClick: () => void, tone: 'primary' | 'ghost' | 'danger', width: number, height: number, enabled = true): void {
+    if (!isManagementControlFullyVisible(y, height)) return;
+    root.add(new WorkspaceActionButton(this, x, y, { label, onClick, tone, width, height, enabled }));
+  }
+  private inventoryKindLabel(kind: string): string {
+    return kind === 'furniture' ? '사무 가구' : kind === 'server-rack' ? '서버 랙' : kind === 'server' ? '서버 장비' : '장비';
+  }
   private button(root: Phaser.GameObjects.Container, x: number, y: number, label: string, onClick: () => void, tone: 'normal' | 'accent' | 'danger', width = 100, height = 28): void {
     const isContentButton = root === this.managementContent;
     const visible = !isContentButton || isManagementControlFullyVisible(y, height);
@@ -408,15 +840,30 @@ export class UIScene extends Phaser.Scene {
   }
   private managementContentHeight(view: OfficeGameDisplayModel): number {
     switch (this.tab) {
-      case 'facility': return 150 + view.facilityTemplates.length * 34 + view.facilities.length * 34 + view.purchasableItems.length * 32 + view.inventory.filter((item) => item.footprint !== undefined).length * 32 + view.inventory.length * 32 + 110;
-      case 'servers': return 180 + view.server.rackTemplates.length * 32 + view.server.serverTemplates.length * 43 + view.inventory.filter((item) => item.kind === 'server-rack').length * 32 + view.server.racks.length * 20 + view.inventory.filter((item) => item.kind === 'server').length * 34 + view.server.installed.length * 34;
-      case 'staff': return 140 + view.workforce.candidates.length * 34 + view.workforce.researchers.length * 52;
-      case 'research': return getResearchContentHeight(view.research.tree, view.research.progress !== null);
-      case 'model': return 170 + view.model.editing.slots.length * 24 + view.model.availableBlocks.length * 43;
-      case 'campaign': return 100 + view.campaign.templates.length * 34;
-      case 'contracts': return 80 + view.contracts.boardIds.length * 34;
-      case 'loans': return 100 + (view.economy.availableLoanProductIds.length + view.economy.activeLoans.length) * 34;
-      default: return 360;
+      case 'facility': return createFacilityWorkspaceLayout({
+        facilityTemplateCount: view.facilityTemplates.length,
+        releasableFacilityCount: view.facilities.filter((item) => item.releasable).length,
+        hasSelectedItem: this.selectedItem !== null,
+        purchasableItemCount: view.purchasableItems.length,
+        inventoryItemCount: view.inventory.length,
+      }).contentHeight;
+      case 'servers': {
+        const selectedRack = this.selectedItem === null ? undefined : view.server.racks.find((rack) => rack.itemId === this.selectedItem?.itemId);
+        return createServerWorkspaceLayout({
+          rackTemplateCount: view.server.rackTemplates.length,
+          serverTemplateCount: view.server.serverTemplates.length,
+          inventoryRackCount: view.inventory.filter((item) => item.kind === 'server-rack').length,
+          placedRackCount: view.server.racks.length,
+          looseServerCount: view.inventory.filter((item) => item.kind === 'server').length,
+          installedServerCount: view.server.installed.filter((item) => selectedRack === undefined || item.rackItemId === selectedRack.itemId).length,
+        }).contentHeight;
+      }
+      case 'staff': return 104 + Math.max(1, Math.ceil(view.workforce.candidates.length / 3)) * 104 + Math.ceil(view.workforce.researchers.length / 2) * 98;
+      case 'model': return 104 + Math.ceil(view.model.editing.slots.length / 3) * 78 + Math.ceil(view.model.availableBlocks.length / 3) * 98;
+      case 'campaign': return 140 + Math.ceil(view.campaign.templates.length / 3) * 106;
+      case 'contracts': return 140 + Math.ceil(view.contracts.boardIds.length / 2) * 132;
+      case 'loans': return 304;
+      default: return 328;
     }
   }
   private text(x: number, y: number, value: string, size: number, color = '#e6f0f8'): Phaser.GameObjects.Text { return this.add.text(x, y, value, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, lineSpacing: 4, wordWrap: { width: 286 } }); }

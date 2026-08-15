@@ -1,0 +1,110 @@
+const BOTTOM_REVEAL_PADDING = 16;
+
+export interface FacilityWorkspaceLayoutInput {
+  readonly facilityTemplateCount: number;
+  readonly releasableFacilityCount: number;
+  readonly hasSelectedItem: boolean;
+  readonly purchasableItemCount: number;
+  readonly inventoryItemCount: number;
+}
+
+export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInput) {
+  let cursor = 0;
+  const facilityTitle = cursor;
+  cursor += 30;
+  const facilityCardsTop = cursor;
+  cursor += rows(input.facilityTemplateCount, 3) * 92 + 12;
+
+  const operatingTitle = input.releasableFacilityCount > 0 ? cursor : null;
+  const operatingCardsTop = input.releasableFacilityCount > 0 ? cursor + 30 : null;
+  if (operatingCardsTop !== null) cursor = operatingCardsTop + rows(input.releasableFacilityCount, 3) * 76 + 12;
+
+  const selectedCardTop = input.hasSelectedItem ? cursor : null;
+  if (selectedCardTop !== null) cursor += 74;
+
+  const purchaseTitle = cursor;
+  cursor += 30;
+  const purchaseCardsTop = cursor;
+  cursor += rows(input.purchasableItemCount, 3) * 82 + 12;
+
+  const inventoryTitle = cursor;
+  cursor += 30;
+  const inventoryCardsTop = cursor;
+  const inventoryBottom = input.inventoryItemCount > 0
+    ? inventoryCardsTop + (rows(input.inventoryItemCount, 3) - 1) * 72 + 58
+    : inventoryCardsTop + 24;
+
+  return {
+    facilityTitle,
+    facilityCardsTop,
+    operatingTitle,
+    operatingCardsTop,
+    selectedCardTop,
+    purchaseTitle,
+    purchaseCardsTop,
+    inventoryTitle,
+    inventoryCardsTop,
+    contentHeight: inventoryBottom + BOTTOM_REVEAL_PADDING,
+  } as const;
+}
+
+export interface ServerWorkspaceLayoutInput {
+  readonly rackTemplateCount: number;
+  readonly serverTemplateCount: number;
+  readonly inventoryRackCount: number;
+  readonly placedRackCount: number;
+  readonly looseServerCount: number;
+  readonly installedServerCount: number;
+}
+
+export function createServerWorkspaceLayout(input: ServerWorkspaceLayoutInput) {
+  let cursor = 0;
+  const rackCatalogTitle = cursor;
+  cursor += 30;
+  const rackTemplateCardsTop = cursor;
+  cursor += rows(input.rackTemplateCount, 4) * 96 + 12;
+
+  const serverCatalogTitle = cursor;
+  cursor += 30;
+  const serverTemplateCardsTop = cursor;
+  cursor += rows(input.serverTemplateCount, 3) * 100 + 12;
+
+  const inventoryRackTitle = input.inventoryRackCount > 0 ? cursor : null;
+  const inventoryRackCardsTop = input.inventoryRackCount > 0 ? cursor + 30 : null;
+  if (inventoryRackCardsTop !== null) cursor = inventoryRackCardsTop + rows(input.inventoryRackCount, 3) * 66 + 12;
+
+  const installationTitle = cursor;
+  cursor += 30;
+  const placedRackCardsTop = cursor;
+  cursor += Math.max(1, rows(input.placedRackCount, 3)) * 76 + 8;
+
+  const looseServerCardsTop = cursor;
+  cursor += rows(input.looseServerCount, 3) * 66;
+  const installedServerCardsTop = cursor;
+
+  const lastCardBottom = input.installedServerCount > 0
+    ? installedServerCardsTop + (rows(input.installedServerCount, 3) - 1) * 66 + 52
+    : input.looseServerCount > 0
+      ? looseServerCardsTop + (rows(input.looseServerCount, 3) - 1) * 66 + 52
+      : input.placedRackCount > 0
+        ? placedRackCardsTop + (rows(input.placedRackCount, 3) - 1) * 76 + 60
+        : placedRackCardsTop + 24;
+
+  return {
+    rackCatalogTitle,
+    rackTemplateCardsTop,
+    serverCatalogTitle,
+    serverTemplateCardsTop,
+    inventoryRackTitle,
+    inventoryRackCardsTop,
+    installationTitle,
+    placedRackCardsTop,
+    looseServerCardsTop,
+    installedServerCardsTop,
+    contentHeight: lastCardBottom + BOTTOM_REVEAL_PADDING,
+  } as const;
+}
+
+function rows(count: number, columns: number): number {
+  return Math.ceil(count / columns);
+}

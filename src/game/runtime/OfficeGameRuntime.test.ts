@@ -18,6 +18,7 @@ describe('createOfficeGameRuntime', () => {
       status: 'active', cash: 1_500,
       facilities: [{ id: 'home', label: '가정 사무실', visualKey: 'home' }],
       server: { totalCapacityPerDay: 15 }, workforce: { totalResearchPower: 1 },
+      research: { availableResearchPower: 1 },
     });
     expect(runtime.getDisplayModel().purchasableItems).toEqual(expect.arrayContaining([
       expect.objectContaining({
@@ -26,6 +27,20 @@ describe('createOfficeGameRuntime', () => {
         render: { color: 0x527b9a, height: 14 },
         workforceEffect: { type: 'research-seat' },
       }),
+    ]));
+    expect(runtime.getDisplayModel().campaign.templates[0]).toMatchObject({ label: '지역 커뮤니티 공개', cost: 170 });
+    expect(runtime.getDisplayModel().economy.loanTemplates.map((product) => product.label)).toEqual(['소액 대출', '중액 대출', '대액 대출']);
+    const tutorial = runtime.getDisplayModel().research.tree.find((item) => item.id === 'tutorial-basic')!;
+    expect(tutorial.rewardLabels).toEqual([
+      '기초 토큰 표현 해금 (품질 +1 · 문맥 +1)',
+      '기초 순환형 코어 해금 (품질 +1 · 서버 부담 +1)',
+      '기초 자동회귀 출력 해금 (환각률 -1 · 생성 속도 +1)',
+    ]);
+    expect(tutorial.rewardLabels.join(' ')).not.toContain('model-block/');
+    const productionMastery = runtime.getDisplayModel().research.tree.find((item) => item.id === 'production-mastery')!;
+    expect(productionMastery.rewardLabels).toEqual(expect.arrayContaining([
+      '경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2 · 서버 부담 -0.25)',
+      '고속 디코더 · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2 · 서버 부담 -0.25)',
     ]));
   });
 
@@ -169,6 +184,10 @@ describe('createOfficeGameRuntime', () => {
 
     expect(runtime.dispatch({ type: 'research/start', researchId: 'tutorial-basic' })).toEqual({ accepted: false, reason: 'confirmation-required' });
     expect(runtime.getDisplayModel().pendingConfirmation).toMatchObject({ type: 'research/start' });
+    expect(runtime.getDisplayModel().confirmationDetails).toEqual(expect.arrayContaining([
+      expect.stringContaining('기초 토큰 표현 해금 (품질 +1 · 문맥 +1)'),
+    ]));
+    expect(runtime.getDisplayModel().confirmationDetails.join(' ')).not.toContain('model-block/');
     expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().pendingConfirmation).toMatchObject({ type: 'research/start', researchId: 'tutorial-basic' });
     runtime.cancelPending();
@@ -207,6 +226,17 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.dispatch({ type: 'facility/release', facilityId: 'office-1' })).toEqual({ accepted: false, reason: 'confirmation-required' });
     expect(runtime.confirmPending()).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().facilities).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'office-1' })]));
+  });
+
+  it('projects facility definition identity through contract and confirmed release', () => {
+    const runtime = createOfficeGameRuntime({ initialState: { ...createInitialGameState(), cash: createCashState(5_000) }, random: () => 0 });
+
+    expect(runtime.getDisplayModel().facilities).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'home', definitionId: 'home' })]));
+    expect(runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: 'starter-office', facilityId: 'office-owned' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'office-owned', definitionId: 'starter-office' })]));
+    expect(runtime.dispatch({ type: 'facility/release', facilityId: 'office-owned' })).toEqual({ accepted: false, reason: 'confirmation-required' });
+    expect(runtime.confirmPending()).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities).not.toEqual(expect.arrayContaining([expect.objectContaining({ definitionId: 'starter-office' })]));
   });
 
   it('keeps the model graph intact when the UI cancels an active campaign', () => {

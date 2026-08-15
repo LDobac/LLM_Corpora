@@ -8,7 +8,7 @@ const catalog = createModelBlockCatalog({
     { id: 'input-aux', kind: 'auxiliary', mainSlotId: 'input', label: '입력 보조' },
   ],
   blocks: [
-    { id: 'starter-input', contentId: 'model-block/starter-input', label: '시작 입력', visualKey: 'input', kind: 'main', compatibleSlotIds: ['input'], sockets: [{ id: 'cache-1', label: '캐시 1', compatibleEnhancementBlockIds: ['input-cache'] }, { id: 'cache-2', label: '캐시 2', compatibleEnhancementBlockIds: ['input-cache'] }], stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 } },
+    { id: 'starter-input', contentId: 'model-block/starter-input', label: '시작 입력', visualKey: 'input', kind: 'main', compatibleSlotIds: ['input'], sockets: [{ id: 'cache-1', label: '캐시 1', compatibleEnhancementBlockIds: ['input-cache'] }, { id: 'cache-2', label: '캐시 2', compatibleEnhancementBlockIds: ['input-cache', 'core-efficiency'] }], stats: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 } },
     { id: 'input-alternative', contentId: 'model-block/input-alternative', label: '대체 입력', visualKey: 'input-alt', kind: 'main', compatibleSlotIds: ['input'], sockets: [{ id: 'alt-1', label: '대체 1', compatibleEnhancementBlockIds: ['input-cache'] }, { id: 'alt-2', label: '대체 2', compatibleEnhancementBlockIds: ['input-cache'] }], stats: { quality: 2, hallucinationRate: 0, generationSpeed: -1, contextWindow: 2, serverLoad: 1 } },
     { id: 'starter-core', contentId: 'model-block/starter-core', label: '시작 핵심', visualKey: 'core', kind: 'main', compatibleSlotIds: ['core'], sockets: [{ id: 'speed-1', label: '속도 1', compatibleEnhancementBlockIds: ['core-efficiency'] }, { id: 'speed-2', label: '속도 2', compatibleEnhancementBlockIds: ['core-efficiency'] }], enhancementStatsById: { 'core-v2': { quality: 2, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 0 } }, stats: { quality: 2, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 1 } },
     { id: 'starter-output', contentId: 'model-block/starter-output', label: '시작 출력', visualKey: 'output', kind: 'main', compatibleSlotIds: ['output'], sockets: [{ id: 'output-1', label: '출력 1', compatibleEnhancementBlockIds: ['core-efficiency'] }, { id: 'output-2', label: '출력 2', compatibleEnhancementBlockIds: ['core-efficiency'] }], stats: { quality: 0, hallucinationRate: -1, generationSpeed: 1, contextWindow: 0, serverLoad: 0 } },
@@ -81,6 +81,32 @@ describe('model graph', () => {
       { fromSlotId: 'input', toSlotId: 'core' }, { fromSlotId: 'core', toSlotId: 'output' },
       { fromSlotId: 'input', toSlotId: 'input-aux' }, { fromSlotId: 'input', toSlotId: 'input/socket/cache-1' },
     ]);
+  });
+
+  it('projects exact compatible block ids for static and dynamic slots', () => {
+    const state = place(createModelGraphState(), 'starter-input', 'input');
+    const slots = getModelGraphDisplay(state, unlocked, catalog).editing.slots;
+
+    expect(slots.find((slot) => slot.id === 'input')?.compatibleBlockIds).toEqual(['starter-input', 'input-alternative']);
+    expect(slots.find((slot) => slot.id === 'input-aux')?.compatibleBlockIds).toEqual(['input-context']);
+    expect(slots.find((slot) => slot.id === 'input/socket/cache-1')?.compatibleBlockIds).toEqual(['input-cache']);
+    expect(slots.find((slot) => slot.id === 'input/socket/cache-2')?.compatibleBlockIds).toEqual(['input-cache', 'core-efficiency']);
+  });
+
+  it('projects the exact compatible target and clamped before-after delta for each available block', () => {
+    const emptyDisplay = getModelGraphDisplay(createModelGraphState(), unlocked, catalog);
+    expect(emptyDisplay.availableBlocks.find((block) => block.id === 'input-context')?.placementPreview).toBeNull();
+
+    const state = place(createModelGraphState(), 'starter-input', 'input');
+    const display = getModelGraphDisplay(state, unlocked, catalog);
+    expect(display.availableBlocks.find((block) => block.id === 'input-context')?.placementPreview?.targetSlotId).toBe('input-aux');
+    expect(display.availableBlocks.find((block) => block.id === 'core-efficiency')?.placementPreview?.targetSlotId).toBe('input/socket/cache-2');
+    expect(display.availableBlocks.find((block) => block.id === 'input-cache')?.placementPreview).toEqual({
+      targetSlotId: 'input/socket/cache-1',
+      before: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 },
+      after: { quality: 1, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: 0 },
+      delta: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: 0 },
+    });
   });
 
   it('sums server load independent of installation order and snapshots research enhancements only on apply', () => {

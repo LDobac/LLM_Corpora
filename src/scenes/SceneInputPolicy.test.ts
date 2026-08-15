@@ -4,7 +4,8 @@ import { bindPlacementTileInput, captureManagementWheel, capturesManagementWheel
 describe('scene input priority', () => {
   it('captures wheel input only inside the management content viewport', () => {
     expect(capturesManagementWheel({ x: 1000, y: 400 })).toBe(true);
-    expect(capturesManagementWheel({ x: 900, y: 400 })).toBe(false);
+    expect(capturesManagementWheel({ x: 80, y: 400 })).toBe(true);
+    expect(capturesManagementWheel({ x: 20, y: 400 })).toBe(false);
     expect(capturesManagementWheel({ x: 1000, y: 180 })).toBe(false);
     expect(capturesManagementWheel({ x: 1000, y: 700 })).toBe(false);
   });
@@ -15,7 +16,7 @@ describe('scene input priority', () => {
 
     expect(captureManagementWheel(input, { x: 1000, y: 400 })).toBe(true);
     expect(stops).toBe(1);
-    expect(captureManagementWheel(input, { x: 500, y: 400 })).toBe(false);
+    expect(captureManagementWheel(input, { x: 20, y: 400 })).toBe(false);
     expect(stops).toBe(1);
   });
 
