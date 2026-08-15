@@ -1,17 +1,28 @@
 import Phaser from 'phaser';
 import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
+import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
+import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import {
+  resolveBridgeBayEmptySeatLayers,
+  type ParsedBridgeBayRuntimePackage,
+} from '../game/assets/BridgeBayRuntimePackage';
+import { createBridgeBayProjectionPolicy } from '../game/assets/BridgeBayProjectionPolicy';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import {
   getIsometricFootprintPolygon,
   getIsometricPrismSilhouette,
+  getIsometricTileHitAreaPolygon,
+  getIsometricTilePolygon,
   getPolygonBounds,
-  ISOMETRIC_TILE_HEIGHT,
-  ISOMETRIC_TILE_WIDTH,
+  ISOMETRIC_PROJECTION,
   tileToIso,
   type IsoPoint,
 } from './IsometricGeometry';
-import { enablesOfficeObjectSelection } from './SceneInputPolicy';
+import { bindPlacementTileInput, enablesOfficeObjectSelection } from './SceneInputPolicy';
+import { createResearchSeatProjection } from './ResearchSeatProjection';
+import { createEllipseShadowRings } from './RuntimeShadow';
+import { compareWorldDepth, createWorldDepthKey, type WorldDepthKey } from './WorldDepth';
 
 const FLOOR_ORIGIN = { x: 525, y: 150 };
 
@@ -74,23 +85,78 @@ export class OfficeScene extends Phaser.Scene {
     root.add(floor);
     for (const tile of facility.floorTiles) {
       const point = tileToIso(tile.x, tile.y, FLOOR_ORIGIN);
+      const [top, right, bottom, left] = getIsometricTilePolygon(tile, FLOOR_ORIGIN);
       floor.fillStyle(0x254b5d, 1);
-      floor.fillTriangle(point.x, point.y - ISOMETRIC_TILE_HEIGHT / 2, point.x + ISOMETRIC_TILE_WIDTH / 2, point.y, point.x, point.y + ISOMETRIC_TILE_HEIGHT / 2);
+      floor.fillTriangle(top.x, top.y, right.x, right.y, bottom.x, bottom.y);
       floor.fillStyle(0x1b394c, 1);
-      floor.fillTriangle(point.x, point.y - ISOMETRIC_TILE_HEIGHT / 2, point.x - ISOMETRIC_TILE_WIDTH / 2, point.y, point.x, point.y + ISOMETRIC_TILE_HEIGHT / 2);
+      floor.fillTriangle(top.x, top.y, left.x, left.y, bottom.x, bottom.y);
       floor.lineStyle(1, 0x6d95aa, 0.42);
-      floor.strokeTriangle(point.x, point.y - ISOMETRIC_TILE_HEIGHT / 2, point.x + ISOMETRIC_TILE_WIDTH / 2, point.y, point.x, point.y + ISOMETRIC_TILE_HEIGHT / 2);
-      floor.strokeTriangle(point.x, point.y - ISOMETRIC_TILE_HEIGHT / 2, point.x - ISOMETRIC_TILE_WIDTH / 2, point.y, point.x, point.y + ISOMETRIC_TILE_HEIGHT / 2);
-      const hitArea = new Phaser.Geom.Polygon([ISOMETRIC_TILE_WIDTH / 2, 0, ISOMETRIC_TILE_WIDTH, ISOMETRIC_TILE_HEIGHT / 2, ISOMETRIC_TILE_WIDTH / 2, ISOMETRIC_TILE_HEIGHT, 0, ISOMETRIC_TILE_HEIGHT / 2]);
-      const zone = this.add.zone(point.x, point.y, ISOMETRIC_TILE_WIDTH, ISOMETRIC_TILE_HEIGHT).setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
-      zone.on('pointerover', () => { if (this.placement !== null) { this.hoveredTile = tile; this.render(); } });
-      zone.on('pointerup', () => this.placeAt(tile));
+      floor.strokeTriangle(top.x, top.y, right.x, right.y, bottom.x, bottom.y);
+      floor.strokeTriangle(top.x, top.y, left.x, left.y, bottom.x, bottom.y);
+      const hitAreaPoints = getIsometricTileHitAreaPolygon();
+      const hitArea = new Phaser.Geom.Polygon(hitAreaPoints.flatMap((vertex) => [vertex.x, vertex.y]));
+      const zone = this.add.zone(point.x, point.y, ISOMETRIC_PROJECTION.tileWidth, ISOMETRIC_PROJECTION.tileHeight)
+        .setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
+      bindPlacementTileInput(
+        zone,
+        () => { if (this.placement !== null) { this.hoveredTile = tile; this.render(); } },
+        () => this.placeAt(tile),
+      );
       root.add(zone);
     }
 
-    for (const item of [...facility.placedItems].sort((left, right) => left.origin.x + left.origin.y - right.origin.x - right.origin.y)) {
+    const shadowPass = this.add.graphics();
+    root.add(shadowPass);
+    const worldEntries: { readonly key: WorldDepthKey; readonly object: Phaser.GameObjects.Container }[] = [];
+    const runtimePackage = this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined;
+    const runtimeResolution = (this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) ?? '1x') as RuntimeAssetResolution;
+    const suppressedLegacyResearcherSeatIds = new Set<string>();
+
+    for (const item of facility.placedItems) {
       const footprint = item.footprint ?? { width: 1, height: 1 };
       const base = getIsometricFootprintPolygon(item.origin, footprint, FLOOR_ORIGIN);
+      if (item.visualKey === 'research-seat' && runtimePackage !== undefined) {
+        const policy = createBridgeBayProjectionPolicy({
+          seat: item,
+          researchers: display.workforce.researchers,
+          capabilities: {
+            furnitureLayersAvailable: true,
+            externalActorLayerAvailable: false,
+            staticWorkStateAvailable: false,
+            runtimeBodyIncludesCharacter: runtimePackage.index.containsCharacter,
+          },
+        });
+        if (policy.suppressLegacyResearcherMarker) suppressedLegacyResearcherSeatIds.add(item.itemId);
+        const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
+        for (const [layerIndex, layer] of resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution).entries()) {
+          const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
+          for (const ring of createEllipseShadowRings(layer.metadata.shadow)) {
+            shadowPass.fillStyle(ring.color, ring.alpha);
+            shadowPass.fillEllipse(
+              position.x + ring.centerX - layer.metadata.pixelAuthoritativeOrigin1x[0],
+              position.y + ring.centerY - layer.metadata.pixelAuthoritativeOrigin1x[1],
+              ring.radiusX * 2,
+              ring.radiusY * 2,
+            );
+          }
+          const image = this.add.image(position.x, position.y, layer.representation.texture_key)
+            .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+            .setScale(layer.displayScale);
+          if (objectSelectionEnabled) {
+            const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
+            image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains, true);
+            image.input!.cursor = 'pointer';
+            image.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+          }
+          const layerContainer = this.add.container(0, 0, image);
+          const key = createWorldDepthKey(projection.worldDepthAnchor, `item:${item.itemId}:${layerIndex}:${layer.component}`);
+          layerContainer.setDepth(key.quantizedY);
+          worldEntries.push({ key, object: layerContainer });
+        }
+        continue;
+      }
+
+      const itemContainer = this.add.container(0, 0);
       const objectHeight = item.render.height;
       const top = base.map((point) => ({ x: point.x, y: point.y - objectHeight }));
       const color = item.render.color;
@@ -103,7 +169,7 @@ export class OfficeScene extends Phaser.Scene {
       fillPolygon(object, top);
       object.lineStyle(2, 0xe0efff, 0.62);
       strokePolygon(object, top);
-      root.add(object);
+      itemContainer.add(object);
 
       if (objectSelectionEnabled) {
         const silhouette = getIsometricPrismSilhouette(base, objectHeight);
@@ -113,25 +179,34 @@ export class OfficeScene extends Phaser.Scene {
           .setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
         zone.input!.cursor = 'pointer';
         zone.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
-        root.add(zone);
+        itemContainer.add(zone);
       }
 
       const point = polygonCenter(top);
       const label = this.add.text(point.x, point.y, item.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: '#ffffff' }).setOrigin(0.5);
-      root.add(label);
+      itemContainer.add(label);
+      const key = createWorldDepthKey(base[2], `item:${item.itemId}`);
+      itemContainer.setDepth(key.quantizedY);
+      worldEntries.push({ key, object: itemContainer });
     }
 
     for (const researcher of display.workforce.researchers) {
       const seat = researcher.assignment === null ? undefined : facility.placedItems.find((item) => item.itemId === researcher.assignment?.seatItemId);
-      if (seat === undefined) continue;
+      if (seat === undefined || suppressedLegacyResearcherSeatIds.has(seat.itemId)) continue;
       const point = tileToIso(seat.origin.x, seat.origin.y, FLOOR_ORIGIN);
       const employee = this.add.circle(point.x + 15, point.y - 33, 9, 0xe7b75b, 1).setStrokeStyle(2, 0xfff0b5, 0.8);
       if (objectSelectionEnabled) {
         employee.setInteractive({ useHandCursor: true });
         employee.on('pointerup', () => this.events.emit('office-selection', { kind: 'researcher', facilityId: facility.id, researcherId: researcher.id, label: `${researcher.id} (연구원)` }));
       }
-      root.add(employee);
+      const employeeContainer = this.add.container(0, 0, employee);
+      const key = createWorldDepthKey({ x: point.x + 15, y: point.y - 24 }, `researcher:${researcher.id}`);
+      employeeContainer.setDepth(key.quantizedY);
+      worldEntries.push({ key, object: employeeContainer });
     }
+
+    worldEntries.sort((left, right) => compareWorldDepth(left.key, right.key));
+    root.add(worldEntries.map((entry) => entry.object));
 
     if (this.placement !== null && this.hoveredTile !== null) {
       const selected = this.placement.mode === 'place'

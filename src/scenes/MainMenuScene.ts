@@ -8,6 +8,7 @@ import { createOfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { Button } from '../ui/Button';
 import { Panel } from '../ui/Panel';
 import { getSaveSlotLabel, isSaveSlotSelectable } from './MainMenuPresentation';
+import { addRuntimeAssetDiagnosticBanner } from './RuntimeAssetDiagnosticBanner';
 
 const MENU_PANEL_WIDTH = 460;
 const MENU_PANEL_HEIGHT = 500;
@@ -53,6 +54,7 @@ export class MainMenuScene extends Phaser.Scene {
       case 'options': this.renderPlaceholder(root, '옵션 설정', '옵션 항목은 추후 추가될 예정입니다.'); break;
       case 'credits': this.renderPlaceholder(root, '크레딧', '크레딧 내용은 추후 추가될 예정입니다.'); break;
     }
+    addRuntimeAssetDiagnosticBanner(this, root, this.registry, GAME_WIDTH, GAME_HEIGHT);
   }
 
   private renderMain(root: Phaser.GameObjects.Container): void {

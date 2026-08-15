@@ -1,5 +1,10 @@
-export const ISOMETRIC_TILE_WIDTH = 72;
-export const ISOMETRIC_TILE_HEIGHT = 36;
+export const ISOMETRIC_PROJECTION = {
+  tileWidth: 64,
+  tileHeight: 32,
+} as const;
+
+export const ISOMETRIC_TILE_WIDTH = ISOMETRIC_PROJECTION.tileWidth;
+export const ISOMETRIC_TILE_HEIGHT = ISOMETRIC_PROJECTION.tileHeight;
 
 export interface IsoPoint {
   readonly x: number;
@@ -16,6 +21,28 @@ export function tileToIso(x: number, y: number, floorOrigin: IsoPoint): IsoPoint
     x: floorOrigin.x + (x - y) * ISOMETRIC_TILE_WIDTH / 2,
     y: floorOrigin.y + (x + y) * ISOMETRIC_TILE_HEIGHT / 2,
   };
+}
+
+export function isoToTile(x: number, y: number, floorOrigin: IsoPoint): IsoPoint {
+  const projectedX = (x - floorOrigin.x) / (ISOMETRIC_TILE_WIDTH / 2);
+  const projectedY = (y - floorOrigin.y) / (ISOMETRIC_TILE_HEIGHT / 2);
+  return {
+    x: (projectedX + projectedY) / 2,
+    y: (projectedY - projectedX) / 2,
+  };
+}
+
+export function getIsometricTilePolygon(tileOrigin: IsoPoint, floorOrigin: IsoPoint): readonly IsoPoint[] {
+  return getIsometricFootprintPolygon(tileOrigin, { width: 1, height: 1 }, floorOrigin);
+}
+
+export function getIsometricTileHitAreaPolygon(): readonly IsoPoint[] {
+  return [
+    { x: ISOMETRIC_TILE_WIDTH / 2, y: 0 },
+    { x: ISOMETRIC_TILE_WIDTH, y: ISOMETRIC_TILE_HEIGHT / 2 },
+    { x: ISOMETRIC_TILE_WIDTH / 2, y: ISOMETRIC_TILE_HEIGHT },
+    { x: 0, y: ISOMETRIC_TILE_HEIGHT / 2 },
+  ];
 }
 
 export function getIsometricFootprintPolygon(

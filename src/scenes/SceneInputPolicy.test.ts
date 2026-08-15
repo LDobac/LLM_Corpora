@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captureManagementWheel, capturesManagementWheel, enablesOfficeObjectSelection } from './SceneInputPolicy';
+import { bindPlacementTileInput, captureManagementWheel, capturesManagementWheel, enablesOfficeObjectSelection } from './SceneInputPolicy';
 
 describe('scene input priority', () => {
   it('captures wheel input only inside the management content viewport', () => {
@@ -22,5 +22,17 @@ describe('scene input priority', () => {
   it('gives floor tiles priority over object selection during placement', () => {
     expect(enablesOfficeObjectSelection(false)).toBe(true);
     expect(enablesOfficeObjectSelection(true)).toBe(false);
+  });
+
+  it('commits placement on one pointerdown after hover reconstruction', () => {
+    const handlers = new Map<string, () => void>();
+    let hovers = 0;
+    let placements = 0;
+    bindPlacementTileInput({ on: (event, handler) => { handlers.set(event, handler); } }, () => { hovers += 1; }, () => { placements += 1; });
+    handlers.get('pointerover')?.();
+    handlers.get('pointerdown')?.();
+    expect(hovers).toBe(1);
+    expect(placements).toBe(1);
+    expect(handlers.has('pointerup')).toBe(false);
   });
 });

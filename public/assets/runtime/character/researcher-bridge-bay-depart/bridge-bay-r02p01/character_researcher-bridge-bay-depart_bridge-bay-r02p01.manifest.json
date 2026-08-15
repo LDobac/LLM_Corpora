@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-manifest",
+  "stable_asset_id": "character/researcher-bridge-bay-depart",
+  "package_revision": "bridge-bay-r02p01",
+  "candidate_key": "character/researcher-bridge-bay-depart.bridge-bay-r02p01",
+  "status": "accepted",
+  "logical_pixel_unit": "1x-pixel",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "default_resolution": "1x",
+  "master_runtime_allowed": false,
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata_public_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::character/researcher-bridge-bay-depart::bridge-bay-r02p01::o000::1x",
+          "public_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_1x.png",
+          "sha256": "286318202417CF5B03074B367889E408396E4F7979A07147ED9E9590C58DBCDB",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::character/researcher-bridge-bay-depart::bridge-bay-r02p01::o000::2x",
+          "public_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_2x.png",
+          "sha256": "08A348D4121AAA5E6945EB013E715DEAB1412EF8DD3331F550C070D3329EBC27",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata_public_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::character/researcher-bridge-bay-depart::bridge-bay-r02p01::o090::1x",
+          "public_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_1x.png",
+          "sha256": "451B46BEBF0CDA1CC7AB2FA5CEC720F35BF740049228E5521EAF7D431ACF2DD3",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::character/researcher-bridge-bay-depart::bridge-bay-r02p01::o090::2x",
+          "public_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_2x.png",
+          "sha256": "331673836E2B66B169A39F64B6E9674B75471225CD07F51DE23F26A387AD6FE6",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ]
+}

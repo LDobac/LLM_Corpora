@@ -96,6 +96,23 @@ describe('initial game content', () => {
       && INITIAL_WORKFORCE_CATALOG.costs.amountsByContentId[definition.hiringCostContentId] !== undefined)).toBe(true);
   });
 
+  it('keeps the approved research seat identity and a rotation-invariant 2 by 2 logical footprint', () => {
+    const seat = INITIAL_FACILITY_CATALOG.inventoryItemsById['research-seat'];
+
+    expect(seat).toMatchObject({
+      id: 'research-seat',
+      label: '연구 좌석',
+      kind: 'furniture',
+      visualKey: 'research-seat',
+      render: { color: 0x527b9a, height: 14 },
+      purchaseCostContentId: 'furniture/research-seat',
+      resaleValue: 150,
+      footprint: { width: 2, height: 2 },
+      workforceEffect: { type: 'research-seat' },
+    });
+    expect({ width: seat?.footprint?.height, height: seat?.footprint?.width }).toEqual(seat?.footprint);
+  });
+
   it('keeps thirty-two editable main, auxiliary, and socket block definitions', () => {
     const blocks = Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById);
     const mainBlocks = blocks.filter((block) => block.kind === 'main');

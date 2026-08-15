@@ -135,16 +135,29 @@ describe('createOfficeGameRuntime', () => {
     expect(developmentRuntime.getDisplayModel().cash).toBe(2_500);
   });
 
-  it('projects placement validity from the canonical facility rule', () => {
+  it('projects the canonical 2 by 2 research-seat footprint and its placement boundaries', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-preview' })).toEqual({ accepted: true });
 
     const homeBeforePlacement = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
-    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 0, y: 0 });
+    expect(runtime.getDisplayModel().inventory).toContainEqual(expect.objectContaining({
+      id: 'seat-preview',
+      definitionId: 'research-seat',
+      footprint: { width: 2, height: 2 },
+    }));
+    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toHaveLength(20);
+    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 4, y: 3 });
+    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).not.toContainEqual({ x: 4, y: 4 });
+    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 4 } })).toEqual({ accepted: false, reason: 'invalid-placement' });
 
-    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 0, y: 0 } })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 3 } })).toEqual({ accepted: true });
     const homeAfterPlacement = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
-    expect(homeAfterPlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 0, y: 0 });
+    expect(homeAfterPlacement.placedItems).toContainEqual(expect.objectContaining({
+      itemId: 'seat-preview',
+      footprint: { width: 2, height: 2 },
+      origin: { x: 4, y: 3 },
+    }));
+    expect(homeAfterPlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 4, y: 3 });
   });
 
   it('keeps a confirmation-required research action unchanged until the UI confirms it', () => {

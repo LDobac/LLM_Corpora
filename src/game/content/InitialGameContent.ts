@@ -820,7 +820,7 @@ export const INITIAL_RESEARCH_CATALOG = createResearchCatalog(INITIAL_RESEARCH_D
 
 /** Research furniture; footprint, price, range, and bonuses are data, not rules. */
 export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
-  { id: 'research-seat', label: '연구 좌석', kind: 'furniture', visualKey: 'research-seat', render: { color: 0x527b9a, height: 14 }, purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-seat' } },
+  { id: 'research-seat', label: '연구 좌석', kind: 'furniture', visualKey: 'research-seat', render: { color: 0x527b9a, height: 14 }, purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 2, height: 2 }, workforceEffect: { type: 'research-seat' } },
   { id: 'sofa', label: '소파', kind: 'furniture', visualKey: 'sofa', render: { color: 0x6e945d, height: 20 }, purchaseCostContentId: 'furniture/sofa', resaleValue: 350, footprint: { width: 2, height: 2 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
   { id: 'coffee-machine', label: '커피 머신', kind: 'furniture', visualKey: 'coffee-machine', render: { color: 0x8d6f42, height: 20 }, purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 250, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
 ];

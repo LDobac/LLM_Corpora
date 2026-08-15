@@ -20,3 +20,12 @@ export function captureManagementWheel(
 export function enablesOfficeObjectSelection(placementActive: boolean): boolean {
   return !placementActive;
 }
+
+export function bindPlacementTileInput(
+  target: { on(event: string, handler: () => void): unknown },
+  onHover: () => void,
+  onPlace: () => void,
+): void {
+  target.on('pointerover', onHover);
+  target.on('pointerdown', onPlace);
+}

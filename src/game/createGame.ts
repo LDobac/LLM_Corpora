@@ -5,11 +5,14 @@ import { MainMenuScene } from '../scenes/MainMenuScene';
 import { OfficeScene } from '../scenes/OfficeScene';
 import { UIScene } from '../scenes/UIScene';
 import { DexieSaveRepository } from './persistence/DexieSaveRepository';
-import { SAVE_REPOSITORY_KEY } from './runtime/RegistryKeys';
+import { applyRuntimeBootConfiguration, type RuntimeBootOptions } from './RuntimeBootConfiguration';
 
 export { OFFICE_GAME_RUNTIME_KEY } from './runtime/RegistryKeys';
 
-export function createGame(parent: string): Phaser.Game {
+export type CreateGameOptions = RuntimeBootOptions;
+
+export function createGame(parent: string, options: CreateGameOptions = {}): Phaser.Game {
+  const saveRepository = new DexieSaveRepository();
   const game = new Phaser.Game({
     type: Phaser.WEBGL,
     parent,
@@ -20,8 +23,12 @@ export function createGame(parent: string): Phaser.Game {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    callbacks: {
+      preBoot: (bootingGame) => {
+        applyRuntimeBootConfiguration(bootingGame.registry, saveRepository, options);
+      },
+    },
     scene: [BootScene, MainMenuScene, OfficeScene, UIScene],
   });
-  game.registry.set(SAVE_REPOSITORY_KEY, new DexieSaveRepository());
   return game;
 }
