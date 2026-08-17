@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** Rotating the immutable starter desk makes all prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v17';
+/** Named character identities and appearance assignments make prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v18';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

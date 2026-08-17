@@ -32,6 +32,7 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v14');
   await Dexie.delete('office-tycoon-v15');
   await Dexie.delete('office-tycoon-v16');
+  await Dexie.delete('office-tycoon-v17');
 });
 
 describe('DexieSaveRepository', () => {

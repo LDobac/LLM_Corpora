@@ -32,6 +32,9 @@ const facilities = createFacilityCatalog({
 }, costs);
 const catalog = createWorkforceCatalog({
   founderResearchPower: 1,
+  founderIdentity: { displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
+  researcherNames: ['서윤아', '한지민'],
+  researcherAppearanceProfileIds: ['researcher-seo-yuna', 'researcher-han-jimin'],
   candidateCount: 2,
   rerollCooldownGameHours: 24,
   ranks: [
@@ -52,6 +55,24 @@ const placedFacilities = {
 };
 
 describe('workforce', () => {
+  it('assigns names independently from appearance and allows duplicate appearance draws', () => {
+    const values = [0, 0, 0, 0, 0, 0];
+    const state = createWorkforceState(catalog, () => values.shift() ?? 0);
+
+    expect(state.founder).toEqual({
+      id: 'founder', researchPower: 1, displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon',
+    });
+    expect(state.recruitment.candidates.map(({ displayName, appearanceProfileId }) => ({ displayName, appearanceProfileId }))).toEqual([
+      { displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna' },
+      { displayName: '한지민', appearanceProfileId: 'researcher-seo-yuna' },
+    ]);
+
+    const hired = hireResearcher(state, createCashState(150), catalog, placedFacilities, facilities, {
+      candidateId: state.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date,
+    });
+    expect(hired.state.researchers[0]).toMatchObject({ displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna' });
+  });
+
   it('requires all five ranks with strictly increasing research power', () => {
     expect(() => createWorkforceCatalog({
       founderResearchPower: 0, candidateCount: 1, rerollCooldownGameHours: 24,
@@ -119,7 +140,7 @@ describe('workforce', () => {
   it('keeps the founder outside rank, salary, seating, and furniture bonuses', () => {
     const state = createWorkforceState(catalog, () => 0);
 
-    expect(state.founder).toEqual({ id: 'founder', researchPower: 1 });
+    expect(state.founder).toEqual({ id: 'founder', researchPower: 1, displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' });
     expect(getResearcherHiringCapacity(placedFacilities, facilities)).toBe(1);
     expect(getTotalResearchPower(state, placedFacilities, facilities)).toBe(1);
     expect(getTotalResearchPower(state, placedFacilities, facilities, 3)).toBe(4);

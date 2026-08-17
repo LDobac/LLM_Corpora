@@ -36,10 +36,10 @@ describe('initial game content', () => {
     expect(facilities.every((facility) => facility.backgroundGradient !== undefined)).toBe(true);
     expect(new Set(facilities.map((facility) => JSON.stringify(facility.backgroundGradient))).size).toBe(facilities.length);
     expect(INITIAL_FACILITY_CATALOG.facilitiesById.home?.backgroundGradient).toEqual({
-      topLeft: 0x263b40,
-      topRight: 0x3f554d,
-      bottomLeft: 0x55483f,
-      bottomRight: 0x765342,
+      topLeft: 0x244b55,
+      topRight: 0x3f6f4c,
+      bottomLeft: 0x6d4732,
+      bottomRight: 0x9a6137,
     });
 
     expect(rackItems).toHaveLength(4);

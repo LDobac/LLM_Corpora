@@ -9,6 +9,14 @@ export interface FacilityTileCoordinate {
   readonly y: number;
 }
 
+export interface FacilityFloorFixture {
+  readonly kind: string;
+  readonly fixtureRole?: string;
+  readonly placementPolicy: 'fixed' | 'player-managed';
+  readonly origin: FacilityTileCoordinate;
+  readonly footprint: { readonly width: number; readonly height: number };
+}
+
 export interface FacilityTileModuleProjection {
   readonly frame: FacilityTileFrameName;
   readonly tile: FacilityTileCoordinate;
@@ -44,13 +52,15 @@ export function createFacilityTileLayout(input: {
   readonly visualKey?: string;
   readonly floorTiles: readonly FacilityTileCoordinate[];
   readonly layoutStyle?: FacilityTileLayoutStyle;
+  readonly placedItems?: readonly FacilityFloorFixture[];
 }): FacilityTileLayout {
   const layoutStyle = input.layoutStyle ?? defaultLayoutStyle(input.visualKey ?? 'facility');
   const tiles = input.floorTiles.slice().sort(compareTiles);
   const occupied = new Set(tiles.map(tileKey));
   const rightWallWindowFrames = centeredRightWallWindowFrames(tiles, occupied, layoutStyle);
+  const fixedFixtureFrames = fixedFixtureFloorFrames(layoutStyle, input.placedItems ?? []);
   const floor = tiles.map((tile): FacilityTileModuleProjection => ({
-    frame: floorFrame(layoutStyle, tile),
+    frame: fixedFixtureFrames.get(tileKey(tile)) ?? floorFrame(layoutStyle, tile),
     tile,
     layer: 'floor',
   }));
@@ -77,6 +87,30 @@ export function createFacilityTileLayout(input: {
     ];
   });
   return { floor, rear, front };
+}
+
+function fixedFixtureFloorFrames(
+  layoutStyle: FacilityTileLayoutStyle,
+  placedItems: readonly FacilityFloorFixture[],
+): ReadonlyMap<string, Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'>> {
+  const configuredFrames = layoutStyle.fixedFixtureFloorFrames;
+  if (configuredFrames === undefined) return new Map();
+  const frames = new Map<string, Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'>>();
+  for (const item of placedItems) {
+    if (item.placementPolicy !== 'fixed') continue;
+    const frame = item.fixtureRole === 'founder-workstation'
+      ? configuredFrames.founderWorkstation
+      : item.kind === 'server-rack'
+        ? configuredFrames.serverRack
+        : undefined;
+    if (frame === undefined) continue;
+    for (let y = 0; y < item.footprint.height; y += 1) {
+      for (let x = 0; x < item.footprint.width; x += 1) {
+        frames.set(tileKey({ x: item.origin.x + x, y: item.origin.y + y }), frame);
+      }
+    }
+  }
+  return frames;
 }
 
 export function projectFacilityTileLayout(layout: FacilityTileLayout, floorOrigin: IsoPoint): FacilityTileWorldLayout {

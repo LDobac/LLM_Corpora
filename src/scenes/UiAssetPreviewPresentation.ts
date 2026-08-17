@@ -23,6 +23,10 @@ import {
   type CharacterAnimationState,
   type VisualProductionPackage,
 } from '../game/assets/VisualProductionPackage';
+import {
+  resolveCharacterAppearanceResearchSeatClip,
+  type CharacterAppearanceResearchSeatPackage,
+} from '../game/assets/CharacterAppearanceResearchSeatPackage';
 
 export interface UiAssetPreviewBounds {
   readonly x: number;
@@ -54,6 +58,7 @@ export interface UiAssetPreviewPackages {
   readonly researchSeat: ParsedBridgeBayRuntimePackage | null;
   readonly standalone: ParsedStandaloneRuntimePackages | null;
   readonly personalPcDesk: PersonalPcDeskPackage | null;
+  readonly researchSeatAppearances?: CharacterAppearanceResearchSeatPackage | null;
 }
 
 export type EquipmentPreviewComposition = 'auto' | 'research-seat-empty';
@@ -162,6 +167,19 @@ export function createCharacterCardPreview(
   stableIdentity: string,
   bounds: UiAssetPreviewBounds,
 ): UiAssetPreview | null {
+  if (runtimePackages.researchSeatAppearances !== null && runtimePackages.researchSeatAppearances !== undefined) {
+    try {
+      const clip = resolveCharacterAppearanceResearchSeatClip(runtimePackages.researchSeatAppearances, stableIdentity, 'o000', resolution);
+      const frame = clip.frames[0]!;
+      return {
+        ...fitRepresentations([{ textureKey: frame.key, displayScale: frame.displayScale, dimensions: frame.dimensions }], bounds),
+        state: 'work',
+        direction: 'right',
+      };
+    } catch {
+      // Founder and legacy IDs intentionally fall through to the shared sheet.
+    }
+  }
   const runtimePackage = runtimePackages.visualProduction;
   if (runtimePackage === null) return null;
   const projection = resolveCharacterProjection(runtimePackage, resolution);

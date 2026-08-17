@@ -19,6 +19,8 @@ import {
   type UiAssetPreviewPackages,
 } from './UiAssetPreviewPresentation';
 import personalPcDeskManifestRaw from '../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
+import researchSeatAppearancesRaw from '../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.research-seat-clips.json?raw';
+import { parseCharacterAppearanceResearchSeatPackage } from '../game/assets/CharacterAppearanceResearchSeatPackage';
 
 describe('UI asset preview presentation', () => {
   it('resolves facility, rack, and server visual keys into contained card previews at the selected resolution', () => {
@@ -88,6 +90,15 @@ describe('UI asset preview presentation', () => {
     expect(unassigned).toMatchObject({ state: 'idle', direction: 'front' });
     expect(assigned?.frame).toBeGreaterThanOrEqual(16);
   });
+
+  it('uses the assigned appearance profile for named candidate and researcher cards', () => {
+    const runtimePackages = {
+      ...makeRuntimePackages(),
+      researchSeatAppearances: parseCharacterAppearanceResearchSeatPackage(JSON.parse(researchSeatAppearancesRaw) as unknown),
+    };
+    const preview = createCharacterCardPreview(runtimePackages, '1x', 'candidate', 'researcher-seo-yuna', { x: 0, y: 0, width: 70, height: 72 });
+    expect(preview).toMatchObject({ layers: [{ textureKey: expect.stringContaining('researcher-seo-yuna') }], state: 'work', direction: 'right' });
+  });
 });
 
 function makeRuntimePackages(): UiAssetPreviewPackages {
@@ -118,8 +129,11 @@ function makeFacilityTilePackage(): FacilityTileAtlasPackage {
     stableAssetId: 'facility-atlas/home' as const,
     layoutStyle: {
       variantSeed: 'home',
-      floorFrames: ['floor-a', 'floor-b', 'floor-cable'] as const,
-      floorVariantBlockSize: [2, 2] as const,
+      floorFrames: ['floor-cable'] as const,
+      fixedFixtureFloorFrames: {
+        founderWorkstation: 'floor-b' as const,
+        serverRack: 'floor-a' as const,
+      },
       rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'] as const,
       rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'] as const,
       rearCornerFrame: 'rear-corner' as const,

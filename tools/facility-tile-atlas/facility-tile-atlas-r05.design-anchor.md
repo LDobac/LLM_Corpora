@@ -26,6 +26,13 @@
 - 서로 맞닿은 두 타일이 함께 노출하는 논리적 경계 폭은 `0.020 world`이며 최대 허용값은 `0.025 world`다.
 - terracotta 내부 grout, wood groove, woven fiber는 재질 표현이므로 타일 외곽 seam 폭 판정에 포함하지 않는다.
 
+## 홈 바닥 구역 계약
+
+- `home`의 기본 바닥은 모든 보행 가능 칸에서 `floor-cable` honey wood로 통일한다.
+- 고정 `founder-workstation`의 전체 footprint만 `floor-b` woven oatmeal 러그 구역으로 교체한다.
+- 고정 `server-rack`의 전체 footprint만 `floor-a` terracotta tile 구역으로 교체한다.
+- 이동 가능한 가구와 랙은 바닥 재질을 바꾸지 않는다. 이 선택은 시설 ID 분기가 아니라 manifest `layoutStyle.fixedFixtureFloorFrames`가 결정한다.
+
 ## 무이음 벽 계약
 
 - 직선 wall body, baseboard, top moulding 및 주요 panel surface의 tangent 길이는 `1.040 world`로 각 module 경계를 overscan한다.
@@ -45,10 +52,11 @@
 ## 검증 계약
 
 - manifest와 technical validation은 `facility-tile-atlas-r05`, home variant seed는 `home-seamless-forest-r05`다.
-- technical validation은 `home_floor_seam_reduced`, `home_straight_walls_join_without_gaps`, `home_window_pair_is_one_continuous_opening`, `home_window_exterior_is_tree_forest_scenery`를 모두 통과해야 한다.
+- technical validation은 `home_floor_materials_follow_fixture_zones`, `home_floor_seam_reduced`, `home_straight_walls_join_without_gaps`, `home_window_pair_is_one_continuous_opening`, `home_window_exterior_is_tree_forest_scenery`를 모두 통과해야 한다.
 - Blend 독립 검증은 floor inset 치수, straight-wall `Side_Trim` 부재, 두 center-mullion half, 두 outer post, 고유 tree/canopy 수와 source hash를 확인한다.
 - R04의 raw-sRGB 2×→1× downsample과 1×/2× material color drift 한계를 유지한다.
 
 ## 변경 기록
 
+- 2026-08-18: 사용자 요청에 따라 home 기본 바닥을 honey wood로 통일하고 고정 창업자 책상 footprint는 woven oatmeal 러그, 고정 서버 랙 footprint는 terracotta tile로 지정했다.
 - 2026-08-16: 사용자 요청에 따라 얇은 바닥 경계, 무이음 벽, 연속 대형 창문과 숲 전망을 R05 계약으로 확정했다.

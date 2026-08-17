@@ -59,13 +59,13 @@ describe('createInitialGameState', () => {
       },
       economy: { activeLoans: [], lastMonthlyUpkeepDateKey: null, bankruptcy: null },
       workforce: {
-        founder: { id: 'founder', researchPower: 1 },
+        founder: { id: 'founder', researchPower: 1, displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
         researchers: [],
         recruitment: {
           candidates: [
-            { id: 'candidate-0', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
-            { id: 'candidate-1', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
-            { id: 'candidate-2', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-0', displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-1', displayName: '한지민', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-2', displayName: '오민서', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
           ],
           nextRerollAtElapsedGameHours: 24,
           nextCandidateSequence: 3,

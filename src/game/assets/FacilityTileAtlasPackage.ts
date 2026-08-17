@@ -2,7 +2,7 @@ import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
 export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r05/facility-tile-atlas-r05.manifest.json';
 export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r05';
-export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = 'E6B9A335A8CB269049CC1063A63772EB329CA0F68824284ADAB062F5AFF17751';
+export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = 'C29B698E3F67192FAF4767464E198279BD8C59BF5B2FA17991E663820260F972';
 export const FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY = 'facility-tile-atlas-runtime-package';
 
 export const FACILITY_TILE_FRAME_NAMES = [
@@ -57,6 +57,7 @@ export const FACILITY_TILE_VISUAL_KEYS = [
 
 export type FacilityTileFrameName = typeof FACILITY_TILE_FRAME_NAMES[number];
 export type FacilityTileVisualKey = typeof FACILITY_TILE_VISUAL_KEYS[number];
+export type FacilityFloorFrameName = Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'>;
 
 export interface FacilityTileAtlasFrame {
   readonly x: number;
@@ -86,8 +87,12 @@ export interface FacilityTileAtlasAsset {
 
 export interface FacilityTileAtlasLayoutStyle {
   readonly variantSeed: string;
-  readonly floorFrames: readonly Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'>[];
+  readonly floorFrames: readonly FacilityFloorFrameName[];
   readonly floorVariantBlockSize?: readonly [number, number];
+  readonly fixedFixtureFloorFrames?: {
+    readonly founderWorkstation: FacilityFloorFrameName;
+    readonly serverRack: FacilityFloorFrameName;
+  };
   readonly rearWallXFrames: readonly Extract<FacilityTileFrameName, 'rear-wall-x' | 'rear-wall-x-accent' | 'rear-wall-x-terracotta'>[];
   readonly rearWallYFrames: readonly Extract<FacilityTileFrameName, 'rear-wall-y' | 'rear-wall-y-accent' | 'rear-wall-y-terracotta'>[];
   readonly rearCornerFrame: 'rear-corner';
@@ -193,21 +198,23 @@ function assertFacilityLayoutProfiles(
 ): void {
   const home = atlasesByVisualKey.home.layoutStyle;
   if (home.variantSeed !== 'home-seamless-forest-r05'
-    || JSON.stringify(home.floorFrames) !== '["floor-cable","floor-cable","floor-cable","floor-a","floor-b"]'
-    || JSON.stringify(home.floorVariantBlockSize) !== '[2,2]'
+    || JSON.stringify(home.floorFrames) !== '["floor-cable"]'
+    || home.floorVariantBlockSize !== undefined
+    || JSON.stringify(home.fixedFixtureFloorFrames) !== '{"founderWorkstation":"floor-b","serverRack":"floor-a"}'
     || JSON.stringify(home.rearWallXFrames) !== '["rear-wall-x","rear-wall-x-accent","rear-wall-x-terracotta"]'
     || JSON.stringify(home.rearWallYFrames) !== '["rear-wall-y","rear-wall-y-accent","rear-wall-y-terracotta"]'
     || JSON.stringify(home.rightWallCenterWindowFrames) !== '["rear-window-y-left","rear-window-y-right"]') {
-    throw new Error('R05 home must provide its complete three wall, three floor-zone, and seamless two-module window profile.');
+    throw new Error('R05 home must provide its wood floor, fixed-fixture floor zones, complete three wall profile, and seamless two-module window profile.');
   }
   for (const visualKey of FACILITY_TILE_VISUAL_KEYS) {
     if (visualKey === 'home') continue;
     const style = atlasesByVisualKey[visualKey].layoutStyle;
     if (style.floorVariantBlockSize !== undefined
+      || style.fixedFixtureFloorFrames !== undefined
       || style.rightWallCenterWindowFrames !== undefined
       || JSON.stringify(style.rearWallXFrames) !== '["rear-wall-x"]'
       || JSON.stringify(style.rearWallYFrames) !== '["rear-wall-y"]') {
-      throw new Error(`R05 home-only residential wall, floor-zone, and window variants must not leak into other facilities (${visualKey}).`);
+      throw new Error(`R05 home-only residential wall, fixed-fixture floor-zone, and window variants must not leak into other facilities (${visualKey}).`);
     }
   }
 }
@@ -420,6 +427,7 @@ function parseLayoutStyle(value: unknown, context: string): FacilityTileAtlasLay
   const requiredKeys = ['variantSeed', 'floorFrames', 'rearWallXFrames', 'rearWallYFrames', 'rearCornerFrame'];
   const optionalKeys = [
     ...(record.floorVariantBlockSize === undefined ? [] : ['floorVariantBlockSize']),
+    ...(record.fixedFixtureFloorFrames === undefined ? [] : ['fixedFixtureFloorFrames']),
     ...(record.rightWallCenterWindowFrames === undefined ? [] : ['rightWallCenterWindowFrames']),
   ];
   exactKeys(
@@ -432,6 +440,9 @@ function parseLayoutStyle(value: unknown, context: string): FacilityTileAtlasLay
   const floorVariantBlockSize = record.floorVariantBlockSize === undefined
     ? undefined
     : integerTuple(record.floorVariantBlockSize, `${context}.floorVariantBlockSize`);
+  const fixedFixtureFloorFrames = record.fixedFixtureFloorFrames === undefined
+    ? undefined
+    : parseFixedFixtureFloorFrames(record.fixedFixtureFloorFrames, `${context}.fixedFixtureFloorFrames`);
   const rearWallXFrames = frameList(record.rearWallXFrames, ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'], `${context}.rearWallXFrames`);
   const rearWallYFrames = frameList(record.rearWallYFrames, ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'], `${context}.rearWallYFrames`);
   literal(record.rearCornerFrame, 'rear-corner', `${context}.rearCornerFrame`);
@@ -446,10 +457,30 @@ function parseLayoutStyle(value: unknown, context: string): FacilityTileAtlasLay
     variantSeed,
     floorFrames,
     ...(floorVariantBlockSize === undefined ? {} : { floorVariantBlockSize }),
+    ...(fixedFixtureFloorFrames === undefined ? {} : { fixedFixtureFloorFrames }),
     rearWallXFrames,
     rearWallYFrames,
     rearCornerFrame: 'rear-corner',
     ...(rightWallCenterWindowFrames === undefined ? {} : { rightWallCenterWindowFrames }),
+  };
+}
+
+function parseFixedFixtureFloorFrames(
+  value: unknown,
+  context: string,
+): NonNullable<FacilityTileAtlasLayoutStyle['fixedFixtureFloorFrames']> {
+  const record = object(value, context);
+  exactKeys(record, ['founderWorkstation', 'serverRack'], context);
+  const allowed = ['floor-a', 'floor-b', 'floor-cable'] as const;
+  const frame = (entry: unknown, entryContext: string): FacilityFloorFrameName => {
+    if (typeof entry !== 'string' || !allowed.includes(entry as FacilityFloorFrameName)) {
+      throw new Error(`${entryContext} must be one of: ${allowed.join(', ')}.`);
+    }
+    return entry as FacilityFloorFrameName;
+  };
+  return {
+    founderWorkstation: frame(record.founderWorkstation, `${context}.founderWorkstation`),
+    serverRack: frame(record.serverRack, `${context}.serverRack`),
   };
 }
 

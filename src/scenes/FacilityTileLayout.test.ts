@@ -91,31 +91,59 @@ describe('facility tile atlas layout', () => {
     ]));
   });
 
-  it('clusters residential floor variants into coherent material zones', () => {
+  it('uses wood by default, a rug below the fixed workstation, and tile below the fixed rack', () => {
     const layoutStyle = {
       variantSeed: 'home-seamless-forest-r05',
-      floorFrames: ['floor-cable', 'floor-cable', 'floor-cable', 'floor-a', 'floor-b'],
-      floorVariantBlockSize: [2, 2],
+      floorFrames: ['floor-cable'],
+      fixedFixtureFloorFrames: {
+        founderWorkstation: 'floor-b',
+        serverRack: 'floor-a',
+      },
       rearWallXFrames: ['rear-wall-x'],
       rearWallYFrames: ['rear-wall-y'],
       rearCornerFrame: 'rear-corner',
     } as unknown as FacilityTileAtlasLayoutStyle;
 
-    const layout = createFacilityTileLayout({ floorTiles: rectangle(6, 4), layoutStyle });
+    const layout = createFacilityTileLayout({
+      floorTiles: rectangle(6, 4),
+      layoutStyle,
+      placedItems: [
+        {
+          kind: 'furniture',
+          fixtureRole: 'founder-workstation',
+          placementPolicy: 'fixed',
+          origin: { x: 0, y: 0 },
+          footprint: { width: 2, height: 2 },
+        },
+        {
+          kind: 'server-rack',
+          placementPolicy: 'fixed',
+          origin: { x: 0, y: 2 },
+          footprint: { width: 1, height: 1 },
+        },
+        {
+          kind: 'server-rack',
+          placementPolicy: 'player-managed',
+          origin: { x: 3, y: 1 },
+          footprint: { width: 2, height: 1 },
+        },
+      ],
+    });
     const frameAt = (x: number, y: number) => layout.floor.find((entry) => entry.tile.x === x && entry.tile.y === y)!.frame;
 
-    for (let blockY = 0; blockY < 2; blockY += 1) {
-      for (let blockX = 0; blockX < 3; blockX += 1) {
-        const frames = new Set([
-          frameAt(blockX * 2, blockY * 2),
-          frameAt(blockX * 2 + 1, blockY * 2),
-          frameAt(blockX * 2, blockY * 2 + 1),
-          frameAt(blockX * 2 + 1, blockY * 2 + 1),
-        ]);
-        expect(frames.size, `block ${blockX},${blockY}`).toBe(1);
-      }
-    }
-    expect(new Set(layout.floor.map((entry) => entry.frame)).size).toBeGreaterThan(1);
+    expect([frameAt(0, 0), frameAt(1, 0), frameAt(0, 1), frameAt(1, 1)]).toEqual([
+      'floor-b',
+      'floor-b',
+      'floor-b',
+      'floor-b',
+    ]);
+    expect(frameAt(0, 2)).toBe('floor-a');
+    expect(frameAt(3, 1)).toBe('floor-cable');
+    expect(frameAt(4, 1)).toBe('floor-cable');
+    expect(layout.floor.filter((entry) => !(
+      (entry.tile.x <= 1 && entry.tile.y <= 1)
+      || (entry.tile.x === 0 && entry.tile.y === 2)
+    )).every((entry) => entry.frame === 'floor-cable')).toBe(true);
   });
 
   it('keeps facilities without a window profile on their standard rear wall frames', () => {

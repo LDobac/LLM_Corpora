@@ -21,6 +21,9 @@ export interface ResearcherRankDefinition {
 export interface WorkforceCatalog {
   readonly costs: CostCatalog;
   readonly founderResearchPower: number;
+  readonly founderIdentity: { readonly displayName: string; readonly appearanceProfileId: string };
+  readonly researcherNames: readonly string[];
+  readonly researcherAppearanceProfileIds: readonly string[];
   readonly candidateCount: number;
   readonly guaranteedInitialCandidateRanks: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
@@ -29,6 +32,8 @@ export interface WorkforceCatalog {
 
 export interface RecruitmentCandidate {
   readonly id: string;
+  readonly displayName: string;
+  readonly appearanceProfileId: string;
   readonly rank: ResearcherRank;
   readonly researchPower: number;
   readonly monthlySalary: number;
@@ -37,6 +42,8 @@ export interface RecruitmentCandidate {
 
 export interface ResearcherState {
   readonly id: string;
+  readonly displayName?: string;
+  readonly appearanceProfileId?: string;
   readonly rank: ResearcherRank;
   readonly researchPower: number;
   readonly monthlySalary: number;
@@ -44,7 +51,12 @@ export interface ResearcherState {
 }
 
 export interface WorkforceState {
-  readonly founder: { readonly id: 'founder'; readonly researchPower: number };
+  readonly founder: {
+    readonly id: 'founder';
+    readonly researchPower: number;
+    readonly displayName: string;
+    readonly appearanceProfileId: string;
+  };
   readonly researchers: readonly ResearcherState[];
   readonly recruitment: {
     readonly candidates: readonly RecruitmentCandidate[];
@@ -64,6 +76,9 @@ export type WorkforceCashResult =
 
 export function createWorkforceCatalog(input: {
   readonly founderResearchPower: number;
+  readonly founderIdentity?: { readonly displayName: string; readonly appearanceProfileId: string };
+  readonly researcherNames?: readonly string[];
+  readonly researcherAppearanceProfileIds?: readonly string[];
   readonly candidateCount: number;
   readonly guaranteedInitialCandidateRanks?: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
@@ -72,6 +87,12 @@ export function createWorkforceCatalog(input: {
   if (!Number.isFinite(input.founderResearchPower) || input.founderResearchPower <= 0) throw new Error('Invalid founder research power.');
   if (!Number.isInteger(input.candidateCount) || input.candidateCount <= 0) throw new Error('Invalid recruitment candidate count.');
   if (!Number.isInteger(input.rerollCooldownGameHours) || input.rerollCooldownGameHours <= 0) throw new Error('Invalid recruitment reroll cooldown.');
+  const founderIdentity = input.founderIdentity ?? { displayName: '창업자', appearanceProfileId: 'legacy-staff-c' };
+  const researcherNames = [...(input.researcherNames ?? ['연구원'])];
+  const researcherAppearanceProfileIds = [...(input.researcherAppearanceProfileIds ?? ['legacy-staff-c'])];
+  if (founderIdentity.displayName.trim() === '' || founderIdentity.appearanceProfileId.trim() === '') throw new Error('Invalid founder identity.');
+  if (researcherNames.length === 0 || researcherNames.some((name) => name.trim() === '') || new Set(researcherNames).size !== researcherNames.length) throw new Error('Invalid or duplicate researcher name.');
+  if (researcherAppearanceProfileIds.length === 0 || researcherAppearanceProfileIds.some((id) => id.trim() === '') || new Set(researcherAppearanceProfileIds).size !== researcherAppearanceProfileIds.length) throw new Error('Invalid or duplicate researcher appearance profile.');
   const guaranteedInitialCandidateRanks = [...(input.guaranteedInitialCandidateRanks ?? [])];
   if (guaranteedInitialCandidateRanks.length > input.candidateCount
     || guaranteedInitialCandidateRanks.some((rank) => !Number.isInteger(rank) || rank < 1 || rank > 5)) {
@@ -96,6 +117,9 @@ export function createWorkforceCatalog(input: {
   return Object.freeze({
     costs,
     founderResearchPower: input.founderResearchPower,
+    founderIdentity: Object.freeze({ ...founderIdentity }),
+    researcherNames: Object.freeze(researcherNames),
+    researcherAppearanceProfileIds: Object.freeze(researcherAppearanceProfileIds),
     candidateCount: input.candidateCount,
     guaranteedInitialCandidateRanks: Object.freeze(guaranteedInitialCandidateRanks),
     rerollCooldownGameHours: input.rerollCooldownGameHours,
@@ -105,7 +129,7 @@ export function createWorkforceCatalog(input: {
 
 export function createWorkforceState(catalog: WorkforceCatalog, random: () => number): WorkforceState {
   return {
-    founder: { id: 'founder', researchPower: catalog.founderResearchPower },
+    founder: { id: 'founder', researchPower: catalog.founderResearchPower, ...catalog.founderIdentity },
     researchers: [],
     recruitment: {
       candidates: generateCandidates(catalog, 0, random, catalog.guaranteedInitialCandidateRanks),
@@ -157,6 +181,8 @@ export function hireResearcher(
       ...state,
       researchers: [...state.researchers, {
         id: command.researcherId,
+        displayName: candidate.displayName,
+        appearanceProfileId: candidate.appearanceProfileId,
         rank: candidate.rank,
         researchPower: candidate.researchPower,
         monthlySalary: candidate.monthlySalary,
@@ -238,7 +264,18 @@ function generateCandidates(
       ? ranks[Math.min(ranks.length - 1, Math.floor(normalizeRandom(random()) * ranks.length))]!
       : catalog.ranksByRank[guaranteedRank];
     const salary = rank.monthlySalary.min + Math.floor(normalizeRandom(random()) * (rank.monthlySalary.max - rank.monthlySalary.min + 1));
-    return { id: `candidate-${sequence + index}`, rank: rank.rank, researchPower: rank.researchPower, monthlySalary: salary, hiringCostContentId: rank.hiringCostContentId };
+    const appearanceProfileId = catalog.researcherAppearanceProfileIds[
+      Math.min(catalog.researcherAppearanceProfileIds.length - 1, Math.floor(normalizeRandom(random()) * catalog.researcherAppearanceProfileIds.length))
+    ]!;
+    return {
+      id: `candidate-${sequence + index}`,
+      displayName: catalog.researcherNames[(sequence + index) % catalog.researcherNames.length]!,
+      appearanceProfileId,
+      rank: rank.rank,
+      researchPower: rank.researchPower,
+      monthlySalary: salary,
+      hiringCostContentId: rank.hiringCostContentId,
+    };
   });
 }
 

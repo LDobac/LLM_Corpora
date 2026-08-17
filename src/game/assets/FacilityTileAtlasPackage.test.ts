@@ -72,8 +72,11 @@ function manifest() {
       stableAssetId: `facility-atlas/${visualKey}`,
       layoutStyle: visualKey === 'home' ? {
         variantSeed: 'home-seamless-forest-r05',
-        floorFrames: ['floor-cable', 'floor-cable', 'floor-cable', 'floor-a', 'floor-b'],
-        floorVariantBlockSize: [2, 2],
+        floorFrames: ['floor-cable'],
+        fixedFixtureFloorFrames: {
+          founderWorkstation: 'floor-b',
+          serverRack: 'floor-a',
+        },
         rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'],
         rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'],
         rearCornerFrame: 'rear-corner',
@@ -116,7 +119,7 @@ describe('facility tile atlas runtime package', () => {
       'rear-wall-y-terracotta',
     ]));
     expect(FACILITY_TILE_ATLAS_MANIFEST_SHA256).toBe(
-      'E6B9A335A8CB269049CC1063A63772EB329CA0F68824284ADAB062F5AFF17751',
+      'C29B698E3F67192FAF4767464E198279BD8C59BF5B2FA17991E663820260F972',
     );
   });
 
@@ -150,7 +153,11 @@ describe('facility tile atlas runtime package', () => {
     });
     expect(Object.keys(home1x.representation.frames)).toEqual(Object.keys(FRAMES));
     expect(home1x.asset.layoutStyle.rightWallCenterWindowFrames).toEqual(['rear-window-y-left', 'rear-window-y-right']);
-    expect(home1x.asset.layoutStyle.floorVariantBlockSize).toEqual([2, 2]);
+    expect(home1x.asset.layoutStyle.floorFrames).toEqual(['floor-cable']);
+    expect(home1x.asset.layoutStyle.fixedFixtureFloorFrames).toEqual({
+      founderWorkstation: 'floor-b',
+      serverRack: 'floor-a',
+    });
     expect(home1x).toMatchObject({ displayScale: 1, nativeDisplayOrigin: [80, 120] });
     expect(home2x).toMatchObject({ displayScale: 0.5, nativeDisplayOrigin: [160, 240] });
   });
@@ -236,6 +243,10 @@ describe('facility tile atlas runtime package', () => {
     const leakedResidentialWall = structuredClone(manifest());
     leakedResidentialWall.atlases[1]!.layoutStyle.rearWallYFrames = ['rear-wall-y', 'rear-wall-y-terracotta'];
     expect(() => parseFacilityTileAtlasPackage(leakedResidentialWall)).toThrow(/home-only|other facilit/i);
+
+    const driftedFixtureFloor = structuredClone(manifest());
+    driftedFixtureFloor.atlases[0]!.layoutStyle.fixedFixtureFloorFrames!.founderWorkstation = 'floor-a';
+    expect(() => parseFacilityTileAtlasPackage(driftedFixtureFloor)).toThrow(/home.*fixed-fixture|complete.*home/i);
   });
 
   it('rejects representation keys or URLs that mix R04 into the active R05 package', () => {

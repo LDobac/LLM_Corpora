@@ -65,8 +65,11 @@ REAR_FRAMES = (
 )
 HOME_LAYOUT_STYLE = {
     "variantSeed": "home-seamless-forest-r05",
-    "floorFrames": ["floor-cable", "floor-cable", "floor-cable", "floor-a", "floor-b"],
-    "floorVariantBlockSize": [2, 2],
+    "floorFrames": ["floor-cable"],
+    "fixedFixtureFloorFrames": {
+        "founderWorkstation": "floor-b",
+        "serverRack": "floor-a",
+    },
     "rearWallXFrames": ["rear-wall-x", "rear-wall-x-accent", "rear-wall-x-terracotta"],
     "rearWallYFrames": ["rear-wall-y", "rear-wall-y-accent", "rear-wall-y-terracotta"],
     "rearCornerFrame": "rear-corner",
@@ -547,7 +550,7 @@ def finalize_r05_contract() -> dict[str, Any]:
             for representation in atlas["representations"]
         ),
         "approved_home_three_material_families": HOME_LAYOUT_STYLE["rearWallXFrames"] == ["rear-wall-x", "rear-wall-x-accent", "rear-wall-x-terracotta"] and HOME_LAYOUT_STYLE["rearWallYFrames"] == ["rear-wall-y", "rear-wall-y-accent", "rear-wall-y-terracotta"],
-        "home_floor_variants_clustered": HOME_LAYOUT_STYLE["floorVariantBlockSize"] == [2, 2] and HOME_LAYOUT_STYLE["floorFrames"] == ["floor-cable", "floor-cable", "floor-cable", "floor-a", "floor-b"],
+        "home_floor_materials_follow_fixture_zones": HOME_LAYOUT_STYLE["floorFrames"] == ["floor-cable"] and HOME_LAYOUT_STYLE["fixedFixtureFloorFrames"] == {"founderWorkstation": "floor-b", "serverRack": "floor-a"},
         "home_window_is_two_centered_right_wall_modules": HOME_LAYOUT_STYLE["rightWallCenterWindowFrames"] == ["rear-window-y-left", "rear-window-y-right"],
         "home_wall_taller_than_character": visual_metrics["homeWallToCharacterRatio"] >= HOME_WALL_TO_CHARACTER_RATIO_MINIMUM and visual_metrics["homeWallProjectedVerticalRise1x"] > 80.0,
         "home_wall_alpha_bounds_measured_at_runtime_size": home_pixel_metrics["minimumStraightWallAlphaBounds1x"] >= HOME_WALL_ALPHA_BOUNDS_1X_MINIMUM,

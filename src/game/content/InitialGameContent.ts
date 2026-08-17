@@ -155,6 +155,13 @@ export const INITIAL_LOAN_CATALOG = createLoanCatalog([
 /** Workforce grades trade salary efficiency for seat efficiency. */
 export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({
   founderResearchPower: 1,
+  founderIdentity: { displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
+  researcherNames: ['서윤아', '한지민', '오민서', '김태오', '박준호', '이도윤', '최현우', '강민재', '임시온', '배지훈'],
+  researcherAppearanceProfileIds: [
+    'researcher-seo-yuna', 'researcher-han-jimin', 'researcher-oh-minseo', 'researcher-kim-taeo',
+    'researcher-park-junho', 'researcher-lee-doyun', 'researcher-choi-hyunwoo',
+    'researcher-kang-minjae', 'researcher-lim-sion', 'researcher-bae-jihun',
+  ],
   candidateCount: 3,
   guaranteedInitialCandidateRanks: [1],
   rerollCooldownGameHours: 24,
@@ -833,7 +840,7 @@ export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
  */
 export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
   facilities: [
-    { id: 'home', label: '가정 사무실', visualKey: 'home', backgroundGradient: { topLeft: 0x263b40, topRight: 0x3f554d, bottomLeft: 0x55483f, bottomRight: 0x765342 }, releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
+    { id: 'home', label: '가정 사무실', visualKey: 'home', backgroundGradient: { topLeft: 0x244b55, topRight: 0x3f6f4c, bottomLeft: 0x6d4732, bottomRight: 0x9a6137 }, releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
     { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', backgroundGradient: { topLeft: 0x162b3a, topRight: 0x244858, bottomLeft: 0x293b4d, bottomRight: 0x3f6270 }, releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
     { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', backgroundGradient: { topLeft: 0x20263f, topRight: 0x35415e, bottomLeft: 0x34304f, bottomRight: 0x536176 }, releasable: true, monthlyRent: 850, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(14, 10) },
     { id: 'data-center', label: '도심 데이터센터', visualKey: 'data-center', backgroundGradient: { topLeft: 0x111c29, topRight: 0x163643, bottomLeft: 0x202d3b, bottomRight: 0x245466 }, releasable: true, monthlyRent: 2_200, contractCostContentId: 'facility/data-center', floorTiles: rectangularTiles(16, 12) },

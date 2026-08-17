@@ -300,16 +300,12 @@
       "layoutStyle": {
         "variantSeed": "home-seamless-forest-r05",
         "floorFrames": [
-          "floor-cable",
-          "floor-cable",
-          "floor-cable",
-          "floor-a",
-          "floor-b"
+          "floor-cable"
         ],
-        "floorVariantBlockSize": [
-          2,
-          2
-        ],
+        "fixedFixtureFloorFrames": {
+          "founderWorkstation": "floor-b",
+          "serverRack": "floor-a"
+        },
         "rearWallXFrames": [
           "rear-wall-x",
           "rear-wall-x-accent",
