@@ -26,11 +26,13 @@ import { createDeveloperCheatButtonLayout } from '../ui/DeveloperCheatPresentati
 import {
   createStatusBarPresentation,
   createStatusBarInputFromDisplayModel,
+  CUSTOMER_STATUS_DETAILS_BOUNDS,
   getOverlayChromeLayout,
   getManagementTabForOfficeSelection,
   getPrimaryMenuForManagementTab,
   getWorkspaceTransition,
   PRIMARY_MENU_ITEMS,
+  STATUS_BAR_CUSTOMER_BASE_BOUNDS,
   STATUS_BAR_METRIC_ICON_X,
   WORKSPACE_BACKDROP_ALPHA,
   type ManagementTab,
@@ -49,6 +51,14 @@ import {
   type ResearchWorkforceMetricState,
   type ResearchWorkforceMetricWorkspace,
 } from '../ui/ResearchWorkforceMetricPresentation';
+import {
+  createCustomerStatusInteractionState,
+  createCustomerStatusPresentation,
+  getCustomerStatusPointerTargets,
+  isCustomerStatusDetailsVisible,
+  updateCustomerStatusInteractionState,
+  type CustomerStatusInteractionState,
+} from '../ui/CustomerStatusPresentation';
 import { OverlaySurface } from '../ui/OverlaySurface';
 import { Panel } from '../ui/Panel';
 import { createFinanceHistoryPresentation, type FinanceHistoryPresentation } from '../ui/FinanceHistoryPresentation';
@@ -99,6 +109,7 @@ import {
   PAUSE_MENU_HEADER,
   TERMINAL_STATE_HEADER,
   getActionConfirmationHeader,
+  getCalendarOverlayHeader,
 } from '../ui/ConciseUiCopyPresentation';
 import {
   MANAGEMENT_CONTENT_START_Y,
@@ -162,6 +173,7 @@ import {
   getSceneRenderQuality,
 } from './SceneRenderQuality';
 import { configureLogicalViewportLayer } from './LogicalViewportLayer';
+import { getCalendarOverlayLayout } from './CalendarOverlayLayout';
 
 export const SIMULATION_PULSE_MILLISECONDS = 250;
 
@@ -169,7 +181,6 @@ const DATE_CONTROL_BOUNDS = { x: 10, y: 10, width: 168, height: 60 } as const;
 const RESEARCH_WORKFORCE_BASE_BOUNDS = { x: 904, y: 10, width: 132, height: 60 } as const;
 const RESEARCHER_POPOVER_BOUNDS = { x: 896, y: 76, width: 158, height: 62 } as const;
 const CALENDAR_OVERLAY_LAYOUT = { x: 10, y: 78, width: 330, height: 300 } as const;
-const CALENDAR_GRID_LAYOUT = { x: 28, y: 139, cellWidth: 42, cellHeight: 29 } as const;
 
 const CALENDAR_EVENT_COLOR: Readonly<Record<CalendarEventKind, number>> = {
   'monthly-upkeep': UI_THEME.color.warning,
@@ -204,6 +215,7 @@ export class UIScene extends Phaser.Scene {
   private workspaceOpen = false;
   private calendarOpen = false;
   private researchWorkforceMetricState: ResearchWorkforceMetricState = createResearchWorkforceMetricState();
+  private customerStatusInteractionState: CustomerStatusInteractionState = createCustomerStatusInteractionState();
   private selectedResearchId: string | null = null;
   private researchPan: ResearchCanvasPan = { x: 0, y: 0 };
   private researchZoom: number = RESEARCH_CANVAS_ZOOM.default;
@@ -245,6 +257,7 @@ export class UIScene extends Phaser.Scene {
     this.pauseMenu = 'closed';
     this.calendarOpen = false;
     this.researchWorkforceMetricState = createResearchWorkforceMetricState();
+    this.customerStatusInteractionState = createCustomerStatusInteractionState();
     this.researchPan = { x: 0, y: 0 };
     this.researchZoom = RESEARCH_CANVAS_ZOOM.default;
     this.researchPanInitialized = false;
@@ -287,10 +300,12 @@ export class UIScene extends Phaser.Scene {
     });
     this.input.on('pointermove', this.handleResearchCanvasPointerMove, this);
     this.input.on('pointermove', this.handleResearchWorkforcePointerMove, this);
+    this.input.on('pointermove', this.handleCustomerStatusPointerMove, this);
     this.input.on('pointerup', this.handleResearchCanvasPointerUp, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('pointermove', this.handleResearchCanvasPointerMove, this);
       this.input.off('pointermove', this.handleResearchWorkforcePointerMove, this);
+      this.input.off('pointermove', this.handleCustomerStatusPointerMove, this);
       this.input.off('pointerup', this.handleResearchCanvasPointerUp, this);
     });
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
@@ -715,6 +730,20 @@ export class UIScene extends Phaser.Scene {
     });
     root.add(dateControl);
 
+    const modelX = STATUS_BAR_METRIC_ICON_X.model;
+    root.add(createUiIcon(this, 'connected-nodes', modelX, 40, 19, UI_THEME.color.textMuted));
+    root.add(this.add.text(modelX + 18, 15, status.model.label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    root.add(this.add.text(modelX + 18, 30, status.model.primaryLine, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(modelX + 18, 45, status.model.secondaryLine, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
+    }));
+
+    this.renderCustomerStatus(root, statusInput, view.dateTime);
+
     const cashDelta = createCashDeltaPresentation(view.financeHistory, view.dateTime);
     status.metrics.forEach((metric) => {
       const x = STATUS_BAR_METRIC_ICON_X[metric.id];
@@ -738,6 +767,86 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, layout.surface.x, layout.surface.y, layout.surface.width, layout.surface.height));
     this.button(root, layout.stopButtonX, TIME_CONTROL_Y, TIME_STOP_BUTTON_ICON, () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', TIME_STOP_BUTTON_WIDTH, TIME_STOP_BUTTON_HEIGHT);
     ([1, 2, 3] as const).forEach((speed, index) => this.button(root, layout.speedButtonXs[index], TIME_CONTROL_Y, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', TIME_SPEED_BUTTON_WIDTH, TIME_SPEED_BUTTON_HEIGHT));
+  }
+
+  private renderCustomerStatus(
+    root: Phaser.GameObjects.Container,
+    input: ReturnType<typeof createStatusBarInputFromDisplayModel>,
+    currentDate: OfficeGameDisplayModel['dateTime'],
+  ): void {
+    const presentation = createCustomerStatusPresentation({
+      display: input.customers,
+      history: input.customerHistory,
+      currentDate,
+      interaction: this.customerStatusInteractionState,
+    });
+    const x = STATUS_BAR_METRIC_ICON_X.customer;
+    root.add(createUiIcon(this, 'staff-group', x, 40, 19, UI_THEME.color.textMuted));
+    root.add(this.add.text(x + 18, 15, `${presentation.customer.label} · ${presentation.promotion.label} ${presentation.promotion.value}`, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    root.add(this.add.text(x + 18, 30, presentation.customer.value, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(x + 18, 46, presentation.customer.delta.text, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: CASH_DELTA_COLOR[presentation.customer.delta.tone], fontStyle: 'bold',
+    }));
+    const base = STATUS_BAR_CUSTOMER_BASE_BOUNDS;
+    const baseControl = this.add.rectangle(
+      base.x + base.width / 2,
+      base.y + base.height / 2,
+      base.width,
+      base.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    baseControl.on('pointerup', () => {
+      this.customerStatusInteractionState = updateCustomerStatusInteractionState(
+        this.customerStatusInteractionState,
+        { type: 'toggle-details' },
+      );
+      this.render();
+    });
+    root.add(baseControl);
+
+    if (!presentation.details.visible) return;
+    const details = CUSTOMER_STATUS_DETAILS_BOUNDS;
+    root.add(new OverlaySurface(
+      this,
+      details.x + details.width / 2,
+      details.y + details.height / 2,
+      details.width,
+      details.height,
+    ));
+    root.add(this.add.text(details.x + 16, details.y + 12, presentation.details.title, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(
+      details.x + 102,
+      details.y + 14,
+      `${presentation.customer.value} · 오늘 ${presentation.customer.delta.text} · 홍보 ${presentation.promotion.value}`,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted },
+    ));
+
+    const groups = [
+      { id: 'promotion', title: '홍보 구성', x: details.x + 16 },
+      { id: 'traffic', title: '요청 · 매출', x: details.x + 194 },
+      { id: 'stability', title: '신뢰 · 과부하', x: details.x + 372 },
+    ] as const;
+    groups.forEach((group) => {
+      root.add(this.add.text(group.x, details.y + 43, group.title, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+      }));
+      presentation.details.rows.filter((row) => row.group === group.id).forEach((row, index) => {
+        const y = details.y + 64 + index * 18;
+        root.add(this.add.text(group.x, y, row.label, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+        }));
+        root.add(this.add.text(group.x + 164, y, row.value, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+        }).setOrigin(1, 0));
+      });
+    });
   }
 
   private renderResearchWorkforceMetric(
@@ -813,6 +922,9 @@ export class UIScene extends Phaser.Scene {
       economy: view.economy,
       loanProductsById: Object.fromEntries(view.economy.loanTemplates.map((product) => [product.id, { label: product.label }])),
     });
+    const header = getCalendarOverlayHeader(calendar.titleLabel);
+    const occupiedWeeks = calendar.weeks.filter((week) => week.some((cell) => cell !== null));
+    const layout = getCalendarOverlayLayout(overlay, occupiedWeeks.length);
     root.add(new OverlaySurface(
       this,
       overlay.x + overlay.width / 2,
@@ -820,42 +932,39 @@ export class UIScene extends Phaser.Scene {
       overlay.width,
       overlay.height,
     ));
-    root.add(this.add.text(overlay.x + 18, overlay.y + 14, calendar.titleLabel, {
+    root.add(this.add.text(layout.titleX, layout.titleY, header.title, {
       fontFamily: 'system-ui, sans-serif', fontSize: '16px', color: UI_THEME.text.strong, fontStyle: 'bold',
-    }));
-    root.add(this.add.text(overlay.x + 18, overlay.y + 37, '예정된 정기 지출', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
     }));
 
     calendar.weekdayLabels.forEach((label, column) => {
-      const x = CALENDAR_GRID_LAYOUT.x + column * CALENDAR_GRID_LAYOUT.cellWidth + CALENDAR_GRID_LAYOUT.cellWidth / 2;
-      root.add(this.add.text(x, overlay.y + 58, label, {
+      const x = layout.gridX + column * layout.cellWidth + layout.cellWidth / 2;
+      root.add(this.add.text(x, layout.weekdayY, label, {
         fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: column === 0 ? UI_THEME.text.danger : UI_THEME.text.muted, fontStyle: 'bold',
       }).setOrigin(0.5));
     });
 
-    calendar.weeks.forEach((week, row) => {
+    occupiedWeeks.forEach((week, row) => {
       week.forEach((cell, column) => {
         if (cell === null) return;
-        const cellX = CALENDAR_GRID_LAYOUT.x + column * CALENDAR_GRID_LAYOUT.cellWidth;
-        const cellY = CALENDAR_GRID_LAYOUT.y + row * CALENDAR_GRID_LAYOUT.cellHeight;
+        const cellX = layout.gridX + column * layout.cellWidth;
+        const rowCenterY = layout.dayRowCenters[row]!;
         if (cell.isToday) {
           root.add(this.add.rectangle(
-            cellX + CALENDAR_GRID_LAYOUT.cellWidth / 2,
-            cellY + CALENDAR_GRID_LAYOUT.cellHeight / 2,
-            CALENDAR_GRID_LAYOUT.cellWidth - 6,
-            CALENDAR_GRID_LAYOUT.cellHeight - 4,
+            cellX + layout.cellWidth / 2,
+            rowCenterY,
+            layout.dayHighlightWidth,
+            layout.dayHighlightHeight,
             UI_THEME.color.primarySoft,
             1,
           ));
         }
-        root.add(this.add.text(cellX + CALENDAR_GRID_LAYOUT.cellWidth / 2, cellY + 6, String(cell.day), {
+        root.add(this.add.text(cellX + layout.cellWidth / 2, layout.dayTextY(row), String(cell.day), {
           fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: cell.isToday ? UI_THEME.text.primary : UI_THEME.text.body, fontStyle: cell.isToday ? 'bold' : 'normal',
         }).setOrigin(0.5));
         cell.events.forEach((event, eventIndex) => {
           root.add(this.add.circle(
-            cellX + CALENDAR_GRID_LAYOUT.cellWidth / 2 + (eventIndex - (cell.events.length - 1) / 2) * 7,
-            cellY + 21,
+            cellX + layout.cellWidth / 2 + (eventIndex - (cell.events.length - 1) / 2) * 7,
+            layout.eventMarkerY(row),
             2.2,
             CALENDAR_EVENT_COLOR[event.kind],
             1,
@@ -870,8 +979,8 @@ export class UIScene extends Phaser.Scene {
       { kind: 'loan-maturity', label: '상환' },
     ] as const;
     legend.forEach((item, index) => {
-      const x = overlay.x + 69 + index * 88;
-      const y = overlay.y + overlay.height - 18;
+      const x = layout.legendStartX + index * layout.legendItemGap;
+      const y = layout.legendY;
       root.add(this.add.circle(x, y, 3, CALENDAR_EVENT_COLOR[item.kind], 1));
       root.add(this.add.text(x + 8, y, item.label, {
         fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
@@ -960,6 +1069,29 @@ export class UIScene extends Phaser.Scene {
       target: 'researcher-popover',
     });
     this.researchWorkforceMetricState = next;
+    this.render();
+  }
+
+  private handleCustomerStatusPointerMove(pointer: Phaser.Input.Pointer): void {
+    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+    const targets = getCustomerStatusPointerTargets(logicalPointer, {
+      base: STATUS_BAR_CUSTOMER_BASE_BOUNDS,
+      details: CUSTOMER_STATUS_DETAILS_BOUNDS,
+    }, isCustomerStatusDetailsVisible(this.customerStatusInteractionState));
+    if (
+      targets.baseHovered === this.customerStatusInteractionState.baseHovered
+      && targets.detailsHovered === this.customerStatusInteractionState.detailsHovered
+    ) return;
+    let next = updateCustomerStatusInteractionState(this.customerStatusInteractionState, {
+      type: targets.baseHovered ? 'hover-enter' : 'hover-leave',
+      target: 'base',
+    });
+    next = updateCustomerStatusInteractionState(next, {
+      type: targets.detailsHovered ? 'hover-enter' : 'hover-leave',
+      target: 'details',
+    });
+    this.customerStatusInteractionState = next;
     this.render();
   }
 
@@ -1293,7 +1425,7 @@ export class UIScene extends Phaser.Scene {
       this.renderFinanceHistoryChart(root, finance, 76, y + 66, 728, 124);
       this.workspaceText(root, 864, y + 16, '재정 상태', 13, UI_THEME.text.primary, 340, 22, true);
       this.workspaceText(root, 864, y + 46, `보유 자금  ${view.cash.toLocaleString()} C\n평균 일 변동  ${finance.averageAbsoluteDailyChange.toLocaleString(undefined, { maximumFractionDigits: 1 })} C\n최대 일 변동  ${finance.largestAbsoluteDailyChange.toLocaleString()} C\n다음 유지비  ${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C\n시설 ${view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString()} · 전력 ${view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString()} · 급여 ${view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()} C`, 11, UI_THEME.text.body, 340, 108);
-      this.workspaceText(root, 864, y + 166, `고객 ${Math.floor(view.customers.customerCount).toLocaleString()}명 · 매출 ${view.customers.lastRevenuePerDay.toFixed(1)} C/일\n${activeResearch} · ${activeCampaign}\n${activeContract} · 대출 ${view.economy.activeLoans.length}건`, 9.5, UI_THEME.text.muted, 340, 50);
+      this.workspaceText(root, 864, y + 166, `고객 ${Math.floor(view.customers.customerCount).toLocaleString()}명 · 매출 ${view.customers.revenuePerDay.toFixed(1)} C/일\n${activeResearch} · ${activeCampaign}\n${activeContract} · 대출 ${view.economy.activeLoans.length}건`, 9.5, UI_THEME.text.muted, 340, 50);
     }
     const riskTop = y + 246;
     if (this.workspaceItemFullyVisible(riskTop, 124)) {

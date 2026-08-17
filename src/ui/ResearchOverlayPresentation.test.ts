@@ -33,7 +33,7 @@ const node = (input: Partial<ResearchOverlayNode> & Pick<ResearchOverlayNode, 'i
 
 describe('research overlay presentation', () => {
   it('uses a Korean-only research workspace header without a subtitle', () => {
-    expect(RESEARCH_WORKSPACE_HEADER).toEqual({ title: '연구 트리' });
+    expect(RESEARCH_WORKSPACE_HEADER).toEqual({ title: '연구' });
     expect('kicker' in RESEARCH_WORKSPACE_HEADER).toBe(false);
     expect('description' in RESEARCH_WORKSPACE_HEADER).toBe(false);
   });

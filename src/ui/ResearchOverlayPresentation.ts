@@ -4,7 +4,7 @@ import { SINGULARITY_RESEARCH_ID } from '../game/domain/GameCompletion';
 export type ResearchOverlayNode = ResearchTreeDisplayItemWithRewards;
 
 export const RESEARCH_WORKSPACE_HEADER = {
-  title: '연구 트리',
+  title: '연구',
 } as const;
 
 const PHASE_LABELS: Readonly<Record<string, string>> = {

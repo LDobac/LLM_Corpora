@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   PRIMARY_MENU_ITEMS,
+  CUSTOMER_STATUS_DETAILS_BOUNDS,
+  STATUS_BAR_CUSTOMER_BASE_BOUNDS,
+  STATUS_BAR_METRIC_LAYOUT,
   STATUS_BAR_METRIC_ICON_X,
   createPrimaryMenuSelection,
   createStatusBarInputFromDisplayModel,
@@ -35,7 +38,7 @@ describe('overlay UI presentation', () => {
 
   it('defines exactly six bottom tabs with a visible icon and label', () => {
     expect(PRIMARY_MENU_ITEMS).toEqual([
-      { id: 'research', label: '연구 트리', icon: 'flask' },
+      { id: 'research', label: '연구', icon: 'flask' },
       { id: 'staff', label: '연구원', icon: 'staff-group' },
       { id: 'servers', label: '서버', icon: 'server-rack' },
       { id: 'model', label: '모델', icon: 'connected-nodes' },
@@ -109,12 +112,43 @@ describe('overlay UI presentation', () => {
   });
 
   it('projects authoritative monthly electricity from the economy display model', () => {
+    const customerHistory = [{
+      date: { year: 2026, month: 1, day: 2, weekday: 'friday' as const },
+      customerCount: 10,
+      trust: 50,
+      demandRequestsPerDay: 10,
+      processedRequestsPerDay: 10,
+      unprocessedRequestsPerDay: 0,
+      revenuePerDay: 30,
+    }];
+    const customers = {
+      basePromotion: 1,
+      wordOfMouthPromotion: 0.02,
+      campaignPromotionBonus: 2,
+      promotion: 3.02,
+      customerCount: 12,
+      demandRequestsPerDay: 12,
+      processedRequestsPerDay: 10,
+      unprocessedRequestsPerDay: 2,
+      revenuePerDay: 30,
+      trust: 50,
+      overloadStage: 'normal',
+      overloadConsecutiveGameHours: 0,
+    };
+    const servicePerformance = { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverLoad: 1 };
+
     expect(createStatusBarInputFromDisplayModel({
       dateTime: { year: 2026, month: 1, day: 3, hour: 9 },
       cash: 1_500,
       workforce: { totalResearchPower: 7, researchers: [{ id: 'a' }, { id: 'b' }], hiringCapacity: 4 },
       server: { totalCapacityPerDay: 45 },
       economy: { nextMonthlyUpkeep: { amount: { serverElectricity: 123 } } },
+      model: {
+        editing: { performance: { quality: 99, hallucinationRate: 99, generationSpeed: 99, contextWindow: 99, serverLoad: 99 } },
+        service: { performance: servicePerformance },
+      },
+      customers,
+      customerHistory,
     })).toEqual({
       dateTime: { year: 2026, month: 1, day: 3, hour: 9 },
       cash: 1_500,
@@ -123,6 +157,9 @@ describe('overlay UI presentation', () => {
       monthlyElectricity: 123,
       researcherCount: 2,
       hiringCapacity: 4,
+      serviceModelPerformance: servicePerformance,
+      customers,
+      customerHistory,
     });
   });
 
@@ -135,6 +172,22 @@ describe('overlay UI presentation', () => {
       monthlyElectricity: 90,
       researcherCount: 3,
       hiringCapacity: 8,
+      serviceModelPerformance: { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverLoad: 1 },
+      customers: {
+        basePromotion: 1,
+        wordOfMouthPromotion: 0.02,
+        campaignPromotionBonus: 0,
+        promotion: 1.02,
+        customerCount: 10,
+        demandRequestsPerDay: 10,
+        processedRequestsPerDay: 10,
+        unprocessedRequestsPerDay: 0,
+        revenuePerDay: 30,
+        trust: 50,
+        overloadStage: 'normal',
+        overloadConsecutiveGameHours: 0,
+      },
+      customerHistory: [],
     });
 
     expect(presentation.date).toBe('2026.01.03');
@@ -144,15 +197,44 @@ describe('overlay UI presentation', () => {
       ['월 전력비', '90 C'],
       ['자금', '1,500 C'],
     ]);
+    expect(presentation.model).toMatchObject({
+      label: '모델 · 부 1',
+      primaryLine: '품 2 · 환 -1',
+      secondaryLine: '속 1 · 문 1',
+    });
   });
 
-  it('reserves the former researcher position for the combined research and workforce metric', () => {
+  it('packs model, customer, operations, and research metrics before the time controls without overlap', () => {
     expect(STATUS_BAR_METRIC_ICON_X).toEqual({
+      model: 194,
+      customer: 290,
       'server-rack': 398,
       electricity: 570,
       cash: 742,
       'research-workforce': 920,
     });
+    expect(STATUS_BAR_METRIC_LAYOUT).toEqual({
+      model: { x: 182, width: 92 },
+      customer: { x: 278, width: 106 },
+      'server-rack': { x: 388, width: 162 },
+      electricity: { x: 560, width: 162 },
+      cash: { x: 732, width: 162 },
+      'research-workforce': { x: 904, width: 132 },
+    });
+    const slots = Object.values(STATUS_BAR_METRIC_LAYOUT);
+    slots.slice(0, -1).forEach((slot, index) => {
+      expect(slot.x + slot.width).toBeLessThanOrEqual(slots[index + 1]!.x);
+    });
+    expect(STATUS_BAR_METRIC_LAYOUT['research-workforce'].x + STATUS_BAR_METRIC_LAYOUT['research-workforce'].width).toBeLessThan(1_039);
+  });
+
+  it('keeps the customer hover details between the calendar and researcher popovers', () => {
+    expect(STATUS_BAR_CUSTOMER_BASE_BOUNDS).toEqual({ x: 278, y: 10, width: 106, height: 60 });
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS).toEqual({ x: 344, y: 76, width: 544, height: 146 });
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x).toBeGreaterThanOrEqual(340);
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x + CUSTOMER_STATUS_DETAILS_BOUNDS.width).toBeLessThanOrEqual(896);
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x + CUSTOMER_STATUS_DETAILS_BOUNDS.width).toBeLessThanOrEqual(1_280);
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.y + CUSTOMER_STATUS_DETAILS_BOUNDS.height).toBeLessThanOrEqual(720);
   });
 
   it('defines an explicit green token for positive cash movement', () => {

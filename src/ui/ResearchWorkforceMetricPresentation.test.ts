@@ -23,7 +23,7 @@ describe('combined research and workforce status metric', () => {
       value: '1,250',
       icon: 'research-power',
       workspace: 'research',
-      accessibleLabel: '연구력 1,250, 연구 트리 열기',
+      accessibleLabel: '연구력 1,250, 연구 열기',
     });
     expect(getResearchWorkforceMetricWorkspace('base')).toBe('research');
   });

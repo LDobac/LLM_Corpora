@@ -1,4 +1,7 @@
 import { UI_THEME } from './UiTheme';
+import type { DailyGeneralCustomerHistoryEntry, GeneralCustomerDisplay } from '../game/domain/CustomerOperations';
+import type { ModelBlockStats } from '../game/domain/ModelGraph';
+import { createModelStatusPresentation } from './ModelStatusPresentation';
 
 export type ManagementTab = 'overview' | 'facility' | 'servers' | 'staff' | 'research' | 'model' | 'campaign' | 'contracts' | 'loans';
 export type PrimaryMenuId = 'research' | 'staff' | 'servers' | 'model' | 'finance' | 'facility';
@@ -12,7 +15,7 @@ export interface PrimaryMenuItem {
 }
 
 export const PRIMARY_MENU_ITEMS: readonly PrimaryMenuItem[] = [
-  { id: 'research', label: '연구 트리', icon: 'flask' },
+  { id: 'research', label: '연구', icon: 'flask' },
   { id: 'staff', label: '연구원', icon: 'staff-group' },
   { id: 'servers', label: '서버', icon: 'server-rack' },
   { id: 'model', label: '모델', icon: 'connected-nodes' },
@@ -141,6 +144,9 @@ export interface StatusBarInput {
   readonly monthlyElectricity: number;
   readonly researcherCount: number;
   readonly hiringCapacity: number;
+  readonly serviceModelPerformance: ModelBlockStats | null;
+  readonly customers: GeneralCustomerDisplay;
+  readonly customerHistory: readonly DailyGeneralCustomerHistoryEntry[];
 }
 
 export interface StatusMetricPresentation {
@@ -150,10 +156,34 @@ export interface StatusMetricPresentation {
 }
 
 export const STATUS_BAR_METRIC_ICON_X = {
+  model: 194,
+  customer: 290,
   'server-rack': 398,
   electricity: 570,
   cash: 742,
   'research-workforce': 920,
+} as const;
+
+export const STATUS_BAR_METRIC_LAYOUT = {
+  model: { x: 182, width: 92 },
+  customer: { x: 278, width: 106 },
+  'server-rack': { x: 388, width: 162 },
+  electricity: { x: 560, width: 162 },
+  cash: { x: 732, width: 162 },
+  'research-workforce': { x: 904, width: 132 },
+} as const;
+
+export const STATUS_BAR_CUSTOMER_BASE_BOUNDS = {
+  ...STATUS_BAR_METRIC_LAYOUT.customer,
+  y: 10,
+  height: 60,
+} as const;
+
+export const CUSTOMER_STATUS_DETAILS_BOUNDS = {
+  x: 344,
+  y: 76,
+  width: 544,
+  height: 146,
 } as const;
 
 export function createStatusBarPresentation(input: StatusBarInput) {
@@ -161,6 +191,7 @@ export function createStatusBarPresentation(input: StatusBarInput) {
   return {
     date: `${input.dateTime.year}.${pad(input.dateTime.month)}.${pad(input.dateTime.day)}`,
     time: `${pad(input.dateTime.hour)}:00`,
+    model: createModelStatusPresentation(input.serviceModelPerformance),
     metrics: [
       { id: 'server-rack', label: '서버 용량', value: `${input.serverCapacityPerDay.toLocaleString()} /일` },
       { id: 'electricity', label: '월 전력비', value: `${input.monthlyElectricity.toLocaleString()} C` },
@@ -175,6 +206,12 @@ export function createStatusBarInputFromDisplayModel(view: {
   readonly workforce: { readonly totalResearchPower: number; readonly researchers: readonly unknown[]; readonly hiringCapacity: number };
   readonly server: { readonly totalCapacityPerDay: number };
   readonly economy: { readonly nextMonthlyUpkeep: { readonly amount: { readonly serverElectricity: number } } };
+  readonly model: {
+    readonly service: { readonly performance: ModelBlockStats } | null;
+    readonly editing?: { readonly performance: ModelBlockStats };
+  };
+  readonly customers: GeneralCustomerDisplay;
+  readonly customerHistory: readonly DailyGeneralCustomerHistoryEntry[];
 }): StatusBarInput {
   return {
     dateTime: view.dateTime,
@@ -184,5 +221,8 @@ export function createStatusBarInputFromDisplayModel(view: {
     monthlyElectricity: view.economy.nextMonthlyUpkeep.amount.serverElectricity,
     researcherCount: view.workforce.researchers.length,
     hiringCapacity: view.workforce.hiringCapacity,
+    serviceModelPerformance: view.model.service?.performance ?? null,
+    customers: view.customers,
+    customerHistory: view.customerHistory,
   };
 }

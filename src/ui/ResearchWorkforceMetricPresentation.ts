@@ -124,7 +124,7 @@ export function createResearchWorkforceMetricPresentation(
       value: researchPower,
       icon: 'research-power',
       workspace: getResearchWorkforceMetricWorkspace('base'),
-      accessibleLabel: `연구력 ${researchPower}, 연구 트리 열기`,
+      accessibleLabel: `연구력 ${researchPower}, 연구 열기`,
     },
     researcherPopover: {
       visible: popoverVisible,

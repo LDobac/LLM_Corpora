@@ -4,12 +4,17 @@ import {
   PAUSE_MENU_HEADER,
   TERMINAL_STATE_HEADER,
   getActionConfirmationHeader,
+  getCalendarOverlayHeader,
 } from './ConciseUiCopyPresentation';
 
 describe('concise UI copy presentation', () => {
   it('uses only a title for self-explanatory pause and terminal states', () => {
     expect(PAUSE_MENU_HEADER).toEqual({ title: '설정 · 일시 정지' });
     expect(TERMINAL_STATE_HEADER).toEqual({ title: '파산' });
+  });
+
+  it('uses only the current month title for the self-explanatory calendar', () => {
+    expect(getCalendarOverlayHeader('2026년 1월')).toEqual({ title: '2026년 1월' });
   });
 
   it('omits generic confirmation guidance but retains consequential contract risk', () => {

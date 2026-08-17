@@ -23,6 +23,7 @@ import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampa
 import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
 import { getEconomyDisplay, getMonthlyUpkeep, repayLoan, takeLoan } from '../domain/Economy';
 import { completeGameEnding, SINGULARITY_RESEARCH_ID, startSingularityEnding } from '../domain/GameCompletion';
+import { getGeneralCustomerDisplay } from '../domain/CustomerOperations';
 import { createResearchRewardLabel, createResearchTreeRewardLabels, type ResearchTreeDisplayItemWithRewards } from './ResearchRewardPresentation';
 
 export type OfficeGameCommand =
@@ -106,7 +107,8 @@ export interface OfficeGameDisplayModel {
   readonly workforce: { readonly founderResearchPower: number; readonly totalResearchPower: number; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
   readonly research: { readonly tree: readonly ResearchTreeDisplayItemWithRewards[]; readonly progress: ReturnType<typeof getGameResearchProgressDisplay>; readonly confirmation: ReturnType<typeof getResearchStartConfirmationDisplay>; readonly availableResearchPower: number };
   readonly model: ReturnType<typeof getModelGraphDisplay>;
-  readonly customers: GameState['customers'];
+  readonly customers: ReturnType<typeof getGeneralCustomerDisplay>;
+  readonly customerHistory: GameState['customers']['history'];
   readonly campaign: { readonly active: GameState['promotionCampaign']['activeCampaign']; readonly bonus: number; readonly templates: readonly (typeof INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns[number] & { readonly cost: number })[] };
   readonly contracts: { readonly boardIds: readonly string[]; readonly active: GameState['companyContracts']['activeContract']; readonly templates: typeof INITIAL_COMPANY_CONTRACT_CATALOG.contracts };
   readonly economy: ReturnType<typeof getEconomyDisplay> & { readonly loanTemplates: typeof INITIAL_LOAN_CATALOG.products };
@@ -432,7 +434,12 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
       availableResearchPower: Math.max(0, power - reservedResearchPower),
     },
     model: getModelGraphDisplay(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG),
-    customers: state.customers,
+    customers: getGeneralCustomerDisplay(
+      state.customers,
+      INITIAL_GENERAL_CUSTOMER_CATALOG,
+      getCampaignPromotionBonus(state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG),
+    ),
+    customerHistory: state.customers.history,
     campaign: {
       active: state.promotionCampaign.activeCampaign,
       bonus: getCampaignPromotionBonus(state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG),

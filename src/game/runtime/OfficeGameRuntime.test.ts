@@ -56,6 +56,54 @@ describe('createOfficeGameRuntime', () => {
     ]));
   });
 
+  it('projects canonical customer operations and promotion breakdown without exposing customer state wholesale', () => {
+    const initial = createInitialGameState();
+    const history = [{
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' as const },
+      customerCount: 250,
+      trust: 47,
+      demandRequestsPerDay: 260,
+      processedRequestsPerDay: 15,
+      unprocessedRequestsPerDay: 245,
+      revenuePerDay: 45,
+    }];
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        customers: {
+          customerCount: 250,
+          trust: 47,
+          history,
+          overload: { consecutiveGameHours: 30, stage: 'response-delay' },
+          lastDemandRequestsPerDay: 260,
+          lastProcessedRequestsPerDay: 15,
+          lastUnprocessedRequestsPerDay: 245,
+          lastRevenuePerDay: 45,
+        },
+        promotionCampaign: { activeCampaign: { campaignId: 'local-launch', remainingGameHours: 24 } },
+      },
+    });
+
+    const display = runtime.getDisplayModel();
+    expect(display.customers).toEqual({
+      basePromotion: 1,
+      wordOfMouthPromotion: 0.5,
+      campaignPromotionBonus: 0.5,
+      promotion: 2,
+      customerCount: 250,
+      demandRequestsPerDay: 260,
+      processedRequestsPerDay: 15,
+      unprocessedRequestsPerDay: 245,
+      revenuePerDay: 45,
+      trust: 47,
+      overloadStage: 'response-delay',
+      overloadConsecutiveGameHours: 30,
+    });
+    expect(display.customers).not.toHaveProperty('history');
+    expect(display.customers).not.toHaveProperty('lastRevenuePerDay');
+    expect(display.customerHistory).toEqual(history);
+  });
+
   it('projects the starter desk and compact rack as fixed fixtures without granting a server', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
     const home = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
