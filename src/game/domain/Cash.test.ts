@@ -6,6 +6,7 @@ import {
   attemptCashExpense,
   attemptContentExpense,
   createCashState,
+  getDailyCashSummaries,
   recordCashIncome,
 } from './Cash';
 import { INITIAL_COST_CATALOG } from '../content/InitialGameContent';
@@ -86,6 +87,54 @@ describe('cash history', () => {
         },
       ],
     });
+  });
+
+  it('projects chronological daily opening, income, expense, net change, and closing balances', () => {
+    const dayFour = { year: 2026, month: 1, day: 4, weekday: 'sunday' } as const;
+    const income = recordCashIncome(createCashState(1_500), {
+      date: dayFour,
+      amount: 80,
+      reason: CashChangeReason.GeneralCustomerRevenue,
+      contentId: 'general-customers',
+    });
+    const expense = attemptCashExpense(income, {
+      date: FIRST_GAME_DAY,
+      amount: 100,
+      reason: CashChangeReason.Research,
+      contentId: 'research/tutorial-basic',
+    });
+    if (expense.status !== 'success') throw new Error('expected expense to succeed');
+
+    expect(getDailyCashSummaries(expense.cash, dayFour)).toEqual([
+      expect.objectContaining({
+        date: FIRST_GAME_DAY,
+        openingBalance: 1_500,
+        income: 0,
+        expense: 100,
+        netChange: -100,
+        closingBalance: 1_400,
+      }),
+      expect.objectContaining({
+        date: dayFour,
+        openingBalance: 1_400,
+        income: 80,
+        expense: 0,
+        netChange: 80,
+        closingBalance: 1_480,
+      }),
+    ]);
+  });
+
+  it('keeps the current day visible as a flat point before the first transaction', () => {
+    expect(getDailyCashSummaries(createCashState(1_500), FIRST_GAME_DAY)).toEqual([{
+      date: FIRST_GAME_DAY,
+      openingBalance: 1_500,
+      income: 0,
+      expense: 0,
+      netChange: 0,
+      closingBalance: 1_500,
+      entries: [],
+    }]);
   });
 });
 

@@ -50,6 +50,17 @@ export interface CashState {
   readonly history: readonly DailyCashHistoryEntry[];
 }
 
+export interface DailyCashSummary {
+  readonly date: GameDate;
+  readonly openingBalance: number;
+  readonly income: number;
+  /** Positive expense magnitude for display and comparison. */
+  readonly expense: number;
+  readonly netChange: number;
+  readonly closingBalance: number;
+  readonly entries: readonly DailyCashHistoryEntry[];
+}
+
 interface CashChange {
   readonly date: GameDate;
   readonly amount: number;
@@ -103,6 +114,43 @@ export function createCashState(current: number): CashState {
   }
 
   return { current, history: [] };
+}
+
+/**
+ * Groups transaction evidence into chronological daily balance summaries.
+ * The current date is always present so a new company has a stable first point.
+ */
+export function getDailyCashSummaries(cash: CashState, currentDate: GameDate): readonly DailyCashSummary[] {
+  const grouped = new Map<string, { date: GameDate; entries: DailyCashHistoryEntry[] }>();
+  for (const entry of cash.history) {
+    const key = dateKey(entry.date);
+    const group = grouped.get(key) ?? { date: entry.date, entries: [] };
+    group.entries.push(entry);
+    grouped.set(key, group);
+  }
+  const currentDateKey = dateKey(currentDate);
+  if (!grouped.has(currentDateKey)) grouped.set(currentDateKey, { date: currentDate, entries: [] });
+
+  const openingCash = cash.current - cash.history.reduce((total, entry) => total + entry.amount, 0);
+  let runningBalance = openingCash;
+  return [...grouped.values()]
+    .sort((left, right) => dateOrder(left.date) - dateOrder(right.date))
+    .map((group) => {
+      const income = group.entries.reduce((total, entry) => total + Math.max(0, entry.amount), 0);
+      const expense = group.entries.reduce((total, entry) => total + Math.max(0, -entry.amount), 0);
+      const netChange = income - expense;
+      const openingBalance = runningBalance;
+      runningBalance += netChange;
+      return {
+        date: group.date,
+        openingBalance,
+        income,
+        expense,
+        netChange,
+        closingBalance: runningBalance,
+        entries: group.entries,
+      };
+    });
 }
 
 /**
@@ -199,4 +247,12 @@ export function attemptContentExpense(
 
 function isSameDate(left: GameDate, right: GameDate): boolean {
   return left.year === right.year && left.month === right.month && left.day === right.day;
+}
+
+function dateKey(date: GameDate): string {
+  return `${date.year}-${date.month}-${date.day}`;
+}
+
+function dateOrder(date: GameDate): number {
+  return date.year * 10_000 + date.month * 100 + date.day;
 }

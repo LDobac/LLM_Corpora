@@ -36,11 +36,22 @@ export interface GeneralCustomerCatalog {
 export interface GeneralCustomerState {
   readonly customerCount: number;
   readonly trust: number;
+  readonly history: readonly DailyGeneralCustomerHistoryEntry[];
   readonly overload: { readonly consecutiveGameHours: number; readonly stage: OverloadStageId };
   readonly lastDemandRequestsPerDay: number;
   readonly lastProcessedRequestsPerDay: number;
   readonly lastUnprocessedRequestsPerDay: number;
   readonly lastRevenuePerDay: number;
+}
+
+export interface DailyGeneralCustomerHistoryEntry {
+  readonly date: GameDate;
+  readonly customerCount: number;
+  readonly trust: number;
+  readonly demandRequestsPerDay: number;
+  readonly processedRequestsPerDay: number;
+  readonly unprocessedRequestsPerDay: number;
+  readonly revenuePerDay: number;
 }
 
 export interface GeneralCustomerDisplay {
@@ -73,7 +84,7 @@ export function createGeneralCustomerCatalog(input: GeneralCustomerCatalog): Gen
 }
 
 export function createGeneralCustomerState(catalog: GeneralCustomerCatalog): GeneralCustomerState {
-  return { customerCount: 0, trust: catalog.initialTrust, overload: { consecutiveGameHours: 0, stage: 'normal' }, lastDemandRequestsPerDay: 0, lastProcessedRequestsPerDay: 0, lastUnprocessedRequestsPerDay: 0, lastRevenuePerDay: 0 };
+  return { customerCount: 0, trust: catalog.initialTrust, history: [], overload: { consecutiveGameHours: 0, stage: 'normal' }, lastDemandRequestsPerDay: 0, lastProcessedRequestsPerDay: 0, lastUnprocessedRequestsPerDay: 0, lastRevenuePerDay: 0 };
 }
 
 /** Advances the single aggregate customer market; individual customer objects are deliberately not stored. */
@@ -112,9 +123,23 @@ export function advanceGeneralCustomers(
   const trustChange = stage === 'normal'
     ? (demand > 0 && unprocessed === 0 ? catalog.stableTrustPerGameHour * input.elapsedGameHours : 0)
     : catalog.overloadStages.find((item) => item.id === stage)!.trustChangePerGameHour * input.elapsedGameHours;
-  const nextState: GeneralCustomerState = {
+  const snapshot: DailyGeneralCustomerHistoryEntry = {
+    date: input.date,
     customerCount,
     trust: Math.max(0, state.trust + trustChange),
+    demandRequestsPerDay: demand,
+    processedRequestsPerDay: processed,
+    unprocessedRequestsPerDay: unprocessed,
+    revenuePerDay: processed * catalog.fixedRevenuePerProcessedRequest,
+  };
+  const matchingHistoryIndex = state.history.findIndex((entry) => isSameDate(entry.date, input.date));
+  const history = matchingHistoryIndex === -1
+    ? [...state.history, snapshot]
+    : state.history.map((entry, index) => index === matchingHistoryIndex ? snapshot : entry);
+  const nextState: GeneralCustomerState = {
+    customerCount,
+    trust: snapshot.trust,
+    history,
     overload: { consecutiveGameHours, stage },
     lastDemandRequestsPerDay: demand,
     lastProcessedRequestsPerDay: processed,
@@ -134,3 +159,4 @@ export function getGeneralCustomerDisplay(state: GeneralCustomerState, catalog: 
 function getPromotion(state: GeneralCustomerState, catalog: GeneralCustomerCatalog, campaignPromotionBonus = 0): number { return catalog.basePromotion + getWordOfMouthPromotion(state, catalog) + campaignPromotionBonus; }
 function getWordOfMouthPromotion(state: GeneralCustomerState, catalog: GeneralCustomerCatalog): number { return state.customerCount * catalog.wordOfMouthPromotionPerCustomer; }
 function getOverloadStage(catalog: GeneralCustomerCatalog, overloadRatio: number, hours: number): OverloadStageId { return catalog.overloadStages.reduce<OverloadStageId>((current, stage) => overloadRatio >= stage.minimumOverloadRatio && hours >= stage.minimumConsecutiveGameHours ? stage.id : current, 'normal'); }
+function isSameDate(left: GameDate, right: GameDate): boolean { return left.year === right.year && left.month === right.month && left.day === right.day; }

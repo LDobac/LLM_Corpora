@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialGameState } from './GameState';
 import { createCashState } from './Cash';
-import { createNewGameInSlot, listSaveSlots, loadGameFromSlot } from './SaveSlotService';
+import { createNewGameInSlot, deleteGameFromSlot, listSaveSlots, loadGameFromSlot } from './SaveSlotService';
 import { createFixedDomainDependencies } from '../testing/builders';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
 
@@ -62,6 +62,21 @@ describe('save slots', () => {
       ok: false,
       reason: 'slot-occupied',
     });
+  });
+
+  it('deletes exactly one occupied slot and reports an already empty slot without touching the others', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(900) }, 1000);
+    await repository.saveSlot('slot-2', { ...createInitialGameState(), status: 'completed', endReason: 'singularity' }, 1100);
+    await repository.saveSlot('slot-3', { ...createInitialGameState(), status: 'bankrupt', endReason: 'bankruptcy' }, 1200);
+
+    expect(await deleteGameFromSlot(repository, 'slot-2')).toEqual({ ok: true });
+    expect(await deleteGameFromSlot(repository, 'slot-2')).toEqual({ ok: false, reason: 'slot-empty' });
+    expect(await listSaveSlots(repository)).toEqual([
+      { id: 'slot-1', status: 'active', lastSavedAt: 1000 },
+      { id: 'slot-2', status: 'empty' },
+      { id: 'slot-3', status: 'bankrupt', lastSavedAt: 1200 },
+    ]);
   });
 
   it('does not load a bankrupt game', async () => {

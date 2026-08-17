@@ -53,6 +53,31 @@ describe('general customer operations', () => {
     expect(heavy.cash.current).toBe(36);
   });
 
+  it('keeps one indefinitely retained end-of-tick customer snapshot per game date', () => {
+    const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
+    const first = advanceGeneralCustomers(state, createCashState(0), catalog, {
+      date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
+    });
+    const sameDay = advanceGeneralCustomers(first.state, first.cash, catalog, {
+      date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
+    });
+    const nextDate = { year: 2026, month: 1, day: 4, weekday: 'sunday' } as const;
+    const nextDay = advanceGeneralCustomers(sameDay.state, sameDay.cash, catalog, {
+      date: nextDate, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
+    });
+
+    expect(nextDay.state.history).toHaveLength(2);
+    expect(nextDay.state.history[0]).toMatchObject({
+      date,
+      customerCount: sameDay.state.customerCount,
+      trust: sameDay.state.trust,
+      demandRequestsPerDay: sameDay.state.lastDemandRequestsPerDay,
+      processedRequestsPerDay: sameDay.state.lastProcessedRequestsPerDay,
+      revenuePerDay: sameDay.state.lastRevenuePerDay,
+    });
+    expect(nextDay.state.history[1]).toMatchObject({ date: nextDate, customerCount: nextDay.state.customerCount });
+  });
+
   it('slows but does not stop growth under capacity pressure and escalates overload only after data-defined duration', () => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
     const first = advanceGeneralCustomers(state, createCashState(0), catalog, {

@@ -18,6 +18,11 @@ export class InMemorySaveRepository implements SaveRepository {
     this.slots.set(slotId, this.clone({ state: data, lastSavedAt }));
   }
 
+  async deleteSlot(slotId: SaveSlotId): Promise<void> {
+    assertSaveSlotId(slotId);
+    this.slots.delete(slotId);
+  }
+
   async loadPlayerSettings(): Promise<PlayerSettings> {
     return { ...this.settings };
   }

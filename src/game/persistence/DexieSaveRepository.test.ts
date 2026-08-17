@@ -27,9 +27,113 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v9');
   await Dexie.delete('office-tycoon-v10');
   await Dexie.delete('office-tycoon-v11');
+  await Dexie.delete('office-tycoon-v12');
+  await Dexie.delete('office-tycoon-v13');
+  await Dexie.delete('office-tycoon-v14');
+  await Dexie.delete('office-tycoon-v15');
+  await Dexie.delete('office-tycoon-v16');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts from empty slots instead of loading v16 states with the immutable desk at o090', async () => {
+    const legacy = new Dexie('office-tycoon-v16');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          facilities: {
+            ...current.facilities,
+            facilities: current.facilities.facilities.map((facility) => ({
+              ...facility,
+              placedItems: facility.placedItems.map((item) => item.itemId === 'home-personal-pc-desk'
+                ? { ...item, orientation: 'o090' as const }
+                : item),
+            })),
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts from empty slots instead of loading v15 states with the fixed rack on the desk right', async () => {
+    const legacy = new Dexie('office-tycoon-v15');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          facilities: {
+            ...current.facilities,
+            facilities: current.facilities.facilities.map((facility) => ({
+              ...facility,
+              placedItems: facility.placedItems.map((item) => item.itemId === 'home-compact-rack'
+                ? { ...item, origin: { x: 2, y: 0 } }
+                : item),
+            })),
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts from empty slots instead of loading v14 states without fixed home fixtures', async () => {
+    const legacy = new Dexie('office-tycoon-v14');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          facilities: {
+            ...current.facilities,
+            facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts from empty slots instead of loading v13 time states without the last running speed', async () => {
+    const legacy = new Dexie('office-tycoon-v13');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    const { lastRunningSpeed: _lastRunningSpeed, ...legacyTime } = current.time;
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: { ...current, time: legacyTime }, lastSavedAt: 1000 },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts from empty slots instead of loading v12 customer states without daily history', async () => {
+    const legacy = new Dexie('office-tycoon-v12');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    const { history: _history, ...legacyCustomers } = current.customers;
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
+    });
+
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts from empty slots instead of loading v11 placement states without orientation', async () => {
     const legacy = new Dexie('office-tycoon-v11');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -116,6 +220,19 @@ describe('DexieSaveRepository', () => {
       state: { cash: { current: 1500 } },
       lastSavedAt: 2000,
     });
+    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+  });
+
+  it('deletes only the requested slot while preserving other slots and player settings', async () => {
+    const repository = new DexieSaveRepository();
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(700) }, 1000);
+    await repository.saveSlot('slot-2', { ...createInitialGameState(), cash: createCashState(900) }, 2000);
+    await repository.savePlayerSettings({ tutorialCompleted: true });
+
+    await repository.deleteSlot('slot-1');
+
+    expect(await repository.loadSlot('slot-1')).toBeNull();
+    expect(await repository.loadSlot('slot-2')).toMatchObject({ state: { cash: { current: 900 } }, lastSavedAt: 2000 });
     expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
   });
 
@@ -273,6 +390,15 @@ describe('DexieSaveRepository', () => {
       customers: {
         customerCount: 24,
         trust: 42.5,
+        history: [{
+          date: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const },
+          customerCount: 24,
+          trust: 42.5,
+          demandRequestsPerDay: 24,
+          processedRequestsPerDay: 15,
+          unprocessedRequestsPerDay: 9,
+          revenuePerDay: 45,
+        }],
         overload: { consecutiveGameHours: 26, stage: 'response-delay' as const },
         lastDemandRequestsPerDay: 24,
         lastProcessedRequestsPerDay: 15,

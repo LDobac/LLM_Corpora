@@ -6,6 +6,7 @@ import type { SaveData } from '../domain/SaveData';
 export interface SaveRepository {
   loadSlot(slotId: SaveSlotId): Promise<SavedGame | null>;
   saveSlot(slotId: SaveSlotId, data: SaveData, lastSavedAt: number): Promise<void>;
+  deleteSlot(slotId: SaveSlotId): Promise<void>;
   loadPlayerSettings(): Promise<PlayerSettings>;
   savePlayerSettings(settings: PlayerSettings): Promise<void>;
 }

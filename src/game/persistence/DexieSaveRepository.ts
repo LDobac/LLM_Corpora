@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** Required placed-furniture orientation makes all prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v12';
+/** Rotating the immutable starter desk makes all prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v17';
 
 interface SaveSlotRecord {
   id: SaveSlotId;
@@ -44,6 +44,11 @@ export class DexieSaveRepository implements SaveRepository {
       id: slotId,
       savedGame: { state: data, lastSavedAt },
     });
+  }
+
+  async deleteSlot(slotId: SaveSlotId): Promise<void> {
+    assertSaveSlotId(slotId);
+    await this.database.slots.delete(slotId);
   }
 
   async loadPlayerSettings(): Promise<PlayerSettings> {

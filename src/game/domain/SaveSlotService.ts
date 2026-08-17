@@ -19,6 +19,10 @@ export type LoadGameResult =
   | { readonly ok: true; readonly state: GameState; readonly lastSavedAt: number }
   | { readonly ok: false; readonly reason: 'slot-empty' | 'game-over' };
 
+export type DeleteGameResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: 'slot-empty' };
+
 export async function listSaveSlots(
   repository: SaveRepository,
 ): Promise<readonly SaveSlotDisplayModel[]> {
@@ -70,4 +74,14 @@ export async function loadGameFromSlot(
     state: savedGame.state,
     lastSavedAt: savedGame.lastSavedAt,
   };
+}
+
+export async function deleteGameFromSlot(
+  repository: SaveRepository,
+  slotId: SaveSlotId,
+): Promise<DeleteGameResult> {
+  assertSaveSlotId(slotId);
+  if ((await repository.loadSlot(slotId)) === null) return { ok: false, reason: 'slot-empty' };
+  await repository.deleteSlot(slotId);
+  return { ok: true };
 }
