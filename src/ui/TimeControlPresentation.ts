@@ -6,7 +6,7 @@ export const TIME_SPEED_BUTTON_WIDTH = 44 * TIME_CONTROL_WIDTH_SCALE;
 export const TIME_STOP_BUTTON_HEIGHT = 34 * TIME_CONTROL_HEIGHT_SCALE;
 export const TIME_SPEED_BUTTON_HEIGHT = 34 * TIME_CONTROL_HEIGHT_SCALE;
 export const TIME_CONTROL_GAP = 4;
-export const TIME_CONTROL_RIGHT_MARGIN = 20;
+export const TIME_CONTROL_RIGHT_MARGIN = 32;
 export const TIME_CONTROL_Y = 92;
 export const TIME_CONTROL_SURFACE_PADDING = 4;
 
@@ -24,7 +24,8 @@ export interface TimeControlLayout {
 }
 
 export function createTimeControlLayout(canvasWidth: number): TimeControlLayout {
-  const thirdSpeedX = canvasWidth - TIME_CONTROL_RIGHT_MARGIN - TIME_SPEED_BUTTON_WIDTH / 2;
+  const surfaceRight = canvasWidth - TIME_CONTROL_RIGHT_MARGIN;
+  const thirdSpeedX = surfaceRight - TIME_CONTROL_SURFACE_PADDING - TIME_SPEED_BUTTON_WIDTH / 2;
   const secondSpeedX = thirdSpeedX - TIME_SPEED_BUTTON_WIDTH - TIME_CONTROL_GAP;
   const firstSpeedX = secondSpeedX - TIME_SPEED_BUTTON_WIDTH - TIME_CONTROL_GAP;
   const stopButtonX = firstSpeedX
@@ -32,7 +33,6 @@ export function createTimeControlLayout(canvasWidth: number): TimeControlLayout 
     - TIME_CONTROL_GAP
     - TIME_STOP_BUTTON_WIDTH / 2;
   const surfaceLeft = stopButtonX - TIME_STOP_BUTTON_WIDTH / 2 - TIME_CONTROL_SURFACE_PADDING;
-  const surfaceRight = thirdSpeedX + TIME_SPEED_BUTTON_WIDTH / 2 + TIME_CONTROL_SURFACE_PADDING;
   const surfaceWidth = surfaceRight - surfaceLeft;
 
   return {

@@ -38,15 +38,15 @@ describe('time controls', () => {
     const speedRightEdges = layout.speedButtonXs.map((x) => x + TIME_SPEED_BUTTON_WIDTH / 2);
     const stopRightEdge = layout.stopButtonX + TIME_STOP_BUTTON_WIDTH / 2;
 
-    expect(speedRightEdges[2]).toBeCloseTo(1280 - TIME_CONTROL_RIGHT_MARGIN);
+    expect(layout.surface.right).toBeCloseTo(1280 - TIME_CONTROL_RIGHT_MARGIN);
+    expect(speedRightEdges[2]).toBeCloseTo(
+      layout.surface.right - TIME_CONTROL_SURFACE_PADDING,
+    );
     expect(speedLeftEdges[0] - stopRightEdge).toBeCloseTo(TIME_CONTROL_GAP);
     expect(speedLeftEdges[1] - speedRightEdges[0]).toBeCloseTo(TIME_CONTROL_GAP);
     expect(speedLeftEdges[2] - speedRightEdges[1]).toBeCloseTo(TIME_CONTROL_GAP);
     expect(layout.surface.left).toBeCloseTo(
       layout.stopButtonX - TIME_STOP_BUTTON_WIDTH / 2 - TIME_CONTROL_SURFACE_PADDING,
-    );
-    expect(layout.surface.right).toBeCloseTo(
-      speedRightEdges[2] + TIME_CONTROL_SURFACE_PADDING,
     );
     expect(layout.surface.height).toBeCloseTo(
       TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_SURFACE_PADDING * 2,
