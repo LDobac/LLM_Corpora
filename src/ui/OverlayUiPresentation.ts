@@ -111,6 +111,7 @@ const DOCK_BUTTON_CONTENT = {
   iconSize: 20,
   iconCenterYRatio: -0.2,
   labelCenterYRatio: 0.24,
+  labelSlotHeight: 18,
   horizontalPadding: 8,
 } as const;
 
@@ -126,6 +127,7 @@ export function getDockButtonContentLayout(width: number, height: number) {
       x: 0,
       y: height * DOCK_BUTTON_CONTENT.labelCenterYRatio,
       maxWidth: width - DOCK_BUTTON_CONTENT.horizontalPadding * 2,
+      height: DOCK_BUTTON_CONTENT.labelSlotHeight,
       origin: { x: 0.5, y: 0.5 },
     },
   } as const;

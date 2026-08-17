@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { UiIconId } from './OverlayUiPresentation';
+import { createBuildingIconGeometry, getUiIconLineWidth } from './UiIconGeometry';
 
 export function createUiIcon(
   scene: Phaser.Scene,
@@ -11,7 +12,7 @@ export function createUiIcon(
 ): Phaser.GameObjects.Graphics {
   const graphics = scene.add.graphics().setPosition(x, y);
   const half = size / 2;
-  const line = Math.max(1.4, size / 13);
+  const line = getUiIconLineWidth(size);
   graphics.lineStyle(line, color, 1);
 
   switch (icon) {
@@ -64,10 +65,15 @@ export function createUiIcon(
       graphics.strokeRect(half * 0.28, -half * 0.52, size * 0.18, size * 0.92);
       break;
     case 'building':
-      graphics.strokeRect(-half * 0.68, -half * 0.55, size * 0.82, size * 1.18);
-      graphics.strokeRect(half * 0.14, -half * 0.18, size * 0.52, size * 0.82);
-      graphics.lineBetween(-half * 0.42, -half * 0.28, -half * 0.16, -half * 0.28);
-      graphics.lineBetween(-half * 0.42, half * 0.05, -half * 0.16, half * 0.05);
+      {
+        const geometry = createBuildingIconGeometry(size);
+        geometry.rectangles.forEach((rectangle) => {
+          graphics.strokeRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
+        });
+        geometry.lines.forEach((segment) => {
+          graphics.lineBetween(segment.x1, segment.y1, segment.x2, segment.y2);
+        });
+      }
       break;
     case 'calendar':
       graphics.strokeRoundedRect(-half * 0.7, -half * 0.58, size * 0.7, size * 0.66, 2);

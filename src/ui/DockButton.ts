@@ -43,6 +43,7 @@ export class DockButton extends Phaser.GameObjects.Container {
       color: presentation.label,
       fontStyle: active ? 'bold' : 'normal',
       fixedWidth: content.label.maxWidth,
+      fixedHeight: content.label.height,
       align: 'center',
     }).setOrigin(content.label.origin.x, content.label.origin.y);
     this.add([background, icon, label, hitTarget]);
