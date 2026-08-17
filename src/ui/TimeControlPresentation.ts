@@ -6,9 +6,11 @@ export const TIME_SPEED_BUTTON_WIDTH = 44 * TIME_CONTROL_WIDTH_SCALE;
 export const TIME_STOP_BUTTON_HEIGHT = 34 * TIME_CONTROL_HEIGHT_SCALE;
 export const TIME_SPEED_BUTTON_HEIGHT = 34 * TIME_CONTROL_HEIGHT_SCALE;
 export const TIME_CONTROL_GAP = 4;
-export const TIME_CONTROL_RIGHT_MARGIN = 32;
-export const TIME_CONTROL_Y = 92;
-export const TIME_CONTROL_SURFACE_PADDING = 4;
+export const TIME_CONTROL_RIGHT_MARGIN = 10;
+export const TIME_CONTROL_SURFACE_PADDING = 12;
+export const TIME_CONTROL_TOP_MARGIN = 12;
+const TIME_CONTROL_SURFACE_HEIGHT = TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_SURFACE_PADDING * 2;
+export const TIME_CONTROL_Y = 70 + TIME_CONTROL_TOP_MARGIN + TIME_CONTROL_SURFACE_HEIGHT / 2;
 
 export interface TimeControlLayout {
   readonly stopButtonX: number;
@@ -42,7 +44,7 @@ export function createTimeControlLayout(canvasWidth: number): TimeControlLayout 
       x: surfaceLeft + surfaceWidth / 2,
       y: TIME_CONTROL_Y,
       width: surfaceWidth,
-      height: TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_SURFACE_PADDING * 2,
+      height: TIME_CONTROL_SURFACE_HEIGHT,
       left: surfaceLeft,
       right: surfaceRight,
     },

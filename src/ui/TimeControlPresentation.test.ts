@@ -4,6 +4,7 @@ import {
   TIME_CONTROL_GAP,
   TIME_CONTROL_RIGHT_MARGIN,
   TIME_CONTROL_SURFACE_PADDING,
+  TIME_CONTROL_TOP_MARGIN,
   TIME_CONTROL_Y,
   shouldHandleTimeToggleShortcut,
   TIME_CONTROL_WIDTH_SCALE,
@@ -26,10 +27,15 @@ describe('time controls', () => {
     expect(TIME_STOP_BUTTON_HEIGHT).toBeCloseTo(34 * 0.7);
     expect(TIME_SPEED_BUTTON_HEIGHT).toBeCloseTo(34 * 0.7);
     expect(TIME_CONTROL_GAP).toBe(4);
+    expect(TIME_CONTROL_SURFACE_PADDING).toBe(12);
   });
 
-  it('places the detached controls immediately below the top bar', () => {
-    expect(TIME_CONTROL_Y).toBe(92);
+  it('places the detached controls 12 pixels below the top bar', () => {
+    const layout = createTimeControlLayout(1280);
+
+    expect(TIME_CONTROL_TOP_MARGIN).toBe(12);
+    expect(TIME_CONTROL_Y).toBeCloseTo(105.9);
+    expect(layout.surface.y - layout.surface.height / 2).toBeCloseTo(70 + TIME_CONTROL_TOP_MARGIN);
   });
 
   it('right-aligns the controls with four-pixel gaps', () => {
@@ -38,7 +44,8 @@ describe('time controls', () => {
     const speedRightEdges = layout.speedButtonXs.map((x) => x + TIME_SPEED_BUTTON_WIDTH / 2);
     const stopRightEdge = layout.stopButtonX + TIME_STOP_BUTTON_WIDTH / 2;
 
-    expect(layout.surface.right).toBeCloseTo(1280 - TIME_CONTROL_RIGHT_MARGIN);
+    expect(TIME_CONTROL_RIGHT_MARGIN).toBe(10);
+    expect(layout.surface.right).toBeCloseTo(1270);
     expect(speedRightEdges[2]).toBeCloseTo(
       layout.surface.right - TIME_CONTROL_SURFACE_PADDING,
     );
