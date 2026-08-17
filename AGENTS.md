@@ -31,3 +31,4 @@
 - Test pure game rules with unit tests, persistence through repository integration tests, and browser input or rendering only when those behaviors are implemented.
 - Name tests after observable behavior and avoid asserting private implementation details.
 - Add a dependency only when the current stack cannot meet the requirement cleanly, and document its purpose in the change.
+- On Windows, launch Blender Python jobs through `tools/run-blender.ps1`; do not invoke `blender.exe` directly from the repository root. The wrapper pins Blender's home/cache directories outside the repository so its thumbnail cache cannot create malformed top-level folders.
