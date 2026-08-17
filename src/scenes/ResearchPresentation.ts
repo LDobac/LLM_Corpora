@@ -1,10 +1,12 @@
 import type { ResearchTreeDisplayItem } from '../game/domain/Research';
+import { MINIMUM_READABLE_FONT_SIZE } from '../game/RuntimeRenderQuality';
 
 export const RESEARCH_ROW_HEIGHT = 52;
 export const RESEARCH_SECTION_ROW_HEIGHT = 68;
 const RESEARCH_CONTENT_TOP_INSET = 16;
 const RESEARCH_PROGRESS_HEIGHT = 52;
 export const RESEARCH_EFFECT_ROW_GAP = 4;
+export const RESEARCH_EFFECT_FONT_SIZE = MINIMUM_READABLE_FONT_SIZE;
 
 /** Keeps optional content-layout metadata visible without making it a game rule. */
 export function getResearchNodeSectionLabel(

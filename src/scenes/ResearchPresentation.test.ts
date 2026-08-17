@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { getReadableFontSize, MINIMUM_READABLE_FONT_SIZE } from '../game/RuntimeRenderQuality';
 import { getManagementScrollLimit } from './ManagementLayout';
 import {
   getResearchContentHeight,
+  RESEARCH_EFFECT_FONT_SIZE,
   getResearchEffectRowOffsets,
   getResearchNodeSectionLabel,
 } from './ResearchPresentation';
@@ -24,5 +26,10 @@ describe('research presentation', () => {
 
   it('stacks wrapped research effects below the full rendered height of the preceding effect', () => {
     expect(getResearchEffectRowOffsets([12, 28, 12])).toEqual([0, 16, 48]);
+  });
+
+  it('measures research effect rows at their final readable font size', () => {
+    expect(RESEARCH_EFFECT_FONT_SIZE).toBe(MINIMUM_READABLE_FONT_SIZE);
+    expect(getReadableFontSize(RESEARCH_EFFECT_FONT_SIZE)).toBe(RESEARCH_EFFECT_FONT_SIZE);
   });
 });

@@ -126,7 +126,7 @@ import type { OfficeScene } from './OfficeScene';
 import { PointerSafeRenderGate } from './PointerSafeRenderGate';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
 import { disposeUiSceneTransitionTween } from './UISceneLifecycle';
-import { getResearchEffectRowOffsets } from './ResearchPresentation';
+import { getResearchEffectRowOffsets, RESEARCH_EFFECT_FONT_SIZE } from './ResearchPresentation';
 import { createEquipmentManagementActions } from './EquipmentManagementPresentation';
 import {
   createCharacterCardPreview,
@@ -1150,7 +1150,7 @@ export class UIScene extends Phaser.Scene {
     cursor += 18;
     const rewards = inspector.rewards.length === 0 ? ['승리 조건 달성'] : inspector.rewards;
     const rewardTexts = rewards.slice(0, 3).map((reward) => this.add.text(left + 22, cursor, `• ${reward}`, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '9.5px', color: UI_THEME.text.body, wordWrap: { width: width - 44 },
+      fontFamily: 'system-ui, sans-serif', fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.body, wordWrap: { width: width - 44 },
     }));
     const rewardOffsets = getResearchEffectRowOffsets(rewardTexts.map((text) => text.height));
     rewardTexts.forEach((text, index) => text.setY(cursor + rewardOffsets[index]));
