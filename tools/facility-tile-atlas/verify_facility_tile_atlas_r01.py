@@ -30,6 +30,12 @@ VISUAL_KEYS = (
     "home", "starter-office", "expansion-office",
     "data-center", "ocean-facility", "space-facility",
 )
+EXPOSED_BASE_MATERIAL_ROLE = {
+    "id": "exposed-base",
+    "paletteKey": "near-black-graphite",
+    "paletteHex": "#030405",
+    "targetParts": ["floor-base", "front-plinth-body"],
+}
 
 
 def sha256(path: Path) -> str:
@@ -85,6 +91,9 @@ def main() -> None:
         errors.append("projection basis")
     if projection.get("framePixels1x") != [160, 160] or projection.get("bodyShadowBaked") is not False:
         errors.append("frame/body shadow contract")
+    material_roles = projection.get("materialRoles", {})
+    if material_roles != {"exposedBase": EXPOSED_BASE_MATERIAL_ROLE}:
+        errors.append("exposed base material role")
     atlases = manifest.get("atlases", [])
     if [entry.get("visualKey") for entry in atlases] != list(VISUAL_KEYS):
         errors.append("facility visual key order")
@@ -153,8 +162,33 @@ def main() -> None:
         errors.append("non-transparent module corner")
     if prior.get("status") != "pass" or not all(prior.get("checks", {}).values()):
         errors.append("build-time validation")
+    if prior.get("materialRoles") != {"exposedBase": EXPOSED_BASE_MATERIAL_ROLE}:
+        errors.append("build-time material role")
     if not BLEND_PATH.exists() or prior.get("source", {}).get("blendSha256") != sha256(BLEND_PATH):
         errors.append("source blend lock")
+    else:
+        bpy.ops.wm.open_mainfile(filepath=str(BLEND_PATH))
+        role_objects = [obj for obj in bpy.data.objects if obj.get("material_role") == EXPOSED_BASE_MATERIAL_ROLE["id"]]
+        expected_role_objects = [
+            obj for obj in bpy.data.objects
+            if obj.name.split(".", 1)[0].endswith(("_Floor_Base", "_Front_X", "_Front_Y"))
+        ]
+        preserved_objects = [
+            obj for obj in bpy.data.objects
+            if "_Floor_Inset" in obj.name or "_Wall_X" in obj.name or "_Wall_Y" in obj.name
+        ]
+        if len(role_objects) != 42 or {obj.name for obj in role_objects} != {obj.name for obj in expected_role_objects}:
+            errors.append("blend exposed base role assignment")
+        if any(obj.get("material_part") not in EXPOSED_BASE_MATERIAL_ROLE["targetParts"] for obj in role_objects):
+            errors.append("blend exposed base target part")
+        if any(
+            obj.active_material is None
+            or obj.active_material.get("source_color_srgb") != EXPOSED_BASE_MATERIAL_ROLE["paletteHex"]
+            for obj in role_objects
+        ):
+            errors.append("blend exposed base graphite palette")
+        if any(obj.get("material_role") == EXPOSED_BASE_MATERIAL_ROLE["id"] for obj in preserved_objects):
+            errors.append("blend walking floor/wall role preservation")
     result = {
         "status": "pass" if not errors else "fail",
         "manifestSha256": sha256(MANIFEST_PATH),

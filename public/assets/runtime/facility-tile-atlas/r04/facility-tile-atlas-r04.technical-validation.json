@@ -1,0 +1,2421 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "facility-tile-atlas-technical-validation",
+  "status": "pass",
+  "checks": {
+    "six_theme_atlases": true,
+    "complete_frames_per_atlas": true,
+    "one_x_two_x_pairs": true,
+    "measured_runtime_basis": true,
+    "origin_inside_frame": true,
+    "rgba_atlas_dimensions": true,
+    "imagegen_absent": true,
+    "body_shadows_absent": true,
+    "monolithic_runtime_disabled": true,
+    "exposed_base_named_role": true,
+    "exposed_base_role_assigned": true,
+    "walking_floor_and_wall_roles_preserved": true,
+    "floor_surface_exclusive_contract": true,
+    "front_masking_applied_at_2x_before_premultiplied_1x": true,
+    "front_frame_local_surface_overlap_zero": true,
+    "front_layout_global_surface_overlap_zero": true,
+    "boundary_silhouette_preserved": true,
+    "predecessor_runtime_package_not_targeted": true,
+    "complete_fifteen_frame_r04_atlases": true,
+    "approved_home_three_material_families": true,
+    "home_floor_variants_clustered": true,
+    "home_window_is_two_centered_right_wall_modules": true,
+    "home_wall_taller_than_character": true,
+    "home_wall_alpha_bounds_measured_at_runtime_size": true,
+    "approved_home_terracotta_wall_color_measured": true,
+    "approved_home_sage_wall_color_measured": true,
+    "approved_home_terracotta_floor_color_measured": true,
+    "one_x_two_x_material_color_drift_measured": true,
+    "r02_floor_alpha_footprint_preserved_with_fringe_tolerance": true,
+    "r04_raw_srgb_downsample_active": true,
+    "home_front_cover_has_robust_positive_clearance": true,
+    "home_front_plinth_has_no_cool_salt_and_pepper": true
+  },
+  "measured": {
+    "origin1x": [
+      80.000057,
+      115.272689
+    ],
+    "runtimeBasis1x": [
+      [
+        31.999998,
+        15.999997
+      ],
+      [
+        -32.000003,
+        16.000008
+      ]
+    ],
+    "themeCount": 6,
+    "frameCount": 180,
+    "exposedBaseObjectCount": 42,
+    "maskClearedPixelsByRepresentation": {
+      "home_2x:2x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 14837,
+          "beforeOpaqueCorePixels": 13800,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14837,
+          "retainedOpaqueCorePixels": 13800,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            7,
+            76,
+            223
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 14837,
+          "beforeOpaqueCorePixels": 13800,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14837,
+          "retainedOpaqueCorePixels": 13800,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            7,
+            76,
+            223
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 14837,
+          "beforeOpaqueCorePixels": 13800,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14837,
+          "retainedOpaqueCorePixels": 13800,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            7,
+            76,
+            223
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 14836,
+          "beforeOpaqueCorePixels": 13800,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14836,
+          "retainedOpaqueCorePixels": 13800,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            156,
+            7,
+            76,
+            223
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 14836,
+          "beforeOpaqueCorePixels": 13800,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14836,
+          "retainedOpaqueCorePixels": 13800,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            156,
+            7,
+            76,
+            223
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 14836,
+          "beforeOpaqueCorePixels": 13800,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14836,
+          "retainedOpaqueCorePixels": 13800,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            156,
+            7,
+            76,
+            223
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 28283,
+          "beforeOpaqueCorePixels": 26970,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 28283,
+          "retainedOpaqueCorePixels": 26970,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            3,
+            144,
+            227
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 14284,
+          "beforeOpaqueCorePixels": 13220,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14284,
+          "retainedOpaqueCorePixels": 13220,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            153,
+            7,
+            79,
+            223
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 14284,
+          "beforeOpaqueCorePixels": 13220,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 14284,
+          "retainedOpaqueCorePixels": 13220,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            153,
+            7,
+            79,
+            223
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 2351,
+          "beforeOpaqueCorePixels": 1953,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2351,
+          "retainedOpaqueCorePixels": 1953,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            157,
+            233,
+            84,
+            59
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 2351,
+          "beforeOpaqueCorePixels": 1953,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2351,
+          "retainedOpaqueCorePixels": 1953,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            233,
+            84,
+            59
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 4606,
+          "beforeOpaqueCorePixels": 3896,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 64,
+          "retainedAlphaPixels": 4542,
+          "retainedOpaqueCorePixels": 3886,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            234,
+            162,
+            59
+          ]
+        }
+      },
+      "home_1x:1x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 3729,
+          "beforeOpaqueCorePixels": 3432,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3729,
+          "retainedOpaqueCorePixels": 3432,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            3,
+            38,
+            112
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 3729,
+          "beforeOpaqueCorePixels": 3432,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3729,
+          "retainedOpaqueCorePixels": 3432,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            3,
+            38,
+            112
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 3729,
+          "beforeOpaqueCorePixels": 3432,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3729,
+          "retainedOpaqueCorePixels": 3432,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            3,
+            38,
+            112
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 3729,
+          "beforeOpaqueCorePixels": 3432,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3729,
+          "retainedOpaqueCorePixels": 3432,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            3,
+            38,
+            112
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 3729,
+          "beforeOpaqueCorePixels": 3432,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3729,
+          "retainedOpaqueCorePixels": 3432,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            3,
+            38,
+            112
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 3729,
+          "beforeOpaqueCorePixels": 3432,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3729,
+          "retainedOpaqueCorePixels": 3432,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            3,
+            38,
+            112
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 7108,
+          "beforeOpaqueCorePixels": 6708,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 7108,
+          "retainedOpaqueCorePixels": 6708,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            1,
+            72,
+            114
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 3660,
+          "beforeOpaqueCorePixels": 3288,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3660,
+          "retainedOpaqueCorePixels": 3288,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            76,
+            3,
+            40,
+            112
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 3660,
+          "beforeOpaqueCorePixels": 3288,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 3660,
+          "retainedOpaqueCorePixels": 3288,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            76,
+            3,
+            40,
+            112
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 627,
+          "beforeOpaqueCorePixels": 452,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 627,
+          "retainedOpaqueCorePixels": 452,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            116,
+            43,
+            30
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 627,
+          "beforeOpaqueCorePixels": 469,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 627,
+          "retainedOpaqueCorePixels": 469,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            39,
+            116,
+            43,
+            30
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 1196,
+          "beforeOpaqueCorePixels": 930,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1196,
+          "retainedOpaqueCorePixels": 930,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            39,
+            117,
+            82,
+            30
+          ]
+        }
+      },
+      "starter-office_2x:2x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 19685,
+          "beforeOpaqueCorePixels": 18570,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 19685,
+          "retainedOpaqueCorePixels": 18570,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            57,
+            144,
+            176
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            157,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 3744,
+          "beforeOpaqueCorePixels": 3063,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 32,
+          "retainedAlphaPixels": 3712,
+          "retainedOpaqueCorePixels": 3061,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            235,
+            154,
+            58
+          ]
+        }
+      },
+      "starter-office_1x:1x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 4975,
+          "beforeOpaqueCorePixels": 4620,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 4975,
+          "retainedOpaqueCorePixels": 4620,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            28,
+            72,
+            89
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 507,
+          "beforeOpaqueCorePixels": 360,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 507,
+          "retainedOpaqueCorePixels": 360,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 506,
+          "beforeOpaqueCorePixels": 361,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 506,
+          "retainedOpaqueCorePixels": 361,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 990,
+          "beforeOpaqueCorePixels": 737,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 990,
+          "retainedOpaqueCorePixels": 737,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            78,
+            30
+          ]
+        }
+      },
+      "expansion-office_2x:2x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 19685,
+          "beforeOpaqueCorePixels": 18570,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 19685,
+          "retainedOpaqueCorePixels": 18570,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            57,
+            144,
+            176
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            157,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 3744,
+          "beforeOpaqueCorePixels": 3063,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 32,
+          "retainedAlphaPixels": 3712,
+          "retainedOpaqueCorePixels": 3061,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            235,
+            154,
+            58
+          ]
+        }
+      },
+      "expansion-office_1x:1x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 4975,
+          "beforeOpaqueCorePixels": 4620,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 4975,
+          "retainedOpaqueCorePixels": 4620,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            28,
+            72,
+            89
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 507,
+          "beforeOpaqueCorePixels": 360,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 507,
+          "retainedOpaqueCorePixels": 360,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 506,
+          "beforeOpaqueCorePixels": 361,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 506,
+          "retainedOpaqueCorePixels": 361,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 990,
+          "beforeOpaqueCorePixels": 737,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 990,
+          "retainedOpaqueCorePixels": 737,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            78,
+            30
+          ]
+        }
+      },
+      "data-center_2x:2x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 19685,
+          "beforeOpaqueCorePixels": 18570,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 19685,
+          "retainedOpaqueCorePixels": 18570,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            57,
+            144,
+            176
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            157,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 3744,
+          "beforeOpaqueCorePixels": 3063,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 32,
+          "retainedAlphaPixels": 3712,
+          "retainedOpaqueCorePixels": 3061,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            235,
+            154,
+            58
+          ]
+        }
+      },
+      "data-center_1x:1x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 4975,
+          "beforeOpaqueCorePixels": 4620,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 4975,
+          "retainedOpaqueCorePixels": 4620,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            28,
+            72,
+            89
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 507,
+          "beforeOpaqueCorePixels": 360,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 507,
+          "retainedOpaqueCorePixels": 360,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 506,
+          "beforeOpaqueCorePixels": 361,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 506,
+          "retainedOpaqueCorePixels": 361,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 990,
+          "beforeOpaqueCorePixels": 737,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 990,
+          "retainedOpaqueCorePixels": 737,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            78,
+            30
+          ]
+        }
+      },
+      "ocean-facility_2x:2x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 19685,
+          "beforeOpaqueCorePixels": 18570,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 19685,
+          "retainedOpaqueCorePixels": 18570,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            57,
+            144,
+            176
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            157,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 3744,
+          "beforeOpaqueCorePixels": 3063,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 32,
+          "retainedAlphaPixels": 3712,
+          "retainedOpaqueCorePixels": 3061,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            235,
+            154,
+            58
+          ]
+        }
+      },
+      "ocean-facility_1x:1x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 4975,
+          "beforeOpaqueCorePixels": 4620,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 4975,
+          "retainedOpaqueCorePixels": 4620,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            28,
+            72,
+            89
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 507,
+          "beforeOpaqueCorePixels": 360,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 507,
+          "retainedOpaqueCorePixels": 360,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 506,
+          "beforeOpaqueCorePixels": 361,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 506,
+          "retainedOpaqueCorePixels": 361,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 990,
+          "beforeOpaqueCorePixels": 737,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 990,
+          "retainedOpaqueCorePixels": 737,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            78,
+            30
+          ]
+        }
+      },
+      "space-facility_2x:2x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 9883,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9883,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 19685,
+          "beforeOpaqueCorePixels": 18570,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 19685,
+          "retainedOpaqueCorePixels": 18570,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            88,
+            57,
+            144,
+            176
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 9884,
+          "beforeOpaqueCorePixels": 9077,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 9884,
+          "retainedOpaqueCorePixels": 9077,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            159,
+            67,
+            73,
+            166
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            157,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 1881,
+          "beforeOpaqueCorePixels": 1509,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 1881,
+          "retainedOpaqueCorePixels": 1509,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            234,
+            80,
+            55
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 3744,
+          "beforeOpaqueCorePixels": 3063,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 32,
+          "retainedAlphaPixels": 3712,
+          "retainedOpaqueCorePixels": 3061,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            83,
+            235,
+            154,
+            58
+          ]
+        }
+      },
+      "space-facility_1x:1x": {
+        "rear-wall-x": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-x-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-accent": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-wall-y-terracotta": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-corner": {
+          "beforeAlphaPixels": 4975,
+          "beforeOpaqueCorePixels": 4620,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 4975,
+          "retainedOpaqueCorePixels": 4620,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            44,
+            28,
+            72,
+            89
+          ]
+        },
+        "rear-window-y-left": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "rear-window-y-right": {
+          "beforeAlphaPixels": 2527,
+          "beforeOpaqueCorePixels": 2225,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 2527,
+          "retainedOpaqueCorePixels": 2225,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            79,
+            33,
+            37,
+            84
+          ]
+        },
+        "front-plinth-x": {
+          "beforeAlphaPixels": 507,
+          "beforeOpaqueCorePixels": 360,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 507,
+          "retainedOpaqueCorePixels": 360,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            78,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-plinth-y": {
+          "beforeAlphaPixels": 506,
+          "beforeOpaqueCorePixels": 361,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 506,
+          "retainedOpaqueCorePixels": 361,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            41,
+            28
+          ]
+        },
+        "front-corner": {
+          "beforeAlphaPixels": 990,
+          "beforeOpaqueCorePixels": 737,
+          "beforeConnectedComponents": 1,
+          "clearedAlphaPixels": 0,
+          "retainedAlphaPixels": 990,
+          "retainedOpaqueCorePixels": 737,
+          "retainedConnectedComponents": 1,
+          "retainedBounds": [
+            41,
+            117,
+            78,
+            30
+          ]
+        }
+      }
+    },
+    "surfaceOwnership": {
+      "frameLocalPairs": 108,
+      "layoutGlobalPairs": 206220,
+      "overlapPixels": 0,
+      "representations": {
+        "home_2x:2x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 390,
+          "overlapPixels": 0
+        },
+        "home_1x:1x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 390,
+          "overlapPixels": 0
+        },
+        "starter-office_2x:2x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 1098,
+          "overlapPixels": 0
+        },
+        "starter-office_1x:1x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 1098,
+          "overlapPixels": 0
+        },
+        "expansion-office_2x:2x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 1962,
+          "overlapPixels": 0
+        },
+        "expansion-office_1x:1x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 1962,
+          "overlapPixels": 0
+        },
+        "data-center_2x:2x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 2718,
+          "overlapPixels": 0
+        },
+        "data-center_1x:1x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 2718,
+          "overlapPixels": 0
+        },
+        "ocean-facility_2x:2x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 4002,
+          "overlapPixels": 0
+        },
+        "ocean-facility_1x:1x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 4002,
+          "overlapPixels": 0
+        },
+        "space-facility_2x:2x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 5526,
+          "overlapPixels": 0
+        },
+        "space-facility_1x:1x": {
+          "frameLocalPairs": 9,
+          "distinctLayoutOffsetPairs": 5526,
+          "overlapPixels": 0
+        }
+      }
+    },
+    "visualMetrics": {
+      "homeWallHeightWorld": 2.4,
+      "characterStandingHeightWorld": 2.0412414523193148,
+      "homeWallToCharacterRatio": 1.1757550765359257,
+      "homeWallProjectedVerticalRise1x": 94.06040612287404
+    },
+    "homeWallAlphaBounds1xMinimum": 110,
+    "homePixelMetrics": {
+      "straightWallAlphaBounds1x": {
+        "rear-wall-x": 112,
+        "rear-wall-x-accent": 112,
+        "rear-wall-x-terracotta": 112,
+        "rear-wall-y": 112,
+        "rear-wall-y-accent": 112,
+        "rear-wall-y-terracotta": 112,
+        "rear-window-y-left": 112,
+        "rear-window-y-right": 112
+      },
+      "minimumStraightWallAlphaBounds1x": 112,
+      "terracottaWallCoreRatio": 0.6998834498834499,
+      "sageWallOpaqueRatio": 0.3521051220166264,
+      "terracottaFloorOpaqueRatio": 0.6244019138755981,
+      "oneXTwoXMeanSolidColorDrift": {
+        "floor-a": 4.014864010120177,
+        "floor-b": 2.010436432637571,
+        "floor-cable": 3.8478810879190384,
+        "rear-wall-x-accent": 1.587024087024087
+      },
+      "maximumOneXTwoXMeanSolidColorDrift": 4.014864010120177,
+      "frontCoolSpeckleRatio": {
+        "1x": {
+          "front-plinth-x": 0.0,
+          "front-plinth-y": 0.0,
+          "front-corner": 0.0
+        },
+        "2x": {
+          "front-plinth-x": 0.0,
+          "front-plinth-y": 0.0,
+          "front-corner": 0.0
+        }
+      },
+      "maximumFrontCoolSpeckleRatio": 0.0
+    },
+    "homeFrontCoverGeometry": {
+      "visibleFaceClearanceWorld": 0.03500000000000003,
+      "normalOverscanWorld": 0.02,
+      "tangentOverscanWorld": 0.04,
+      "verticalOverscanWorld": 0.04
+    },
+    "homeFrontCoolSpeckleRatioMaximum": 0.03,
+    "predecessorFloorAlphaDifference": {
+      "totalDifferencePixels": 0,
+      "maximumFrameDifferencePixels": 0
+    }
+  },
+  "materialRoles": {
+    "exposedBase": {
+      "id": "exposed-base",
+      "paletteKey": "near-black-graphite",
+      "paletteHex": "#030405",
+      "targetParts": [
+        "floor-base",
+        "front-plinth-body"
+      ]
+    }
+  },
+  "source": {
+    "blendFile": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facility-tile-atlas-r04\\facility-tile-atlas-r04.blend",
+    "blendSha256": "D223E219E7FCA1B7EFB7682746C75601E1D721169B76A4475EAFB06A92EFFABA",
+    "designAnchor": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facility-tile-atlas-r04\\facility-tile-atlas-r04.design-anchor.md",
+    "designAnchorSha256": "D49CD56F50352F31CC551EAEF2496E4DE1D3A0390772791F093B173F767D9570",
+    "scriptFile": "C:\\Workspace\\LLM_Corpora\\tools\\facility-tile-atlas\\build_facility_tile_atlas_r04.py",
+    "scriptSha256": "887080A576798499F2D6E281F8AE2C6818BA0852166509A292CE261A49F28984",
+    "manifestFile": "C:\\Workspace\\LLM_Corpora\\public\\assets\\runtime\\facility-tile-atlas\\r04\\facility-tile-atlas-r04.manifest.json",
+    "manifestSha256": "3991A15D8E0825877C0EFE80F85665DE488754B7E495EDB57F8D07C382524BEB",
+    "baseScriptFile": "C:\\Workspace\\LLM_Corpora\\tools\\facility-tile-atlas\\build_facility_tile_atlas_r01.py",
+    "baseScriptSha256": "03E74C4E23B17E67852FC74C810B24A83E8558DD9350C6FF06D7DC95AF9CF037",
+    "r03BuilderFile": "C:\\Workspace\\LLM_Corpora\\tools\\facility-tile-atlas\\build_facility_tile_atlas_r03.py",
+    "r03BuilderSha256": "1B3E1A3E449C9CC0B59565FC6D9B1EBBB4B54B5D5EB9D39B34353701ACF80653",
+    "r02BuilderFile": "C:\\Workspace\\LLM_Corpora\\tools\\facility-tile-atlas\\build_facility_tile_atlas_r02.py",
+    "r02BuilderSha256": "2C5A1D0D451B9E63C074C44BCDC5EB262816B4D6A8B80A4F75723D3FEA31DF93",
+    "approvedReferenceImage": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facility-tile-atlas-r04\\approved-home-office-reference.png",
+    "approvedReferenceImageSha256": "D29D0822B298A5EF2760BD27C23B01AC58F3ED4316AEA0DDBF1DCEB0C267F88B"
+  },
+  "surfaceOwnership": {
+    "floor": "exclusive-composited",
+    "rear": {
+      "strategy": "under-floor-composite",
+      "frames": [
+        "rear-wall-x",
+        "rear-wall-x-accent",
+        "rear-wall-x-terracotta",
+        "rear-wall-y",
+        "rear-wall-y-accent",
+        "rear-wall-y-terracotta",
+        "rear-corner",
+        "rear-window-y-left",
+        "rear-window-y-right"
+      ]
+    },
+    "front": {
+      "strategy": "alpha-disjoint-world-depth",
+      "frames": [
+        "front-plinth-x",
+        "front-plinth-y",
+        "front-corner"
+      ]
+    }
+  },
+  "approvalReference": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facility-tile-atlas-r04\\approved-home-office-reference.png",
+  "approvalReferenceSha256": "D29D0822B298A5EF2760BD27C23B01AC58F3ED4316AEA0DDBF1DCEB0C267F88B"
+}

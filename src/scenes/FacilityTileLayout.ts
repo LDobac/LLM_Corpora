@@ -1,7 +1,8 @@
-import type { FacilityTileFrameName } from '../game/assets/FacilityTileAtlasPackage';
+import type { FacilityTileAtlasLayoutStyle, FacilityTileFrameName } from '../game/assets/FacilityTileAtlasPackage';
 import { ISOMETRIC_PROJECTION, tileToIso, type IsoPoint } from './IsometricGeometry';
 
 const FRONT_OCCLUDER_DEPTH_EPSILON = 0.5;
+const WALL_VARIATION_SPACING_IN_TILES = 4;
 
 export interface FacilityTileCoordinate {
   readonly x: number;
@@ -20,6 +21,8 @@ export interface FacilityTileLayout {
   readonly front: readonly FacilityTileModuleProjection[];
 }
 
+export type FacilityTileLayoutStyle = FacilityTileAtlasLayoutStyle;
+
 export interface FacilityTileWorldModuleProjection extends FacilityTileModuleProjection {
   readonly worldPosition: IsoPoint;
   readonly depthAnchor?: IsoPoint;
@@ -31,24 +34,37 @@ export interface FacilityTileWorldLayout {
   readonly front: readonly FacilityTileWorldModuleProjection[];
 }
 
+export function createFacilityTileBasePass(
+  layout: FacilityTileWorldLayout,
+): readonly FacilityTileWorldModuleProjection[] {
+  return [...layout.rear, ...layout.floor];
+}
+
 export function createFacilityTileLayout(input: {
-  readonly visualKey: string;
+  readonly visualKey?: string;
   readonly floorTiles: readonly FacilityTileCoordinate[];
+  readonly layoutStyle?: FacilityTileLayoutStyle;
 }): FacilityTileLayout {
+  const layoutStyle = input.layoutStyle ?? defaultLayoutStyle(input.visualKey ?? 'facility');
   const tiles = input.floorTiles.slice().sort(compareTiles);
   const occupied = new Set(tiles.map(tileKey));
+  const rightWallWindowFrames = centeredRightWallWindowFrames(tiles, occupied, layoutStyle);
   const floor = tiles.map((tile): FacilityTileModuleProjection => ({
-    frame: floorFrame(input.visualKey, tile),
+    frame: floorFrame(layoutStyle, tile),
     tile,
     layer: 'floor',
   }));
   const rear = tiles.flatMap((tile): FacilityTileModuleProjection[] => {
     const rearX = !occupied.has(tileKey({ x: tile.x - 1, y: tile.y }));
     const rearY = !occupied.has(tileKey({ x: tile.x, y: tile.y - 1 }));
-    if (rearX && rearY) return [{ frame: 'rear-corner', tile, layer: 'rear' }];
+    if (rearX && rearY) return [{ frame: layoutStyle.rearCornerFrame, tile, layer: 'rear' }];
     return [
-      ...(rearY ? [{ frame: 'rear-wall-y' as const, tile, layer: 'rear' as const }] : []),
-      ...(rearX ? [{ frame: 'rear-wall-x' as const, tile, layer: 'rear' as const }] : []),
+      ...(rearY ? [{
+        frame: rightWallWindowFrames.get(tileKey(tile)) ?? wallFrame(layoutStyle.rearWallYFrames, tile),
+        tile,
+        layer: 'rear' as const,
+      }] : []),
+      ...(rearX ? [{ frame: wallFrame(layoutStyle.rearWallXFrames, tile), tile, layer: 'rear' as const }] : []),
     ];
   });
   const front = tiles.flatMap((tile): FacilityTileModuleProjection[] => {
@@ -83,10 +99,70 @@ export function projectFacilityTileLayout(layout: FacilityTileLayout, floorOrigi
   };
 }
 
-function floorFrame(visualKey: string, tile: FacilityTileCoordinate): Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'> {
-  const hash = stableHash(`${visualKey}:${tile.x}:${tile.y}`);
-  if (hash % 11 === 0) return 'floor-cable';
-  return hash % 2 === 0 ? 'floor-a' : 'floor-b';
+function floorFrame(
+  layoutStyle: FacilityTileLayoutStyle,
+  tile: FacilityTileCoordinate,
+): Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'> {
+  const [blockWidth, blockHeight] = layoutStyle.floorVariantBlockSize ?? [1, 1];
+  const blockX = Math.floor(tile.x / blockWidth);
+  const blockY = Math.floor(tile.y / blockHeight);
+  const hash = stableHash(`${layoutStyle.variantSeed}:${blockX}:${blockY}`);
+  return layoutStyle.floorFrames[hash % layoutStyle.floorFrames.length]!;
+}
+
+function wallFrame<T extends FacilityTileFrameName>(frames: readonly T[], tile: FacilityTileCoordinate): T {
+  if (frames.length === 1) return frames[0]!;
+  const coordinate = Math.abs(tile.x + tile.y);
+  if (coordinate === 0 || coordinate % WALL_VARIATION_SPACING_IN_TILES !== 0) return frames[0]!;
+  const nonBaseVariant = 1 + (Math.floor(coordinate / WALL_VARIATION_SPACING_IN_TILES) - 1) % (frames.length - 1);
+  return frames[nonBaseVariant]!;
+}
+
+function centeredRightWallWindowFrames(
+  tiles: readonly FacilityTileCoordinate[],
+  occupied: ReadonlySet<string>,
+  layoutStyle: FacilityTileLayoutStyle,
+): ReadonlyMap<string, FacilityTileFrameName> {
+  const windowFrames = layoutStyle.rightWallCenterWindowFrames;
+  if (windowFrames === undefined) return new Map();
+  const candidatesByY = new Map<number, number[]>();
+  for (const tile of tiles) {
+    if (occupied.has(tileKey({ x: tile.x, y: tile.y - 1 }))) continue;
+    const row = candidatesByY.get(tile.y) ?? [];
+    row.push(tile.x);
+    candidatesByY.set(tile.y, row);
+  }
+  const runs = [...candidatesByY.entries()].flatMap(([y, xs]) => consecutiveRuns(xs).map((run) => ({ y, xs: run })));
+  const run = runs
+    .filter((candidate) => candidate.xs.length >= 4)
+    .sort((left, right) => right.xs.length - left.xs.length || left.y - right.y || left.xs[0]! - right.xs[0]!)[0];
+  if (run === undefined) return new Map();
+  const leftIndex = Math.floor((run.xs.length - 2) / 2);
+  return new Map([
+    [tileKey({ x: run.xs[leftIndex]!, y: run.y }), windowFrames[0]],
+    [tileKey({ x: run.xs[leftIndex + 1]!, y: run.y }), windowFrames[1]],
+  ]);
+}
+
+function consecutiveRuns(values: readonly number[]): readonly (readonly number[])[] {
+  const sorted = [...values].sort((left, right) => left - right);
+  const runs: number[][] = [];
+  for (const value of sorted) {
+    const current = runs[runs.length - 1];
+    if (current === undefined || value !== current[current.length - 1]! + 1) runs.push([value]);
+    else current.push(value);
+  }
+  return runs;
+}
+
+function defaultLayoutStyle(variantSeed: string): FacilityTileLayoutStyle {
+  return {
+    variantSeed,
+    floorFrames: ['floor-a', 'floor-b', 'floor-cable'],
+    rearWallXFrames: ['rear-wall-x'],
+    rearWallYFrames: ['rear-wall-y'],
+    rearCornerFrame: 'rear-corner',
+  };
 }
 
 function stableHash(value: string): number {

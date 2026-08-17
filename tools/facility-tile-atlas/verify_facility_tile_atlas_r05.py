@@ -1,0 +1,214 @@
+"""Independently verify the seamless residential Facility Tile Atlas R05 package."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import bpy
+
+
+SCRIPT_PATH = Path(__file__).resolve()
+SCRIPT_DIR = SCRIPT_PATH.parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
+DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+R02_VERIFIER_PATH = SCRIPT_DIR / "verify_facility_tile_atlas_r02.py"
+
+
+def load_r02_verifier():
+    spec = importlib.util.spec_from_file_location("facility_tile_atlas_r02_verifier", R02_VERIFIER_PATH)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load R02 verifier: {R02_VERIFIER_PATH}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+verifier = load_r02_verifier()
+
+FRAME_NAMES = (
+    "floor-a",
+    "floor-b",
+    "floor-cable",
+    "rear-wall-x",
+    "rear-wall-x-accent",
+    "rear-wall-x-terracotta",
+    "rear-wall-y",
+    "rear-wall-y-accent",
+    "rear-wall-y-terracotta",
+    "rear-corner",
+    "rear-window-y-left",
+    "rear-window-y-right",
+    "front-plinth-x",
+    "front-plinth-y",
+    "front-corner",
+)
+REAR_FRAMES = (
+    "rear-wall-x",
+    "rear-wall-x-accent",
+    "rear-wall-x-terracotta",
+    "rear-wall-y",
+    "rear-wall-y-accent",
+    "rear-wall-y-terracotta",
+    "rear-corner",
+    "rear-window-y-left",
+    "rear-window-y-right",
+)
+HOME_FLOOR_INSET_MINIMUM_WORLD = 0.975
+HOME_FLOOR_EXPOSED_SEAM_MAXIMUM_WORLD = 0.025
+HOME_WALL_TANGENT_MINIMUM_WORLD = 1.0
+HOME_WALL_TANGENT_OVERSCAN_WORLD = 0.040
+HOME_FRONT_COOL_SPECKLE_RATIO_MAXIMUM = 0.03
+
+
+def configure_r05() -> None:
+    package_revision = "facility-tile-atlas-r05"
+    public_revision = "r05"
+    public_root = REPO_ROOT / "public" / "assets" / "runtime" / "facility-tile-atlas" / public_revision
+    source_root = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / package_revision
+    verifier.SCRIPT_PATH = SCRIPT_PATH
+    verifier.PACKAGE_REVISION = package_revision
+    verifier.PUBLIC_REVISION = public_revision
+    verifier.ATLAS_COLUMNS = 4
+    verifier.ATLAS_ROWS = 4
+    verifier.BUILD_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r05.py"
+    verifier.PUBLIC_ROOT = public_root
+    verifier.SOURCE_ROOT = source_root
+    verifier.MANIFEST_PATH = public_root / "facility-tile-atlas-r05.manifest.json"
+    verifier.VALIDATION_PATH = public_root / "facility-tile-atlas-r05.technical-validation.json"
+    verifier.DESIGN_ANCHOR_PATH = source_root / "facility-tile-atlas-r05.design-anchor.md"
+    verifier.BLEND_PATH = source_root / "facility-tile-atlas-r05.blend"
+    verifier.FRAME_NAMES = FRAME_NAMES
+    verifier.FLOOR_FRAMES = FRAME_NAMES[:3]
+    verifier.REAR_FRAMES = REAR_FRAMES
+    verifier.BOUNDARY_FRAMES = REAR_FRAMES + verifier.FRONT_FRAMES
+    verifier.SURFACE_OWNERSHIP = {
+        "floor": "exclusive-composited",
+        "rear": {"strategy": "under-floor-composite", "frames": list(REAR_FRAMES)},
+        "front": {"strategy": "alpha-disjoint-world-depth", "frames": list(verifier.FRONT_FRAMES)},
+    }
+
+
+def logical_size(obj: bpy.types.Object) -> tuple[float, float, float] | None:
+    value = obj.get("logical_size")
+    if value is None or len(value) != 3:
+        return None
+    return float(value[0]), float(value[1]), float(value[2])
+
+
+def unique_feature_ids(role: str) -> set[str]:
+    return {
+        str(obj.get("panorama_feature_id"))
+        for obj in bpy.data.objects
+        if obj.get("window_pair_role") == role
+    }
+
+
+def verify_r05_geometry() -> dict[str, object]:
+    errors: list[str] = []
+    validation = json.loads(verifier.VALIDATION_PATH.read_text(encoding="utf-8"))
+    measured = validation.get("measured", {}).get("homeSeamlessGeometry", {})
+    required_checks = (
+        "home_floor_seam_reduced",
+        "home_straight_walls_join_without_gaps",
+        "home_window_pair_is_one_continuous_opening",
+        "home_window_exterior_is_tree_forest_scenery",
+    )
+    for check in required_checks:
+        if validation.get("checks", {}).get(check) is not True:
+            errors.append(f"technical validation check {check}")
+
+    if measured.get("floorExposedSeamWorld", 1.0) > HOME_FLOOR_EXPOSED_SEAM_MAXIMUM_WORLD:
+        errors.append("measured home floor exposed seam")
+    if measured.get("maximumFloorExposedSeamWorld") != HOME_FLOOR_EXPOSED_SEAM_MAXIMUM_WORLD:
+        errors.append("measured home floor seam limit")
+    measured_wall_overscan = measured.get("wallTangentOverscanWorld")
+    if (measured.get("wallJoinGapWorld") != 0.0
+        or not isinstance(measured_wall_overscan, (int, float))
+        or abs(measured_wall_overscan - HOME_WALL_TANGENT_OVERSCAN_WORLD) > 1e-9
+    ):
+        errors.append("measured seamless wall geometry")
+    if measured.get("windowApertureJoinGapWorld") != 0.0 or measured.get("windowCenterMullionCount") != 1:
+        errors.append("measured continuous window aperture")
+
+    floor_insets = [
+        obj for obj in bpy.data.objects
+        if obj.get("visual_key") == "home" and "_Floor_Inset" in obj.name
+    ]
+    if len(floor_insets) != 3:
+        errors.append(f"home floor inset count {len(floor_insets)}")
+    for obj in floor_insets:
+        size = logical_size(obj)
+        if size is None or min(size[0], size[1]) < HOME_FLOOR_INSET_MINIMUM_WORLD:
+            errors.append(f"home floor inset size {obj.name}")
+
+    straight_walls = [
+        obj for obj in bpy.data.objects
+        if obj.get("visual_key") == "home"
+        and str(obj.get("frame_name", "")).startswith("rear-wall-")
+        and (obj.name.endswith("_Wall_X") or obj.name.endswith("_Wall_Y"))
+    ]
+    if len(straight_walls) != 6:
+        errors.append(f"home straight wall body count {len(straight_walls)}")
+    for obj in straight_walls:
+        size = logical_size(obj)
+        if size is None or max(size[0], size[1]) <= HOME_WALL_TANGENT_MINIMUM_WORLD:
+            errors.append(f"home wall lacks tangent overscan {obj.name}")
+    side_trims = [
+        obj.name for obj in bpy.data.objects
+        if obj.get("visual_key") == "home"
+        and str(obj.get("frame_name", "")).startswith("rear-wall-")
+        and "Side_Trim" in obj.name
+    ]
+    if side_trims:
+        errors.append(f"per-module wall side trim {side_trims}")
+
+    center_halves = [obj for obj in bpy.data.objects if obj.get("window_pair_role") == "center-mullion-half"]
+    outer_posts = [obj for obj in bpy.data.objects if obj.get("window_pair_role") == "outer-post"]
+    backdrops = [obj for obj in bpy.data.objects if obj.get("window_pair_role") == "forest-backdrop"]
+    if len(center_halves) != 2 or unique_feature_ids("center-mullion-half") != {"one-center-mullion"}:
+        errors.append("window center mullion halves")
+    if len(outer_posts) != 2 or {str(obj.get("window_half")) for obj in outer_posts} != {"left", "right"}:
+        errors.append("window outer posts")
+    if len(backdrops) != 4 or {str(obj.get("window_half")) for obj in backdrops} != {"left", "right"}:
+        errors.append("window continuous forest backdrops")
+
+    trees = unique_feature_ids("forest-tree-trunk")
+    canopies = unique_feature_ids("forest-canopy")
+    if len(trees) < 6 or measured.get("forestTreeCount") != len(trees):
+        errors.append(f"forest tree geometry {len(trees)}")
+    if len(canopies) < 12 or measured.get("forestCanopyCount") != len(canopies):
+        errors.append(f"forest canopy geometry {len(canopies)}")
+
+    scene = bpy.context.scene
+    if scene.get("home_floor_exposed_seam_world") != measured.get("floorExposedSeamWorld"):
+        errors.append("blend floor seam metadata")
+    if scene.get("home_wall_join_gap_world") != 0.0 or scene.get("home_window_aperture_join_gap_world") != 0.0:
+        errors.append("blend seamless join metadata")
+
+    return {
+        "status": "pass" if not errors else "fail",
+        "floorInsetObjects": len(floor_insets),
+        "straightWallBodies": len(straight_walls),
+        "centerMullionHalves": len(center_halves),
+        "outerWindowPosts": len(outer_posts),
+        "forestTrees": len(trees),
+        "forestCanopies": len(canopies),
+        "errors": errors,
+    }
+
+
+if __name__ == "__main__":
+    configure_r05()
+    current_blend = Path(bpy.data.filepath).resolve() if bpy.data.filepath else None
+    if current_blend != verifier.BLEND_PATH.resolve():
+        raise SystemExit(
+            "Preload the hash-locked R05 Blend before running the geometry verifier."
+        )
+    result = verify_r05_geometry()
+    print(json.dumps(result, indent=2), flush=True)
+    sys.stdout.flush()
+    os._exit(0 if result["status"] == "pass" else 1)

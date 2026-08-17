@@ -52,6 +52,12 @@ THEMES: tuple[dict[str, str], ...] = (
     {"visualKey": "ocean-facility", "accent": "#48747A", "floor": "#335A60", "wall": "#61767A"},
     {"visualKey": "space-facility", "accent": "#5B607B", "floor": "#45465D", "wall": "#6A6C7C"},
 )
+EXPOSED_BASE_MATERIAL_ROLE = {
+    "id": "exposed-base",
+    "paletteKey": "near-black-graphite",
+    "paletteHex": "#030405",
+    "targetParts": ("floor-base", "front-plinth-body"),
+}
 
 
 def load_base_module():
@@ -86,6 +92,8 @@ def logical_box(
     size: tuple[float, float, float],
     material: bpy.types.Material,
     bevel: float = 0.012,
+    material_role: str | None = None,
+    material_part: str | None = None,
 ) -> bpy.types.Object:
     x, y, z = center
     sx, sy, sz = size
@@ -93,6 +101,10 @@ def logical_box(
     obj["logical_center"] = center
     obj["logical_size"] = size
     obj["logical_grid_to_source_world"] = "source=(-logicalY,-logicalX,logicalZ)"
+    if material_role is not None:
+        obj["material_role"] = material_role
+    if material_part is not None:
+        obj["material_part"] = material_part
     return obj
 
 
@@ -104,7 +116,16 @@ def add_floor(
     accent: bpy.types.Material,
     variant: str,
 ) -> None:
-    logical_box(collection, f"{prefix}_Floor_Base", (0, 0, 0.025), (1, 1, 0.05), palette["steel"], 0.008)
+    logical_box(
+        collection,
+        f"{prefix}_Floor_Base",
+        (0, 0, 0.025),
+        (1, 1, 0.05),
+        palette[EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]],
+        0.008,
+        EXPOSED_BASE_MATERIAL_ROLE["id"],
+        "floor-base",
+    )
     surface = palette["blue"] if variant == "a" else floor_material
     logical_box(collection, f"{prefix}_Floor_Inset", (0, 0, 0.061), (0.925, 0.925, 0.022), surface, 0.010)
     if variant == "cable":
@@ -147,7 +168,16 @@ def add_front_plinth_x(
     palette: dict[str, bpy.types.Material],
     accent: bpy.types.Material,
 ) -> None:
-    logical_box(collection, f"{prefix}_Front_X", (0.46, 0, 0.23), (0.16, 1, 0.46), palette["steel"], 0.018)
+    logical_box(
+        collection,
+        f"{prefix}_Front_X",
+        (0.46, 0, 0.23),
+        (0.16, 1, 0.46),
+        palette[EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]],
+        0.018,
+        EXPOSED_BASE_MATERIAL_ROLE["id"],
+        "front-plinth-body",
+    )
     logical_box(collection, f"{prefix}_Front_X_Cap", (0.36, 0, 0.47), (0.06, 0.88, 0.07), accent, 0.008)
 
 
@@ -157,7 +187,16 @@ def add_front_plinth_y(
     palette: dict[str, bpy.types.Material],
     accent: bpy.types.Material,
 ) -> None:
-    logical_box(collection, f"{prefix}_Front_Y", (0, 0.46, 0.23), (1, 0.16, 0.46), palette["steel"], 0.018)
+    logical_box(
+        collection,
+        f"{prefix}_Front_Y",
+        (0, 0.46, 0.23),
+        (1, 0.16, 0.46),
+        palette[EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]],
+        0.018,
+        EXPOSED_BASE_MATERIAL_ROLE["id"],
+        "front-plinth-body",
+    )
     logical_box(collection, f"{prefix}_Front_Y_Cap", (0, 0.36, 0.47), (0.88, 0.06, 0.07), accent, 0.008)
 
 
@@ -291,9 +330,18 @@ def main() -> None:
     scene["module_frames"] = list(FRAME_NAMES)
     scene["monolithic_facility_shell_runtime"] = False
     scene["imagegen_used"] = False
+    scene["exposed_base_material_role"] = EXPOSED_BASE_MATERIAL_ROLE["id"]
+    scene["exposed_base_palette_key"] = EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]
+    scene["exposed_base_palette_hex"] = EXPOSED_BASE_MATERIAL_ROLE["paletteHex"]
     camera = vp.add_camera(scene)
     vp.add_lights(scene)
     palette = vp.material_palette()
+    palette[EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]] = vp.make_material(
+        "Facility_Atlas_Exposed_Base_Near_Black_Graphite",
+        EXPOSED_BASE_MATERIAL_ROLE["paletteHex"],
+        0.72,
+        0.20,
+    )
 
     collections: list[bpy.types.Collection] = []
     paths_by_theme: dict[str, dict[str, tuple[Path, Path]]] = {}
@@ -360,15 +408,38 @@ def main() -> None:
             "framePixels1x": [FRAME_SIZE_1X, FRAME_SIZE_1X],
             "origin1x": origin1x,
             "bodyShadowBaked": False,
+            "materialRoles": {
+                "exposedBase": {
+                    **EXPOSED_BASE_MATERIAL_ROLE,
+                    "targetParts": list(EXPOSED_BASE_MATERIAL_ROLE["targetParts"]),
+                },
+            },
         },
         "atlases": atlas_records,
     }
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), compress=True)
 
+    all_objects = [obj for collection in collections for obj in collection.objects]
+    exposed_base_objects = [
+        obj for obj in all_objects
+        if obj.get("material_role") == EXPOSED_BASE_MATERIAL_ROLE["id"]
+    ]
+    expected_exposed_base_objects = [
+        obj for obj in all_objects
+        if obj.name.split(".", 1)[0].endswith(("_Floor_Base", "_Front_X", "_Front_Y"))
+    ]
+    preserved_surface_objects = [
+        obj for obj in all_objects
+        if "_Floor_Inset" in obj.name or "_Wall_X" in obj.name or "_Wall_Y" in obj.name
+    ]
     checks = {
         "six_theme_atlases": len(atlas_records) == 6,
-        "nine_frames_per_atlas": all(len(rep["frames"]) == 9 for atlas in atlas_records for rep in atlas["representations"]),
+        "complete_frames_per_atlas": all(
+            len(rep["frames"]) == len(FRAME_NAMES)
+            for atlas in atlas_records
+            for rep in atlas["representations"]
+        ),
         "one_x_two_x_pairs": all({rep["resolution"] for rep in atlas["representations"]} == {"1x", "2x"} for atlas in atlas_records),
         "measured_runtime_basis": all(
             abs(measured_runtime_basis[row][column] - expected) <= 0.00002
@@ -383,6 +454,21 @@ def main() -> None:
         "imagegen_absent": scene["imagegen_used"] is False,
         "body_shadows_absent": manifest["projection"]["bodyShadowBaked"] is False,
         "monolithic_runtime_disabled": scene["monolithic_facility_shell_runtime"] is False,
+        "exposed_base_named_role": EXPOSED_BASE_MATERIAL_ROLE == {
+            "id": "exposed-base",
+            "paletteKey": "near-black-graphite",
+            "paletteHex": "#030405",
+            "targetParts": ("floor-base", "front-plinth-body"),
+        },
+        "exposed_base_role_assigned": len(exposed_base_objects) == 42
+        and {obj.name for obj in exposed_base_objects} == {obj.name for obj in expected_exposed_base_objects}
+        and all(obj.get("material_part") in EXPOSED_BASE_MATERIAL_ROLE["targetParts"] for obj in exposed_base_objects)
+        and all(obj.active_material == palette[EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]] for obj in exposed_base_objects),
+        "walking_floor_and_wall_roles_preserved": all(
+            obj.get("material_role") != EXPOSED_BASE_MATERIAL_ROLE["id"]
+            and obj.active_material != palette[EXPOSED_BASE_MATERIAL_ROLE["paletteKey"]]
+            for obj in preserved_surface_objects
+        ),
     }
     validation = {
         "schemaVersion": "1.0.0",
@@ -394,7 +480,9 @@ def main() -> None:
             "runtimeBasis1x": measured_runtime_basis,
             "themeCount": len(atlas_records),
             "frameCount": len(atlas_records) * len(FRAME_NAMES) * 2,
+            "exposedBaseObjectCount": len(exposed_base_objects),
         },
+        "materialRoles": manifest["projection"]["materialRoles"],
         "source": {
             "blendFile": str(BLEND_PATH),
             "blendSha256": sha256(BLEND_PATH),

@@ -3,7 +3,7 @@
   "recordType": "facility-tile-atlas-runtime-package",
   "packageRevision": "facility-tile-atlas-r01",
   "status": "first-pass-integrated",
-  "authoritySha256": "BC08D21D5E750B6358B793D2D51A5109A551CEBC7FB5621A08452318299DCECC",
+  "authoritySha256": "0C7355559F16467B231C560756175AC53EF67FD3E17DCD046371BF6FB27D5146",
   "projection": {
     "tileBasis1x": [
       64,
@@ -37,7 +37,18 @@
       80.000057,
       115.272689
     ],
-    "bodyShadowBaked": false
+    "bodyShadowBaked": false,
+    "materialRoles": {
+      "exposedBase": {
+        "id": "exposed-base",
+        "paletteKey": "near-black-graphite",
+        "paletteHex": "#030405",
+        "targetParts": [
+          "floor-base",
+          "front-plinth-body"
+        ]
+      }
+    }
   },
   "atlases": [
     {
@@ -50,7 +61,7 @@
           "textureKey": "llm.visual::facility-atlas/home::facility-tile-atlas-r01::1x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/home_1x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/home_1x.atlas.json",
-          "imageSha256": "0AA2AE108960ACB06416C535660CA4CFD71B86D505D473C4985A2F6B59CF4FC5",
+          "imageSha256": "08AA0DDAC3DEA683620882B4E7BCAA61D2AD426C694E65A5D0CE4E72B0B521BE",
           "atlasSha256": "233B8F4995DC5DAB7977DEC3A480770FB1FC779C5092DF609E67068845337927",
           "dimensions": [
             480,
@@ -119,7 +130,7 @@
           "textureKey": "llm.visual::facility-atlas/home::facility-tile-atlas-r01::2x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/home_2x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/home_2x.atlas.json",
-          "imageSha256": "8AAE47F77BF871D4290884D7DE159CF8DC298BAE64838E0FEBB30252C7B36B5E",
+          "imageSha256": "BAA6A35BB017658C6CC623070094788C8015B70E4EEB77A7BB4B81C675E52380",
           "atlasSha256": "F07BB60226BDFBB97C05DDE9548D03306E6286095735C7CD1119BD7FDC73BE89",
           "dimensions": [
             960,
@@ -194,7 +205,7 @@
           "textureKey": "llm.visual::facility-atlas/starter-office::facility-tile-atlas-r01::1x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_1x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_1x.atlas.json",
-          "imageSha256": "21571342747E03726D4D1132BAF168BEF229033D9BB0ECB05A63E079B882A3FE",
+          "imageSha256": "DD1383540F3DF810330E6BD0538AD209422E4CBC978B8028126646AA5116F15C",
           "atlasSha256": "DB67D08A1A24A1E6B267CF7D2BC1A2E19C2AA81FE9CC409B61492D06FD984642",
           "dimensions": [
             480,
@@ -263,7 +274,7 @@
           "textureKey": "llm.visual::facility-atlas/starter-office::facility-tile-atlas-r01::2x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_2x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/starter-office_2x.atlas.json",
-          "imageSha256": "37FE9D5075FEE39F0337CC4C0F7DD39A1C51435F6E25A9B817133689BDC9ED5F",
+          "imageSha256": "20A63F7967DC53A7F1DA0B03095F0A5CB04445DCBDDB8E9CA785E806E8AD806A",
           "atlasSha256": "757F66EAC46FDF46AF01DD0794D0C76A4BDD4DF53452D994990A9EF1A8CD539B",
           "dimensions": [
             960,
@@ -338,7 +349,7 @@
           "textureKey": "llm.visual::facility-atlas/expansion-office::facility-tile-atlas-r01::1x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_1x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_1x.atlas.json",
-          "imageSha256": "BBC05C2C81235BDFE916F94DEBE95FA6EC6E68448ADB69298E956BFFC1BB6524",
+          "imageSha256": "2A347497B64802EE3A5B40171E4BC66C7FAB220FB6A1B01EF4B646D5B2695D86",
           "atlasSha256": "378DBEEF6566BB5F524C0431E23C7FA3A3929D5017B1424AB35E08B6081E4B82",
           "dimensions": [
             480,
@@ -407,7 +418,7 @@
           "textureKey": "llm.visual::facility-atlas/expansion-office::facility-tile-atlas-r01::2x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_2x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/expansion-office_2x.atlas.json",
-          "imageSha256": "A9D205DA9F2306BBEBCF254A55A2CA298F159B7A9DC79AE57F5616506865963D",
+          "imageSha256": "6727C4F4E30068F0FE6173C7034ADF10926320A263B8AFD027C907AE76D9822B",
           "atlasSha256": "E63C1FDEB1CCE19136E40ED097768F59702EABE2F82744210350A17D5A5E53C1",
           "dimensions": [
             960,
@@ -482,7 +493,7 @@
           "textureKey": "llm.visual::facility-atlas/data-center::facility-tile-atlas-r01::1x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_1x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_1x.atlas.json",
-          "imageSha256": "4DD47A9B514B982CA617F85BC41FF46BDBB5708531850D3FBF8880265A6E40DF",
+          "imageSha256": "D8098B158EE25179A944A1F6EFD06A00496C1942AC691FA964E64EE0E97C55B4",
           "atlasSha256": "B4347F5AD765319A5F3AF72C60594042F51F81A6333BAA422BF2776140EE1CFE",
           "dimensions": [
             480,
@@ -551,7 +562,7 @@
           "textureKey": "llm.visual::facility-atlas/data-center::facility-tile-atlas-r01::2x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_2x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/data-center_2x.atlas.json",
-          "imageSha256": "270715E37CBABCC32AAFB2236F71890069C1DF097ADC77D191B1223036FCFB59",
+          "imageSha256": "6141F06B517D545670B6667A65FECCE3AF63F0C089C0D319547F8F05C629BE52",
           "atlasSha256": "66A076E59184CD94CFF4D686741DADBC54E1654FA6DDA2FD52927C93E62E3055",
           "dimensions": [
             960,
@@ -626,7 +637,7 @@
           "textureKey": "llm.visual::facility-atlas/ocean-facility::facility-tile-atlas-r01::1x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_1x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_1x.atlas.json",
-          "imageSha256": "1AE2BE77EA52DDD21F72688C5D58ED21479DDE81612D3CD40F325402441D9DEE",
+          "imageSha256": "BCB82BB8C328CE23859B5C17E07E1773D0D5ED75A97608257A72922761D71408",
           "atlasSha256": "84658EEEE15E43B3D9B99006DC9BE42A19077C22DB4BFB9ACF6B9DD4BEA605EA",
           "dimensions": [
             480,
@@ -695,7 +706,7 @@
           "textureKey": "llm.visual::facility-atlas/ocean-facility::facility-tile-atlas-r01::2x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_2x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/ocean-facility_2x.atlas.json",
-          "imageSha256": "EBDC31B401BE4ABAD1CB36952E226D157BA8F278330D85245EEE75852753C70B",
+          "imageSha256": "0A0F509C1BC3BBEC99FA83D6BE7AE91AA2FEE913B0A962720EFDEB3811B09468",
           "atlasSha256": "F546363D8D50F9159F18BF94B797DE787D8DB6A7C295EB3778BC274F92F257F7",
           "dimensions": [
             960,
@@ -770,7 +781,7 @@
           "textureKey": "llm.visual::facility-atlas/space-facility::facility-tile-atlas-r01::1x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_1x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_1x.atlas.json",
-          "imageSha256": "762DBFC9F57DBC1AAA9A8C22E1C6DDA6D0CC4099143871ED5FD1968F47E209BB",
+          "imageSha256": "1C08CE9ED7A588A97DF333085C39406BD2A4CA0C272A1549EA1306A26CC7525A",
           "atlasSha256": "A8EDE2BE75407971D9ED688C7FAFF5DF0ACCBA144BE3A2E2A3C4FA54137714D2",
           "dimensions": [
             480,
@@ -839,7 +850,7 @@
           "textureKey": "llm.visual::facility-atlas/space-facility::facility-tile-atlas-r01::2x",
           "imageUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_2x.png",
           "atlasUrl": "/assets/runtime/facility-tile-atlas/r01/space-facility_2x.atlas.json",
-          "imageSha256": "1E2B1549CA03D091C8561EE728E92C864583C1FF4A50E273BBB29E862D935045",
+          "imageSha256": "436DA0BF3DBF6ECCE8C3A077C759FA63A794A9B33D9E13D52E2F7C8C473FA5CB",
           "atlasSha256": "900AC25115A068D151FC2875DAE65487084B81AEAFE78CA7A4BEB41BE43CA1A9",
           "dimensions": [
             960,
