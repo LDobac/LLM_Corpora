@@ -1,4 +1,4 @@
-import type { ResearchState } from './Research';
+import type { ResearchCatalog, ResearchState } from './Research';
 
 export type ModelSlotKind = 'main' | 'auxiliary' | 'socket';
 export type ModelBlockKind = 'main' | 'auxiliary' | 'socket-enhancement';
@@ -179,6 +179,22 @@ export function getServiceModelPerformance(state: ModelGraphState, catalog: Mode
   return state.service === null ? null : getConfigurationPerformance(state.service, catalog, state.service.enhancementSnapshotByContentId);
 }
 
+/**
+ * Returns the best attainable value for each stat after every research reward
+ * has been collected. Each stat may use a different legal build; this is a UI
+ * scale reference, not a recommended single model configuration.
+ */
+export function getMaximumResearchModelPerformance(catalog: ModelBlockCatalog, researchCatalog: ResearchCatalog): ModelBlockStats {
+  const allResearchRewards = getAllResearchRewards(researchCatalog);
+  return {
+    quality: getMaximumStatValue(catalog, allResearchRewards, 'quality'),
+    hallucinationRate: getMaximumStatValue(catalog, allResearchRewards, 'hallucinationRate'),
+    generationSpeed: getMaximumStatValue(catalog, allResearchRewards, 'generationSpeed'),
+    contextWindow: getMaximumStatValue(catalog, allResearchRewards, 'contextWindow'),
+    serverLoad: getMaximumStatValue(catalog, allResearchRewards, 'serverLoad'),
+  };
+}
+
 export function placeModelBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly blockId: string; readonly slotId: string; readonly confirmed?: boolean }): ModelGraphResult {
   const block = catalog.blocksById[command.blockId];
   if (block === undefined || !research.unlockedContentIds.includes(block.contentId)) return reject(state, block === undefined ? 'unknown-model-block-or-slot' : 'model-block-not-unlocked');
@@ -260,6 +276,76 @@ function getConfigurationPerformance(configuration: ModelConfiguration, catalog:
     return addStats(sum, enhanced);
   }, zeroStats());
   return { ...total, serverLoad: Math.max(0, total.serverLoad) };
+}
+
+interface AllResearchRewards {
+  readonly unlockedContentIds: ReadonlySet<string>;
+  readonly enhancementsByContentId: Readonly<Record<string, readonly string[]>>;
+}
+
+function getAllResearchRewards(researchCatalog: ResearchCatalog): AllResearchRewards {
+  const unlockedContentIds = new Set<string>();
+  const enhancements: Record<string, string[]> = {};
+  Object.values(researchCatalog.definitionsById).forEach((definition) => definition.rewards.forEach((reward) => {
+    if (reward.type === 'unlock-content') unlockedContentIds.add(reward.contentId);
+    if (reward.type === 'enhance-content') (enhancements[reward.contentId] ??= []).push(reward.enhancementId);
+  }));
+  return { unlockedContentIds, enhancementsByContentId: enhancements };
+}
+
+function getMaximumStatValue(
+  catalog: ModelBlockCatalog,
+  allResearchRewards: AllResearchRewards,
+  stat: keyof ModelBlockStats,
+): number {
+  const { unlockedContentIds, enhancementsByContentId } = allResearchRewards;
+  const mainOptions = catalog.mainSlotIds.map((slotId) => Object.values(catalog.blocksById)
+    .filter((block) => block.kind === 'main' && unlockedContentIds.has(block.contentId) && block.compatibleSlotIds.includes(slotId)));
+  let maximum = Number.NEGATIVE_INFINITY;
+
+  const visitMainChoices = (index: number, selected: readonly ModelBlockDefinition[], total: number): void => {
+    if (index < mainOptions.length) {
+      for (const block of mainOptions[index] ?? []) visitMainChoices(index + 1, [...selected, block], total + getEnhancedBlockStats(block, enhancementsByContentId)[stat]);
+      return;
+    }
+    const configurationTotal = selected.reduce((value, mainBlock, mainIndex) => {
+      const mainSlotId = catalog.mainSlotIds[mainIndex]!;
+      const auxiliarySlot = Object.values(catalog.slotsById).find((slot) => slot.kind === 'auxiliary' && slot.mainSlotId === mainSlotId);
+      const auxiliaryMaximum = auxiliarySlot === undefined ? 0 : getMaximumOptionalContribution(
+        Object.values(catalog.blocksById).filter((block) => block.kind === 'auxiliary'
+          && unlockedContentIds.has(block.contentId)
+          && block.compatibleSlotIds.includes(auxiliarySlot.id)
+          && (block.compatibleParentBlockIds === undefined || block.compatibleParentBlockIds.includes(mainBlock.id))),
+        enhancementsByContentId,
+        stat,
+      );
+      const socketMaximum = (mainBlock.sockets ?? []).reduce((socketTotal, socket) => socketTotal + getMaximumOptionalContribution(
+        socket.compatibleEnhancementBlockIds.map((blockId) => catalog.blocksById[blockId]!).filter((block) => block !== undefined && unlockedContentIds.has(block.contentId)),
+        enhancementsByContentId,
+        stat,
+      ), 0);
+      return value + auxiliaryMaximum + socketMaximum;
+    }, total);
+    maximum = Math.max(maximum, stat === 'serverLoad' ? Math.max(0, configurationTotal) : configurationTotal);
+  };
+
+  visitMainChoices(0, [], 0);
+  return maximum;
+}
+
+function getMaximumOptionalContribution(
+  blocks: readonly ModelBlockDefinition[],
+  enhancements: Readonly<Record<string, readonly string[]>>,
+  stat: keyof ModelBlockStats,
+): number {
+  return Math.max(0, ...blocks.map((block) => getEnhancedBlockStats(block, enhancements)[stat]));
+}
+
+function getEnhancedBlockStats(block: ModelBlockDefinition, enhancements: Readonly<Record<string, readonly string[]>>): ModelBlockStats {
+  return (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>(
+    (stats, enhancementId) => addStats(stats, block.enhancementStatsById?.[enhancementId] ?? zeroStats()),
+    block.stats,
+  );
 }
 
 function subtractStats(after: ModelBlockStats, before: ModelBlockStats): ModelBlockStats {

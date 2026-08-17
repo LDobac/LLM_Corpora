@@ -9,7 +9,12 @@ import {
   INITIAL_SERVER_CATALOG,
   INITIAL_WORKFORCE_CATALOG,
 } from '../content/InitialGameContent';
-import { getCurrentGameDateTime, executeGameTimeCommand } from '../domain/GameTime';
+import {
+  getCurrentGameDateTime,
+  executeGameTimeCommand,
+  type DeveloperRunningGameSpeed,
+  type StandardRunningGameSpeed,
+} from '../domain/GameTime';
 import { CashChangeReason, getDailyCashSummaries, recordCashIncome } from '../domain/Cash';
 import { createGameController, type CommandResult, type GameController } from '../domain/GameController';
 import { createInitialGameState, type GameState } from '../domain/GameState';
@@ -18,18 +23,19 @@ import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, 
 import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
 import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
 import { completeActiveResearchImmediately, completeResearchImmediately, getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
-import { applyEditingModel, getModelGraphDisplay, getServiceModelPerformance, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
+import { applyEditingModel, getMaximumResearchModelPerformance, getModelGraphDisplay, getServiceModelPerformance, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
 import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampaign } from '../domain/PromotionCampaign';
 import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
 import { getEconomyDisplay, getMonthlyUpkeep, repayLoan, takeLoan } from '../domain/Economy';
 import { completeGameEnding, SINGULARITY_RESEARCH_ID, startSingularityEnding } from '../domain/GameCompletion';
 import { getGeneralCustomerDisplay } from '../domain/CustomerOperations';
-import { createResearchRewardLabel, createResearchTreeRewardLabels, type ResearchTreeDisplayItemWithRewards } from './ResearchRewardPresentation';
+import { AUTO_SAVE_POLICY } from './AutoSavePolicy';
+import { createResearchRewardLabel, createResearchRewardPresentation, createResearchTreeRewardLabels, type ResearchRewardPresentation, type ResearchTreeDisplayItemWithRewards } from './ResearchRewardPresentation';
 
 export type OfficeGameCommand =
   | { readonly type: 'time/pause' }
   | { readonly type: 'time/toggle-pause' }
-  | { readonly type: 'time/set-speed'; readonly speed: 1 | 2 | 3 }
+  | { readonly type: 'time/set-speed'; readonly speed: StandardRunningGameSpeed }
   | { readonly type: 'simulation/advance-real-time'; readonly elapsedRealMilliseconds: number }
   | { readonly type: 'facility/contract'; readonly facilityDefinitionId: string; readonly facilityId: string }
   | { readonly type: 'facility/purchase-item'; readonly definitionId: string; readonly itemId: string }
@@ -55,6 +61,7 @@ export type OfficeGameCommand =
   | { readonly type: 'loan/take'; readonly productId: 'small' | 'medium' | 'large' }
   | { readonly type: 'loan/repay'; readonly productId: 'small' | 'medium' | 'large' }
   | { readonly type: 'ending/complete' }
+  | { readonly type: 'cheat/set-speed'; readonly speed: DeveloperRunningGameSpeed }
   | { readonly type: 'cheat/add-cash'; readonly amount: number }
   | { readonly type: 'cheat/complete-active-research' }
   | { readonly type: 'cheat/activate-ending' };
@@ -104,9 +111,9 @@ export interface OfficeGameDisplayModel {
     readonly rackTemplates: readonly { readonly definitionId: string; readonly label: string; readonly totalU: number; readonly cost: number; readonly footprint: { readonly width: number; readonly height: number } }[];
     readonly serverTemplates: readonly { readonly definitionId: string; readonly label: string; readonly requiredU: number; readonly capacityPerDay: number; readonly monthlyElectricity: number; readonly cost: number }[];
   };
-  readonly workforce: { readonly founderResearchPower: number; readonly totalResearchPower: number; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
-  readonly research: { readonly tree: readonly ResearchTreeDisplayItemWithRewards[]; readonly progress: ReturnType<typeof getGameResearchProgressDisplay>; readonly confirmation: ReturnType<typeof getResearchStartConfirmationDisplay>; readonly availableResearchPower: number };
-  readonly model: ReturnType<typeof getModelGraphDisplay>;
+  readonly workforce: { readonly founderResearchPower: number; readonly founderDisplayName: string; readonly founderAppearanceProfileId: string; readonly totalResearchPower: number; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
+  readonly research: { readonly tree: readonly ResearchTreeDisplayItemWithRewards[]; readonly progress: ReturnType<typeof getGameResearchProgressDisplay>; readonly confirmation: (ReturnType<typeof getResearchStartConfirmationDisplay> & { readonly rewardPresentations: readonly ResearchRewardPresentation[] }) | null; readonly availableResearchPower: number };
+  readonly model: ReturnType<typeof getModelGraphDisplay> & { readonly maximumPerformance: ReturnType<typeof getMaximumResearchModelPerformance> };
   readonly customers: ReturnType<typeof getGeneralCustomerDisplay>;
   readonly customerHistory: GameState['customers']['history'];
   readonly campaign: { readonly active: GameState['promotionCampaign']['activeCampaign']; readonly bonus: number; readonly templates: readonly (typeof INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns[number] & { readonly cost: number })[] };
@@ -125,13 +132,15 @@ export interface OfficeGameRuntime {
   subscribe(listener: () => void): () => void;
   confirmPending(): CommandResult | null;
   cancelPending(): void;
+  /** Cancels an autosave that has not started; used by the confirmed no-save title transition. */
+  discardPendingAutoSave(): void;
   /** Persists an ending/completed snapshot without exposing canonical state to the scene. */
   persistEndState(): Promise<void>;
   /** Runs the named completion command and resolves only after its completed snapshot is durable. */
   completeEndingAndPersist(): Promise<CommandResult>;
 }
 
-export interface OfficeGameEndStatePersistence {
+export interface OfficeGameStatePersistence {
   save(state: GameState): Promise<void>;
 }
 
@@ -140,7 +149,8 @@ export function createOfficeGameRuntime(options: {
   readonly random?: () => number;
   readonly now?: () => number;
   readonly developmentCheatsEnabled?: boolean;
-  readonly endStatePersistence?: OfficeGameEndStatePersistence;
+  readonly autoSavePersistence?: OfficeGameStatePersistence;
+  readonly endStatePersistence?: OfficeGameStatePersistence;
 } = {}): OfficeGameRuntime {
   const random = options.random ?? Math.random;
   const listeners = new Set<() => void>();
@@ -148,6 +158,17 @@ export function createOfficeGameRuntime(options: {
   let simulationNotification = { visibleChange: false, becameInactive: false };
   let canonicalState = options.initialState ?? createInitialGameState(undefined, random);
   let persistenceQueue: Promise<void> = Promise.resolve();
+  let autoSaveTimer: ReturnType<typeof setTimeout> | undefined;
+  let autoSaveGeneration = 0;
+  let pendingTerminalSave: {
+    readonly snapshot: GameState;
+    readonly persistence: OfficeGameStatePersistence;
+    readonly promise: Promise<void>;
+  } | undefined;
+  let durableTerminalSave: {
+    readonly snapshot: GameState;
+    readonly persistence: OfficeGameStatePersistence;
+  } | undefined;
   const controller = createGameController<GameState, OfficeGameCommand>(
     canonicalState,
     createHandlers(options.developmentCheatsEnabled === true, (notification) => { simulationNotification = notification; }),
@@ -159,9 +180,92 @@ export function createOfficeGameRuntime(options: {
     },
   );
 
+  const enqueuePersistence = (
+    persistence: OfficeGameStatePersistence,
+    snapshot: GameState,
+    shouldRun: () => boolean = () => true,
+  ): Promise<void> => {
+    const save = persistenceQueue.then(async () => {
+      if (shouldRun()) await persistence.save(snapshot);
+    });
+    persistenceQueue = save.catch(() => undefined);
+    return save;
+  };
+
+  const cancelDebouncedAutoSave = (): void => {
+    if (autoSaveTimer === undefined) return;
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = undefined;
+  };
+
+  const enqueueAutoSave = (snapshot: GameState): void => {
+    const persistence = options.autoSavePersistence;
+    if (persistence === undefined) return;
+    const generation = autoSaveGeneration;
+    void enqueuePersistence(persistence, snapshot, () => generation === autoSaveGeneration).catch(() => undefined);
+  };
+
+  const requestDebouncedAutoSave = (): void => {
+    if (options.autoSavePersistence === undefined) return;
+    cancelDebouncedAutoSave();
+    autoSaveTimer = setTimeout(() => {
+      autoSaveTimer = undefined;
+      enqueueAutoSave(canonicalState);
+    }, AUTO_SAVE_POLICY.debounceMilliseconds);
+  };
+
+  const requestImmediateTerminalSave = (
+    snapshot: GameState,
+    persistence: OfficeGameStatePersistence,
+  ): Promise<void> => {
+    if (durableTerminalSave?.snapshot === snapshot && durableTerminalSave.persistence === persistence) {
+      return Promise.resolve();
+    }
+    if (pendingTerminalSave?.snapshot === snapshot && pendingTerminalSave.persistence === persistence) {
+      return pendingTerminalSave.promise;
+    }
+    const promise = enqueuePersistence(persistence, snapshot);
+    pendingTerminalSave = { snapshot, persistence, promise };
+    void promise.then(
+      () => {
+        durableTerminalSave = { snapshot, persistence };
+        if (pendingTerminalSave?.promise === promise) pendingTerminalSave = undefined;
+      },
+      () => {
+        if (pendingTerminalSave?.promise === promise) pendingTerminalSave = undefined;
+      },
+    );
+    return promise;
+  };
+
+  const requestAutoSaveAfterAcceptedCommand = (
+    command: OfficeGameCommand,
+    previousElapsedGameHours: number,
+  ): void => {
+    const persistence = options.autoSavePersistence;
+    if (persistence === undefined || command.type === 'ending/complete') return;
+    if (canonicalState.status === 'ending' || canonicalState.status === 'bankrupt') {
+      cancelDebouncedAutoSave();
+      void requestImmediateTerminalSave(canonicalState, persistence).catch(() => undefined);
+      return;
+    }
+    if (command.type === 'simulation/advance-real-time') {
+      const previousInterval = Math.floor(previousElapsedGameHours / AUTO_SAVE_POLICY.gameHourInterval);
+      const currentInterval = Math.floor(canonicalState.time.elapsedGameHours / AUTO_SAVE_POLICY.gameHourInterval);
+      if (currentInterval > previousInterval) {
+        cancelDebouncedAutoSave();
+        enqueueAutoSave(canonicalState);
+      }
+      return;
+    }
+    requestDebouncedAutoSave();
+  };
+
   const dispatch = (command: OfficeGameCommand): CommandResult => {
+    const previousElapsedGameHours = canonicalState.time.elapsedGameHours;
     if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
     const result = controller.dispatch(command);
+    if (result.accepted) requestAutoSaveAfterAcceptedCommand(command, previousElapsedGameHours);
     if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
     if ((result.accepted && canonicalState.status !== 'active') || simulationNotification.becameInactive) pendingConfirmation = null;
     const acceptedVisibleSimulationChange = result.accepted
@@ -180,10 +284,7 @@ export function createOfficeGameRuntime(options: {
     if (options.endStatePersistence === undefined) {
       return Promise.reject(new Error('End-state persistence is not configured.'));
     }
-    const snapshot = canonicalState;
-    const save = persistenceQueue.then(() => options.endStatePersistence!.save(snapshot));
-    persistenceQueue = save.catch(() => undefined);
-    return save;
+    return requestImmediateTerminalSave(canonicalState, options.endStatePersistence);
   };
 
   return {
@@ -193,12 +294,20 @@ export function createOfficeGameRuntime(options: {
     confirmPending() {
       if (pendingConfirmation === null) return null;
       const command = { ...pendingConfirmation, confirmed: true } as OfficeGameCommand;
+      const previousElapsedGameHours = canonicalState.time.elapsedGameHours;
       const result = controller.dispatch(command);
-      if (result.accepted) pendingConfirmation = null;
+      if (result.accepted) {
+        pendingConfirmation = null;
+        requestAutoSaveAfterAcceptedCommand(command, previousElapsedGameHours);
+      }
       notify(listeners);
       return result;
     },
     cancelPending() { pendingConfirmation = null; notify(listeners); },
+    discardPendingAutoSave() {
+      cancelDebouncedAutoSave();
+      autoSaveGeneration += 1;
+    },
     persistEndState,
     async completeEndingAndPersist() {
       const result = dispatch({ type: 'ending/complete' });
@@ -308,6 +417,13 @@ function createHandlers(
       const result = completeGameEnding(state);
       return result.status === 'success' ? accept(result.state) : reject(result.reason);
     },
+    'cheat/set-speed': (state: GameState, command: Extract<OfficeGameCommand, { type: 'cheat/set-speed' }>) => {
+      if (!developmentCheatsEnabled) return reject('development-cheats-disabled');
+      return accept({
+        ...state,
+        time: executeGameTimeCommand(state.time, { type: 'time/set-speed', speed: command.speed }),
+      });
+    },
     'cheat/add-cash': (state: GameState, command: Extract<OfficeGameCommand, { type: 'cheat/add-cash' }>) => {
       if (!developmentCheatsEnabled) return reject('development-cheats-disabled');
       if (!Number.isFinite(command.amount) || command.amount <= 0) return reject('invalid-cheat-cash-amount');
@@ -339,6 +455,11 @@ const simulationCatalogs = {
   promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   companyContractCatalog: INITIAL_COMPANY_CONTRACT_CATALOG,
 };
+
+const MAXIMUM_RESEARCH_MODEL_PERFORMANCE = getMaximumResearchModelPerformance(
+  INITIAL_MODEL_BLOCK_CATALOG,
+  INITIAL_RESEARCH_CATALOG,
+);
 
 function toDisplayModelFromController(controller: GameController<OfficeGameCommand>, pendingConfirmation: OfficeGameCommand | null, developmentCheatsEnabled: boolean): OfficeGameDisplayModel {
   return { ...(controller.getDisplayModel() as OfficeGameDisplayModel), pendingConfirmation, developmentCheatsEnabled };
@@ -390,14 +511,24 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
         return { ...server, label: item.label ?? item.id, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]! };
       }),
     },
-    workforce: { founderResearchPower: state.workforce.founder.researchPower, totalResearchPower: power, hiringCapacity: getResearcherHiringCapacity(state.facilities, INITIAL_FACILITY_CATALOG), researchers: state.workforce.researchers, candidates: state.workforce.recruitment.candidates, nextRerollAtElapsedGameHours: state.workforce.recruitment.nextRerollAtElapsedGameHours },
+    workforce: { founderResearchPower: state.workforce.founder.researchPower, founderDisplayName: state.workforce.founder.displayName, founderAppearanceProfileId: state.workforce.founder.appearanceProfileId, totalResearchPower: power, hiringCapacity: getResearcherHiringCapacity(state.facilities, INITIAL_FACILITY_CATALOG), researchers: state.workforce.researchers, candidates: state.workforce.recruitment.candidates, nextRerollAtElapsedGameHours: state.workforce.recruitment.nextRerollAtElapsedGameHours },
     research: {
       tree: createResearchTreeRewardLabels(getResearchTreeDisplay(state.research, INITIAL_RESEARCH_CATALOG), INITIAL_MODEL_BLOCK_CATALOG),
       progress: getGameResearchProgressDisplay(state, simulationCatalogs),
-      confirmation: pendingConfirmation?.type === 'research/start' ? getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, pendingConfirmation.researchId, power, reservedResearchPower) : null,
+      confirmation: (() => {
+        if (pendingConfirmation?.type !== 'research/start') return null;
+        const confirmation = getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, pendingConfirmation.researchId, power, reservedResearchPower);
+        return confirmation === null ? null : {
+          ...confirmation,
+          rewardPresentations: confirmation.rewards.map((reward) => createResearchRewardPresentation(reward, INITIAL_MODEL_BLOCK_CATALOG, confirmation.researchLabel)),
+        };
+      })(),
       availableResearchPower: Math.max(0, power - reservedResearchPower),
     },
-    model: getModelGraphDisplay(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG),
+    model: {
+      ...getModelGraphDisplay(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG),
+      maximumPerformance: MAXIMUM_RESEARCH_MODEL_PERFORMANCE,
+    },
     customers: getGeneralCustomerDisplay(
       state.customers,
       INITIAL_GENERAL_CUSTOMER_CATALOG,
@@ -500,7 +631,7 @@ function getConfirmationDetails(state: GameState, command: OfficeGameCommand | n
   if (command === null) return [];
   if (command.type === 'research/start') {
     const details = getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, command.researchId, getTotalResearchPower(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, state.research.permanentBonuses.researchPowerFlat), getCompanyContractReservation(state.companyContracts, INITIAL_COMPANY_CONTRACT_CATALOG).researchPower);
-    return details === null ? [] : [`비용 ${details.cost} C`, `필요 연구력 ${details.requiredResearchPoints}`, `예상 ${details.estimatedGameHours ?? '—'}시간`, `보상 ${details.rewards.map((reward) => createResearchRewardLabel(reward, INITIAL_MODEL_BLOCK_CATALOG, details.researchLabel)).join(', ') || '없음'}`];
+    return details === null ? [] : [`연구 비용 ${details.cost.toLocaleString()} C`, `연구 요구량 ${details.requiredResearchPoints.toLocaleString()} RP`, `완료 시간 ${details.estimatedGameHours === null ? '예상 —' : `예상 ${details.estimatedGameHours.toLocaleString()}시간`}`, `연구 효과 ${details.rewards.map((reward) => createResearchRewardLabel(reward, INITIAL_MODEL_BLOCK_CATALOG, details.researchLabel)).join(', ') || '없음'}`];
   }
   if (command.type === 'model/place-block') {
     const result = placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);

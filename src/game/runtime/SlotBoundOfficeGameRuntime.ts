@@ -12,13 +12,15 @@ export function createSlotBoundOfficeGameRuntime(options: {
   readonly developmentCheatsEnabled?: boolean;
 }): OfficeGameRuntime {
   const now = options.now ?? Date.now;
+  const persistence = {
+    save: (state: GameState) => options.repository.saveSlot(options.slotId, state, now()),
+  };
   return createOfficeGameRuntime({
     initialState: options.initialState,
     random: options.random,
     now,
     developmentCheatsEnabled: options.developmentCheatsEnabled,
-    endStatePersistence: {
-      save: (state) => options.repository.saveSlot(options.slotId, state, now()),
-    },
+    autoSavePersistence: persistence,
+    endStatePersistence: persistence,
   });
 }

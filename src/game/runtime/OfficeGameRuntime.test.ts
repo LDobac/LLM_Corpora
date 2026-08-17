@@ -23,10 +23,10 @@ describe('createOfficeGameRuntime', () => {
         label: '가정 사무실',
         visualKey: 'home',
         backgroundGradient: {
-          topLeft: 0x263b40,
-          topRight: 0x3f554d,
-          bottomLeft: 0x55483f,
-          bottomRight: 0x765342,
+          topLeft: 0x244b55,
+          topRight: 0x3f6f4c,
+          bottomLeft: 0x6d4732,
+          bottomRight: 0x9a6137,
         },
       }],
       server: { totalCapacityPerDay: 15 }, workforce: { totalResearchPower: 1 },
@@ -265,6 +265,23 @@ describe('createOfficeGameRuntime', () => {
     expect(developmentRuntime.getDisplayModel().cash).toBe(2_500);
   });
 
+  it.each([10, 20, 30] as const)(
+    'only accepts the %d-times speed cheat for a development runtime',
+    (speed) => {
+      const productionRuntime = createOfficeGameRuntime({ random: () => 0 });
+      const developmentRuntime = createOfficeGameRuntime({
+        random: () => 0,
+        developmentCheatsEnabled: true,
+      });
+
+      expect(productionRuntime.dispatch({ type: 'cheat/set-speed', speed }))
+        .toEqual({ accepted: false, reason: 'development-cheats-disabled' });
+      expect(developmentRuntime.dispatch({ type: 'cheat/set-speed', speed }))
+        .toEqual({ accepted: true });
+      expect(developmentRuntime.getDisplayModel().speed).toBe(speed);
+    },
+  );
+
   it('instantly completes the active research with its rewards only in a development runtime', () => {
     const productionRuntime = createOfficeGameRuntime({ random: () => 0 });
     const developmentRuntime = createOfficeGameRuntime({ random: () => 0, developmentCheatsEnabled: true });
@@ -362,6 +379,9 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.dispatch({ type: 'research/start', researchId: 'tutorial-basic' })).toEqual({ accepted: false, reason: 'confirmation-required' });
     expect(runtime.getDisplayModel().pendingConfirmation).toMatchObject({ type: 'research/start' });
     expect(runtime.getDisplayModel().confirmationDetails).toEqual(expect.arrayContaining([
+      '연구 비용 100 C',
+      '연구 요구량 24 RP',
+      '완료 시간 예상 24시간',
       expect.stringContaining('기초 토큰 표현 해금 (품질 +1 · 문맥 +1)'),
     ]));
     expect(runtime.getDisplayModel().confirmationDetails.join(' ')).not.toContain('model-block/');

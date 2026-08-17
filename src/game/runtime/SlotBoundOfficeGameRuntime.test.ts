@@ -1,9 +1,174 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createCashState } from '../domain/Cash';
 import { createInitialGameState } from '../domain/GameState';
+import type { SaveData } from '../domain/SaveData';
+import type { SaveSlotId } from '../domain/SaveSlots';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
 import { createSlotBoundOfficeGameRuntime } from './SlotBoundOfficeGameRuntime';
 
+class RecordingSaveRepository extends InMemorySaveRepository {
+  readonly writes: { readonly slotId: SaveSlotId; readonly state: SaveData; readonly savedAt: number }[] = [];
+
+  override async saveSlot(slotId: SaveSlotId, state: SaveData, savedAt: number): Promise<void> {
+    this.writes.push({ slotId, state, savedAt });
+    await super.saveSlot(slotId, state, savedAt);
+  }
+}
+
 describe('slot-bound office runtime', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('debounces meaningful commands into one save containing the latest state', async () => {
+    vi.useFakeTimers();
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      now: () => 123,
+      random: () => 0,
+      developmentCheatsEnabled: true,
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 })).toEqual({ accepted: true });
+    await vi.advanceTimersByTimeAsync(750);
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 2_000 })).toEqual({ accepted: true });
+    await vi.advanceTimersByTimeAsync(999);
+    expect(repository.writes).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(repository.writes).toHaveLength(1);
+    expect(repository.writes[0]).toMatchObject({ slotId: 'slot-1', savedAt: 123 });
+    expect((await repository.loadSlot('slot-1'))?.state.cash.current).toBe(4_500);
+  });
+
+  it.each([
+    { speed: 1 as const, pulses: 120, elapsedRealMilliseconds: 250 },
+    { speed: 3 as const, pulses: 40, elapsedRealMilliseconds: 250 },
+  ])('saves once per elapsed game day at $speed× regardless of pulse count', async ({ speed, pulses, elapsedRealMilliseconds }) => {
+    const repository = new RecordingSaveRepository();
+    const initialState = createInitialGameState();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-2',
+      initialState: {
+        ...initialState,
+        time: { ...initialState.time, speed, lastRunningSpeed: speed },
+      },
+      now: () => 456,
+      random: () => 0,
+    });
+
+    for (let pulse = 0; pulse < pulses; pulse += 1) {
+      expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds })).toEqual({ accepted: true });
+    }
+    await Promise.resolve();
+
+    expect(runtime.getDisplayModel().elapsedGameHours).toBe(24);
+    expect(repository.writes).toHaveLength(1);
+    expect(repository.writes[0]).toMatchObject({ slotId: 'slot-2', savedAt: 456 });
+  });
+
+  it('discards debounced and not-yet-started queued saves when leaving for the main menu', async () => {
+    vi.useFakeTimers();
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-3',
+      initialState: createInitialGameState(),
+      random: () => 0,
+      developmentCheatsEnabled: true,
+    });
+
+    runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 });
+    runtime.discardPendingAutoSave();
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    expect(repository.writes).toHaveLength(0);
+
+    runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 });
+    runtime.discardPendingAutoSave();
+    await Promise.resolve();
+
+    expect(repository.writes).toHaveLength(0);
+  });
+
+  it('autosaves a confirmed domain command after its state is committed', async () => {
+    vi.useFakeTimers();
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      random: () => 0,
+    });
+
+    expect(runtime.dispatch({ type: 'research/start', researchId: 'tutorial-basic' }))
+      .toEqual({ accepted: false, reason: 'confirmation-required' });
+    expect(runtime.confirmPending()).toEqual({ accepted: true });
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(repository.writes).toHaveLength(1);
+    expect(repository.writes[0]?.state.research.activeResearch).toMatchObject({ researchId: 'tutorial-basic' });
+  });
+
+  it('persists bankruptcy immediately without also writing the crossed-day autosave', async () => {
+    const repository = new RecordingSaveRepository();
+    const initialState = createInitialGameState();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-2',
+      initialState: {
+        ...initialState,
+        cash: createCashState(0),
+        economy: {
+          ...initialState.economy,
+          activeLoans: [{
+            productId: 'small',
+            principal: 100,
+            billingDay: 4,
+            earliestRepaymentDate: { year: 2026, month: 1, day: 4, weekday: 'sunday' },
+            nextInterestDate: { year: 2026, month: 2, day: 4, weekday: 'wednesday' },
+            maturityDate: { year: 2026, month: 1, day: 4, weekday: 'sunday' },
+          }],
+        },
+      },
+      now: () => 789,
+      random: () => 0,
+    });
+
+    expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 }))
+      .toEqual({ accepted: true });
+    await Promise.resolve();
+
+    expect(runtime.getDisplayModel().status).toBe('bankrupt');
+    expect(repository.writes).toHaveLength(1);
+    expect(repository.writes[0]).toMatchObject({
+      slotId: 'slot-2',
+      savedAt: 789,
+      state: { status: 'bankrupt', endReason: 'bankruptcy' },
+    });
+  });
+
+  it('persists ending entry immediately and reuses that durable write for presentation', async () => {
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      random: () => 0,
+      developmentCheatsEnabled: true,
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/activate-ending' })).toEqual({ accepted: true });
+    await Promise.resolve();
+    expect(repository.writes).toHaveLength(1);
+    await runtime.persistEndState();
+
+    expect(repository.writes).toHaveLength(1);
+    expect(repository.writes[0]?.state).toMatchObject({ status: 'ending', endReason: 'singularity' });
+  });
+
   it('writes ending and completed snapshots only to the selected save slot', async () => {
     const repository = new InMemorySaveRepository();
     const activeOtherSlot = createInitialGameState();

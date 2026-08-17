@@ -46,6 +46,21 @@ describe('game time commands', () => {
     expect(executeGameTimeCommand(paused, { type: 'time/toggle-pause' }))
       .toMatchObject({ speed: 3, lastRunningSpeed: 3 });
   });
+
+  it.each([10, 20, 30] as const)(
+    'remembers the %d-times developer speed while paused',
+    (speed) => {
+      const accelerated = executeGameTimeCommand(createInitialGameTime(), {
+        type: 'time/set-speed',
+        speed,
+      });
+      const paused = executeGameTimeCommand(accelerated, { type: 'time/toggle-pause' });
+
+      expect(paused).toMatchObject({ speed: 0, lastRunningSpeed: speed });
+      expect(executeGameTimeCommand(paused, { type: 'time/toggle-pause' }))
+        .toMatchObject({ speed, lastRunningSpeed: speed });
+    },
+  );
 });
 
 describe('advanceGameTime', () => {
@@ -99,6 +114,23 @@ describe('advanceGameTime', () => {
     expect(threeSpeed.time.elapsedGameHours).toBe(oneSpeed.time.elapsedGameHours);
     expect(threeSpeed.events).toEqual(oneSpeed.events);
   });
+
+  it.each([10, 20, 30] as const)(
+    'advances simulation time at the %d-times developer speed',
+    (speed) => {
+      const oneSpeed = advanceGameTime(
+        executeGameTimeCommand(createInitialGameTime(), { type: 'time/set-speed', speed: 1 }),
+        30_000,
+      );
+      const accelerated = advanceGameTime(
+        executeGameTimeCommand(createInitialGameTime(), { type: 'time/set-speed', speed }),
+        30_000 / speed,
+      );
+
+      expect(accelerated.time.elapsedGameHours).toBe(oneSpeed.time.elapsedGameHours);
+      expect(accelerated.events).toEqual(oneSpeed.events);
+    },
+  );
 
   it('produces the same domain result when a day is split across render frames', () => {
     const runningTime = executeGameTimeCommand(createInitialGameTime(), {

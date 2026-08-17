@@ -7,7 +7,12 @@ const REAL_NANOSECONDS_PER_GAME_HOUR_AT_SPEED_ONE =
 const START_DATE = { year: 2026, month: 1, day: 3 } as const;
 const START_WEEKDAY_INDEX = 6;
 
-export type GameSpeed = 0 | 1 | 2 | 3;
+export const STANDARD_RUNNING_GAME_SPEEDS = [1, 2, 3] as const;
+export const DEVELOPER_RUNNING_GAME_SPEEDS = [10, 20, 30] as const;
+
+export type StandardRunningGameSpeed = typeof STANDARD_RUNNING_GAME_SPEEDS[number];
+export type DeveloperRunningGameSpeed = typeof DEVELOPER_RUNNING_GAME_SPEEDS[number];
+export type GameSpeed = 0 | StandardRunningGameSpeed | DeveloperRunningGameSpeed;
 export type RunningGameSpeed = Exclude<GameSpeed, 0>;
 export type Weekday =
   | 'sunday'

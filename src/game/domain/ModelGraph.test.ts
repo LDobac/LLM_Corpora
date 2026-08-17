@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createResearchState } from './Research';
-import { applyEditingModel, createModelBlockCatalog, createModelGraphState, getModelGraphDisplay, placeModelBlock, removeModelBlock } from './ModelGraph';
+import { applyEditingModel, createModelBlockCatalog, createModelGraphState, getMaximumResearchModelPerformance, getModelGraphDisplay, placeModelBlock, removeModelBlock } from './ModelGraph';
 
 const catalog = createModelBlockCatalog({
   slots: [
@@ -28,6 +28,32 @@ function place(state: ReturnType<typeof createModelGraphState>, blockId: string,
 }
 
 describe('model graph', () => {
+  it('derives each status-bar scale from a legal all-research build and its enhancements', () => {
+    const allResearch = {
+      costs: { amountsByContentId: {} },
+      definitionsById: {
+        complete: {
+          id: 'complete',
+          costContentId: 'research/complete',
+          requiredResearchPoints: 1,
+          prerequisiteIds: [],
+          rewards: [
+            ...Object.values(catalog.blocksById).map((block) => ({ type: 'unlock-content' as const, contentId: block.contentId })),
+            { type: 'enhance-content' as const, contentId: 'model-block/starter-core', enhancementId: 'core-v2' },
+          ],
+        },
+      },
+    };
+
+    expect(getMaximumResearchModelPerformance(catalog, allResearch)).toEqual({
+      quality: 6,
+      hallucinationRate: -1,
+      generationSpeed: 7,
+      contextWindow: 3,
+      serverLoad: 2,
+    });
+  });
+
   it('uses data-defined slots and blocks, and requires two sockets on every main block', () => {
     expect(getModelGraphDisplay(createModelGraphState(), unlocked, catalog).availableBlocks).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'starter-input', compatibleSlotIds: ['input'] })]));
     expect(() => createModelBlockCatalog({ slots: [{ id: 'input', kind: 'main', label: '입력' }, { id: 'core', kind: 'main', label: '핵심' }, { id: 'output', kind: 'main', label: '출력' }], blocks: [

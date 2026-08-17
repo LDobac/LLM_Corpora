@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_MODEL_BLOCK_CATALOG } from '../content/InitialGameContent';
 import type { ResearchTreeDisplayItem } from '../domain/Research';
-import { createResearchRewardLabel, createResearchTreeRewardLabels } from './ResearchRewardPresentation';
+import { createResearchRewardLabel, createResearchRewardPresentation, createResearchTreeRewardLabels } from './ResearchRewardPresentation';
 
 describe('research reward presentation', () => {
   it('projects an unlocked model block as a player-facing label with its direct stats', () => {
@@ -13,6 +13,20 @@ describe('research reward presentation', () => {
 
     expect(label).toBe('기초 토큰 표현 해금 (품질 +1 · 문맥 +1)');
     expect(label).not.toContain('model-block/');
+  });
+
+  it('separates a reward title from direct model stat changes for visual emphasis', () => {
+    expect(createResearchRewardPresentation(
+      { type: 'unlock-content', contentId: 'model-block/starter-input' },
+      INITIAL_MODEL_BLOCK_CATALOG,
+      '기초 모델 구성',
+    )).toEqual({
+      title: '기초 토큰 표현 해금',
+      statChanges: [
+        { label: '품질', value: '+1' },
+        { label: '문맥', value: '+1' },
+      ],
+    });
   });
 
   it('projects an enhancement as its research name and exact stat deltas', () => {
@@ -60,5 +74,15 @@ describe('research reward presentation', () => {
       { id: 'renamed-main-gateway', unlocksMainBlock: true },
       { id: 'supporting-upgrade', unlocksMainBlock: false },
     ]);
+    expect(projected[0]?.rewardPresentations?.[0]).toEqual({
+      title: '경량 Transformer 해금',
+      statChanges: [
+        { label: '품질', value: '+2' },
+        { label: '환각률', value: '+1' },
+        { label: '생성 속도', value: '+3' },
+        { label: '문맥', value: '-1' },
+        { label: '서버 부담', value: '+0.25' },
+      ],
+    });
   });
 });
