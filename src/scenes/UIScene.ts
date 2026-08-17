@@ -22,6 +22,7 @@ import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { Button } from '../ui/Button';
 import { DockButton } from '../ui/DockButton';
+import { createDeveloperCheatButtonLayout } from '../ui/DeveloperCheatPresentation';
 import {
   createStatusBarPresentation,
   createStatusBarInputFromDisplayModel,
@@ -73,7 +74,16 @@ import {
 } from '../ui/SystemWorkspacePresentation';
 import { createFacilityWorkspaceLayout, createServerWorkspaceLayout } from '../ui/SystemWorkspaceLayout';
 import { createUiIcon } from '../ui/UiIcon';
-import { shouldHandleTimeToggleShortcut, TIME_STOP_BUTTON_ICON } from '../ui/TimeControlPresentation';
+import {
+  createTimeControlLayout,
+  shouldHandleTimeToggleShortcut,
+  TIME_CONTROL_Y,
+  TIME_SPEED_BUTTON_HEIGHT,
+  TIME_SPEED_BUTTON_WIDTH,
+  TIME_STOP_BUTTON_HEIGHT,
+  TIME_STOP_BUTTON_ICON,
+  TIME_STOP_BUTTON_WIDTH,
+} from '../ui/TimeControlPresentation';
 import { UI_THEME } from '../ui/UiTheme';
 import { WorkspaceActionButton } from '../ui/WorkspaceActionButton';
 import {
@@ -368,6 +378,7 @@ export class UIScene extends Phaser.Scene {
       else this.renderSystemWorkspace(root, view);
     }
     this.renderTopBar(root, view);
+    this.renderTimeControls(root, view);
     this.renderBottomDock(root);
     if (view.developmentCheatsEnabled && !this.workspaceOpen) this.renderCheatMenu(root, view);
     if (view.pendingConfirmation !== null) this.renderConfirmation(root, view);
@@ -719,10 +730,14 @@ export class UIScene extends Phaser.Scene {
 
     this.renderResearchWorkforceMetric(root, statusInput);
 
-    this.button(root, 1060, 40, TIME_STOP_BUTTON_ICON, () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', 42, 34);
-    ([1, 2, 3] as const).forEach((speed, index) => this.button(root, 1114 + index * 51, 40, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', 44, 34));
-
     if (this.calendarOpen) this.renderCalendarOverlay(root, view);
+  }
+
+  private renderTimeControls(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+    const layout = createTimeControlLayout(GAME_WIDTH);
+    root.add(new OverlaySurface(this, layout.surface.x, layout.surface.y, layout.surface.width, layout.surface.height));
+    this.button(root, layout.stopButtonX, TIME_CONTROL_Y, TIME_STOP_BUTTON_ICON, () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', TIME_STOP_BUTTON_WIDTH, TIME_STOP_BUTTON_HEIGHT);
+    ([1, 2, 3] as const).forEach((speed, index) => this.button(root, layout.speedButtonXs[index], TIME_CONTROL_Y, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', TIME_SPEED_BUTTON_WIDTH, TIME_SPEED_BUTTON_HEIGHT));
   }
 
   private renderResearchWorkforceMetric(
@@ -1742,7 +1757,8 @@ export class UIScene extends Phaser.Scene {
   }
 
   private renderCheatMenu(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    this.button(root, 1210, 92, 'DEV', () => { this.cheatPanelOpen = !this.cheatPanelOpen; this.render(); }, 'danger', 64, 24);
+    const buttonLayout = createDeveloperCheatButtonLayout(GAME_WIDTH, GAME_HEIGHT);
+    this.button(root, buttonLayout.x, buttonLayout.y, 'DEV', () => { this.cheatPanelOpen = !this.cheatPanelOpen; this.render(); }, 'danger', buttonLayout.width, buttonLayout.height);
     if (!this.cheatPanelOpen) return;
     const panel = new Panel(this, 1140, 246, 270, 274, 0.98);
     root.add(panel);
