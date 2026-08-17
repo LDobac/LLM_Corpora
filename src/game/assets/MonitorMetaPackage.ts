@@ -2,7 +2,7 @@ import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
 export const MONITOR_META_MANIFEST_URL = '/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json';
 export const MONITOR_META_MANIFEST_CACHE_KEY = 'llm.monitor-meta::manifest::monitor-meta-r01';
-export const MONITOR_META_MANIFEST_SHA256 = 'C0BE488E8D52A41E6C5A11579CAF0D618A975EC2089F4C29AA971CE69C338133';
+export const MONITOR_META_MANIFEST_SHA256 = 'A3E10791E897D7106D59DFBB96A17B847EB7F77FB9A08BD09879BCB64B923D2E';
 export const MONITOR_META_PACKAGE_REGISTRY_KEY = 'monitor-meta-runtime-package';
 
 export const MONITOR_META_VIEW_IDS = ['monitor-close', 'monitor-mid', 'room-wide'] as const;
@@ -67,14 +67,31 @@ const AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FC
 const VIEW_ROLES: Readonly<Record<MonitorMetaViewId, string>> = {
   'monitor-close': 'title-and-screen-threshold',
   'monitor-mid': 'entry-ending-transition-bridge',
-  'room-wide': 'dark-observation-room-reveal',
+  'room-wide': 'bright-starter-home-workstation-reveal',
 };
+
+const HOME_OFFICE_REQUIRED_CUES = [
+  'starter-personal-pc-desk-form',
+  'side-desktop-tower',
+  'empty-chair',
+  'adjacent-compact-rack',
+  'warm-paneled-home-shell',
+] as const;
+
+const HOME_OFFICE_PALETTE = [
+  'warm-cream',
+  'light-natural-wood',
+  'home-tile',
+  'sage',
+  'steel-blue',
+  'monitor-cyan',
+] as const;
 
 export function parseMonitorMetaPackage(value: unknown): MonitorMetaPackage {
   const root = object(value, 'monitor meta manifest');
   exactKeys(root, [
     'schemaVersion', 'recordType', 'packageRevision', 'status', 'authoritySha256', 'logicalCanvas1x',
-    'qualityTiers', 'cameraPath', 'proceduralOverlay', 'views', 'source',
+    'qualityTiers', 'cameraPath', 'proceduralOverlay', 'environmentDesign', 'bezelGeometry', 'views', 'source',
   ], 'monitor meta manifest');
   literal(root.schemaVersion, '1.0.0', 'schemaVersion');
   literal(root.recordType, 'monitor-meta-package', 'recordType');
@@ -85,6 +102,8 @@ export function parseMonitorMetaPackage(value: unknown): MonitorMetaPackage {
   parseQualityTiers(root.qualityTiers);
   parseCameraPath(root.cameraPath);
   parseProceduralOverlay(root.proceduralOverlay);
+  parseEnvironmentDesign(root.environmentDesign);
+  parseBezelGeometry(root.bezelGeometry);
   parseSource(root.source);
 
   if (!Array.isArray(root.views)) throw new Error('Monitor meta views must be an array.');
@@ -193,6 +212,75 @@ function parseProceduralOverlay(value: unknown): void {
   literal(record.clipRegion, 'screenRect1x', 'proceduralOverlay.clipRegion');
   literal(record.uiRegion, 'safeAreaRect1x', 'proceduralOverlay.uiRegion');
   tuple(record.recommendedLayers, ['blue-black-signal', 'static-noise', 'scanlines', 'chromatic-drift', 'title-ui'], 'proceduralOverlay.recommendedLayers');
+}
+
+function parseEnvironmentDesign(value: unknown): void {
+  const record = object(value, 'environmentDesign');
+  exactKeys(record, [
+    'setting', 'recognitionPriority', 'monitorRole', 'observerCue', 'humanPresence',
+    'readableText', 'requiredCues', 'palette', 'spatialComposition', 'lightingDesign',
+    'continuityReference',
+  ], 'environmentDesign');
+  literal(record.setting, 'bright-warm-starter-home-office', 'environmentDesign.setting');
+  literal(record.recognitionPriority, 'first-pass-broad-silhouettes', 'environmentDesign.recognitionPriority');
+  literal(record.monitorRole, 'physical-counterpart-of-founder-workstation', 'environmentDesign.monitorRole');
+  literal(record.observerCue, 'empty-chair-facing-starter-workstation', 'environmentDesign.observerCue');
+  literal(record.humanPresence, 'absent', 'environmentDesign.humanPresence');
+  literal(record.readableText, false, 'environmentDesign.readableText');
+  tuple(record.requiredCues, HOME_OFFICE_REQUIRED_CUES, 'environmentDesign.requiredCues');
+  tuple(record.palette, HOME_OFFICE_PALETTE, 'environmentDesign.palette');
+
+  const spatial = object(record.spatialComposition, 'environmentDesign.spatialComposition');
+  exactKeys(spatial, ['rackSide', 'relationVisibleInViews', 'scaleAuthority', 'ratioContracts'], 'environmentDesign.spatialComposition');
+  literal(spatial.rackSide, 'screen-left-of-workstation', 'environmentDesign.spatialComposition.rackSide');
+  tuple(spatial.relationVisibleInViews, ['monitor-mid', 'room-wide'], 'environmentDesign.spatialComposition.relationVisibleInViews');
+  literal(spatial.scaleAuthority, 'starter-home-runtime-assets', 'environmentDesign.spatialComposition.scaleAuthority');
+  const ratios = object(spatial.ratioContracts, 'environmentDesign.spatialComposition.ratioContracts');
+  exactKeys(ratios, [
+    'rackWidthToDeskWidth', 'rackHeightToDesktopTowerHeight', 'rackTopToMonitorTop',
+    'monitorWidthToDeskWidth', 'chairSeatTopToDeskTop', 'chairBackTopToDeskTop',
+  ], 'environmentDesign.spatialComposition.ratioContracts');
+  tuple(ratios.rackWidthToDeskWidth, [0.45, 0.60], 'environmentDesign.spatialComposition.ratioContracts.rackWidthToDeskWidth');
+  tuple(ratios.rackHeightToDesktopTowerHeight, [2.2, 2.9], 'environmentDesign.spatialComposition.ratioContracts.rackHeightToDesktopTowerHeight');
+  tuple(ratios.rackTopToMonitorTop, [1.15, 1.45], 'environmentDesign.spatialComposition.ratioContracts.rackTopToMonitorTop');
+  tuple(ratios.monitorWidthToDeskWidth, [0.30, 0.45], 'environmentDesign.spatialComposition.ratioContracts.monitorWidthToDeskWidth');
+  tuple(ratios.chairSeatTopToDeskTop, [0.45, 0.55], 'environmentDesign.spatialComposition.ratioContracts.chairSeatTopToDeskTop');
+  tuple(ratios.chairBackTopToDeskTop, [0.95, 1.15], 'environmentDesign.spatialComposition.ratioContracts.chairBackTopToDeskTop');
+
+  const lighting = object(record.lightingDesign, 'environmentDesign.lightingDesign');
+  exactKeys(lighting, ['mode', 'windowState', 'exposureEv', 'blackScreenRemainsUnlit'], 'environmentDesign.lightingDesign');
+  literal(lighting.mode, 'bright-warm-starter-home', 'environmentDesign.lightingDesign.mode');
+  literal(lighting.windowState, 'soft-daylight', 'environmentDesign.lightingDesign.windowState');
+  literal(lighting.exposureEv, -0.25, 'environmentDesign.lightingDesign.exposureEv');
+  literal(lighting.blackScreenRemainsUnlit, true, 'environmentDesign.lightingDesign.blackScreenRemainsUnlit');
+
+  const continuity = object(record.continuityReference, 'environmentDesign.continuityReference');
+  exactKeys(continuity, ['facilityId', 'fixedItems', 'formPackages', 'interpretation'], 'environmentDesign.continuityReference');
+  literal(continuity.facilityId, 'home', 'environmentDesign.continuityReference.facilityId');
+  tuple(continuity.fixedItems, ['home-personal-pc-desk:o000@(0,0)', 'home-compact-rack:o000@(0,2)'], 'environmentDesign.continuityReference.fixedItems');
+  tuple(continuity.formPackages, ['personal-pc-desk-r02', 'compact-rack-c3-b-r01p02'], 'environmentDesign.continuityReference.formPackages');
+  literal(continuity.interpretation, 'real-world-counterpart-not-exact-copy', 'environmentDesign.continuityReference.interpretation');
+}
+
+function parseBezelGeometry(value: unknown): void {
+  const record = object(value, 'bezelGeometry');
+  exactKeys(record, [
+    'construction', 'objectName', 'cornerJoin', 'continuousCorners', 'innerBoundsWorld',
+    'railWidthWorld', 'depthWorld', 'centerY',
+  ], 'bezelGeometry');
+  literal(record.construction, 'single-continuous-rectangular-ring', 'bezelGeometry.construction');
+  literal(record.objectName, 'Bezel_Continuous_Rail', 'bezelGeometry.objectName');
+  literal(record.cornerJoin, 'coplanar-continuous', 'bezelGeometry.cornerJoin');
+  tuple(record.continuousCorners, ['top-left', 'top-right', 'bottom-right', 'bottom-left'], 'bezelGeometry.continuousCorners');
+  const bounds = object(record.innerBoundsWorld, 'bezelGeometry.innerBoundsWorld');
+  exactKeys(bounds, ['left', 'right', 'bottom', 'top'], 'bezelGeometry.innerBoundsWorld');
+  literal(bounds.left, -0.22, 'bezelGeometry.innerBoundsWorld.left');
+  literal(bounds.right, 0.22, 'bezelGeometry.innerBoundsWorld.right');
+  literal(bounds.bottom, 1.096311111, 'bezelGeometry.innerBoundsWorld.bottom');
+  literal(bounds.top, 1.343688889, 'bezelGeometry.innerBoundsWorld.top');
+  literal(record.railWidthWorld, 0.022, 'bezelGeometry.railWidthWorld');
+  literal(record.depthWorld, 0.012, 'bezelGeometry.depthWorld');
+  literal(record.centerY, -0.075, 'bezelGeometry.centerY');
 }
 
 function parseView(value: unknown, context: string): MonitorMetaView {

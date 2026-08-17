@@ -85,12 +85,18 @@ describe('monitor presentation', () => {
     expect(entry.to.x).toBeCloseTo(640 - 640 * entry.to.scale, 6);
     expect(entry.to.y).toBeCloseTo(360 - 360 * entry.to.scale, 6);
     expect(entry.timeline).toEqual({
-      interfaceFadeDurationMs: 180,
-      staticSurgeDurationMs: 240,
-      zoomDelayMs: 90,
-      zoomDurationMs: 920,
-      settleDurationMs: 110,
-      totalDurationMs: 1120,
+      interfaceFade: { startMs: 0, endMs: 180, durationMs: 180 },
+      staticSurge: { startMs: 0, endMs: 240, durationMs: 240 },
+      zoom: { startMs: 90, endMs: 1010, durationMs: 920 },
+      fullStatic: { startMs: 1010, endMs: 1170, durationMs: 160 },
+      staticFadeOut: { startMs: 1170, endMs: 1990, durationMs: 820 },
+      inGameFadeIn: { startMs: 1170, endMs: 1990, durationMs: 820 },
+      completionAtMs: 1990,
+      totalDurationMs: 1990,
     });
+    expect(entry.timeline.staticFadeOut.durationMs).toBeGreaterThanOrEqual(700);
+    expect(entry.timeline.staticFadeOut.durationMs).toBeLessThanOrEqual(900);
+    expect(entry.timeline.inGameFadeIn).toEqual(entry.timeline.staticFadeOut);
+    expect(entry.timeline.completionAtMs).toBe(entry.timeline.staticFadeOut.endMs);
   });
 });

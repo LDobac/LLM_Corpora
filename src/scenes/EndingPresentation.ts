@@ -8,15 +8,15 @@ import {
 } from '../game/assets/MonitorMetaPackage';
 
 export const ENDING_PRESENTATION_TIMING = {
-  firstTargetDelayMs: 140,
-  targetDurationMs: 220,
-  preferredTargetStaggerMs: 110,
-  maximumTargetStaggerSpanMs: 4_000,
-  shadowFadeDurationMs: 200,
-  staticFadeDurationMs: 760,
-  monitorRevealDurationMs: 900,
-  roomRevealDurationMs: 1_050,
-  powerOffHoldDurationMs: 440,
+  uiExitDurationMs: 700,
+  targetDurationMs: 700,
+  targetStaggerMs: 700,
+  shadowFadeDurationMs: 700,
+  staticFadeDurationMs: 3_000,
+  monitorRevealDurationMs: 4_000,
+  roomRevealDurationMs: 6_000,
+  powerOffHoldDurationMs: 2_000,
+  endingFadeOutDurationMs: 3_000,
 } as const;
 
 export type EndingTargetKind =
@@ -76,6 +76,7 @@ export interface EndingMonitorAssetPlan {
 export interface EndingSequencePresentation {
   readonly targets: readonly EndingTargetCue[];
   readonly timeline: {
+    readonly uiExit: EndingTimelinePhase;
     readonly objectVanish: EndingTimelinePhase;
     readonly shadowFade: EndingTimelinePhase;
     readonly staticFade: EndingTimelinePhase;
@@ -118,15 +119,10 @@ export function createEndingSequencePresentation(
 
   const orderedSources = [...sources].sort(compareEndingTargetSources);
   const targetCount = orderedSources.length;
-  const staggerMs = targetCount <= 1
-    ? 0
-    : Math.min(
-        ENDING_PRESENTATION_TIMING.preferredTargetStaggerMs,
-        ENDING_PRESENTATION_TIMING.maximumTargetStaggerSpanMs / (targetCount - 1),
-      );
-  const objectVanishStartMs = targetCount === 0 ? 0 : ENDING_PRESENTATION_TIMING.firstTargetDelayMs;
+  const uiExit = phase(0, ENDING_PRESENTATION_TIMING.uiExitDurationMs);
+  const objectVanishStartMs = uiExit.endMs;
   const targets = orderedSources.map((source, index): EndingTargetCue => {
-    const startMs = objectVanishStartMs + staggerMs * index;
+    const startMs = objectVanishStartMs + ENDING_PRESENTATION_TIMING.targetStaggerMs * index;
     return {
       ...source,
       index,
@@ -135,10 +131,10 @@ export function createEndingSequencePresentation(
       durationMs: ENDING_PRESENTATION_TIMING.targetDurationMs,
     };
   });
-  const objectVanishEndMs = targets.at(-1)?.endMs ?? 0;
+  const objectVanishEndMs = targets.at(-1)?.endMs ?? objectVanishStartMs;
   const objectVanish = phase(objectVanishStartMs, objectVanishEndMs);
   const shadowFade = targetCount === 0
-    ? phase(0, 0)
+    ? phase(objectVanishStartMs, objectVanishStartMs)
     : phase(
         objectVanish.startMs,
         Math.min(objectVanish.endMs, objectVanish.startMs + ENDING_PRESENTATION_TIMING.shadowFadeDurationMs),
@@ -150,6 +146,7 @@ export function createEndingSequencePresentation(
   return {
     targets,
     timeline: {
+      uiExit,
       objectVanish,
       shadowFade,
       staticFade,

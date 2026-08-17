@@ -3,6 +3,7 @@ import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract
 export const MONITOR_META_ROOM_PACKAGE_REVISION = 'monitor-meta-r01';
 export const MONITOR_STATIC_REFRESH_MS = 52;
 export const MONITOR_STATIC_SEGMENT_COUNT = 54;
+export const MONITOR_ENTRY_FADE_EASE = 'Sine.easeInOut';
 
 export const MONITOR_META_ROOM_TEXTURE_KEYS: Readonly<Record<RuntimeAssetResolution, string>> = {
   '1x': 'llm.presentation::monitor-meta/room::monitor-meta-r01::1x',
@@ -19,6 +20,15 @@ export const MONITOR_META_ROOM_SCREEN_APERTURE_1X = {
 const MONITOR_LOGICAL_WIDTH = 1280;
 const MONITOR_LOGICAL_HEIGHT = 720;
 const MONITOR_ENTRY_OVERSCAN = 1.08;
+
+export const MONITOR_ENTRY_TIMING = {
+  interfaceFadeDurationMs: 180,
+  staticSurgeDurationMs: 240,
+  zoomDelayMs: 90,
+  zoomDurationMs: 920,
+  fullStaticHoldDurationMs: 160,
+  staticFadeOutDurationMs: 820,
+} as const;
 
 export interface MonitorRectangle {
   readonly x: number;
@@ -52,6 +62,12 @@ export interface MonitorStaticFrame {
   readonly segments: readonly MonitorStaticSegment[];
 }
 
+export interface MonitorTimelinePhase {
+  readonly startMs: number;
+  readonly endMs: number;
+  readonly durationMs: number;
+}
+
 export interface MonitorStaticSequence {
   next(aperture: MonitorRectangle, segmentCount?: number): MonitorStaticFrame | null;
   stop(): void;
@@ -62,13 +78,19 @@ export interface MonitorEntryPresentation {
   readonly from: { readonly x: number; readonly y: number; readonly scale: 1 };
   readonly to: { readonly x: number; readonly y: number; readonly scale: number };
   readonly timeline: {
-    readonly interfaceFadeDurationMs: 180;
-    readonly staticSurgeDurationMs: 240;
-    readonly zoomDelayMs: 90;
-    readonly zoomDurationMs: 920;
-    readonly settleDurationMs: 110;
-    readonly totalDurationMs: 1120;
+    readonly interfaceFade: MonitorTimelinePhase;
+    readonly staticSurge: MonitorTimelinePhase;
+    readonly zoom: MonitorTimelinePhase;
+    readonly fullStatic: MonitorTimelinePhase;
+    readonly staticFadeOut: MonitorTimelinePhase;
+    readonly inGameFadeIn: MonitorTimelinePhase;
+    readonly completionAtMs: number;
+    readonly totalDurationMs: number;
   };
+}
+
+export interface InGameEntryTransitionData {
+  readonly entryFadeInDurationMs?: number;
 }
 
 const MONITOR_ROOM_ASSETS: Readonly<Record<RuntimeAssetResolution, MonitorRoomAsset>> = {
@@ -165,6 +187,12 @@ export function createMonitorStaticSequence(initialSeed: number): MonitorStaticS
 export function createMonitorEntryPresentation(width: number, height: number): MonitorEntryPresentation {
   const screen = getMonitorScreenGeometry(width, height);
   const targetScale = Math.max(width / screen.aperture.width, height / screen.aperture.height) * MONITOR_ENTRY_OVERSCAN;
+  const interfaceFade = phase(0, MONITOR_ENTRY_TIMING.interfaceFadeDurationMs);
+  const staticSurge = phase(0, MONITOR_ENTRY_TIMING.staticSurgeDurationMs);
+  const zoom = phase(MONITOR_ENTRY_TIMING.zoomDelayMs, MONITOR_ENTRY_TIMING.zoomDelayMs + MONITOR_ENTRY_TIMING.zoomDurationMs);
+  const fullStatic = phase(zoom.endMs, zoom.endMs + MONITOR_ENTRY_TIMING.fullStaticHoldDurationMs);
+  const staticFadeOut = phase(fullStatic.endMs, fullStatic.endMs + MONITOR_ENTRY_TIMING.staticFadeOutDurationMs);
+  const inGameFadeIn = phase(staticFadeOut.startMs, staticFadeOut.endMs);
   return {
     from: { x: 0, y: 0, scale: 1 },
     to: {
@@ -173,12 +201,18 @@ export function createMonitorEntryPresentation(width: number, height: number): M
       scale: targetScale,
     },
     timeline: {
-      interfaceFadeDurationMs: 180,
-      staticSurgeDurationMs: 240,
-      zoomDelayMs: 90,
-      zoomDurationMs: 920,
-      settleDurationMs: 110,
-      totalDurationMs: 1120,
+      interfaceFade,
+      staticSurge,
+      zoom,
+      fullStatic,
+      staticFadeOut,
+      inGameFadeIn,
+      completionAtMs: staticFadeOut.endMs,
+      totalDurationMs: staticFadeOut.endMs,
     },
   };
+}
+
+function phase(startMs: number, endMs: number): MonitorTimelinePhase {
+  return { startMs, endMs, durationMs: endMs - startMs };
 }

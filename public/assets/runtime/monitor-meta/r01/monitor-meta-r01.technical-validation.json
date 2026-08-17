@@ -19,14 +19,22 @@
     "strictCloseMidWideDistances": true,
     "proceduralUiAndStaticNotBaked": true,
     "blackAndLiveBytesDiffer": true,
+    "singleContinuousBezelRail": true,
+    "homeOfficeCueObjectsPresent": true,
+    "homeOfficeSemanticContract": true,
+    "rackScreenLeftInEveryVisibleAuthoredView": true,
+    "starterLayoutClearScreenAperture": true,
+    "starterHomeLayoutMatchesReference": true,
+    "rackVerticalStructureScaledExactly": true,
+    "noReadableTextOrVisiblePerson": true,
     "sourceBlendPreserved": true,
     "canonicalAuthorityRecorded": true,
     "imageGenerationNotUsed": true
   },
   "summary": {
-    "passed": 18,
+    "passed": 26,
     "failed": 0,
-    "total": 18
+    "total": 26
   },
   "titleApertureCalibration": {
     "expectedScreenQuad1x": [
@@ -49,44 +57,44 @@
     ],
     "measuredScreenQuad1x": [
       [
-        189.999905,
-        106.999841
+        189.999962,
+        107.000098
       ],
       [
-        1090.000076,
-        106.999841
+        1090.0,
+        107.000098
       ],
       [
-        1090.000076,
-        612.999934
+        1090.0,
+        613.000331
       ],
       [
-        189.999905,
-        612.999934
+        189.999962,
+        613.000331
       ]
     ],
-    "maxErrorPixels1x": 0.000159,
-    "calibratedCloseDistance": 6.33998704
+    "maxErrorPixels1x": 0.000331,
+    "calibratedCloseDistance": 0.888135701
   },
   "cameraViews": {
     "monitor-close": {
-      "distance": 6.339987,
+      "distance": 0.888136,
       "screenQuadMeasured1x": [
         [
-          189.999905,
-          106.999841
+          189.999962,
+          107.000098
         ],
         [
-          1090.000076,
-          106.999841
+          1090.0,
+          107.000098
         ],
         [
-          1090.000076,
-          612.999934
+          1090.0,
+          613.000331
         ],
         [
-          189.999905,
-          612.999934
+          189.999962,
+          613.000331
         ]
       ],
       "screenRectManifest1x": {
@@ -97,58 +105,202 @@
       }
     },
     "monitor-mid": {
-      "distance": 9.82698,
+      "distance": 3.552543,
       "screenQuadMeasured1x": [
         [
-          349.986725,
-          196.947999
+          529.314728,
+          297.770562
         ],
         [
-          930.013275,
-          196.947999
+          750.685272,
+          297.770562
         ],
         [
-          930.013275,
-          523.051786
+          750.685272,
+          422.230039
         ],
         [
-          349.986725,
-          523.051786
+          529.314728,
+          422.230039
         ]
       ],
       "screenRectManifest1x": {
-        "x": 349.987,
-        "y": 196.948,
-        "width": 580.026,
-        "height": 326.104
+        "x": 529.315,
+        "y": 297.771,
+        "width": 221.37,
+        "height": 124.459
       }
     },
     "room-wide": {
-      "distance": 16.166967,
+      "distance": 6.21695,
       "screenQuadMeasured1x": [
         [
-          463.851242,
-          260.965548
+          576.896706,
+          324.522228
         ],
         [
-          816.148758,
-          260.965548
+          703.103333,
+          324.522228
         ],
         [
-          816.148758,
-          459.03501
+          703.103333,
+          395.478394
         ],
         [
-          463.851242,
-          459.03501
+          576.896706,
+          395.478394
         ]
       ],
       "screenRectManifest1x": {
-        "x": 463.851,
-        "y": 260.966,
-        "width": 352.298,
-        "height": 198.069
+        "x": 576.897,
+        "y": 324.522,
+        "width": 126.206,
+        "height": 70.956
       }
+    }
+  },
+  "spatialCompositionViews": {
+    "monitor-close": {
+      "rackCenterX1x": -1404.682,
+      "workstationCenterX1x": 640.0,
+      "rackVisible": false,
+      "workstationVisible": false,
+      "rackIsScreenLeft": true
+    },
+    "monitor-mid": {
+      "rackCenterX1x": 50.977,
+      "workstationCenterX1x": 640.0,
+      "rackVisible": true,
+      "workstationVisible": true,
+      "rackIsScreenLeft": true
+    },
+    "room-wide": {
+      "rackCenterX1x": 295.929,
+      "workstationCenterX1x": 640.0,
+      "rackVisible": true,
+      "workstationVisible": true,
+      "rackIsScreenLeft": true
+    }
+  },
+  "bezelGeometry": {
+    "construction": "single-continuous-rectangular-ring",
+    "objectName": "Bezel_Continuous_Rail",
+    "cornerJoin": "coplanar-continuous",
+    "continuousCorners": [
+      "top-left",
+      "top-right",
+      "bottom-right",
+      "bottom-left"
+    ],
+    "innerBoundsWorld": {
+      "left": -0.22,
+      "right": 0.22,
+      "bottom": 1.096311111,
+      "top": 1.343688889
+    },
+    "railWidthWorld": 0.022,
+    "depthWorld": 0.012,
+    "centerY": -0.075,
+    "vertexCount": 16,
+    "quadCount": 16
+  },
+  "environmentDesign": {
+    "setting": "bright-warm-starter-home-office",
+    "recognitionPriority": "first-pass-broad-silhouettes",
+    "monitorRole": "physical-counterpart-of-founder-workstation",
+    "observerCue": "empty-chair-facing-starter-workstation",
+    "humanPresence": "absent",
+    "readableText": false,
+    "requiredCues": [
+      "starter-personal-pc-desk-form",
+      "side-desktop-tower",
+      "empty-chair",
+      "adjacent-compact-rack",
+      "warm-paneled-home-shell"
+    ],
+    "palette": [
+      "warm-cream",
+      "light-natural-wood",
+      "home-tile",
+      "sage",
+      "steel-blue",
+      "monitor-cyan"
+    ],
+    "spatialComposition": {
+      "rackSide": "screen-left-of-workstation",
+      "relationVisibleInViews": [
+        "monitor-mid",
+        "room-wide"
+      ],
+      "scaleAuthority": "starter-home-runtime-assets",
+      "ratioContracts": {
+        "rackWidthToDeskWidth": [
+          0.45,
+          0.6
+        ],
+        "rackHeightToDesktopTowerHeight": [
+          2.2,
+          2.9
+        ],
+        "rackTopToMonitorTop": [
+          1.15,
+          1.45
+        ],
+        "monitorWidthToDeskWidth": [
+          0.3,
+          0.45
+        ],
+        "chairSeatTopToDeskTop": [
+          0.45,
+          0.55
+        ],
+        "chairBackTopToDeskTop": [
+          0.95,
+          1.15
+        ]
+      }
+    },
+    "lightingDesign": {
+      "mode": "bright-warm-starter-home",
+      "windowState": "soft-daylight",
+      "exposureEv": -0.25,
+      "blackScreenRemainsUnlit": true
+    },
+    "continuityReference": {
+      "facilityId": "home",
+      "fixedItems": [
+        "home-personal-pc-desk:o000@(0,0)",
+        "home-compact-rack:o000@(0,2)"
+      ],
+      "formPackages": [
+        "personal-pc-desk-r02",
+        "compact-rack-c3-b-r01p02"
+      ],
+      "interpretation": "real-world-counterpart-not-exact-copy"
+    },
+    "cueObjects": {
+      "starter-personal-pc-desk-form": [
+        "HomeOffice_Desk_Top",
+        "HomeOffice_Starter_Desk_Pedestal"
+      ],
+      "side-desktop-tower": [
+        "HomeOffice_PC_Tower_Chassis",
+        "HomeOffice_PC_Tower_Front"
+      ],
+      "empty-chair": [
+        "HomeOffice_Empty_Chair_Back",
+        "HomeOffice_Empty_Chair_Seat"
+      ],
+      "adjacent-compact-rack": [
+        "HomeOffice_Compact_Rack_Chassis",
+        "HomeOffice_Compact_Rack_Front"
+      ],
+      "warm-paneled-home-shell": [
+        "HomeOffice_Back_Wall",
+        "HomeOffice_Window_Day_Glass",
+        "HomeOffice_Light_Wood_Floor",
+        "HomeOffice_Home_Tile_00"
+      ]
     }
   },
   "images": [
@@ -165,7 +317,7 @@
         720
       ],
       "dimensionsMatch": true,
-      "sha256": "79AFAD5ABF225CE22EFAE75B255153E8081B2FEFBDE4E782A39A0730E3C557CA",
+      "sha256": "AF1A394207DA2BAA00A90E812ED0D5BCF8E2B74B86503D6287587440EF70FC85",
       "manifestSha256Match": true
     },
     {
@@ -181,7 +333,7 @@
         1440
       ],
       "dimensionsMatch": true,
-      "sha256": "95920191793DFBAFBB070D5FE3703A58079A9243985E0E7DBDBE6CFF78CCDB20",
+      "sha256": "2F316B5EBC75FE8352512A9C41452420CAD0FD11003A13E2FA1DDE8AE5360371",
       "manifestSha256Match": true
     },
     {
@@ -197,7 +349,7 @@
         720
       ],
       "dimensionsMatch": true,
-      "sha256": "E1B257AA5A2C8CAE91B665292034CABC40E7D73E2E5581BB925EC39BEF2A09B2",
+      "sha256": "22697F71A48E2212E02A003FB15969956A6646EAF7467D398B294650E904803C",
       "manifestSha256Match": true
     },
     {
@@ -213,7 +365,7 @@
         1440
       ],
       "dimensionsMatch": true,
-      "sha256": "A9C6B057E98D0CC16120904D5F2B828AD67D02CA65BA68893000BBE386CDDB29",
+      "sha256": "BD392D7CE6EAB5EB5BAA6136ED2669601345469D0799EA5B9FF3CBBAD6781A8A",
       "manifestSha256Match": true
     },
     {
@@ -229,7 +381,7 @@
         720
       ],
       "dimensionsMatch": true,
-      "sha256": "E7490DE631E30CFCA1A8D44BC46E814B6315D3185BC0AED31D54B6B6F5F7E39C",
+      "sha256": "5DEC74E26C63A32D1C500C9AB65CEFE0CC479DE298B3D7F1017F2FEFEFEC3008",
       "manifestSha256Match": true
     },
     {
@@ -245,7 +397,7 @@
         1440
       ],
       "dimensionsMatch": true,
-      "sha256": "2CA574D5DCA843445FBD8E494BF30AAE54F8F6E1B63C930E257C0AAE3C351029",
+      "sha256": "624B5BFABBF372B680E275A70707C9120AD2154BB18AD239C75EE771E6E6131F",
       "manifestSha256Match": true
     },
     {
@@ -261,7 +413,7 @@
         720
       ],
       "dimensionsMatch": true,
-      "sha256": "F68C3E67AC45E6754FC4C9821EA6C34C0652E4E024CA7B6AE2A4D93C26BD9A04",
+      "sha256": "D933BC991B4E58A9E311491E53CA739499C2DEA1C7B2F43EA9AF9967227AE96B",
       "manifestSha256Match": true
     },
     {
@@ -277,7 +429,7 @@
         1440
       ],
       "dimensionsMatch": true,
-      "sha256": "73E3DA08156939ABB015D203C285B66D8797C55DB65C52A4AA3B9759190576E3",
+      "sha256": "C4F4C0720E4E80F8D83960E8FAD15F2FFEA046D1E8109140F5E730C228B64C09",
       "manifestSha256Match": true
     },
     {
@@ -293,7 +445,7 @@
         720
       ],
       "dimensionsMatch": true,
-      "sha256": "68112741F4EAEB461841039216424E71438B743F225C6E8BA54F4D06AA6039A1",
+      "sha256": "41260C9E16D45A8715B8399DAB3AC2958B3559427D042A0BE3F66DD5FA2039CA",
       "manifestSha256Match": true
     },
     {
@@ -309,7 +461,7 @@
         1440
       ],
       "dimensionsMatch": true,
-      "sha256": "121BED3DDBE8564D8818CC40D4D65AD1FBE1B34CBEC549A082DBA05A0F533A3B",
+      "sha256": "A5F1B17AE40DF443A0AD142415ED339A1F2EF247B1AE705FE6260B0DCB4CD805",
       "manifestSha256Match": true
     },
     {
@@ -325,7 +477,7 @@
         720
       ],
       "dimensionsMatch": true,
-      "sha256": "9209280160AA3D9252AF1B1569A61A1F400EE2D00FCC47D566B428B4C179D33A",
+      "sha256": "03D4E25A8F584B07F646727ECD1916D469BE9405914EC4F06EED6A47C78EB1F2",
       "manifestSha256Match": true
     },
     {
@@ -341,17 +493,17 @@
         1440
       ],
       "dimensionsMatch": true,
-      "sha256": "045EF076D914E6C6657E21570F9A5CCA58B5CD279E8F83E1E8CD15BF323A7F90",
+      "sha256": "E83A37D417F952D3C3E3BE6138DB44626AF5F4AAEFC1EC4BE4A0D40FCBE576E7",
       "manifestSha256Match": true
     }
   ],
   "source": {
     "blendFile": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\monitor-meta-r01\\monitor-meta-r01.blend",
-    "blendSha256": "43EF81419159B23C303B7715DF0944A9A8CF174B3ABE003266EA7FA1D49475E4",
+    "blendSha256": "8A5BC7F48B996E38148F9151E05AA75D9C692C045F3EBB183D67DD3DB88B674A",
     "scriptFile": "C:\\Workspace\\LLM_Corpora\\tools\\monitor-meta\\build_monitor_meta_r01.py",
-    "scriptSha256": "23841CC3945B20A7E44BDE2D2F96CFFE234B6616E043C2781D42AD2B63DAB898",
+    "scriptSha256": "058E8BE63D41D15C2102FC02D3270F032EBD0FC71BECF2D13C19C47506933E9A",
     "manifestFile": "C:\\Workspace\\LLM_Corpora\\public\\assets\\runtime\\monitor-meta\\r01\\monitor-meta-r01.manifest.json",
-    "manifestSha256": "C0BE488E8D52A41E6C5A11579CAF0D618A975EC2089F4C29AA971CE69C338133",
+    "manifestSha256": "A3E10791E897D7106D59DFBB96A17B847EB7F77FB9A08BD09879BCB64B923D2E",
     "commonAuthoritySha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ENDING_PRESENTATION_TIMING,
   createEndingMonitorAssetPlan,
   createEndingSequencePresentation,
   shouldCompleteEndingAt,
@@ -7,6 +8,7 @@ import {
   type EndingTargetSource,
 } from './EndingPresentation';
 import { parseMonitorMetaPackage } from '../game/assets/MonitorMetaPackage';
+import { MAIN_MENU_TITLE_FADE_IN_DURATION_MS } from './MainMenuPresentation';
 import monitorMetaManifestRaw from '../../public/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json?raw';
 
 describe('ending presentation gate', () => {
@@ -22,10 +24,11 @@ describe('singularity ending sequence presentation', () => {
   const sources: readonly EndingTargetSource[] = [
     { id: 'item:rack-b', kind: 'server-rack', x: 330, y: 250 },
     { id: 'server:server-z', kind: 'server', x: 330, y: 250 },
-    { id: 'ambient-character:founder', kind: 'ambient-character', x: 180, y: 190 },
+    { id: 'ambient-character:researcher-b', kind: 'ambient-character', x: 180, y: 190 },
+    { id: 'character:founder', kind: 'seated-character', x: 120, y: 160 },
     { id: 'item:desk-a', kind: 'furniture', x: 220, y: 210 },
     { id: 'character:researcher-a', kind: 'seated-character', x: 220, y: 210 },
-    { id: 'ambient-decor:personal-pc', kind: 'ambient-decor', x: 120, y: 160 },
+    { id: 'item:home-personal-pc-desk', kind: 'furniture', x: 120, y: 160 },
   ];
 
   it('creates one deterministic cue per unique visual target with strictly increasing start times', () => {
@@ -34,8 +37,9 @@ describe('singularity ending sequence presentation', () => {
 
     expect(repeated).toEqual(presentation);
     expect(presentation.targets.map((target) => target.id)).toEqual([
-      'ambient-decor:personal-pc',
-      'ambient-character:founder',
+      'character:founder',
+      'item:home-personal-pc-desk',
+      'ambient-character:researcher-b',
       'character:researcher-a',
       'item:desk-a',
       'server:server-z',
@@ -44,6 +48,33 @@ describe('singularity ending sequence presentation', () => {
     expect(new Set(presentation.targets.map((target) => target.id)).size).toBe(sources.length);
     expect(presentation.targets.every((target, index, all) => index === 0 || target.startMs > all[index - 1]!.startMs)).toBe(true);
     expect(presentation.targets.every((target) => target.endMs > target.startMs)).toBe(true);
+  });
+
+  it('fades the UI out before starting fully sequential 700ms target cues without a span cap', () => {
+    const manySources = Array.from({ length: 12 }, (_, index): EndingTargetSource => ({
+      id: `item:desk-${index.toString().padStart(2, '0')}`,
+      kind: 'furniture',
+      x: index,
+      y: index,
+    }));
+    const presentation = createEndingSequencePresentation(1280, 720, manySources);
+
+    expect(presentation.timeline.uiExit).toEqual({ startMs: 0, endMs: 700, durationMs: 700 });
+    expect(presentation.targets[0]).toMatchObject({ startMs: 700, endMs: 1_400, durationMs: 700 });
+    expect(presentation.targets.map((target) => target.startMs)).toEqual(
+      manySources.map((_, index) => 700 + index * 700),
+    );
+    expect(presentation.targets.at(-1)).toMatchObject({ startMs: 8_400, endMs: 9_100, durationMs: 700 });
+    expect(presentation.timeline.staticFade).toEqual({ startMs: 9_100, endMs: 12_100, durationMs: 3_000 });
+    expect(presentation.timeline.monitorReveal).toEqual({ startMs: 12_100, endMs: 16_100, durationMs: 4_000 });
+    expect(presentation.timeline.roomReveal).toEqual({ startMs: 16_100, endMs: 22_100, durationMs: 6_000 });
+    expect(presentation.timeline.powerOff).toEqual({ startMs: 22_100, endMs: 24_100, durationMs: 2_000 });
+    expect(presentation.timeline.totalDurationMs).toBe(24_100);
+    expect(
+      presentation.timeline.totalDurationMs
+      + ENDING_PRESENTATION_TIMING.endingFadeOutDurationMs
+      + MAIN_MENU_TITLE_FADE_IN_DURATION_MS,
+    ).toBe(30_100);
   });
 
   it('rejects duplicate registry ids instead of animating one projection twice', () => {
@@ -56,6 +87,7 @@ describe('singularity ending sequence presentation', () => {
   it('orders every phase monotonically after the final object has vanished', () => {
     const presentation = createEndingSequencePresentation(1280, 720, sources);
     const phases = [
+      presentation.timeline.uiExit,
       presentation.timeline.objectVanish,
       presentation.timeline.staticFade,
       presentation.timeline.monitorReveal,
@@ -72,13 +104,24 @@ describe('singularity ending sequence presentation', () => {
     expect(presentation.timeline.completionAtMs).toBe(presentation.timeline.powerOff.endMs);
   });
 
-  it('starts static immediately and still completes the full monitor path when there are no removable objects', () => {
+  it('uses the accepted monitor, power hold, and ending fade durations', () => {
+    const presentation = createEndingSequencePresentation(1280, 720, sources);
+
+    expect(presentation.timeline.staticFade.durationMs).toBe(3_000);
+    expect(presentation.timeline.shadowFade.durationMs).toBe(700);
+    expect(presentation.timeline.monitorReveal.durationMs).toBe(4_000);
+    expect(presentation.timeline.roomReveal.durationMs).toBe(6_000);
+    expect(presentation.timeline.powerOff.durationMs).toBe(2_000);
+    expect(ENDING_PRESENTATION_TIMING.endingFadeOutDurationMs).toBe(3_000);
+  });
+
+  it('waits for UI exit and still completes the full monitor path when there are no removable objects', () => {
     const presentation = createEndingSequencePresentation(1280, 720, []);
 
     expect(presentation.targets).toEqual([]);
-    expect(presentation.timeline.objectVanish).toEqual({ startMs: 0, endMs: 0, durationMs: 0 });
-    expect(presentation.timeline.shadowFade).toEqual({ startMs: 0, endMs: 0, durationMs: 0 });
-    expect(presentation.timeline.staticFade.startMs).toBe(0);
+    expect(presentation.timeline.objectVanish).toEqual({ startMs: 700, endMs: 700, durationMs: 0 });
+    expect(presentation.timeline.shadowFade).toEqual({ startMs: 700, endMs: 700, durationMs: 0 });
+    expect(presentation.timeline.staticFade.startMs).toBe(700);
     expect(presentation.timeline.totalDurationMs).toBeGreaterThan(0);
   });
 

@@ -49,8 +49,8 @@
     "sensorWidthMm": 36.0,
     "targetWorld": [
       0.0,
-      -0.43,
-      2.72
+      -0.07,
+      1.22
     ],
     "axisWorld": [
       0.0,
@@ -74,6 +74,101 @@
       "title-ui"
     ]
   },
+  "environmentDesign": {
+    "setting": "bright-warm-starter-home-office",
+    "recognitionPriority": "first-pass-broad-silhouettes",
+    "monitorRole": "physical-counterpart-of-founder-workstation",
+    "observerCue": "empty-chair-facing-starter-workstation",
+    "humanPresence": "absent",
+    "readableText": false,
+    "requiredCues": [
+      "starter-personal-pc-desk-form",
+      "side-desktop-tower",
+      "empty-chair",
+      "adjacent-compact-rack",
+      "warm-paneled-home-shell"
+    ],
+    "palette": [
+      "warm-cream",
+      "light-natural-wood",
+      "home-tile",
+      "sage",
+      "steel-blue",
+      "monitor-cyan"
+    ],
+    "spatialComposition": {
+      "rackSide": "screen-left-of-workstation",
+      "relationVisibleInViews": [
+        "monitor-mid",
+        "room-wide"
+      ],
+      "scaleAuthority": "starter-home-runtime-assets",
+      "ratioContracts": {
+        "rackWidthToDeskWidth": [
+          0.45,
+          0.6
+        ],
+        "rackHeightToDesktopTowerHeight": [
+          2.2,
+          2.9
+        ],
+        "rackTopToMonitorTop": [
+          1.15,
+          1.45
+        ],
+        "monitorWidthToDeskWidth": [
+          0.3,
+          0.45
+        ],
+        "chairSeatTopToDeskTop": [
+          0.45,
+          0.55
+        ],
+        "chairBackTopToDeskTop": [
+          0.95,
+          1.15
+        ]
+      }
+    },
+    "lightingDesign": {
+      "mode": "bright-warm-starter-home",
+      "windowState": "soft-daylight",
+      "exposureEv": -0.25,
+      "blackScreenRemainsUnlit": true
+    },
+    "continuityReference": {
+      "facilityId": "home",
+      "fixedItems": [
+        "home-personal-pc-desk:o000@(0,0)",
+        "home-compact-rack:o000@(0,2)"
+      ],
+      "formPackages": [
+        "personal-pc-desk-r02",
+        "compact-rack-c3-b-r01p02"
+      ],
+      "interpretation": "real-world-counterpart-not-exact-copy"
+    }
+  },
+  "bezelGeometry": {
+    "construction": "single-continuous-rectangular-ring",
+    "objectName": "Bezel_Continuous_Rail",
+    "cornerJoin": "coplanar-continuous",
+    "continuousCorners": [
+      "top-left",
+      "top-right",
+      "bottom-right",
+      "bottom-left"
+    ],
+    "innerBoundsWorld": {
+      "left": -0.22,
+      "right": 0.22,
+      "bottom": 1.096311111,
+      "top": 1.343688889
+    },
+    "railWidthWorld": 0.022,
+    "depthWorld": 0.012,
+    "centerY": -0.075
+  },
   "views": [
     {
       "viewId": "monitor-close",
@@ -81,16 +176,16 @@
       "camera": {
         "location": [
           0.0,
-          -6.769987,
-          2.72
+          -0.958136,
+          1.22
         ],
         "target": [
           0.0,
-          -0.43,
-          2.72
+          -0.07,
+          1.22
         ],
         "lensMm": 50.0,
-        "distanceFromScreen": 6.339987
+        "distanceFromScreen": 0.888136
       },
       "screenQuad1x": [
         [
@@ -128,10 +223,10 @@
       },
       "powerLed1x": {
         "center": [
-          1073.537,
-          671.076
+          1122.378,
+          734.958
         ],
-        "radius": 11.824
+        "radius": 14.188
       },
       "representations": [
         {
@@ -143,7 +238,7 @@
           "displayScale": 1.0,
           "textureKey": "llm.presentation::monitor-meta/room::monitor-meta-r01::1x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_1x.png",
-          "sha256": "79AFAD5ABF225CE22EFAE75B255153E8081B2FEFBDE4E782A39A0730E3C557CA",
+          "sha256": "AF1A394207DA2BAA00A90E812ED0D5BCF8E2B74B86503D6287587440EF70FC85",
           "dimensions": [
             1280,
             720
@@ -158,7 +253,7 @@
           "displayScale": 0.5,
           "textureKey": "llm.presentation::monitor-meta/room::monitor-meta-r01::2x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png",
-          "sha256": "95920191793DFBAFBB070D5FE3703A58079A9243985E0E7DBDBE6CFF78CCDB20",
+          "sha256": "2F316B5EBC75FE8352512A9C41452420CAD0FD11003A13E2FA1DDE8AE5360371",
           "dimensions": [
             2560,
             1440
@@ -173,7 +268,7 @@
           "displayScale": 1.0,
           "textureKey": "llm.presentation::monitor-meta/monitor-close/black::monitor-meta-r01::1x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_black_1x.png",
-          "sha256": "E1B257AA5A2C8CAE91B665292034CABC40E7D73E2E5581BB925EC39BEF2A09B2",
+          "sha256": "22697F71A48E2212E02A003FB15969956A6646EAF7467D398B294650E904803C",
           "dimensions": [
             1280,
             720
@@ -188,7 +283,7 @@
           "displayScale": 0.5,
           "textureKey": "llm.presentation::monitor-meta/monitor-close/black::monitor-meta-r01::2x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room_black_2x.png",
-          "sha256": "A9C6B057E98D0CC16120904D5F2B828AD67D02CA65BA68893000BBE386CDDB29",
+          "sha256": "BD392D7CE6EAB5EB5BAA6136ED2669601345469D0799EA5B9FF3CBBAD6781A8A",
           "dimensions": [
             2560,
             1440
@@ -202,57 +297,57 @@
       "camera": {
         "location": [
           0.0,
-          -10.25698,
-          2.72
+          -3.622543,
+          1.22
         ],
         "target": [
           0.0,
-          -0.43,
-          2.72
+          -0.07,
+          1.22
         ],
         "lensMm": 50.0,
-        "distanceFromScreen": 9.82698
+        "distanceFromScreen": 3.552543
       },
       "screenQuad1x": [
         [
-          349.987,
-          196.948
+          529.315,
+          297.771
         ],
         [
-          930.013,
-          196.948
+          750.685,
+          297.771
         ],
         [
-          930.013,
-          523.052
+          750.685,
+          422.23
         ],
         [
-          349.987,
-          523.052
+          529.315,
+          422.23
         ]
       ],
       "screenRect1x": {
-        "x": 349.987,
-        "y": 196.948,
-        "width": 580.026,
-        "height": 326.104
+        "x": 529.315,
+        "y": 297.771,
+        "width": 221.37,
+        "height": 124.459
       },
       "screenCenter1x": [
         640.0,
         360.0
       ],
       "safeAreaRect1x": {
-        "x": 384.789,
-        "y": 223.036,
-        "width": 510.423,
-        "height": 273.927
+        "x": 542.597,
+        "y": 307.728,
+        "width": 194.806,
+        "height": 104.546
       },
       "powerLed1x": {
         "center": [
-          919.309,
-          560.413
+          759.471,
+          452.866
         ],
-        "radius": 7.617
+        "radius": 3.514
       },
       "representations": [
         {
@@ -264,7 +359,7 @@
           "displayScale": 1.0,
           "textureKey": "llm.presentation::monitor-meta/monitor-mid/live::monitor-meta-r01::1x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_live_1x.png",
-          "sha256": "E7490DE631E30CFCA1A8D44BC46E814B6315D3185BC0AED31D54B6B6F5F7E39C",
+          "sha256": "5DEC74E26C63A32D1C500C9AB65CEFE0CC479DE298B3D7F1017F2FEFEFEC3008",
           "dimensions": [
             1280,
             720
@@ -279,7 +374,7 @@
           "displayScale": 0.5,
           "textureKey": "llm.presentation::monitor-meta/monitor-mid/live::monitor-meta-r01::2x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_live_2x.png",
-          "sha256": "2CA574D5DCA843445FBD8E494BF30AAE54F8F6E1B63C930E257C0AAE3C351029",
+          "sha256": "624B5BFABBF372B680E275A70707C9120AD2154BB18AD239C75EE771E6E6131F",
           "dimensions": [
             2560,
             1440
@@ -294,7 +389,7 @@
           "displayScale": 1.0,
           "textureKey": "llm.presentation::monitor-meta/monitor-mid/black::monitor-meta-r01::1x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_black_1x.png",
-          "sha256": "F68C3E67AC45E6754FC4C9821EA6C34C0652E4E024CA7B6AE2A4D93C26BD9A04",
+          "sha256": "D933BC991B4E58A9E311491E53CA739499C2DEA1C7B2F43EA9AF9967227AE96B",
           "dimensions": [
             1280,
             720
@@ -309,7 +404,7 @@
           "displayScale": 0.5,
           "textureKey": "llm.presentation::monitor-meta/monitor-mid/black::monitor-meta-r01::2x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_black_2x.png",
-          "sha256": "73E3DA08156939ABB015D203C285B66D8797C55DB65C52A4AA3B9759190576E3",
+          "sha256": "C4F4C0720E4E80F8D83960E8FAD15F2FFEA046D1E8109140F5E730C228B64C09",
           "dimensions": [
             2560,
             1440
@@ -319,61 +414,61 @@
     },
     {
       "viewId": "room-wide",
-      "narrativeRole": "dark-observation-room-reveal",
+      "narrativeRole": "bright-starter-home-workstation-reveal",
       "camera": {
         "location": [
           0.0,
-          -16.596968,
-          2.72
+          -6.28695,
+          1.22
         ],
         "target": [
           0.0,
-          -0.43,
-          2.72
+          -0.07,
+          1.22
         ],
         "lensMm": 50.0,
-        "distanceFromScreen": 16.166967
+        "distanceFromScreen": 6.21695
       },
       "screenQuad1x": [
         [
-          463.851,
-          260.966
+          576.897,
+          324.522
         ],
         [
-          816.149,
-          260.966
+          703.103,
+          324.522
         ],
         [
-          816.149,
-          459.035
+          703.103,
+          395.478
         ],
         [
-          463.851,
-          459.035
+          576.897,
+          395.478
         ]
       ],
       "screenRect1x": {
-        "x": 463.851,
-        "y": 260.966,
-        "width": 352.298,
-        "height": 198.069
+        "x": 576.897,
+        "y": 324.522,
+        "width": 126.206,
+        "height": 70.956
       },
       "screenCenter1x": [
         640.0,
         360.0
       ],
       "safeAreaRect1x": {
-        "x": 484.989,
-        "y": 276.812,
-        "width": 310.022,
-        "height": 166.378
+        "x": 584.469,
+        "y": 330.198,
+        "width": 111.061,
+        "height": 59.603
       },
       "powerLed1x": {
         "center": [
-          809.606,
-          481.698
+          708.178,
+          412.996
         ],
-        "radius": 4.626
+        "radius": 2.005
       },
       "representations": [
         {
@@ -385,7 +480,7 @@
           "displayScale": 1.0,
           "textureKey": "llm.presentation::monitor-meta/room-wide/live::monitor-meta-r01::1x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_live_1x.png",
-          "sha256": "68112741F4EAEB461841039216424E71438B743F225C6E8BA54F4D06AA6039A1",
+          "sha256": "41260C9E16D45A8715B8399DAB3AC2958B3559427D042A0BE3F66DD5FA2039CA",
           "dimensions": [
             1280,
             720
@@ -400,7 +495,7 @@
           "displayScale": 0.5,
           "textureKey": "llm.presentation::monitor-meta/room-wide/live::monitor-meta-r01::2x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_live_2x.png",
-          "sha256": "121BED3DDBE8564D8818CC40D4D65AD1FBE1B34CBEC549A082DBA05A0F533A3B",
+          "sha256": "A5F1B17AE40DF443A0AD142415ED339A1F2EF247B1AE705FE6260B0DCB4CD805",
           "dimensions": [
             2560,
             1440
@@ -415,7 +510,7 @@
           "displayScale": 1.0,
           "textureKey": "llm.presentation::monitor-meta/room-wide/black::monitor-meta-r01::1x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_black_1x.png",
-          "sha256": "9209280160AA3D9252AF1B1569A61A1F400EE2D00FCC47D566B428B4C179D33A",
+          "sha256": "03D4E25A8F584B07F646727ECD1916D469BE9405914EC4F06EED6A47C78EB1F2",
           "dimensions": [
             1280,
             720
@@ -430,7 +525,7 @@
           "displayScale": 0.5,
           "textureKey": "llm.presentation::monitor-meta/room-wide/black::monitor-meta-r01::2x",
           "publicUrl": "/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_black_2x.png",
-          "sha256": "045EF076D914E6C6657E21570F9A5CCA58B5CD279E8F83E1E8CD15BF323A7F90",
+          "sha256": "E83A37D417F952D3C3E3BE6138DB44626AF5F4AAEFC1EC4BE4A0D40FCBE576E7",
           "dimensions": [
             2560,
             1440
