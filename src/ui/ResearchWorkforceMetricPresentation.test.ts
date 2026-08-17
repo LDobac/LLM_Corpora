@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createResearchWorkforceMetricPresentation,
   createResearchWorkforceMetricState,
+  getResearchWorkforceMetricPointerTargets,
   getResearchWorkforceMetricWorkspace,
   updateResearchWorkforceMetricState,
 } from './ResearchWorkforceMetricPresentation';
@@ -102,5 +103,29 @@ describe('combined research and workforce status metric', () => {
     interaction = updateResearchWorkforceMetricState(interaction, { type: 'toggle-researcher-popover' });
     interaction = updateResearchWorkforceMetricState(interaction, { type: 'dismiss-researcher-popover' });
     expect(interaction.researcherPopoverExpanded).toBe(false);
+  });
+
+  it('keeps the researcher popover hovered while the pointer crosses the visual gap', () => {
+    const bounds = {
+      base: { x: 904, y: 10, width: 132, height: 60 },
+      popover: { x: 896, y: 76, width: 158, height: 62 },
+    };
+
+    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 73 }, bounds, true)).toEqual({
+      baseHovered: false,
+      researcherPopoverHovered: true,
+    });
+    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 104 }, bounds, true)).toEqual({
+      baseHovered: false,
+      researcherPopoverHovered: true,
+    });
+    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 145 }, bounds, true)).toEqual({
+      baseHovered: false,
+      researcherPopoverHovered: false,
+    });
+    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 73 }, bounds, false)).toEqual({
+      baseHovered: false,
+      researcherPopoverHovered: false,
+    });
   });
 });

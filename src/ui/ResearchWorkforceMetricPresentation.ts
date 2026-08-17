@@ -21,6 +21,18 @@ export interface ResearchWorkforceMetricInput {
   readonly interaction: ResearchWorkforceMetricState;
 }
 
+export interface ResearchWorkforceMetricBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ResearchWorkforceMetricPointerTargets {
+  readonly baseHovered: boolean;
+  readonly researcherPopoverHovered: boolean;
+}
+
 interface ResearchWorkforceMetricActionPresentation {
   readonly id: 'research-power' | 'researcher';
   readonly label: string;
@@ -70,6 +82,31 @@ export function getResearchWorkforceMetricWorkspace(
   return target === 'base' ? 'research' : 'staff';
 }
 
+export function getResearchWorkforceMetricPointerTargets(
+  point: { readonly x: number; readonly y: number },
+  bounds: {
+    readonly base: ResearchWorkforceMetricBounds;
+    readonly popover: ResearchWorkforceMetricBounds;
+  },
+  popoverVisible: boolean,
+): ResearchWorkforceMetricPointerTargets {
+  const baseHovered = isPointInsideBounds(point, bounds.base);
+  const hoverEnvelope = {
+    x: Math.min(bounds.base.x, bounds.popover.x),
+    y: Math.min(bounds.base.y, bounds.popover.y),
+    width: Math.max(bounds.base.x + bounds.base.width, bounds.popover.x + bounds.popover.width)
+      - Math.min(bounds.base.x, bounds.popover.x),
+    height: Math.max(bounds.base.y + bounds.base.height, bounds.popover.y + bounds.popover.height)
+      - Math.min(bounds.base.y, bounds.popover.y),
+  };
+  return {
+    baseHovered,
+    researcherPopoverHovered: popoverVisible
+      && !baseHovered
+      && isPointInsideBounds(point, hoverEnvelope),
+  };
+}
+
 export function createResearchWorkforceMetricPresentation(
   input: ResearchWorkforceMetricInput,
 ): ResearchWorkforceMetricPresentation {
@@ -99,4 +136,14 @@ export function createResearchWorkforceMetricPresentation(
       accessibleLabel: `연구원 ${researcherCapacity}, 연구원 관리 열기`,
     },
   };
+}
+
+function isPointInsideBounds(
+  point: { readonly x: number; readonly y: number },
+  bounds: ResearchWorkforceMetricBounds,
+): boolean {
+  return point.x >= bounds.x
+    && point.x <= bounds.x + bounds.width
+    && point.y >= bounds.y
+    && point.y <= bounds.y + bounds.height;
 }

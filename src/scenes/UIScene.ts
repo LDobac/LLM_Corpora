@@ -43,6 +43,7 @@ import { createCashDeltaPresentation, type CashDeltaTone } from '../ui/CashDelta
 import {
   createResearchWorkforceMetricPresentation,
   createResearchWorkforceMetricState,
+  getResearchWorkforceMetricPointerTargets,
   updateResearchWorkforceMetricState,
   type ResearchWorkforceMetricState,
   type ResearchWorkforceMetricWorkspace,
@@ -914,25 +915,26 @@ export class UIScene extends Phaser.Scene {
   private handleResearchWorkforcePointerMove(pointer: Phaser.Input.Pointer): void {
     if (this.endingActive || this.pauseMenu !== 'closed') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-    const baseHovered = isPointInsideBounds(logicalPointer, RESEARCH_WORKFORCE_BASE_BOUNDS);
     const currentPresentation = createResearchWorkforceMetricPresentation({
       totalResearchPower: 0,
       researcherCount: 0,
       hiringCapacity: 0,
       interaction: this.researchWorkforceMetricState,
     });
-    const popoverHovered = currentPresentation.researcherPopover.visible
-      && isPointInsideBounds(logicalPointer, RESEARCHER_POPOVER_BOUNDS);
+    const targets = getResearchWorkforceMetricPointerTargets(logicalPointer, {
+      base: RESEARCH_WORKFORCE_BASE_BOUNDS,
+      popover: RESEARCHER_POPOVER_BOUNDS,
+    }, currentPresentation.researcherPopover.visible);
     if (
-      baseHovered === this.researchWorkforceMetricState.baseHovered
-      && popoverHovered === this.researchWorkforceMetricState.researcherPopoverHovered
+      targets.baseHovered === this.researchWorkforceMetricState.baseHovered
+      && targets.researcherPopoverHovered === this.researchWorkforceMetricState.researcherPopoverHovered
     ) return;
     let next = updateResearchWorkforceMetricState(this.researchWorkforceMetricState, {
-      type: baseHovered ? 'hover-enter' : 'hover-leave',
+      type: targets.baseHovered ? 'hover-enter' : 'hover-leave',
       target: 'base',
     });
     next = updateResearchWorkforceMetricState(next, {
-      type: popoverHovered ? 'hover-enter' : 'hover-leave',
+      type: targets.researcherPopoverHovered ? 'hover-enter' : 'hover-leave',
       target: 'researcher-popover',
     });
     this.researchWorkforceMetricState = next;
@@ -1959,14 +1961,4 @@ export class UIScene extends Phaser.Scene {
     }
   }
   private text(x: number, y: number, value: string, size: number, color = '#e6f0f8'): Phaser.GameObjects.Text { return this.add.text(x, y, value, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, lineSpacing: 4, wordWrap: { width: 286 } }); }
-}
-
-function isPointInsideBounds(
-  point: { readonly x: number; readonly y: number },
-  bounds: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
-): boolean {
-  return point.x >= bounds.x
-    && point.x <= bounds.x + bounds.width
-    && point.y >= bounds.y
-    && point.y <= bounds.y + bounds.height;
 }
