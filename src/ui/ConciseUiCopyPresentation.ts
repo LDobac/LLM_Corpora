@@ -13,13 +13,13 @@ export const MAIN_MENU_EXIT_CONFIRMATION = {
   warning: MAIN_MENU_EXIT_WARNING,
 } as const;
 
-export function getActionConfirmationHeader(contractRisk: boolean):
-  | { readonly title: '행동 확인' }
-  | { readonly title: '위험한 변경 확인'; readonly warning: '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.' } {
+export function getActionConfirmationHeader(contractRisk: boolean, actionTitle?: string):
+  | { readonly title: string }
+  | { readonly title: string; readonly warning: '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.' } {
   return contractRisk
     ? {
-        title: '위험한 변경 확인',
+        title: actionTitle ?? '위험한 변경 확인',
         warning: '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.',
       }
-    : { title: '행동 확인' };
+    : { title: actionTitle ?? '행동 확인' };
 }

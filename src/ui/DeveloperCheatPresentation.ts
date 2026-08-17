@@ -1,6 +1,9 @@
+import { DEVELOPER_RUNNING_GAME_SPEEDS } from '../game/domain/GameTime';
+
 export const DEVELOPER_CHEAT_BUTTON_WIDTH = 64;
 export const DEVELOPER_CHEAT_BUTTON_HEIGHT = 24;
 export const DEVELOPER_CHEAT_BUTTON_MARGIN = 20;
+export const DEVELOPER_CHEAT_TIME_SPEEDS = DEVELOPER_RUNNING_GAME_SPEEDS;
 
 export interface DeveloperCheatButtonLayout {
   readonly x: number;

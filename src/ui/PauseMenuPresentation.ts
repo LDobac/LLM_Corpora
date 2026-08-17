@@ -1,5 +1,4 @@
 export type PauseMenuState = 'closed' | 'open' | 'main-menu-confirmation';
-export type GameSpeed = 0 | 1 | 2 | 3;
 
 export type EscapeAction =
   | 'cancel-domain-confirmation'
@@ -28,7 +27,7 @@ export function getEscapeAction(input: {
   return 'open-pause-menu';
 }
 
-export function createPauseMenuSession(speed: GameSpeed) {
+export function createPauseMenuSession(speed: number) {
   const interruptedActiveTime = speed !== 0;
   return {
     shouldPause: interruptedActiveTime,
@@ -41,9 +40,11 @@ export function shouldHandleEscapeShortcut(event: Pick<KeyboardEvent, 'repeat'>)
 }
 
 export function returnToMainMenuWithoutSaving(actions: {
+  readonly discardPendingAutoSave: () => void;
   readonly stopOffice: () => void;
   readonly startMainMenu: () => void;
 }): void {
+  actions.discardPendingAutoSave();
   actions.stopOffice();
   actions.startMainMenu();
 }

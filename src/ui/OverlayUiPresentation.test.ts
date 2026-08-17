@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PRIMARY_MENU_ITEMS,
+  BOTTOM_MENU_ITEMS,
+  BOTTOM_DOCK_SURFACE_VISIBLE,
+  LEFT_MENU_ITEMS,
+  CASH_STATUS_DETAILS_BOUNDS,
   CUSTOMER_STATUS_DETAILS_BOUNDS,
   STATUS_BAR_CUSTOMER_BASE_BOUNDS,
+  STATUS_BAR_CASH_BASE_BOUNDS,
   STATUS_BAR_METRIC_LAYOUT,
   STATUS_BAR_METRIC_ICON_X,
   createPrimaryMenuSelection,
   createStatusBarInputFromDisplayModel,
   createStatusBarPresentation,
   getDockButtonPresentation,
+  getDockButtonBackgroundGeometry,
   getDockButtonContentLayout,
+  getIconOnlyDockButtonContentLayout,
   getDefaultManagementTab,
   getManagementTabForOfficeSelection,
   getOverlayChromeLayout,
@@ -24,27 +30,44 @@ describe('overlay UI presentation', () => {
     expect(WORKSPACE_BACKDROP_ALPHA).toBe(0);
   });
 
-  it('keeps the top status bar, office workspace, and bottom dock separated inside a 16:9 frame', () => {
+  it('keeps the status bar, left rail, office workspace, and bottom inventory dock separated inside a 16:9 frame', () => {
     const layout = getOverlayChromeLayout(1280, 720);
 
     expect(layout.statusBar).toMatchObject({ x: 10, y: 10, width: 1260, height: 60 });
+    expect(layout.leftRail).toMatchObject({ x: 10, y: 218, width: 66, height: 284 });
     expect(layout.bottomDock.width).toBeLessThanOrEqual(760);
     expect(layout.bottomDock.bottom).toBe(708);
     expect(layout.workspace.top).toBeGreaterThan(layout.statusBar.bottom);
     expect(layout.workspace.bottom).toBeLessThan(layout.bottomDock.top);
-    expect(layout.workspace.left).toBeGreaterThan(0);
-    expect(layout.workspace.right).toBeLessThan(1280);
+    expect(layout.workspace.left).toBeGreaterThan(layout.leftRail.right);
+    expect(layout.workspace.right).toBe(1270);
   });
 
-  it('defines exactly six bottom tabs with a visible icon and label', () => {
-    expect(PRIMARY_MENU_ITEMS).toEqual([
+  it('vertically centers the left system rail', () => {
+    const logicalHeight = 720;
+    const layout = getOverlayChromeLayout(1280, logicalHeight);
+
+    expect(layout.leftRail.y + layout.leftRail.height / 2).toBe(logicalHeight / 2);
+  });
+
+  it('places research, staff, model, and finance in the labeled left rail', () => {
+    expect(LEFT_MENU_ITEMS).toEqual([
       { id: 'research', label: '연구', icon: 'flask' },
       { id: 'staff', label: '연구원', icon: 'staff-group' },
-      { id: 'servers', label: '서버', icon: 'server-rack' },
       { id: 'model', label: '모델', icon: 'connected-nodes' },
       { id: 'finance', label: '재정', icon: 'bar-chart' },
+    ]);
+  });
+
+  it('keeps only server and facility as icon-only bottom inventory actions', () => {
+    expect(BOTTOM_MENU_ITEMS).toEqual([
+      { id: 'servers', label: '서버', icon: 'server-rack' },
       { id: 'facility', label: '시설', icon: 'building' },
     ]);
+  });
+
+  it('does not render a rounded layout surface behind the bottom icon buttons', () => {
+    expect(BOTTOM_DOCK_SURFACE_VISIBLE).toBe(false);
   });
 
   it('centers every bottom-tab label directly below its icon', () => {
@@ -55,6 +78,19 @@ describe('overlay UI presentation', () => {
     expect(content.label.origin).toEqual({ x: 0.5, y: 0.5 });
     expect(content.label.y).toBeGreaterThan(content.icon.y);
     expect(content.label.y - content.icon.y).toBeGreaterThanOrEqual(20);
+  });
+
+  it('centers an icon without reserving a text label inside a circular bottom button', () => {
+    expect(getIconOnlyDockButtonContentLayout(50)).toEqual({
+      icon: { x: 0, y: 0, size: 24 },
+    });
+  });
+
+  it('uses a true circle instead of a rounded box for bottom inventory buttons', () => {
+    expect(getDockButtonBackgroundGeometry(50, 50, 'icon-only-circle')).toEqual({
+      kind: 'circle',
+      radius: 25,
+    });
   });
 
   it('maps legacy management sections into the approved primary-menu structure', () => {
@@ -111,7 +147,7 @@ describe('overlay UI presentation', () => {
     });
   });
 
-  it('projects authoritative monthly electricity from the economy display model', () => {
+  it('projects status values without exposing monthly electricity as a top-bar metric', () => {
     const customerHistory = [{
       date: { year: 2026, month: 1, day: 2, weekday: 'friday' as const },
       customerCount: 10,
@@ -142,9 +178,9 @@ describe('overlay UI presentation', () => {
       cash: 1_500,
       workforce: { totalResearchPower: 7, researchers: [{ id: 'a' }, { id: 'b' }], hiringCapacity: 4 },
       server: { totalCapacityPerDay: 45 },
-      economy: { nextMonthlyUpkeep: { amount: { serverElectricity: 123 } } },
       model: {
         editing: { performance: { quality: 99, hallucinationRate: 99, generationSpeed: 99, contextWindow: 99, serverLoad: 99 } },
+        maximumPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverLoad: 8 },
         service: { performance: servicePerformance },
       },
       customers,
@@ -154,10 +190,10 @@ describe('overlay UI presentation', () => {
       cash: 1_500,
       totalResearchPower: 7,
       serverCapacityPerDay: 45,
-      monthlyElectricity: 123,
       researcherCount: 2,
       hiringCapacity: 4,
       serviceModelPerformance: servicePerformance,
+      maximumModelPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverLoad: 8 },
       customers,
       customerHistory,
     });
@@ -169,10 +205,10 @@ describe('overlay UI presentation', () => {
       cash: 1_500,
       totalResearchPower: 7,
       serverCapacityPerDay: 45,
-      monthlyElectricity: 90,
       researcherCount: 3,
       hiringCapacity: 8,
       serviceModelPerformance: { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverLoad: 1 },
+      maximumModelPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverLoad: 8 },
       customers: {
         basePromotion: 1,
         wordOfMouthPromotion: 0.02,
@@ -194,7 +230,6 @@ describe('overlay UI presentation', () => {
     expect(presentation.time).toBe('09:00');
     expect(presentation.metrics.map((metric) => [metric.label, metric.value])).toEqual([
       ['서버 용량', '45 /일'],
-      ['월 전력비', '90 C'],
       ['자금', '1,500 C'],
     ]);
     expect(presentation.model).toMatchObject({
@@ -206,35 +241,39 @@ describe('overlay UI presentation', () => {
 
   it('packs model, customer, operations, and research metrics before the time controls without overlap', () => {
     expect(STATUS_BAR_METRIC_ICON_X).toEqual({
-      model: 194,
-      customer: 290,
-      'server-rack': 398,
-      electricity: 570,
-      cash: 742,
-      'research-workforce': 920,
+      model: 202,
+      customer: 414,
+      'server-rack': 626,
+      cash: 838,
+      'research-workforce': 1050,
     });
     expect(STATUS_BAR_METRIC_LAYOUT).toEqual({
-      model: { x: 182, width: 92 },
-      customer: { x: 278, width: 106 },
-      'server-rack': { x: 388, width: 162 },
-      electricity: { x: 560, width: 162 },
-      cash: { x: 732, width: 162 },
-      'research-workforce': { x: 904, width: 132 },
+      model: { x: 190, width: 212 },
+      customer: { x: 402, width: 212 },
+      'server-rack': { x: 614, width: 212 },
+      cash: { x: 826, width: 212 },
+      'research-workforce': { x: 1038, width: 212 },
     });
     const slots = Object.values(STATUS_BAR_METRIC_LAYOUT);
     slots.slice(0, -1).forEach((slot, index) => {
       expect(slot.x + slot.width).toBeLessThanOrEqual(slots[index + 1]!.x);
     });
-    expect(STATUS_BAR_METRIC_LAYOUT['research-workforce'].x + STATUS_BAR_METRIC_LAYOUT['research-workforce'].width).toBeLessThan(1_039);
+    expect(STATUS_BAR_METRIC_LAYOUT['research-workforce'].x + STATUS_BAR_METRIC_LAYOUT['research-workforce'].width).toBe(1_250);
   });
 
-  it('keeps the customer hover details between the calendar and researcher popovers', () => {
-    expect(STATUS_BAR_CUSTOMER_BASE_BOUNDS).toEqual({ x: 278, y: 10, width: 106, height: 60 });
-    expect(CUSTOMER_STATUS_DETAILS_BOUNDS).toEqual({ x: 344, y: 76, width: 544, height: 146 });
-    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x).toBeGreaterThanOrEqual(340);
-    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x + CUSTOMER_STATUS_DETAILS_BOUNDS.width).toBeLessThanOrEqual(896);
+  it('anchors the customer hover details directly below the customer metric', () => {
+    expect(STATUS_BAR_CUSTOMER_BASE_BOUNDS).toEqual({ x: 402, y: 10, width: 212, height: 60 });
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS).toEqual({ x: 402, y: 76, width: 544, height: 146 });
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x).toBe(STATUS_BAR_CUSTOMER_BASE_BOUNDS.x);
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS.y).toBe(STATUS_BAR_CUSTOMER_BASE_BOUNDS.y + STATUS_BAR_CUSTOMER_BASE_BOUNDS.height + 6);
     expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x + CUSTOMER_STATUS_DETAILS_BOUNDS.width).toBeLessThanOrEqual(1_280);
     expect(CUSTOMER_STATUS_DETAILS_BOUNDS.y + CUSTOMER_STATUS_DETAILS_BOUNDS.height).toBeLessThanOrEqual(720);
+  });
+
+  it('anchors the cash hover details below its justified metric without covering time controls', () => {
+    expect(STATUS_BAR_CASH_BASE_BOUNDS).toEqual({ x: 826, y: 10, width: 212, height: 60 });
+    expect(CASH_STATUS_DETAILS_BOUNDS).toEqual({ x: 564, y: 76, width: 544, height: 190 });
+    expect(CASH_STATUS_DETAILS_BOUNDS.x + CASH_STATUS_DETAILS_BOUNDS.width).toBe(1_108);
   });
 
   it('defines an explicit green token for positive cash movement', () => {

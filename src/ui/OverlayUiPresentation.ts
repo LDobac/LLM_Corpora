@@ -14,13 +14,26 @@ export interface PrimaryMenuItem {
   readonly icon: DockIconId;
 }
 
-export const PRIMARY_MENU_ITEMS: readonly PrimaryMenuItem[] = [
+export type DockButtonVariant = 'labeled-rounded' | 'icon-only-circle';
+
+export const LEFT_MENU_ITEMS: readonly PrimaryMenuItem[] = [
   { id: 'research', label: '연구', icon: 'flask' },
   { id: 'staff', label: '연구원', icon: 'staff-group' },
-  { id: 'servers', label: '서버', icon: 'server-rack' },
   { id: 'model', label: '모델', icon: 'connected-nodes' },
   { id: 'finance', label: '재정', icon: 'bar-chart' },
+] as const;
+
+export const BOTTOM_MENU_ITEMS: readonly PrimaryMenuItem[] = [
+  { id: 'servers', label: '서버', icon: 'server-rack' },
   { id: 'facility', label: '시설', icon: 'building' },
+] as const;
+
+/** Bottom inventory actions float directly over the world without a shared rounded panel. */
+export const BOTTOM_DOCK_SURFACE_VISIBLE = false;
+
+export const PRIMARY_MENU_ITEMS: readonly PrimaryMenuItem[] = [
+  ...LEFT_MENU_ITEMS,
+  ...BOTTOM_MENU_ITEMS,
 ] as const;
 
 /** The office remains visually unchanged outside the floating Workspace. */
@@ -44,12 +57,16 @@ function rectangle(x: number, y: number, width: number, height: number): Rectang
 export function getOverlayChromeLayout(width: number, height: number) {
   const frameInset = 10;
   const statusBar = rectangle(frameInset, frameInset, width - frameInset * 2, 60);
+  const leftRailHeight = 284;
+  const leftRail = rectangle(frameInset, (height - leftRailHeight) / 2, 66, leftRailHeight);
   const dockWidth = Math.min(720, width - 40);
   const dockHeight = 62;
   const dockBottom = height - 12;
   const bottomDock = rectangle((width - dockWidth) / 2, dockBottom - dockHeight, dockWidth, dockHeight);
-  const workspace = rectangle(40, statusBar.bottom + 12, width - 80, bottomDock.top - statusBar.bottom - 24);
-  return { statusBar, bottomDock, workspace } as const;
+  const workspaceLeft = leftRail.right + 12;
+  const workspaceRight = width - frameInset;
+  const workspace = rectangle(workspaceLeft, statusBar.bottom + 12, workspaceRight - workspaceLeft, bottomDock.top - statusBar.bottom - 24);
+  return { statusBar, leftRail, bottomDock, workspace } as const;
 }
 
 export function getPrimaryMenuForManagementTab(tab: ManagementTab): PrimaryMenuId {
@@ -110,6 +127,24 @@ export function getDockButtonPresentation(active: boolean, hovered: boolean) {
   } as const;
 }
 
+export function getDockButtonBackgroundGeometry(width: number, height: number, variant: DockButtonVariant) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    throw new Error('Dock button dimensions must be positive.');
+  }
+  if (variant === 'icon-only-circle') {
+    if (width !== height) throw new Error('Circular dock buttons require equal width and height.');
+    return { kind: 'circle', radius: width / 2 } as const;
+  }
+  return {
+    kind: 'rounded-rectangle',
+    x: -width / 2,
+    y: -height / 2,
+    width,
+    height,
+    radius: UI_THEME.radius.control,
+  } as const;
+}
+
 const DOCK_BUTTON_CONTENT = {
   iconSize: 20,
   iconCenterYRatio: -0.2,
@@ -136,41 +171,50 @@ export function getDockButtonContentLayout(width: number, height: number) {
   } as const;
 }
 
+export function getIconOnlyDockButtonContentLayout(diameter: number) {
+  if (!Number.isFinite(diameter) || diameter <= 0) throw new Error('Dock button diameter must be positive.');
+  return {
+    icon: {
+      x: 0,
+      y: 0,
+      size: Math.min(24, diameter * 0.48),
+    },
+  } as const;
+}
+
 export interface StatusBarInput {
   readonly dateTime: { readonly year: number; readonly month: number; readonly day: number; readonly hour: number };
   readonly cash: number;
   readonly totalResearchPower: number;
   readonly serverCapacityPerDay: number;
-  readonly monthlyElectricity: number;
   readonly researcherCount: number;
   readonly hiringCapacity: number;
   readonly serviceModelPerformance: ModelBlockStats | null;
+  readonly maximumModelPerformance: ModelBlockStats;
   readonly customers: GeneralCustomerDisplay;
   readonly customerHistory: readonly DailyGeneralCustomerHistoryEntry[];
 }
 
 export interface StatusMetricPresentation {
-  readonly id: 'server-rack' | 'electricity' | 'cash';
+  readonly id: 'server-rack' | 'cash';
   readonly label: string;
   readonly value: string;
 }
 
 export const STATUS_BAR_METRIC_ICON_X = {
-  model: 194,
-  customer: 290,
-  'server-rack': 398,
-  electricity: 570,
-  cash: 742,
-  'research-workforce': 920,
+  model: 202,
+  customer: 414,
+  'server-rack': 626,
+  cash: 838,
+  'research-workforce': 1050,
 } as const;
 
 export const STATUS_BAR_METRIC_LAYOUT = {
-  model: { x: 182, width: 92 },
-  customer: { x: 278, width: 106 },
-  'server-rack': { x: 388, width: 162 },
-  electricity: { x: 560, width: 162 },
-  cash: { x: 732, width: 162 },
-  'research-workforce': { x: 904, width: 132 },
+  model: { x: 190, width: 212 },
+  customer: { x: 402, width: 212 },
+  'server-rack': { x: 614, width: 212 },
+  cash: { x: 826, width: 212 },
+  'research-workforce': { x: 1038, width: 212 },
 } as const;
 
 export const STATUS_BAR_CUSTOMER_BASE_BOUNDS = {
@@ -179,8 +223,21 @@ export const STATUS_BAR_CUSTOMER_BASE_BOUNDS = {
   height: 60,
 } as const;
 
+export const STATUS_BAR_CASH_BASE_BOUNDS = {
+  ...STATUS_BAR_METRIC_LAYOUT.cash,
+  y: 10,
+  height: 60,
+} as const;
+
+export const CASH_STATUS_DETAILS_BOUNDS = {
+  x: 564,
+  y: 76,
+  width: 544,
+  height: 190,
+} as const;
+
 export const CUSTOMER_STATUS_DETAILS_BOUNDS = {
-  x: 344,
+  x: 402,
   y: 76,
   width: 544,
   height: 146,
@@ -191,10 +248,9 @@ export function createStatusBarPresentation(input: StatusBarInput) {
   return {
     date: `${input.dateTime.year}.${pad(input.dateTime.month)}.${pad(input.dateTime.day)}`,
     time: `${pad(input.dateTime.hour)}:00`,
-    model: createModelStatusPresentation(input.serviceModelPerformance),
+    model: createModelStatusPresentation(input.serviceModelPerformance, input.maximumModelPerformance),
     metrics: [
       { id: 'server-rack', label: '서버 용량', value: `${input.serverCapacityPerDay.toLocaleString()} /일` },
-      { id: 'electricity', label: '월 전력비', value: `${input.monthlyElectricity.toLocaleString()} C` },
       { id: 'cash', label: '자금', value: `${input.cash.toLocaleString()} C` },
     ] satisfies readonly StatusMetricPresentation[],
   } as const;
@@ -205,9 +261,9 @@ export function createStatusBarInputFromDisplayModel(view: {
   readonly cash: number;
   readonly workforce: { readonly totalResearchPower: number; readonly researchers: readonly unknown[]; readonly hiringCapacity: number };
   readonly server: { readonly totalCapacityPerDay: number };
-  readonly economy: { readonly nextMonthlyUpkeep: { readonly amount: { readonly serverElectricity: number } } };
   readonly model: {
     readonly service: { readonly performance: ModelBlockStats } | null;
+    readonly maximumPerformance: ModelBlockStats;
     readonly editing?: { readonly performance: ModelBlockStats };
   };
   readonly customers: GeneralCustomerDisplay;
@@ -218,10 +274,10 @@ export function createStatusBarInputFromDisplayModel(view: {
     cash: view.cash,
     totalResearchPower: view.workforce.totalResearchPower,
     serverCapacityPerDay: view.server.totalCapacityPerDay,
-    monthlyElectricity: view.economy.nextMonthlyUpkeep.amount.serverElectricity,
     researcherCount: view.workforce.researchers.length,
     hiringCapacity: view.workforce.hiringCapacity,
     serviceModelPerformance: view.model.service?.performance ?? null,
+    maximumModelPerformance: view.model.maximumPerformance,
     customers: view.customers,
     customerHistory: view.customerHistory,
   };

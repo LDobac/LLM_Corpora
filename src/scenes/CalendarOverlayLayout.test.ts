@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CALENDAR_OVERLAY_SPACING, getCalendarOverlayLayout } from './CalendarOverlayLayout';
 
-const OVERLAY_BOUNDS = { x: 10, y: 78, width: 330, height: 300 } as const;
+const OVERLAY_BOUNDS = { x: 88, y: 78, width: 330, height: 348 } as const;
 
 describe('calendar overlay layout', () => {
   it('keeps the month title as the only header row above the weekdays', () => {
@@ -41,5 +41,13 @@ describe('calendar overlay layout', () => {
       expect(layout.legendY - layout.eventMarkerY(occupiedWeekCount - 1)).toBeGreaterThanOrEqual(24);
     }
     expect(fourWeekMonth.legendY).toBeLessThan(OVERLAY_BOUNDS.y + OVERLAY_BOUNDS.height);
+  });
+
+  it('places previous and next month controls below the legend', () => {
+    const layout = getCalendarOverlayLayout(OVERLAY_BOUNDS, 5);
+
+    expect(layout.navigationY).toBeGreaterThan(layout.legendY);
+    expect(layout.previousMonthX).toBeLessThan(layout.nextMonthX);
+    expect(layout.navigationY).toBeLessThan(OVERLAY_BOUNDS.y + OVERLAY_BOUNDS.height);
   });
 });

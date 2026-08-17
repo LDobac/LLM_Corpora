@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
-import { getDockButtonContentLayout, getDockButtonPresentation, type PrimaryMenuItem } from './OverlayUiPresentation';
+import {
+  getDockButtonContentLayout,
+  getDockButtonBackgroundGeometry,
+  getDockButtonPresentation,
+  getIconOnlyDockButtonContentLayout,
+  type PrimaryMenuItem,
+  type DockButtonVariant,
+} from './OverlayUiPresentation';
 import { createUiIcon } from './UiIcon';
 import { UI_THEME } from './UiTheme';
 
@@ -13,6 +20,7 @@ export class DockButton extends Phaser.GameObjects.Container {
     item: PrimaryMenuItem,
     active: boolean,
     onClick: () => void,
+    variant: DockButtonVariant = 'labeled-rounded',
   ) {
     super(scene, x, y);
     scene.add.existing(this);
@@ -20,9 +28,17 @@ export class DockButton extends Phaser.GameObjects.Container {
     const draw = (hovered: boolean) => {
       background.clear();
       const presentation = getDockButtonPresentation(active, hovered);
-      background.fillStyle(presentation.background, presentation.backgroundAlpha);
-      background.fillRoundedRect(-width / 2, -height / 2, width, height, UI_THEME.radius.control);
-      if (active) {
+      const geometry = getDockButtonBackgroundGeometry(width, height, variant);
+      if (geometry.kind === 'circle') {
+        background.fillStyle(presentation.background, 1);
+        background.fillCircle(0, 0, geometry.radius);
+        background.lineStyle(active ? 2 : 1, presentation.border, active ? 0.95 : 0.86);
+        background.strokeCircle(0, 0, geometry.radius);
+      } else {
+        background.fillStyle(presentation.background, presentation.backgroundAlpha);
+        background.fillRoundedRect(geometry.x, geometry.y, geometry.width, geometry.height, geometry.radius);
+      }
+      if (active && variant === 'labeled-rounded') {
         background.lineStyle(1, presentation.border, 0.85);
         background.strokeRoundedRect(-width / 2, -height / 2, width, height, UI_THEME.radius.control);
         background.fillStyle(presentation.underline!, 1);
@@ -30,11 +46,19 @@ export class DockButton extends Phaser.GameObjects.Container {
       }
     };
     draw(false);
-    const hitTarget = scene.add.rectangle(0, 0, width, height, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+    const hitTarget = variant === 'icon-only-circle'
+      ? scene.add.circle(0, 0, Math.min(width, height) / 2, 0x000000, 0.001).setInteractive({ useHandCursor: true })
+      : scene.add.rectangle(0, 0, width, height, 0x000000, 0.001).setInteractive({ useHandCursor: true });
     hitTarget.on('pointerover', () => draw(true));
     hitTarget.on('pointerout', () => draw(false));
     hitTarget.on('pointerup', onClick);
     const presentation = getDockButtonPresentation(active, false);
+    if (variant === 'icon-only-circle') {
+      const content = getIconOnlyDockButtonContentLayout(Math.min(width, height));
+      const icon = createUiIcon(scene, item.icon, content.icon.x, content.icon.y, content.icon.size, presentation.icon);
+      this.add([background, icon, hitTarget]);
+      return;
+    }
     const content = getDockButtonContentLayout(width, height);
     const icon = createUiIcon(scene, item.icon, content.icon.x, content.icon.y, content.icon.size, presentation.icon);
     const label = scene.add.text(content.label.x, content.label.y, item.label, {

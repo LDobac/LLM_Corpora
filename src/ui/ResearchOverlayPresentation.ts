@@ -404,6 +404,9 @@ export function createResearchInspectorPresentation(
       return { id, label: prerequisite?.label ?? id, completed: prerequisite?.status === 'completed' };
     }),
     rewards: concealed ? [CONCEALED_RESEARCH_LABEL] : node.rewardLabels,
+    rewardPresentations: concealed
+      ? [{ title: CONCEALED_RESEARCH_LABEL, statChanges: [] }]
+      : node.rewardPresentations ?? node.rewardLabels.map((title) => ({ title, statChanges: [] })),
     canStart,
     actionLabel,
   } as const;

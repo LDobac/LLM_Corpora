@@ -25,6 +25,16 @@ describe('concise UI copy presentation', () => {
     });
   });
 
+  it('uses the selected research title for a research confirmation', () => {
+    expect(getActionConfirmationHeader(false, '기초 언어 모델 연구')).toEqual({
+      title: '기초 언어 모델 연구',
+    });
+    expect(getActionConfirmationHeader(true, '기초 언어 모델 연구')).toEqual({
+      title: '기초 언어 모델 연구',
+      warning: '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.',
+    });
+  });
+
   it('keeps one complete exit warning without a second redundant explanation', () => {
     expect(MAIN_MENU_EXIT_CONFIRMATION).toEqual({
       title: '메인 메뉴로 이동할까요?',

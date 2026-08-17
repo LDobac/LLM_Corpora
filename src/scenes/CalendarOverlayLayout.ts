@@ -5,7 +5,9 @@ export const CALENDAR_OVERLAY_SPACING = {
   contentHorizontalInset: 18,
   titleTopInset: 14,
   weekdayCenterTopInset: 60,
-  legendBottomInset: 18,
+  legendBottomInset: 54,
+  navigationBottomInset: 18,
+  navigationHorizontalInset: 78,
   dayHighlightHorizontalInset: 3,
   dayHighlightHeight: 25,
   dayTextCenterOffset: -6,
@@ -31,6 +33,7 @@ export function getCalendarOverlayLayout(bounds: CalendarOverlayBounds, occupied
   const contentX = bounds.x + spacing.contentHorizontalInset;
   const weekdayY = bounds.y + spacing.weekdayCenterTopInset;
   const legendY = bounds.y + bounds.height - spacing.legendBottomInset;
+  const navigationY = bounds.y + bounds.height - spacing.navigationBottomInset;
   const rowGap = (legendY - weekdayY) / (occupiedWeekCount + 1);
   const dayRowCenters = Array.from(
     { length: occupiedWeekCount },
@@ -56,6 +59,9 @@ export function getCalendarOverlayLayout(bounds: CalendarOverlayBounds, occupied
     legendStartX: bounds.x + spacing.legendStartInset,
     legendItemGap: spacing.legendItemGap,
     legendY,
+    navigationY,
+    previousMonthX: bounds.x + spacing.navigationHorizontalInset,
+    nextMonthX: bounds.x + bounds.width - spacing.navigationHorizontalInset,
   } as const;
 }
 

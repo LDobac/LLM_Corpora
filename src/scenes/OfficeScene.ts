@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GAME_TEXT } from '../game/content/GameText';
 import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
 import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
@@ -51,6 +52,17 @@ import {
   PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
   type PersonalPcDeskR03ProvisionalActivation,
 } from '../game/assets/PersonalPcDeskR03ProvisionalActivation';
+import {
+  CHARACTER_APPEARANCE_POOL_REGISTRY_KEY,
+  resolveCharacterAppearanceSitWorkClip,
+  type CharacterAppearancePoolPackage,
+} from '../game/assets/CharacterAppearancePoolPackage';
+import {
+  CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY,
+  createCharacterAppearanceResearchSeatAnimationConfig,
+  resolveCharacterAppearanceResearchSeatClip,
+  type CharacterAppearanceResearchSeatPackage,
+} from '../game/assets/CharacterAppearanceResearchSeatPackage';
 import {
   createAmbientOfficeProjection,
   createApprovedResearchSeatComposition,
@@ -342,6 +354,8 @@ export class OfficeScene extends Phaser.Scene {
     const personalPcDeskR03Activation = this.registry.get(
       PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
     ) as PersonalPcDeskR03ProvisionalActivation | undefined;
+    const characterAppearancePool = this.registry.get(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY) as CharacterAppearancePoolPackage | undefined;
+    const characterAppearanceResearchSeat = this.registry.get(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY) as CharacterAppearanceResearchSeatPackage | undefined;
     const facilityTileAtlas = facilityTilePackage === undefined
       ? undefined
       : resolveFacilityTileAtlasProjection(facilityTilePackage, facility.visualKey, runtimeResolution);
@@ -349,6 +363,7 @@ export class OfficeScene extends Phaser.Scene {
       visualKey: facility.visualKey,
       floorTiles: facility.floorTiles,
       layoutStyle: facilityTileAtlas?.asset.layoutStyle,
+      placedItems: facility.placedItems,
     }), FLOOR_ORIGIN);
     if (shouldFrameFacility(this.framedFacilityId, facility.id)) {
       this.frameFacility(facility);
@@ -486,7 +501,11 @@ export class OfficeScene extends Phaser.Scene {
           }));
         }
 
-        const firstActorFrame = presentation.actorFrames[0]!;
+        const founderAppearance = characterAppearancePool === undefined
+          ? undefined
+          : resolveCharacterAppearanceSitWorkClip(characterAppearancePool, display.workforce.founderAppearanceProfileId, 'back', runtimeResolution);
+        const founderActorFrames = founderAppearance?.frames ?? presentation.actorFrames;
+        const firstActorFrame = founderActorFrames[0]!;
         const actorObject = this.add.sprite(
           presentation.actorPresentation.worldPosition.x,
           presentation.actorPresentation.worldPosition.y,
@@ -497,7 +516,14 @@ export class OfficeScene extends Phaser.Scene {
             presentation.actorPresentation.nativeDisplayOrigin[1],
           )
           .setScale(presentation.actorPresentation.displayScale);
-        const animation = createPersonalPcDeskR03ActorAnimationConfig(presentation);
+        const animation = founderAppearance === undefined
+          ? createPersonalPcDeskR03ActorAnimationConfig(presentation)
+          : {
+            key: `office-character-appearance::${founderAppearance.profile.id}::sit-work::back::${runtimeResolution}`,
+            frames: founderActorFrames.map((frame) => ({ key: frame.key })),
+            frameRate: 8,
+            repeat: -1,
+          };
         if (!this.anims.exists(animation.key)) {
           this.anims.create({
             ...animation,
@@ -649,28 +675,45 @@ export class OfficeScene extends Phaser.Scene {
           furnitureLayerObjects.push(image);
 
           // Staff C is independent visual production, not approval of a Bridge six-state composition.
-          if (layerIndex === 0 && characterLayer !== undefined) {
+          if (layerIndex === 0 && (characterAppearanceResearchSeat !== undefined || characterLayer !== undefined)) {
             const actor = assignedSeatActorBySeatId.get(item.itemId);
             if (actor !== undefined) {
-              const presentation = createResearchSeatActorPresentation(
+              const legacyPresentation = characterLayer === undefined ? null : createResearchSeatActorPresentation(
                 position,
                 actor.orientation,
                 characterLayer.asset.framePixels1x,
                 characterLayer.representation.pixelScale,
               );
+              const researcher = display.workforce.researchers.find((candidate) => candidate.id === actor.researcherId);
+              const appearanceClip = researcher?.appearanceProfileId === undefined || characterAppearanceResearchSeat === undefined
+                ? undefined
+                : resolveCharacterAppearanceResearchSeatClip(characterAppearanceResearchSeat, researcher.appearanceProfileId, actor.orientation, runtimeResolution);
+              if (appearanceClip === undefined && (legacyPresentation === null || characterLayer === undefined)) continue;
+              const presentation = appearanceClip === undefined ? legacyPresentation! : {
+                direction: appearanceClip.direction,
+                state: 'work' as const,
+                worldPosition: position,
+                worldDepthAnchor: position,
+                nativeDisplayOrigin: projection.nativeDisplayOrigin,
+                nativeHitArea: createCharacterHitArea([256, 205], runtimeResolution === '1x' ? 1 : 2),
+                displayScale: runtimeResolution === '1x' ? 1 as const : 0.5 as const,
+              };
               actorPresentation = presentation;
+              const firstAppearanceFrame = appearanceClip?.frames[0];
               const sprite = this.add.sprite(
                 presentation.worldPosition.x,
                 presentation.worldPosition.y,
-                characterLayer.representation.textureKey,
+                firstAppearanceFrame?.key ?? characterLayer!.representation.textureKey,
               )
                 .setDisplayOrigin(presentation.nativeDisplayOrigin[0], presentation.nativeDisplayOrigin[1])
                 .setScale(presentation.displayScale);
-              sprite.play(createCharacterAnimationKey(
-                characterLayer.representation.textureKey,
-                presentation.direction,
-                presentation.state,
-              ));
+              if (appearanceClip === undefined) {
+                sprite.play(createCharacterAnimationKey(characterLayer!.representation.textureKey, presentation.direction, presentation.state));
+              } else {
+                const animation = createCharacterAppearanceResearchSeatAnimationConfig(appearanceClip, runtimeResolution);
+                if (!this.anims.exists(animation.key)) this.anims.create({ ...animation, frames: animation.frames.map((frame) => ({ ...frame })) });
+                sprite.play(animation.key);
+              }
               if (objectSelectionEnabled) {
                 const bounds = presentation.nativeHitArea;
                 sprite.setInteractive(
@@ -682,7 +725,7 @@ export class OfficeScene extends Phaser.Scene {
                   kind: 'researcher',
                   facilityId: facility.id,
                   researcherId: actor.researcherId,
-                  label: `${actor.researcherId} (연구원)`,
+                  label: display.workforce.researchers.find((researcher) => researcher.id === actor.researcherId)?.displayName ?? GAME_TEXT.staff.researcher(actor.researcherId),
                 }));
               }
               actorObject = sprite;
@@ -868,7 +911,7 @@ export class OfficeScene extends Phaser.Scene {
             kind: 'researcher',
             facilityId: facility.id,
             researcherId: character.id,
-            label: `${character.id} (연구원)`,
+            label: display.workforce.researchers.find((researcher) => researcher.id === character.id)?.displayName ?? GAME_TEXT.staff.researcher(character.id),
           }));
         }
         const characterContainer = this.add.container(0, 0, sprite);
@@ -890,7 +933,7 @@ export class OfficeScene extends Phaser.Scene {
         const employee = this.add.circle(point.x + 15, point.y - 33, 9, 0xe7b75b, 1).setStrokeStyle(2, 0xfff0b5, 0.8);
         if (objectSelectionEnabled) {
           employee.setInteractive({ useHandCursor: true });
-          employee.on('pointerup', () => this.events.emit('office-selection', { kind: 'researcher', facilityId: facility.id, researcherId: researcher.id, label: `${researcher.id} (연구원)` }));
+          employee.on('pointerup', () => this.events.emit('office-selection', { kind: 'researcher', facilityId: facility.id, researcherId: researcher.id, label: researcher.displayName ?? GAME_TEXT.staff.researcher(researcher.id) }));
         }
         const employeeContainer = this.add.container(0, 0, employee);
         const key = createWorldDepthKey({ x: point.x + 15, y: point.y - 24 }, `researcher:${researcher.id}`);

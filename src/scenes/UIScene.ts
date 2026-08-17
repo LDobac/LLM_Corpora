@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GAME_TEXT } from '../game/content/GameText';
 import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import {
@@ -22,35 +23,58 @@ import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { Button } from '../ui/Button';
 import { DockButton } from '../ui/DockButton';
-import { createDeveloperCheatButtonLayout } from '../ui/DeveloperCheatPresentation';
+import {
+  createDeveloperCheatButtonLayout,
+  DEVELOPER_CHEAT_TIME_SPEEDS,
+} from '../ui/DeveloperCheatPresentation';
 import {
   createStatusBarPresentation,
   createStatusBarInputFromDisplayModel,
+  BOTTOM_MENU_ITEMS,
+  BOTTOM_DOCK_SURFACE_VISIBLE,
+  CASH_STATUS_DETAILS_BOUNDS,
   CUSTOMER_STATUS_DETAILS_BOUNDS,
   getOverlayChromeLayout,
   getManagementTabForOfficeSelection,
   getPrimaryMenuForManagementTab,
   getWorkspaceTransition,
-  PRIMARY_MENU_ITEMS,
+  LEFT_MENU_ITEMS,
   STATUS_BAR_CUSTOMER_BASE_BOUNDS,
+  STATUS_BAR_CASH_BASE_BOUNDS,
   STATUS_BAR_METRIC_ICON_X,
+  STATUS_BAR_METRIC_LAYOUT,
   WORKSPACE_BACKDROP_ALPHA,
   type ManagementTab,
 } from '../ui/OverlayUiPresentation';
 import {
   createCalendarOverlayPresentation,
+  moveCalendarMonth,
   toggleCalendarOverlay,
   type CalendarEventKind,
+  type CalendarMonth,
 } from '../ui/CalendarOverlayPresentation';
 import { createCashDeltaPresentation, type CashDeltaTone } from '../ui/CashDeltaPresentation';
+import {
+  createCashStatusInteractionState,
+  createCashStatusPresentation,
+  getCashStatusPointerTargets,
+  isCashStatusDetailsVisible,
+  updateCashStatusInteractionState,
+  type CashStatusInteractionState,
+} from '../ui/CashStatusPresentation';
 import {
   createResearchWorkforceMetricPresentation,
   createResearchWorkforceMetricState,
   getResearchWorkforceMetricPointerTargets,
   updateResearchWorkforceMetricState,
   type ResearchWorkforceMetricState,
-  type ResearchWorkforceMetricWorkspace,
 } from '../ui/ResearchWorkforceMetricPresentation';
+import {
+  createModelStatusInteractionState,
+  getModelStatusPointerTargets,
+  isModelStatusDetailsVisible,
+  type ModelStatusInteractionState,
+} from '../ui/ModelStatusPresentation';
 import {
   createCustomerStatusInteractionState,
   createCustomerStatusPresentation,
@@ -96,6 +120,7 @@ import {
 } from '../ui/TimeControlPresentation';
 import { UI_THEME } from '../ui/UiTheme';
 import { WorkspaceActionButton } from '../ui/WorkspaceActionButton';
+import { createActionConfirmationLayout } from '../ui/ActionConfirmationLayout';
 import {
   PAUSE_MENU_LAYOUT,
   createPauseMenuSession,
@@ -154,7 +179,7 @@ import type { OfficeScene } from './OfficeScene';
 import { PointerSafeRenderGate } from './PointerSafeRenderGate';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
 import { disposeUiSceneTransitionTween } from './UISceneLifecycle';
-import { getResearchEffectRowOffsets, RESEARCH_EFFECT_FONT_SIZE } from './ResearchPresentation';
+import { RESEARCH_EFFECT_FONT_SIZE } from './ResearchPresentation';
 import { createEquipmentManagementActions } from './EquipmentManagementPresentation';
 import {
   createCharacterCardPreview,
@@ -165,6 +190,10 @@ import {
   type UiAssetPreview,
   type UiAssetPreviewPackages,
 } from './UiAssetPreviewPresentation';
+import {
+  CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY,
+  type CharacterAppearanceResearchSeatPackage,
+} from '../game/assets/CharacterAppearanceResearchSeatPackage';
 import { snapLogicalCoordinateToRenderPixel } from '../game/RuntimeRenderQuality';
 import {
   applyTextRenderQuality,
@@ -178,9 +207,12 @@ import { getCalendarOverlayLayout } from './CalendarOverlayLayout';
 export const SIMULATION_PULSE_MILLISECONDS = 250;
 
 const DATE_CONTROL_BOUNDS = { x: 10, y: 10, width: 168, height: 60 } as const;
-const RESEARCH_WORKFORCE_BASE_BOUNDS = { x: 904, y: 10, width: 132, height: 60 } as const;
-const RESEARCHER_POPOVER_BOUNDS = { x: 896, y: 76, width: 158, height: 62 } as const;
-const CALENDAR_OVERLAY_LAYOUT = { x: 10, y: 78, width: 330, height: 300 } as const;
+const STATUS_BAR_MODEL_BASE_BOUNDS = { ...STATUS_BAR_METRIC_LAYOUT.model, y: 10, height: 60 } as const;
+const MODEL_STATUS_DETAILS_BOUNDS = { x: 190, y: 78, width: 380, height: 208 } as const;
+const RESEARCH_WORKFORCE_BASE_BOUNDS = { ...STATUS_BAR_METRIC_LAYOUT['research-workforce'], y: 10, height: 60 } as const;
+const RESEARCHER_POPOVER_BOUNDS = { x: 1065, y: 76, width: 158, height: 62 } as const;
+const CALENDAR_OVERLAY_LAYOUT = { x: 88, y: 78, width: 330, height: 348 } as const;
+const MANAGEMENT_CONTENT_LAYOUT_LEFT = 56;
 
 const CALENDAR_EVENT_COLOR: Readonly<Record<CalendarEventKind, number>> = {
   'monthly-upkeep': UI_THEME.color.warning,
@@ -214,6 +246,9 @@ export class UIScene extends Phaser.Scene {
   private tab: ManagementTab = 'overview';
   private workspaceOpen = false;
   private calendarOpen = false;
+  private calendarMonth: CalendarMonth | null = null;
+  private modelStatusInteractionState: ModelStatusInteractionState = createModelStatusInteractionState();
+  private cashStatusInteractionState: CashStatusInteractionState = createCashStatusInteractionState();
   private researchWorkforceMetricState: ResearchWorkforceMetricState = createResearchWorkforceMetricState();
   private customerStatusInteractionState: CustomerStatusInteractionState = createCustomerStatusInteractionState();
   private selectedResearchId: string | null = null;
@@ -223,7 +258,7 @@ export class UIScene extends Phaser.Scene {
   private researchCanvasLayoutSize = { width: 0, height: 0 };
   private researchCanvasContentSize = { width: 0, height: 0 };
   private researchCanvasDrag: ResearchCanvasDrag | null = null;
-  private selectedObjectLabel = '선택한 대상 없음';
+  private selectedObjectLabel: string = GAME_TEXT.workspace.selectedObjectNone;
   private selectedItem: { readonly facilityId: string; readonly itemId: string; readonly label: string } | null = null;
   private selectedResearcherId: string | null = null;
   private nextGeneratedId = 1;
@@ -256,6 +291,9 @@ export class UIScene extends Phaser.Scene {
     this.lastRenderedStatus = null;
     this.pauseMenu = 'closed';
     this.calendarOpen = false;
+    this.calendarMonth = null;
+    this.modelStatusInteractionState = createModelStatusInteractionState();
+    this.cashStatusInteractionState = createCashStatusInteractionState();
     this.researchWorkforceMetricState = createResearchWorkforceMetricState();
     this.customerStatusInteractionState = createCustomerStatusInteractionState();
     this.researchPan = { x: 0, y: 0 };
@@ -299,11 +337,15 @@ export class UIScene extends Phaser.Scene {
       if (this.renderGate.release()) this.render();
     });
     this.input.on('pointermove', this.handleResearchCanvasPointerMove, this);
+    this.input.on('pointermove', this.handleModelStatusPointerMove, this);
+    this.input.on('pointermove', this.handleCashStatusPointerMove, this);
     this.input.on('pointermove', this.handleResearchWorkforcePointerMove, this);
     this.input.on('pointermove', this.handleCustomerStatusPointerMove, this);
     this.input.on('pointerup', this.handleResearchCanvasPointerUp, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('pointermove', this.handleResearchCanvasPointerMove, this);
+      this.input.off('pointermove', this.handleModelStatusPointerMove, this);
+      this.input.off('pointermove', this.handleCashStatusPointerMove, this);
       this.input.off('pointermove', this.handleResearchWorkforcePointerMove, this);
       this.input.off('pointermove', this.handleCustomerStatusPointerMove, this);
       this.input.off('pointerup', this.handleResearchCanvasPointerUp, this);
@@ -394,6 +436,7 @@ export class UIScene extends Phaser.Scene {
     }
     this.renderTopBar(root, view);
     this.renderTimeControls(root, view);
+    this.renderLeftRail(root);
     this.renderBottomDock(root);
     if (view.developmentCheatsEnabled && !this.workspaceOpen) this.renderCheatMenu(root, view);
     if (view.pendingConfirmation !== null) this.renderConfirmation(root, view);
@@ -538,14 +581,14 @@ export class UIScene extends Phaser.Scene {
     const root = configureLogicalViewportLayer(this.add.container(0, 0));
     this.root = root;
     root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x020407, 0.98).setInteractive());
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 38, '세이브 저장에 실패했습니다', {
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 38, GAME_TEXT.workspace.saveFailedTitle, {
       fontFamily: 'system-ui, sans-serif', fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, '진행 상태를 보호하기 위해 타이틀로 이동하지 않았습니다.', {
+    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, GAME_TEXT.workspace.saveFailedDescription, {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#b7cae0', align: 'center',
     }).setOrigin(0.5));
     root.add(new Button(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 66, {
-      label: '저장 다시 시도',
+      label: GAME_TEXT.workspace.retrySave,
       width: 220,
       height: 40,
       tone: 'accent',
@@ -726,40 +769,182 @@ export class UIScene extends Phaser.Scene {
     ).setInteractive({ useHandCursor: true });
     dateControl.on('pointerup', () => {
       this.calendarOpen = toggleCalendarOverlay(this.calendarOpen);
+      this.calendarMonth = this.calendarOpen
+        ? { year: view.dateTime.year, month: view.dateTime.month }
+        : null;
       this.render();
     });
     root.add(dateControl);
 
-    const modelX = STATUS_BAR_METRIC_ICON_X.model;
-    root.add(createUiIcon(this, 'connected-nodes', modelX, 40, 19, UI_THEME.color.textMuted));
-    root.add(this.add.text(modelX + 18, 15, status.model.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
-    }));
-    root.add(this.add.text(modelX + 18, 30, status.model.primaryLine, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.strong, fontStyle: 'bold',
-    }));
-    root.add(this.add.text(modelX + 18, 45, status.model.secondaryLine, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
-    }));
+    const modelIconX = STATUS_BAR_MODEL_BASE_BOUNDS.x + 12;
+    root.add(createUiIcon(this, 'connected-nodes', modelIconX, 40, 19, UI_THEME.color.textMuted));
+    const barLeft = STATUS_BAR_MODEL_BASE_BOUNDS.x + 32;
+    const barWidth = STATUS_BAR_MODEL_BASE_BOUNDS.width - 42;
+    status.model.bars.forEach((bar, index) => {
+      const y = 16 + index * 11;
+      root.add(this.add.rectangle(barLeft + barWidth / 2, y, barWidth, 6, UI_THEME.color.surface300));
+      if (bar.ratio > 0) root.add(this.add.rectangle(barLeft + barWidth * bar.ratio / 2, y, barWidth * bar.ratio, 6, bar.color));
+    });
+    const modelControl = this.add.rectangle(
+      STATUS_BAR_MODEL_BASE_BOUNDS.x + STATUS_BAR_MODEL_BASE_BOUNDS.width / 2,
+      STATUS_BAR_MODEL_BASE_BOUNDS.y + STATUS_BAR_MODEL_BASE_BOUNDS.height / 2,
+      STATUS_BAR_MODEL_BASE_BOUNDS.width,
+      STATUS_BAR_MODEL_BASE_BOUNDS.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    modelControl.on('pointerup', () => this.openTopBarWorkspace('model'));
+    root.add(modelControl);
+    if (isModelStatusDetailsVisible(this.modelStatusInteractionState)) this.renderModelStatusDetails(root, status.model);
 
     this.renderCustomerStatus(root, statusInput, view.dateTime);
 
-    const cashDelta = createCashDeltaPresentation(view.financeHistory, view.dateTime);
-    status.metrics.forEach((metric) => {
+    status.metrics.filter((metric) => metric.id !== 'cash').forEach((metric) => {
       const x = STATUS_BAR_METRIC_ICON_X[metric.id];
       root.add(createUiIcon(this, metric.id, x, 40, 19, UI_THEME.color.textMuted));
-      root.add(this.add.text(x + 18, metric.id === 'cash' ? 16 : 23, metric.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
-      root.add(this.add.text(x + 18, metric.id === 'cash' ? 29 : 38, metric.value, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
-      if (metric.id === 'cash') {
-        root.add(this.add.text(x + 18, 48, cashDelta.text, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: CASH_DELTA_COLOR[cashDelta.tone], fontStyle: 'bold',
-        }));
-      }
+      root.add(this.add.text(x + 18, 23, metric.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
+      root.add(this.add.text(x + 18, 38, metric.value, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
     });
 
+    this.renderCashStatus(root, view);
     this.renderResearchWorkforceMetric(root, statusInput);
 
     if (this.calendarOpen) this.renderCalendarOverlay(root, view);
+  }
+
+  private renderCashStatus(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+    const presentation = createCashStatusPresentation({
+      cash: view.cash,
+      currentDate: view.dateTime,
+      financeHistory: view.financeHistory,
+      nextMonthlyUpkeep: view.economy.nextMonthlyUpkeep,
+      interaction: this.cashStatusInteractionState,
+    });
+    const cashDelta = createCashDeltaPresentation(view.financeHistory, view.dateTime);
+    const x = STATUS_BAR_METRIC_ICON_X.cash;
+    root.add(createUiIcon(this, 'cash', x, 40, 19, UI_THEME.color.textMuted));
+    root.add(this.add.text(x + 18, 16, presentation.base.label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    root.add(this.add.text(x + 18, 29, presentation.base.value, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(x + 18, 48, cashDelta.text, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: CASH_DELTA_COLOR[cashDelta.tone], fontStyle: 'bold',
+    }));
+    const base = STATUS_BAR_CASH_BASE_BOUNDS;
+    const baseControl = this.add.rectangle(
+      base.x + base.width / 2,
+      base.y + base.height / 2,
+      base.width,
+      base.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    baseControl.on('pointerup', () => this.openTopBarWorkspace(presentation.workspace));
+    root.add(baseControl);
+
+    if (!presentation.detailsVisible) return;
+    const details = CASH_STATUS_DETAILS_BOUNDS;
+    root.add(new OverlaySurface(
+      this,
+      details.x + details.width / 2,
+      details.y + details.height / 2,
+      details.width,
+      details.height,
+    ));
+    root.add(this.add.text(details.x + 16, details.y + 12, presentation.title, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(
+      details.x + 90,
+      details.y + 14,
+      `수입 ${presentation.summary.income} · 지출 ${presentation.summary.expense} · 순변동 ${presentation.summary.netChange}`,
+      { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted },
+    ));
+
+    const columns = [
+      { id: 'income', title: '오늘 수입', x: details.x + 16, rows: presentation.incomeRows, tone: UI_THEME.text.positive },
+      { id: 'expense', title: '오늘 지출', x: details.x + 194, rows: presentation.expenseRows, tone: UI_THEME.text.danger },
+      { id: 'upkeep', title: '다음 유지비', x: details.x + 372, rows: presentation.upkeep.rows, tone: UI_THEME.text.primary },
+    ] as const;
+    columns.forEach((column) => {
+      root.add(this.add.text(column.x, details.y + 43, column.title, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: column.tone, fontStyle: 'bold',
+      }));
+      const rows = column.rows.length === 0
+        ? [{ label: '변동 없음', value: '0 C' }]
+        : column.rows;
+      rows.forEach((row, index) => {
+        const y = details.y + 64 + index * 16;
+        root.add(this.add.text(column.x, y, row.label, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted,
+        }));
+        root.add(this.add.text(column.x + 162, y, row.value, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+        }).setOrigin(1, 0));
+      });
+      if (column.id !== 'upkeep') return;
+      root.add(this.add.text(column.x, details.y + details.height - 24, `${presentation.upkeep.dateLabel} · 합계`, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted,
+      }));
+      root.add(this.add.text(column.x + 162, details.y + details.height - 24, presentation.upkeep.total, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+      }).setOrigin(1, 0));
+    });
+    const detailsControl = this.add.rectangle(
+      details.x + details.width / 2,
+      details.y + details.height / 2,
+      details.width,
+      details.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    detailsControl.on('pointerup', () => this.openTopBarWorkspace(presentation.workspace));
+    root.add(detailsControl);
+  }
+
+  private renderModelStatusDetails(
+    root: Phaser.GameObjects.Container,
+    model: ReturnType<typeof createStatusBarPresentation>['model'],
+  ): void {
+    const details = MODEL_STATUS_DETAILS_BOUNDS;
+    root.add(new OverlaySurface(
+      this,
+      details.x + details.width / 2,
+      details.y + details.height / 2,
+      details.width,
+      details.height,
+    ));
+    root.add(this.add.text(details.x + 18, details.y + 14, model.label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(details.x + 18, details.y + 35, `${model.primaryLine} · ${model.secondaryLine}`, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    const graphLeft = details.x + 84;
+    const graphWidth = 238;
+    model.bars.forEach((bar, index) => {
+      const y = details.y + 70 + index * 24;
+      root.add(this.add.text(details.x + 18, y - 6, bar.label, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, fontStyle: 'bold',
+      }));
+      root.add(this.add.rectangle(graphLeft + graphWidth / 2, y, graphWidth, 12, UI_THEME.color.surface300));
+      if (bar.ratio > 0) root.add(this.add.rectangle(graphLeft + graphWidth * bar.ratio / 2, y, graphWidth * bar.ratio, 12, bar.color));
+      root.add(this.add.text(details.x + details.width - 18, y - 7, bar.value, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+      }).setOrigin(1, 0));
+    });
+    const detailsControl = this.add.rectangle(
+      details.x + details.width / 2,
+      details.y + details.height / 2,
+      details.width,
+      details.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    detailsControl.on('pointerup', () => this.openTopBarWorkspace('model'));
+    root.add(detailsControl);
   }
 
   private renderTimeControls(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
@@ -824,14 +1009,14 @@ export class UIScene extends Phaser.Scene {
     root.add(this.add.text(
       details.x + 102,
       details.y + 14,
-      `${presentation.customer.value} · 오늘 ${presentation.customer.delta.text} · 홍보 ${presentation.promotion.value}`,
+      GAME_TEXT.status.customerSummary(presentation.customer.value, presentation.customer.delta.text, presentation.promotion.value),
       { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted },
     ));
 
     const groups = [
-      { id: 'promotion', title: '홍보 구성', x: details.x + 16 },
-      { id: 'traffic', title: '요청 · 매출', x: details.x + 194 },
-      { id: 'stability', title: '신뢰 · 과부하', x: details.x + 372 },
+      { id: 'promotion', title: GAME_TEXT.status.customerGroups.promotion, x: details.x + 16 },
+      { id: 'traffic', title: GAME_TEXT.status.customerGroups.traffic, x: details.x + 194 },
+      { id: 'stability', title: GAME_TEXT.status.customerGroups.stability, x: details.x + 372 },
     ] as const;
     groups.forEach((group) => {
       root.add(this.add.text(group.x, details.y + 43, group.title, {
@@ -906,21 +1091,28 @@ export class UIScene extends Phaser.Scene {
     root.add(popoverControl);
   }
 
-  private openTopBarWorkspace(workspace: ResearchWorkforceMetricWorkspace): void {
+  private openTopBarWorkspace(workspace: ManagementTab): void {
     this.calendarOpen = false;
     this.workspaceOpen = true;
     this.tab = workspace;
     this.managementScroll = 0;
     this.researchWorkforceMetricState = createResearchWorkforceMetricState();
+    this.cashStatusInteractionState = createCashStatusInteractionState();
     this.render();
   }
 
   private renderCalendarOverlay(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
     const overlay = CALENDAR_OVERLAY_LAYOUT;
+    const displayedMonth = this.calendarMonth ?? { year: view.dateTime.year, month: view.dateTime.month };
     const calendar = createCalendarOverlayPresentation({
       currentDate: view.dateTime,
+      displayedMonth,
       economy: view.economy,
-      loanProductsById: Object.fromEntries(view.economy.loanTemplates.map((product) => [product.id, { label: product.label }])),
+      financeHistory: view.financeHistory,
+      loanProductsById: Object.fromEntries(view.economy.loanTemplates.map((product) => [product.id, {
+        label: product.label,
+        termMonths: product.termMonths,
+      }])),
     });
     const header = getCalendarOverlayHeader(calendar.titleLabel);
     const occupiedWeeks = calendar.weeks.filter((week) => week.some((cell) => cell !== null));
@@ -974,9 +1166,9 @@ export class UIScene extends Phaser.Scene {
     });
 
     const legend = [
-      { kind: 'monthly-upkeep', label: '고정비' },
-      { kind: 'loan-interest', label: '이자' },
-      { kind: 'loan-maturity', label: '상환' },
+      { kind: 'monthly-upkeep', label: GAME_TEXT.status.calendarMarkers.upkeep },
+      { kind: 'loan-interest', label: GAME_TEXT.status.calendarMarkers.interest },
+      { kind: 'loan-maturity', label: GAME_TEXT.status.calendarMarkers.maturity },
     ] as const;
     legend.forEach((item, index) => {
       const x = layout.legendStartX + index * layout.legendItemGap;
@@ -986,23 +1178,81 @@ export class UIScene extends Phaser.Scene {
         fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
       }).setOrigin(0, 0.5));
     });
+
+    root.add(new WorkspaceActionButton(this, layout.previousMonthX, layout.navigationY, {
+      label: GAME_TEXT.calendar.previousMonth,
+      width: 132,
+      height: 28,
+      tone: 'ghost',
+      onClick: () => {
+        this.calendarMonth = moveCalendarMonth(displayedMonth, -1);
+        this.render();
+      },
+    }));
+    root.add(new WorkspaceActionButton(this, layout.nextMonthX, layout.navigationY, {
+      label: GAME_TEXT.calendar.nextMonth,
+      width: 132,
+      height: 28,
+      tone: 'ghost',
+      onClick: () => {
+        this.calendarMonth = moveCalendarMonth(displayedMonth, 1);
+        this.render();
+      },
+    }));
   }
 
   private renderBottomDock(root: Phaser.GameObjects.Container): void {
     const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).bottomDock;
-    root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
-    const itemWidth = (layout.width - 16) / PRIMARY_MENU_ITEMS.length;
+    if (BOTTOM_DOCK_SURFACE_VISIBLE) {
+      root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
+    }
     const activeMenu = getPrimaryMenuForManagementTab(this.tab);
-    PRIMARY_MENU_ITEMS.forEach((item, index) => {
-      const x = layout.x + 8 + itemWidth * (index + 0.5);
-      root.add(new DockButton(this, x, layout.y + layout.height / 2, itemWidth - 6, layout.height - 12, item, this.workspaceOpen && item.id === activeMenu, () => {
-        const transition = getWorkspaceTransition(activeMenu, this.workspaceOpen, item.id);
-        this.workspaceOpen = transition.open;
-        this.tab = transition.tab;
-        this.managementScroll = transition.managementScroll;
-        this.render();
-      }));
+    const diameter = 50;
+    const gap = 14;
+    const groupWidth = BOTTOM_MENU_ITEMS.length * diameter + (BOTTOM_MENU_ITEMS.length - 1) * gap;
+    BOTTOM_MENU_ITEMS.forEach((item, index) => {
+      const x = layout.x + (layout.width - groupWidth) / 2 + diameter * (index + 0.5) + gap * index;
+      root.add(new DockButton(
+        this,
+        x,
+        layout.y + layout.height / 2,
+        diameter,
+        diameter,
+        item,
+        this.workspaceOpen && item.id === activeMenu,
+        () => this.togglePrimaryMenu(item.id),
+        'icon-only-circle',
+      ));
     });
+  }
+
+  private renderLeftRail(root: Phaser.GameObjects.Container): void {
+    const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).leftRail;
+    root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
+    const topPadding = 8;
+    const buttonHeight = 61;
+    const step = (layout.height - topPadding * 2 - buttonHeight) / (LEFT_MENU_ITEMS.length - 1);
+    const activeMenu = getPrimaryMenuForManagementTab(this.tab);
+    LEFT_MENU_ITEMS.forEach((item, index) => {
+      root.add(new DockButton(
+        this,
+        layout.x + layout.width / 2,
+        layout.y + topPadding + buttonHeight / 2 + step * index,
+        layout.width - 12,
+        buttonHeight,
+        item,
+        this.workspaceOpen && item.id === activeMenu,
+        () => this.togglePrimaryMenu(item.id),
+      ));
+    });
+  }
+
+  private togglePrimaryMenu(menu: Parameters<typeof getWorkspaceTransition>[2]): void {
+    const transition = getWorkspaceTransition(getPrimaryMenuForManagementTab(this.tab), this.workspaceOpen, menu);
+    this.workspaceOpen = transition.open;
+    this.tab = transition.tab;
+    this.managementScroll = transition.managementScroll;
+    this.render();
   }
 
   private ensureResearchCanvasPan(
@@ -1069,6 +1319,44 @@ export class UIScene extends Phaser.Scene {
       target: 'researcher-popover',
     });
     this.researchWorkforceMetricState = next;
+    this.render();
+  }
+
+  private handleModelStatusPointerMove(pointer: Phaser.Input.Pointer): void {
+    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+    const targets = getModelStatusPointerTargets(logicalPointer, {
+      base: STATUS_BAR_MODEL_BASE_BOUNDS,
+      details: MODEL_STATUS_DETAILS_BOUNDS,
+    }, isModelStatusDetailsVisible(this.modelStatusInteractionState));
+    if (
+      targets.baseHovered === this.modelStatusInteractionState.baseHovered
+      && targets.detailsHovered === this.modelStatusInteractionState.detailsHovered
+    ) return;
+    this.modelStatusInteractionState = targets;
+    this.render();
+  }
+
+  private handleCashStatusPointerMove(pointer: Phaser.Input.Pointer): void {
+    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+    const targets = getCashStatusPointerTargets(logicalPointer, {
+      base: STATUS_BAR_CASH_BASE_BOUNDS,
+      details: CASH_STATUS_DETAILS_BOUNDS,
+    }, isCashStatusDetailsVisible(this.cashStatusInteractionState));
+    if (
+      targets.baseHovered === this.cashStatusInteractionState.baseHovered
+      && targets.detailsHovered === this.cashStatusInteractionState.detailsHovered
+    ) return;
+    let next = updateCashStatusInteractionState(this.cashStatusInteractionState, {
+      type: targets.baseHovered ? 'hover-enter' : 'hover-leave',
+      target: 'base',
+    });
+    next = updateCashStatusInteractionState(next, {
+      type: targets.detailsHovered ? 'hover-enter' : 'hover-leave',
+      target: 'details',
+    });
+    this.cashStatusInteractionState = next;
     this.render();
   }
 
@@ -1271,9 +1559,9 @@ export class UIScene extends Phaser.Scene {
     root.add(line);
     cursor += 14;
     const requirementRows = [
-      ['연구 비용', inspector.costLabel],
-      ['연구 요구량', inspector.requirementLabel],
-      ['완료 시간', inspector.estimatedTimeLabel],
+      [GAME_TEXT.research.cost, inspector.costLabel],
+      [GAME_TEXT.research.requirement, inspector.requirementLabel],
+      [GAME_TEXT.research.completionTime, inspector.estimatedTimeLabel],
     ] as const;
     for (const [label, value] of requirementRows) {
       root.add(this.add.text(left + 20, cursor, label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
@@ -1281,23 +1569,36 @@ export class UIScene extends Phaser.Scene {
       cursor += 19;
     }
     cursor += 5;
-    root.add(this.add.text(left + 20, cursor, '선행 연구', { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    root.add(this.add.text(left + 20, cursor, GAME_TEXT.research.prerequisite, { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
     cursor += 18;
-    const prerequisites = inspector.prerequisites.length === 0 ? [{ id: '', label: '없음', completed: true }] : inspector.prerequisites;
+    const prerequisites = inspector.prerequisites.length === 0 ? [{ id: '', label: GAME_TEXT.research.noPrerequisite, completed: true }] : inspector.prerequisites;
     for (const item of prerequisites.slice(0, 3)) {
       root.add(this.add.text(left + 22, cursor, `${item.completed ? '✓' : '○'} ${item.label}`, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: item.completed ? UI_THEME.text.primary : UI_THEME.text.muted }));
       cursor += 16;
     }
     cursor += 5;
-    root.add(this.add.text(left + 20, cursor, '연구 효과', { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    root.add(this.add.text(left + 20, cursor, GAME_TEXT.research.effect, { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
     cursor += 18;
-    const rewards = inspector.rewards.length === 0 ? ['승리 조건 달성'] : inspector.rewards;
-    const rewardTexts = rewards.slice(0, 3).map((reward) => this.add.text(left + 22, cursor, `• ${reward}`, {
-      fontFamily: 'system-ui, sans-serif', fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.body, wordWrap: { width: width - 44 },
-    }));
-    const rewardOffsets = getResearchEffectRowOffsets(rewardTexts.map((text) => text.height));
-    rewardTexts.forEach((text, index) => text.setY(cursor + rewardOffsets[index]));
-    root.add(rewardTexts);
+    const rewards = inspector.rewardPresentations.length === 0
+      ? [{ title: GAME_TEXT.research.victoryConditionMet, statChanges: [] }]
+      : inspector.rewardPresentations;
+    for (const reward of rewards.slice(0, 3)) {
+      const title = this.add.text(left + 22, cursor, `• ${reward.title}`, {
+        fontFamily: 'system-ui, sans-serif', fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.body, wordWrap: { width: width - 44 },
+      });
+      root.add(title);
+      cursor += title.height + 2;
+      if (reward.statChanges.length > 0) {
+        const directStats = reward.statChanges.map(({ label, value }) => `${label} ${value}`).join('  ·  ');
+        const stats = this.add.text(left + 32, cursor, directStats, {
+          fontFamily: 'system-ui, sans-serif', fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.primary, fontStyle: 'bold', wordWrap: { width: width - 54 },
+        });
+        root.add(stats);
+        cursor += stats.height + 4;
+      } else {
+        cursor += 4;
+      }
+    }
     if (view.research.progress?.researchId === selected.id) {
       const progressRatio = Phaser.Math.Clamp(view.research.progress.progress / view.research.progress.requiredResearchPoints, 0, 1);
       const progressY = top + height - 75;
@@ -1305,7 +1606,7 @@ export class UIScene extends Phaser.Scene {
       progressBar.fillStyle(UI_THEME.color.surface300, 1).fillRoundedRect(left + 20, progressY, width - 40, 7, 4);
       progressBar.fillStyle(UI_THEME.color.accentCyan, 1).fillRoundedRect(left + 20, progressY, (width - 40) * progressRatio, 7, 4);
       root.add(progressBar);
-      root.add(this.add.text(left + 20, progressY - 17, `진행 ${Math.floor(progressRatio * 100)}%`, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold' }));
+      root.add(this.add.text(left + 20, progressY - 17, GAME_TEXT.research.progress(Math.floor(progressRatio * 100)), { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold' }));
     }
     root.add(new WorkspaceActionButton(this, left + width / 2, top + height - 30, {
       label: inspector.actionLabel,
@@ -1340,7 +1641,7 @@ export class UIScene extends Phaser.Scene {
     surfaces.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(workspace.x + 16, workspace.y + 74, workspace.width - 32, 52, 12);
     root.add(surfaces);
     this.renderSystemContextBand(root, view, menu, workspace.x + 24, workspace.y + 100, workspace.width - 48);
-    const content = this.add.container(0, 0);
+    const content = this.add.container(workspace.x - MANAGEMENT_CONTENT_LAYOUT_LEFT, 0);
     this.managementContent = content;
     root.add(content);
     const contentY = MANAGEMENT_CONTENT_START_Y - this.managementScroll;
@@ -1375,14 +1676,14 @@ export class UIScene extends Phaser.Scene {
           onClick: () => { this.tab = item.tab; this.managementScroll = 0; this.render(); },
         }));
       });
-      this.workspaceMetric(root, left + width - 318, centerY, '현재 자금', `${view.cash.toLocaleString()} C`, 144);
-      this.workspaceMetric(root, left + width - 156, centerY, '다음 유지비', `${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C`, 144);
+      this.workspaceMetric(root, left + width - 318, centerY, GAME_TEXT.workspace.currentCash, `${view.cash.toLocaleString()} C`, 144);
+      this.workspaceMetric(root, left + width - 156, centerY, GAME_TEXT.workspace.nextUpkeep, `${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C`, 144);
       return;
     }
     if (menu === 'staff') {
       const rerollAction = getWorkforceRerollAction(view.elapsedGameHours, view.workforce.nextRerollAtElapsedGameHours);
-      this.workspaceMetric(root, left + 80, centerY, '총 연구력', `${view.workforce.totalResearchPower} RP`, 146);
-      this.workspaceMetric(root, left + 244, centerY, '고용 현황', `${view.workforce.researchers.length} / ${view.workforce.hiringCapacity}`, 146);
+      this.workspaceMetric(root, left + 80, centerY, GAME_TEXT.workspace.totalResearchPower, `${view.workforce.totalResearchPower} RP`, 146);
+      this.workspaceMetric(root, left + 244, centerY, GAME_TEXT.workspace.hiringStatus, `${view.workforce.researchers.length} / ${view.workforce.hiringCapacity}`, 146);
       root.add(new WorkspaceActionButton(this, left + width - 104, centerY, {
         ...rerollAction,
         width: 190,
@@ -1393,60 +1694,60 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     if (menu === 'servers') {
-      this.workspaceMetric(root, left + 80, centerY, '전사 가용량', `${view.server.totalCapacityPerDay.toLocaleString()} /일`, 146);
-      this.workspaceMetric(root, left + 244, centerY, '개인 PC', `${view.server.personalPcCapacityPerDay.toLocaleString()} /일`, 146);
-      this.workspaceMetric(root, left + 408, centerY, '설치 서버', `${view.server.installed.length}대`, 146);
-      this.workspaceMetric(root, left + 572, centerY, '배치 랙', `${view.server.racks.length}개`, 146);
+      this.workspaceMetric(root, left + 80, centerY, GAME_TEXT.workspace.companyCapacity, `${view.server.totalCapacityPerDay.toLocaleString()} /일`, 146);
+      this.workspaceMetric(root, left + 244, centerY, GAME_TEXT.workspace.personalPc, `${view.server.personalPcCapacityPerDay.toLocaleString()} /일`, 146);
+      this.workspaceMetric(root, left + 408, centerY, GAME_TEXT.workspace.installedServers, `${view.server.installed.length}대`, 146);
+      this.workspaceMetric(root, left + 572, centerY, GAME_TEXT.workspace.placedRacks, `${view.server.racks.length}개`, 146);
       return;
     }
     if (menu === 'model') {
       const performance = view.model.editing.performance;
-      ([['품질', performance.quality], ['환각률', performance.hallucinationRate], ['생성 속도', performance.generationSpeed], ['문맥', performance.contextWindow], ['서버 부담', performance.serverLoad]] as const).forEach(([label, value], index) => this.workspaceMetric(root, left + 66 + index * 132, centerY, label, String(value), 118));
-      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, { label: '서비스에 적용', width: 190, height: 34, onClick: () => this.runtime.dispatch({ type: 'model/apply' }) }));
+      ([[GAME_TEXT.research.quality, performance.quality], [GAME_TEXT.research.hallucinationRate, performance.hallucinationRate], [GAME_TEXT.research.generationSpeed, performance.generationSpeed], [GAME_TEXT.research.contextWindow, performance.contextWindow], [GAME_TEXT.research.serverLoad, performance.serverLoad]] as const).forEach(([label, value], index) => this.workspaceMetric(root, left + 66 + index * 132, centerY, label, String(value), 118));
+      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, { label: GAME_TEXT.workspace.applyToService, width: 190, height: 34, onClick: () => this.runtime.dispatch({ type: 'model/apply' }) }));
       return;
     }
     const activeFacility = view.facilities.find((facility) => facility.id === this.activeFacilityId);
-    this.workspaceMetric(root, left + 84, centerY, '현재 시설', activeFacility?.label ?? '없음', 154);
-    this.workspaceMetric(root, left + 256, centerY, '보유 장비', `${view.inventory.length}개`, 154);
-    this.workspaceMetric(root, left + 428, centerY, '선택 대상', this.selectedObjectLabel, 154);
+    this.workspaceMetric(root, left + 84, centerY, GAME_TEXT.workspace.currentFacility, activeFacility?.label ?? GAME_TEXT.common.none, 154);
+    this.workspaceMetric(root, left + 256, centerY, GAME_TEXT.workspace.ownedEquipment, `${view.inventory.length}개`, 154);
+    this.workspaceMetric(root, left + 428, centerY, GAME_TEXT.workspace.selectedObject, this.selectedObjectLabel, 154);
     view.facilities.slice(0, 4).forEach((facility, index) => root.add(new WorkspaceActionButton(this, left + width - 350 + index * 86, centerY, { label: facility.label, width: 80, height: 34, tone: facility.id === this.activeFacilityId ? 'primary' : 'ghost', onClick: () => this.selectFacility(facility.id) })));
   }
 
   private overview(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    const activeResearch = view.research.progress?.researchLabel ?? '진행 중인 연구 없음';
-    const activeCampaign = view.campaign.templates.find((item) => item.id === view.campaign.active?.campaignId)?.label ?? '활성 프로모션 없음';
-    const activeContract = view.contracts.templates.find((item) => item.id === view.contracts.active?.contractId)?.label ?? '활성 계약 없음';
+    const activeResearch = view.research.progress?.researchLabel ?? GAME_TEXT.workspace.noActiveResearch;
+    const activeCampaign = view.campaign.templates.find((item) => item.id === view.campaign.active?.campaignId)?.label ?? GAME_TEXT.workspace.noActivePromotion;
+    const activeContract = view.contracts.templates.find((item) => item.id === view.contracts.active?.contractId)?.label ?? GAME_TEXT.workspace.noActiveContract;
     const finance = createFinanceHistoryPresentation(view.financeHistory);
     if (this.workspaceItemFullyVisible(y, 226)) {
       this.workspaceCard(root, 56, y, 768, 226);
       this.workspaceCard(root, 844, y, 380, 226);
-      this.workspaceText(root, 76, y + 16, '일별 재정 변동', 14, UI_THEME.text.strong, 340, 22, true);
-      this.workspaceText(root, 76, y + 39, '잔액 추이  ━   일별 순변동  ▮', 10, UI_THEME.text.muted, 340, 18);
+      this.workspaceText(root, 76, y + 16, GAME_TEXT.workspace.dailyFinanceChange, 14, UI_THEME.text.strong, 340, 22, true);
+      this.workspaceText(root, 76, y + 39, GAME_TEXT.workspace.financeLegend, 10, UI_THEME.text.muted, 340, 18);
       this.renderFinanceHistoryChart(root, finance, 76, y + 66, 728, 124);
-      this.workspaceText(root, 864, y + 16, '재정 상태', 13, UI_THEME.text.primary, 340, 22, true);
-      this.workspaceText(root, 864, y + 46, `보유 자금  ${view.cash.toLocaleString()} C\n평균 일 변동  ${finance.averageAbsoluteDailyChange.toLocaleString(undefined, { maximumFractionDigits: 1 })} C\n최대 일 변동  ${finance.largestAbsoluteDailyChange.toLocaleString()} C\n다음 유지비  ${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C\n시설 ${view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString()} · 전력 ${view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString()} · 급여 ${view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()} C`, 11, UI_THEME.text.body, 340, 108);
-      this.workspaceText(root, 864, y + 166, `고객 ${Math.floor(view.customers.customerCount).toLocaleString()}명 · 매출 ${view.customers.revenuePerDay.toFixed(1)} C/일\n${activeResearch} · ${activeCampaign}\n${activeContract} · 대출 ${view.economy.activeLoans.length}건`, 9.5, UI_THEME.text.muted, 340, 50);
+      this.workspaceText(root, 864, y + 16, GAME_TEXT.workspace.financeStatus, 13, UI_THEME.text.primary, 340, 22, true);
+      this.workspaceText(root, 864, y + 46, GAME_TEXT.workspace.financeSummary(view.cash.toLocaleString(), finance.averageAbsoluteDailyChange.toLocaleString(undefined, { maximumFractionDigits: 1 }), finance.largestAbsoluteDailyChange.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.total.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()), 11, UI_THEME.text.body, 340, 108);
+      this.workspaceText(root, 864, y + 166, GAME_TEXT.workspace.operatingSummary(Math.floor(view.customers.customerCount).toLocaleString(), view.customers.revenuePerDay.toFixed(1), activeResearch, activeCampaign, activeContract, view.economy.activeLoans.length), 9.5, UI_THEME.text.muted, 340, 50);
     }
     const riskTop = y + 246;
     if (this.workspaceItemFullyVisible(riskTop, 124)) {
       this.workspaceCard(root, 56, riskTop, 1168, 124, view.loanMaturityRisks.length > 0 || view.cash < view.economy.nextMonthlyUpkeep.amount.total ? 'warning' : 'normal');
-      this.workspaceText(root, 76, riskTop + 18, '재무 위험 알림', 13, view.loanMaturityRisks.length > 0 ? UI_THEME.text.danger : UI_THEME.text.primary, 1120, 22, true);
-      const risks = view.loanMaturityRisks.map((risk) => `${risk.date.year}.${risk.date.month}.${risk.date.day} 대출 만기 시 ${risk.shortfall.toLocaleString()} C 부족`).join('\n');
-      const upkeepRisk = view.cash < view.economy.nextMonthlyUpkeep.amount.total ? `다음 유지비까지 ${(view.economy.nextMonthlyUpkeep.amount.total - view.cash).toLocaleString()} C 부족` : '다음 정기 유지비 지불 가능';
+      this.workspaceText(root, 76, riskTop + 18, GAME_TEXT.workspace.financeRiskAlert, 13, view.loanMaturityRisks.length > 0 ? UI_THEME.text.danger : UI_THEME.text.primary, 1120, 22, true);
+      const risks = view.loanMaturityRisks.map((risk) => GAME_TEXT.workspace.loanMaturityShortfall(`${risk.date.year}.${risk.date.month}.${risk.date.day}`, risk.shortfall.toLocaleString())).join('\n');
+      const upkeepRisk = view.cash < view.economy.nextMonthlyUpkeep.amount.total ? GAME_TEXT.workspace.upkeepShortfall((view.economy.nextMonthlyUpkeep.amount.total - view.cash).toLocaleString()) : GAME_TEXT.workspace.upkeepPayable;
       this.workspaceText(root, 76, riskTop + 50, risks === '' ? upkeepRisk : `${upkeepRisk}\n${risks}`, 12, risks === '' ? UI_THEME.text.body : UI_THEME.text.danger, 1120, 62);
     }
-    this.workspaceText(root, 56, y + 390, '일자별 현금 흐름', 14, UI_THEME.text.strong, 500, 24, true);
+    this.workspaceText(root, 56, y + 390, GAME_TEXT.workspace.dailyCashFlow, 14, UI_THEME.text.strong, 500, 24, true);
     finance.rows.forEach((row, index) => {
       const top = y + 420 + index * 70;
       if (!this.workspaceItemFullyVisible(top, 58)) return;
       this.workspaceCard(root, 56, top, 1168, 58);
       this.workspaceText(root, 74, top + 10, row.dateLabel, 11, UI_THEME.text.strong, 120, 18, true);
-      this.workspaceText(root, 204, top + 10, row.reasonLabels.join(' · ') || '변동 없음', 10, UI_THEME.text.muted, 310, 18);
-      this.workspaceText(root, 534, top + 10, `수입 ${row.incomeLabel}`, 10, UI_THEME.text.primary, 145, 18, true);
-      this.workspaceText(root, 690, top + 10, `지출 ${row.expenseLabel}`, 10, UI_THEME.text.danger, 145, 18, true);
-      this.workspaceText(root, 846, top + 10, `순변동 ${row.netChangeLabel}`, 10, row.netChangeLabel.startsWith('-') ? UI_THEME.text.danger : UI_THEME.text.primary, 155, 18, true);
-      this.workspaceText(root, 1020, top + 10, `마감 ${row.closingBalanceLabel}`, 10, UI_THEME.text.strong, 180, 18, true);
-      this.workspaceText(root, 204, top + 33, '날짜별 최종 집계 · 거래 사유별 원장은 합산 보존', 9, UI_THEME.text.muted, 500, 16);
+      this.workspaceText(root, 204, top + 10, row.reasonLabels.join(' · ') || GAME_TEXT.workspace.noChange, 10, UI_THEME.text.muted, 310, 18);
+      this.workspaceText(root, 534, top + 10, GAME_TEXT.workspace.income(row.incomeLabel), 10, UI_THEME.text.primary, 145, 18, true);
+      this.workspaceText(root, 690, top + 10, GAME_TEXT.workspace.expense(row.expenseLabel), 10, UI_THEME.text.danger, 145, 18, true);
+      this.workspaceText(root, 846, top + 10, GAME_TEXT.workspace.netChange(row.netChangeLabel), 10, row.netChangeLabel.startsWith('-') ? UI_THEME.text.danger : UI_THEME.text.primary, 155, 18, true);
+      this.workspaceText(root, 1020, top + 10, GAME_TEXT.workspace.closingBalance(row.closingBalanceLabel), 10, UI_THEME.text.strong, 180, 18, true);
+      this.workspaceText(root, 204, top + 33, GAME_TEXT.workspace.dailyLedgerNote, 9, UI_THEME.text.muted, 500, 16);
     });
   }
 
@@ -1512,7 +1813,7 @@ export class UIScene extends Phaser.Scene {
       purchasableItemCount: view.purchasableItems.length,
       inventoryItemCount: view.inventory.length,
     });
-    this.workspaceText(root, 56, y + layout.facilityTitle, '시설 포트폴리오', 14, UI_THEME.text.strong, 500, 24, true);
+    this.workspaceText(root, 56, y + layout.facilityTitle, GAME_TEXT.workspace.facilityPortfolio, 14, UI_THEME.text.strong, 500, 24, true);
     view.facilityTemplates.forEach((template, index) => {
       const left = 56 + (index % 3) * 400;
       const top = y + layout.facilityCardsTop + Math.floor(index / 3) * 92;
@@ -1531,7 +1832,7 @@ export class UIScene extends Phaser.Scene {
       }, 'ghost', 116, 30, action.enabled);
     });
     if (layout.operatingTitle !== null && layout.operatingCardsTop !== null) {
-      this.workspaceText(root, 56, y + layout.operatingTitle, '운영 중인 확장 시설', 14, UI_THEME.text.strong, 500, 24, true);
+      this.workspaceText(root, 56, y + layout.operatingTitle, GAME_TEXT.workspace.operatingFacilities, 14, UI_THEME.text.strong, 500, 24, true);
       releasable.forEach((facility, index) => {
         const left = 56 + (index % 3) * 400;
         const top = y + layout.operatingCardsTop! + Math.floor(index / 3) * 76;
@@ -1540,8 +1841,8 @@ export class UIScene extends Phaser.Scene {
         const preview = createFacilityCardPreview(previewPackages, facility.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 46 });
         this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 46 });
         this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 20, facility.label, 12, UI_THEME.text.strong, preview === null ? 130 : 116, 20, true);
-        this.workspaceButton(root, left + 226, top + 30, '보기', () => this.selectFacility(facility.id), 'ghost', 80, 28);
-        this.workspaceButton(root, left + 316, top + 30, '해지', () => this.runtime.dispatch({ type: 'facility/release', facilityId: facility.id }), 'danger', 80, 28);
+        this.workspaceButton(root, left + 226, top + 30, GAME_TEXT.common.view, () => this.selectFacility(facility.id), 'ghost', 80, 28);
+        this.workspaceButton(root, left + 316, top + 30, GAME_TEXT.workspace.release, () => this.runtime.dispatch({ type: 'facility/release', facilityId: facility.id }), 'danger', 80, 28);
       });
     }
     if (this.selectedItem !== null && layout.selectedCardTop !== null) {
@@ -1563,16 +1864,16 @@ export class UIScene extends Phaser.Scene {
         const statusSuffix = managementActions?.statusLabel === null || managementActions?.statusLabel === undefined
           ? ''
           : ` · ${managementActions.statusLabel}`;
-        this.workspaceText(root, preview === null ? 74 : 122, selectedTop + 19, `선택한 장비 · ${this.selectedItem.label}${statusSuffix}`, 12, UI_THEME.text.strong, 760, 20, true);
+        this.workspaceText(root, preview === null ? 74 : 122, selectedTop + 19, GAME_TEXT.workspace.selectedEquipment(this.selectedItem.label, statusSuffix), 12, UI_THEME.text.strong, 760, 20, true);
         if (managementActions?.showMove === true) {
-          this.workspaceButton(root, 1038, selectedTop + 29, '이동', () => this.selectMove(this.selectedItem!.itemId), 'primary', 86, 30);
+          this.workspaceButton(root, 1038, selectedTop + 29, GAME_TEXT.common.move, () => this.selectMove(this.selectedItem!.itemId), 'primary', 86, 30);
         }
         if (managementActions?.showRemove === true) {
-          this.workspaceButton(root, 1134, selectedTop + 29, '회수', () => this.runtime.dispatch({ type: 'facility/remove-item', facilityId: this.selectedItem!.facilityId, itemId: this.selectedItem!.itemId }), 'danger', 86, 30);
+          this.workspaceButton(root, 1134, selectedTop + 29, GAME_TEXT.workspace.recover, () => this.runtime.dispatch({ type: 'facility/remove-item', facilityId: this.selectedItem!.facilityId, itemId: this.selectedItem!.itemId }), 'danger', 86, 30);
         }
       }
     }
-    this.workspaceText(root, 56, y + layout.purchaseTitle, '장비 구매', 14, UI_THEME.text.strong, 500, 24, true);
+    this.workspaceText(root, 56, y + layout.purchaseTitle, GAME_TEXT.workspace.equipmentPurchase, 14, UI_THEME.text.strong, 500, 24, true);
     view.purchasableItems.forEach((item, index) => {
       const left = 56 + (index % 3) * 400;
       const top = y + layout.purchaseCardsTop + Math.floor(index / 3) * 82;
@@ -1589,10 +1890,10 @@ export class UIScene extends Phaser.Scene {
       const textLeft = preview === null ? left + 16 : left + 72;
       this.workspaceText(root, textLeft, top + 13, item.label, 12, UI_THEME.text.strong, preview === null ? 180 : 156, 20, true);
       this.workspaceText(root, textLeft, top + 38, `${item.cost.toLocaleString()} C · ${this.inventoryKindLabel(item.kind)}`, 10, UI_THEME.text.muted, preview === null ? 190 : 156, 18);
-      this.workspaceButton(root, left + 300, top + 33, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: item.definitionId, itemId: `${item.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 104, 30);
+      this.workspaceButton(root, left + 300, top + 33, GAME_TEXT.common.purchase, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: item.definitionId, itemId: `${item.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 104, 30);
     });
-    this.workspaceText(root, 56, y + layout.inventoryTitle, '보유 장비', 14, UI_THEME.text.strong, 500, 24, true);
-    if (view.inventory.length === 0) this.workspaceText(root, 56, y + layout.inventoryCardsTop + 10, '보유 중인 미배치 장비가 없습니다.', 12, UI_THEME.text.muted, 500, 24);
+    this.workspaceText(root, 56, y + layout.inventoryTitle, GAME_TEXT.workspace.ownedEquipmentTitle, 14, UI_THEME.text.strong, 500, 24, true);
+    if (view.inventory.length === 0) this.workspaceText(root, 56, y + layout.inventoryCardsTop + 10, GAME_TEXT.workspace.noUnplacedEquipment, 12, UI_THEME.text.muted, 500, 24);
     view.inventory.forEach((item, index) => {
       const left = 56 + (index % 3) * 400;
       const top = y + layout.inventoryCardsTop + Math.floor(index / 3) * 72;
@@ -1607,8 +1908,8 @@ export class UIScene extends Phaser.Scene {
       );
       this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 44 });
       this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 19, item.label, 12, UI_THEME.text.strong, preview === null ? 150 : 108, 20, true);
-      if (item.footprint !== undefined) this.workspaceButton(root, left + 226, top + 29, '배치', () => this.selectPlacement(item.id), 'primary', 80, 28);
-      this.workspaceButton(root, left + 316, top + 29, '판매', () => this.runtime.dispatch({ type: 'facility/sell-item', itemId: item.id }), 'danger', 80, 28);
+      if (item.footprint !== undefined) this.workspaceButton(root, left + 226, top + 29, GAME_TEXT.workspace.place, () => this.selectPlacement(item.id), 'primary', 80, 28);
+      this.workspaceButton(root, left + 316, top + 29, GAME_TEXT.workspace.sell, () => this.runtime.dispatch({ type: 'facility/sell-item', itemId: item.id }), 'danger', 80, 28);
     });
   }
 
@@ -1628,7 +1929,7 @@ export class UIScene extends Phaser.Scene {
       looseServerCount: looseServers.length,
       installedServerCount: installed.length,
     });
-    this.workspaceText(root, 56, y + layout.rackCatalogTitle, '랙 카탈로그', 14, UI_THEME.text.strong, 500, 24, true);
+    this.workspaceText(root, 56, y + layout.rackCatalogTitle, GAME_TEXT.workspace.rackCatalog, 14, UI_THEME.text.strong, 500, 24, true);
     view.server.rackTemplates.forEach((rack, index) => {
       const left = 56 + (index % 4) * 300;
       const top = y + layout.rackTemplateCardsTop + Math.floor(index / 4) * 96;
@@ -1638,10 +1939,10 @@ export class UIScene extends Phaser.Scene {
       this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 9, width: 54, height: 62 });
       const textLeft = preview === null ? left + 14 : left + 70;
       this.workspaceText(root, textLeft, top + 12, rack.label, 12, UI_THEME.text.strong, preview === null ? 150 : 98, 20, true);
-      this.workspaceText(root, textLeft, top + 36, `${rack.totalU}U · ${rack.footprint.width}×${rack.footprint.height} 타일\n${rack.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, preview === null ? 130 : 98, 36);
-      this.workspaceButton(root, left + 212, top + 40, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 84, 30);
+      this.workspaceText(root, textLeft, top + 36, GAME_TEXT.workspace.rackDetails(rack.totalU, rack.footprint.width, rack.footprint.height, rack.cost.toLocaleString()), 10, UI_THEME.text.muted, preview === null ? 130 : 98, 36);
+      this.workspaceButton(root, left + 212, top + 40, GAME_TEXT.common.purchase, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: rack.definitionId, itemId: `${rack.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 84, 30);
     });
-    this.workspaceText(root, 56, y + layout.serverCatalogTitle, '서버 카탈로그', 14, UI_THEME.text.strong, 500, 24, true);
+    this.workspaceText(root, 56, y + layout.serverCatalogTitle, GAME_TEXT.workspace.serverCatalog, 14, UI_THEME.text.strong, 500, 24, true);
     view.server.serverTemplates.forEach((server, index) => {
       const left = 56 + (index % 3) * 400;
       const top = y + layout.serverTemplateCardsTop + Math.floor(index / 3) * 100;
@@ -1651,11 +1952,11 @@ export class UIScene extends Phaser.Scene {
       this.workspaceAssetPreview(root, preview, { x: left + 9, y: top + 11, width: 70, height: 62 });
       const textLeft = preview === null ? left + 16 : left + 90;
       this.workspaceText(root, textLeft, top + 13, server.label, 12, UI_THEME.text.strong, preview === null ? 170 : 164, 20, true);
-      this.workspaceText(root, textLeft, top + 38, `${server.requiredU}U · +${server.capacityPerDay.toLocaleString()} /일\n전력 ${server.monthlyElectricity.toLocaleString()} C/월 · ${server.cost.toLocaleString()} C`, 10, UI_THEME.text.muted, preview === null ? 220 : 166, 38);
-      this.workspaceButton(root, left + 306, top + 42, '구매', () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 92, 30);
+      this.workspaceText(root, textLeft, top + 38, GAME_TEXT.workspace.serverDetails(server.requiredU, server.capacityPerDay.toLocaleString(), server.monthlyElectricity.toLocaleString(), server.cost.toLocaleString()), 10, UI_THEME.text.muted, preview === null ? 220 : 166, 38);
+      this.workspaceButton(root, left + 306, top + 42, GAME_TEXT.common.purchase, () => this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` }), 'ghost', 92, 30);
     });
     if (layout.inventoryRackTitle !== null && layout.inventoryRackCardsTop !== null) {
-      this.workspaceText(root, 56, y + layout.inventoryRackTitle, '미배치 랙', 14, UI_THEME.text.strong, 500, 24, true);
+      this.workspaceText(root, 56, y + layout.inventoryRackTitle, GAME_TEXT.workspace.unplacedRacks, 14, UI_THEME.text.strong, 500, 24, true);
       inventoryRacks.forEach((rack, index) => {
         const left = 56 + (index % 3) * 400;
         const top = y + layout.inventoryRackCardsTop! + Math.floor(index / 3) * 66;
@@ -1664,11 +1965,11 @@ export class UIScene extends Phaser.Scene {
         const preview = createRackCardPreview(previewPackages, rack.definitionId, assetResolution, { x: left + 7, y: top + 6, width: 44, height: 40 });
         this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 6, width: 44, height: 40 });
         this.workspaceText(root, preview === null ? left + 16 : left + 62, top + 16, rack.label, 12, UI_THEME.text.strong, preview === null ? 180 : 174, 20, true);
-        this.workspaceButton(root, left + 306, top + 26, '시설에 배치', () => this.selectPlacement(rack.id), 'primary', 112, 28);
+        this.workspaceButton(root, left + 306, top + 26, GAME_TEXT.workspace.placeInFacility, () => this.selectPlacement(rack.id), 'primary', 112, 28);
       });
     }
-    this.workspaceText(root, 56, y + layout.installationTitle, '설치 관리', 14, UI_THEME.text.strong, 500, 24, true);
-    if (view.server.racks.length === 0) this.workspaceText(root, 56, y + layout.placedRackCardsTop + 12, '시설에 랙을 먼저 배치하면 서버를 설치할 수 있습니다.', 12, UI_THEME.text.muted, 700, 24);
+    this.workspaceText(root, 56, y + layout.installationTitle, GAME_TEXT.workspace.installationManagement, 14, UI_THEME.text.strong, 500, 24, true);
+    if (view.server.racks.length === 0) this.workspaceText(root, 56, y + layout.placedRackCardsTop + 12, GAME_TEXT.workspace.rackRequiredForInstallation, 12, UI_THEME.text.muted, 700, 24);
     view.server.racks.forEach((rack, index) => {
       const template = view.server.rackTemplates.find((item) => item.definitionId === rack.definitionId);
       const facility = view.facilities.find((item) => item.id === rack.facilityId);
@@ -1679,9 +1980,9 @@ export class UIScene extends Phaser.Scene {
       const preview = createRackCardPreview(previewPackages, rack.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 46 });
       this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 46 });
       const textLeft = preview === null ? left + 16 : left + 66;
-      this.workspaceText(root, textLeft, top + 12, template?.label ?? '서버 랙', 12, UI_THEME.text.strong, preview === null ? 168 : 174, 20, true);
-      this.workspaceText(root, textLeft, top + 36, `${facility?.label ?? '시설'} · ${rack.usedU}/${rack.totalU}U`, 10, UI_THEME.text.muted, preview === null ? 190 : 174, 18);
-      this.workspaceButton(root, left + 306, top + 30, rack.itemId === targetRack?.itemId ? '설치 대상' : '선택', () => { this.selectedItem = { facilityId: rack.facilityId, itemId: rack.itemId, label: template?.label ?? '서버 랙' }; this.render(); }, rack.itemId === targetRack?.itemId ? 'primary' : 'ghost', 104, 28);
+      this.workspaceText(root, textLeft, top + 12, template?.label ?? GAME_TEXT.workspace.serverRackFallback, 12, UI_THEME.text.strong, preview === null ? 168 : 174, 20, true);
+      this.workspaceText(root, textLeft, top + 36, `${facility?.label ?? GAME_TEXT.workspace.facilityFallback} · ${rack.usedU}/${rack.totalU}U`, 10, UI_THEME.text.muted, preview === null ? 190 : 174, 18);
+      this.workspaceButton(root, left + 306, top + 30, rack.itemId === targetRack?.itemId ? GAME_TEXT.workspace.installationTarget : GAME_TEXT.common.select, () => { this.selectedItem = { facilityId: rack.facilityId, itemId: rack.itemId, label: template?.label ?? GAME_TEXT.workspace.serverRackFallback }; this.render(); }, rack.itemId === targetRack?.itemId ? 'primary' : 'ghost', 104, 28);
     });
     looseServers.forEach((server, index) => {
       const left = 56 + (index % 3) * 400;
@@ -1691,7 +1992,7 @@ export class UIScene extends Phaser.Scene {
       const preview = createServerCardPreview(previewPackages, server.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 38 });
       this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 38 });
       this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 16, server.label, 12, UI_THEME.text.strong, preview === null ? 170 : 174, 20, true);
-      this.workspaceButton(root, left + 306, top + 26, targetRack === undefined ? '랙 필요' : '설치', () => { if (targetRack !== undefined) this.runtime.dispatch({ type: 'server/install', serverItemId: server.id, rackItemId: targetRack.itemId }); }, targetRack === undefined ? 'ghost' : 'primary', 104, 28, targetRack !== undefined);
+      this.workspaceButton(root, left + 306, top + 26, targetRack === undefined ? GAME_TEXT.workspace.rackRequired : GAME_TEXT.common.install, () => { if (targetRack !== undefined) this.runtime.dispatch({ type: 'server/install', serverItemId: server.id, rackItemId: targetRack.itemId }); }, targetRack === undefined ? 'ghost' : 'primary', 104, 28, targetRack !== undefined);
     });
     installed.forEach((server, index) => {
       const template = view.server.serverTemplates.find((item) => item.definitionId === server.definitionId);
@@ -1701,8 +2002,8 @@ export class UIScene extends Phaser.Scene {
       this.workspaceCard(root, left, top, 368, 52);
       const preview = createServerCardPreview(previewPackages, server.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 38 });
       this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 38 });
-      this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 16, template?.label ?? '설치 서버', 12, UI_THEME.text.strong, preview === null ? 170 : 174, 20, true);
-      this.workspaceButton(root, left + 306, top + 26, '제거', () => this.runtime.dispatch({ type: 'server/remove', serverItemId: server.serverItemId }), 'danger', 104, 28);
+      this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 16, template?.label ?? GAME_TEXT.workspace.installedServerFallback, 12, UI_THEME.text.strong, preview === null ? 170 : 174, 20, true);
+      this.workspaceButton(root, left + 306, top + 26, GAME_TEXT.common.remove, () => this.runtime.dispatch({ type: 'server/remove', serverItemId: server.serverItemId }), 'danger', 104, 28);
     });
   }
 
@@ -1718,10 +2019,10 @@ export class UIScene extends Phaser.Scene {
       const top = cursor + Math.floor(index / 3) * 104;
       if (!this.workspaceItemFullyVisible(top, 88)) return;
       this.workspaceCard(root, left, top, 368, 88);
-      const preview = createCharacterCardPreview(previewPackages, assetResolution, 'candidate', candidate.id, { x: left + 8, y: top + 8, width: 70, height: 72 });
+      const preview = createCharacterCardPreview(previewPackages, assetResolution, 'candidate', candidate.appearanceProfileId, { x: left + 8, y: top + 8, width: 70, height: 72 });
       this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 8, width: 70, height: 72 });
       const textLeft = preview === null ? left + 16 : left + 90;
-      this.workspaceText(root, textLeft, top + 13, `후보 ${String.fromCharCode(65 + index)}`, 12, UI_THEME.text.strong, preview === null ? 160 : 154, 20, true);
+      this.workspaceText(root, textLeft, top + 13, candidate.displayName, 12, UI_THEME.text.strong, preview === null ? 160 : 154, 20, true);
       this.workspaceText(root, textLeft, top + 39, `랭크 ${candidate.rank} · 연구력 ${candidate.researchPower} RP\n월 급여 ${candidate.monthlySalary.toLocaleString()} C`, 10, UI_THEME.text.muted, preview === null ? 190 : 166, 36);
       this.workspaceButton(root, left + 304, top + 44, '채용', () => this.runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: `researcher-${this.nextGeneratedId++}` }), 'primary', 96, 32, view.workforce.researchers.length < view.workforce.hiringCapacity);
     });
@@ -1737,10 +2038,10 @@ export class UIScene extends Phaser.Scene {
       if (!this.workspaceItemFullyVisible(top, 82)) return;
       const selected = researcher.id === this.selectedResearcherId;
       this.workspaceCard(root, left, top, 568, 82, selected ? 'selected' : 'normal');
-      const preview = createCharacterCardPreview(previewPackages, assetResolution, researcher.assignment === null ? 'researcher-unassigned' : 'researcher-assigned', researcher.id, { x: left + 8, y: top + 7, width: 70, height: 68 });
+      const preview = createCharacterCardPreview(previewPackages, assetResolution, researcher.assignment === null ? 'researcher-unassigned' : 'researcher-assigned', researcher.appearanceProfileId ?? researcher.id, { x: left + 8, y: top + 7, width: 70, height: 68 });
       this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 7, width: 70, height: 68 });
       const textLeft = preview === null ? left + 16 : left + 90;
-      this.workspaceText(root, textLeft, top + 13, `연구원 ${String(index + 1).padStart(2, '0')}`, 12, UI_THEME.text.strong, preview === null ? 150 : 250, 20, true);
+      this.workspaceText(root, textLeft, top + 13, researcher.displayName ?? `연구원 ${String(index + 1).padStart(2, '0')}`, 12, UI_THEME.text.strong, preview === null ? 150 : 250, 20, true);
       this.workspaceText(root, textLeft, top + 38, `랭크 ${researcher.rank} · 연구력 ${researcher.researchPower} RP · 월 급여 ${researcher.monthlySalary.toLocaleString()} C\n${researcher.assignment === null ? '좌석 미배치' : '연구 좌석 배치 완료'}`, 10, UI_THEME.text.muted, preview === null ? 270 : 252, 38);
       const canAssign = researcher.assignment === null && firstSeat !== undefined;
       this.workspaceButton(root, left + 418, top + 41, researcher.assignment === null ? firstSeat === undefined ? '좌석 필요' : '좌석 배치' : '좌석 해제', () => researcher.assignment === null ? firstSeat === undefined ? undefined : this.runtime.dispatch({ type: 'workforce/assign-seat', researcherId: researcher.id, seatItemId: firstSeat.itemId }) : this.runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: researcher.id }), 'ghost', 112, 30, researcher.assignment !== null || canAssign);
@@ -1853,14 +2154,16 @@ export class UIScene extends Phaser.Scene {
   }
 
   private renderConfirmation(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    const width = 520;
-    const height = 280;
+    const researchConfirmation = view.pendingConfirmation?.type === 'research/start' ? view.research.confirmation : null;
+    const width = researchConfirmation === null ? 520 : 600;
+    const height = researchConfirmation === null ? 280 : 380;
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;
     root.add(this.add.rectangle(centerX, centerY, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, 0.32).setInteractive());
     root.add(new OverlaySurface(this, centerX, centerY, width, height, 'workspace'));
     const contractRisk = view.pendingBreaksCompanyContract;
-    const confirmationHeader = getActionConfirmationHeader(contractRisk);
+    const confirmationHeader = getActionConfirmationHeader(contractRisk, researchConfirmation?.researchLabel);
+    const confirmationLayout = createActionConfirmationLayout(centerX, centerY, width, height, contractRisk);
     const iconTile = this.add.graphics();
     iconTile.fillStyle(contractRisk ? UI_THEME.color.danger : UI_THEME.color.primary600, 1).fillRoundedRect(centerX - width / 2 + 24, centerY - height / 2 + 22, 48, 48, 12);
     root.add(iconTile);
@@ -1875,11 +2178,64 @@ export class UIScene extends Phaser.Scene {
     }
     const dividerY = centerY - height / 2 + (contractRisk ? 86 : 66);
     const divider = this.add.graphics();
-    divider.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(centerX - width / 2 + 24, dividerY, centerX + width / 2 - 24, dividerY);
+    divider.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(confirmationLayout.divider.startX, dividerY, confirmationLayout.divider.endX, dividerY);
     root.add(divider);
-    root.add(this.add.text(centerX - width / 2 + 28, dividerY + 18, view.confirmationDetails.join('\n'), {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 5, wordWrap: { width: width - 56 },
-    }));
+    if (researchConfirmation === null) {
+      root.add(this.add.text(centerX - width / 2 + 28, dividerY + 18, view.confirmationDetails.join('\n'), {
+        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 5, wordWrap: { width: width - 56 },
+      }));
+    } else {
+      const contentLeft = centerX - width / 2 + 28;
+      const contentWidth = width - 56;
+      const metricGap = 8;
+      const metricWidth = (contentWidth - metricGap * 2) / 3;
+      const metrics = [
+        { label: '연구 비용', value: `${researchConfirmation.cost.toLocaleString()} C` },
+        { label: '연구 요구량', value: `${researchConfirmation.requiredResearchPoints.toLocaleString()} RP` },
+        { label: '완료 시간', value: researchConfirmation.estimatedGameHours === null ? '예상 —' : `예상 ${researchConfirmation.estimatedGameHours.toLocaleString()}시간` },
+      ] as const;
+      metrics.forEach((metric, index) => {
+        const x = contentLeft + index * (metricWidth + metricGap);
+        const card = this.add.graphics();
+        card.fillStyle(UI_THEME.color.surface200, 1).fillRoundedRect(x, dividerY + 14, metricWidth, 52, 9);
+        card.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(x, dividerY + 14, metricWidth, 52, 9);
+        root.add(card);
+        root.add(this.add.text(x + 12, dividerY + 22, metric.label, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+        }));
+        root.add(this.add.text(x + 12, dividerY + 39, metric.value, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+        }));
+      });
+      const effectsTop = dividerY + 80;
+      root.add(this.add.text(contentLeft, effectsTop, '연구 효과', {
+        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      }));
+      const rewards = researchConfirmation.rewardPresentations.length === 0
+        ? [{ title: '없음', statChanges: [] }]
+        : researchConfirmation.rewardPresentations;
+      rewards.slice(0, 3).forEach((reward, index) => {
+        const rowTop = effectsTop + 23 + index * 45;
+        root.add(this.add.text(contentLeft + 2, rowTop, `• ${reward.title}`, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body,
+        }));
+        if (reward.statChanges.length === 0) return;
+        const statsLabel = reward.statChanges.map(({ label, value }) => `${label} ${value}`).join('  ·  ');
+        const statsText = this.add.text(contentLeft + 16, rowTop + 18, statsLabel, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+        });
+        const statsBackground = this.add.graphics();
+        statsBackground.fillStyle(UI_THEME.color.primarySoft, 1).fillRoundedRect(
+          statsText.x - 6,
+          statsText.y - 3,
+          Math.min(statsText.width + 12, contentWidth - 16),
+          statsText.height + 6,
+          6,
+        );
+        root.add(statsBackground);
+        root.add(statsText);
+      });
+    }
     root.add(new WorkspaceActionButton(this, centerX - 112, centerY + height / 2 - 34, {
       label: '확인', width: 200, height: 40, tone: contractRisk ? 'danger' : 'primary', onClick: () => { this.runtime.confirmPending(); },
     }));
@@ -1892,17 +2248,30 @@ export class UIScene extends Phaser.Scene {
     const buttonLayout = createDeveloperCheatButtonLayout(GAME_WIDTH, GAME_HEIGHT);
     this.button(root, buttonLayout.x, buttonLayout.y, 'DEV', () => { this.cheatPanelOpen = !this.cheatPanelOpen; this.render(); }, 'danger', buttonLayout.width, buttonLayout.height);
     if (!this.cheatPanelOpen) return;
-    const panel = new Panel(this, 1140, 246, 270, 274, 0.98);
+    const panel = new Panel(this, 1140, 286, 270, 354, 0.98);
     root.add(panel);
-    root.add(this.text(1020, 127, '개발용 치트 메뉴', 17, '#fff0bc'));
-    root.add(this.text(1020, 156, `현재 현금: ${view.cash.toLocaleString()} C`, 13));
-    root.add(this.text(1020, 181, '돈 추가', 14, '#d6eaff'));
+    root.add(this.text(1020, 127, GAME_TEXT.workspace.cheat.title, 17, '#fff0bc'));
+    root.add(this.text(1020, 156, GAME_TEXT.workspace.cheat.currentCash(view.cash.toLocaleString()), 13));
+    root.add(this.text(1020, 181, GAME_TEXT.workspace.cheat.addCash, 14, '#d6eaff'));
     this.button(root, 1073, 215, '+1,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 }), 'accent', 100, 28);
     this.button(root, 1192, 215, '+10,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 10_000 }), 'accent', 110, 28);
-    root.add(this.text(1020, 245, '진행 제어', 14, '#d6eaff'));
-    this.button(root, 1140, 278, '연구 중인 연구 즉시 완료', () => this.runtime.dispatch({ type: 'cheat/complete-active-research' }), 'accent', 230, 30, view.research.progress !== null);
-    this.button(root, 1140, 318, '엔딩 시퀀스 활성화', () => this.runtime.dispatch({ type: 'cheat/activate-ending' }), 'danger', 230, 30);
-    this.button(root, 1140, 358, '닫기', () => { this.cheatPanelOpen = false; this.render(); }, 'normal', 80, 26);
+    root.add(this.text(1020, 245, GAME_TEXT.workspace.cheat.currentTimeSpeed(view.speed), 14, '#d6eaff'));
+    DEVELOPER_CHEAT_TIME_SPEEDS.forEach((speed, index) => {
+      this.button(
+        root,
+        1060 + index * 80,
+        278,
+        `${speed}×`,
+        () => this.runtime.dispatch({ type: 'cheat/set-speed', speed }),
+        view.speed === speed ? 'accent' : 'normal',
+        68,
+        30,
+      );
+    });
+    root.add(this.text(1020, 310, GAME_TEXT.workspace.cheat.progression, 14, '#d6eaff'));
+    this.button(root, 1140, 343, GAME_TEXT.workspace.cheat.completeResearch, () => this.runtime.dispatch({ type: 'cheat/complete-active-research' }), 'accent', 230, 30, view.research.progress !== null);
+    this.button(root, 1140, 383, GAME_TEXT.workspace.cheat.activateEnding, () => this.runtime.dispatch({ type: 'cheat/activate-ending' }), 'danger', 230, 30);
+    this.button(root, 1140, 423, GAME_TEXT.common.close, () => { this.cheatPanelOpen = false; this.render(); }, 'normal', 80, 26);
   }
 
   private handleEscape(event: KeyboardEvent): void {
@@ -2016,6 +2385,7 @@ export class UIScene extends Phaser.Scene {
   private leaveForMainMenu(): void {
     this.resumeOnPauseMenuClose = false;
     returnToMainMenuWithoutSaving({
+      discardPendingAutoSave: () => this.runtime.discardPendingAutoSave(),
       stopOffice: () => this.scene.stop(SCENE_KEYS.office),
       startMainMenu: () => this.scene.start(SCENE_KEYS.mainMenu),
     });
@@ -2068,6 +2438,7 @@ export class UIScene extends Phaser.Scene {
       researchSeat: (this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined) ?? null,
       standalone: (this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined) ?? null,
       personalPcDesk: (this.registry.get(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY) as PersonalPcDeskPackage | undefined) ?? null,
+      researchSeatAppearances: (this.registry.get(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY) as CharacterAppearanceResearchSeatPackage | undefined) ?? null,
     };
   }
   private runtimeAssetResolution(): RuntimeAssetResolution {

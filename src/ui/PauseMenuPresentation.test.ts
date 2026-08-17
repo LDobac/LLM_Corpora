@@ -45,6 +45,7 @@ describe('pause menu presentation', () => {
 
   it('resumes only when the pause settings menu interrupted active game time', () => {
     expect(createPauseMenuSession(2)).toEqual({ shouldPause: true, resumeOnClose: true });
+    expect(createPauseMenuSession(30)).toEqual({ shouldPause: true, resumeOnClose: true });
     expect(createPauseMenuSession(0)).toEqual({ shouldPause: false, resumeOnClose: false });
   });
 
@@ -62,10 +63,11 @@ describe('pause menu presentation', () => {
     const actions: string[] = [];
 
     returnToMainMenuWithoutSaving({
+      discardPendingAutoSave: () => actions.push('discard-pending-auto-save'),
       stopOffice: () => actions.push('stop-office'),
       startMainMenu: () => actions.push('start-main-menu'),
     });
 
-    expect(actions).toEqual(['stop-office', 'start-main-menu']);
+    expect(actions).toEqual(['discard-pending-auto-save', 'stop-office', 'start-main-menu']);
   });
 });
