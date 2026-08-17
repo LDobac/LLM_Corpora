@@ -2,3 +2,10 @@ node_modules/
 dist/
 coverage/
 *.local
+.pnpm-store/
+pnpm-lock.yaml
+pnpm-workspace.yaml
+artifacts/
+__pycache__/
+*.pyc
+*.log
