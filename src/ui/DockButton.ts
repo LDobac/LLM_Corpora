@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { getDockButtonPresentation, type PrimaryMenuItem } from './OverlayUiPresentation';
+import { getDockButtonContentLayout, getDockButtonPresentation, type PrimaryMenuItem } from './OverlayUiPresentation';
 import { createUiIcon } from './UiIcon';
 import { UI_THEME } from './UiTheme';
 
@@ -35,13 +35,16 @@ export class DockButton extends Phaser.GameObjects.Container {
     hitTarget.on('pointerout', () => draw(false));
     hitTarget.on('pointerup', onClick);
     const presentation = getDockButtonPresentation(active, false);
-    const icon = createUiIcon(scene, item.icon, item.id === 'research' ? -27 : -18, -4, 20, presentation.icon);
-    const label = scene.add.text(6, -4, item.label, {
+    const content = getDockButtonContentLayout(width, height);
+    const icon = createUiIcon(scene, item.icon, content.icon.x, content.icon.y, content.icon.size, presentation.icon);
+    const label = scene.add.text(content.label.x, content.label.y, item.label, {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '13px',
       color: presentation.label,
       fontStyle: active ? 'bold' : 'normal',
-    }).setOrigin(0, 0.5);
+      fixedWidth: content.label.maxWidth,
+      align: 'center',
+    }).setOrigin(content.label.origin.x, content.label.origin.y);
     this.add([background, icon, label, hitTarget]);
   }
 }

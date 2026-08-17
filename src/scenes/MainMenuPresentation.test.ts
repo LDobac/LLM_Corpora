@@ -1,13 +1,58 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  MAIN_MENU_SECTION_HEADERS,
+  MAIN_MENU_TITLE_FADE_IN_DURATION_MS,
+  createMainMenuEntryPresentation,
+  disposeMainMenuTitleFadeCover,
   getAssetQualityOptions,
   getMainMenuCredits,
   getMainMenuProjectName,
   getSaveSlotLabel,
+  getSaveSlotDeletePresentation,
+  getSaveSlotDeleteLayout,
   isSaveSlotSelectable,
 } from './MainMenuPresentation';
 
 describe('main menu presentation', () => {
+  it('uses title-only section headers without redundant descriptions', () => {
+    expect(MAIN_MENU_SECTION_HEADERS).toEqual({
+      main: { kicker: 'SIMULATION CONTROL', title: '회사를 관측합니다' },
+      slots: { kicker: 'SIMULATION ARCHIVE', title: '세이브 파일 선택' },
+      options: { kicker: 'DISPLAY SYSTEM', title: '옵션 설정' },
+      credits: { kicker: 'PRODUCTION RECORD', title: '크레딧' },
+    });
+    expect(Object.values(MAIN_MENU_SECTION_HEADERS).every((header) => !('description' in header))).toBe(true);
+  });
+
+  it('cleans the title fade cover without requiring a camera that Phaser may already have released', () => {
+    const killTweensOf = vi.fn();
+    const destroy = vi.fn();
+    const cover = { active: true, destroy };
+
+    expect(() => disposeMainMenuTitleFadeCover(cover, killTweensOf)).not.toThrow();
+    expect(killTweensOf).toHaveBeenCalledWith(cover);
+    expect(destroy).toHaveBeenCalledOnce();
+    expect(() => disposeMainMenuTitleFadeCover(undefined, killTweensOf)).not.toThrow();
+  });
+
+  it('keeps the title rendered under an opaque black cover while the accepted 3000ms fade-in gates input', () => {
+    expect(MAIN_MENU_TITLE_FADE_IN_DURATION_MS).toBe(3_000);
+    expect(createMainMenuEntryPresentation({
+      entryFadeInDurationMs: MAIN_MENU_TITLE_FADE_IN_DURATION_MS,
+    })).toEqual({
+      fadeInDurationMs: 3_000,
+      cameraInitialAlpha: 1,
+      blackCoverInitialAlpha: 1,
+      inputEnabledInitially: false,
+    });
+    expect(createMainMenuEntryPresentation()).toEqual({
+      fadeInDurationMs: 0,
+      cameraInitialAlpha: 1,
+      blackCoverInitialAlpha: 0,
+      inputEnabledInitially: true,
+    });
+  });
+
   it('labels all fixed save slots and exposes only resumable states as selectable', () => {
     expect(getSaveSlotLabel({ id: 'slot-1', status: 'empty' })).toBe('세이브 파일 1 · 새 게임');
     expect(getSaveSlotLabel({ id: 'slot-2', status: 'active', lastSavedAt: 100 })).toBe('세이브 파일 2 · 진행 중');
@@ -23,12 +68,12 @@ describe('main menu presentation', () => {
 
   it('labels both runtime quality tiers and marks the active session tier', () => {
     expect(getAssetQualityOptions('1x')).toEqual([
-      { resolution: '1x', label: '표준 1×', active: true },
-      { resolution: '2x', label: '고해상도 2×', active: false },
+      { resolution: '1x', label: '저사양 1× · 1280×720', active: true },
+      { resolution: '2x', label: '고사양 2× · 1920×1080', active: false },
     ]);
     expect(getAssetQualityOptions('2x')).toEqual([
-      { resolution: '1x', label: '표준 1×', active: false },
-      { resolution: '2x', label: '고해상도 2×', active: true },
+      { resolution: '1x', label: '저사양 1× · 1280×720', active: false },
+      { resolution: '2x', label: '고사양 2× · 1920×1080', active: true },
     ]);
   });
 
@@ -40,5 +85,30 @@ describe('main menu presentation', () => {
       { label: 'TOOLCHAIN', value: 'TypeScript · Vite' },
       { label: 'INTERFACE', value: 'Procedural code-native UI' },
     ]);
+  });
+
+  it('offers deletion for every occupied status and changes only the armed slot to explicit confirmation', () => {
+    expect(getSaveSlotDeletePresentation({ id: 'slot-1', status: 'empty' }, null, false)).toBeNull();
+    expect(getSaveSlotDeletePresentation({ id: 'slot-1', status: 'active' }, null, false)).toEqual({
+      label: '삭제', confirming: false, enabled: true,
+    });
+    expect(getSaveSlotDeletePresentation({ id: 'slot-2', status: 'ending' }, 'slot-2', false)).toEqual({
+      label: '삭제 확정', confirming: true, enabled: true,
+    });
+    expect(getSaveSlotDeletePresentation({ id: 'slot-2', status: 'completed' }, 'slot-1', true)).toEqual({
+      label: '삭제', confirming: false, enabled: false,
+    });
+    expect(getSaveSlotDeletePresentation({ id: 'slot-3', status: 'bankrupt' }, null, false)).not.toBeNull();
+  });
+
+  it('keeps delete confirmation under the same pointer and places cancel in the adjacent gap', () => {
+    expect(getSaveSlotDeleteLayout(false)).toEqual({
+      deleteButton: { centerX: 955, width: 170 },
+      cancelButton: null,
+    });
+    expect(getSaveSlotDeleteLayout(true)).toEqual({
+      deleteButton: { centerX: 955, width: 170 },
+      cancelButton: { centerX: 820, width: 80 },
+    });
   });
 });

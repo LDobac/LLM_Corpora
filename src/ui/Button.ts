@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
-import { isPointInsideRectangle } from './ButtonPresentation';
-import { UI_THEME } from './UiTheme';
+import { getButtonPresentation, isPointInsideRectangle, type ButtonAppearance, type ButtonTone } from './ButtonPresentation';
 
 export interface ButtonConfig {
   readonly label: string;
   readonly onClick: () => void;
   readonly width?: number;
   readonly height?: number;
-  readonly tone?: 'normal' | 'accent' | 'danger';
+  readonly tone?: ButtonTone;
+  readonly appearance?: ButtonAppearance;
   readonly enabled?: boolean;
 }
 
@@ -18,23 +18,29 @@ export class Button extends Phaser.GameObjects.Container {
     this.setPosition(x, y);
     const width = config.width ?? 116;
     const height = config.height ?? 30;
-    const colors = config.tone === 'danger'
-      ? { idle: UI_THEME.color.danger, hover: 0x9f4650 }
-      : config.tone === 'accent'
-        ? { idle: UI_THEME.color.primary600, hover: UI_THEME.color.primary700 }
-        : { idle: UI_THEME.color.chrome800, hover: UI_THEME.color.chromeBorder };
-    const background = scene.add.rectangle(0, 0, width, height, colors.idle, config.enabled === false ? 0.5 : 0.96)
-      .setStrokeStyle(1, UI_THEME.color.chromeBorder, 0.7);
+    const tone = config.tone ?? 'normal';
+    const appearance = config.appearance ?? 'dark';
+    const idle = getButtonPresentation(tone, appearance, false);
+    const background = scene.add.rectangle(0, 0, width, height, idle.fill, config.enabled === false ? 0.5 : 0.96)
+      .setStrokeStyle(1, idle.border, 0.8);
     if (config.enabled !== false) background.setInteractive({ useHandCursor: true });
     const label = scene.add.text(0, 0, config.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.onDark, align: 'center',
+      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: idle.label, align: 'center',
     }).setOrigin(0.5);
-    background.on('pointerover', () => background.setFillStyle(colors.hover, 1));
-    background.on('pointerout', () => background.setFillStyle(colors.idle, 0.96));
+    const draw = (hovered: boolean) => {
+      const presentation = getButtonPresentation(tone, appearance, hovered);
+      background.setFillStyle(presentation.fill, config.enabled === false ? 0.5 : hovered ? 1 : 0.96);
+      background.setStrokeStyle(1, presentation.border, 0.8);
+      label.setColor(presentation.label);
+    };
+    background.on('pointerover', () => draw(true));
+    background.on('pointerout', () => draw(false));
     background.on('pointerup', () => config.onClick());
     this.add([background, label]);
-    if (config.enabled !== false && isPointInsideRectangle(scene.input.activePointer, background.getBounds())) {
-      background.setFillStyle(colors.hover, 1);
+    const logicalPointer = new Phaser.Math.Vector2();
+    scene.input.activePointer.positionToCamera(scene.cameras.main, logicalPointer);
+    if (config.enabled !== false && isPointInsideRectangle(logicalPointer, background.getBounds())) {
+      draw(true);
     }
   }
 }

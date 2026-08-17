@@ -9,38 +9,51 @@ import {
 } from './GameTime';
 
 describe('game time commands', () => {
-  it('changes only the speed for pause and each supported speed command', () => {
+  it('starts at one-times speed and remembers each selected running speed while paused', () => {
     const time = createInitialGameTime();
 
     expect(executeGameTimeCommand(time, { type: 'time/pause' })).toEqual({
       speed: 0,
+      lastRunningSpeed: 1,
       elapsedGameHours: 0,
       elapsedGameHourProgressNanoseconds: 0,
     });
     expect(executeGameTimeCommand(time, { type: 'time/set-speed', speed: 1 })).toEqual({
       speed: 1,
+      lastRunningSpeed: 1,
       elapsedGameHours: 0,
       elapsedGameHourProgressNanoseconds: 0,
     });
     expect(executeGameTimeCommand(time, { type: 'time/set-speed', speed: 2 })).toEqual({
       speed: 2,
+      lastRunningSpeed: 2,
       elapsedGameHours: 0,
       elapsedGameHourProgressNanoseconds: 0,
     });
     expect(executeGameTimeCommand(time, { type: 'time/set-speed', speed: 3 })).toEqual({
       speed: 3,
+      lastRunningSpeed: 3,
       elapsedGameHours: 0,
       elapsedGameHourProgressNanoseconds: 0,
     });
+  });
+
+  it('toggles between pause and the last selected running speed', () => {
+    const speedThree = executeGameTimeCommand(createInitialGameTime(), { type: 'time/set-speed', speed: 3 });
+    const paused = executeGameTimeCommand(speedThree, { type: 'time/toggle-pause' });
+
+    expect(paused).toMatchObject({ speed: 0, lastRunningSpeed: 3 });
+    expect(executeGameTimeCommand(paused, { type: 'time/toggle-pause' }))
+      .toMatchObject({ speed: 3, lastRunningSpeed: 3 });
   });
 });
 
 describe('advanceGameTime', () => {
   it('keeps calendar time and ticks stopped while paused', () => {
-    const result = advanceGameTime(createInitialGameTime(), 60_000);
+    const result = advanceGameTime(createInitialGameTime(0), 60_000);
 
     expect(result).toEqual({
-      time: { speed: 0, elapsedGameHours: 0, elapsedGameHourProgressNanoseconds: 0 },
+      time: { speed: 0, lastRunningSpeed: 1, elapsedGameHours: 0, elapsedGameHourProgressNanoseconds: 0 },
       events: [],
     });
   });
@@ -55,6 +68,7 @@ describe('advanceGameTime', () => {
 
     expect(result.time).toEqual({
       speed: 1,
+      lastRunningSpeed: 1,
       elapsedGameHours: 24,
       elapsedGameHourProgressNanoseconds: 0,
     });
@@ -166,6 +180,7 @@ describe('fixed game calendar', () => {
     expect(
       getCurrentGameDateTime({
         speed: 0,
+        lastRunningSpeed: 1,
         elapsedGameHours: 28 * 24,
         elapsedGameHourProgressNanoseconds: 0,
       }),
@@ -178,6 +193,7 @@ describe('fixed game calendar', () => {
     expect(
       getCurrentGameDateTime({
         speed: 0,
+        lastRunningSpeed: 1,
         elapsedGameHours: 29 * 24,
         elapsedGameHourProgressNanoseconds: 0,
       }),
@@ -190,6 +206,7 @@ describe('fixed game calendar', () => {
     expect(
       getCurrentGameDateTime({
         speed: 0,
+        lastRunningSpeed: 1,
         elapsedGameHours: 787 * 24,
         elapsedGameHourProgressNanoseconds: 0,
       }),
@@ -202,6 +219,7 @@ describe('fixed game calendar', () => {
     expect(
       getCurrentGameDateTime({
         speed: 0,
+        lastRunningSpeed: 1,
         elapsedGameHours: 788 * 24,
         elapsedGameHourProgressNanoseconds: 0,
       }),
@@ -214,6 +232,7 @@ describe('fixed game calendar', () => {
     expect(
       getCurrentGameDateTime({
         speed: 0,
+        lastRunningSpeed: 1,
         elapsedGameHours: 27_084 * 24,
         elapsedGameHourProgressNanoseconds: 0,
       }),
@@ -226,6 +245,7 @@ describe('fixed game calendar', () => {
     expect(
       getCurrentGameDateTime({
         speed: 0,
+        lastRunningSpeed: 1,
         elapsedGameHours: 27_085 * 24,
         elapsedGameHourProgressNanoseconds: 0,
       }),

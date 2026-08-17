@@ -98,12 +98,36 @@ export function getDockButtonPresentation(active: boolean, hovered: boolean) {
     underline: UI_THEME.color.primary600,
   } as const;
   return {
-    background: hovered ? UI_THEME.color.chrome800 : UI_THEME.color.chrome900,
-    backgroundAlpha: hovered ? 1 : 0.82,
-    border: UI_THEME.color.chromeBorder,
-    icon: UI_THEME.color.textMutedDark,
-    label: UI_THEME.text.onDark,
+    background: hovered ? UI_THEME.color.surface200 : UI_THEME.color.surface100,
+    backgroundAlpha: hovered ? 1 : 0,
+    border: UI_THEME.color.surface300,
+    icon: UI_THEME.color.textMuted,
+    label: UI_THEME.text.body,
     underline: null,
+  } as const;
+}
+
+const DOCK_BUTTON_CONTENT = {
+  iconSize: 20,
+  iconCenterYRatio: -0.2,
+  labelCenterYRatio: 0.24,
+  horizontalPadding: 8,
+} as const;
+
+export function getDockButtonContentLayout(width: number, height: number) {
+  if (width <= 0 || height <= 0) throw new Error('Dock button dimensions must be positive.');
+  return {
+    icon: {
+      x: 0,
+      y: height * DOCK_BUTTON_CONTENT.iconCenterYRatio,
+      size: DOCK_BUTTON_CONTENT.iconSize,
+    },
+    label: {
+      x: 0,
+      y: height * DOCK_BUTTON_CONTENT.labelCenterYRatio,
+      maxWidth: width - DOCK_BUTTON_CONTENT.horizontalPadding * 2,
+      origin: { x: 0.5, y: 0.5 },
+    },
   } as const;
 }
 

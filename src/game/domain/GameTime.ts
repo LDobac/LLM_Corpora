@@ -8,6 +8,7 @@ const START_DATE = { year: 2026, month: 1, day: 3 } as const;
 const START_WEEKDAY_INDEX = 6;
 
 export type GameSpeed = 0 | 1 | 2 | 3;
+export type RunningGameSpeed = Exclude<GameSpeed, 0>;
 export type Weekday =
   | 'sunday'
   | 'monday'
@@ -30,13 +31,15 @@ export interface GameDateTime extends GameDate {
 
 export interface GameTimeState {
   readonly speed: GameSpeed;
+  readonly lastRunningSpeed: RunningGameSpeed;
   readonly elapsedGameHours: number;
   readonly elapsedGameHourProgressNanoseconds: number;
 }
 
 export type GameTimeCommand =
   | { readonly type: 'time/pause' }
-  | { readonly type: 'time/set-speed'; readonly speed: Exclude<GameSpeed, 0> };
+  | { readonly type: 'time/toggle-pause' }
+  | { readonly type: 'time/set-speed'; readonly speed: RunningGameSpeed };
 
 export type GameTimeEvent =
   | { readonly type: 'simulation-tick'; readonly dateTime: GameDateTime }
@@ -48,17 +51,29 @@ export interface GameTimeAdvanceResult {
   readonly events: readonly GameTimeEvent[];
 }
 
-export function createInitialGameTime(speed: GameSpeed = 0): GameTimeState {
-  return { speed, elapsedGameHours: 0, elapsedGameHourProgressNanoseconds: 0 };
+export function createInitialGameTime(speed: GameSpeed = 1): GameTimeState {
+  return {
+    speed,
+    lastRunningSpeed: speed === 0 ? 1 : speed,
+    elapsedGameHours: 0,
+    elapsedGameHourProgressNanoseconds: 0,
+  };
 }
 
 export function executeGameTimeCommand(
   time: GameTimeState,
   command: GameTimeCommand,
 ): GameTimeState {
+  if (command.type === 'time/pause') {
+    return { ...time, speed: 0 };
+  }
+  if (command.type === 'time/toggle-pause') {
+    return { ...time, speed: time.speed === 0 ? time.lastRunningSpeed : 0 };
+  }
   return {
     ...time,
-    speed: command.type === 'time/pause' ? 0 : command.speed,
+    speed: command.speed,
+    lastRunningSpeed: command.speed,
   };
 }
 

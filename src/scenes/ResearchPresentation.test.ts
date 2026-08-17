@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { getManagementScrollLimit } from './ManagementLayout';
-import { getResearchContentHeight, getResearchNodeSectionLabel } from './ResearchPresentation';
+import {
+  getResearchContentHeight,
+  getResearchEffectRowOffsets,
+  getResearchNodeSectionLabel,
+} from './ResearchPresentation';
 
 describe('research presentation', () => {
   it('shows data-defined phase and branch metadata while allowing either field to be omitted', () => {
@@ -16,5 +20,9 @@ describe('research presentation', () => {
     expect(getResearchContentHeight(nodes, false)).toBe(16 + 10 * 68);
     expect(getResearchContentHeight(nodes, true)).toBe(16 + 10 * 68 + 52);
     expect(getManagementScrollLimit(getResearchContentHeight(nodes, true))).toBeGreaterThan(0);
+  });
+
+  it('stacks wrapped research effects below the full rendered height of the preceding effect', () => {
+    expect(getResearchEffectRowOffsets([12, 28, 12])).toEqual([0, 16, 48]);
   });
 });

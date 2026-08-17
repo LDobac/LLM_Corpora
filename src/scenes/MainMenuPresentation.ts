@@ -12,11 +12,46 @@ export interface MainMenuCredit {
   readonly value: string;
 }
 
+export interface SaveSlotDeletePresentation {
+  readonly label: '삭제' | '삭제 확정';
+  readonly confirming: boolean;
+  readonly enabled: boolean;
+}
+
+export interface SaveSlotDeleteLayout {
+  readonly deleteButton: { readonly centerX: number; readonly width: number };
+  readonly cancelButton: { readonly centerX: number; readonly width: number } | null;
+}
+
+export interface MainMenuEntryTransitionData {
+  readonly entryFadeInDurationMs?: number;
+}
+
+export interface MainMenuEntryPresentation {
+  readonly fadeInDurationMs: number;
+  readonly cameraInitialAlpha: 1;
+  readonly blackCoverInitialAlpha: 0 | 1;
+  readonly inputEnabledInitially: boolean;
+}
+
+export interface MainMenuTitleFadeCover {
+  readonly active: boolean;
+  destroy(): void;
+}
+
 const MAIN_MENU_PROJECT_NAME = 'LLM CORPORA';
+export const MAIN_MENU_TITLE_FADE_IN_DURATION_MS = 3_000;
+
+export const MAIN_MENU_SECTION_HEADERS = {
+  main: { kicker: 'SIMULATION CONTROL', title: '회사를 관측합니다' },
+  slots: { kicker: 'SIMULATION ARCHIVE', title: '세이브 파일 선택' },
+  options: { kicker: 'DISPLAY SYSTEM', title: '옵션 설정' },
+  credits: { kicker: 'PRODUCTION RECORD', title: '크레딧' },
+} as const;
 
 const ASSET_QUALITY_LABELS: Readonly<Record<RuntimeAssetResolution, string>> = {
-  '1x': '표준 1×',
-  '2x': '고해상도 2×',
+  '1x': '저사양 1× · 1280×720',
+  '2x': '고사양 2× · 1920×1080',
 };
 
 const MAIN_MENU_CREDITS: readonly MainMenuCredit[] = [
@@ -35,6 +70,31 @@ const SLOT_STATUS_LABELS: Readonly<Record<SaveSlotDisplayModel['status'], string
   bankrupt: '파산',
 };
 
+export function createMainMenuEntryPresentation(
+  data: MainMenuEntryTransitionData = {},
+): MainMenuEntryPresentation {
+  const fadeInDurationMs = data.entryFadeInDurationMs ?? 0;
+  if (!Number.isFinite(fadeInDurationMs) || fadeInDurationMs < 0) {
+    throw new Error('Main menu fade-in duration must be a non-negative finite number.');
+  }
+  const fadeInActive = fadeInDurationMs > 0;
+  return {
+    fadeInDurationMs,
+    cameraInitialAlpha: 1,
+    blackCoverInitialAlpha: fadeInActive ? 1 : 0,
+    inputEnabledInitially: !fadeInActive,
+  };
+}
+
+export function disposeMainMenuTitleFadeCover(
+  cover: MainMenuTitleFadeCover | undefined,
+  killTweensOf: (target: object) => void,
+): void {
+  if (cover === undefined) return;
+  killTweensOf(cover);
+  if (cover.active) cover.destroy();
+}
+
 export function getSaveSlotLabel(slot: SaveSlotDisplayModel): string {
   const number = slot.id.slice('slot-'.length);
   return `세이브 파일 ${number} · ${SLOT_STATUS_LABELS[slot.status]}`;
@@ -42,6 +102,27 @@ export function getSaveSlotLabel(slot: SaveSlotDisplayModel): string {
 
 export function isSaveSlotSelectable(slot: SaveSlotDisplayModel): boolean {
   return slot.status !== 'completed' && slot.status !== 'bankrupt';
+}
+
+export function getSaveSlotDeletePresentation(
+  slot: SaveSlotDisplayModel,
+  confirmingDeleteSlotId: SaveSlotDisplayModel['id'] | null,
+  busy: boolean,
+): SaveSlotDeletePresentation | null {
+  if (slot.status === 'empty') return null;
+  const confirming = confirmingDeleteSlotId === slot.id;
+  return {
+    label: confirming ? '삭제 확정' : '삭제',
+    confirming,
+    enabled: !busy,
+  };
+}
+
+export function getSaveSlotDeleteLayout(confirming: boolean): SaveSlotDeleteLayout {
+  return {
+    deleteButton: { centerX: 955, width: 170 },
+    cancelButton: confirming ? { centerX: 820, width: 80 } : null,
+  };
 }
 
 export function getMainMenuProjectName(): string {

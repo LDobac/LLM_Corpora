@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
 import { stopPanelInputPropagation, type StoppableInputEvent } from './PanelInput';
+import { getOverlaySurfacePresentation, type OverlaySurfaceTone } from './OverlaySurfacePresentation';
 import { UI_THEME } from './UiTheme';
-
-export type OverlaySurfaceTone = 'chrome' | 'workspace';
 
 export class OverlaySurface extends Phaser.GameObjects.Container {
   constructor(
@@ -16,20 +15,17 @@ export class OverlaySurface extends Phaser.GameObjects.Container {
     super(scene, x, y);
     scene.add.existing(this);
 
-    const chrome = tone === 'chrome';
+    const presentation = getOverlaySurfacePresentation(tone);
     const radius = UI_THEME.radius.panel;
-    const fill = chrome ? UI_THEME.color.chrome900 : UI_THEME.color.surface100;
-    const border = chrome ? UI_THEME.color.chromeBorder : UI_THEME.color.surface300;
-    const alpha = chrome ? UI_THEME.alpha.chrome : UI_THEME.alpha.workspace;
     const left = -width / 2;
     const top = -height / 2;
 
     const background = scene.add.graphics();
-    background.fillStyle(0x02070b, chrome ? 0.26 : 0.18);
+    background.fillStyle(0x02070b, presentation.shadowAlpha);
     background.fillRoundedRect(left + 3, top + 5, width, height, radius);
-    background.fillStyle(fill, alpha);
+    background.fillStyle(presentation.fill, presentation.alpha);
     background.fillRoundedRect(left, top, width, height, radius);
-    background.lineStyle(1, border, chrome ? 0.54 : 0.72);
+    background.lineStyle(1, presentation.border, presentation.borderAlpha);
     background.strokeRoundedRect(left, top, width, height, radius);
 
     const inputBoundary = scene.add.rectangle(0, 0, width, height, 0x000000, 0.001).setInteractive();

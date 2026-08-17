@@ -4,6 +4,7 @@ export const RESEARCH_ROW_HEIGHT = 52;
 export const RESEARCH_SECTION_ROW_HEIGHT = 68;
 const RESEARCH_CONTENT_TOP_INSET = 16;
 const RESEARCH_PROGRESS_HEIGHT = 52;
+export const RESEARCH_EFFECT_ROW_GAP = 4;
 
 /** Keeps optional content-layout metadata visible without making it a game rule. */
 export function getResearchNodeSectionLabel(
@@ -22,4 +23,15 @@ export function getResearchContentHeight(
     0,
   );
   return RESEARCH_CONTENT_TOP_INSET + rowsHeight + (hasProgress ? RESEARCH_PROGRESS_HEIGHT : 0);
+}
+
+export function getResearchEffectRowOffsets(
+  renderedHeights: readonly number[],
+): readonly number[] {
+  let nextOffset = 0;
+  return renderedHeights.map((height) => {
+    const offset = nextOffset;
+    nextOffset += height + RESEARCH_EFFECT_ROW_GAP;
+    return offset;
+  });
 }

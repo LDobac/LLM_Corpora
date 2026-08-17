@@ -5,6 +5,7 @@ import {
   createStatusBarInputFromDisplayModel,
   createStatusBarPresentation,
   getDockButtonPresentation,
+  getDockButtonContentLayout,
   getDefaultManagementTab,
   getManagementTabForOfficeSelection,
   getOverlayChromeLayout,
@@ -41,6 +42,16 @@ describe('overlay UI presentation', () => {
     ]);
   });
 
+  it('centers every bottom-tab label directly below its icon', () => {
+    const content = getDockButtonContentLayout(112, 54);
+
+    expect(content.icon.x).toBe(0);
+    expect(content.label.x).toBe(content.icon.x);
+    expect(content.label.origin).toEqual({ x: 0.5, y: 0.5 });
+    expect(content.label.y).toBeGreaterThan(content.icon.y);
+    expect(content.label.y - content.icon.y).toBeGreaterThanOrEqual(20);
+  });
+
   it('maps legacy management sections into the approved primary-menu structure', () => {
     expect(getPrimaryMenuForManagementTab('research')).toBe('research');
     expect(getPrimaryMenuForManagementTab('campaign')).toBe('finance');
@@ -75,6 +86,23 @@ describe('overlay UI presentation', () => {
       icon: 0x215a8b,
       label: '#215A8B',
       underline: 0x2b6fa8,
+    });
+  });
+
+  it('uses light surfaces and dark content for inactive bottom tabs', () => {
+    expect(getDockButtonPresentation(false, false)).toEqual({
+      background: 0xf5f8fb,
+      backgroundAlpha: 0,
+      border: 0xdce5ee,
+      icon: 0x647386,
+      label: '#3F4E61',
+      underline: null,
+    });
+    expect(getDockButtonPresentation(false, true)).toMatchObject({
+      background: 0xeaf0f6,
+      backgroundAlpha: 1,
+      icon: 0x647386,
+      label: '#3F4E61',
     });
   });
 

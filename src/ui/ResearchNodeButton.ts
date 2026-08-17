@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
-import type { ResearchNodeLayout } from './ResearchOverlayPresentation';
+import {
+  RESEARCH_CANVAS_ZOOM,
+  createResearchNodeVisualEmphasis,
+  type ResearchNodeLayout,
+} from './ResearchOverlayPresentation';
 import { UI_THEME } from './UiTheme';
 
 export class ResearchNodeButton extends Phaser.GameObjects.Container {
@@ -8,10 +12,13 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
     node: ResearchNodeLayout,
     selected: boolean,
     onClick: () => void,
+    interactive = true,
+    textResolution = 1,
   ) {
     super(scene, node.x, node.y);
     scene.add.existing(this);
     const singularity = node.id === 'singularity' || node.phase === 'singularity';
+    const emphasis = createResearchNodeVisualEmphasis(node);
     const palette = singularity
       ? { fill: UI_THEME.color.chrome900, border: UI_THEME.color.chromeBorder, text: UI_THEME.text.onDark, symbol: UI_THEME.color.accentCyan }
       : node.status === 'completed'
@@ -27,10 +34,14 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
       background.lineStyle(3, UI_THEME.color.accentCyan, 0.34);
       background.strokeRoundedRect(-node.width / 2 - 3, -node.height / 2 - 3, node.width + 6, node.height + 6, 12);
     }
-    background.fillStyle(palette.fill, singularity || node.status === 'completed' ? 1 : 0.96);
+    background.fillStyle(palette.fill, singularity || node.status === 'completed' ? 1 : emphasis.bodyAlpha);
     background.fillRoundedRect(-node.width / 2, -node.height / 2, node.width, node.height, 10);
-    background.lineStyle(selected ? 2 : 1, selected ? UI_THEME.color.primary600 : palette.border, 1);
+    background.lineStyle(selected ? 2 : 1, selected ? UI_THEME.color.primary600 : palette.border, selected ? 1 : emphasis.borderAlpha);
     background.strokeRoundedRect(-node.width / 2, -node.height / 2, node.width, node.height, 10);
+    if (emphasis.mainGateway && !singularity) {
+      background.fillStyle(UI_THEME.color.accentCyan, 0.9);
+      background.fillRoundedRect(-node.width / 2 + 10, -node.height / 2 + 3, node.width - 20, 3, 1.5);
+    }
 
     const symbol = scene.add.graphics();
     symbol.lineStyle(1.4, palette.symbol, 1);
@@ -58,17 +69,20 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
       if (node.status === 'active') symbol.fillStyle(palette.symbol, 1).fillCircle(symbolX, 0, 2);
     }
 
+    symbol.setAlpha(emphasis.contentAlpha);
     const label = scene.add.text(-node.width / 2 + 23, 0, node.label, {
       fontFamily: 'system-ui, sans-serif',
-      fontSize: '9.5px',
+      fontSize: '11px',
       color: palette.text,
       fontStyle: selected ? 'bold' : 'normal',
       wordWrap: { width: node.width - 28 },
       align: 'left',
       lineSpacing: -1,
-    }).setOrigin(0, 0.5);
-    const hitTarget = scene.add.rectangle(0, 0, node.width, node.height, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-    hitTarget.on('pointerup', onClick);
+    }).setOrigin(0, 0.5)
+      .setResolution(textResolution * RESEARCH_CANVAS_ZOOM.max)
+      .setAlpha(emphasis.contentAlpha);
+    const hitTarget = scene.add.rectangle(0, 0, node.width, node.height, 0x000000, 0.001);
+    if (interactive) hitTarget.setInteractive({ useHandCursor: true }).on('pointerup', onClick);
     this.add([background, symbol, label, hitTarget]);
   }
 }

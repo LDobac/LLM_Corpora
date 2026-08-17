@@ -20,6 +20,20 @@ export function captureManagementWheel(
   return true;
 }
 
+export function captureWheelInBounds(
+  input: { stopPropagation(): unknown },
+  pointer: { readonly x: number; readonly y: number },
+  bounds: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
+): boolean {
+  const inside = pointer.x >= bounds.x
+    && pointer.x <= bounds.x + bounds.width
+    && pointer.y >= bounds.y
+    && pointer.y <= bounds.y + bounds.height;
+  if (!inside) return false;
+  input.stopPropagation();
+  return true;
+}
+
 export function enablesOfficeObjectSelection(placementActive: boolean): boolean {
   return !placementActive;
 }

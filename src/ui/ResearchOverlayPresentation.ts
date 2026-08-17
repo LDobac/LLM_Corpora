@@ -1,6 +1,11 @@
 import type { ResearchTreeDisplayItemWithRewards } from '../game/runtime/ResearchRewardPresentation';
+import { SINGULARITY_RESEARCH_ID } from '../game/domain/GameCompletion';
 
 export type ResearchOverlayNode = ResearchTreeDisplayItemWithRewards;
+
+export const RESEARCH_WORKSPACE_HEADER = {
+  title: '연구 트리',
+} as const;
 
 const PHASE_LABELS: Readonly<Record<string, string>> = {
   introduction: '도입',
@@ -56,6 +61,76 @@ export interface ResearchConnectionLayout {
   readonly toY: number;
 }
 
+export interface ResearchLaneGuideLayout {
+  readonly branch: ResearchLaneBranch;
+  readonly label: string;
+  readonly x: number;
+  readonly labelY: number;
+  readonly topY: number;
+  readonly bottomY: number;
+}
+
+const RESEARCH_NODE_HEIGHT = 40;
+const RESEARCH_NODE_WIDTH = 132;
+const RESEARCH_COLUMN_GAP = 72;
+const RESEARCH_COLUMN_PITCH = RESEARCH_NODE_WIDTH + RESEARCH_COLUMN_GAP;
+const RESEARCH_LANE_PITCH = RESEARCH_COLUMN_PITCH * 3;
+const RESEARCH_ROW_GAP = 112;
+const RESEARCH_HORIZONTAL_PADDING = 40;
+const RESEARCH_VERTICAL_PADDING = 48;
+const CONCEALED_RESEARCH_LABEL = '???';
+
+type ResearchLaneBranch = 'efficiency' | 'trust' | 'scale';
+
+const RESEARCH_LANE_X: Readonly<Record<ResearchLaneBranch, number>> = {
+  efficiency: -RESEARCH_LANE_PITCH,
+  trust: 0,
+  scale: RESEARCH_LANE_PITCH,
+};
+
+const RESEARCH_LANES: readonly ResearchLaneBranch[] = ['efficiency', 'trust', 'scale'];
+const RESEARCH_LANE_LABELS: Readonly<Record<ResearchLaneBranch, string>> = {
+  efficiency: '효율·서비스',
+  trust: '신뢰·정렬',
+  scale: '규모·지능',
+};
+
+export const RESEARCH_CANVAS_ZOOM = Object.freeze({
+  default: 0.6,
+  min: 0.6,
+  max: 1.4,
+  step: 0.1,
+});
+
+export function isResearchNodeConcealed(
+  node: ResearchOverlayNode,
+  tree: readonly ResearchOverlayNode[],
+): boolean {
+  if (node.id !== SINGULARITY_RESEARCH_ID) return false;
+  return node.prerequisiteIds.some((prerequisiteId) => tree.find((item) => item.id === prerequisiteId)?.status !== 'completed');
+}
+
+export interface ResearchNodeVisualEmphasis {
+  readonly mainGateway: boolean;
+  readonly subdued: boolean;
+  readonly bodyAlpha: number;
+  readonly borderAlpha: number;
+  readonly contentAlpha: number;
+}
+
+export function createResearchNodeVisualEmphasis(
+  node: Pick<ResearchOverlayNode, 'branch' | 'unlocksMainBlock'>,
+): ResearchNodeVisualEmphasis {
+  const subdued = node.branch === 'cross';
+  return {
+    mainGateway: node.unlocksMainBlock,
+    subdued,
+    bodyAlpha: subdued ? 0.82 : 0.96,
+    borderAlpha: subdued ? 0.68 : 1,
+    contentAlpha: subdued ? 0.78 : 1,
+  };
+}
+
 export function createResearchDescription(
   node: Pick<ResearchOverlayNode, 'label' | 'phase' | 'branch'>,
 ): string {
@@ -72,25 +147,133 @@ export function createResearchTreeLayout(
   nodes: readonly ResearchOverlayNode[],
   bounds: { readonly width: number; readonly height: number },
 ) {
-  const phaseIds = [...new Set(nodes.map((item) => item.phase ?? 'other'))];
-  const columnWidth = bounds.width / Math.max(1, phaseIds.length);
-  const nodeWidth = Math.min(112, Math.max(76, columnWidth - 14));
-  const nodeHeight = 36;
-  const top = 54;
-  const bottom = bounds.height - nodeHeight / 2 - 10;
-  const positioned: ResearchNodeLayout[] = [];
-  const phaseColumns = phaseIds.map((phaseId, phaseIndex) => {
-    const phaseNodes = nodes.filter((item) => (item.phase ?? 'other') === phaseId);
-    const x = columnWidth * (phaseIndex + 0.5);
-    const usableHeight = Math.max(0, bottom - top);
-    phaseNodes.forEach((item, itemIndex) => {
-      const y = phaseNodes.length === 1
-        ? top + usableHeight / 2
-        : top + (usableHeight * itemIndex) / (phaseNodes.length - 1);
-      positioned.push({ ...item, x, y, width: nodeWidth, height: nodeHeight });
+  const stableNodes = [...nodes].sort((left, right) => left.id.localeCompare(right.id));
+  const nodesById = new Map(stableNodes.map((item) => [item.id, item]));
+  const depths = new Map<string, number>();
+  const visiting = new Set<string>();
+  const getDepth = (item: ResearchOverlayNode): number => {
+    const cached = depths.get(item.id);
+    if (cached !== undefined) return cached;
+    if (visiting.has(item.id)) return 0;
+    visiting.add(item.id);
+    const prerequisiteDepths = item.prerequisiteIds
+      .map((id) => nodesById.get(id))
+      .filter((prerequisite): prerequisite is ResearchOverlayNode => prerequisite !== undefined)
+      .map(getDepth);
+    visiting.delete(item.id);
+    const depth = prerequisiteDepths.length === 0 ? 0 : Math.max(...prerequisiteDepths) + 1;
+    depths.set(item.id, depth);
+    return depth;
+  };
+  for (const item of stableNodes) getDepth(item);
+
+  const maxDepth = Math.max(0, ...depths.values());
+  const rawXById = new Map<string, number>();
+  const roots = stableNodes.filter((item) => item.prerequisiteIds.every((id) => !nodesById.has(id)));
+  const openingNode = roots[0];
+
+  const isAvailable = (candidate: number, occupied: readonly number[]): boolean => (
+    occupied.every((x) => Math.abs(x - candidate) >= RESEARCH_COLUMN_PITCH)
+  );
+  const placeNear = (
+    ideal: number,
+    occupied: readonly number[],
+    interval?: { readonly min: number; readonly max: number },
+  ): number => {
+    const minimum = interval === undefined ? ideal - RESEARCH_LANE_PITCH * 4 : interval.min;
+    const maximum = interval === undefined ? ideal + RESEARCH_LANE_PITCH * 4 : interval.max;
+    const firstGridIndex = Math.ceil(minimum / RESEARCH_COLUMN_PITCH);
+    const lastGridIndex = Math.floor(maximum / RESEARCH_COLUMN_PITCH);
+    const candidates = Array.from(
+      { length: Math.max(0, lastGridIndex - firstGridIndex + 1) },
+      (_, index) => (firstGridIndex + index) * RESEARCH_COLUMN_PITCH,
+    ).sort((left, right) => Math.abs(left - ideal) - Math.abs(right - ideal) || left - right);
+    const candidate = candidates.find((x) => isAvailable(x, occupied));
+    if (candidate !== undefined) return candidate;
+
+    for (let distance = 0; distance <= RESEARCH_LANE_PITCH * 8; distance += RESEARCH_COLUMN_PITCH) {
+      const fallbackCandidates = distance === 0 ? [ideal] : [ideal - distance, ideal + distance];
+      const fallback = fallbackCandidates.find((x) => isAvailable(x, occupied));
+      if (fallback !== undefined) return fallback;
+    }
+    return ideal;
+  };
+  const placeCenteredGroup = (
+    items: readonly ResearchOverlayNode[],
+    occupied: number[],
+  ): void => {
+    items.forEach((item, index) => {
+      const ideal = (index - (items.length - 1) / 2) * RESEARCH_COLUMN_PITCH;
+      const x = placeNear(ideal, occupied);
+      rawXById.set(item.id, x);
+      occupied.push(x);
     });
-    return { id: phaseId, label: PHASE_LABELS[phaseId] ?? phaseId, x };
-  });
+  };
+  const sideOffset = (index: number, lane: ResearchLaneBranch): number => {
+    if (index === 0) return 0;
+    const distance = Math.ceil(index / 2) * RESEARCH_COLUMN_PITCH;
+    const inwardDirection = lane === 'efficiency' ? 1 : -1;
+    return (index % 2 === 1 ? inwardDirection : -inwardDirection) * distance;
+  };
+
+  for (let depth = 0; depth <= maxDepth; depth += 1) {
+    const row = stableNodes.filter((item) => depths.get(item.id) === depth);
+    const occupied: number[] = [];
+
+    for (const lane of RESEARCH_LANES) {
+      const laneNodes = row
+        .filter((item) => item.branch === lane)
+        .sort((left, right) => Number(right.unlocksMainBlock) - Number(left.unlocksMainBlock) || left.id.localeCompare(right.id));
+      laneNodes.forEach((item, index) => {
+        const ideal = RESEARCH_LANE_X[lane] + sideOffset(index, lane);
+        const x = placeNear(ideal, occupied);
+        rawXById.set(item.id, x);
+        occupied.push(x);
+      });
+    }
+
+    const commonNodes = row.filter((item) => (
+      item.branch === 'common'
+      || (item.branch === undefined && (item.phase === 'introduction' || item.phase === 'foundation'))
+    ));
+    placeCenteredGroup(commonNodes, occupied);
+
+    const remainingNodes = row.filter((item) => !rawXById.has(item.id));
+    for (const item of remainingNodes) {
+      const parentXs = [...item.prerequisiteIds]
+        .sort()
+        .map((id) => rawXById.get(id))
+        .filter((x): x is number => x !== undefined);
+      const openingX = openingNode === undefined ? 0 : (rawXById.get(openingNode.id) ?? 0);
+      const ideal = item.phase === 'singularity' || item.branch === 'singularity'
+        ? openingX
+        : parentXs.length === 0 ? 0 : parentXs.reduce((sum, x) => sum + x, 0) / parentXs.length;
+      const interval = item.branch === 'cross' && parentXs.length > 1
+        ? { min: Math.min(...parentXs), max: Math.max(...parentXs) }
+        : undefined;
+      const x = placeNear(ideal, occupied, interval);
+      rawXById.set(item.id, x);
+      occupied.push(x);
+    }
+  }
+
+  const minimumRawX = Math.min(-RESEARCH_LANE_PITCH, ...rawXById.values());
+  const maximumRawX = Math.max(RESEARCH_LANE_PITCH, ...rawXById.values());
+  const naturalTreeWidth = maximumRawX - minimumRawX + RESEARCH_NODE_WIDTH;
+  const contentWidth = Math.max(bounds.width, RESEARCH_HORIZONTAL_PADDING * 2 + naturalTreeWidth);
+  const contentHeight = Math.max(
+    bounds.height,
+    RESEARCH_VERTICAL_PADDING * 2 + RESEARCH_NODE_HEIGHT + maxDepth * RESEARCH_ROW_GAP,
+  );
+  const treeLeft = (contentWidth - (maximumRawX - minimumRawX)) / 2 - minimumRawX;
+  const positioned: ResearchNodeLayout[] = nodes.map((item) => ({
+    ...item,
+    label: isResearchNodeConcealed(item, nodes) ? CONCEALED_RESEARCH_LABEL : item.label,
+    x: treeLeft + (rawXById.get(item.id) ?? 0),
+    y: RESEARCH_VERTICAL_PADDING + RESEARCH_NODE_HEIGHT / 2 + (depths.get(item.id) ?? 0) * RESEARCH_ROW_GAP,
+    width: RESEARCH_NODE_WIDTH,
+    height: RESEARCH_NODE_HEIGHT,
+  }));
   const byId = new Map(positioned.map((item) => [item.id, item]));
   const connections: ResearchConnectionLayout[] = [];
   for (const item of positioned) {
@@ -100,14 +283,90 @@ export function createResearchTreeLayout(
       connections.push({
         fromId: prerequisite.id,
         toId: item.id,
-        fromX: prerequisite.x + prerequisite.width / 2,
-        fromY: prerequisite.y,
-        toX: item.x - item.width / 2,
-        toY: item.y,
+        fromX: prerequisite.x,
+        fromY: prerequisite.y + prerequisite.height / 2,
+        toX: item.x,
+        toY: item.y - item.height / 2,
       });
     }
   }
-  return { nodes: positioned, phaseColumns, connections } as const;
+  const laneGuides = RESEARCH_LANES.flatMap((branch): readonly ResearchLaneGuideLayout[] => {
+    const laneNodes = positioned.filter((item) => item.branch === branch);
+    if (laneNodes.length === 0) return [];
+    const topY = Math.max(
+      RESEARCH_VERTICAL_PADDING,
+      Math.min(...laneNodes.map((item) => item.y - item.height / 2)) - 28,
+    );
+    return [{
+      branch,
+      label: RESEARCH_LANE_LABELS[branch],
+      x: treeLeft + RESEARCH_LANE_X[branch],
+      labelY: topY - 6,
+      topY,
+      bottomY: Math.max(...laneNodes.map((item) => item.y + item.height / 2)),
+    }];
+  });
+  return { nodes: positioned, laneGuides, connections, contentWidth, contentHeight } as const;
+}
+
+interface ResearchCanvasSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ResearchCanvasPan {
+  readonly x: number;
+  readonly y: number;
+}
+
+export function getResearchCanvasPanLimits(content: ResearchCanvasSize, viewport: ResearchCanvasSize): ResearchCanvasPan {
+  return {
+    x: Math.max(0, content.width - viewport.width),
+    y: Math.max(0, content.height - viewport.height),
+  };
+}
+
+export function getCenteredResearchCanvasPan(content: ResearchCanvasSize, viewport: ResearchCanvasSize): ResearchCanvasPan {
+  const limits = getResearchCanvasPanLimits(content, viewport);
+  return { x: limits.x / 2, y: 0 };
+}
+
+export function moveResearchCanvasPan(
+  current: ResearchCanvasPan,
+  pointerDelta: ResearchCanvasPan,
+  content: ResearchCanvasSize,
+  viewport: ResearchCanvasSize,
+): ResearchCanvasPan {
+  const limits = getResearchCanvasPanLimits(content, viewport);
+  return {
+    x: Math.min(limits.x, Math.max(0, current.x - pointerDelta.x)),
+    y: Math.min(limits.y, Math.max(0, current.y - pointerDelta.y)),
+  };
+}
+
+export function getResearchCanvasZoomAfterWheel(currentZoom: number, wheelDeltaY: number): number {
+  if (wheelDeltaY === 0) return currentZoom;
+  const direction = wheelDeltaY < 0 ? 1 : -1;
+  const zoom = Math.min(RESEARCH_CANVAS_ZOOM.max, Math.max(RESEARCH_CANVAS_ZOOM.min, currentZoom + direction * RESEARCH_CANVAS_ZOOM.step));
+  return Number(zoom.toFixed(2));
+}
+
+export function zoomResearchCanvasAtPoint(
+  currentPan: ResearchCanvasPan,
+  currentZoom: number,
+  nextZoom: number,
+  pointer: ResearchCanvasPan,
+  content: ResearchCanvasSize,
+  viewport: ResearchCanvasSize,
+): ResearchCanvasPan {
+  const candidate = {
+    x: ((currentPan.x + pointer.x) / currentZoom) * nextZoom - pointer.x,
+    y: ((currentPan.y + pointer.y) / currentZoom) * nextZoom - pointer.y,
+  };
+  return moveResearchCanvasPan(candidate, { x: 0, y: 0 }, {
+    width: content.width * nextZoom,
+    height: content.height * nextZoom,
+  }, viewport);
 }
 
 export function createResearchInspectorPresentation(
@@ -115,8 +374,11 @@ export function createResearchInspectorPresentation(
   tree: readonly ResearchOverlayNode[],
   input: { readonly cash: number; readonly availableResearchPower: number; readonly researchInProgress: boolean },
 ) {
-  const canStart = node.status === 'available' && !input.researchInProgress && input.cash >= node.cost;
-  const actionLabel = node.status === 'completed'
+  const concealed = isResearchNodeConcealed(node, tree);
+  const canStart = !concealed && node.status === 'available' && !input.researchInProgress && input.cash >= node.cost;
+  const actionLabel = concealed
+    ? '선행 연구 필요'
+    : node.status === 'completed'
     ? '연구 완료'
     : node.status === 'active'
       ? '연구 진행 중'
@@ -136,19 +398,21 @@ export function createResearchInspectorPresentation(
   const phaseLabel = PHASE_LABELS[node.phase ?? ''] ?? node.phase ?? '기타';
   const branchLabel = BRANCH_LABELS[node.branch ?? ''] ?? node.branch ?? '공통';
   return {
-    title: node.label,
+    title: concealed ? CONCEALED_RESEARCH_LABEL : node.label,
     statusLabel,
-    phaseLabel,
-    branchLabel,
-    description: createResearchDescription(node),
-    costLabel: `${node.cost.toLocaleString()} C`,
-    requirementLabel: `${node.requiredResearchPoints.toLocaleString()} RP`,
-    estimatedTimeLabel: estimatedGameHours === null ? '예상 시간 —' : `예상 ${estimatedGameHours.toLocaleString()}시간`,
+    phaseLabel: concealed ? CONCEALED_RESEARCH_LABEL : phaseLabel,
+    branchLabel: concealed ? CONCEALED_RESEARCH_LABEL : branchLabel,
+    description: concealed ? CONCEALED_RESEARCH_LABEL : createResearchDescription(node),
+    costLabel: concealed ? CONCEALED_RESEARCH_LABEL : `${node.cost.toLocaleString()} C`,
+    requirementLabel: concealed ? CONCEALED_RESEARCH_LABEL : `${node.requiredResearchPoints.toLocaleString()} RP`,
+    estimatedTimeLabel: concealed
+      ? CONCEALED_RESEARCH_LABEL
+      : estimatedGameHours === null ? '예상 시간 —' : `예상 ${estimatedGameHours.toLocaleString()}시간`,
     prerequisites: node.prerequisiteIds.map((id) => {
       const prerequisite = tree.find((item) => item.id === id);
       return { id, label: prerequisite?.label ?? id, completed: prerequisite?.status === 'completed' };
     }),
-    rewards: node.rewardLabels,
+    rewards: concealed ? [CONCEALED_RESEARCH_LABEL] : node.rewardLabels,
     canStart,
     actionLabel,
   } as const;

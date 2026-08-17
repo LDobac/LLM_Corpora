@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindPlacementTileInput, captureManagementWheel, capturesManagementWheel, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
+import { bindPlacementTileInput, captureManagementWheel, captureWheelInBounds, capturesManagementWheel, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
 
 describe('scene input priority', () => {
   it('captures wheel input only inside the management content viewport', () => {
@@ -17,6 +17,18 @@ describe('scene input priority', () => {
     expect(captureManagementWheel(input, { x: 1000, y: 400 })).toBe(true);
     expect(stops).toBe(1);
     expect(captureManagementWheel(input, { x: 20, y: 400 })).toBe(false);
+    expect(stops).toBe(1);
+  });
+
+  it('captures research wheel input only inside its tree canvas', () => {
+    let stops = 0;
+    const input = { stopPropagation: () => { stops += 1; } };
+    const bounds = { x: 52, y: 146, width: 866, height: 480 };
+
+    expect(captureWheelInBounds(input, { x: 200, y: 300 }, bounds)).toBe(true);
+    expect(stops).toBe(1);
+    expect(captureWheelInBounds(input, { x: 1000, y: 300 }, bounds)).toBe(false);
+    expect(captureWheelInBounds(input, { x: 200, y: 100 }, bounds)).toBe(false);
     expect(stops).toBe(1);
   });
 

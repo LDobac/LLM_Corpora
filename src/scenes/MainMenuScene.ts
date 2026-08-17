@@ -5,6 +5,7 @@ import type { SaveSlotId } from '../game/domain/SaveSlots';
 import type { SaveRepository } from '../game/persistence/SaveRepository';
 import { createMainMenuRuntime, type MainMenuDisplayModel, type MainMenuRuntime } from '../game/runtime/MainMenuRuntime';
 import { createSlotBoundOfficeGameRuntime } from '../game/runtime/SlotBoundOfficeGameRuntime';
+import { applyRuntimeRenderQuality } from '../game/RuntimeRenderQuality';
 import {
   ACTIVE_SAVE_SLOT_KEY,
   OFFICE_GAME_RUNTIME_KEY,
@@ -14,13 +15,20 @@ import {
 import { Button } from '../ui/Button';
 import { UI_THEME } from '../ui/UiTheme';
 import {
+  MAIN_MENU_SECTION_HEADERS,
+  createMainMenuEntryPresentation,
+  disposeMainMenuTitleFadeCover,
   getAssetQualityOptions,
   getMainMenuCredits,
   getMainMenuProjectName,
+  getSaveSlotDeleteLayout,
+  getSaveSlotDeletePresentation,
   getSaveSlotLabel,
   isSaveSlotSelectable,
+  type MainMenuEntryTransitionData,
 } from './MainMenuPresentation';
 import {
+  MONITOR_ENTRY_FADE_EASE,
   MONITOR_STATIC_REFRESH_MS,
   createMonitorEntryPresentation,
   createMonitorScanlinePresentation,
@@ -31,12 +39,15 @@ import {
   type MonitorStaticSequence,
 } from './MonitorPresentation';
 import { addRuntimeAssetDiagnosticBanner } from './RuntimeAssetDiagnosticBanner';
+import { configureLogicalViewportLayer } from './LogicalViewportLayer';
+import { applyTextRenderQuality, configureSceneLogicalViewport, getSceneRenderQuality } from './SceneRenderQuality';
 
 const MENU_BUTTON_WIDTH = 320;
 const CONTENT_CENTER_X = GAME_WIDTH / 2;
 const CONTENT_LEFT_X = 240;
 const CONTENT_RIGHT_X = 1_040;
 const FONT_FAMILY = 'system-ui, sans-serif';
+const TITLE_FADE_COVER_DEPTH = 10_000;
 
 export class MainMenuScene extends Phaser.Scene {
   private menu!: MainMenuRuntime;
@@ -45,19 +56,32 @@ export class MainMenuScene extends Phaser.Scene {
   private staticGraphics?: Phaser.GameObjects.Graphics;
   private staticTimer?: Phaser.Time.TimerEvent;
   private staticSequence?: MonitorStaticSequence;
-  private entrySettleTimer?: Phaser.Time.TimerEvent;
   private unsubscribe?: () => void;
   private staticSeed = 0;
   private entryTransitionActive = false;
+  private titleFadeInDurationMs = 0;
+  private titleFadeInActive = false;
+  private titleFadeCover?: Phaser.GameObjects.Rectangle;
 
   constructor() {
     super(SCENE_KEYS.mainMenu);
   }
 
+  init(data: MainMenuEntryTransitionData = {}): void {
+    this.titleFadeInDurationMs = createMainMenuEntryPresentation(data).fadeInDurationMs;
+    this.titleFadeCover = undefined;
+  }
+
   create(): void {
+    const titleEntry = createMainMenuEntryPresentation({
+      entryFadeInDurationMs: this.titleFadeInDurationMs,
+    });
     this.entryTransitionActive = false;
+    this.titleFadeInActive = titleEntry.fadeInDurationMs > 0;
     this.staticSeed = 0;
-    this.input.enabled = true;
+    this.input.enabled = titleEntry.inputEnabledInitially;
+    this.cameras.main.setAlpha(titleEntry.cameraInitialAlpha);
+    configureSceneLogicalViewport(this);
     const repository = this.registry.get(SAVE_REPOSITORY_KEY) as SaveRepository;
     this.menu = createMainMenuRuntime(repository, {
       clock: { now: Date.now },
@@ -66,19 +90,46 @@ export class MainMenuScene extends Phaser.Scene {
     this.unsubscribe = this.menu.subscribe(() => this.render());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
     this.render();
+    if (this.titleFadeInActive) {
+      const cover = configureLogicalViewportLayer(
+        this.add.rectangle(
+          GAME_WIDTH / 2,
+          GAME_HEIGHT / 2,
+          GAME_WIDTH,
+          GAME_HEIGHT,
+          0x000000,
+          1,
+        ).setAlpha(titleEntry.blackCoverInitialAlpha),
+      ).setDepth(TITLE_FADE_COVER_DEPTH);
+      this.titleFadeCover = cover;
+      this.tweens.add({
+        targets: cover,
+        alpha: 0,
+        duration: titleEntry.fadeInDurationMs,
+        ease: 'Sine.easeInOut',
+        onComplete: () => {
+          if (!this.titleFadeInActive || this.titleFadeCover !== cover) return;
+          this.titleFadeCover = undefined;
+          if (cover.active) cover.destroy();
+          this.titleFadeInActive = false;
+          this.input.enabled = true;
+        },
+      });
+    }
   }
 
   private dispose(): void {
     this.unsubscribe?.();
     this.unsubscribe = undefined;
     const staticGraphics = this.staticGraphics;
-    this.entrySettleTimer?.remove(false);
-    this.entrySettleTimer = undefined;
     if (this.root !== undefined) this.tweens.killTweensOf(this.root);
     if (this.interfaceLayer !== undefined) this.tweens.killTweensOf(this.interfaceLayer);
     if (staticGraphics !== undefined) this.tweens.killTweensOf(staticGraphics);
+    disposeMainMenuTitleFadeCover(this.titleFadeCover, (target) => this.tweens.killTweensOf(target));
     this.stopStaticTimer();
     this.entryTransitionActive = false;
+    this.titleFadeInActive = false;
+    this.titleFadeCover = undefined;
     this.input.enabled = true;
     this.root = undefined;
     this.interfaceLayer = undefined;
@@ -111,6 +162,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.renderMonitorGlass(root, screen.aperture);
     this.startStatic(root, screen.aperture);
     addRuntimeAssetDiagnosticBanner(this, root, this.registry, GAME_WIDTH, GAME_HEIGHT);
+    applyTextRenderQuality(root, getSceneRenderQuality(this));
   }
 
   private renderMonitorRoom(root: Phaser.GameObjects.Container, aperture: MonitorRectangle): void {
@@ -216,20 +268,17 @@ export class MainMenuScene extends Phaser.Scene {
     this.staticGraphics = undefined;
   }
 
-  private renderSectionHeader(root: Phaser.GameObjects.Container, kicker: string, title: string, description: string): void {
-    root.add(this.text(CONTENT_LEFT_X, 253, kicker, 10, UI_THEME.text.accent).setOrigin(0, 0));
-    root.add(this.add.text(CONTENT_LEFT_X, 272, title, {
+  private renderSectionHeader(
+    root: Phaser.GameObjects.Container,
+    header: (typeof MAIN_MENU_SECTION_HEADERS)[keyof typeof MAIN_MENU_SECTION_HEADERS],
+  ): void {
+    root.add(this.text(CONTENT_LEFT_X, 253, header.kicker, 10, UI_THEME.text.accent).setOrigin(0, 0));
+    root.add(this.add.text(CONTENT_LEFT_X, 272, header.title, {
       fontFamily: FONT_FAMILY,
       fontSize: '24px',
       color: '#d9f5fb',
       fontStyle: 'bold',
     }));
-    root.add(this.add.text(CONTENT_RIGHT_X, 285, description, {
-      fontFamily: FONT_FAMILY,
-      fontSize: '12px',
-      color: '#829ba5',
-      align: 'right',
-    }).setOrigin(1, 0));
     this.renderDivider(root, 327);
   }
 
@@ -265,7 +314,7 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private renderMain(root: Phaser.GameObjects.Container): void {
-    this.renderSectionHeader(root, 'SIMULATION CONTROL', '회사를 관측합니다', '컴퓨터 속 LLM 기업을 설계하고 운영하세요.');
+    this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.main);
     this.button(root, CONTENT_CENTER_X, 374, '게임 시작', () => { void this.menu.openSaveSlots(); }, 'accent');
     this.button(root, CONTENT_CENTER_X, 429, '옵션 설정', () => this.menu.openOptions(), 'normal');
     this.button(root, CONTENT_CENTER_X, 484, '크레딧', () => this.menu.openCredits(), 'normal');
@@ -273,13 +322,22 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private renderSlots(root: Phaser.GameObjects.Container, view: MainMenuDisplayModel): void {
-    this.renderSectionHeader(root, 'SIMULATION ARCHIVE', '세이브 파일 선택', '관측할 독립 시뮬레이션을 선택하세요.');
+    this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.slots);
     if (view.busy && view.slots.length === 0) {
       root.add(this.text(CONTENT_CENTER_X, 425, '세이브 파일을 불러오는 중...', 14, UI_THEME.text.mutedDark).setOrigin(0.5));
     } else {
       view.slots.forEach((slot, index) => {
         const selectable = isSaveSlotSelectable(slot) && !view.busy;
-        this.button(root, CONTENT_CENTER_X, 365 + index * 54, getSaveSlotLabel(slot), () => { void this.selectSlot(slot.id); }, slot.status === 'empty' ? 'accent' : 'normal', selectable);
+        const y = 365 + index * 54;
+        const deletion = getSaveSlotDeletePresentation(slot, view.confirmingDeleteSlotId, view.busy);
+        this.button(root, deletion === null ? CONTENT_CENTER_X : 510, y, getSaveSlotLabel(slot), () => { void this.selectSlot(slot.id); }, slot.status === 'empty' ? 'accent' : 'normal', selectable && deletion?.confirming !== true, deletion === null ? MENU_BUTTON_WIDTH : 520);
+        if (deletion !== null) {
+          const layout = getSaveSlotDeleteLayout(deletion.confirming);
+          this.button(root, layout.deleteButton.centerX, y, deletion.label, () => this.handleDeleteSlot(slot.id, deletion.confirming), 'danger', deletion.enabled, layout.deleteButton.width);
+          if (layout.cancelButton !== null) {
+            this.button(root, layout.cancelButton.centerX, y, '취소', () => this.menu.cancelDeleteSaveSlot(slot.id), 'normal', deletion.enabled, layout.cancelButton.width);
+          }
+        }
       });
     }
     if (view.message !== null) root.add(this.text(CONTENT_CENTER_X, 522, view.message, 12, UI_THEME.text.danger).setOrigin(0.5));
@@ -287,7 +345,7 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private renderOptions(root: Phaser.GameObjects.Container): void {
-    this.renderSectionHeader(root, 'DISPLAY SYSTEM', '옵션 설정', '시뮬레이션 자산 해상도와 조작 체계를 선택합니다.');
+    this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.options);
     const activeResolution = resolveAssetResolution(this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY));
     const options = getAssetQualityOptions(activeResolution);
     options.forEach((option, index) => {
@@ -302,12 +360,12 @@ export class MainMenuScene extends Phaser.Scene {
     this.renderControlHint(root, 560, 478, '중클릭', '화면 이동');
     this.renderControlHint(root, 760, 478, 'R', '배치 회전');
     this.renderControlHint(root, 960, 478, 'ESC', '패널 닫기');
-    root.add(this.text(CONTENT_CENTER_X, 520, '품질 변경 시 런타임 에셋 패키지를 다시 적재합니다.', 10, UI_THEME.text.mutedDark).setOrigin(0.5));
+    root.add(this.text(CONTENT_CENTER_X, 520, '품질 변경 시 백버퍼를 전환하고 런타임 에셋을 다시 적재합니다.', 10, UI_THEME.text.mutedDark).setOrigin(0.5));
     this.button(root, CONTENT_CENTER_X, 562, '뒤로가기', () => this.menu.backToMain(), 'normal', true, 176);
   }
 
   private renderCredits(root: Phaser.GameObjects.Container): void {
-    this.renderSectionHeader(root, 'PRODUCTION RECORD', '크레딧', '구조적 제작 기반과 실행 환경입니다.');
+    this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.credits);
     const credits = getMainMenuCredits();
     credits.forEach((credit, index) => {
       const y = 354 + index * 39;
@@ -327,7 +385,16 @@ export class MainMenuScene extends Phaser.Scene {
     const activeResolution = resolveAssetResolution(this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY));
     if (resolution === activeResolution) return;
     this.registry.set(RUNTIME_ASSET_RESOLUTION_KEY, resolution);
+    applyRuntimeRenderQuality(this.scale, resolution);
     this.scene.start(SCENE_KEYS.boot);
+  }
+
+  private handleDeleteSlot(slotId: SaveSlotId, confirming: boolean): void {
+    if (confirming) {
+      void this.menu.confirmDeleteSaveSlot(slotId);
+      return;
+    }
+    this.menu.requestDeleteSaveSlot(slotId);
   }
 
   private async selectSlot(slotId: SaveSlotId): Promise<void> {
@@ -343,8 +410,7 @@ export class MainMenuScene extends Phaser.Scene {
       developmentCheatsEnabled: import.meta.env.DEV,
     }));
     this.playMonitorEntry(() => {
-      this.scene.start(SCENE_KEYS.office);
-      this.scene.launch(SCENE_KEYS.ui);
+      this.scene.stop(SCENE_KEYS.mainMenu);
     });
   }
 
@@ -352,7 +418,10 @@ export class MainMenuScene extends Phaser.Scene {
     if (this.entryTransitionActive) return;
     const root = this.root;
     const interfaceLayer = this.interfaceLayer;
-    if (root === undefined || interfaceLayer === undefined) throw new Error('Monitor entry requires a rendered menu root.');
+    const staticGraphics = this.staticGraphics;
+    if (root === undefined || interfaceLayer === undefined || staticGraphics === undefined) {
+      throw new Error('Monitor entry requires a rendered menu root and active static layer.');
+    }
 
     this.entryTransitionActive = true;
     this.input.enabled = false;
@@ -360,34 +429,52 @@ export class MainMenuScene extends Phaser.Scene {
     this.tweens.add({
       targets: interfaceLayer,
       alpha: 0,
-      duration: entry.timeline.interfaceFadeDurationMs,
+      delay: entry.timeline.interfaceFade.startMs,
+      duration: entry.timeline.interfaceFade.durationMs,
       ease: 'Sine.easeIn',
     });
-    if (this.staticGraphics !== undefined) {
-      this.tweens.add({
-        targets: this.staticGraphics,
-        alpha: 1,
-        duration: entry.timeline.staticSurgeDurationMs / 2,
-        yoyo: true,
-        ease: 'Sine.easeInOut',
-      });
-    }
+    this.tweens.add({
+      targets: staticGraphics,
+      alpha: 1,
+      delay: entry.timeline.staticSurge.startMs,
+      duration: entry.timeline.staticSurge.durationMs,
+      ease: 'Sine.easeInOut',
+    });
     this.tweens.add({
       targets: root,
       x: entry.to.x,
       y: entry.to.y,
       scaleX: entry.to.scale,
       scaleY: entry.to.scale,
-      delay: entry.timeline.zoomDelayMs,
-      duration: entry.timeline.zoomDurationMs,
+      delay: entry.timeline.zoom.startMs,
+      duration: entry.timeline.zoom.durationMs,
       ease: 'Cubic.easeInOut',
+    });
+    this.tweens.add({
+      targets: staticGraphics,
+      alpha: 0,
+      delay: entry.timeline.staticFadeOut.startMs,
+      duration: entry.timeline.staticFadeOut.durationMs,
+      ease: 'Sine.easeOut',
       onComplete: () => {
-        this.entrySettleTimer = this.time.delayedCall(entry.timeline.settleDurationMs, () => {
-          this.entrySettleTimer = undefined;
-          if (!this.entryTransitionActive) return;
-          onComplete();
-        });
+        if (!this.entryTransitionActive) return;
+        onComplete();
       },
+    });
+    this.tweens.add({
+      targets: root,
+      alpha: 0,
+      delay: entry.timeline.inGameFadeIn.startMs,
+      duration: entry.timeline.inGameFadeIn.durationMs,
+      ease: MONITOR_ENTRY_FADE_EASE,
+    });
+    this.time.delayedCall(entry.timeline.inGameFadeIn.startMs, () => {
+      if (!this.entryTransitionActive) return;
+      const transitionData = { entryFadeInDurationMs: entry.timeline.inGameFadeIn.durationMs };
+      this.scene.launch(SCENE_KEYS.office, transitionData);
+      this.scene.launch(SCENE_KEYS.ui, transitionData);
+      this.scene.moveBelow(SCENE_KEYS.mainMenu, SCENE_KEYS.office);
+      this.scene.moveBelow(SCENE_KEYS.mainMenu, SCENE_KEYS.ui);
     });
   }
 
