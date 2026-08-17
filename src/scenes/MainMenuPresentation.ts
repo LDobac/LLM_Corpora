@@ -97,7 +97,8 @@ export function disposeMainMenuTitleFadeCover(
 
 export function getSaveSlotLabel(slot: SaveSlotDisplayModel): string {
   const number = slot.id.slice('slot-'.length);
-  return `세이브 파일 ${number} · ${SLOT_STATUS_LABELS[slot.status]}`;
+  const statusLabel = `세이브 파일 ${number} · ${SLOT_STATUS_LABELS[slot.status]}`;
+  return slot.status === 'empty' ? statusLabel : `${statusLabel} · ${slot.currentDay}일차`;
 }
 
 export function isSaveSlotSelectable(slot: SaveSlotDisplayModel): boolean {

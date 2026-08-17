@@ -55,11 +55,11 @@ describe('main menu presentation', () => {
 
   it('labels all fixed save slots and exposes only resumable states as selectable', () => {
     expect(getSaveSlotLabel({ id: 'slot-1', status: 'empty' })).toBe('세이브 파일 1 · 새 게임');
-    expect(getSaveSlotLabel({ id: 'slot-2', status: 'active', lastSavedAt: 100 })).toBe('세이브 파일 2 · 진행 중');
-    expect(getSaveSlotLabel({ id: 'slot-3', status: 'ending', lastSavedAt: 100 })).toBe('세이브 파일 3 · 엔딩 연출 중');
-    expect(isSaveSlotSelectable({ id: 'slot-1', status: 'completed' })).toBe(false);
-    expect(isSaveSlotSelectable({ id: 'slot-2', status: 'bankrupt' })).toBe(false);
-    expect(isSaveSlotSelectable({ id: 'slot-3', status: 'active' })).toBe(true);
+    expect(getSaveSlotLabel({ id: 'slot-2', status: 'active', currentDay: 12, lastSavedAt: 100 })).toBe('세이브 파일 2 · 진행 중 · 12일차');
+    expect(getSaveSlotLabel({ id: 'slot-3', status: 'ending', currentDay: 485, lastSavedAt: 100 })).toBe('세이브 파일 3 · 엔딩 연출 중 · 485일차');
+    expect(isSaveSlotSelectable({ id: 'slot-1', status: 'completed', currentDay: 1, lastSavedAt: 100 })).toBe(false);
+    expect(isSaveSlotSelectable({ id: 'slot-2', status: 'bankrupt', currentDay: 1, lastSavedAt: 100 })).toBe(false);
+    expect(isSaveSlotSelectable({ id: 'slot-3', status: 'active', currentDay: 1, lastSavedAt: 100 })).toBe(true);
   });
 
   it('presents the approved project identity', () => {
@@ -89,16 +89,16 @@ describe('main menu presentation', () => {
 
   it('offers deletion for every occupied status and changes only the armed slot to explicit confirmation', () => {
     expect(getSaveSlotDeletePresentation({ id: 'slot-1', status: 'empty' }, null, false)).toBeNull();
-    expect(getSaveSlotDeletePresentation({ id: 'slot-1', status: 'active' }, null, false)).toEqual({
+    expect(getSaveSlotDeletePresentation({ id: 'slot-1', status: 'active', currentDay: 1, lastSavedAt: 100 }, null, false)).toEqual({
       label: '삭제', confirming: false, enabled: true,
     });
-    expect(getSaveSlotDeletePresentation({ id: 'slot-2', status: 'ending' }, 'slot-2', false)).toEqual({
+    expect(getSaveSlotDeletePresentation({ id: 'slot-2', status: 'ending', currentDay: 1, lastSavedAt: 100 }, 'slot-2', false)).toEqual({
       label: '삭제 확정', confirming: true, enabled: true,
     });
-    expect(getSaveSlotDeletePresentation({ id: 'slot-2', status: 'completed' }, 'slot-1', true)).toEqual({
+    expect(getSaveSlotDeletePresentation({ id: 'slot-2', status: 'completed', currentDay: 1, lastSavedAt: 100 }, 'slot-1', true)).toEqual({
       label: '삭제', confirming: false, enabled: false,
     });
-    expect(getSaveSlotDeletePresentation({ id: 'slot-3', status: 'bankrupt' }, null, false)).not.toBeNull();
+    expect(getSaveSlotDeletePresentation({ id: 'slot-3', status: 'bankrupt', currentDay: 1, lastSavedAt: 100 }, null, false)).not.toBeNull();
   });
 
   it('keeps delete confirmation under the same pointer and places cancel in the adjacent gap', () => {

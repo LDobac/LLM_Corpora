@@ -27,9 +27,9 @@ describe('save slots', () => {
     );
 
     expect(await listSaveSlots(repository)).toEqual([
-      { id: 'slot-1', status: 'active', lastSavedAt: 1100 },
-      { id: 'slot-2', status: 'active', lastSavedAt: 1200 },
-      { id: 'slot-3', status: 'bankrupt', lastSavedAt: 1300 },
+      { id: 'slot-1', status: 'active', currentDay: 1, lastSavedAt: 1100 },
+      { id: 'slot-2', status: 'active', currentDay: 1, lastSavedAt: 1200 },
+      { id: 'slot-3', status: 'bankrupt', currentDay: 1, lastSavedAt: 1300 },
     ]);
     expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
       ok: true,
@@ -73,9 +73,9 @@ describe('save slots', () => {
     expect(await deleteGameFromSlot(repository, 'slot-2')).toEqual({ ok: true });
     expect(await deleteGameFromSlot(repository, 'slot-2')).toEqual({ ok: false, reason: 'slot-empty' });
     expect(await listSaveSlots(repository)).toEqual([
-      { id: 'slot-1', status: 'active', lastSavedAt: 1000 },
+      { id: 'slot-1', status: 'active', currentDay: 1, lastSavedAt: 1000 },
       { id: 'slot-2', status: 'empty' },
-      { id: 'slot-3', status: 'bankrupt', lastSavedAt: 1200 },
+      { id: 'slot-3', status: 'bankrupt', currentDay: 1, lastSavedAt: 1200 },
     ]);
   });
 
@@ -100,9 +100,9 @@ describe('save slots', () => {
     await repository.saveSlot('slot-3', { ...createInitialGameState(), status: 'bankrupt', endReason: 'bankruptcy' }, 1200);
 
     expect(await listSaveSlots(repository)).toEqual([
-      { id: 'slot-1', status: 'ending', lastSavedAt: 1000 },
-      { id: 'slot-2', status: 'completed', lastSavedAt: 1100 },
-      { id: 'slot-3', status: 'bankrupt', lastSavedAt: 1200 },
+      { id: 'slot-1', status: 'ending', currentDay: 1, lastSavedAt: 1000 },
+      { id: 'slot-2', status: 'completed', currentDay: 1, lastSavedAt: 1100 },
+      { id: 'slot-3', status: 'bankrupt', currentDay: 1, lastSavedAt: 1200 },
     ]);
     expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
       ok: true,
@@ -111,6 +111,25 @@ describe('save slots', () => {
     });
     expect(await loadGameFromSlot(repository, 'slot-2')).toEqual({ ok: false, reason: 'game-over' });
     expect(await loadGameFromSlot(repository, 'slot-3')).toEqual({ ok: false, reason: 'game-over' });
+  });
+
+  it('reports the current one-based game day for occupied slots', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', createInitialGameState(), 1000);
+    await repository.saveSlot('slot-2', {
+      ...createInitialGameState(),
+      time: { ...createInitialGameState().time, elapsedGameHours: 47 },
+    }, 1100);
+    await repository.saveSlot('slot-3', {
+      ...createInitialGameState(),
+      time: { ...createInitialGameState().time, elapsedGameHours: 48 },
+    }, 1200);
+
+    expect(await listSaveSlots(repository)).toEqual([
+      { id: 'slot-1', status: 'active', currentDay: 1, lastSavedAt: 1000 },
+      { id: 'slot-2', status: 'active', currentDay: 2, lastSavedAt: 1100 },
+      { id: 'slot-3', status: 'active', currentDay: 3, lastSavedAt: 1200 },
+    ]);
   });
 
   it('uses the injected random source for new-slot recruitment candidates', async () => {

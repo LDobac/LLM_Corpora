@@ -1,15 +1,19 @@
 import { createInitialGameState, type GameState } from './GameState';
+import { GAME_HOURS_PER_DAY } from './GameTime';
 import type { DomainDependencies } from './DomainDependencies';
 import { assertSaveSlotId, SAVE_SLOT_IDS, type SaveSlotId } from './SaveSlots';
 import type { SaveRepository } from '../persistence/SaveRepository';
 
 export type SaveSlotStatus = 'empty' | GameState['status'];
 
-export interface SaveSlotDisplayModel {
-  readonly id: SaveSlotId;
-  readonly status: SaveSlotStatus;
-  readonly lastSavedAt?: number;
-}
+export type SaveSlotDisplayModel =
+  | { readonly id: SaveSlotId; readonly status: 'empty' }
+  | {
+    readonly id: SaveSlotId;
+    readonly status: GameState['status'];
+    readonly currentDay: number;
+    readonly lastSavedAt: number;
+  };
 
 export type CreateNewGameResult =
   | { readonly ok: true; readonly state: GameState }
@@ -29,10 +33,12 @@ export async function listSaveSlots(
   return Promise.all(
     SAVE_SLOT_IDS.map(async (id) => {
       const savedGame = await repository.loadSlot(id);
+      if (savedGame === null) return { id, status: 'empty' };
       return {
         id,
-        status: savedGame === null ? 'empty' : savedGame.state.status,
-        ...(savedGame === null ? {} : { lastSavedAt: savedGame.lastSavedAt }),
+        status: savedGame.state.status,
+        currentDay: Math.floor(savedGame.state.time.elapsedGameHours / GAME_HOURS_PER_DAY) + 1,
+        lastSavedAt: savedGame.lastSavedAt,
       };
     }),
   );

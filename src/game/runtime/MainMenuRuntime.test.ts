@@ -100,9 +100,9 @@ describe('createMainMenuRuntime', () => {
       screen: 'slots',
       busy: false,
       slots: [
-        { id: 'slot-1', status: 'active', lastSavedAt: 100 },
+        { id: 'slot-1', status: 'active', currentDay: 1, lastSavedAt: 100 },
         { id: 'slot-2', status: 'empty' },
-        { id: 'slot-3', status: 'bankrupt', lastSavedAt: 300 },
+        { id: 'slot-3', status: 'bankrupt', currentDay: 1, lastSavedAt: 300 },
       ],
       message: '세이브 파일 2를 삭제했습니다.',
       confirmingDeleteSlotId: null,
@@ -173,7 +173,7 @@ describe('createMainMenuRuntime', () => {
       screen: 'slots',
       busy: false,
       slots: [
-        { id: 'slot-1', status: 'active', lastSavedAt: 100 },
+        { id: 'slot-1', status: 'active', currentDay: 1, lastSavedAt: 100 },
         { id: 'slot-2', status: 'empty' },
         { id: 'slot-3', status: 'empty' },
       ],
