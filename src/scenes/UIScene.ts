@@ -63,7 +63,14 @@ import {
   zoomResearchCanvasAtPoint,
   type ResearchCanvasPan,
 } from '../ui/ResearchOverlayPresentation';
-import { FINANCE_WORKSPACE_TABS, createFacilityLeaseLines, createModelBlockCardStatLines, getFacilityTemplateAction, getSystemWorkspaceMeta } from '../ui/SystemWorkspacePresentation';
+import {
+  FINANCE_WORKSPACE_TABS,
+  createFacilityLeaseLines,
+  createModelBlockCardStatLines,
+  getFacilityTemplateAction,
+  getSystemWorkspaceMeta,
+  getWorkforceRerollAction,
+} from '../ui/SystemWorkspacePresentation';
 import { createFacilityWorkspaceLayout, createServerWorkspaceLayout } from '../ui/SystemWorkspaceLayout';
 import { createUiIcon } from '../ui/UiIcon';
 import { shouldHandleTimeToggleShortcut, TIME_STOP_BUTTON_ICON } from '../ui/TimeControlPresentation';
@@ -1237,10 +1244,16 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     if (menu === 'staff') {
+      const rerollAction = getWorkforceRerollAction(view.elapsedGameHours, view.workforce.nextRerollAtElapsedGameHours);
       this.workspaceMetric(root, left + 80, centerY, '총 연구력', `${view.workforce.totalResearchPower} RP`, 146);
       this.workspaceMetric(root, left + 244, centerY, '고용 현황', `${view.workforce.researchers.length} / ${view.workforce.hiringCapacity}`, 146);
-      this.workspaceMetric(root, left + 408, centerY, '후보 갱신', `${Math.max(0, view.workforce.nextRerollAtElapsedGameHours - view.elapsedGameHours)}시간`, 146);
-      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, { label: '후보 다시 찾기', width: 190, height: 34, tone: 'ghost', onClick: () => this.runtime.dispatch({ type: 'workforce/reroll' }) }));
+      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, {
+        ...rerollAction,
+        width: 190,
+        height: 42,
+        tone: 'ghost',
+        onClick: () => this.runtime.dispatch({ type: 'workforce/reroll' }),
+      }));
       return;
     }
     if (menu === 'servers') {

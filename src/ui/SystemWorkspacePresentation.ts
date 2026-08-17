@@ -35,6 +35,24 @@ export function getOverloadStageLabel(stage: string): string {
   return '부하 경고';
 }
 
+export interface WorkforceRerollAction {
+  readonly label: '후보 다시 찾기';
+  readonly subLabel: string;
+  readonly enabled: boolean;
+}
+
+export function getWorkforceRerollAction(
+  elapsedGameHours: number,
+  nextRerollAtElapsedGameHours: number,
+): WorkforceRerollAction {
+  const remainingGameHours = Math.max(0, Math.ceil(nextRerollAtElapsedGameHours - elapsedGameHours));
+  return {
+    label: '후보 다시 찾기',
+    subLabel: `${remainingGameHours}시간`,
+    enabled: remainingGameHours === 0,
+  };
+}
+
 export type FacilityTemplateAction =
   | { readonly kind: 'contract'; readonly label: '계약'; readonly enabled: true }
   | { readonly kind: 'select'; readonly label: '보기'; readonly enabled: true; readonly facilityId: string }

@@ -6,6 +6,7 @@ import {
   getFacilityTemplateAction,
   getOverloadStageLabel,
   getSystemWorkspaceMeta,
+  getWorkforceRerollAction,
 } from './SystemWorkspacePresentation';
 
 describe('system workspace presentation', () => {
@@ -33,6 +34,29 @@ describe('system workspace presentation', () => {
     expect(getOverloadStageLabel('response-delay')).toBe('응답 지연');
     expect(getOverloadStageLabel('outage')).toBe('서비스 중단');
     expect(getOverloadStageLabel('future-stage')).toBe('부하 경고');
+  });
+
+  it('integrates the reroll countdown into a disabled refresh action until the cooldown expires', () => {
+    expect(getWorkforceRerollAction(9, 24)).toEqual({
+      label: '후보 다시 찾기',
+      subLabel: '15시간',
+      enabled: false,
+    });
+    expect(getWorkforceRerollAction(23.25, 24)).toEqual({
+      label: '후보 다시 찾기',
+      subLabel: '1시간',
+      enabled: false,
+    });
+    expect(getWorkforceRerollAction(24, 24)).toEqual({
+      label: '후보 다시 찾기',
+      subLabel: '0시간',
+      enabled: true,
+    });
+    expect(getWorkforceRerollAction(30, 24)).toEqual({
+      label: '후보 다시 찾기',
+      subLabel: '0시간',
+      enabled: true,
+    });
   });
 
   it('switches facility templates between contract, manage, selected, and re-contract states', () => {
