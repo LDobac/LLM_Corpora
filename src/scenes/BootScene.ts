@@ -81,6 +81,16 @@ import {
 } from '../game/assets/MonitorMetaPackage';
 import { getMonitorRoomAsset } from './MonitorPresentation';
 import { applyTextRenderQuality, configureSceneLogicalViewport, getSceneRenderQuality } from './SceneRenderQuality';
+import {
+  BOOT_LOADING_LAYOUT,
+  createBootLoadingPresentation,
+  type BootLoadingPhase,
+} from './BootLoadingPresentation';
+
+const STARTUP_LOADING_ELEMENT_ID = 'startup-loading';
+const BOOT_LOADING_BACKGROUND_COLOR = 0x071018;
+const BOOT_LOADING_TRACK_COLOR = 0x183341;
+const BOOT_LOADING_FILL_COLOR = 0x58cce9;
 
 export class BootScene extends Phaser.Scene {
   private loadFailed = false;
@@ -99,6 +109,10 @@ export class BootScene extends Phaser.Scene {
   private monitorMetaPackage?: MonitorMetaPackage;
   private monitorMetaPlan?: MonitorMetaPreloadPlan;
   private monitorMetaContractError?: Error;
+  private loadingGraphics?: Phaser.GameObjects.Graphics;
+  private loadingStatusText?: Phaser.GameObjects.Text;
+  private loadingPercentageText?: Phaser.GameObjects.Text;
+  private displayedLoadProgress = 0;
 
   constructor() {
     super(SCENE_KEYS.boot);
@@ -106,6 +120,12 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.resolution = resolveAssetResolution(this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY));
+    this.displayedLoadProgress = 0;
+    this.createLoadingScreen();
+    this.load.on(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.load.off(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
+    });
     const plans = [
       createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, this.resolution),
       createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution),
@@ -201,7 +221,82 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     configureSceneLogicalViewport(this);
+    this.renderLoadingScreen(1, 'validating');
     void this.validateAndContinue();
+  }
+
+  private createLoadingScreen(): void {
+    configureSceneLogicalViewport(this);
+    this.cameras.main.setBackgroundColor(BOOT_LOADING_BACKGROUND_COLOR);
+    const title = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.titleY, 'LLM CORPORA', {
+      color: '#d9f5fb',
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '34px',
+      fontStyle: 'bold',
+      letterSpacing: 5,
+    }).setOrigin(0.5);
+    const subtitle = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.titleY + 38, 'SIMULATION STARTUP', {
+      color: '#648491',
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '10px',
+      fontStyle: 'bold',
+      letterSpacing: 2.4,
+    }).setOrigin(0.5);
+    this.loadingStatusText = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.statusY, '', {
+      color: '#9fc5d1',
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '13px',
+    }).setOrigin(0.5);
+    this.loadingPercentageText = this.add.text(
+      BOOT_LOADING_LAYOUT.centerX,
+      BOOT_LOADING_LAYOUT.percentageY,
+      '',
+      { color: '#58cce9', fontFamily: 'monospace', fontSize: '12px' },
+    ).setOrigin(0.5);
+    this.loadingGraphics = this.add.graphics();
+    this.renderLoadingScreen(0, 'loading');
+    const renderQuality = getSceneRenderQuality(this);
+    applyTextRenderQuality(title, renderQuality);
+    applyTextRenderQuality(subtitle, renderQuality);
+    applyTextRenderQuality(this.loadingStatusText, renderQuality);
+    applyTextRenderQuality(this.loadingPercentageText, renderQuality);
+    this.dismissStartupLoadingShell();
+  }
+
+  private handleLoadProgress(progress: number): void {
+    this.displayedLoadProgress = Math.max(this.displayedLoadProgress, progress);
+    this.renderLoadingScreen(this.displayedLoadProgress, 'loading');
+  }
+
+  private renderLoadingScreen(progress: number, phase: BootLoadingPhase): void {
+    const presentation = createBootLoadingPresentation(progress, phase);
+    this.loadingStatusText?.setText(presentation.statusLabel);
+    this.loadingPercentageText?.setText(presentation.percentageLabel);
+    this.loadingGraphics?.clear();
+    this.loadingGraphics?.fillStyle(BOOT_LOADING_TRACK_COLOR, 1);
+    this.loadingGraphics?.fillRoundedRect(
+      BOOT_LOADING_LAYOUT.barX,
+      BOOT_LOADING_LAYOUT.barY,
+      BOOT_LOADING_LAYOUT.barWidth,
+      BOOT_LOADING_LAYOUT.barHeight,
+      BOOT_LOADING_LAYOUT.barHeight / 2,
+    );
+    if (presentation.filledWidth > 0) {
+      this.loadingGraphics?.fillStyle(BOOT_LOADING_FILL_COLOR, 1);
+      this.loadingGraphics?.fillRoundedRect(
+        BOOT_LOADING_LAYOUT.barX,
+        BOOT_LOADING_LAYOUT.barY,
+        presentation.filledWidth,
+        BOOT_LOADING_LAYOUT.barHeight,
+        BOOT_LOADING_LAYOUT.barHeight / 2,
+      );
+    }
+  }
+
+  private dismissStartupLoadingShell(): void {
+    const shell = document.getElementById(STARTUP_LOADING_ELEMENT_ID);
+    if (shell === null) return;
+    window.requestAnimationFrame(() => shell.remove());
   }
 
   private async validateAndContinue(): Promise<void> {

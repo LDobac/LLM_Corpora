@@ -12,6 +12,7 @@ if (nodeRuntime?.getBuiltinModule === undefined) {
 }
 const { readFileSync } = nodeRuntime.getBuiltinModule('node:fs') as { readonly readFileSync: ReadFileSync };
 const mainCss = readFileSync(new URL('./main.css', import.meta.url), 'utf8');
+const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 
 describe('game host styles', () => {
   it('leaves FIT canvas centering to the Phaser ScaleManager', () => {
@@ -19,5 +20,13 @@ describe('game host styles', () => {
 
     expect(appRules).not.toEqual([]);
     expect(appRules.join('\n')).not.toMatch(/display\s*:\s*grid|place-items\s*:/);
+  });
+
+  it('renders an accessible loading indicator before the game bundle starts', () => {
+    expect(indexHtml).toContain('id="startup-loading"');
+    expect(indexHtml).toContain('role="progressbar"');
+    expect(indexHtml).toContain('aria-label="게임 초기 로딩"');
+    expect(indexHtml.indexOf('id="startup-loading"')).toBeLessThan(indexHtml.indexOf('src="/src/main.ts"'));
+    expect(mainCss).toContain('#startup-loading');
   });
 });
