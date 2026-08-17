@@ -1,6 +1,11 @@
 import Phaser from 'phaser';
 import type { UiIconId } from './OverlayUiPresentation';
-import { createBuildingIconGeometry, getUiIconLineWidth } from './UiIconGeometry';
+import {
+  createBarChartIconGeometry,
+  createBuildingIconGeometry,
+  getUiIconLineWidth,
+  type UiIconGeometry,
+} from './UiIconGeometry';
 
 export function createUiIcon(
   scene: Phaser.Scene,
@@ -58,22 +63,10 @@ export function createUiIcon(
       }
       break;
     case 'bar-chart':
-      graphics.lineBetween(-half * 0.72, half * 0.68, -half * 0.72, -half * 0.62);
-      graphics.lineBetween(-half * 0.72, half * 0.68, half * 0.72, half * 0.68);
-      graphics.strokeRect(-half * 0.48, half * 0.12, size * 0.18, size * 0.28);
-      graphics.strokeRect(-half * 0.1, -half * 0.2, size * 0.18, size * 0.6);
-      graphics.strokeRect(half * 0.28, -half * 0.52, size * 0.18, size * 0.92);
+      drawUiIconGeometry(graphics, createBarChartIconGeometry(size), color);
       break;
     case 'building':
-      {
-        const geometry = createBuildingIconGeometry(size);
-        geometry.rectangles.forEach((rectangle) => {
-          graphics.strokeRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-        });
-        geometry.lines.forEach((segment) => {
-          graphics.lineBetween(segment.x1, segment.y1, segment.x2, segment.y2);
-        });
-      }
+      drawUiIconGeometry(graphics, createBuildingIconGeometry(size), color);
       break;
     case 'calendar':
       graphics.strokeRoundedRect(-half * 0.7, -half * 0.58, size * 0.7, size * 0.66, 2);
@@ -127,4 +120,14 @@ export function createUiIcon(
       break;
   }
   return graphics;
+}
+
+function drawUiIconGeometry(graphics: Phaser.GameObjects.Graphics, geometry: UiIconGeometry, color: number): void {
+  graphics.lineStyle(geometry.lineWidth, color, 1);
+  geometry.rectangles.forEach((rectangle) => {
+    graphics.strokeRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
+  });
+  geometry.lines.forEach((segment) => {
+    graphics.lineBetween(segment.x1, segment.y1, segment.x2, segment.y2);
+  });
 }
