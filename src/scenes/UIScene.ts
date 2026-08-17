@@ -1046,22 +1046,12 @@ export class UIScene extends Phaser.Scene {
       const clippedRight = Math.min(canvas.x + canvas.width, Math.max(fromX, toX));
       if (clippedLeft <= clippedRight) treeGraphics.lineBetween(clippedLeft, y, clippedRight, y);
     };
-    const laneLabels: Phaser.GameObjects.Text[] = [];
     for (const guide of layout.laneGuides) {
       const x = canvas.x + guide.x * this.researchZoom - this.researchPan.x;
       const topY = canvas.y + guide.topY * this.researchZoom - this.researchPan.y;
       const bottomY = canvas.y + guide.bottomY * this.researchZoom - this.researchPan.y;
       treeGraphics.lineStyle(1.25, UI_THEME.color.primary600, 0.16);
       drawVerticalConnection(x, topY, bottomY);
-      const labelY = canvas.y + guide.labelY * this.researchZoom - this.researchPan.y;
-      if (x < canvas.x + 40 || x > canvas.x + canvas.width - 40
-        || labelY < canvas.y + 12 || labelY > canvas.y + canvas.height) continue;
-      laneLabels.push(this.add.text(x, labelY, guide.label, {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '10px',
-        color: UI_THEME.text.muted,
-        fontStyle: 'bold',
-      }).setOrigin(0.5, 1).setAlpha(0.84));
     }
     for (const connection of layout.connections) {
       const emphasized = relatedIds.has(connection.fromId) && relatedIds.has(connection.toId);
@@ -1076,7 +1066,6 @@ export class UIScene extends Phaser.Scene {
       drawVerticalConnection(toX, midpointY, toY);
     }
     root.add(treeGraphics);
-    root.add(laneLabels);
     const renderQuality = getSceneRenderQuality(this);
     for (const node of layout.nodes) {
       const screenX = canvas.x + node.x * this.researchZoom - this.researchPan.x;

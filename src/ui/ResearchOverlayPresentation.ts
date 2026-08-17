@@ -63,9 +63,7 @@ export interface ResearchConnectionLayout {
 
 export interface ResearchLaneGuideLayout {
   readonly branch: ResearchLaneBranch;
-  readonly label: string;
   readonly x: number;
-  readonly labelY: number;
   readonly topY: number;
   readonly bottomY: number;
 }
@@ -76,7 +74,7 @@ const RESEARCH_COLUMN_GAP = 72;
 const RESEARCH_COLUMN_PITCH = RESEARCH_NODE_WIDTH + RESEARCH_COLUMN_GAP;
 const RESEARCH_LANE_PITCH = RESEARCH_COLUMN_PITCH * 3;
 const RESEARCH_ROW_GAP = 112;
-const RESEARCH_HORIZONTAL_PADDING = 40;
+const RESEARCH_HORIZONTAL_PADDING = RESEARCH_NODE_WIDTH;
 const RESEARCH_VERTICAL_PADDING = 48;
 const CONCEALED_RESEARCH_LABEL = '???';
 
@@ -89,11 +87,6 @@ const RESEARCH_LANE_X: Readonly<Record<ResearchLaneBranch, number>> = {
 };
 
 const RESEARCH_LANES: readonly ResearchLaneBranch[] = ['efficiency', 'trust', 'scale'];
-const RESEARCH_LANE_LABELS: Readonly<Record<ResearchLaneBranch, string>> = {
-  efficiency: '효율·서비스',
-  trust: '신뢰·정렬',
-  scale: '규모·지능',
-};
 
 export const RESEARCH_CANVAS_ZOOM = Object.freeze({
   default: 0.6,
@@ -299,9 +292,7 @@ export function createResearchTreeLayout(
     );
     return [{
       branch,
-      label: RESEARCH_LANE_LABELS[branch],
       x: treeLeft + RESEARCH_LANE_X[branch],
-      labelY: topY - 6,
       topY,
       bottomY: Math.max(...laneNodes.map((item) => item.y + item.height / 2)),
     }];

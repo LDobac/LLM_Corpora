@@ -71,15 +71,19 @@ describe('research overlay presentation', () => {
 
     expect(layout.nodes).toHaveLength(nodes.length);
     expect('phaseColumns' in layout).toBe(false);
-    expect(layout.laneGuides.map((guide) => ({ branch: guide.branch, label: guide.label, x: guide.x }))).toEqual([
-      { branch: 'efficiency', label: '효율·서비스', x: efficiency.x },
-      { branch: 'trust', label: '신뢰·정렬', x: trust.x },
-      { branch: 'scale', label: '규모·지능', x: scale.x },
+    expect(layout.laneGuides.map((guide) => ({ branch: guide.branch, x: guide.x }))).toEqual([
+      { branch: 'efficiency', x: efficiency.x },
+      { branch: 'trust', x: trust.x },
+      { branch: 'scale', x: scale.x },
     ]);
+    expect(layout.laneGuides.every((guide) => !('label' in guide) && !('labelY' in guide))).toBe(true);
     expect(layout.laneGuides.every((guide) => guide.topY < guide.bottomY)).toBe(true);
     expect(layout.contentWidth).toBeGreaterThan(760);
     expect(layout.nodes.every((item) => item.width === 132 && item.height === 40)).toBe(true);
-    expect(layout.nodes.every((item) => item.x - item.width / 2 >= 0 && item.x + item.width / 2 <= layout.contentWidth)).toBe(true);
+    const leftEdge = Math.min(...layout.nodes.map((item) => item.x - item.width / 2));
+    const rightEdge = Math.max(...layout.nodes.map((item) => item.x + item.width / 2));
+    expect(leftEdge).toBeGreaterThanOrEqual(132);
+    expect(layout.contentWidth - rightEdge).toBeGreaterThanOrEqual(132);
     expect(layout.nodes.every((item) => item.y - item.height / 2 >= 0 && item.y + item.height / 2 <= layout.contentHeight)).toBe(true);
     expect(efficiency.x).toBeLessThan(trust.x);
     expect(trust.x).toBeLessThan(scale.x);
@@ -163,7 +167,10 @@ describe('research overlay presentation', () => {
     }
     expect(layout.connections.every((connection) => connection.fromY < connection.toY)).toBe(true);
     expect(byId.get('singularity')!.x).toBe(byId.get('tutorial-basic')!.x);
-    expect(layout.contentWidth).toBeLessThanOrEqual(1_444);
+    const leftEdge = Math.min(...layout.nodes.map((item) => item.x - item.width / 2));
+    const rightEdge = Math.max(...layout.nodes.map((item) => item.x + item.width / 2));
+    expect(leftEdge).toBeGreaterThanOrEqual(132);
+    expect(layout.contentWidth - rightEdge).toBeGreaterThanOrEqual(132);
     const openingPan = getCenteredResearchCanvasPan(
       {
         width: layout.contentWidth * RESEARCH_CANVAS_ZOOM.default,
