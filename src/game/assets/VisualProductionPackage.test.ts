@@ -5,10 +5,12 @@ import {
   REQUIRED_FACILITY_VISUAL_KEYS,
   REQUIRED_PLACEABLE_VISUAL_KEYS,
   REQUIRED_SERVER_VISUAL_KEYS,
+  PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X,
   VISUAL_PRODUCTION_MANIFEST_SHA256,
   assertVisualProductionTextureDimensions,
   createVisualProductionPreloadPlan,
   parseVisualProductionPackage,
+  resolvePlaceableGroundAttachmentSupport1x,
   type CharacterAnimationManifestEntry,
   type VisualProductionRepresentation,
   type VisualProductionManifest,
@@ -39,6 +41,14 @@ describe('visual production package', () => {
     expect(parsed.character.animations).toHaveLength(16);
     expect(parsed.character.animations.flatMap((animation) => animation.frames)).toHaveLength(96);
     expect(parsed.character.framePixels1x).toEqual([128, 128]);
+    expect(PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X).toEqual({
+      'basic-rack': [128, 158],
+      'expansion-rack': [129.5, 156],
+      'high-density-rack': [129, 159],
+      'personal-pc-station': [126.5, 157],
+    });
+    expect(resolvePlaceableGroundAttachmentSupport1x('expansion-rack')).toEqual([129.5, 156]);
+    expect(() => resolvePlaceableGroundAttachmentSupport1x('unknown-rack')).toThrow(/ground attachment support/i);
   });
 
   it('creates one collision-free representation per asset for the selected 1x or 2x tier', () => {

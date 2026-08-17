@@ -170,6 +170,29 @@ const EXPECTED_PLACEABLE_FOOTPRINTS: Readonly<Record<typeof REQUIRED_PLACEABLE_V
   'personal-pc-station': [2, 2],
 };
 
+/**
+ * Alpha-bounds center X and exclusive bottom Y measured from the immutable,
+ * hash-pinned 1x production textures. The manifest does not expose bounds.
+ */
+export const PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X: Readonly<Record<
+  typeof REQUIRED_PLACEABLE_VISUAL_KEYS[number],
+  readonly [number, number]
+>> = Object.freeze({
+  'basic-rack': [128, 158],
+  'expansion-rack': [129.5, 156],
+  'high-density-rack': [129, 159],
+  'personal-pc-station': [126.5, 157],
+});
+
+export function resolvePlaceableGroundAttachmentSupport1x(visualKey: string): readonly [number, number] {
+  if (!Object.hasOwn(PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X, visualKey)) {
+    throw new Error(`Missing ground attachment support for placeable '${visualKey}'.`);
+  }
+  return PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X[
+    visualKey as keyof typeof PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X
+  ];
+}
+
 const SHA256 = /^[A-F0-9]{64}$/;
 const STABLE_ASSET_ID = /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+$/;
 const TEXTURE_KEY = /^llm\.visual::[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+::visual-production-r01::(?:1x|2x)$/;

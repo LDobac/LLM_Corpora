@@ -81,6 +81,7 @@ describe('standalone runtime packages', () => {
     expect(parsed.byVisualKey['compact-rack']?.metadataByOrientation.o000.shadow.ringCount).toBe(8);
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.hitPolygonPixels1x.length).toBeGreaterThanOrEqual(3);
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.depthAnchorPixels1x).toEqual([128, 128]);
+    expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 96, y: 64, width: 64, height: 96 });
   });
 
   it('parses the byte-copied accepted public contract records', () => {
@@ -100,6 +101,7 @@ describe('standalone runtime packages', () => {
     })));
 
     expect(parsed.byVisualKey.sofa?.manifest.packageRevision).toBe('c1-r02p02');
+    expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 58, y: 31, width: 107, height: 112 });
     expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o090.orientation).toBe('o090');
     expect(parsed.byVisualKey['compact-rack']?.rotationPolicy).toBe('fixed-o000');
   });

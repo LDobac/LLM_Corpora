@@ -310,7 +310,7 @@ function parseStandaloneMetadata(value: unknown, expectedOrientation: 'o000' | '
   if (runtimeFootprintPolygon1x.length !== 4) throw new Error('metadata.runtime_footprint_polygon_1x must contain exactly four points.');
   validateFootprintPolygon(pixelAuthoritativeOrigin1x, logicalFootprint, runtimeFootprintPolygon1x);
   parseGroundContact(record.ground_contact);
-  const hitPolygonPixels1x = parseAlphaGeometry(record.alpha_geometry, canvasPixels1x);
+  const alpha = parseAlphaGeometry(record.alpha_geometry, canvasPixels1x);
   const depthAnchorPixels1x = parseDepthAnchor(record.depth_anchor);
   const anchor = parseSingleOcclusionAnchor(record.occlusion);
   if (!closePoint(anchor.pixels1x, depthAnchorPixels1x)) throw new Error('Occlusion anchor must match the depth anchor.');
@@ -326,7 +326,8 @@ function parseStandaloneMetadata(value: unknown, expectedOrientation: 'o000' | '
     canvasPixels1x,
     pixelAuthoritativeOrigin1x,
     runtimeFootprintPolygon1x,
-    hitPolygonPixels1x,
+    visibleBoundsPixels1x: alpha.visibleBoundsPixels1x,
+    hitPolygonPixels1x: alpha.hitPolygonPixels1x,
     depthAnchorPixels1x,
     occlusion: { strategy: 'single-anchor', anchors: [anchor] },
     shadow,
@@ -342,16 +343,22 @@ function parseGroundContact(value: unknown): void {
   literal(record.all_supports_inside_footprint, true, 'ground_contact.all_supports_inside_footprint');
 }
 
-function parseAlphaGeometry(value: unknown, canvas: readonly [number, number]): readonly (readonly [number, number])[] {
+function parseAlphaGeometry(value: unknown, canvas: readonly [number, number]): {
+  readonly visibleBoundsPixels1x: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly hitPolygonPixels1x: readonly (readonly [number, number])[];
+} {
   const record = object(value, 'alpha_geometry');
   exactKeys(record, ['visible_bounds_1x', 'opaque_bounds_1x', 'hit_polygon_pixels_1x', 'visible_threshold', 'opaque_threshold', 'transparent_rgb'], 'alpha_geometry');
-  parseBounds(record.visible_bounds_1x, canvas, 'alpha_geometry.visible_bounds_1x');
+  const visibleBoundsPixels1x = parseBounds(record.visible_bounds_1x, canvas, 'alpha_geometry.visible_bounds_1x');
   parseBounds(record.opaque_bounds_1x, canvas, 'alpha_geometry.opaque_bounds_1x');
   literal(record.visible_threshold, 1, 'alpha_geometry.visible_threshold');
   literal(record.opaque_threshold, 128, 'alpha_geometry.opaque_threshold');
   const transparent = array(record.transparent_rgb, 'alpha_geometry.transparent_rgb');
   if (transparent.length !== 3 || transparent.some((entry) => entry !== 0)) throw new Error('Transparent RGB must be [0,0,0].');
-  return points(record.hit_polygon_pixels_1x, 3, 'alpha_geometry.hit_polygon_pixels_1x');
+  return {
+    visibleBoundsPixels1x,
+    hitPolygonPixels1x: points(record.hit_polygon_pixels_1x, 3, 'alpha_geometry.hit_polygon_pixels_1x'),
+  };
 }
 
 function parseDepthAnchor(value: unknown): readonly [number, number] {
@@ -425,7 +432,11 @@ function validateFootprintPolygon(origin: readonly [number, number], footprint: 
   }
 }
 
-function parseBounds(value: unknown, canvas: readonly [number, number], label: string): void {
+function parseBounds(
+  value: unknown,
+  canvas: readonly [number, number],
+  label: string,
+): { readonly x: number; readonly y: number; readonly width: number; readonly height: number } {
   const record = object(value, label);
   exactKeys(record, ['x', 'y', 'width', 'height'], label);
   const x = integer(record.x, `${label}.x`);
@@ -433,6 +444,7 @@ function parseBounds(value: unknown, canvas: readonly [number, number], label: s
   const width = integer(record.width, `${label}.width`);
   const height = integer(record.height, `${label}.height`);
   if (x < 0 || y < 0 || width < 1 || height < 1 || x + width > canvas[0] || y + height > canvas[1]) throw new Error(`${label} must stay inside the accepted canvas.`);
+  return { x, y, width, height };
 }
 
 function requireAcceptanceHash(lockedFiles: readonly { readonly sha256: string }[], hash: string, label: string): void {
