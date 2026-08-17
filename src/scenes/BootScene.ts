@@ -30,6 +30,17 @@ import {
   type VisualProductionPreloadPlan,
 } from '../game/assets/VisualProductionPackage';
 import {
+  PERSONAL_PC_DESK_MANIFEST_CACHE_KEY,
+  PERSONAL_PC_DESK_MANIFEST_SHA256,
+  PERSONAL_PC_DESK_MANIFEST_URL,
+  PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY,
+  assertPersonalPcDeskTextureDimensions,
+  createPersonalPcDeskPreloadPlan,
+  parsePersonalPcDeskPackage,
+  type PersonalPcDeskPackage,
+  type PersonalPcDeskPreloadPlan,
+} from '../game/assets/PersonalPcDeskPackage';
+import {
   FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
   FACILITY_TILE_ATLAS_MANIFEST_SHA256,
   FACILITY_TILE_ATLAS_MANIFEST_URL,
@@ -53,6 +64,7 @@ import {
   type MonitorMetaPreloadPlan,
 } from '../game/assets/MonitorMetaPackage';
 import { getMonitorRoomAsset } from './MonitorPresentation';
+import { applyTextRenderQuality, configureSceneLogicalViewport, getSceneRenderQuality } from './SceneRenderQuality';
 
 export class BootScene extends Phaser.Scene {
   private loadFailed = false;
@@ -60,6 +72,9 @@ export class BootScene extends Phaser.Scene {
   private visualProductionPackage?: VisualProductionPackage;
   private visualProductionPlan?: VisualProductionPreloadPlan;
   private visualProductionContractError?: Error;
+  private personalPcDeskPackage?: PersonalPcDeskPackage;
+  private personalPcDeskPlan?: PersonalPcDeskPreloadPlan;
+  private personalPcDeskContractError?: Error;
   private facilityTileAtlasPackage?: FacilityTileAtlasPackage;
   private facilityTileAtlasPlan?: FacilityTileAtlasPreloadPlan;
   private facilityTileAtlasContractError?: Error;
@@ -98,6 +113,19 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.text(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY, VISUAL_PRODUCTION_MANIFEST_URL);
     }
+    const cachedPersonalPcDeskManifest = this.cache.text.get(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY) as string | undefined;
+    if (cachedPersonalPcDeskManifest !== undefined) {
+      this.queuePersonalPcDeskAssets(cachedPersonalPcDeskManifest);
+    } else {
+      this.load.once(`filecomplete-text-${PERSONAL_PC_DESK_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
+        if (typeof data !== 'string') {
+          this.personalPcDeskContractError = new Error('Personal PC desk manifest did not load as text.');
+          return;
+        }
+        this.queuePersonalPcDeskAssets(data);
+      });
+      this.load.text(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY, PERSONAL_PC_DESK_MANIFEST_URL);
+    }
     const cachedFacilityAtlasManifest = this.cache.text.get(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY) as string | undefined;
     if (cachedFacilityAtlasManifest !== undefined) {
       this.queueFacilityTileAtlasAssets(cachedFacilityAtlasManifest);
@@ -127,6 +155,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureSceneLogicalViewport(this);
     void this.validateAndContinue();
   }
 
@@ -136,11 +165,13 @@ export class BootScene extends Phaser.Scene {
       const bridgeBay = await this.validatePackage();
       const standalone = await this.validateStandalonePackages();
       const visualProduction = await this.validateVisualProductionPackage();
+      const personalPcDesk = await this.validatePersonalPcDeskPackage();
       const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
       const monitorMeta = await this.validateMonitorMetaPackage();
       this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
       this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
       this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
+      this.registry.set(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY, personalPcDesk);
       this.registry.set(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY, facilityTileAtlas);
       this.registry.set(MONITOR_META_PACKAGE_REGISTRY_KEY, monitorMeta);
       this.registry.remove(RUNTIME_ASSET_DIAGNOSTIC_KEY);
@@ -156,13 +187,15 @@ export class BootScene extends Phaser.Scene {
         this.registry.remove(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY);
         this.registry.remove(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY);
         this.registry.remove(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY);
+        this.registry.remove(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY);
         this.registry.remove(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY);
         this.registry.remove(MONITOR_META_PACKAGE_REGISTRY_KEY);
         this.scene.start(SCENE_KEYS.mainMenu);
         return;
       }
       const message = error instanceof Error ? error.message : String(error);
-      this.add.text(32, 32, `Runtime package rejected\n${message}`, { color: '#ffb1bc', fontFamily: 'monospace', fontSize: '16px', wordWrap: { width: 900 } });
+      const failureText = this.add.text(32, 32, `Runtime package rejected\n${message}`, { color: '#ffb1bc', fontFamily: 'monospace', fontSize: '16px', wordWrap: { width: 900 } });
+      applyTextRenderQuality(failureText, getSceneRenderQuality(this));
       console.error('Runtime package rejected (fail-closed).', error);
     }
   }
@@ -260,6 +293,19 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
+  private queuePersonalPcDeskAssets(manifestText: string): void {
+    try {
+      this.personalPcDeskPackage = parsePersonalPcDeskPackage(JSON.parse(manifestText) as unknown);
+      this.personalPcDeskPlan = createPersonalPcDeskPreloadPlan(this.personalPcDeskPackage, this.resolution);
+      for (const image of this.personalPcDeskPlan.images) {
+        this.load.image(image.key, image.url);
+        this.load.binary(image.binaryKey, image.url);
+      }
+    } catch (error) {
+      this.personalPcDeskContractError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
   private queueFacilityTileAtlasAssets(manifestText: string): void {
     try {
       this.facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
@@ -312,6 +358,25 @@ export class BootScene extends Phaser.Scene {
       await assertSha256(bytes, asset.sha256, asset.key);
     }));
     assertVisualProductionTextureDimensions(plan, (textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
+      return [source.width, source.height];
+    });
+    return runtimePackage;
+  }
+
+  private async validatePersonalPcDeskPackage(): Promise<PersonalPcDeskPackage> {
+    if (this.personalPcDeskContractError !== undefined) throw this.personalPcDeskContractError;
+    const manifestText = this.requiredText(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY);
+    await assertSha256(
+      new TextEncoder().encode(manifestText),
+      PERSONAL_PC_DESK_MANIFEST_SHA256,
+      PERSONAL_PC_DESK_MANIFEST_CACHE_KEY,
+    );
+    const runtimePackage = this.personalPcDeskPackage ?? parsePersonalPcDeskPackage(JSON.parse(manifestText) as unknown);
+    const plan = this.personalPcDeskPlan ?? createPersonalPcDeskPreloadPlan(runtimePackage, this.resolution);
+    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
+    assertPersonalPcDeskTextureDimensions(plan, (textureKey) => {
       if (!this.textures.exists(textureKey)) return undefined;
       const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
       return [source.width, source.height];

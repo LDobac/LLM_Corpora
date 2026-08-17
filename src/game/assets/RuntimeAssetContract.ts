@@ -54,6 +54,13 @@ export interface RuntimeShadowMetadata {
   readonly ringCount: number;
 }
 
+export interface RuntimePixelBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface RuntimeOrientationMetadata {
   readonly stableAssetId: string;
   readonly packageRevision: string;
@@ -63,6 +70,7 @@ export interface RuntimeOrientationMetadata {
   readonly canvasPixels1x: readonly [number, number];
   readonly pixelAuthoritativeOrigin1x: PointTuple;
   readonly runtimeFootprintPolygon1x: readonly PointTuple[];
+  readonly visibleBoundsPixels1x: RuntimePixelBounds;
   readonly hitPolygonPixels1x: readonly PointTuple[];
   readonly depthAnchorPixels1x: PointTuple;
   readonly occlusion: RuntimeOcclusion;
@@ -292,7 +300,7 @@ export function parseRuntimeOrientationMetadata(value: unknown, expectedOrientat
   if (runtimeFootprintPolygon1x.length !== 4) throw new Error('metadata.runtime_footprint_polygon_1x must contain exactly four points.');
   validateFootprintPolygon(pixelAuthoritativeOrigin1x, runtimeFootprintPolygon1x);
   parseGroundContact(record.ground_contact);
-  const alpha = parseAlphaGeometry(record.alpha_geometry);
+  const alpha = parseAlphaGeometry(record.alpha_geometry, canvasPixels1x);
   const depthAnchor = parseDepthAnchor(record.depth_anchor);
   const occlusion = parseOcclusion(record.occlusion);
   if (!occlusion.anchors.some((anchor) => closePoint(anchor.pixels1x, depthAnchor))) throw new Error('Occlusion anchors must include the declared depth anchor.');
@@ -308,7 +316,8 @@ export function parseRuntimeOrientationMetadata(value: unknown, expectedOrientat
     canvasPixels1x,
     pixelAuthoritativeOrigin1x,
     runtimeFootprintPolygon1x,
-    hitPolygonPixels1x: alpha,
+    visibleBoundsPixels1x: alpha.visibleBoundsPixels1x,
+    hitPolygonPixels1x: alpha.hitPolygonPixels1x,
     depthAnchorPixels1x: depthAnchor,
     occlusion,
     shadow,
@@ -324,16 +333,22 @@ function parseGroundContact(value: unknown): void {
   literal(record.all_supports_inside_footprint, true, 'ground_contact.all_supports_inside_footprint');
 }
 
-function parseAlphaGeometry(value: unknown): readonly PointTuple[] {
+function parseAlphaGeometry(value: unknown, canvasPixels1x: readonly [number, number]): {
+  readonly visibleBoundsPixels1x: RuntimePixelBounds;
+  readonly hitPolygonPixels1x: readonly PointTuple[];
+} {
   const record = object(value, 'alpha_geometry');
   exactKeys(record, ['visible_bounds_1x', 'opaque_bounds_1x', 'hit_polygon_pixels_1x', 'visible_threshold', 'opaque_threshold', 'transparent_rgb'], 'alpha_geometry');
-  parseBounds(record.visible_bounds_1x, 'visible_bounds_1x');
-  parseBounds(record.opaque_bounds_1x, 'opaque_bounds_1x');
+  const visibleBoundsPixels1x = parseBounds(record.visible_bounds_1x, canvasPixels1x, 'visible_bounds_1x');
+  parseBounds(record.opaque_bounds_1x, canvasPixels1x, 'opaque_bounds_1x');
   literal(record.visible_threshold, 1, 'visible_threshold');
   literal(record.opaque_threshold, 128, 'opaque_threshold');
   const transparent = array(record.transparent_rgb, 'transparent_rgb');
   if (transparent.length !== 3 || transparent.some((item) => item !== 0)) throw new Error('Transparent RGB must be [0,0,0].');
-  return points(record.hit_polygon_pixels_1x, 3, 'hit_polygon_pixels_1x');
+  return {
+    visibleBoundsPixels1x,
+    hitPolygonPixels1x: points(record.hit_polygon_pixels_1x, 3, 'hit_polygon_pixels_1x'),
+  };
 }
 
 function parseDepthAnchor(value: unknown): PointTuple {
@@ -424,7 +439,11 @@ function parseSourceMetadata(value: unknown): void {
   sha256(record.sha256, 'source_metadata.sha256');
 }
 
-function parseBounds(value: unknown, label: string): void {
+function parseBounds(
+  value: unknown,
+  canvasPixels1x: readonly [number, number],
+  label: string,
+): RuntimePixelBounds {
   const record = object(value, label);
   exactKeys(record, ['x', 'y', 'width', 'height'], label);
   const x = integer(record.x, `${label}.x`);
@@ -433,6 +452,8 @@ function parseBounds(value: unknown, label: string): void {
   const height = integer(record.height, `${label}.height`);
   if (x < 0 || y < 0) throw new Error(`${label}.x and ${label}.y must be zero or greater.`);
   if (width < 1 || height < 1) throw new Error(`${label}.width and ${label}.height must be one or greater.`);
+  if (x + width > canvasPixels1x[0] || y + height > canvasPixels1x[1]) throw new Error(`${label} must stay inside the accepted canvas.`);
+  return { x, y, width, height };
 }
 
 function validateFootprintPolygon(origin: PointTuple, polygon: readonly PointTuple[]): void {

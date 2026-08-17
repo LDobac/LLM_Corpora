@@ -8,7 +8,7 @@ import {
 } from '../game/assets/BridgeBayRuntimePackage';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
-import { DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, type FurnitureOrientation, type InventoryItemKind } from '../game/domain/Facilities';
+import { DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, type FacilityBackgroundGradient, type FurnitureOrientation, type InventoryItemKind } from '../game/domain/Facilities';
 import {
   getIsometricFootprintPolygon,
   getIsometricPrismSilhouette,
@@ -21,7 +21,7 @@ import {
 } from './IsometricGeometry';
 import { bindPlacementTileInput, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
 import { createResearchSeatProjection, selectFrontmostResearchSeatDepthAnchor } from './ResearchSeatProjection';
-import { createEllipseShadowRings } from './RuntimeShadow';
+import { createGroundAttachmentShadowRings, type EllipseShadowContract } from './RuntimeShadow';
 import { compareWorldDepth, createWorldDepthKey, type WorldDepthKey } from './WorldDepth';
 import {
   STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
@@ -31,6 +31,7 @@ import {
 import {
   VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
   resolveCharacterProjection,
+  resolvePlaceableGroundAttachmentSupport1x,
   resolvePlaceableProjection,
   resolveServerAssetProjection,
   type PlaceableManifestEntry,
@@ -42,24 +43,44 @@ import {
   type FacilityTileAtlasPackage,
 } from '../game/assets/FacilityTileAtlasPackage';
 import {
+  PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY,
+  resolvePersonalPcDeskComposition,
+  type PersonalPcDeskPackage,
+} from '../game/assets/PersonalPcDeskPackage';
+import {
   createAmbientOfficeProjection,
   createApprovedResearchSeatComposition,
   createAssignedResearchSeatActorProjections,
   createCharacterAnimationKey,
   createCharacterHitArea,
+  createFounderWorkstationActorPresentation,
+  createFounderWorkstationActorProjection,
+  createFounderWorkstationComposition,
   createProductionPlaceableProjection,
   createResearchSeatActorPresentation,
   createServerModuleProjections,
   type ServerModuleProjection,
 } from './OfficeVisualProjection';
 import { OFFICE_CAMERA_FRAME_CONFIG, createOfficeCameraFrame, shouldFrameFacility } from './OfficeCameraPresentation';
-import { createFacilityTileLayout, projectFacilityTileLayout } from './FacilityTileLayout';
+import { createOfficeBackgroundPresentation } from './OfficeBackgroundPresentation';
+import { getFixedLogicalViewportOffset } from './LogicalViewportLayer';
+import { createFacilityTileBasePass, createFacilityTileLayout, projectFacilityTileLayout } from './FacilityTileLayout';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
+import { disposeOfficeSceneRun } from './OfficeSceneLifecycle';
 import type {
   EndingSequencePresentation,
   EndingTargetKind,
   EndingTargetSource,
 } from './EndingPresentation';
+import { MONITOR_ENTRY_FADE_EASE, type InGameEntryTransitionData } from './MonitorPresentation';
+import {
+  applyTextRenderQuality,
+  configureSceneLogicalViewport,
+  getCameraLogicalZoom,
+  getSceneRenderQuality,
+  setCameraLogicalScroll,
+  setCameraLogicalZoom,
+} from './SceneRenderQuality';
 
 const FLOOR_ORIGIN = { x: 525, y: 150 };
 const FIRST_PASS_CHARACTER_GROUND_LINE_RATIO = 0.875;
@@ -86,6 +107,8 @@ interface RegisteredEndingTarget {
 export class OfficeScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
   private rendered?: Phaser.GameObjects.Container;
+  private background?: Phaser.GameObjects.Graphics;
+  private backgroundGradient?: FacilityBackgroundGradient;
   private activeFacilityId: string | null = null;
   private placement: { readonly mode: 'place' | 'move'; readonly itemId: string; readonly orientation: FurnitureOrientation } | null = null;
   private hoveredTile: { x: number; y: number } | null = null;
@@ -96,12 +119,15 @@ export class OfficeScene extends Phaser.Scene {
   private endingShadowPass?: Phaser.GameObjects.Graphics;
   private endingMode = false;
   private endingPlaybackStarted = false;
+  private entryFadeInDurationMs = 0;
   private readonly selectionListenerLifecycle = new SceneListenerLifecycle();
 
   constructor() { super(SCENE_KEYS.office); }
 
-  init(): void {
+  init(data: InGameEntryTransitionData = {}): void {
     this.rendered = undefined;
+    this.background = undefined;
+    this.backgroundGradient = undefined;
     this.activeFacilityId = null;
     this.placement = null;
     this.hoveredTile = null;
@@ -111,11 +137,15 @@ export class OfficeScene extends Phaser.Scene {
     this.endingShadowPass = undefined;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
+    this.entryFadeInDurationMs = data.entryFadeInDurationMs ?? 0;
   }
 
   create(): void {
     this.runtime = this.registry.get(OFFICE_GAME_RUNTIME_KEY) as OfficeGameRuntime;
-    this.input.enabled = true;
+    configureSceneLogicalViewport(this);
+    const entryFadeActive = this.entryFadeInDurationMs > 0;
+    this.input.enabled = !entryFadeActive;
+    this.cameras.main.setAlpha(entryFadeActive ? 0 : 1);
     this.selectionListenerLifecycle.bind(
       () => this.events.on('facility-select', this.handleFacilitySelect),
       () => this.events.off('facility-select', this.handleFacilitySelect),
@@ -130,6 +160,15 @@ export class OfficeScene extends Phaser.Scene {
     this.configurePlacementRotationInput();
     this.render();
     this.handleRuntimeNotification(false);
+    if (entryFadeActive) {
+      this.tweens.add({
+        targets: this.cameras.main,
+        alpha: 1,
+        duration: this.entryFadeInDurationMs,
+        ease: MONITOR_ENTRY_FADE_EASE,
+        onComplete: () => { this.input.enabled = true; },
+      });
+    }
   }
 
   /** Snapshot of the current facility's visual-only ending registry. */
@@ -211,15 +250,19 @@ export class OfficeScene extends Phaser.Scene {
   };
 
   private dispose(): void {
-    this.selectionListenerLifecycle.dispose();
-    this.unsubscribe?.();
+    disposeOfficeSceneRun({
+      selectionListeners: this.selectionListenerLifecycle,
+      unsubscribe: this.unsubscribe,
+      endingTargets: this.endingTargets,
+      input: this.input,
+    });
     this.unsubscribe = undefined;
-    this.endingTargets.clear();
     this.endingShadowPass = undefined;
     this.rendered = undefined;
+    this.background = undefined;
+    this.backgroundGradient = undefined;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
-    this.input.enabled = true;
   }
 
   private configurePlacementRotationInput(): void {
@@ -243,7 +286,14 @@ export class OfficeScene extends Phaser.Scene {
   private configureCameraInput(): void {
     this.input.on('wheel', (_pointer: Phaser.Input.Pointer, _objects: unknown, _deltaX: number, deltaY: number) => {
       const camera = this.cameras.main;
-      camera.setZoom(Phaser.Math.Clamp(camera.zoom - deltaY * 0.001, OFFICE_CAMERA_FRAME_CONFIG.minimumZoom, OFFICE_CAMERA_MAX_INTERACTIVE_ZOOM));
+      const profile = getSceneRenderQuality(this);
+      const logicalZoom = getCameraLogicalZoom(camera, profile);
+      setCameraLogicalZoom(
+        camera,
+        Phaser.Math.Clamp(logicalZoom - deltaY * 0.001, OFFICE_CAMERA_FRAME_CONFIG.minimumZoom, OFFICE_CAMERA_MAX_INTERACTIVE_ZOOM),
+        profile,
+      );
+      this.renderBackground();
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (pointer.middleButtonDown()) this.cameraDrag = { x: pointer.x, y: pointer.y };
@@ -273,20 +323,24 @@ export class OfficeScene extends Phaser.Scene {
     const runtimeResolution = (this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) ?? '1x') as RuntimeAssetResolution;
     const visualProductionPackage = this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined;
     const facilityTilePackage = this.registry.get(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY) as FacilityTileAtlasPackage | undefined;
+    const personalPcDeskPackage = this.registry.get(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY) as PersonalPcDeskPackage | undefined;
     const facilityTileAtlas = facilityTilePackage === undefined
       ? undefined
       : resolveFacilityTileAtlasProjection(facilityTilePackage, facility.visualKey, runtimeResolution);
     const facilityTileLayout = projectFacilityTileLayout(createFacilityTileLayout({
       visualKey: facility.visualKey,
       floorTiles: facility.floorTiles,
+      layoutStyle: facilityTileAtlas?.asset.layoutStyle,
     }), FLOOR_ORIGIN);
     if (shouldFrameFacility(this.framedFacilityId, facility.id)) {
       this.frameFacility(facility);
       this.framedFacilityId = facility.id;
     }
+    this.backgroundGradient = facility.backgroundGradient;
+    this.renderBackground();
 
     if (facilityTileAtlas !== undefined) {
-      root.add([...facilityTileLayout.floor, ...facilityTileLayout.rear].map((module) => (
+      root.add(createFacilityTileBasePass(facilityTileLayout).map((module) => (
         this.add.image(
           module.worldPosition.x,
           module.worldPosition.y,
@@ -322,11 +376,6 @@ export class OfficeScene extends Phaser.Scene {
       );
       root.add(zone);
     }
-    const title = this.add.text(FLOOR_ORIGIN.x, 52, `${facility.label} · 시설 화면`, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '21px', color: '#ecf5ff',
-    }).setOrigin(0.5);
-    root.add(title);
-
     const shadowPass = this.add.graphics();
     root.add(shadowPass);
     this.endingShadowPass = shadowPass;
@@ -364,6 +413,9 @@ export class OfficeScene extends Phaser.Scene {
       placedItems: facility.placedItems,
       researchers: display.workforce.researchers,
     }).map((actor) => [actor.seatItemId, actor] as const));
+    const founderWorkstationActor = createFounderWorkstationActorProjection({
+      placedItems: facility.placedItems,
+    });
     const characterLayer = visualProductionPackage === undefined
       ? undefined
       : resolveCharacterProjection(visualProductionPackage, runtimeResolution);
@@ -374,6 +426,94 @@ export class OfficeScene extends Phaser.Scene {
     for (const item of facility.placedItems) {
       const footprint = item.footprint ?? { width: 1, height: 1 };
       const base = getIsometricFootprintPolygon(item.origin, footprint, FLOOR_ORIGIN);
+      if (item.fixtureRole === 'founder-workstation' && personalPcDeskPackage !== undefined) {
+        const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
+        const layers = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution);
+        const pixelScale = layers.staticLayer.resolution === '1x' ? 1 : 2;
+        const projection = createProductionPlaceableProjection(position, {
+          origin1x: personalPcDeskPackage.origin1x,
+          hitPolygon1x: personalPcDeskPackage.hitPolygon1x,
+          depthAnchor1x: personalPcDeskPackage.depthAnchor1x,
+        }, pixelScale);
+        drawGroundAttachmentShadow(shadowPass, position, {
+          ...layers.shadow,
+          color: Number.parseInt(layers.shadow.color.slice(1), 16),
+        }, layers.origin1x, layers.depthAnchor1x);
+
+        const furnitureLayerObjects = [layers.staticLayer, layers.chairInLayer].map((layer) => (
+          this.add.image(position.x, position.y, layer.key)
+            .setDisplayOrigin(
+              personalPcDeskPackage.origin1x[0] * pixelScale,
+              personalPcDeskPackage.origin1x[1] * pixelScale,
+            )
+            .setScale(layer.displayScale)
+        ));
+        if (objectSelectionEnabled) {
+          const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
+          furnitureLayerObjects[0]!.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
+          furnitureLayerObjects[0]!.input!.cursor = 'pointer';
+          furnitureLayerObjects[0]!.on('pointerup', () => this.events.emit('office-selection', {
+            kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label,
+          }));
+        }
+
+        let actorObject: Phaser.GameObjects.Sprite | null = null;
+        let actorPresentation: ReturnType<typeof createFounderWorkstationActorPresentation> | null = null;
+        if (
+          characterLayer !== undefined
+          && founderWorkstationActor?.workstationItemId === item.itemId
+        ) {
+          actorPresentation = createFounderWorkstationActorPresentation(
+            position,
+            layers.actorAttachment,
+            characterLayer.asset.framePixels1x,
+            characterLayer.representation.pixelScale,
+          );
+          actorObject = this.add.sprite(
+            actorPresentation.worldPosition.x,
+            actorPresentation.worldPosition.y,
+            characterLayer.representation.textureKey,
+          )
+            .setDisplayOrigin(
+              actorPresentation.nativeDisplayOrigin[0],
+              actorPresentation.nativeDisplayOrigin[1],
+            )
+            .setScale(actorPresentation.displayScale);
+          actorObject.play(createCharacterAnimationKey(
+            characterLayer.representation.textureKey,
+            actorPresentation.direction,
+            actorPresentation.state,
+          ));
+          this.registerEndingTarget({
+            id: 'character:founder',
+            kind: 'seated-character',
+            x: actorPresentation.worldPosition.x,
+            y: actorPresentation.worldPosition.y,
+          }, actorObject);
+        }
+
+        const compositionLayers = actorObject === null
+          ? furnitureLayerObjects
+          : createFounderWorkstationComposition(
+              { component: 'static', value: furnitureLayerObjects[0]! },
+              { component: 'chair-in', value: furnitureLayerObjects[1]! },
+              actorObject,
+            ).map((entry) => entry.value);
+        const composition = this.add.container(0, 0, compositionLayers);
+        const depthAnchor = actorPresentation === null
+          ? projection.worldDepthAnchor
+          : selectFrontmostResearchSeatDepthAnchor([projection, actorPresentation]);
+        const key = createWorldDepthKey(depthAnchor, `item:${item.itemId}:founder-workstation`);
+        composition.setDepth(key.quantizedY);
+        this.registerEndingTarget({
+          id: `item:${item.itemId}`,
+          kind: 'furniture',
+          x: projection.worldDepthAnchor.x,
+          y: projection.worldDepthAnchor.y,
+        }, furnitureLayerObjects);
+        worldEntries.push({ key, object: composition });
+        continue;
+      }
       if (item.visualKey === 'research-seat' && runtimePackage !== undefined) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
         const layers = resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution, item.orientation);
@@ -384,15 +524,13 @@ export class OfficeScene extends Phaser.Scene {
         for (const [layerIndex, layer] of layers.entries()) {
           const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
           layerProjections.push(projection);
-          for (const ring of createEllipseShadowRings(layer.metadata.shadow)) {
-            shadowPass.fillStyle(ring.color, ring.alpha);
-            shadowPass.fillEllipse(
-              position.x + ring.centerX - layer.metadata.pixelAuthoritativeOrigin1x[0],
-              position.y + ring.centerY - layer.metadata.pixelAuthoritativeOrigin1x[1],
-              ring.radiusX * 2,
-              ring.radiusY * 2,
-            );
-          }
+          drawGroundAttachmentShadow(
+            shadowPass,
+            position,
+            layer.metadata.shadow,
+            layer.metadata.pixelAuthoritativeOrigin1x,
+            visibleSupportPoint(layer.metadata.visibleBoundsPixels1x),
+          );
           const image = this.add.image(position.x, position.y, layer.representation.texture_key)
             .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
             .setScale(layer.displayScale);
@@ -482,15 +620,13 @@ export class OfficeScene extends Phaser.Scene {
         );
         const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
         if (layer.metadata.shadow.enabled) {
-          for (const ring of createEllipseShadowRings(layer.metadata.shadow)) {
-            shadowPass.fillStyle(ring.color, ring.alpha);
-            shadowPass.fillEllipse(
-              position.x + ring.centerX - layer.metadata.pixelAuthoritativeOrigin1x[0],
-              position.y + ring.centerY - layer.metadata.pixelAuthoritativeOrigin1x[1],
-              ring.radiusX * 2,
-              ring.radiusY * 2,
-            );
-          }
+          drawGroundAttachmentShadow(
+            shadowPass,
+            position,
+            layer.metadata.shadow,
+            layer.metadata.pixelAuthoritativeOrigin1x,
+            visibleSupportPoint(layer.metadata.visibleBoundsPixels1x),
+          );
         }
         const image = this.add.image(position.x, position.y, layer.representation.texture_key)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
@@ -608,27 +744,6 @@ export class OfficeScene extends Phaser.Scene {
     }
 
     if (visualProductionPackage !== undefined && ambientProjection !== undefined && characterLayer !== undefined) {
-      if (ambientProjection.decor !== null) {
-        const decor = ambientProjection.decor;
-        const position = tileToIso(decor.origin.x, decor.origin.y, FLOOR_ORIGIN);
-        const layer = resolvePlaceableProjection(visualProductionPackage, decor.visualKey, runtimeResolution);
-        const projection = createProductionPlaceableProjection(position, layer.asset, layer.representation.pixelScale);
-        drawProductionPlaceableShadow(shadowPass, position, layer.asset);
-        const image = this.add.image(position.x, position.y, layer.representation.textureKey)
-          .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
-          .setScale(layer.displayScale);
-        const decorContainer = this.add.container(0, 0, image);
-        const key = createWorldDepthKey(projection.worldDepthAnchor, `decor:${decor.visualKey}`);
-        decorContainer.setDepth(key.quantizedY);
-        this.registerEndingTarget({
-          id: `ambient-decor:${decor.visualKey}`,
-          kind: 'ambient-decor',
-          x: projection.worldDepthAnchor.x,
-          y: projection.worldDepthAnchor.y,
-        }, decorContainer);
-        worldEntries.push({ key, object: decorContainer });
-      }
-
       for (const character of ambientProjection.characters) {
         const point = tileToIso(character.tile.x, character.tile.y, FLOOR_ORIGIN);
         drawCharacterShadow(shadowPass, point);
@@ -706,6 +821,7 @@ export class OfficeScene extends Phaser.Scene {
         root.add(marker);
       }
     }
+    applyTextRenderQuality(root, getSceneRenderQuality(this));
   }
 
   private frameFacility(facility: OfficeGameDisplayModel['facilities'][number]): void {
@@ -721,9 +837,41 @@ export class OfficeScene extends Phaser.Scene {
       viewport: { width: GAME_WIDTH, height: GAME_HEIGHT },
     });
     const camera = this.cameras.main;
+    const profile = getSceneRenderQuality(this);
     camera.setBounds(frame.cameraBounds.x, frame.cameraBounds.y, frame.cameraBounds.width, frame.cameraBounds.height);
-    camera.setZoom(frame.zoom);
-    camera.setScroll(frame.scroll.x, frame.scroll.y);
+    setCameraLogicalZoom(camera, frame.zoom, profile);
+    setCameraLogicalScroll(camera, frame.scroll.x, frame.scroll.y, profile);
+  }
+
+  private renderBackground(): void {
+    if (this.backgroundGradient === undefined) return;
+    const profile = getSceneRenderQuality(this);
+    const presentation = createOfficeBackgroundPresentation(
+      this.backgroundGradient,
+      { width: GAME_WIDTH, height: GAME_HEIGHT },
+      getCameraLogicalZoom(this.cameras.main, profile),
+    );
+    const background = this.background ?? this.add.graphics().setScrollFactor(0).setDepth(-1);
+    this.background = background;
+    const fixedOffset = getFixedLogicalViewportOffset(profile);
+    background.setPosition(fixedOffset.x, fixedOffset.y);
+    background.clear();
+    background.fillGradientStyle(
+      presentation.gradient.topLeft,
+      presentation.gradient.topRight,
+      presentation.gradient.bottomLeft,
+      presentation.gradient.bottomRight,
+      1,
+      1,
+      1,
+      1,
+    );
+    background.fillRect(
+      presentation.bounds.x,
+      presentation.bounds.y,
+      presentation.bounds.width,
+      presentation.bounds.height,
+    );
   }
 
   private createServerModuleImages(
@@ -813,14 +961,25 @@ function drawProductionPlaceableShadow(
   asset: PlaceableManifestEntry,
 ): void {
   if (!asset.shadow.enabled) return;
-  for (const ring of createEllipseShadowRings({
+  drawGroundAttachmentShadow(graphics, position, {
     ...asset.shadow,
     color: Number.parseInt(asset.shadow.color.slice(1), 16),
-  })) {
+  }, asset.origin1x, resolvePlaceableGroundAttachmentSupport1x(asset.visualKey));
+}
+
+function drawGroundAttachmentShadow(
+  graphics: Phaser.GameObjects.Graphics,
+  position: IsoPoint,
+  contract: EllipseShadowContract,
+  displayOrigin: readonly [number, number],
+  supportPixels1x: readonly [number, number],
+): void {
+  const layers = createGroundAttachmentShadowRings(contract, supportPixels1x);
+  for (const ring of [...layers.cast, ...layers.contact]) {
     graphics.fillStyle(ring.color, ring.alpha);
     graphics.fillEllipse(
-      position.x + ring.centerX - asset.origin1x[0],
-      position.y + ring.centerY - asset.origin1x[1],
+      position.x + ring.centerX - displayOrigin[0],
+      position.y + ring.centerY - displayOrigin[1],
       ring.radiusX * 2,
       ring.radiusY * 2,
     );
@@ -828,15 +987,16 @@ function drawProductionPlaceableShadow(
 }
 
 function drawCharacterShadow(graphics: Phaser.GameObjects.Graphics, position: IsoPoint): void {
-  for (const ring of createEllipseShadowRings(CHARACTER_SHADOW)) {
-    graphics.fillStyle(ring.color, ring.alpha);
-    graphics.fillEllipse(
-      position.x + ring.centerX,
-      position.y + ring.centerY,
-      ring.radiusX * 2,
-      ring.radiusY * 2,
-    );
-  }
+  drawGroundAttachmentShadow(graphics, position, CHARACTER_SHADOW, [0, 0], [0, 0]);
+}
+
+function visibleSupportPoint(bounds: {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}): readonly [number, number] {
+  return [bounds.x + bounds.width / 2, bounds.y + bounds.height];
 }
 
 function endingTargetKindForPlacedItem(kind: InventoryItemKind): EndingTargetKind {

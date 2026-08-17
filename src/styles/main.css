@@ -21,11 +21,6 @@ body {
   min-height: 100vh;
 }
 
-#app {
-  display: grid;
-  place-items: center;
-}
-
 canvas {
   display: block;
   max-width: 100%;

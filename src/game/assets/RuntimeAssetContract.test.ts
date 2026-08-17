@@ -19,6 +19,7 @@ describe('runtime asset contract', () => {
     expect(parsed.metadataByOrientation.o090.logicalFootprint).toEqual([2, 2]);
     expect(parsed.metadataByOrientation.o000.pixelAuthoritativeOrigin1x).toEqual([128.000031, 110.01512]);
     expect(parsed.metadataByOrientation.o090.pixelAuthoritativeOrigin1x).toEqual([128.000015, 110.015114]);
+    expect(parsed.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 71, y: 50, width: 82, height: 86 });
   });
 
   it('fails closed on unknown fields, non-revisioned keys, or authoring paths used as public URLs', () => {
@@ -80,6 +81,10 @@ describe('runtime asset contract', () => {
     const invalidBounds = makeSource();
     ((invalidBounds.metadataByOrientation.o000.alpha_geometry as { visible_bounds_1x: { width: number } }).visible_bounds_1x).width = 0;
     expect(() => parseRuntimePackage(invalidBounds)).toThrow(/visible_bounds_1x.width/);
+
+    const overflowingBounds = makeSource();
+    ((overflowingBounds.metadataByOrientation.o000.alpha_geometry as { visible_bounds_1x: { y: number } }).visible_bounds_1x).y = 200;
+    expect(() => parseRuntimePackage(overflowingBounds)).toThrow(/visible_bounds_1x.*canvas/i);
 
     const invalidShadow = makeSource();
     (invalidShadow.metadataByOrientation.o000.shadow as { soft_radius_pixels_1x: number }).soft_radius_pixels_1x = -1;
