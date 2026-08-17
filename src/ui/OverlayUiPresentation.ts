@@ -142,10 +142,17 @@ export interface StatusBarInput {
 }
 
 export interface StatusMetricPresentation {
-  readonly id: 'research-power' | 'server-rack' | 'electricity' | 'cash' | 'researcher';
+  readonly id: 'server-rack' | 'electricity' | 'cash';
   readonly label: string;
   readonly value: string;
 }
+
+export const STATUS_BAR_METRIC_ICON_X = {
+  'server-rack': 398,
+  electricity: 570,
+  cash: 742,
+  'research-workforce': 920,
+} as const;
 
 export function createStatusBarPresentation(input: StatusBarInput) {
   const pad = (value: number) => String(value).padStart(2, '0');
@@ -153,11 +160,9 @@ export function createStatusBarPresentation(input: StatusBarInput) {
     date: `${input.dateTime.year}.${pad(input.dateTime.month)}.${pad(input.dateTime.day)}`,
     time: `${pad(input.dateTime.hour)}:00`,
     metrics: [
-      { id: 'research-power', label: '연구력', value: input.totalResearchPower.toLocaleString() },
       { id: 'server-rack', label: '서버 용량', value: `${input.serverCapacityPerDay.toLocaleString()} /일` },
       { id: 'electricity', label: '월 전력비', value: `${input.monthlyElectricity.toLocaleString()} C` },
       { id: 'cash', label: '자금', value: `${input.cash.toLocaleString()} C` },
-      { id: 'researcher', label: '연구원', value: `${input.researcherCount.toLocaleString()} / ${input.hiringCapacity.toLocaleString()}` },
     ] satisfies readonly StatusMetricPresentation[],
   } as const;
 }

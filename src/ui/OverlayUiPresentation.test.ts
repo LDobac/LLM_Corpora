@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PRIMARY_MENU_ITEMS,
+  STATUS_BAR_METRIC_ICON_X,
   createPrimaryMenuSelection,
   createStatusBarInputFromDisplayModel,
   createStatusBarPresentation,
@@ -13,6 +14,7 @@ import {
   getWorkspaceTransition,
   WORKSPACE_BACKDROP_ALPHA,
 } from './OverlayUiPresentation';
+import { UI_THEME } from './UiTheme';
 
 describe('overlay UI presentation', () => {
   it('keeps the office fully visible outside a workspace overlay', () => {
@@ -138,11 +140,23 @@ describe('overlay UI presentation', () => {
     expect(presentation.date).toBe('2026.01.03');
     expect(presentation.time).toBe('09:00');
     expect(presentation.metrics.map((metric) => [metric.label, metric.value])).toEqual([
-      ['연구력', '7'],
       ['서버 용량', '45 /일'],
       ['월 전력비', '90 C'],
       ['자금', '1,500 C'],
-      ['연구원', '3 / 8'],
     ]);
+  });
+
+  it('reserves the former researcher position for the combined research and workforce metric', () => {
+    expect(STATUS_BAR_METRIC_ICON_X).toEqual({
+      'server-rack': 398,
+      electricity: 570,
+      cash: 742,
+      'research-workforce': 920,
+    });
+  });
+
+  it('defines an explicit green token for positive cash movement', () => {
+    expect(UI_THEME.color.cashPositive).toBe(0x2f8f62);
+    expect(UI_THEME.text.positive).toBe('#2F8F62');
   });
 });

@@ -30,9 +30,23 @@ import {
   getPrimaryMenuForManagementTab,
   getWorkspaceTransition,
   PRIMARY_MENU_ITEMS,
+  STATUS_BAR_METRIC_ICON_X,
   WORKSPACE_BACKDROP_ALPHA,
   type ManagementTab,
 } from '../ui/OverlayUiPresentation';
+import {
+  createCalendarOverlayPresentation,
+  toggleCalendarOverlay,
+  type CalendarEventKind,
+} from '../ui/CalendarOverlayPresentation';
+import { createCashDeltaPresentation, type CashDeltaTone } from '../ui/CashDeltaPresentation';
+import {
+  createResearchWorkforceMetricPresentation,
+  createResearchWorkforceMetricState,
+  updateResearchWorkforceMetricState,
+  type ResearchWorkforceMetricState,
+  type ResearchWorkforceMetricWorkspace,
+} from '../ui/ResearchWorkforceMetricPresentation';
 import { OverlaySurface } from '../ui/OverlaySurface';
 import { Panel } from '../ui/Panel';
 import { createFinanceHistoryPresentation, type FinanceHistoryPresentation } from '../ui/FinanceHistoryPresentation';
@@ -133,6 +147,24 @@ import { configureLogicalViewportLayer } from './LogicalViewportLayer';
 
 export const SIMULATION_PULSE_MILLISECONDS = 250;
 
+const DATE_CONTROL_BOUNDS = { x: 10, y: 10, width: 168, height: 60 } as const;
+const RESEARCH_WORKFORCE_BASE_BOUNDS = { x: 904, y: 10, width: 132, height: 60 } as const;
+const RESEARCHER_POPOVER_BOUNDS = { x: 896, y: 76, width: 158, height: 62 } as const;
+const CALENDAR_OVERLAY_LAYOUT = { x: 10, y: 78, width: 330, height: 300 } as const;
+const CALENDAR_GRID_LAYOUT = { x: 28, y: 139, cellWidth: 42, cellHeight: 29 } as const;
+
+const CALENDAR_EVENT_COLOR: Readonly<Record<CalendarEventKind, number>> = {
+  'monthly-upkeep': UI_THEME.color.warning,
+  'loan-interest': UI_THEME.color.primary600,
+  'loan-maturity': UI_THEME.color.danger,
+};
+
+const CASH_DELTA_COLOR: Readonly<Record<CashDeltaTone, string>> = {
+  positive: UI_THEME.text.positive,
+  negative: UI_THEME.text.danger,
+  neutral: UI_THEME.text.muted,
+};
+
 interface OfficeSelection {
   readonly label: string;
   readonly facilityId: string;
@@ -152,6 +184,8 @@ export class UIScene extends Phaser.Scene {
   private activeFacilityId: string | null = null;
   private tab: ManagementTab = 'overview';
   private workspaceOpen = false;
+  private calendarOpen = false;
+  private researchWorkforceMetricState: ResearchWorkforceMetricState = createResearchWorkforceMetricState();
   private selectedResearchId: string | null = null;
   private researchPan: ResearchCanvasPan = { x: 0, y: 0 };
   private researchZoom: number = RESEARCH_CANVAS_ZOOM.default;
@@ -191,6 +225,8 @@ export class UIScene extends Phaser.Scene {
     this.root = undefined;
     this.lastRenderedStatus = null;
     this.pauseMenu = 'closed';
+    this.calendarOpen = false;
+    this.researchWorkforceMetricState = createResearchWorkforceMetricState();
     this.researchPan = { x: 0, y: 0 };
     this.researchZoom = RESEARCH_CANVAS_ZOOM.default;
     this.researchPanInitialized = false;
@@ -232,9 +268,11 @@ export class UIScene extends Phaser.Scene {
       if (this.renderGate.release()) this.render();
     });
     this.input.on('pointermove', this.handleResearchCanvasPointerMove, this);
+    this.input.on('pointermove', this.handleResearchWorkforcePointerMove, this);
     this.input.on('pointerup', this.handleResearchCanvasPointerUp, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('pointermove', this.handleResearchCanvasPointerMove, this);
+      this.input.off('pointermove', this.handleResearchWorkforcePointerMove, this);
       this.input.off('pointerup', this.handleResearchCanvasPointerUp, this);
     });
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
@@ -638,22 +676,184 @@ export class UIScene extends Phaser.Scene {
   private renderTopBar(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
     const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).statusBar;
     root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
-    const status = createStatusBarPresentation(createStatusBarInputFromDisplayModel(view));
+    const statusInput = createStatusBarInputFromDisplayModel(view);
+    const status = createStatusBarPresentation(statusInput);
 
     root.add(createUiIcon(this, 'calendar', 31, 40, 20, UI_THEME.color.textMuted));
     root.add(this.add.text(49, 24, status.date, { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted }));
     root.add(this.add.text(49, 40, status.time, { fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
-
-    const metricX = [238, 398, 570, 742, 920];
-    status.metrics.forEach((metric, index) => {
-      const x = metricX[index]!;
-      root.add(createUiIcon(this, metric.id, x, 40, 19, index === 0 ? UI_THEME.color.primary600 : UI_THEME.color.textMuted));
-      root.add(this.add.text(x + 18, 23, metric.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
-      root.add(this.add.text(x + 18, 38, metric.value, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: index === 0 ? UI_THEME.text.primary : UI_THEME.text.strong, fontStyle: 'bold' }));
+    const dateControl = this.add.rectangle(
+      DATE_CONTROL_BOUNDS.x + DATE_CONTROL_BOUNDS.width / 2,
+      DATE_CONTROL_BOUNDS.y + DATE_CONTROL_BOUNDS.height / 2,
+      DATE_CONTROL_BOUNDS.width,
+      DATE_CONTROL_BOUNDS.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    dateControl.on('pointerup', () => {
+      this.calendarOpen = toggleCalendarOverlay(this.calendarOpen);
+      this.render();
     });
+    root.add(dateControl);
+
+    const cashDelta = createCashDeltaPresentation(view.financeHistory, view.dateTime);
+    status.metrics.forEach((metric) => {
+      const x = STATUS_BAR_METRIC_ICON_X[metric.id];
+      root.add(createUiIcon(this, metric.id, x, 40, 19, UI_THEME.color.textMuted));
+      root.add(this.add.text(x + 18, metric.id === 'cash' ? 16 : 23, metric.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
+      root.add(this.add.text(x + 18, metric.id === 'cash' ? 29 : 38, metric.value, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+      if (metric.id === 'cash') {
+        root.add(this.add.text(x + 18, 48, cashDelta.text, {
+          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: CASH_DELTA_COLOR[cashDelta.tone], fontStyle: 'bold',
+        }));
+      }
+    });
+
+    this.renderResearchWorkforceMetric(root, statusInput);
 
     this.button(root, 1060, 40, TIME_STOP_BUTTON_ICON, () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', 42, 34);
     ([1, 2, 3] as const).forEach((speed, index) => this.button(root, 1114 + index * 51, 40, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', 44, 34));
+
+    if (this.calendarOpen) this.renderCalendarOverlay(root, view);
+  }
+
+  private renderResearchWorkforceMetric(
+    root: Phaser.GameObjects.Container,
+    input: ReturnType<typeof createStatusBarInputFromDisplayModel>,
+  ): void {
+    const presentation = createResearchWorkforceMetricPresentation({
+      totalResearchPower: input.totalResearchPower,
+      researcherCount: input.researcherCount,
+      hiringCapacity: input.hiringCapacity,
+      interaction: this.researchWorkforceMetricState,
+    });
+    const x = STATUS_BAR_METRIC_ICON_X['research-workforce'];
+    root.add(createUiIcon(this, presentation.base.icon, x, 40, 19, UI_THEME.color.primary600));
+    root.add(this.add.text(x + 18, 23, presentation.base.label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    root.add(this.add.text(x + 18, 38, presentation.base.value, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.primary, fontStyle: 'bold',
+    }));
+    const baseControl = this.add.rectangle(
+      RESEARCH_WORKFORCE_BASE_BOUNDS.x + RESEARCH_WORKFORCE_BASE_BOUNDS.width / 2,
+      RESEARCH_WORKFORCE_BASE_BOUNDS.y + RESEARCH_WORKFORCE_BASE_BOUNDS.height / 2,
+      RESEARCH_WORKFORCE_BASE_BOUNDS.width,
+      RESEARCH_WORKFORCE_BASE_BOUNDS.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    baseControl.on('pointerup', () => this.openTopBarWorkspace(presentation.base.workspace));
+    root.add(baseControl);
+
+    if (!presentation.researcherPopover.visible) return;
+    const popover = RESEARCHER_POPOVER_BOUNDS;
+    root.add(new OverlaySurface(
+      this,
+      popover.x + popover.width / 2,
+      popover.y + popover.height / 2,
+      popover.width,
+      popover.height,
+    ));
+    root.add(createUiIcon(this, presentation.researcherPopover.icon, popover.x + 24, popover.y + 31, 19, UI_THEME.color.textMuted));
+    root.add(this.add.text(popover.x + 43, popover.y + 13, presentation.researcherPopover.label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    root.add(this.add.text(popover.x + 43, popover.y + 31, presentation.researcherPopover.value, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    const popoverControl = this.add.rectangle(
+      popover.x + popover.width / 2,
+      popover.y + popover.height / 2,
+      popover.width,
+      popover.height,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: true });
+    popoverControl.on('pointerup', () => this.openTopBarWorkspace(presentation.researcherPopover.workspace));
+    root.add(popoverControl);
+  }
+
+  private openTopBarWorkspace(workspace: ResearchWorkforceMetricWorkspace): void {
+    this.calendarOpen = false;
+    this.workspaceOpen = true;
+    this.tab = workspace;
+    this.managementScroll = 0;
+    this.researchWorkforceMetricState = createResearchWorkforceMetricState();
+    this.render();
+  }
+
+  private renderCalendarOverlay(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+    const overlay = CALENDAR_OVERLAY_LAYOUT;
+    const calendar = createCalendarOverlayPresentation({
+      currentDate: view.dateTime,
+      economy: view.economy,
+      loanProductsById: Object.fromEntries(view.economy.loanTemplates.map((product) => [product.id, { label: product.label }])),
+    });
+    root.add(new OverlaySurface(
+      this,
+      overlay.x + overlay.width / 2,
+      overlay.y + overlay.height / 2,
+      overlay.width,
+      overlay.height,
+    ));
+    root.add(this.add.text(overlay.x + 18, overlay.y + 14, calendar.titleLabel, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '16px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(overlay.x + 18, overlay.y + 37, '예정된 정기 지출', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+
+    calendar.weekdayLabels.forEach((label, column) => {
+      const x = CALENDAR_GRID_LAYOUT.x + column * CALENDAR_GRID_LAYOUT.cellWidth + CALENDAR_GRID_LAYOUT.cellWidth / 2;
+      root.add(this.add.text(x, overlay.y + 58, label, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: column === 0 ? UI_THEME.text.danger : UI_THEME.text.muted, fontStyle: 'bold',
+      }).setOrigin(0.5));
+    });
+
+    calendar.weeks.forEach((week, row) => {
+      week.forEach((cell, column) => {
+        if (cell === null) return;
+        const cellX = CALENDAR_GRID_LAYOUT.x + column * CALENDAR_GRID_LAYOUT.cellWidth;
+        const cellY = CALENDAR_GRID_LAYOUT.y + row * CALENDAR_GRID_LAYOUT.cellHeight;
+        if (cell.isToday) {
+          root.add(this.add.rectangle(
+            cellX + CALENDAR_GRID_LAYOUT.cellWidth / 2,
+            cellY + CALENDAR_GRID_LAYOUT.cellHeight / 2,
+            CALENDAR_GRID_LAYOUT.cellWidth - 6,
+            CALENDAR_GRID_LAYOUT.cellHeight - 4,
+            UI_THEME.color.primarySoft,
+            1,
+          ));
+        }
+        root.add(this.add.text(cellX + CALENDAR_GRID_LAYOUT.cellWidth / 2, cellY + 6, String(cell.day), {
+          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: cell.isToday ? UI_THEME.text.primary : UI_THEME.text.body, fontStyle: cell.isToday ? 'bold' : 'normal',
+        }).setOrigin(0.5));
+        cell.events.forEach((event, eventIndex) => {
+          root.add(this.add.circle(
+            cellX + CALENDAR_GRID_LAYOUT.cellWidth / 2 + (eventIndex - (cell.events.length - 1) / 2) * 7,
+            cellY + 21,
+            2.2,
+            CALENDAR_EVENT_COLOR[event.kind],
+            1,
+          ));
+        });
+      });
+    });
+
+    const legend = [
+      { kind: 'monthly-upkeep', label: '고정비' },
+      { kind: 'loan-interest', label: '이자' },
+      { kind: 'loan-maturity', label: '상환' },
+    ] as const;
+    legend.forEach((item, index) => {
+      const x = overlay.x + 69 + index * 88;
+      const y = overlay.y + overlay.height - 18;
+      root.add(this.add.circle(x, y, 3, CALENDAR_EVENT_COLOR[item.kind], 1));
+      root.add(this.add.text(x + 8, y, item.label, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
+      }).setOrigin(0, 0.5));
+    });
   }
 
   private renderBottomDock(root: Phaser.GameObjects.Container): void {
@@ -709,6 +909,34 @@ export class UIScene extends Phaser.Scene {
     if (nextPan.x === this.researchPan.x && nextPan.y === this.researchPan.y) return;
     this.researchPan = nextPan;
     this.render(true);
+  }
+
+  private handleResearchWorkforcePointerMove(pointer: Phaser.Input.Pointer): void {
+    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+    const baseHovered = isPointInsideBounds(logicalPointer, RESEARCH_WORKFORCE_BASE_BOUNDS);
+    const currentPresentation = createResearchWorkforceMetricPresentation({
+      totalResearchPower: 0,
+      researcherCount: 0,
+      hiringCapacity: 0,
+      interaction: this.researchWorkforceMetricState,
+    });
+    const popoverHovered = currentPresentation.researcherPopover.visible
+      && isPointInsideBounds(logicalPointer, RESEARCHER_POPOVER_BOUNDS);
+    if (
+      baseHovered === this.researchWorkforceMetricState.baseHovered
+      && popoverHovered === this.researchWorkforceMetricState.researcherPopoverHovered
+    ) return;
+    let next = updateResearchWorkforceMetricState(this.researchWorkforceMetricState, {
+      type: baseHovered ? 'hover-enter' : 'hover-leave',
+      target: 'base',
+    });
+    next = updateResearchWorkforceMetricState(next, {
+      type: popoverHovered ? 'hover-enter' : 'hover-leave',
+      target: 'researcher-popover',
+    });
+    this.researchWorkforceMetricState = next;
+    this.render();
   }
 
   private handleResearchCanvasPointerUp(pointer: Phaser.Input.Pointer): void {
@@ -1527,6 +1755,15 @@ export class UIScene extends Phaser.Scene {
 
   private handleEscape(event: KeyboardEvent): void {
     if (!shouldHandleEscapeShortcut(event)) return;
+    if (
+      this.calendarOpen
+      && this.runtime.getDisplayModel().pendingConfirmation === null
+      && this.pauseMenu === 'closed'
+    ) {
+      this.calendarOpen = false;
+      this.render();
+      return;
+    }
     const action = getEscapeAction({
       pendingConfirmation: this.runtime.getDisplayModel().pendingConfirmation !== null,
       workspaceOpen: this.workspaceOpen,
@@ -1722,4 +1959,14 @@ export class UIScene extends Phaser.Scene {
     }
   }
   private text(x: number, y: number, value: string, size: number, color = '#e6f0f8'): Phaser.GameObjects.Text { return this.add.text(x, y, value, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, lineSpacing: 4, wordWrap: { width: 286 } }); }
+}
+
+function isPointInsideBounds(
+  point: { readonly x: number; readonly y: number },
+  bounds: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
+): boolean {
+  return point.x >= bounds.x
+    && point.x <= bounds.x + bounds.width
+    && point.y >= bounds.y
+    && point.y <= bounds.y + bounds.height;
 }

@@ -20,6 +20,7 @@ export const UI_THEME = {
     success: 0x2f86d3,
     warning: 0xbd8239,
     danger: 0xbd5964,
+    cashPositive: 0x2f8f62,
     locked: 0x7b8998,
     line: 0xaab8c7,
   },
@@ -32,6 +33,7 @@ export const UI_THEME = {
     primary: '#215A8B',
     accent: '#38C8F4',
     danger: '#BD5964',
+    positive: '#2F8F62',
   },
   alpha: {
     chrome: 0.94,

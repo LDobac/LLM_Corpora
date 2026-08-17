@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameDate } from '../game/domain/GameTime';
-import { createCalendarOverlayPresentation } from './CalendarOverlayPresentation';
+import { createCalendarOverlayPresentation, toggleCalendarOverlay } from './CalendarOverlayPresentation';
 
 const date = (
   year: number,
@@ -10,6 +10,11 @@ const date = (
 ): GameDate => ({ year, month, day, weekday });
 
 describe('calendar overlay presentation', () => {
+  it('toggles the compact overlay from the same calendar control', () => {
+    expect(toggleCalendarOverlay(false)).toBe(true);
+    expect(toggleCalendarOverlay(true)).toBe(false);
+  });
+
   it('creates a stable Sunday-first current-month grid with boundary blanks', () => {
     const presentation = createCalendarOverlayPresentation({
       currentDate: { ...date(2026, 1, 3, 'saturday'), hour: 19 },

@@ -54,6 +54,10 @@ export interface CalendarOverlayInput {
   readonly loanProductsById?: Readonly<Partial<Record<LoanProductId, { readonly label: string }>>>;
 }
 
+export function toggleCalendarOverlay(open: boolean): boolean {
+  return !open;
+}
+
 /** Builds the current game month's compact calendar without exposing mutable domain state. */
 export function createCalendarOverlayPresentation(input: CalendarOverlayInput): CalendarOverlayPresentation {
   const { year, month, day, weekday } = input.currentDate;
