@@ -4,6 +4,8 @@ import type { ResearchReward, ResearchTreeDisplayItem } from '../domain/Research
 export interface ResearchTreeDisplayItemWithRewards extends ResearchTreeDisplayItem {
   /** Fully player-facing reward copy. UI must not format catalog identifiers itself. */
   readonly rewardLabels: readonly string[];
+  /** Derived from the rewarded catalog entry so UI emphasis never depends on research ids. */
+  readonly unlocksMainBlock: boolean;
 }
 
 const STAT_LABELS: readonly [keyof ModelBlockStats, string][] = [
@@ -36,9 +38,16 @@ export function createResearchTreeRewardLabels(
   tree: readonly ResearchTreeDisplayItem[],
   modelCatalog: ModelBlockCatalog,
 ): readonly ResearchTreeDisplayItemWithRewards[] {
+  const blocksByContentId = new Map(
+    Object.values(modelCatalog.blocksById).map((block) => [block.contentId, block]),
+  );
   return tree.map((node) => ({
     ...node,
     rewardLabels: node.rewards.map((reward) => createResearchRewardLabel(reward, modelCatalog, node.label)),
+    unlocksMainBlock: node.rewards.some((reward) => (
+      reward.type === 'unlock-content'
+      && blocksByContentId.get(reward.contentId)?.kind === 'main'
+    )),
   }));
 }
 

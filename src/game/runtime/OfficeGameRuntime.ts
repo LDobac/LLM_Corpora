@@ -10,23 +10,24 @@ import {
   INITIAL_WORKFORCE_CATALOG,
 } from '../content/InitialGameContent';
 import { getCurrentGameDateTime, executeGameTimeCommand } from '../domain/GameTime';
-import { CashChangeReason, recordCashIncome } from '../domain/Cash';
+import { CashChangeReason, getDailyCashSummaries, recordCashIncome } from '../domain/Cash';
 import { createGameController, type CommandResult, type GameController } from '../domain/GameController';
 import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
-import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
+import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type FacilityBackgroundGradient, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type PlacementPolicy, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
 import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
 import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
-import { getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
+import { completeActiveResearchImmediately, completeResearchImmediately, getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
 import { applyEditingModel, getModelGraphDisplay, getServiceModelPerformance, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
 import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampaign } from '../domain/PromotionCampaign';
 import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
 import { getEconomyDisplay, getMonthlyUpkeep, repayLoan, takeLoan } from '../domain/Economy';
-import { completeGameEnding } from '../domain/GameCompletion';
+import { completeGameEnding, SINGULARITY_RESEARCH_ID, startSingularityEnding } from '../domain/GameCompletion';
 import { createResearchRewardLabel, createResearchTreeRewardLabels, type ResearchTreeDisplayItemWithRewards } from './ResearchRewardPresentation';
 
 export type OfficeGameCommand =
   | { readonly type: 'time/pause' }
+  | { readonly type: 'time/toggle-pause' }
   | { readonly type: 'time/set-speed'; readonly speed: 1 | 2 | 3 }
   | { readonly type: 'simulation/advance-real-time'; readonly elapsedRealMilliseconds: number }
   | { readonly type: 'facility/contract'; readonly facilityDefinitionId: string; readonly facilityId: string }
@@ -53,11 +54,14 @@ export type OfficeGameCommand =
   | { readonly type: 'loan/take'; readonly productId: 'small' | 'medium' | 'large' }
   | { readonly type: 'loan/repay'; readonly productId: 'small' | 'medium' | 'large' }
   | { readonly type: 'ending/complete' }
-  | { readonly type: 'cheat/add-cash'; readonly amount: number };
+  | { readonly type: 'cheat/add-cash'; readonly amount: number }
+  | { readonly type: 'cheat/complete-active-research' }
+  | { readonly type: 'cheat/activate-ending' };
 
 export interface OfficeGameDisplayModel {
   readonly status: GameState['status'];
   readonly cash: number;
+  readonly financeHistory: ReturnType<typeof getDailyCashSummaries>;
   readonly dateTime: ReturnType<typeof getCurrentGameDateTime>;
   readonly speed: GameState['time']['speed'];
   readonly elapsedGameHours: number;
@@ -66,9 +70,25 @@ export interface OfficeGameDisplayModel {
     readonly definitionId: string;
     readonly label: string;
     readonly visualKey: string;
+    readonly backgroundGradient: FacilityBackgroundGradient;
     readonly floorTiles: readonly TileCoordinate[];
     readonly releasable: boolean;
-    readonly placedItems: readonly { readonly itemId: string; readonly definitionId: string; readonly label: string; readonly kind: InventoryItemKind; readonly visualKey: string; readonly render: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly origin: TileCoordinate; readonly orientation: FurnitureOrientation; readonly footprint: { readonly width: number; readonly height: number } }[];
+    readonly placedItems: readonly {
+      readonly itemId: string;
+      readonly definitionId: string;
+      readonly label: string;
+      readonly kind: InventoryItemKind;
+      readonly visualKey: string;
+      readonly render: InventoryItemRenderDefinition;
+      readonly workforceEffect?: WorkforceEffectDefinition;
+      readonly fixtureRole?: 'founder-workstation';
+      readonly placementPolicy: PlacementPolicy;
+      readonly canMove: boolean;
+      readonly canRemove: boolean;
+      readonly origin: TileCoordinate;
+      readonly orientation: FurnitureOrientation;
+      readonly footprint: { readonly width: number; readonly height: number };
+    }[];
     readonly validPlacementOriginsByItemId: Readonly<Record<string, readonly TileCoordinate[]>>;
     readonly validPlacementOriginsByItemIdAndOrientation: Readonly<Record<string, Readonly<Record<FurnitureOrientation, readonly TileCoordinate[]>>>>;
   }[];
@@ -141,7 +161,7 @@ export function createOfficeGameRuntime(options: {
     if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
     const result = controller.dispatch(command);
     if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
-    if ((result.accepted && command.type === 'ending/complete') || simulationNotification.becameInactive) pendingConfirmation = null;
+    if ((result.accepted && controller.getDisplayModel().status !== 'active') || simulationNotification.becameInactive) pendingConfirmation = null;
     const acceptedVisibleSimulationChange = result.accepted
       && command.type === 'simulation/advance-real-time'
       && simulationNotification.visibleChange;
@@ -193,6 +213,7 @@ function createHandlers(
 ) {
   return {
     'time/pause': (state: GameState) => accept({ ...state, time: executeGameTimeCommand(state.time, { type: 'time/pause' }) }),
+    'time/toggle-pause': (state: GameState) => accept({ ...state, time: executeGameTimeCommand(state.time, { type: 'time/toggle-pause' }) }),
     'time/set-speed': (state: GameState, command: Extract<OfficeGameCommand, { type: 'time/set-speed' }>) => accept({ ...state, time: executeGameTimeCommand(state.time, command) }),
     'simulation/advance-real-time': (state: GameState, command: Extract<OfficeGameCommand, { type: 'simulation/advance-real-time' }>) => {
       const result = executeGameSimulationCommand(state, simulationCatalogs, { ...command, reservedForContracts: 0 });
@@ -290,6 +311,19 @@ function createHandlers(
       if (!Number.isFinite(command.amount) || command.amount <= 0) return reject('invalid-cheat-cash-amount');
       return accept({ ...state, cash: recordCashIncome(state.cash, { date: dateOf(state), amount: command.amount, reason: CashChangeReason.DeveloperCheat, contentId: 'add-cash' }) });
     },
+    'cheat/complete-active-research': (state: GameState) => {
+      if (!developmentCheatsEnabled) return reject('development-cheats-disabled');
+      const result = completeActiveResearchImmediately(state.research, INITIAL_RESEARCH_CATALOG);
+      if (result.status === 'rejected') return reject(result.reason);
+      const completedState = { ...state, research: result.state };
+      return accept(result.researchId === SINGULARITY_RESEARCH_ID ? startSingularityEnding(completedState) : completedState);
+    },
+    'cheat/activate-ending': (state: GameState) => {
+      if (!developmentCheatsEnabled) return reject('development-cheats-disabled');
+      const result = completeResearchImmediately(state.research, INITIAL_RESEARCH_CATALOG, SINGULARITY_RESEARCH_ID);
+      if (result.status === 'rejected') return reject(result.reason);
+      return accept(startSingularityEnding({ ...state, research: result.state }));
+    },
   } as const;
 }
 
@@ -317,6 +351,7 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
   return {
     status: state.status,
     cash: state.cash.current,
+    financeHistory: getDailyCashSummaries(state.cash, dateOf(state)),
     dateTime: getCurrentGameDateTime(state.time),
     speed: state.time.speed,
     elapsedGameHours: state.time.elapsedGameHours,
@@ -339,9 +374,22 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
         const current = facility.placedItems.find((item) => item.itemId === itemId)?.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
         return [itemId, validPlacementOriginsByItemIdAndOrientation[itemId]![current]];
       }));
-      return { id: facility.id, definitionId: facility.definitionId, label: definition.label ?? definition.id, visualKey: definition.visualKey, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, validPlacementOriginsByItemIdAndOrientation, placedItems: facility.placedItems.map((item) => {
+      return { id: facility.id, definitionId: facility.definitionId, label: definition.label ?? definition.id, visualKey: definition.visualKey, backgroundGradient: definition.backgroundGradient!, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, validPlacementOriginsByItemIdAndOrientation, placedItems: facility.placedItems.map((item) => {
         const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
-        return { ...item, label: itemDefinition.label ?? itemDefinition.id, kind: itemDefinition.kind, visualKey: itemDefinition.visualKey, render: itemDefinition.render ?? { color: 0x61758a, height: 20 }, footprint: getOrientedFootprint(itemDefinition.footprint!, item.orientation), ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }) };
+        const placementPolicy = item.placementPolicy ?? 'player-managed';
+        return {
+          ...item,
+          label: itemDefinition.label ?? itemDefinition.id,
+          kind: itemDefinition.kind,
+          visualKey: itemDefinition.visualKey,
+          render: itemDefinition.render ?? { color: 0x61758a, height: 20 },
+          footprint: getOrientedFootprint(itemDefinition.footprint!, item.orientation),
+          placementPolicy,
+          canMove: placementPolicy === 'player-managed',
+          canRemove: placementPolicy === 'player-managed',
+          ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }),
+          ...(itemDefinition.fixtureRole === undefined ? {} : { fixtureRole: itemDefinition.fixtureRole }),
+        };
       }) };
     }),
     facilityTemplates: Object.values(INITIAL_FACILITY_CATALOG.facilitiesById).map((definition) => ({

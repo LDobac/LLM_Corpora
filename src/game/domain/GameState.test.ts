@@ -16,7 +16,14 @@ describe('createInitialGameState', () => {
       endReason: null,
       cash: { current: 1500, history: [] },
       facilities: {
-        facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+        facilities: [{
+          id: 'home',
+          definitionId: 'home',
+          placedItems: [
+            { itemId: 'home-personal-pc-desk', definitionId: 'personal-pc-desk', origin: { x: 0, y: 0 }, orientation: 'o000', placementPolicy: 'fixed' },
+            { itemId: 'home-compact-rack', definitionId: 'compact-rack', origin: { x: 0, y: 2 }, orientation: 'o000', placementPolicy: 'fixed' },
+          ],
+        }],
         inventory: [],
       },
       servers: { installedServers: [] },
@@ -34,6 +41,7 @@ describe('createInitialGameState', () => {
       customers: {
         customerCount: 0,
         trust: 50,
+        history: [],
         overload: { consecutiveGameHours: 0, stage: 'normal' },
         lastDemandRequestsPerDay: 0,
         lastProcessedRequestsPerDay: 0,
@@ -77,7 +85,8 @@ describe('createInitialGameState', () => {
         step: 'check-starting-state',
       },
       time: {
-        speed: 0,
+        speed: 1,
+        lastRunningSpeed: 1,
         elapsedGameHours: 0,
         elapsedGameHourProgressNanoseconds: 0,
       },
@@ -85,15 +94,31 @@ describe('createInitialGameState', () => {
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 
-  it('uses the new-game random source to generate recruitment candidates', () => {
+  it('applies the configured initial rank guarantee before using the new-game random source', () => {
     const state = createInitialGameState(undefined, () => 0.999);
 
-    expect(state.workforce.recruitment.candidates[0]).toMatchObject({ rank: 5, researchPower: 5 });
+    expect(state.workforce.recruitment.candidates.map(({ rank, researchPower }) => ({ rank, researchPower }))).toEqual([
+      { rank: 1, researchPower: 1 },
+      { rank: 5, researchPower: 5 },
+      { rank: 5, researchPower: 5 },
+    ]);
   });
 
   it('builds starting company identities and location from content data', () => {
+    const facilityCatalog = {
+      ...INITIAL_GAME_CONTENT.facilityCatalog,
+      facilitiesById: {
+        ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById,
+        'starter-office': {
+          ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById['starter-office']!,
+          releasable: false,
+        },
+      },
+    };
     const content = createGameContent({
       ...INITIAL_GAME_CONTENT,
+      facilityCatalog,
+      serverCatalog: { ...INITIAL_GAME_CONTENT.serverCatalog, facilityCatalog },
       setup: {
         ...INITIAL_GAME_CONTENT.setup,
         startingFacilityDefinitionId: 'starter-office',
@@ -104,13 +129,23 @@ describe('createInitialGameState', () => {
           facilityId: 'starter-office',
           sellable: false,
         }],
+        startingPlacedItems: INITIAL_GAME_CONTENT.setup.startingPlacedItems.map((item) => ({
+          ...item,
+          facilityId: 'starter-office',
+        })),
       },
     });
 
     const state = createInitialGameState(undefined, () => 0, content);
 
     expect(state.facilities.facilities).toEqual([
-      { id: 'starter-office', definitionId: 'starter-office', placedItems: [] },
+      {
+        id: 'starter-office',
+        definitionId: 'starter-office',
+        placedItems: INITIAL_GAME_CONTENT.setup.startingPlacedItems.map(({ facilityId: _facilityId, ...item }) => ({
+          ...item,
+        })),
+      },
     ]);
     expect(state.people).toEqual([{ id: 'custom-founder', role: 'founder' }]);
     expect(state.equipment).toEqual([{

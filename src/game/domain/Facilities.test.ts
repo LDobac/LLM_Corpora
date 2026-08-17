@@ -89,7 +89,7 @@ describe('facility management', () => {
     expect(rotated).toEqual(expect.objectContaining({
       status: 'success',
       state: expect.objectContaining({ facilities: [expect.objectContaining({
-        placedItems: [{ itemId: 'desk-1', definitionId: 'desk', origin: { x: 0, y: 0 }, orientation: 'o090' }],
+        placedItems: [{ itemId: 'desk-1', definitionId: 'desk', origin: { x: 0, y: 0 }, orientation: 'o090', placementPolicy: 'player-managed' }],
       })] }),
     }));
     if (rotated.status !== 'success') throw new Error('test setup failed');
@@ -164,6 +164,27 @@ describe('facility management', () => {
     expect(() =>
       createFacilityCatalog(
         {
+          facilities: [{
+            id: 'broken-gradient',
+            visualKey: 'broken-gradient',
+            releasable: false,
+            monthlyRent: 0,
+            floorTiles: [{ x: 0, y: 0 }],
+            backgroundGradient: {
+              topLeft: 0x112233,
+              topRight: 0x223344,
+              bottomLeft: 0x334455,
+              bottomRight: 0x1000000,
+            },
+          }],
+          inventoryItems: [],
+        },
+        costs,
+      ),
+    ).toThrow("Invalid background gradient for facility 'broken-gradient'");
+    expect(() =>
+      createFacilityCatalog(
+        {
           facilities: [{ id: 'broken', visualKey: 'broken', releasable: true, monthlyRent: -1, floorTiles: [] }],
           inventoryItems: [],
         },
@@ -201,15 +222,25 @@ describe('facility management', () => {
         ),
       ).toThrow('Invalid resale value');
     }
+    expect(() => createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      inventoryItems: [{ id: 'bad-workstation', kind: 'server', visualKey: 'server', fixtureRole: 'founder-workstation' }],
+    }, costs)).toThrow("Invalid fixture role for item 'bad-workstation'");
   });
 
   it('copies and freezes nested map data so later input mutation cannot change placement rules', () => {
     const floorTile = { x: 0, y: 0 };
+    const backgroundGradient = {
+      topLeft: 0x112233,
+      topRight: 0x223344,
+      bottomLeft: 0x334455,
+      bottomRight: 0x445566,
+    };
     const footprint = { width: 1, height: 1 };
     const workforceEffect = { type: 'research-bonus' as const, distance: 'manhattan' as const, rangeTiles: 1, researchPowerBonus: 1 };
     const mutableCatalog = createFacilityCatalog(
       {
-        facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [floorTile] }],
+        facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [floorTile], backgroundGradient }],
         inventoryItems: [
           { id: 'rack', kind: 'server-rack', visualKey: 'rack', footprint },
           { id: 'bonus', kind: 'furniture', visualKey: 'bonus', footprint, workforceEffect },
@@ -218,10 +249,18 @@ describe('facility management', () => {
       costs,
     );
     floorTile.x = 99;
+    backgroundGradient.topLeft = 0xffffff;
     footprint.width = 0;
     workforceEffect.rangeTiles = 99;
 
     expect(mutableCatalog.facilitiesById.home?.floorTiles).toEqual([{ x: 0, y: 0 }]);
+    expect(mutableCatalog.facilitiesById.home?.backgroundGradient).toEqual({
+      topLeft: 0x112233,
+      topRight: 0x223344,
+      bottomLeft: 0x334455,
+      bottomRight: 0x445566,
+    });
+    expect(Object.isFrozen(mutableCatalog.facilitiesById.home?.backgroundGradient)).toBe(true);
     expect(mutableCatalog.inventoryItemsById.rack?.footprint).toEqual({ width: 1, height: 1 });
     expect(mutableCatalog.inventoryItemsById.bonus?.workforceEffect).toEqual({ type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 });
     expect(
@@ -278,6 +317,45 @@ describe('facility management', () => {
         state: expect.objectContaining({ inventory: expect.arrayContaining([{ id: 'rack-1', definitionId: 'server-rack' }]) }),
       }),
     );
+  });
+
+  it('rejects moving or removing fixed starter fixtures while purchased items remain player-managed', () => {
+    const workforce = createInitialGameState().workforce;
+    const fixedState = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'fixed-rack',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'fixed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+
+    expect(movePlacedInventoryItem(fixedState, catalog, {
+      itemId: 'fixed-rack', facilityId: 'home', origin: { x: 1, y: 0 },
+    })).toEqual({ status: 'rejected', reason: 'fixed-item-cannot-be-moved', state: fixedState });
+    expect(removePlacedInventoryItem(fixedState, createServerOperationsState(), workforce, {
+      itemId: 'fixed-rack', facilityId: 'home',
+    })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'fixed-item-cannot-be-removed', state: fixedState }));
+
+    const purchased = purchaseInventoryItem(
+      createFacilityManagementState('home'), createCashState(1_500), costs, catalog,
+      { itemId: 'purchased-rack', definitionId: 'server-rack', date: DATE },
+    );
+    const placed = placeInventoryItem(purchased.state, catalog, {
+      itemId: 'purchased-rack', facilityId: 'home', origin: { x: 0, y: 0 },
+    });
+
+    expect(placed.status).toBe('success');
+    expect(placed.state.facilities[0]?.placedItems[0]?.placementPolicy).toBe('player-managed');
+    expect(movePlacedInventoryItem(placed.state, catalog, {
+      itemId: 'purchased-rack', facilityId: 'home', origin: { x: 1, y: 0 },
+    }).status).toBe('success');
   });
 
   it('leaves cash and state unchanged when a contract or purchase cannot pay its full cost', () => {

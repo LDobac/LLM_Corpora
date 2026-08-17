@@ -72,6 +72,10 @@ export interface ResearchStartConfirmationDisplay {
   readonly rewards: readonly ResearchReward[];
 }
 
+export type ImmediateResearchCompletionResult =
+  | { readonly status: 'success'; readonly state: ResearchState; readonly researchId: string }
+  | { readonly status: 'rejected'; readonly reason: 'unknown-research' | 'no-active-research'; readonly state: ResearchState };
+
 export function createResearchCatalog(definitions: readonly ResearchDefinition[], costs: CostCatalog): ResearchCatalog {
   const definitionsById: Record<string, ResearchDefinition> = {};
   for (const definition of definitions) {
@@ -178,6 +182,37 @@ export function advanceResearch(
   const progress = Math.min(definition.requiredResearchPoints, state.activeResearch.progress + availableResearchPower * input.elapsedGameHours);
   if (progress < definition.requiredResearchPoints) return { ...state, activeResearch: { researchId: definition.id, progress } };
   return applyResearchRewards({ ...state, activeResearch: null, completedResearchIds: [...state.completedResearchIds, definition.id] }, definition);
+}
+
+/** Named domain command used by development tooling to finish the current research without advancing time. */
+export function completeActiveResearchImmediately(
+  state: ResearchState,
+  catalog: ResearchCatalog,
+): ImmediateResearchCompletionResult {
+  if (state.activeResearch === null) return { status: 'rejected', reason: 'no-active-research', state };
+  return completeResearchImmediately(state, catalog, state.activeResearch.researchId);
+}
+
+/** Development-only completion primitive; callers remain responsible for guarding access to it. */
+export function completeResearchImmediately(
+  state: ResearchState,
+  catalog: ResearchCatalog,
+  researchId: string,
+): ImmediateResearchCompletionResult {
+  const definition = catalog.definitionsById[researchId];
+  if (definition === undefined) return { status: 'rejected', reason: 'unknown-research', state };
+  if (state.completedResearchIds.includes(researchId)) {
+    return { status: 'success', researchId, state: { ...state, activeResearch: null } };
+  }
+  return {
+    status: 'success',
+    researchId,
+    state: applyResearchRewards({
+      ...state,
+      activeResearch: null,
+      completedResearchIds: [...state.completedResearchIds, researchId],
+    }, definition),
+  };
 }
 
 export function getResearchProgressDisplay(

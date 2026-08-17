@@ -74,7 +74,17 @@ export function createInitialGameState(
     status: 'active',
     endReason: null,
     cash: createCashState(setup.startingCash),
-    facilities: createFacilityManagementState(setup.startingFacilityDefinitionId),
+    facilities: {
+      ...createFacilityManagementState(setup.startingFacilityDefinitionId),
+      facilities: [{
+        id: setup.startingFacilityDefinitionId,
+        definitionId: setup.startingFacilityDefinitionId,
+        placedItems: setup.startingPlacedItems.map(({ facilityId: _facilityId, ...item }) => ({
+          ...item,
+          origin: { ...item.origin },
+        })),
+      }],
+    },
     servers: createServerOperationsState(),
     research: createResearchState(),
     modelGraph: createModelGraphState(),
@@ -88,6 +98,6 @@ export function createInitialGameState(
     tutorial: playerSettings.tutorialCompleted
       ? { status: 'not-shown' }
       : { status: 'active', step: 'check-starting-state' },
-    time: createInitialGameTime(playerSettings.tutorialCompleted ? 1 : 0),
+    time: createInitialGameTime(),
   };
 }

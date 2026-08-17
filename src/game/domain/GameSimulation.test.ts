@@ -206,7 +206,12 @@ describe('game simulation research command', () => {
     const initial = createInitialGameState();
     const started = startPromotionCampaign(initial.promotionCampaign, initial.cash, INITIAL_PROMOTION_CAMPAIGN_CATALOG, { campaignId: 'local-launch', date });
     if (started.status !== 'success') throw new Error('test setup failed');
-    const paused = executeGameSimulationCommand({ ...initial, cash: started.cash, promotionCampaign: started.state }, {
+    const paused = executeGameSimulationCommand({
+      ...initial,
+      cash: started.cash,
+      promotionCampaign: started.state,
+      time: executeGameTimeCommand(initial.time, { type: 'time/pause' }),
+    }, {
       ...coreSimulationCatalogs, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0 });
     const running = executeGameSimulationCommand({ ...paused.state, time: executeGameTimeCommand(paused.state.time, { type: 'time/set-speed', speed: 1 }) }, {

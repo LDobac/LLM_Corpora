@@ -11,6 +11,7 @@ export interface OfficeVisualFootprint {
 export interface OfficeVisualPlacedItem {
   readonly itemId: string;
   readonly visualKey: string;
+  readonly fixtureRole?: 'founder-workstation';
   readonly origin: OfficeVisualTile;
   readonly footprint: OfficeVisualFootprint;
 }
@@ -23,22 +24,45 @@ export type CharacterVisualState = typeof CHARACTER_VISUAL_STATES[number];
 
 export interface AmbientCharacterProjection {
   readonly id: string;
-  readonly kind: 'founder' | 'researcher';
+  readonly kind: 'researcher';
   readonly tile: OfficeVisualTile;
   readonly direction: CharacterVisualDirection;
   readonly state: CharacterVisualState;
 }
 
-export interface AmbientDecorProjection {
-  readonly visualKey: 'personal-pc-station';
-  readonly origin: OfficeVisualTile;
-  readonly footprint: OfficeVisualFootprint;
-}
-
 export interface AmbientOfficeProjection {
-  readonly decor: AmbientDecorProjection | null;
   readonly characters: readonly AmbientCharacterProjection[];
 }
+
+export interface FounderWorkstationActorProjection {
+  readonly workstationItemId: string;
+  readonly actorId: 'founder';
+  readonly kind: 'founder';
+  readonly stationOrigin: OfficeVisualTile;
+  readonly orientation: ResearchSeatVisualOrientation;
+  readonly state: 'work';
+}
+
+export interface FounderWorkstationActorAttachment {
+  readonly offset1x: readonly [number, number];
+  readonly displayOrigin1x: readonly [number, number];
+  readonly direction: CharacterVisualDirection;
+  readonly state: 'work';
+}
+
+export interface FounderWorkstationActorPresentation {
+  readonly direction: CharacterVisualDirection;
+  readonly state: 'work';
+  readonly worldPosition: OfficeVisualTile;
+  readonly worldDepthAnchor: OfficeVisualTile;
+  readonly nativeDisplayOrigin: readonly [number, number];
+  readonly nativeHitArea: CharacterHitArea;
+  readonly displayScale: 1 | 0.5;
+}
+
+export type FounderWorkstationCompositionEntry<TFurniture, TActor> =
+  | { readonly kind: 'furniture'; readonly component: 'static' | 'chair-in'; readonly value: TFurniture }
+  | { readonly kind: 'external-actor'; readonly component: 'founder'; readonly value: TActor };
 
 export interface ServerModuleProjection {
   readonly serverItemId: string;
@@ -105,15 +129,6 @@ export const FIRST_PASS_RESEARCH_SEAT_ACTOR_CONFIG = {
   },
 } as const;
 
-const PERSONAL_PC_FOOTPRINT: OfficeVisualFootprint = { width: 2, height: 2 };
-const HOME_DECOR_CANDIDATES: readonly OfficeVisualTile[] = [
-  { x: 0, y: 0 },
-  { x: 3, y: 0 },
-  { x: 0, y: 3 },
-  { x: 3, y: 3 },
-  { x: 2, y: 1 },
-];
-
 const SERVER_MODULES_PER_COLUMN = 10;
 const SERVER_MODULE_FRONT_OFFSET_X = 4;
 const SERVER_MODULE_FRONT_OFFSET_Y = -55;
@@ -143,8 +158,8 @@ export function findSafeFootprintOrigin(input: {
 }
 
 /**
- * First-pass ambient staging. It is deliberately deterministic and remains a
- * transient view projection so future authored layouts can replace it safely.
+ * Ambient staging for unassigned researchers. The founder is never projected
+ * as a standing ambient actor; the fixed founder workstation owns that actor.
  */
 export function createAmbientOfficeProjection(input: {
   readonly facilityVisualKey: string;
@@ -155,31 +170,15 @@ export function createAmbientOfficeProjection(input: {
     readonly assignment: { readonly seatItemId: string } | null;
   }[];
 }): AmbientOfficeProjection {
-  const decorOrigin = input.facilityVisualKey === 'home'
-    ? findSafeFootprintOrigin({
-        floorTiles: input.floorTiles,
-        occupiedItems: input.placedItems,
-        footprint: PERSONAL_PC_FOOTPRINT,
-        candidates: HOME_DECOR_CANDIDATES,
-      })
-    : null;
-  const decor: AmbientDecorProjection | null = decorOrigin === null
-    ? null
-    : { visualKey: 'personal-pc-station', origin: decorOrigin, footprint: PERSONAL_PC_FOOTPRINT };
-
   const occupiedItems: Pick<OfficeVisualPlacedItem, 'origin' | 'footprint'>[] = [
     ...input.placedItems,
-    ...(decor === null ? [] : [{ origin: decor.origin, footprint: decor.footprint }]),
   ];
   const characterCandidates = createCharacterCandidateTiles(input.floorTiles);
-  const visiblePeople = [
-    { id: 'founder', kind: 'founder' as const },
-    ...input.researchers
-      .filter((researcher) => researcher.assignment === null)
-      .slice()
-      .sort((left, right) => compareStableId(left.id, right.id))
-      .map((researcher) => ({ id: researcher.id, kind: 'researcher' as const })),
-  ];
+  const visiblePeople = input.researchers
+    .filter((researcher) => researcher.assignment === null)
+    .slice()
+    .sort((left, right) => compareStableId(left.id, right.id))
+    .map((researcher) => ({ id: researcher.id, kind: 'researcher' as const }));
   const characters: AmbientCharacterProjection[] = [];
 
   for (const [index, person] of visiblePeople.entries()) {
@@ -199,7 +198,65 @@ export function createAmbientOfficeProjection(input: {
     });
   }
 
-  return { decor, characters };
+  return { characters };
+}
+
+/** Maps the data-authored founder fixture to its single persistent work actor. */
+export function createFounderWorkstationActorProjection(input: {
+  readonly placedItems: readonly (OfficeVisualPlacedItem & {
+    readonly orientation: ResearchSeatVisualOrientation;
+  })[];
+}): FounderWorkstationActorProjection | null {
+  const workstations = input.placedItems.filter((item) => item.fixtureRole === 'founder-workstation');
+  if (workstations.length > 1) {
+    throw new Error('A facility cannot project more than one founder workstation.');
+  }
+  const workstation = workstations[0];
+  if (workstation === undefined) return null;
+  return {
+    workstationItemId: workstation.itemId,
+    actorId: 'founder',
+    kind: 'founder',
+    stationOrigin: workstation.origin,
+    orientation: workstation.orientation,
+    state: 'work',
+  };
+}
+
+export function createFounderWorkstationActorPresentation(
+  stationWorldPosition: OfficeVisualTile,
+  attachment: FounderWorkstationActorAttachment,
+  framePixels1x: readonly [number, number],
+  pixelScale: 1 | 2,
+): FounderWorkstationActorPresentation {
+  const worldPosition = {
+    x: stationWorldPosition.x + attachment.offset1x[0],
+    y: stationWorldPosition.y + attachment.offset1x[1],
+  };
+  return {
+    direction: attachment.direction,
+    state: attachment.state,
+    worldPosition,
+    worldDepthAnchor: worldPosition,
+    nativeDisplayOrigin: [
+      attachment.displayOrigin1x[0] * pixelScale,
+      attachment.displayOrigin1x[1] * pixelScale,
+    ],
+    nativeHitArea: createCharacterHitArea(framePixels1x, pixelScale),
+    displayScale: pixelScale === 1 ? 1 : 0.5,
+  };
+}
+
+export function createFounderWorkstationComposition<TFurniture, TActor>(
+  staticLayer: { readonly component: 'static'; readonly value: TFurniture },
+  chairLayer: { readonly component: 'chair-in'; readonly value: TFurniture },
+  actor: TActor,
+): readonly FounderWorkstationCompositionEntry<TFurniture, TActor>[] {
+  return [
+    { kind: 'furniture', component: staticLayer.component, value: staticLayer.value },
+    { kind: 'external-actor', component: 'founder', value: actor },
+    { kind: 'furniture', component: chairLayer.component, value: chairLayer.value },
+  ];
 }
 
 export function createCharacterAnimationKey(

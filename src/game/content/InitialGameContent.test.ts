@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { advanceResearch, createResearchState, startResearch } from '../domain/Research';
 import { createModelGraphState, getModelGraphDisplay } from '../domain/ModelGraph';
+import { createWorkforceState } from '../domain/Workforce';
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
+  INITIAL_COST_CATALOG,
   INITIAL_FACILITY_CATALOG,
   INITIAL_LOAN_CATALOG,
   INITIAL_MODEL_BLOCK_CATALOG,
   INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   INITIAL_RESEARCH_CATALOG,
   INITIAL_SERVER_CATALOG,
+  INITIAL_GAME_SETUP,
   INITIAL_WORKFORCE_CATALOG,
 } from './InitialGameContent';
 
@@ -30,6 +33,14 @@ describe('initial game content', () => {
     expect(facilities.every((facility) => facility.floorTiles.length > 0
       && typeof facility.label === 'string'
       && facility.label.trim() !== '')).toBe(true);
+    expect(facilities.every((facility) => facility.backgroundGradient !== undefined)).toBe(true);
+    expect(new Set(facilities.map((facility) => JSON.stringify(facility.backgroundGradient))).size).toBe(facilities.length);
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById.home?.backgroundGradient).toEqual({
+      topLeft: 0x263b40,
+      topRight: 0x3f554d,
+      bottomLeft: 0x55483f,
+      bottomRight: 0x765342,
+    });
 
     expect(rackItems).toHaveLength(4);
     expect(racks).toHaveLength(4);
@@ -94,6 +105,9 @@ describe('initial game content', () => {
       && definition.monthlySalary.min > 0
       && definition.monthlySalary.max >= definition.monthlySalary.min
       && INITIAL_WORKFORCE_CATALOG.costs.amountsByContentId[definition.hiringCostContentId] !== undefined)).toBe(true);
+    expect(INITIAL_WORKFORCE_CATALOG.guaranteedInitialCandidateRanks).toEqual([1]);
+    expect(createWorkforceState(INITIAL_WORKFORCE_CATALOG, () => 0.999999).recruitment.candidates
+      .map((candidate) => candidate.rank)).toEqual([1, 5, 5]);
   });
 
   it('keeps the approved research seat identity and a rotation-invariant 2 by 2 logical footprint', () => {
@@ -111,6 +125,42 @@ describe('initial game content', () => {
       workforceEffect: { type: 'research-seat' },
     });
     expect({ width: seat?.footprint?.height, height: seat?.footprint?.width }).toEqual(seat?.footprint);
+  });
+
+  it('defines the home personal PC desk and fixed starter fixtures without granting a server', () => {
+    expect(INITIAL_FACILITY_CATALOG.inventoryItemsById['personal-pc-desk']).toMatchObject({
+      id: 'personal-pc-desk',
+      label: '개인 PC 책상',
+      kind: 'furniture',
+      visualKey: 'personal-pc-desk',
+      footprint: { width: 2, height: 2 },
+      fixtureRole: 'founder-workstation',
+    });
+    expect(INITIAL_FACILITY_CATALOG.inventoryItemsById['personal-pc-desk']?.purchaseCostContentId).toBeUndefined();
+    expect(INITIAL_GAME_SETUP.startingPlacedItems).toEqual([
+      {
+        itemId: 'home-personal-pc-desk',
+        definitionId: 'personal-pc-desk',
+        facilityId: 'home',
+        origin: { x: 0, y: 0 },
+        orientation: 'o000',
+        placementPolicy: 'fixed',
+      },
+      {
+        itemId: 'home-compact-rack',
+        definitionId: 'compact-rack',
+        facilityId: 'home',
+        origin: { x: 0, y: 2 },
+        orientation: 'o000',
+        placementPolicy: 'fixed',
+      },
+    ]);
+    const [desk, rack] = INITIAL_GAME_SETUP.startingPlacedItems;
+    expect(desk?.origin.x).toBe(0);
+    expect(rack?.origin.y).toBe((desk?.origin.y ?? 0) + 2);
+    expect((rack?.origin.x ?? 0) - (rack?.origin.y ?? 0)).toBeLessThan(
+      (desk?.origin.x ?? 0) - (desk?.origin.y ?? 0),
+    );
   });
 
   it('keeps thirty-two editable main, auxiliary, and socket block definitions', () => {
@@ -143,6 +193,134 @@ describe('initial game content', () => {
       id: 'singularity',
       phase: 'singularity',
       branch: 'singularity',
+    });
+  });
+
+  it('organizes the research graph into an eleven-level common trunk, three main lanes, and five optional cross nodes', () => {
+    const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
+    const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
+    const depths = new Map<string, number>();
+    const getDepth = (id: string): number => {
+      const cached = depths.get(id);
+      if (cached !== undefined) return cached;
+      const prerequisites = byId[id]?.prerequisiteIds ?? [];
+      const depth = prerequisites.length === 0 ? 0 : Math.max(...prerequisites.map(getDepth)) + 1;
+      depths.set(id, depth);
+      return depth;
+    };
+    definitions.forEach((definition) => getDepth(definition.id));
+    const levelCounts = Array.from({ length: Math.max(...depths.values()) + 1 }, (_, depth) => (
+      definitions.filter((definition) => depths.get(definition.id) === depth).length
+    ));
+
+    expect(levelCounts).toEqual([1, 4, 3, 3, 3, 3, 4, 4, 4, 5, 1]);
+    expect(Math.max(...levelCounts)).toBe(5);
+    expect(definitions.filter((definition) => definition.prerequisiteIds.length === 0).map((definition) => definition.id)).toEqual(['tutorial-basic']);
+    expect(depths.get('singularity')).toBe(levelCounts.length - 1);
+    const nonIncreasingConnections = definitions.flatMap((definition) => definition.prerequisiteIds.flatMap((id) => {
+      const prerequisite = byId[id]!;
+      const prerequisiteCost = INITIAL_COST_CATALOG.amountsByContentId[prerequisite.costContentId]!;
+      const definitionCost = INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!;
+      return prerequisite.requiredResearchPoints < definition.requiredResearchPoints && prerequisiteCost < definitionCost
+        ? []
+        : [`${id}->${definition.id}`];
+    }));
+    expect(nonIncreasingConnections).toEqual([]);
+    const requiredForSingularity = new Set<string>();
+    const includePrerequisites = (id: string): void => {
+      if (requiredForSingularity.has(id)) return;
+      requiredForSingularity.add(id);
+      byId[id]?.prerequisiteIds.forEach(includePrerequisites);
+    };
+    includePrerequisites('singularity');
+    expect(requiredForSingularity.size).toBe(30);
+    expect(definitions.filter((definition) => !requiredForSingularity.has(definition.id)).map((definition) => definition.id).sort()).toEqual([
+      'aligned-agents',
+      'efficient-retrieval',
+      'scalable-context',
+      'sparse-alignment',
+      'verified-inference',
+    ]);
+    expect(byId['production-mastery']).toMatchObject({ branch: 'efficiency', prerequisiteIds: ['elastic-inference'] });
+    expect(byId['alignment-mastery']).toMatchObject({ branch: 'trust', prerequisiteIds: ['trustworthy-service'] });
+    expect(byId['intelligence-mastery']).toMatchObject({ branch: 'scale', prerequisiteIds: ['frontier-intelligence'] });
+    expect(byId['scalable-context']?.prerequisiteIds).toEqual(['distributed-serving', 'long-context']);
+    expect(byId['efficient-retrieval']?.prerequisiteIds).toEqual(['response-cache', 'retrieval-grounding']);
+    expect(byId['verified-inference']?.prerequisiteIds).toEqual(['batched-inference', 'human-feedback-alignment', 'efficient-retrieval']);
+    expect(byId['sparse-alignment']?.prerequisiteIds).toEqual(['constitutional-alignment', 'mixture-of-experts', 'verified-inference']);
+    expect(byId['aligned-agents']?.prerequisiteIds).toEqual(['trustworthy-service', 'autonomous-reasoning']);
+  });
+
+  it('keeps the approved research point cadence and reduced cash-cost ladder', () => {
+    const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
+    const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
+    const depths = new Map<string, number>();
+    const getDepth = (id: string): number => {
+      const cached = depths.get(id);
+      if (cached !== undefined) return cached;
+      const prerequisites = byId[id]?.prerequisiteIds ?? [];
+      const depth = prerequisites.length === 0 ? 0 : Math.max(...prerequisites.map(getDepth)) + 1;
+      depths.set(id, depth);
+      return depth;
+    };
+    definitions.forEach((definition) => getDepth(definition.id));
+    const researchPointsByDepth = Array.from({ length: 11 }, (_, depth) => (
+      definitions.filter((definition) => depths.get(definition.id) === depth)
+        .map((definition) => definition.requiredResearchPoints)
+        .sort((left, right) => left - right)
+    ));
+    expect(researchPointsByDepth).toEqual([
+      [24],
+      [384, 432, 480, 528],
+      [720, 720, 720],
+      [1_320, 1_320, 1_320],
+      [2_016, 2_016, 2_016],
+      [2_880, 2_880, 2_880],
+      [4_056, 4_056, 4_056, 4_056],
+      [5_376, 5_376, 5_376, 5_376],
+      [7_680, 7_680, 7_680, 7_680],
+      [10_368, 10_368, 10_368, 10_368, 10_368],
+      [14_400],
+    ]);
+    expect(Object.fromEntries(definitions.map((definition) => [
+      definition.id,
+      INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId],
+    ]))).toEqual({
+      'tutorial-basic': 100,
+      'data-foundations': 600,
+      'serving-foundations': 700,
+      'evaluation-foundations': 800,
+      'scaling-foundations': 900,
+      'compact-inference': 1_100,
+      'curated-training-data': 1_300,
+      'transformer-scaling': 1_500,
+      'quantized-serving': 1_800,
+      'systematic-evaluation': 2_000,
+      'long-context': 2_200,
+      'response-cache': 2_600,
+      'instruction-tuning': 2_900,
+      'dense-scaling': 3_300,
+      'distributed-serving': 4_200,
+      'human-feedback-alignment': 4_800,
+      'mixture-of-experts': 5_500,
+      'batched-inference': 6_000,
+      'retrieval-grounding': 6_500,
+      'multimodal-reasoning': 7_000,
+      'scalable-context': 7_500,
+      'speculative-decoding': 8_000,
+      'constitutional-alignment': 8_500,
+      'autonomous-reasoning': 9_000,
+      'efficient-retrieval': 9_500,
+      'elastic-inference': 12_000,
+      'trustworthy-service': 13_000,
+      'frontier-intelligence': 15_000,
+      'verified-inference': 16_000,
+      'production-mastery': 25_000,
+      'alignment-mastery': 27_000,
+      'intelligence-mastery': 32_000,
+      'sparse-alignment': 20_000,
+      'aligned-agents': 22_000,
+      'singularity': 60_000,
     });
   });
 

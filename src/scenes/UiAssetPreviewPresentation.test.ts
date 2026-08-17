@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
 import {
   FACILITY_TILE_FRAME_NAMES,
+  FACILITY_TILE_FRONT_FRAME_NAMES,
+  FACILITY_TILE_REAR_FRAME_NAMES,
   type FacilityTileAtlasPackage,
 } from '../game/assets/FacilityTileAtlasPackage';
 import type { ParsedStandaloneRuntimePackages } from '../game/assets/StandaloneRuntimePackages';
+import { parsePersonalPcDeskPackage } from '../game/assets/PersonalPcDeskPackage';
 import type { RuntimeImagePointer, RuntimeOrientationMetadata } from '../game/assets/RuntimeAssetContract';
 import type { VisualProductionPackage, VisualProductionRepresentation } from '../game/assets/VisualProductionPackage';
 import {
@@ -15,6 +18,7 @@ import {
   createServerCardPreview,
   type UiAssetPreviewPackages,
 } from './UiAssetPreviewPresentation';
+import personalPcDeskManifestRaw from '../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
 
 describe('UI asset preview presentation', () => {
   it('resolves facility, rack, and server visual keys into contained card previews at the selected resolution', () => {
@@ -51,6 +55,12 @@ describe('UI asset preview presentation', () => {
         { textureKey: 'bridge::chair-in::o000::1x' },
       ],
     });
+    expect(createEquipmentCardPreview(runtimePackages, 'personal-pc-desk', '2x', bounds)).toMatchObject({
+      layers: [
+        { textureKey: 'llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::static::2x' },
+        { textureKey: 'llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::chair-in::2x' },
+      ],
+    });
     expect(createEquipmentCardPreview(runtimePackages, 'sofa', '2x', bounds)?.layers[0]?.textureKey).toBe('standalone::sofa::o000::2x');
     expect(createRackCardPreview(runtimePackages, 'compact-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('standalone::compact-rack::o000::1x');
     expect(createEquipmentCardPreview(runtimePackages, 'basic-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('rack-basic-1x');
@@ -58,7 +68,7 @@ describe('UI asset preview presentation', () => {
   });
 
   it('safely omits previews when the matching runtime package is unavailable', () => {
-    const emptyPackages: UiAssetPreviewPackages = { facilityTiles: null, visualProduction: null, researchSeat: null, standalone: null };
+    const emptyPackages: UiAssetPreviewPackages = { facilityTiles: null, visualProduction: null, researchSeat: null, standalone: null, personalPcDesk: null };
     expect(createRackCardPreview(emptyPackages, 'compact-rack', '1x', { x: 0, y: 0, width: 64, height: 56 })).toBeNull();
     expect(createFacilityCardPreview(emptyPackages, 'home', '1x', { x: 0, y: 0, width: 64, height: 56 })).toBeNull();
     expect(createEquipmentCardPreview(emptyPackages, 'research-seat', '1x', { x: 0, y: 0, width: 64, height: 56 }, 'research-seat-empty')).toBeNull();
@@ -86,37 +96,73 @@ function makeRuntimePackages(): UiAssetPreviewPackages {
     visualProduction: makePackage(),
     researchSeat: makeResearchSeatPackage(),
     standalone: makeStandalonePackages(),
+    personalPcDesk: parsePersonalPcDeskPackage(JSON.parse(personalPcDeskManifestRaw) as unknown),
   };
 }
 
 function makeFacilityTilePackage(): FacilityTileAtlasPackage {
   const frames = Object.fromEntries(FACILITY_TILE_FRAME_NAMES.map((frameName, index) => [frameName, {
-    x: (index % 3) * 160,
-    y: Math.floor(index / 3) * 160,
+    x: (index % 4) * 160,
+    y: Math.floor(index / 4) * 160,
     width: 160,
     height: 160,
   }])) as FacilityTileAtlasPackage['atlases'][number]['representations'][number]['frames'];
   const frames2x = Object.fromEntries(FACILITY_TILE_FRAME_NAMES.map((frameName, index) => [frameName, {
-    x: (index % 3) * 320,
-    y: Math.floor(index / 3) * 320,
+    x: (index % 4) * 320,
+    y: Math.floor(index / 4) * 320,
     width: 320,
     height: 320,
   }])) as FacilityTileAtlasPackage['atlases'][number]['representations'][number]['frames'];
   const asset = {
     visualKey: 'home' as const,
     stableAssetId: 'facility-atlas/home' as const,
+    layoutStyle: {
+      variantSeed: 'home',
+      floorFrames: ['floor-a', 'floor-b', 'floor-cable'] as const,
+      floorVariantBlockSize: [2, 2] as const,
+      rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'] as const,
+      rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'] as const,
+      rearCornerFrame: 'rear-corner' as const,
+      rightWallCenterWindowFrames: ['rear-window-y-left', 'rear-window-y-right'] as const,
+    },
     representations: [
-      { resolution: '1x' as const, pixelScale: 1 as const, textureKey: 'facility-atlas-home-1x', imageUrl: '/home-1x.png', atlasUrl: '/home-1x.atlas.json', imageSha256: '1'.repeat(64), atlasSha256: '2'.repeat(64), dimensions: [480, 480] as const, frames },
-      { resolution: '2x' as const, pixelScale: 2 as const, textureKey: 'facility-atlas-home-2x', imageUrl: '/home-2x.png', atlasUrl: '/home-2x.atlas.json', imageSha256: '3'.repeat(64), atlasSha256: '4'.repeat(64), dimensions: [960, 960] as const, frames: frames2x },
+      { resolution: '1x' as const, pixelScale: 1 as const, textureKey: 'facility-atlas-home-1x', imageUrl: '/home-1x.png', atlasUrl: '/home-1x.atlas.json', imageSha256: '1'.repeat(64), atlasSha256: '2'.repeat(64), dimensions: [640, 640] as const, frames },
+      { resolution: '2x' as const, pixelScale: 2 as const, textureKey: 'facility-atlas-home-2x', imageUrl: '/home-2x.png', atlasUrl: '/home-2x.atlas.json', imageSha256: '3'.repeat(64), atlasSha256: '4'.repeat(64), dimensions: [1280, 1280] as const, frames: frames2x },
     ] as const,
   };
   return {
     schemaVersion: '1.0.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r01',
+    packageRevision: 'facility-tile-atlas-r05',
     status: 'first-pass-integrated',
     authoritySha256: '5'.repeat(64),
-    projection: { tileBasis1x: [64, 32], sourceBasis1x: [[32, -16], [-32, -16]], runtimeBasis1x: [[32, 16], [-32, 16]], framePixels1x: [160, 160], origin1x: [80, 115.27], bodyShadowBaked: false },
+    projection: {
+      tileBasis1x: [64, 32],
+      sourceBasis1x: [[32, -16], [-32, -16]],
+      runtimeBasis1x: [[32, 16], [-32, 16]],
+      framePixels1x: [160, 160],
+      origin1x: [80, 115.27],
+      bodyShadowBaked: false,
+      visualMetrics: {
+        homeWallHeightWorld: 2.4,
+        characterStandingHeightWorld: 2.0412414523193148,
+        homeWallToCharacterRatio: 1.1757550765359257,
+        homeWallProjectedVerticalRise1x: 94.06040612287404,
+      },
+      materialRoles: {
+        exposedBase: {
+          id: 'exposed-base',
+          paletteKey: 'near-black-graphite',
+          paletteHex: '#030405',
+          targetParts: ['floor-base', 'front-plinth-body'],
+        },
+      },
+      surfaceOwnership: {
+        floor: 'exclusive-composited',
+        rear: { strategy: 'under-floor-composite', frames: FACILITY_TILE_REAR_FRAME_NAMES },
+        front: { strategy: 'alpha-disjoint-world-depth', frames: FACILITY_TILE_FRONT_FRAME_NAMES },
+      },
+    },
     atlases: [asset],
     atlasesByVisualKey: { home: asset },
   } as unknown as FacilityTileAtlasPackage;
@@ -226,6 +272,7 @@ function runtimeMetadata(canvasPixels1x: readonly [number, number], orientation:
     canvasPixels1x,
     pixelAuthoritativeOrigin1x: [canvasPixels1x[0] / 2, canvasPixels1x[1] / 2],
     runtimeFootprintPolygon1x: [[0, 0], [1, 0], [1, 1]],
+    visibleBoundsPixels1x: { x: 0, y: 0, width: canvasPixels1x[0], height: canvasPixels1x[1] },
     hitPolygonPixels1x: [[0, 0], [1, 0], [1, 1]],
     depthAnchorPixels1x: [1, 1],
     occlusion: { strategy: 'single-anchor', anchors: [{ id: 'fixture', pixels1x: [1, 1] }] },

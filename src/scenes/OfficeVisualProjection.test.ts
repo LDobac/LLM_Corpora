@@ -7,7 +7,10 @@ import {
   createAssignedResearchSeatActorProjections,
   createCharacterHitArea,
   createCharacterAnimationKey,
+  createFounderWorkstationActorPresentation,
+  createFounderWorkstationComposition,
   createProductionPlaceableProjection,
+  createFounderWorkstationActorProjection,
   createResearchSeatActorPresentation,
   createServerModuleProjections,
   findSafeFootprintOrigin,
@@ -28,25 +31,33 @@ describe('office visual projection', () => {
     })).toEqual({ x: 2, y: 1 });
   });
 
-  it('adds the first-pass personal PC decor only to a home facility with a safe 2x2 origin', () => {
-    const home = createAmbientOfficeProjection({
+  it('binds the founder to the fixed workstation instead of creating projection-only PC decor', () => {
+    const placedItems = [{
+      itemId: 'home-personal-pc-desk',
+      visualKey: 'personal-pc-desk',
+      fixtureRole: 'founder-workstation' as const,
+      origin: { x: 0, y: 0 },
+      orientation: 'o090' as const,
+      footprint: { width: 2, height: 2 },
+    }];
+
+    expect(createFounderWorkstationActorProjection({ placedItems })).toEqual({
+      workstationItemId: 'home-personal-pc-desk',
+      actorId: 'founder',
+      kind: 'founder',
+      stationOrigin: { x: 0, y: 0 },
+      orientation: 'o090',
+      state: 'work',
+    });
+    expect(createAmbientOfficeProjection({
       facilityVisualKey: 'home',
       floorTiles: rectangularTiles(6, 5),
-      placedItems: [{ itemId: 'seat-1', visualKey: 'research-seat', origin: { x: 0, y: 0 }, footprint: { width: 2, height: 2 } }],
+      placedItems,
       researchers: [],
-    });
-    const office = createAmbientOfficeProjection({
-      facilityVisualKey: 'starter-office',
-      floorTiles: rectangularTiles(10, 8),
-      placedItems: [],
-      researchers: [],
-    });
-
-    expect(home.decor).toEqual({ visualKey: 'personal-pc-station', origin: { x: 3, y: 0 }, footprint: { width: 2, height: 2 } });
-    expect(office.decor).toBeNull();
+    })).toEqual({ characters: [] });
   });
 
-  it('projects the founder and unassigned researchers deterministically without duplicating Bridge-assigned actors', () => {
+  it('projects only unassigned researchers deterministically without duplicating seated actors', () => {
     const input = {
       facilityVisualKey: 'home',
       floorTiles: rectangularTiles(6, 5),
@@ -62,9 +73,9 @@ describe('office visual projection', () => {
     const second = createAmbientOfficeProjection(input);
 
     expect(first).toEqual(second);
-    expect(first.characters.map((character) => character.id)).toEqual(['founder', 'researcher-b', 'researcher-z']);
-    expect(first.characters.map((character) => character.state)).toEqual(['idle', 'walk', 'idle']);
-    expect(new Set(first.characters.map((character) => `${character.tile.x}:${character.tile.y}`)).size).toBe(3);
+    expect(first.characters.map((character) => character.id)).toEqual(['researcher-b', 'researcher-z']);
+    expect(first.characters.map((character) => character.state)).toEqual(['idle', 'walk']);
+    expect(new Set(first.characters.map((character) => `${character.tile.x}:${character.tile.y}`)).size).toBe(2);
     expect(first.characters.every((character) => !(
       character.tile.x < 2 && character.tile.y < 2
     ))).toBe(true);
@@ -78,7 +89,52 @@ describe('office visual projection', () => {
       researchers: [{ id: 'researcher-remote', assignment: { seatItemId: 'remote-seat' } }],
     });
 
-    expect(projection.characters.map((character) => character.id)).toEqual(['founder']);
+    expect(projection.characters).toEqual([]);
+  });
+
+  it('rejects more than one founder workstation projection', () => {
+    expect(() => createFounderWorkstationActorProjection({
+      placedItems: [
+        { itemId: 'desk-a', visualKey: 'desk', fixtureRole: 'founder-workstation', origin: { x: 0, y: 0 }, orientation: 'o090', footprint: { width: 2, height: 2 } },
+        { itemId: 'desk-b', visualKey: 'desk', fixtureRole: 'founder-workstation', origin: { x: 2, y: 0 }, orientation: 'o090', footprint: { width: 2, height: 2 } },
+      ],
+    })).toThrow(/more than one founder workstation/i);
+  });
+
+  it('keeps the founder work attachment identical across 1x and 2x', () => {
+    const attachment = {
+      offset1x: [2, 13] as const,
+      displayOrigin1x: [64, 112] as const,
+      direction: 'left' as const,
+      state: 'work' as const,
+    };
+
+    expect(createFounderWorkstationActorPresentation(
+      { x: 320, y: 180 }, attachment, [128, 128], 1,
+    )).toEqual({
+      direction: 'left', state: 'work', worldPosition: { x: 322, y: 193 },
+      worldDepthAnchor: { x: 322, y: 193 }, nativeDisplayOrigin: [64, 112],
+      nativeHitArea: { x: 40, y: 18, width: 48, height: 102 }, displayScale: 1,
+    });
+    expect(createFounderWorkstationActorPresentation(
+      { x: 320, y: 180 }, attachment, [128, 128], 2,
+    )).toEqual({
+      direction: 'left', state: 'work', worldPosition: { x: 322, y: 193 },
+      worldDepthAnchor: { x: 322, y: 193 }, nativeDisplayOrigin: [128, 224],
+      nativeHitArea: { x: 80, y: 36, width: 96, height: 204 }, displayScale: 0.5,
+    });
+  });
+
+  it('composes the founder between the workstation body and inner chair', () => {
+    expect(createFounderWorkstationComposition(
+      { component: 'static', value: 'desk' },
+      { component: 'chair-in', value: 'chair' },
+      'founder',
+    )).toEqual([
+      { kind: 'furniture', component: 'static', value: 'desk' },
+      { kind: 'external-actor', component: 'founder', value: 'founder' },
+      { kind: 'furniture', component: 'chair-in', value: 'chair' },
+    ]);
   });
 
   it('projects each domain-assigned researcher exactly once at a research seat', () => {

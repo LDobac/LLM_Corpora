@@ -9,7 +9,7 @@ import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOper
 import { advancePromotionCampaign, getCampaignPromotionBonus, type PromotionCampaignCatalog } from './PromotionCampaign';
 import { advanceCompanyContracts, getCompanyContractReservation, type CompanyContractCatalog } from './CompanyContracts';
 import { getMonthlyUpkeep, settleEconomyForDate, type LoanCatalog } from './Economy';
-import { SINGULARITY_RESEARCH_ID } from './GameCompletion';
+import { SINGULARITY_RESEARCH_ID, startSingularityEnding } from './GameCompletion';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
@@ -129,15 +129,11 @@ export function executeGameSimulationCommand(
     });
     if (!singularityWasCompleted && research.completedResearchIds.includes(SINGULARITY_RESEARCH_ID)) {
       return {
-        state: {
+        state: startSingularityEnding({
           ...state,
-          status: 'ending',
-          endReason: 'singularity',
           time: {
             ...state.time,
-            speed: 0,
             elapsedGameHours: state.time.elapsedGameHours + processedSimulationTicks,
-            elapsedGameHourProgressNanoseconds: 0,
           },
           research,
           customers,
@@ -145,7 +141,7 @@ export function executeGameSimulationCommand(
           promotionCampaign,
           companyContracts,
           economy,
-        },
+        }),
         events: [
           ...timeResult.events.slice(0, eventIndex + 1),
           { type: 'ending-started', researchId: SINGULARITY_RESEARCH_ID },

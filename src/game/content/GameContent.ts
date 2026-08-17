@@ -1,7 +1,7 @@
 import type { CompanyContractCatalog } from '../domain/CompanyContracts';
 import type { CostCatalog } from '../domain/CostCatalog';
 import type { GeneralCustomerCatalog } from '../domain/CustomerOperations';
-import type { FacilityCatalog } from '../domain/Facilities';
+import { getOrientedFootprint, type FacilityCatalog, type FurnitureOrientation, type PlacementPolicy, type TileCoordinate } from '../domain/Facilities';
 import type { LoanCatalog } from '../domain/Economy';
 import type { ModelBlockCatalog, ModelBlockDefinition } from '../domain/ModelGraph';
 import type { PromotionCampaignCatalog } from '../domain/PromotionCampaign';
@@ -18,6 +18,14 @@ export interface InitialGameSetupDefinition {
     readonly type: 'personal-pc';
     readonly facilityId: string;
     readonly sellable: false;
+  }[];
+  readonly startingPlacedItems: readonly {
+    readonly itemId: string;
+    readonly definitionId: string;
+    readonly facilityId: string;
+    readonly origin: TileCoordinate;
+    readonly orientation: FurnitureOrientation;
+    readonly placementPolicy: PlacementPolicy;
   }[];
 }
 
@@ -52,6 +60,10 @@ export function createGameContent(input: GameContent): GameContent {
       ...input.setup,
       founder: Object.freeze({ ...input.setup.founder }),
       startingEquipment: Object.freeze(input.setup.startingEquipment.map((equipment) => Object.freeze({ ...equipment }))),
+      startingPlacedItems: Object.freeze(input.setup.startingPlacedItems.map((item) => Object.freeze({
+        ...item,
+        origin: Object.freeze({ ...item.origin }),
+      }))),
     }),
   });
 }
@@ -59,6 +71,7 @@ export function createGameContent(input: GameContent): GameContent {
 function validatePresentation(facilities: FacilityCatalog): void {
   for (const facility of Object.values(facilities.facilitiesById)) {
     if (facility.label === undefined) throw new Error(`Missing label for facility '${facility.id}'.`);
+    if (facility.backgroundGradient === undefined) throw new Error(`Missing background gradient for facility '${facility.id}'.`);
   }
   for (const item of Object.values(facilities.inventoryItemsById)) {
     if (item.label === undefined) throw new Error(`Missing label for item '${item.id}'.`);
@@ -77,6 +90,64 @@ function validateSetup(setup: InitialGameSetupDefinition, facilities: FacilityCa
     if (equipment.id.trim() === '' || equipmentIds.has(equipment.id)) throw new Error(`Invalid starting equipment '${equipment.id}'.`);
     if (equipment.facilityId !== setup.startingFacilityDefinitionId) throw new Error(`Starting equipment '${equipment.id}' is outside the starting facility.`);
     equipmentIds.add(equipment.id);
+  }
+  validateStartingPlacedItems(setup, facilities);
+}
+
+function validateStartingPlacedItems(setup: InitialGameSetupDefinition, facilities: FacilityCatalog): void {
+  const facility = facilities.facilitiesById[setup.startingFacilityDefinitionId]!;
+  const floorTiles = new Set(facility.floorTiles.map((tile) => `${tile.x},${tile.y}`));
+  const occupiedTiles = new Set<string>();
+  const itemIds = new Set<string>();
+
+  for (const item of setup.startingPlacedItems) {
+    if (item.itemId.trim() === '' || itemIds.has(item.itemId)) throw new Error(`Invalid starting placed item '${item.itemId}'.`);
+    itemIds.add(item.itemId);
+    if (item.facilityId !== setup.startingFacilityDefinitionId) {
+      throw new Error(`Starting placed item '${item.itemId}' is outside the starting facility.`);
+    }
+    const definition = facilities.inventoryItemsById[item.definitionId];
+    if (definition === undefined) throw new Error(`Unknown starting placed item '${item.definitionId}'.`);
+    if (definition.footprint === undefined) throw new Error(`Starting item '${item.itemId}' is not placeable.`);
+    if (item.orientation !== 'o000' && item.orientation !== 'o090') {
+      throw new Error(`Invalid orientation for starting item '${item.itemId}'.`);
+    }
+    if (item.placementPolicy !== 'fixed' && item.placementPolicy !== 'player-managed') {
+      throw new Error(`Invalid placement policy for starting item '${item.itemId}'.`);
+    }
+    if (item.orientation !== 'o000' && definition.kind !== 'furniture') {
+      throw new Error(`Starting item '${item.itemId}' is not rotatable.`);
+    }
+    if (item.placementPolicy === 'fixed' && facility.releasable) {
+      throw new Error(`Fixed starting item '${item.itemId}' requires a non-releasable facility.`);
+    }
+
+    const footprint = getOrientedFootprint(definition.footprint, item.orientation);
+    const itemTiles: string[] = [];
+    for (let y = item.origin.y; y < item.origin.y + footprint.height; y += 1) {
+      for (let x = item.origin.x; x < item.origin.x + footprint.width; x += 1) itemTiles.push(`${x},${y}`);
+    }
+    if (itemTiles.some((tile) => !floorTiles.has(tile))) {
+      throw new Error(`Invalid placement for starting item '${item.itemId}'.`);
+    }
+    if (itemTiles.some((tile) => occupiedTiles.has(tile))) {
+      throw new Error(`Overlapping starting item '${item.itemId}'.`);
+    }
+    for (const tile of itemTiles) occupiedTiles.add(tile);
+  }
+
+  const founderWorkstations = setup.startingPlacedItems.filter((item) => (
+    facilities.inventoryItemsById[item.definitionId]?.fixtureRole === 'founder-workstation'
+  ));
+  if (founderWorkstations.length !== 1) {
+    throw new Error('Starting layout must contain exactly one founder workstation.');
+  }
+  const founderWorkstation = founderWorkstations[0]!;
+  if (founderWorkstation.placementPolicy !== 'fixed') {
+    throw new Error('The founder workstation must be a fixed starting fixture.');
+  }
+  if (founderWorkstation.orientation !== 'o000') {
+    throw new Error('The founder workstation must use canonical o000 orientation.');
   }
 }
 

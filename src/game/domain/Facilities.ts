@@ -14,11 +14,21 @@ export interface TileFootprint {
   readonly height: number;
 }
 
+/** Four-corner color field used to theme the empty space around a facility. */
+export interface FacilityBackgroundGradient {
+  readonly topLeft: number;
+  readonly topRight: number;
+  readonly bottomLeft: number;
+  readonly bottomRight: number;
+}
+
 export interface FacilityDefinition {
   readonly id: string;
   /** UI label. Legacy/test fixtures may omit it and display the stable id. */
   readonly label?: string;
   readonly visualKey: string;
+  /** Production content requires this; lightweight rule-test fixtures may omit it. */
+  readonly backgroundGradient?: FacilityBackgroundGradient;
   readonly releasable: boolean;
   readonly monthlyRent: number;
   readonly floorTiles: readonly TileCoordinate[];
@@ -27,6 +37,8 @@ export interface FacilityDefinition {
 
 export type InventoryItemKind = 'server' | 'server-rack' | 'furniture';
 export type FurnitureOrientation = 'o000' | 'o090';
+export type PlacementPolicy = 'fixed' | 'player-managed';
+export type FixtureRole = 'founder-workstation';
 export const DEFAULT_FURNITURE_ORIENTATION: FurnitureOrientation = 'o000';
 
 export interface InventoryItemRenderDefinition {
@@ -56,6 +68,8 @@ export interface InventoryItemDefinition {
   readonly resaleValue?: number;
   readonly footprint?: TileFootprint;
   readonly workforceEffect?: WorkforceEffectDefinition;
+  /** Optional semantic role consumed by projections without branching on a content id. */
+  readonly fixtureRole?: FixtureRole;
 }
 
 export interface FacilityCatalogInput {
@@ -79,6 +93,8 @@ export interface PlacedInventoryItemState {
   readonly definitionId: string;
   readonly origin: TileCoordinate;
   readonly orientation: FurnitureOrientation;
+  /** Missing values in development saves are treated as player-managed. */
+  readonly placementPolicy?: PlacementPolicy;
 }
 
 export interface FacilityState {
@@ -144,6 +160,7 @@ export type FacilityServerCommandResult =
 export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
   for (const definition of input.facilities) {
     if (definition.label?.trim() === '' || definition.visualKey.trim() === '') throw new Error(`Invalid facility presentation '${definition.id}'.`);
+    if (definition.backgroundGradient !== undefined) validateBackgroundGradient(definition.backgroundGradient, definition.id);
     if (!Number.isFinite(definition.monthlyRent) || definition.monthlyRent < 0) {
       throw new Error(`Invalid monthly rent for facility '${definition.id}'.`);
     }
@@ -171,12 +188,18 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
       }
     }
     validateWorkforceEffect(definition);
+    if (definition.fixtureRole !== undefined && (definition.kind !== 'furniture' || definition.footprint === undefined)) {
+      throw new Error(`Invalid fixture role for item '${definition.id}'.`);
+    }
   }
   return Object.freeze({
     costs,
     facilitiesById: createDefinitionsById(
       input.facilities.map((definition) => ({
         ...definition,
+        ...(definition.backgroundGradient === undefined
+          ? {}
+          : { backgroundGradient: Object.freeze({ ...definition.backgroundGradient }) }),
         floorTiles: Object.freeze(definition.floorTiles.map((tile) => Object.freeze({ ...tile }))),
       })),
     ),
@@ -323,7 +346,7 @@ export function placeInventoryItem(
               ...candidate,
               placedItems: [
                 ...candidate.placedItems,
-                { itemId: item.id, definitionId: item.definitionId, origin: command.origin, orientation },
+                { itemId: item.id, definitionId: item.definitionId, origin: command.origin, orientation, placementPolicy: 'player-managed' },
               ],
             }
           : candidate,
@@ -345,6 +368,9 @@ export function movePlacedInventoryItem(
   const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
   if (facility === undefined || placedItem === undefined || definition?.footprint === undefined || facilityDefinition === undefined) {
     return rejectCommand(state, 'unknown-placed-item');
+  }
+  if (placedItem.placementPolicy === 'fixed') {
+    return rejectCommand(state, 'fixed-item-cannot-be-moved');
   }
   const orientation = placedItem.orientation;
   if (orientation !== DEFAULT_FURNITURE_ORIENTATION && definition.kind !== 'furniture') {
@@ -401,6 +427,9 @@ export function removePlacedInventoryItem(
   const placedItem = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
   if (facility === undefined || placedItem === undefined) {
     return rejectServerCommand(state, operations, workforce, 'unknown-placed-item');
+  }
+  if (placedItem.placementPolicy === 'fixed') {
+    return rejectServerCommand(state, operations, workforce, 'fixed-item-cannot-be-removed');
   }
   if (operations.installedServers.some((server) => server.rackItemId === command.itemId)) {
     return rejectServerCommand(state, operations, workforce, 'rack-has-installed-servers');
@@ -555,6 +584,13 @@ function validateTiles(tiles: readonly TileCoordinate[], label: string): void {
   }
   if (new Set(tiles.map(tileKey)).size !== tiles.length) {
     throw new Error(`Duplicate floor tiles for ${label}.`);
+  }
+}
+
+function validateBackgroundGradient(gradient: FacilityBackgroundGradient, facilityId: string): void {
+  const colors = [gradient.topLeft, gradient.topRight, gradient.bottomLeft, gradient.bottomRight];
+  if (colors.some((color) => !Number.isInteger(color) || color < 0 || color > 0xffffff)) {
+    throw new Error(`Invalid background gradient for facility '${facilityId}'.`);
   }
 }
 

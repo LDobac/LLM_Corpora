@@ -22,6 +22,7 @@ export interface WorkforceCatalog {
   readonly costs: CostCatalog;
   readonly founderResearchPower: number;
   readonly candidateCount: number;
+  readonly guaranteedInitialCandidateRanks: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
   readonly ranksByRank: Readonly<Record<ResearcherRank, ResearcherRankDefinition>>;
 }
@@ -64,12 +65,18 @@ export type WorkforceCashResult =
 export function createWorkforceCatalog(input: {
   readonly founderResearchPower: number;
   readonly candidateCount: number;
+  readonly guaranteedInitialCandidateRanks?: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
   readonly ranks: readonly ResearcherRankDefinition[];
 }, costs: CostCatalog): WorkforceCatalog {
   if (!Number.isFinite(input.founderResearchPower) || input.founderResearchPower <= 0) throw new Error('Invalid founder research power.');
   if (!Number.isInteger(input.candidateCount) || input.candidateCount <= 0) throw new Error('Invalid recruitment candidate count.');
   if (!Number.isInteger(input.rerollCooldownGameHours) || input.rerollCooldownGameHours <= 0) throw new Error('Invalid recruitment reroll cooldown.');
+  const guaranteedInitialCandidateRanks = [...(input.guaranteedInitialCandidateRanks ?? [])];
+  if (guaranteedInitialCandidateRanks.length > input.candidateCount
+    || guaranteedInitialCandidateRanks.some((rank) => !Number.isInteger(rank) || rank < 1 || rank > 5)) {
+    throw new Error('Invalid guaranteed initial candidate ranks.');
+  }
   const ranksByRank = {} as Record<ResearcherRank, ResearcherRankDefinition>;
   for (const definition of input.ranks) {
     if (!Number.isInteger(definition.rank) || definition.rank < 1 || definition.rank > 5 || ranksByRank[definition.rank] !== undefined) throw new Error('Invalid or duplicate researcher rank.');
@@ -90,6 +97,7 @@ export function createWorkforceCatalog(input: {
     costs,
     founderResearchPower: input.founderResearchPower,
     candidateCount: input.candidateCount,
+    guaranteedInitialCandidateRanks: Object.freeze(guaranteedInitialCandidateRanks),
     rerollCooldownGameHours: input.rerollCooldownGameHours,
     ranksByRank: Object.freeze(ranksByRank),
   });
@@ -100,7 +108,7 @@ export function createWorkforceState(catalog: WorkforceCatalog, random: () => nu
     founder: { id: 'founder', researchPower: catalog.founderResearchPower },
     researchers: [],
     recruitment: {
-      candidates: generateCandidates(catalog, 0, random),
+      candidates: generateCandidates(catalog, 0, random, catalog.guaranteedInitialCandidateRanks),
       nextRerollAtElapsedGameHours: catalog.rerollCooldownGameHours,
       nextCandidateSequence: catalog.candidateCount,
     },
@@ -217,10 +225,18 @@ export function getTotalResearchPower(state: WorkforceState, facilities: Facilit
   }, 0);
 }
 
-function generateCandidates(catalog: WorkforceCatalog, sequence: number, random: () => number): readonly RecruitmentCandidate[] {
+function generateCandidates(
+  catalog: WorkforceCatalog,
+  sequence: number,
+  random: () => number,
+  guaranteedRanks: readonly ResearcherRank[] = [],
+): readonly RecruitmentCandidate[] {
   const ranks = Object.values(catalog.ranksByRank).sort((left, right) => left.rank - right.rank);
   return Array.from({ length: catalog.candidateCount }, (_, index) => {
-    const rank = ranks[Math.min(ranks.length - 1, Math.floor(normalizeRandom(random()) * ranks.length))]!;
+    const guaranteedRank = guaranteedRanks[index];
+    const rank = guaranteedRank === undefined
+      ? ranks[Math.min(ranks.length - 1, Math.floor(normalizeRandom(random()) * ranks.length))]!
+      : catalog.ranksByRank[guaranteedRank];
     const salary = rank.monthlySalary.min + Math.floor(normalizeRandom(random()) * (rank.monthlySalary.max - rank.monthlySalary.min + 1));
     return { id: `candidate-${sequence + index}`, rank: rank.rank, researchPower: rank.researchPower, monthlySalary: salary, hiringCostContentId: rank.hiringCostContentId };
   });

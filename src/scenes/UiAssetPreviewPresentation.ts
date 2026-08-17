@@ -12,6 +12,10 @@ import {
   type ParsedStandaloneRuntimePackages,
 } from '../game/assets/StandaloneRuntimePackages';
 import {
+  resolvePersonalPcDeskComposition,
+  type PersonalPcDeskPackage,
+} from '../game/assets/PersonalPcDeskPackage';
+import {
   resolveCharacterProjection,
   resolvePlaceableProjection,
   resolveServerAssetProjection,
@@ -49,6 +53,7 @@ export interface UiAssetPreviewPackages {
   readonly visualProduction: VisualProductionPackage | null;
   readonly researchSeat: ParsedBridgeBayRuntimePackage | null;
   readonly standalone: ParsedStandaloneRuntimePackages | null;
+  readonly personalPcDesk: PersonalPcDeskPackage | null;
 }
 
 export type EquipmentPreviewComposition = 'auto' | 'research-seat-empty';
@@ -114,6 +119,15 @@ export function createEquipmentCardPreview(
       textureKey: layer.representation.texture_key,
       displayScale: layer.displayScale,
       dimensions: layer.representation.dimensions,
+    })), bounds);
+  }
+
+  if (runtimePackages.personalPcDesk?.visualKey === visualKey) {
+    const layers = resolvePersonalPcDeskComposition(runtimePackages.personalPcDesk, resolution);
+    return fitRepresentations([layers.staticLayer, layers.chairInLayer].map((layer) => ({
+      textureKey: layer.key,
+      displayScale: layer.displayScale,
+      dimensions: layer.dimensions,
     })), bounds);
   }
 

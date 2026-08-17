@@ -14,6 +14,7 @@ import {
   hireResearcher,
   rerollRecruitmentCandidates,
   unassignResearchersFromSeatItems,
+  type ResearcherRank,
 } from './Workforce';
 
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
@@ -64,6 +65,55 @@ describe('workforce', () => {
       founderResearchPower: 1, candidateCount: 1, rerollCooldownGameHours: 24,
       ranks: [1, 2, 3, 4, 5].map((rank) => ({ rank: rank as 1 | 2 | 3 | 4 | 5, researchPower: 1, monthlySalary: { min: 1, max: 1 }, hiringCostContentId: 'researcher/hire' })),
     }, costs)).toThrow('Higher researcher ranks');
+  });
+
+  it('guarantees configured ranks only for the initial candidates and freezes the copied configuration', () => {
+    const guaranteedInitialCandidateRanks: ResearcherRank[] = [1];
+    const guaranteedCatalog = createWorkforceCatalog({
+      founderResearchPower: 1,
+      candidateCount: 3,
+      rerollCooldownGameHours: 24,
+      guaranteedInitialCandidateRanks,
+      ranks: [1, 2, 3, 4, 5].map((rank) => ({
+        rank: rank as ResearcherRank,
+        researchPower: rank,
+        monthlySalary: { min: rank * 100, max: rank * 100 },
+        hiringCostContentId: 'researcher/hire',
+      })),
+    }, costs);
+
+    guaranteedInitialCandidateRanks[0] = 5;
+    const initial = createWorkforceState(guaranteedCatalog, () => 0.999999);
+    const rerolled = rerollRecruitmentCandidates(initial, guaranteedCatalog, 24, () => 0.999999);
+
+    expect(guaranteedCatalog.guaranteedInitialCandidateRanks).toEqual([1]);
+    expect(Object.isFrozen(guaranteedCatalog.guaranteedInitialCandidateRanks)).toBe(true);
+    expect(initial.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([1, 5, 5]);
+    expect(rerolled.state.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([5, 5, 5]);
+  });
+
+  it('rejects an invalid guaranteed initial candidate rank configuration', () => {
+    const ranks = [1, 2, 3, 4, 5].map((rank) => ({
+      rank: rank as ResearcherRank,
+      researchPower: rank,
+      monthlySalary: { min: 100, max: 100 },
+      hiringCostContentId: 'researcher/hire',
+    }));
+
+    expect(() => createWorkforceCatalog({
+      founderResearchPower: 1,
+      candidateCount: 1,
+      rerollCooldownGameHours: 24,
+      guaranteedInitialCandidateRanks: [1, 2],
+      ranks,
+    }, costs)).toThrow('guaranteed initial candidate ranks');
+    expect(() => createWorkforceCatalog({
+      founderResearchPower: 1,
+      candidateCount: 1,
+      rerollCooldownGameHours: 24,
+      guaranteedInitialCandidateRanks: [0 as ResearcherRank],
+      ranks,
+    }, costs)).toThrow('guaranteed initial candidate ranks');
   });
 
   it('keeps the founder outside rank, salary, seating, and furniture bonuses', () => {

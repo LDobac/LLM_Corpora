@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_MODEL_BLOCK_CATALOG } from '../content/InitialGameContent';
-import { createResearchRewardLabel } from './ResearchRewardPresentation';
+import type { ResearchTreeDisplayItem } from '../domain/Research';
+import { createResearchRewardLabel, createResearchTreeRewardLabels } from './ResearchRewardPresentation';
 
 describe('research reward presentation', () => {
   it('projects an unlocked model block as a player-facing label with its direct stats', () => {
@@ -24,5 +25,40 @@ describe('research reward presentation', () => {
     expect(label).toBe('경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2 · 서버 부담 -0.25)');
     expect(label).not.toContain('model-block/');
     expect(label).not.toContain('production-mastery');
+  });
+
+  it('derives main-block gateway emphasis from catalog data instead of research ids', () => {
+    const tree: readonly ResearchTreeDisplayItem[] = [
+      {
+        id: 'renamed-main-gateway',
+        label: '새 주력 모델',
+        status: 'available',
+        costContentId: 'research/renamed-main-gateway',
+        cost: 100,
+        requiredResearchPoints: 20,
+        prerequisiteIds: [],
+        rewards: [{ type: 'unlock-content', contentId: 'model-block/compact-transformer' }],
+      },
+      {
+        id: 'supporting-upgrade',
+        label: '보조 연구',
+        status: 'locked',
+        costContentId: 'research/supporting-upgrade',
+        cost: 100,
+        requiredResearchPoints: 20,
+        prerequisiteIds: ['renamed-main-gateway'],
+        rewards: [
+          { type: 'unlock-content', contentId: 'model-block/safety-evaluator' },
+          { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-mastery' },
+        ],
+      },
+    ];
+
+    const projected = createResearchTreeRewardLabels(tree, INITIAL_MODEL_BLOCK_CATALOG);
+
+    expect(projected.map(({ id, unlocksMainBlock }) => ({ id, unlocksMainBlock }))).toEqual([
+      { id: 'renamed-main-gateway', unlocksMainBlock: true },
+      { id: 'supporting-upgrade', unlocksMainBlock: false },
+    ]);
   });
 });
