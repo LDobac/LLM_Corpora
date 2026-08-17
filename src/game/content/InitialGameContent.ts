@@ -475,7 +475,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['compact-inference'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/int8-quantization' },
-      { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 5 },
     ],
   },
   {
@@ -488,7 +488,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['quantized-serving'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/semantic-cache' },
-      { type: 'increase-server-capacity', mode: 'flat', amount: 15 },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 10 },
     ],
   },
   {
@@ -501,7 +501,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['distributed-serving'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/dynamic-batching' },
-      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
     ],
   },
   {
@@ -514,7 +514,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['batched-inference'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/speculative-decoding' },
-      { type: 'increase-server-capacity', mode: 'flat', amount: 30 },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 20 },
     ],
   },
   {
@@ -527,7 +527,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['response-cache'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/fast-decoder' },
-      { type: 'increase-server-capacity', mode: 'percent', amount: 20 },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
     ],
   },
   {
@@ -540,7 +540,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['speculative-decoding'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/elastic-serving' },
-      { type: 'increase-server-capacity', mode: 'percent', amount: 25 },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
     ],
   },
   {
@@ -721,7 +721,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['batched-inference', 'human-feedback-alignment', 'efficient-retrieval'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/verified-batching' },
-      { type: 'increase-server-capacity', mode: 'flat', amount: 20 },
+      { type: 'increase-server-capacity', mode: 'flat', amount: 15 },
     ],
   },
   {
@@ -747,7 +747,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     prerequisiteIds: ['distributed-serving', 'long-context'],
     rewards: [
       { type: 'unlock-content', contentId: 'model-block/distributed-context' },
-      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
     ],
   },
   {
@@ -774,7 +774,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     rewards: [
       { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-mastery' },
       { type: 'enhance-content', contentId: 'model-block/fast-decoder', enhancementId: 'production-mastery' },
-      { type: 'increase-server-capacity', mode: 'percent', amount: 25 },
+      { type: 'increase-server-capacity', mode: 'percent', amount: 15 },
     ],
   },
   {

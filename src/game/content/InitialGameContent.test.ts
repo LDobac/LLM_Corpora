@@ -324,6 +324,33 @@ describe('initial game content', () => {
     });
   });
 
+  it('keeps cumulative server research bonuses below the hardware-replacement threshold', () => {
+    const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
+    const requiredForSingularity = new Set<string>();
+    const includePrerequisites = (id: string): void => {
+      if (requiredForSingularity.has(id)) return;
+      requiredForSingularity.add(id);
+      INITIAL_RESEARCH_CATALOG.definitionsById[id]?.prerequisiteIds.forEach(includePrerequisites);
+    };
+    includePrerequisites('singularity');
+
+    const sumServerBonuses = (included: readonly typeof definitions[number][]) => included.reduce(
+      (total, definition) => definition.rewards.reduce((next, reward) => {
+        if (reward.type !== 'increase-server-capacity') return next;
+        return reward.mode === 'flat'
+          ? { ...next, flat: next.flat + reward.amount }
+          : { ...next, percent: next.percent + reward.amount };
+      }, total),
+      { flat: 0, percent: 0 },
+    );
+
+    expect(sumServerBonuses(definitions.filter((definition) => requiredForSingularity.has(definition.id)))).toEqual({
+      flat: 35,
+      percent: 80,
+    });
+    expect(sumServerBonuses(definitions)).toEqual({ flat: 50, percent: 100 });
+  });
+
   it('completes the one-game-day tutorial research and unlocks exactly the three starter blocks', () => {
     const started = startResearch(createResearchState(), createCashState(1_500), INITIAL_RESEARCH_CATALOG, {
       researchId: 'tutorial-basic', date, confirmed: true,
