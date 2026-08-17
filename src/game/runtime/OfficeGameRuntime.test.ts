@@ -393,6 +393,19 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().dateTime.hour).toBe(1);
   });
 
+  it('reuses the expensive facility projection until facility management state changes', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0, developmentCheatsEnabled: true });
+    const initialProjection = runtime.getDisplayModel().facilities;
+
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities).toBe(initialProjection);
+    expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities).toBe(initialProjection);
+
+    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-cache-test' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities).not.toBe(initialProjection);
+  });
+
   it('keeps a facility release unchanged until the UI confirms its warning', () => {
     const runtime = createOfficeGameRuntime({ initialState: { ...createInitialGameState(), cash: createCashState(5_000) }, random: () => 0 });
 

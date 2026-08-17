@@ -417,6 +417,43 @@ export function isFacilityPlacementValid(
   }).status === 'success';
 }
 
+export function getValidFacilityPlacementOrigins(
+  state: FacilityManagementState,
+  catalog: FacilityCatalog,
+  command: Omit<PlaceInventoryItemCommand, 'origin'>,
+): readonly TileCoordinate[] {
+  const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
+  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
+  if (facility === undefined || facilityDefinition === undefined) return [];
+
+  const inventoryItem = state.inventory.find((candidate) => candidate.id === command.itemId);
+  const placedItem = inventoryItem === undefined
+    ? facility.placedItems.find((candidate) => candidate.itemId === command.itemId)
+    : undefined;
+  const itemDefinition = catalog.inventoryItemsById[(inventoryItem ?? placedItem)?.definitionId ?? ''];
+  if (itemDefinition?.footprint === undefined || placedItem?.placementPolicy === 'fixed') return [];
+
+  const orientation = placedItem?.orientation ?? command.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
+  if (inventoryItem !== undefined && orientation !== DEFAULT_FURNITURE_ORIENTATION && itemDefinition.kind !== 'furniture') return [];
+
+  const footprint = getOrientedFootprint(itemDefinition.footprint, orientation);
+  const allowedTiles = new Set(facilityDefinition.floorTiles.map(tileKey));
+  const occupied = new Set(
+    facility.placedItems.flatMap((placed) => {
+      if (placed.itemId === placedItem?.itemId) return [];
+      const definition = catalog.inventoryItemsById[placed.definitionId];
+      return definition?.footprint === undefined ? [] : occupiedTiles(
+        getOrientedFootprint(definition.footprint, placed.orientation ?? DEFAULT_FURNITURE_ORIENTATION),
+        placed.origin,
+      ).map(tileKey);
+    }),
+  );
+
+  return facilityDefinition.floorTiles.filter((origin) => occupiedTiles(footprint, origin).every(
+    (tile) => allowedTiles.has(tileKey(tile)) && !occupied.has(tileKey(tile)),
+  ));
+}
+
 export function removePlacedInventoryItem(
   state: FacilityManagementState,
   operations: ServerOperationsState,

@@ -14,7 +14,7 @@ import { CashChangeReason, getDailyCashSummaries, recordCashIncome } from '../do
 import { createGameController, type CommandResult, type GameController } from '../domain/GameController';
 import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
-import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, isFacilityPlacementValid, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type FacilityBackgroundGradient, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type PlacementPolicy, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
+import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, getValidFacilityPlacementOrigins, movePlacedInventoryItem, placeInventoryItem, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, type FacilityBackgroundGradient, type FacilityManagementState, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type PlacementPolicy, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
 import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
 import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
 import { completeActiveResearchImmediately, completeResearchImmediately, getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
@@ -163,7 +163,7 @@ export function createOfficeGameRuntime(options: {
     if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
     const result = controller.dispatch(command);
     if (!result.accepted && result.reason === 'confirmation-required') pendingConfirmation = command;
-    if ((result.accepted && controller.getDisplayModel().status !== 'active') || simulationNotification.becameInactive) pendingConfirmation = null;
+    if ((result.accepted && canonicalState.status !== 'active') || simulationNotification.becameInactive) pendingConfirmation = null;
     const acceptedVisibleSimulationChange = result.accepted
       && command.type === 'simulation/advance-real-time'
       && simulationNotification.visibleChange;
@@ -357,43 +357,7 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
     dateTime: getCurrentGameDateTime(state.time),
     speed: state.time.speed,
     elapsedGameHours: state.time.elapsedGameHours,
-    facilities: state.facilities.facilities.map((facility) => {
-      const definition = INITIAL_FACILITY_CATALOG.facilitiesById[facility.definitionId]!;
-      const placeableItemIds = [
-        ...state.facilities.inventory.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.id),
-        ...facility.placedItems.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.itemId),
-      ];
-      const validPlacementOriginsByItemIdAndOrientation = Object.fromEntries(placeableItemIds.map((itemId) => {
-        const inventoryItem = state.facilities.inventory.find((item) => item.id === itemId);
-        const placedItem = facility.placedItems.find((item) => item.itemId === itemId);
-        const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[(inventoryItem ?? placedItem)!.definitionId]!;
-        const validFor = (orientation: FurnitureOrientation) => itemDefinition.kind !== 'furniture' && orientation === 'o090'
-          ? []
-          : definition.floorTiles.filter((origin) => isFacilityPlacementValid(state.facilities, INITIAL_FACILITY_CATALOG, { facilityId: facility.id, itemId, origin, orientation }));
-        return [itemId, { o000: validFor('o000'), o090: validFor('o090') }];
-      }));
-      const validPlacementOriginsByItemId = Object.fromEntries(placeableItemIds.map((itemId) => {
-        const current = facility.placedItems.find((item) => item.itemId === itemId)?.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
-        return [itemId, validPlacementOriginsByItemIdAndOrientation[itemId]![current]];
-      }));
-      return { id: facility.id, definitionId: facility.definitionId, label: definition.label ?? definition.id, visualKey: definition.visualKey, backgroundGradient: definition.backgroundGradient!, floorTiles: definition.floorTiles, releasable: definition.releasable, validPlacementOriginsByItemId, validPlacementOriginsByItemIdAndOrientation, placedItems: facility.placedItems.map((item) => {
-        const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
-        const placementPolicy = item.placementPolicy ?? 'player-managed';
-        return {
-          ...item,
-          label: itemDefinition.label ?? itemDefinition.id,
-          kind: itemDefinition.kind,
-          visualKey: itemDefinition.visualKey,
-          render: itemDefinition.render ?? { color: 0x61758a, height: 20 },
-          footprint: getOrientedFootprint(itemDefinition.footprint!, item.orientation),
-          placementPolicy,
-          canMove: placementPolicy === 'player-managed',
-          canRemove: placementPolicy === 'player-managed',
-          ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }),
-          ...(itemDefinition.fixtureRole === undefined ? {} : { fixtureRole: itemDefinition.fixtureRole }),
-        };
-      }) };
-    }),
+    facilities: getFacilityDisplayProjection(state.facilities),
     facilityTemplates: Object.values(INITIAL_FACILITY_CATALOG.facilitiesById).map((definition) => ({
       id: definition.id,
       label: definition.label ?? definition.id,
@@ -456,6 +420,64 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
     pendingBreaksCompanyContract: pendingBreaksCompanyContract(state, pendingConfirmation),
     developmentCheatsEnabled,
   };
+}
+
+const facilityDisplayProjectionCache = new WeakMap<FacilityManagementState, OfficeGameDisplayModel['facilities']>();
+
+function getFacilityDisplayProjection(facilities: FacilityManagementState): OfficeGameDisplayModel['facilities'] {
+  const cached = facilityDisplayProjectionCache.get(facilities);
+  if (cached !== undefined) return cached;
+
+  const projection: OfficeGameDisplayModel['facilities'] = facilities.facilities.map((facility) => {
+    const definition = INITIAL_FACILITY_CATALOG.facilitiesById[facility.definitionId]!;
+    const placeableItemIds = [
+      ...facilities.inventory.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.id),
+      ...facility.placedItems.filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.footprint !== undefined).map((item) => item.itemId),
+    ];
+    const validPlacementOriginsByItemIdAndOrientation = Object.fromEntries(placeableItemIds.map((itemId) => {
+      const inventoryItem = facilities.inventory.find((item) => item.id === itemId);
+      const placedItem = facility.placedItems.find((item) => item.itemId === itemId);
+      const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[(inventoryItem ?? placedItem)!.definitionId]!;
+      const validFor = (orientation: FurnitureOrientation) => itemDefinition.kind !== 'furniture' && orientation === 'o090'
+        ? []
+        : getValidFacilityPlacementOrigins(facilities, INITIAL_FACILITY_CATALOG, { facilityId: facility.id, itemId, orientation });
+      return [itemId, { o000: validFor('o000'), o090: validFor('o090') }];
+    }));
+    const validPlacementOriginsByItemId = Object.fromEntries(placeableItemIds.map((itemId) => {
+      const current = facility.placedItems.find((item) => item.itemId === itemId)?.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
+      return [itemId, validPlacementOriginsByItemIdAndOrientation[itemId]![current]];
+    }));
+    return {
+      id: facility.id,
+      definitionId: facility.definitionId,
+      label: definition.label ?? definition.id,
+      visualKey: definition.visualKey,
+      backgroundGradient: definition.backgroundGradient!,
+      floorTiles: definition.floorTiles,
+      releasable: definition.releasable,
+      validPlacementOriginsByItemId,
+      validPlacementOriginsByItemIdAndOrientation,
+      placedItems: facility.placedItems.map((item) => {
+        const itemDefinition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
+        const placementPolicy = item.placementPolicy ?? 'player-managed';
+        return {
+          ...item,
+          label: itemDefinition.label ?? itemDefinition.id,
+          kind: itemDefinition.kind,
+          visualKey: itemDefinition.visualKey,
+          render: itemDefinition.render ?? { color: 0x61758a, height: 20 },
+          footprint: getOrientedFootprint(itemDefinition.footprint!, item.orientation),
+          placementPolicy,
+          canMove: placementPolicy === 'player-managed',
+          canRemove: placementPolicy === 'player-managed',
+          ...(itemDefinition.workforceEffect === undefined ? {} : { workforceEffect: itemDefinition.workforceEffect }),
+          ...(itemDefinition.fixtureRole === undefined ? {} : { fixtureRole: itemDefinition.fixtureRole }),
+        };
+      }),
+    };
+  });
+  facilityDisplayProjectionCache.set(facilities, projection);
+  return projection;
 }
 
 function getLoanMaturityRisks(state: GameState): OfficeGameDisplayModel['loanMaturityRisks'] {

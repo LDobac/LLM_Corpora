@@ -5,6 +5,7 @@ import {
   contractFacility,
   createFacilityCatalog,
   createFacilityManagementState,
+  getValidFacilityPlacementOrigins,
   getOrientedFootprint,
   movePlacedInventoryItem,
   removePlacedInventoryItem,
@@ -65,6 +66,33 @@ const catalog = createFacilityCatalog({
 }, costs);
 
 describe('facility management', () => {
+  it('derives all valid placement origins in one domain query without changing placement rules', () => {
+    const state = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'placed-rack',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 1 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [{ id: 'wide-rack-1', definitionId: 'wide-rack' }],
+    };
+
+    expect(getValidFacilityPlacementOrigins(state, catalog, {
+      facilityId: 'home', itemId: 'wide-rack-1', orientation: 'o000',
+    })).toEqual([{ x: 0, y: 0 }]);
+    expect(getValidFacilityPlacementOrigins(state, catalog, {
+      facilityId: 'home', itemId: 'wide-rack-1', orientation: 'o090',
+    })).toEqual([]);
+    expect(getValidFacilityPlacementOrigins(state, catalog, {
+      facilityId: 'home', itemId: 'placed-rack', orientation: 'o000',
+    })).toEqual(expect.arrayContaining([{ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 0 }]));
+  });
+
   it('rotates every furniture footprint between o000 and o090 and persists the selected orientation', () => {
     const rotationCatalog = createFacilityCatalog({
       facilities: [{

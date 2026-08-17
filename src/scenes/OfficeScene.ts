@@ -66,7 +66,7 @@ import { createOfficeBackgroundPresentation } from './OfficeBackgroundPresentati
 import { getFixedLogicalViewportOffset } from './LogicalViewportLayer';
 import { createFacilityTileBasePass, createFacilityTileLayout, projectFacilityTileLayout } from './FacilityTileLayout';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
-import { disposeOfficeSceneRun } from './OfficeSceneLifecycle';
+import { disposeOfficeSceneRun, shouldRebuildOfficeProjection, type OfficeProjectionIdentity } from './OfficeSceneLifecycle';
 import type {
   EndingSequencePresentation,
   EndingTargetKind,
@@ -116,6 +116,7 @@ export class OfficeScene extends Phaser.Scene {
   private framedFacilityId: string | null = null;
   private unsubscribe?: () => void;
   private readonly endingTargets = new Map<string, RegisteredEndingTarget>();
+  private lastRenderedProjection?: OfficeProjectionIdentity;
   private endingShadowPass?: Phaser.GameObjects.Graphics;
   private endingMode = false;
   private endingPlaybackStarted = false;
@@ -134,6 +135,7 @@ export class OfficeScene extends Phaser.Scene {
     this.cameraDrag = null;
     this.framedFacilityId = null;
     this.endingTargets.clear();
+    this.lastRenderedProjection = undefined;
     this.endingShadowPass = undefined;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
@@ -215,13 +217,17 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private handleRuntimeNotification(renderActiveState = true): void {
-    const status = this.runtime.getDisplayModel().status;
+    const display = this.runtime.getDisplayModel();
+    const status = display.status;
     if (status === 'ending') {
       if (!this.endingMode) this.enterEndingMode();
       return;
     }
     if (this.endingMode) return;
-    if (renderActiveState) this.render();
+    if (renderActiveState && shouldRebuildOfficeProjection(
+      this.lastRenderedProjection,
+      this.projectionIdentity(display),
+    )) this.render(display);
   }
 
   private enterEndingMode(): void {
@@ -257,6 +263,7 @@ export class OfficeScene extends Phaser.Scene {
       input: this.input,
     });
     this.unsubscribe = undefined;
+    this.lastRenderedProjection = undefined;
     this.endingShadowPass = undefined;
     this.rendered = undefined;
     this.background = undefined;
@@ -308,14 +315,14 @@ export class OfficeScene extends Phaser.Scene {
     this.input.on('pointerup', () => { this.cameraDrag = null; });
   }
 
-  private render(): void {
+  private render(display = this.runtime.getDisplayModel()): void {
     if (this.endingMode) return;
     this.endingTargets.clear();
     this.endingShadowPass = undefined;
     this.rendered?.destroy(true);
     const root = this.add.container(0, 0);
     this.rendered = root;
-    const display = this.runtime.getDisplayModel();
+    this.lastRenderedProjection = this.projectionIdentity(display);
     const facility = display.facilities.find((candidate) => candidate.id === this.activeFacilityId) ?? display.facilities[0];
     if (facility === undefined) return;
     this.activeFacilityId = facility.id;
@@ -822,6 +829,14 @@ export class OfficeScene extends Phaser.Scene {
       }
     }
     applyTextRenderQuality(root, getSceneRenderQuality(this));
+  }
+
+  private projectionIdentity(display: OfficeGameDisplayModel): OfficeProjectionIdentity {
+    return {
+      facilities: display.facilities,
+      researchers: display.workforce.researchers,
+      installedServers: display.server.installed,
+    };
   }
 
   private frameFacility(facility: OfficeGameDisplayModel['facilities'][number]): void {
