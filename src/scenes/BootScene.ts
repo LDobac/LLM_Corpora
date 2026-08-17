@@ -41,6 +41,22 @@ import {
   type PersonalPcDeskPreloadPlan,
 } from '../game/assets/PersonalPcDeskPackage';
 import {
+  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
+  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL,
+  assertPersonalPcDeskR03CandidateTextureDimensions,
+  createPersonalPcDeskR03CandidatePreloadPlan,
+  parsePersonalPcDeskR03CandidatePackage,
+  type PersonalPcDeskR03PreloadImage,
+} from '../game/assets/PersonalPcDeskR03CandidatePackage';
+import {
+  PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_AUTHORIZATION,
+  PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
+  PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY,
+  PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_URL,
+  validatePersonalPcDeskR03ProvisionalActivation,
+  type PersonalPcDeskR03ProvisionalActivation,
+} from '../game/assets/PersonalPcDeskR03ProvisionalActivation';
+import {
   FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
   FACILITY_TILE_ATLAS_MANIFEST_SHA256,
   FACILITY_TILE_ATLAS_MANIFEST_URL,
@@ -75,6 +91,8 @@ export class BootScene extends Phaser.Scene {
   private personalPcDeskPackage?: PersonalPcDeskPackage;
   private personalPcDeskPlan?: PersonalPcDeskPreloadPlan;
   private personalPcDeskContractError?: Error;
+  private personalPcDeskR03Plan?: { readonly images: readonly PersonalPcDeskR03PreloadImage[] };
+  private personalPcDeskR03ContractError?: Error;
   private facilityTileAtlasPackage?: FacilityTileAtlasPackage;
   private facilityTileAtlasPlan?: FacilityTileAtlasPreloadPlan;
   private facilityTileAtlasContractError?: Error;
@@ -126,6 +144,33 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.text(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY, PERSONAL_PC_DESK_MANIFEST_URL);
     }
+    const cachedPersonalPcDeskR03Manifest = this.cache.text.get(
+      PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
+    ) as string | undefined;
+    if (cachedPersonalPcDeskR03Manifest !== undefined) {
+      this.queuePersonalPcDeskR03Assets(cachedPersonalPcDeskR03Manifest);
+    } else {
+      this.load.once(
+        `filecomplete-text-${PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY}`,
+        (_key: string, _type: string, data: unknown) => {
+          if (typeof data !== 'string') {
+            this.personalPcDeskR03ContractError = new Error('Personal PC desk r03 manifest did not load as text.');
+            return;
+          }
+          this.queuePersonalPcDeskR03Assets(data);
+        },
+      );
+      this.load.text(
+        PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
+        PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL,
+      );
+    }
+    if (!this.cache.text.exists(PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY)) {
+      this.load.text(
+        PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY,
+        PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_URL,
+      );
+    }
     const cachedFacilityAtlasManifest = this.cache.text.get(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY) as string | undefined;
     if (cachedFacilityAtlasManifest !== undefined) {
       this.queueFacilityTileAtlasAssets(cachedFacilityAtlasManifest);
@@ -166,12 +211,14 @@ export class BootScene extends Phaser.Scene {
       const standalone = await this.validateStandalonePackages();
       const visualProduction = await this.validateVisualProductionPackage();
       const personalPcDesk = await this.validatePersonalPcDeskPackage();
+      const personalPcDeskR03 = await this.validatePersonalPcDeskR03ProvisionalActivation();
       const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
       const monitorMeta = await this.validateMonitorMetaPackage();
       this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
       this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
       this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
       this.registry.set(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY, personalPcDesk);
+      this.registry.set(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY, personalPcDeskR03);
       this.registry.set(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY, facilityTileAtlas);
       this.registry.set(MONITOR_META_PACKAGE_REGISTRY_KEY, monitorMeta);
       this.registry.remove(RUNTIME_ASSET_DIAGNOSTIC_KEY);
@@ -188,6 +235,7 @@ export class BootScene extends Phaser.Scene {
         this.registry.remove(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY);
         this.registry.remove(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY);
         this.registry.remove(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY);
+        this.registry.remove(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY);
         this.registry.remove(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY);
         this.registry.remove(MONITOR_META_PACKAGE_REGISTRY_KEY);
         this.scene.start(SCENE_KEYS.mainMenu);
@@ -306,6 +354,25 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
+  private queuePersonalPcDeskR03Assets(manifestText: string): void {
+    try {
+      const runtimePackage = parsePersonalPcDeskR03CandidatePackage(JSON.parse(manifestText) as unknown);
+      const candidatePlan = createPersonalPcDeskR03CandidatePreloadPlan(runtimePackage, this.resolution);
+      this.personalPcDeskR03Plan = {
+        images: candidatePlan.images.filter(({ component }) => component === 'actor'),
+      };
+      if (this.personalPcDeskR03Plan.images.length !== 8) {
+        throw new Error('Personal PC desk r03 provisional runtime must preload exactly eight actor images.');
+      }
+      for (const image of this.personalPcDeskR03Plan.images) {
+        this.load.image(image.key, image.url);
+        this.load.binary(image.binaryKey, image.url);
+      }
+    } catch (error) {
+      this.personalPcDeskR03ContractError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
   private queueFacilityTileAtlasAssets(manifestText: string): void {
     try {
       this.facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
@@ -382,6 +449,23 @@ export class BootScene extends Phaser.Scene {
       return [source.width, source.height];
     });
     return runtimePackage;
+  }
+
+  private async validatePersonalPcDeskR03ProvisionalActivation(): Promise<PersonalPcDeskR03ProvisionalActivation> {
+    if (this.personalPcDeskR03ContractError !== undefined) throw this.personalPcDeskR03ContractError;
+    const activation = await validatePersonalPcDeskR03ProvisionalActivation({
+      manifestText: this.requiredText(PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY),
+      technicalValidationText: this.requiredText(PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY),
+      resolution: this.resolution,
+      authorization: PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_AUTHORIZATION,
+      getImageBytes: (image) => this.cache.binary.get(image.binaryKey) as ArrayBuffer | undefined,
+    });
+    assertPersonalPcDeskR03CandidateTextureDimensions(activation.preloadPlan, (textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
+      return [source.width, source.height];
+    });
+    return activation;
   }
 
   private async validateFacilityTileAtlasPackage(): Promise<FacilityTileAtlasPackage> {

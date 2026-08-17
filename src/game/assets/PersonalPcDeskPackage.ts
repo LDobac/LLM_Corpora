@@ -1,5 +1,25 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
+export {
+  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
+  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
+  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL,
+  PERSONAL_PC_DESK_R03_ATTACHMENT_PROFILE_SHA256,
+  PERSONAL_PC_DESK_R03_CHARACTER_AUTHORITY,
+  PERSONAL_PC_DESK_R03_POSE_PROFILE_SHA256,
+  PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
+  assertPersonalPcDeskR03CandidateTextureDimensions,
+  assertPersonalPcDeskR03RuntimeRegistrationApproved,
+  createPersonalPcDeskR03CandidatePreloadPlan,
+  parsePersonalPcDeskR03CandidatePackage,
+  resolvePersonalPcDeskR03CandidatePresentation,
+} from './PersonalPcDeskR03CandidatePackage';
+export type {
+  PersonalPcDeskR03CandidatePackage,
+  PersonalPcDeskR03CandidatePresentation,
+  PersonalPcDeskR03PreloadImage,
+} from './PersonalPcDeskR03CandidatePackage';
+
 export const PERSONAL_PC_DESK_MANIFEST_URL = '/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json';
 export const PERSONAL_PC_DESK_MANIFEST_CACHE_KEY = 'llm.personal-pc-desk::manifest::personal-pc-desk-r02';
 export const PERSONAL_PC_DESK_MANIFEST_SHA256 = 'DFE325F60E3C69A713F8039E7A9791AE17493BAA552AD97B328DBDE20F7FDAD7';

@@ -48,6 +48,10 @@ import {
   type PersonalPcDeskPackage,
 } from '../game/assets/PersonalPcDeskPackage';
 import {
+  PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
+  type PersonalPcDeskR03ProvisionalActivation,
+} from '../game/assets/PersonalPcDeskR03ProvisionalActivation';
+import {
   createAmbientOfficeProjection,
   createApprovedResearchSeatComposition,
   createAssignedResearchSeatActorProjections,
@@ -64,6 +68,10 @@ import {
 import { OFFICE_CAMERA_FRAME_CONFIG, createOfficeCameraFrame, shouldFrameFacility } from './OfficeCameraPresentation';
 import { createOfficeBackgroundPresentation } from './OfficeBackgroundPresentation';
 import { getFixedLogicalViewportOffset } from './LogicalViewportLayer';
+import {
+  createPersonalPcDeskR03ActorAnimationConfig,
+  resolvePersonalPcDeskR03ActorOnR02FurniturePresentation,
+} from './PersonalPcDeskR03RuntimePresentation';
 import { createFacilityTileBasePass, createFacilityTileLayout, projectFacilityTileLayout } from './FacilityTileLayout';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
 import { disposeOfficeSceneRun, shouldRebuildOfficeProjection, type OfficeProjectionIdentity } from './OfficeSceneLifecycle';
@@ -331,6 +339,9 @@ export class OfficeScene extends Phaser.Scene {
     const visualProductionPackage = this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined;
     const facilityTilePackage = this.registry.get(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY) as FacilityTileAtlasPackage | undefined;
     const personalPcDeskPackage = this.registry.get(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY) as PersonalPcDeskPackage | undefined;
+    const personalPcDeskR03Activation = this.registry.get(
+      PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
+    ) as PersonalPcDeskR03ProvisionalActivation | undefined;
     const facilityTileAtlas = facilityTilePackage === undefined
       ? undefined
       : resolveFacilityTileAtlasProjection(facilityTilePackage, facility.visualKey, runtimeResolution);
@@ -433,6 +444,94 @@ export class OfficeScene extends Phaser.Scene {
     for (const item of facility.placedItems) {
       const footprint = item.footprint ?? { width: 1, height: 1 };
       const base = getIsometricFootprintPolygon(item.origin, footprint, FLOOR_ORIGIN);
+      if (
+        item.fixtureRole === 'founder-workstation'
+        && personalPcDeskR03Activation !== undefined
+        && personalPcDeskPackage !== undefined
+      ) {
+        const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
+        const runtimePackage = personalPcDeskR03Activation.runtimePackage;
+        const presentation = resolvePersonalPcDeskR03ActorOnR02FurniturePresentation(
+          personalPcDeskPackage,
+          runtimePackage,
+          runtimeResolution,
+          position,
+        );
+        const preservedFurniture = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution);
+        const preservedFurniturePixelScale = preservedFurniture.staticLayer.resolution === '1x' ? 1 : 2;
+        drawGroundAttachmentShadow(shadowPass, position, {
+          ...preservedFurniture.shadow,
+          color: Number.parseInt(preservedFurniture.shadow.color.slice(1), 16),
+        }, preservedFurniture.origin1x, preservedFurniture.depthAnchor1x);
+
+        const furnitureLayerObjects = [presentation.staticLayer, presentation.chairInLayer].map((layer) => (
+          this.add.image(position.x, position.y, layer.key)
+            .setDisplayOrigin(
+              personalPcDeskPackage.origin1x[0] * preservedFurniturePixelScale,
+              personalPcDeskPackage.origin1x[1] * preservedFurniturePixelScale,
+            )
+            .setScale(layer.displayScale)
+        ));
+        if (objectSelectionEnabled) {
+          const projection = createProductionPlaceableProjection(position, {
+            origin1x: personalPcDeskPackage.origin1x,
+            hitPolygon1x: personalPcDeskPackage.hitPolygon1x,
+            depthAnchor1x: personalPcDeskPackage.depthAnchor1x,
+          }, preservedFurniturePixelScale);
+          const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
+          furnitureLayerObjects[0]!.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
+          furnitureLayerObjects[0]!.input!.cursor = 'pointer';
+          furnitureLayerObjects[0]!.on('pointerup', () => this.events.emit('office-selection', {
+            kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label,
+          }));
+        }
+
+        const firstActorFrame = presentation.actorFrames[0]!;
+        const actorObject = this.add.sprite(
+          presentation.actorPresentation.worldPosition.x,
+          presentation.actorPresentation.worldPosition.y,
+          firstActorFrame.key,
+        )
+          .setDisplayOrigin(
+            presentation.actorPresentation.nativeDisplayOrigin[0],
+            presentation.actorPresentation.nativeDisplayOrigin[1],
+          )
+          .setScale(presentation.actorPresentation.displayScale);
+        const animation = createPersonalPcDeskR03ActorAnimationConfig(presentation);
+        if (!this.anims.exists(animation.key)) {
+          this.anims.create({
+            ...animation,
+            frames: animation.frames.map((frame) => ({ ...frame })),
+          });
+        }
+        actorObject.play(animation.key);
+        this.registerEndingTarget({
+          id: 'character:founder',
+          kind: 'seated-character',
+          x: presentation.actorPresentation.worldPosition.x,
+          y: presentation.actorPresentation.worldPosition.y,
+        }, actorObject);
+
+        const compositionLayers = createFounderWorkstationComposition(
+          { component: 'static', value: furnitureLayerObjects[0]! },
+          { component: 'chair-in', value: furnitureLayerObjects[1]! },
+          actorObject,
+        ).map((entry) => entry.value);
+        const composition = this.add.container(0, 0, compositionLayers);
+        const key = createWorldDepthKey(
+          presentation.worldCompositionDepthAnchor,
+          `item:${item.itemId}:founder-workstation:r03-provisional`,
+        );
+        composition.setDepth(key.quantizedY);
+        this.registerEndingTarget({
+          id: `item:${item.itemId}`,
+          kind: 'furniture',
+          x: presentation.worldCompositionDepthAnchor.x,
+          y: presentation.worldCompositionDepthAnchor.y,
+        }, furnitureLayerObjects);
+        worldEntries.push({ key, object: composition });
+        continue;
+      }
       if (item.fixtureRole === 'founder-workstation' && personalPcDeskPackage !== undefined) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
         const layers = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution);
