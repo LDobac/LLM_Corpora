@@ -21,6 +21,10 @@ export interface ResearchDefinition {
   readonly id: string;
   /** Player-facing name. Older fixtures fall back to id until content supplies one. */
   readonly label?: string;
+  /** Optional player-facing description. UI-generated copy is used when omitted. */
+  readonly description?: string;
+  /** Special content may suppress its reward section without teaching UI about content ids. */
+  readonly hideRewardsInUi?: boolean;
   /** Optional content-layout metadata preserved for research-tree grouping. */
   readonly phase?: string;
   /** Optional content-layout metadata preserved for branch grouping. */
@@ -52,6 +56,8 @@ export type ResearchStartResult =
 export interface ResearchTreeDisplayItem {
   readonly id: string;
   readonly label: string;
+  readonly description?: string;
+  readonly hideRewardsInUi?: boolean;
   readonly phase?: string;
   readonly branch?: string;
   readonly status: 'completed' | 'active' | 'available' | 'locked';
@@ -65,6 +71,7 @@ export interface ResearchTreeDisplayItem {
 export interface ResearchStartConfirmationDisplay {
   readonly researchId: string;
   readonly researchLabel: string;
+  readonly hideRewardsInUi?: boolean;
   readonly cost: number;
   readonly requiredResearchPoints: number;
   readonly availableResearchPower: number;
@@ -81,6 +88,7 @@ export function createResearchCatalog(definitions: readonly ResearchDefinition[]
   for (const definition of definitions) {
     if (definition.id.trim() === '' || definitionsById[definition.id] !== undefined) throw new Error(`Invalid or duplicate research '${definition.id}'.`);
     if (definition.label !== undefined && definition.label.trim() === '') throw new Error(`Invalid research label '${definition.id}'.`);
+    if (definition.description !== undefined && definition.description.trim() === '') throw new Error(`Invalid research description '${definition.id}'.`);
     if (definition.phase !== undefined && definition.phase.trim() === '') throw new Error(`Invalid research phase '${definition.id}'.`);
     if (definition.branch !== undefined && definition.branch.trim() === '') throw new Error(`Invalid research branch '${definition.id}'.`);
     if (!Number.isFinite(definition.requiredResearchPoints) || definition.requiredResearchPoints <= 0) throw new Error(`Invalid research requirement '${definition.id}'.`);
@@ -114,6 +122,8 @@ export function getResearchTreeDisplay(state: ResearchState, catalog: ResearchCa
   return Object.values(catalog.definitionsById).map((definition) => ({
     id: definition.id,
     label: definition.label ?? definition.id,
+    ...(definition.description === undefined ? {} : { description: definition.description }),
+    ...(definition.hideRewardsInUi === true ? { hideRewardsInUi: true } : {}),
     ...(definition.phase === undefined ? {} : { phase: definition.phase }),
     ...(definition.branch === undefined ? {} : { branch: definition.branch }),
     status: state.completedResearchIds.includes(definition.id)
@@ -160,6 +170,7 @@ export function getResearchStartConfirmationDisplay(
   return {
     researchId: definition.id,
     researchLabel: definition.label ?? definition.id,
+    ...(definition.hideRewardsInUi === true ? { hideRewardsInUi: true } : {}),
     cost: catalog.costs.amountsByContentId[definition.costContentId]!,
     requiredResearchPoints: definition.requiredResearchPoints,
     availableResearchPower,
@@ -213,6 +224,29 @@ export function completeResearchImmediately(
       completedResearchIds: [...state.completedResearchIds, researchId],
     }, definition),
   };
+}
+
+/** Development-only batch completion primitive that preserves an excluded active research. */
+export function completeAllResearchExceptImmediately(
+  state: ResearchState,
+  catalog: ResearchCatalog,
+  excludedResearchIds: readonly string[],
+): ResearchState {
+  const excluded = new Set(excludedResearchIds);
+  const excludedActiveResearch = state.activeResearch !== null && excluded.has(state.activeResearch.researchId)
+    ? state.activeResearch
+    : null;
+  let nextState = state;
+
+  for (const researchId of Object.keys(catalog.definitionsById)) {
+    if (excluded.has(researchId)) continue;
+    const result = completeResearchImmediately(nextState, catalog, researchId);
+    if (result.status === 'success') nextState = result.state;
+  }
+
+  return excludedActiveResearch === null
+    ? nextState
+    : { ...nextState, activeResearch: excludedActiveResearch };
 }
 
 export function getResearchProgressDisplay(

@@ -10,6 +10,17 @@ import type { GameDate } from './GameTime';
 import type { CostCatalog } from './CostCatalog';
 
 export type ResearcherRank = 1 | 2 | 3 | 4 | 5;
+export type ResearcherGender = 'female' | 'male';
+
+export interface ResearcherIdentityDefinition {
+  readonly displayName: string;
+  readonly gender: ResearcherGender;
+}
+
+export interface ResearcherAppearanceProfileDefinition {
+  readonly id: string;
+  readonly gender: ResearcherGender;
+}
 
 export interface ResearcherRankDefinition {
   readonly rank: ResearcherRank;
@@ -22,8 +33,8 @@ export interface WorkforceCatalog {
   readonly costs: CostCatalog;
   readonly founderResearchPower: number;
   readonly founderIdentity: { readonly displayName: string; readonly appearanceProfileId: string };
-  readonly researcherNames: readonly string[];
-  readonly researcherAppearanceProfileIds: readonly string[];
+  readonly researcherIdentities: readonly ResearcherIdentityDefinition[];
+  readonly researcherAppearanceProfiles: readonly ResearcherAppearanceProfileDefinition[];
   readonly candidateCount: number;
   readonly guaranteedInitialCandidateRanks: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
@@ -77,8 +88,8 @@ export type WorkforceCashResult =
 export function createWorkforceCatalog(input: {
   readonly founderResearchPower: number;
   readonly founderIdentity?: { readonly displayName: string; readonly appearanceProfileId: string };
-  readonly researcherNames?: readonly string[];
-  readonly researcherAppearanceProfileIds?: readonly string[];
+  readonly researcherIdentities?: readonly ResearcherIdentityDefinition[];
+  readonly researcherAppearanceProfiles?: readonly ResearcherAppearanceProfileDefinition[];
   readonly candidateCount: number;
   readonly guaranteedInitialCandidateRanks?: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
@@ -88,11 +99,22 @@ export function createWorkforceCatalog(input: {
   if (!Number.isInteger(input.candidateCount) || input.candidateCount <= 0) throw new Error('Invalid recruitment candidate count.');
   if (!Number.isInteger(input.rerollCooldownGameHours) || input.rerollCooldownGameHours <= 0) throw new Error('Invalid recruitment reroll cooldown.');
   const founderIdentity = input.founderIdentity ?? { displayName: '창업자', appearanceProfileId: 'legacy-staff-c' };
-  const researcherNames = [...(input.researcherNames ?? ['연구원'])];
-  const researcherAppearanceProfileIds = [...(input.researcherAppearanceProfileIds ?? ['legacy-staff-c'])];
+  const researcherIdentities = (input.researcherIdentities ?? [{ displayName: '연구원', gender: 'male' }]).map((identity) => ({ ...identity }));
+  const researcherAppearanceProfiles = (input.researcherAppearanceProfiles ?? [{ id: 'legacy-staff-c', gender: 'male' }]).map((profile) => ({ ...profile }));
   if (founderIdentity.displayName.trim() === '' || founderIdentity.appearanceProfileId.trim() === '') throw new Error('Invalid founder identity.');
-  if (researcherNames.length === 0 || researcherNames.some((name) => name.trim() === '') || new Set(researcherNames).size !== researcherNames.length) throw new Error('Invalid or duplicate researcher name.');
-  if (researcherAppearanceProfileIds.length === 0 || researcherAppearanceProfileIds.some((id) => id.trim() === '') || new Set(researcherAppearanceProfileIds).size !== researcherAppearanceProfileIds.length) throw new Error('Invalid or duplicate researcher appearance profile.');
+  if (researcherIdentities.length === 0
+    || researcherIdentities.some((identity) => identity.displayName.trim() === '' || !isResearcherGender(identity.gender))
+    || new Set(researcherIdentities.map((identity) => identity.displayName)).size !== researcherIdentities.length) {
+    throw new Error('Invalid or duplicate researcher identity.');
+  }
+  if (researcherAppearanceProfiles.length === 0
+    || researcherAppearanceProfiles.some((profile) => profile.id.trim() === '' || !isResearcherGender(profile.gender))
+    || new Set(researcherAppearanceProfiles.map((profile) => profile.id)).size !== researcherAppearanceProfiles.length) {
+    throw new Error('Invalid or duplicate researcher appearance profile.');
+  }
+  if (researcherIdentities.some((identity) => !researcherAppearanceProfiles.some((profile) => profile.gender === identity.gender))) {
+    throw new Error('Every researcher identity gender requires a compatible appearance profile.');
+  }
   const guaranteedInitialCandidateRanks = [...(input.guaranteedInitialCandidateRanks ?? [])];
   if (guaranteedInitialCandidateRanks.length > input.candidateCount
     || guaranteedInitialCandidateRanks.some((rank) => !Number.isInteger(rank) || rank < 1 || rank > 5)) {
@@ -118,8 +140,8 @@ export function createWorkforceCatalog(input: {
     costs,
     founderResearchPower: input.founderResearchPower,
     founderIdentity: Object.freeze({ ...founderIdentity }),
-    researcherNames: Object.freeze(researcherNames),
-    researcherAppearanceProfileIds: Object.freeze(researcherAppearanceProfileIds),
+    researcherIdentities: Object.freeze(researcherIdentities.map((identity) => Object.freeze(identity))),
+    researcherAppearanceProfiles: Object.freeze(researcherAppearanceProfiles.map((profile) => Object.freeze(profile))),
     candidateCount: input.candidateCount,
     guaranteedInitialCandidateRanks: Object.freeze(guaranteedInitialCandidateRanks),
     rerollCooldownGameHours: input.rerollCooldownGameHours,
@@ -259,17 +281,19 @@ function generateCandidates(
 ): readonly RecruitmentCandidate[] {
   const ranks = Object.values(catalog.ranksByRank).sort((left, right) => left.rank - right.rank);
   return Array.from({ length: catalog.candidateCount }, (_, index) => {
+    const identity = catalog.researcherIdentities[(sequence + index) % catalog.researcherIdentities.length]!;
     const guaranteedRank = guaranteedRanks[index];
     const rank = guaranteedRank === undefined
       ? ranks[Math.min(ranks.length - 1, Math.floor(normalizeRandom(random()) * ranks.length))]!
       : catalog.ranksByRank[guaranteedRank];
     const salary = rank.monthlySalary.min + Math.floor(normalizeRandom(random()) * (rank.monthlySalary.max - rank.monthlySalary.min + 1));
-    const appearanceProfileId = catalog.researcherAppearanceProfileIds[
-      Math.min(catalog.researcherAppearanceProfileIds.length - 1, Math.floor(normalizeRandom(random()) * catalog.researcherAppearanceProfileIds.length))
-    ]!;
+    const compatibleAppearances = catalog.researcherAppearanceProfiles.filter((profile) => profile.gender === identity.gender);
+    const appearanceProfileId = compatibleAppearances[
+      Math.min(compatibleAppearances.length - 1, Math.floor(normalizeRandom(random()) * compatibleAppearances.length))
+    ]!.id;
     return {
       id: `candidate-${sequence + index}`,
-      displayName: catalog.researcherNames[(sequence + index) % catalog.researcherNames.length]!,
+      displayName: identity.displayName,
       appearanceProfileId,
       rank: rank.rank,
       researchPower: rank.researchPower,
@@ -310,6 +334,10 @@ function occupiedTiles(origin: TileCoordinate, footprint: InventoryItemDefinitio
 
 function normalizeRandom(value: number): number {
   return Number.isFinite(value) ? Math.min(Math.max(value, 0), 0.999999999) : 0;
+}
+
+function isResearcherGender(value: string): value is ResearcherGender {
+  return value === 'female' || value === 'male';
 }
 
 function reject(state: WorkforceState, reason: string): WorkforceResult { return { status: 'rejected', reason, state }; }

@@ -19,7 +19,7 @@ const SYSTEM_WORKSPACE_META: Readonly<Record<SystemWorkspaceMenu, SystemWorkspac
 
 export const FINANCE_WORKSPACE_TABS: readonly { readonly tab: Extract<ManagementTab, 'overview' | 'campaign' | 'contracts' | 'loans'>; readonly label: string }[] = [
   { tab: 'overview', label: '운영 요약' },
-  { tab: 'campaign', label: '프로모션' },
+  { tab: 'campaign', label: '홍보' },
   { tab: 'contracts', label: '기업 계약' },
   { tab: 'loans', label: '대출' },
 ];
@@ -74,6 +74,13 @@ export function createFacilityLeaseLines(monthlyRent: number, contractCost: numb
   return [
     `월세 ${monthlyRent.toLocaleString()} C`,
     contractCost === null ? '기본 시설' : `계약 ${contractCost.toLocaleString()} C`,
+  ];
+}
+
+export function createRecruitmentCandidateStatLines(candidate: { readonly researchPower: number; readonly monthlySalary: number }): readonly [string, string] {
+  return [
+    `연구력 ${candidate.researchPower} RP`,
+    `월 급여 ${candidate.monthlySalary.toLocaleString()} C`,
   ];
 }
 

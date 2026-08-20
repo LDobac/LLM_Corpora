@@ -288,13 +288,15 @@ describe('research overlay presentation', () => {
     const singularity = node({
       id: 'singularity',
       label: '특이점',
+      description: '축적된 연구가 하나로 수렴하며, 인간의 예측과 통제를 넘어서는 새로운 지능의 경계에 다가갑니다.',
+      hideRewardsInUi: true,
       phase: 'singularity',
       branch: 'singularity',
       status: 'locked',
       cost: 80_000,
       requiredResearchPoints: 10_000,
       prerequisiteIds: [completed.id, incomplete.id],
-      rewardLabels: ['승리 조건 달성'],
+      rewardLabels: [],
     });
     const tree = [completed, incomplete, singularity];
 
@@ -311,7 +313,9 @@ describe('research overlay presentation', () => {
       costLabel: '???',
       requirementLabel: '???',
       estimatedTimeLabel: '???',
-      rewards: ['???'],
+      rewards: [],
+      rewardPresentations: [],
+      showRewardSection: false,
       canStart: false,
       actionLabel: '선행 연구 필요',
       prerequisites: [
@@ -329,10 +333,12 @@ describe('research overlay presentation', () => {
       researchInProgress: false,
     })).toMatchObject({
       title: '특이점',
-      description: expect.stringContaining('특이점'),
+      description: '축적된 연구가 하나로 수렴하며, 인간의 예측과 통제를 넘어서는 새로운 지능의 경계에 다가갑니다.',
       costLabel: '80,000 C',
       requirementLabel: '10,000 RP',
-      rewards: ['승리 조건 달성'],
+      rewards: [],
+      rewardPresentations: [],
+      showRewardSection: false,
       canStart: true,
       actionLabel: '연구 시작',
     });

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   MONITOR_META_ROOM_SCREEN_APERTURE_1X,
   MONITOR_META_ROOM_TEXTURE_KEYS,
+  MONITOR_TITLE_RETURN_TIMING,
   createMonitorEntryPresentation,
   createMonitorScanlinePresentation,
   createMonitorStaticFrame,
   createMonitorStaticSequence,
+  createMonitorTitleReturnPresentation,
   getMonitorRoomAsset,
   getMonitorScreenGeometry,
 } from './MonitorPresentation';
@@ -98,5 +100,23 @@ describe('monitor presentation', () => {
     expect(entry.timeline.staticFadeOut.durationMs).toBeLessThanOrEqual(900);
     expect(entry.timeline.inGameFadeIn).toEqual(entry.timeline.staticFadeOut);
     expect(entry.timeline.completionAtMs).toBe(entry.timeline.staticFadeOut.endMs);
+  });
+
+  it('returns from full-screen monitor static with a four-second zoom-out before fading in title UI', () => {
+    const entry = createMonitorEntryPresentation(1280, 720);
+    const titleReturn = createMonitorTitleReturnPresentation(1280, 720);
+
+    expect(MONITOR_TITLE_RETURN_TIMING).toEqual({
+      zoomOutDurationMs: 4_000,
+      interfaceFadeInDurationMs: 1_500,
+    });
+    expect(titleReturn.from).toEqual(entry.to);
+    expect(titleReturn.to).toEqual(entry.from);
+    expect(titleReturn.timeline).toEqual({
+      zoomOut: { startMs: 0, endMs: 4_000, durationMs: 4_000 },
+      interfaceFadeIn: { startMs: 4_000, endMs: 5_500, durationMs: 1_500 },
+      completionAtMs: 5_500,
+      totalDurationMs: 5_500,
+    });
   });
 });

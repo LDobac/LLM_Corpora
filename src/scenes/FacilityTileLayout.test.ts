@@ -64,9 +64,9 @@ describe('facility tile atlas layout', () => {
     ]));
   });
 
-  it('uses every configured residential wall variation instead of dropping the third material family', () => {
+  it('uses every configured wall frame when a profile explicitly provides compatibility variants', () => {
     const layoutStyle = {
-      variantSeed: 'home-seamless-forest-r05',
+      variantSeed: 'compatibility-wall-frame-fixture',
       floorFrames: ['floor-a', 'floor-b', 'floor-cable'],
       rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'],
       rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'],
@@ -93,7 +93,7 @@ describe('facility tile atlas layout', () => {
 
   it('uses wood by default, a rug below the fixed workstation, and tile below the fixed rack', () => {
     const layoutStyle = {
-      variantSeed: 'home-seamless-forest-r05',
+      variantSeed: 'home-seamless-window-cap-r09',
       floorFrames: ['floor-cable'],
       fixedFixtureFloorFrames: {
         founderWorkstation: 'floor-b',

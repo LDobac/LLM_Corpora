@@ -1,0 +1,107 @@
+import type { InventoryItemKind, TileCoordinate } from '../game/domain/Facilities';
+
+export const FURNITURE_PLACEMENT_COLORS = Object.freeze({
+  valid: Object.freeze({
+    tint: 0x41c989,
+    overlayFill: 0x41c989,
+    overlayStroke: 0xa7f3c5,
+  }),
+  invalid: Object.freeze({
+    tint: 0xd85262,
+    overlayFill: 0xd85262,
+    overlayStroke: 0xffb1bc,
+  }),
+});
+
+export const FURNITURE_PLACEMENT_CONTROL_LAYOUT = Object.freeze({
+  buttonDiameter: 32,
+  buttonGap: 8,
+  gapAboveFurniture: 16,
+  iconSize: 16,
+  backgroundColor: 0xffffff,
+  borderColor: 0xd8e1e8,
+});
+
+export type FurniturePlacementAction = 'rotate' | 'cancel' | 'confirm';
+
+export const FURNITURE_PLACEMENT_ACTION_COLORS: Readonly<Record<FurniturePlacementAction, number>> = Object.freeze({
+  rotate: 0x3b82f6,
+  cancel: 0xdc3545,
+  confirm: 0x2f9f68,
+});
+
+export function getFurniturePreviewVisibleTop(input: {
+  readonly worldAnchorY: number;
+  readonly pixelAuthoritativeOriginY1x: number;
+  readonly visibleBoundsY1x: number;
+}): number {
+  return input.worldAnchorY + input.visibleBoundsY1x - input.pixelAuthoritativeOriginY1x;
+}
+
+export function createFurniturePlacementControlLayout(input: {
+  readonly centerX: number;
+  readonly furnitureTop: number;
+  readonly worldToScreenScale: number;
+  readonly actions: readonly FurniturePlacementAction[];
+}): {
+  readonly centerY: number;
+  readonly buttons: readonly {
+    readonly action: FurniturePlacementAction;
+    readonly icon: FurniturePlacementAction;
+    readonly iconColor: number;
+    readonly x: number;
+    readonly y: number;
+    readonly radius: number;
+    readonly backgroundColor: number;
+  }[];
+} {
+  const radius = FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter / 2;
+  const gapInWorldPixels = FURNITURE_PLACEMENT_CONTROL_LAYOUT.gapAboveFurniture / input.worldToScreenScale;
+  const centerY = input.furnitureTop - gapInWorldPixels - radius;
+  const pitch = FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter + FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonGap;
+  const firstX = input.centerX - ((input.actions.length - 1) * pitch) / 2;
+  return {
+    centerY,
+    buttons: input.actions.map((action, index) => ({
+      action,
+      icon: action,
+      iconColor: FURNITURE_PLACEMENT_ACTION_COLORS[action],
+      x: firstX + index * pitch,
+      y: centerY,
+      radius,
+      backgroundColor: FURNITURE_PLACEMENT_CONTROL_LAYOUT.backgroundColor,
+    })),
+  };
+}
+
+export function placementClickBehavior(input: {
+  readonly mode: 'purchase' | 'move';
+  readonly itemKind: InventoryItemKind;
+}): 'select-candidate' | 'commit' {
+  return input.itemKind === 'furniture' || input.itemKind === 'server-rack' ? 'select-candidate' : 'commit';
+}
+
+export function createFurniturePlacementPresentation(input: {
+  readonly origin: TileCoordinate;
+  readonly validOrigins: readonly TileCoordinate[];
+  readonly candidateSelected: boolean;
+  readonly canRotate: boolean;
+}): {
+  readonly canPlace: boolean;
+  readonly tint: number;
+  readonly overlayFill: number;
+  readonly overlayStroke: number;
+  readonly actions: readonly FurniturePlacementAction[];
+} {
+  const canPlace = input.validOrigins.some((origin) => origin.x === input.origin.x && origin.y === input.origin.y);
+  const colors = canPlace ? FURNITURE_PLACEMENT_COLORS.valid : FURNITURE_PLACEMENT_COLORS.invalid;
+  return {
+    canPlace,
+    ...colors,
+    actions: input.candidateSelected
+      ? canPlace
+        ? input.canRotate ? ['rotate', 'cancel', 'confirm'] : ['cancel', 'confirm']
+        : input.canRotate ? ['rotate', 'cancel'] : ['cancel']
+      : [],
+  };
+}

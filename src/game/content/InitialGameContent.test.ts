@@ -3,6 +3,8 @@ import { createCashState } from '../domain/Cash';
 import { advanceResearch, createResearchState, startResearch } from '../domain/Research';
 import { createModelGraphState, getModelGraphDisplay } from '../domain/ModelGraph';
 import { createWorkforceState } from '../domain/Workforce';
+import { parseCharacterAppearancePoolPackage } from '../assets/CharacterAppearancePoolPackage';
+import characterAppearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.manifest.json?raw';
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
   INITIAL_COST_CATALOG,
@@ -13,12 +15,17 @@ import {
   INITIAL_RESEARCH_CATALOG,
   INITIAL_SERVER_CATALOG,
   INITIAL_GAME_SETUP,
+  INITIAL_TUTORIAL_DEFINITION,
   INITIAL_WORKFORCE_CATALOG,
 } from './InitialGameContent';
 
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('initial game content', () => {
+  it('starts the first-game tutorial after a 2.5-second observation delay', () => {
+    expect(INITIAL_TUTORIAL_DEFINITION.startDelayMilliseconds).toBe(2_500);
+  });
+
   it('keeps six facilities, four racks, and nine servers connected through data definitions', () => {
     const facilities = Object.values(INITIAL_FACILITY_CATALOG.facilitiesById);
     const inventory = Object.values(INITIAL_FACILITY_CATALOG.inventoryItemsById);
@@ -34,6 +41,14 @@ describe('initial game content', () => {
       && typeof facility.label === 'string'
       && facility.label.trim() !== '')).toBe(true);
     expect(facilities.every((facility) => facility.backgroundGradient !== undefined)).toBe(true);
+    expect(facilities.map((facility) => [facility.id, facility.selectorIcon])).toEqual([
+      ['home', 'home-office'],
+      ['starter-office', 'city-office'],
+      ['expansion-office', 'expanding-office'],
+      ['data-center', 'data-center'],
+      ['ocean-facility', 'ocean-research'],
+      ['space-facility', 'space-compute'],
+    ]);
     expect(new Set(facilities.map((facility) => JSON.stringify(facility.backgroundGradient))).size).toBe(facilities.length);
     expect(INITIAL_FACILITY_CATALOG.facilitiesById.home?.backgroundGradient).toEqual({
       topLeft: 0x244b55,
@@ -127,6 +142,18 @@ describe('initial game content', () => {
     expect({ width: seat?.footprint?.height, height: seat?.footprint?.width }).toEqual(seat?.footprint);
   });
 
+  it('keeps researcher names and appearance profiles aligned to the same declared gender', () => {
+    const appearancePackage = parseCharacterAppearancePoolPackage(JSON.parse(characterAppearanceManifestRaw));
+    const runtimeProfilesById = new Map(appearancePackage.profiles.map((profile) => [profile.id, profile]));
+
+    expect(INITIAL_WORKFORCE_CATALOG.researcherIdentities.filter((identity) => identity.gender === 'female')).toHaveLength(3);
+    expect(INITIAL_WORKFORCE_CATALOG.researcherIdentities.filter((identity) => identity.gender === 'male')).toHaveLength(7);
+    expect(INITIAL_WORKFORCE_CATALOG.researcherAppearanceProfiles).toHaveLength(10);
+    expect(INITIAL_WORKFORCE_CATALOG.researcherAppearanceProfiles.every((profile) =>
+      runtimeProfilesById.get(profile.id)?.gender === profile.gender
+    )).toBe(true);
+  });
+
   it('defines the home personal PC desk and fixed starter fixtures without granting a server', () => {
     expect(INITIAL_FACILITY_CATALOG.inventoryItemsById['personal-pc-desk']).toMatchObject({
       id: 'personal-pc-desk',
@@ -193,7 +220,11 @@ describe('initial game content', () => {
       id: 'singularity',
       phase: 'singularity',
       branch: 'singularity',
+      description: '축적된 연구가 하나로 수렴하며, 인간의 예측과 통제를 넘어서는 새로운 지능의 경계에 다가갑니다.',
+      hideRewardsInUi: true,
     });
+    expect(INITIAL_RESEARCH_CATALOG.definitionsById.singularity?.description).not.toContain('승리');
+    expect(definitions.filter((definition) => definition.hideRewardsInUi).map((definition) => definition.id)).toEqual(['singularity']);
   });
 
   it('organizes the research graph into an eleven-level common trunk, three main lanes, and five optional cross nodes', () => {
@@ -322,6 +353,12 @@ describe('initial game content', () => {
       'aligned-agents': 22_000,
       'singularity': 60_000,
     });
+  });
+
+  it('rewards completing data foundations with permanent company research power', () => {
+    expect(INITIAL_RESEARCH_CATALOG.definitionsById['data-foundations']?.rewards).toEqual([
+      { type: 'increase-research-power', amount: 1 },
+    ]);
   });
 
   it('keeps cumulative server research bonuses below the hardware-replacement threshold', () => {

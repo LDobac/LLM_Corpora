@@ -9,6 +9,7 @@ import { createResearchCatalog, type ResearchDefinition } from '../domain/Resear
 import { createWorkforceCatalog } from '../domain/Workforce';
 import { createServerCatalog, type ServerCatalog } from '../domain/ServerOperations';
 import { createGameContent } from './GameContent';
+import { createTutorialDefinition } from '../domain/Tutorial';
 
 /** Approved early-playtest values. Later chapters consume the other costs. */
 export const INITIAL_STARTING_CASH = 1500;
@@ -156,11 +157,29 @@ export const INITIAL_LOAN_CATALOG = createLoanCatalog([
 export const INITIAL_WORKFORCE_CATALOG = createWorkforceCatalog({
   founderResearchPower: 1,
   founderIdentity: { displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
-  researcherNames: ['서윤아', '한지민', '오민서', '김태오', '박준호', '이도윤', '최현우', '강민재', '임시온', '배지훈'],
-  researcherAppearanceProfileIds: [
-    'researcher-seo-yuna', 'researcher-han-jimin', 'researcher-oh-minseo', 'researcher-kim-taeo',
-    'researcher-park-junho', 'researcher-lee-doyun', 'researcher-choi-hyunwoo',
-    'researcher-kang-minjae', 'researcher-lim-sion', 'researcher-bae-jihun',
+  researcherIdentities: [
+    { displayName: '서윤아', gender: 'female' },
+    { displayName: '한지민', gender: 'female' },
+    { displayName: '오민서', gender: 'female' },
+    { displayName: '김태오', gender: 'male' },
+    { displayName: '박준호', gender: 'male' },
+    { displayName: '이도윤', gender: 'male' },
+    { displayName: '최현우', gender: 'male' },
+    { displayName: '강민재', gender: 'male' },
+    { displayName: '임시온', gender: 'male' },
+    { displayName: '배지훈', gender: 'male' },
+  ],
+  researcherAppearanceProfiles: [
+    { id: 'researcher-seo-yuna', gender: 'female' },
+    { id: 'researcher-han-jimin', gender: 'female' },
+    { id: 'researcher-oh-minseo', gender: 'female' },
+    { id: 'researcher-kim-taeo', gender: 'male' },
+    { id: 'researcher-park-junho', gender: 'male' },
+    { id: 'researcher-lee-doyun', gender: 'male' },
+    { id: 'researcher-choi-hyunwoo', gender: 'male' },
+    { id: 'researcher-kang-minjae', gender: 'male' },
+    { id: 'researcher-lim-sion', gender: 'male' },
+    { id: 'researcher-bae-jihun', gender: 'male' },
   ],
   candidateCount: 3,
   guaranteedInitialCandidateRanks: [1],
@@ -183,9 +202,6 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
     { id: 'input-representation', kind: 'main', label: '입력 표현' },
     { id: 'core-architecture', kind: 'main', label: '핵심 아키텍처' },
     { id: 'output-generation', kind: 'main', label: '출력 생성' },
-    { id: 'input-auxiliary', kind: 'auxiliary', mainSlotId: 'input-representation', label: '입력 보조' },
-    { id: 'core-auxiliary', kind: 'auxiliary', mainSlotId: 'core-architecture', label: '핵심 보조' },
-    { id: 'output-auxiliary', kind: 'auxiliary', mainSlotId: 'output-generation', label: '출력 보조' },
   ],
   blocks: [
     {
@@ -217,7 +233,7 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
       stats: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: -0.25 },
     },
     {
-      id: 'safety-evaluator', contentId: 'model-block/safety-evaluator', label: '안전성 평가기', visualKey: 'block-safety-evaluator', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      id: 'safety-evaluator', contentId: 'model-block/safety-evaluator', label: '안전성 평가기', visualKey: 'block-safety-evaluator', kind: 'auxiliary', compatibleSlotIds: ['core-architecture', 'output-generation'],
       compatibleParentBlockIds: ['starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe', 'starter-output', 'fast-decoder', 'verified-decoder', 'reasoning-decoder'],
       stats: { quality: 1, hallucinationRate: -2, generationSpeed: -1, contextWindow: 0, serverLoad: 0.25 },
     },
@@ -239,12 +255,12 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
       stats: { quality: -1, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: -0.5 },
     },
     {
-      id: 'semantic-cache', contentId: 'model-block/semantic-cache', label: '의미 기반 캐시', visualKey: 'block-semantic-cache', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'],
+      id: 'semantic-cache', contentId: 'model-block/semantic-cache', label: '의미 기반 캐시', visualKey: 'block-semantic-cache', kind: 'auxiliary', compatibleSlotIds: ['input-representation', 'core-architecture'],
       compatibleParentBlockIds: ['starter-input', 'curated-embedding', 'long-context-embedding', 'starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe'],
       stats: { quality: 1, hallucinationRate: -1, generationSpeed: 2, contextWindow: 1, serverLoad: 0.25 },
     },
     {
-      id: 'dynamic-batching', contentId: 'model-block/dynamic-batching', label: '동적 배치 처리', visualKey: 'block-dynamic-batching', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      id: 'dynamic-batching', contentId: 'model-block/dynamic-batching', label: '동적 배치 처리', visualKey: 'block-dynamic-batching', kind: 'auxiliary', compatibleSlotIds: ['core-architecture', 'output-generation'],
       compatibleParentBlockIds: ['starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe', 'starter-output', 'fast-decoder', 'verified-decoder', 'reasoning-decoder'],
       stats: { quality: 0, hallucinationRate: 0, generationSpeed: 3, contextWindow: 0, serverLoad: 0.5 },
     },
@@ -266,7 +282,7 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
       stats: { quality: 0, hallucinationRate: 0, generationSpeed: 2, contextWindow: 0, serverLoad: -0.5 },
     },
     {
-      id: 'evaluation-harness', contentId: 'model-block/evaluation-harness', label: '평가 하네스', visualKey: 'block-evaluation-harness', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      id: 'evaluation-harness', contentId: 'model-block/evaluation-harness', label: '평가 하네스', visualKey: 'block-evaluation-harness', kind: 'auxiliary', compatibleSlotIds: ['core-architecture', 'output-generation'],
       compatibleParentBlockIds: ['starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe', 'starter-output', 'fast-decoder', 'verified-decoder', 'reasoning-decoder'],
       stats: { quality: 2, hallucinationRate: -2, generationSpeed: -1, contextWindow: 1, serverLoad: 0.25 },
     },
@@ -283,7 +299,7 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
       stats: { quality: 2, hallucinationRate: -1, generationSpeed: 0, contextWindow: 0, serverLoad: 0 },
     },
     {
-      id: 'retrieval-grounding', contentId: 'model-block/retrieval-grounding', label: '검색 기반 근거화', visualKey: 'block-retrieval-grounding', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'],
+      id: 'retrieval-grounding', contentId: 'model-block/retrieval-grounding', label: '검색 기반 근거화', visualKey: 'block-retrieval-grounding', kind: 'auxiliary', compatibleSlotIds: ['input-representation', 'core-architecture'],
       compatibleParentBlockIds: ['starter-input', 'curated-embedding', 'long-context-embedding', 'starter-core', 'compact-transformer', 'aligned-transformer', 'transformer-core', 'sparse-moe'],
       stats: { quality: 3, hallucinationRate: -3, generationSpeed: -2, contextWindow: 3, serverLoad: 0.75 },
     },
@@ -339,7 +355,7 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
       stats: { quality: 8, hallucinationRate: 2, generationSpeed: 2, contextWindow: 3, serverLoad: 2 },
     },
     {
-      id: 'multimodal-adapter', contentId: 'model-block/multimodal-adapter', label: '멀티모달 어댑터', visualKey: 'block-multimodal-adapter', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary'],
+      id: 'multimodal-adapter', contentId: 'model-block/multimodal-adapter', label: '멀티모달 어댑터', visualKey: 'block-multimodal-adapter', kind: 'auxiliary', compatibleSlotIds: ['input-representation'],
       compatibleParentBlockIds: ['starter-input', 'curated-embedding', 'long-context-embedding'],
       stats: { quality: 4, hallucinationRate: 1, generationSpeed: -1, contextWindow: 4, serverLoad: 1 },
     },
@@ -369,12 +385,12 @@ export const INITIAL_MODEL_BLOCK_CATALOG = createModelBlockCatalog({
       stats: { quality: 2, hallucinationRate: -2, generationSpeed: 0, contextWindow: 0, serverLoad: 0.25 },
     },
     {
-      id: 'distributed-context', contentId: 'model-block/distributed-context', label: '분산 문맥 처리', visualKey: 'block-distributed-context', kind: 'auxiliary', compatibleSlotIds: ['input-auxiliary', 'core-auxiliary'],
+      id: 'distributed-context', contentId: 'model-block/distributed-context', label: '분산 문맥 처리', visualKey: 'block-distributed-context', kind: 'auxiliary', compatibleSlotIds: ['input-representation', 'core-architecture'],
       compatibleParentBlockIds: ['long-context-embedding', 'transformer-core', 'sparse-moe'],
       stats: { quality: 3, hallucinationRate: 0, generationSpeed: -1, contextWindow: 6, serverLoad: 0.75 },
     },
     {
-      id: 'reasoning-verifier', contentId: 'model-block/reasoning-verifier', label: '추론 검증기', visualKey: 'block-reasoning-verifier', kind: 'auxiliary', compatibleSlotIds: ['core-auxiliary', 'output-auxiliary'],
+      id: 'reasoning-verifier', contentId: 'model-block/reasoning-verifier', label: '추론 검증기', visualKey: 'block-reasoning-verifier', kind: 'auxiliary', compatibleSlotIds: ['core-architecture', 'output-generation'],
       compatibleParentBlockIds: ['aligned-transformer', 'transformer-core', 'sparse-moe', 'verified-decoder', 'reasoning-decoder'],
       stats: { quality: 3, hallucinationRate: -4, generationSpeed: -2, contextWindow: 1, serverLoad: 0.5 },
     },
@@ -385,9 +401,9 @@ export type InitialResearchPhase = 'introduction' | 'foundation' | 'growth' | 's
 export type InitialResearchBranch = 'common' | 'efficiency' | 'trust' | 'scale' | 'cross' | 'convergence' | 'singularity';
 
 /**
- * Content metadata is kept beside the executable research values. Label, phase,
- * and branch flow through the research display model, while model connections
- * are explicit unlock or enhancement rewards on each research definition.
+ * Content metadata is kept beside the executable research values. Player-facing
+ * copy and reward visibility flow through the research display model, while model
+ * connections are explicit unlock or enhancement rewards on each definition.
  */
 export interface InitialResearchDefinition extends ResearchDefinition {
   readonly label: string;
@@ -418,7 +434,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     costContentId: 'research/general-first',
     requiredResearchPoints: 384,
     prerequisiteIds: ['tutorial-basic'],
-    rewards: [],
+    rewards: [{ type: 'increase-research-power', amount: 1 }],
   },
   {
     id: 'serving-foundations',
@@ -815,6 +831,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
   {
     id: 'singularity',
     label: '특이점',
+    description: '축적된 연구가 하나로 수렴하며, 인간의 예측과 통제를 넘어서는 새로운 지능의 경계에 다가갑니다.',
+    hideRewardsInUi: true,
     phase: 'singularity',
     branch: 'singularity',
     costContentId: 'research/singularity',
@@ -840,12 +858,12 @@ export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
  */
 export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
   facilities: [
-    { id: 'home', label: '가정 사무실', visualKey: 'home', backgroundGradient: { topLeft: 0x244b55, topRight: 0x3f6f4c, bottomLeft: 0x6d4732, bottomRight: 0x9a6137 }, releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
-    { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', backgroundGradient: { topLeft: 0x162b3a, topRight: 0x244858, bottomLeft: 0x293b4d, bottomRight: 0x3f6270 }, releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
-    { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', backgroundGradient: { topLeft: 0x20263f, topRight: 0x35415e, bottomLeft: 0x34304f, bottomRight: 0x536176 }, releasable: true, monthlyRent: 850, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(14, 10) },
-    { id: 'data-center', label: '도심 데이터센터', visualKey: 'data-center', backgroundGradient: { topLeft: 0x111c29, topRight: 0x163643, bottomLeft: 0x202d3b, bottomRight: 0x245466 }, releasable: true, monthlyRent: 2_200, contractCostContentId: 'facility/data-center', floorTiles: rectangularTiles(16, 12) },
-    { id: 'ocean-facility', label: '해양 연구 시설', visualKey: 'ocean-facility', backgroundGradient: { topLeft: 0x102d38, topRight: 0x155061, bottomLeft: 0x173c4c, bottomRight: 0x247784 }, releasable: true, monthlyRent: 5_000, contractCostContentId: 'facility/ocean-facility', floorTiles: rectangularTiles(20, 14) },
-    { id: 'space-facility', label: '우주 연산 시설', visualKey: 'space-facility', backgroundGradient: { topLeft: 0x101329, topRight: 0x29254d, bottomLeft: 0x1b2342, bottomRight: 0x4c3f68 }, releasable: true, monthlyRent: 10_000, contractCostContentId: 'facility/space-facility', floorTiles: rectangularTiles(24, 16) },
+    { id: 'home', label: '가정 사무실', visualKey: 'home', selectorIcon: 'home-office', backgroundGradient: { topLeft: 0x244b55, topRight: 0x3f6f4c, bottomLeft: 0x6d4732, bottomRight: 0x9a6137 }, releasable: false, monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
+    { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', selectorIcon: 'city-office', backgroundGradient: { topLeft: 0x162b3a, topRight: 0x244858, bottomLeft: 0x293b4d, bottomRight: 0x3f6270 }, releasable: true, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
+    { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', selectorIcon: 'expanding-office', backgroundGradient: { topLeft: 0x20263f, topRight: 0x35415e, bottomLeft: 0x34304f, bottomRight: 0x536176 }, releasable: true, monthlyRent: 850, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(14, 10) },
+    { id: 'data-center', label: '도심 데이터센터', visualKey: 'data-center', selectorIcon: 'data-center', backgroundGradient: { topLeft: 0x111c29, topRight: 0x163643, bottomLeft: 0x202d3b, bottomRight: 0x245466 }, releasable: true, monthlyRent: 2_200, contractCostContentId: 'facility/data-center', floorTiles: rectangularTiles(16, 12) },
+    { id: 'ocean-facility', label: '해양 연구 시설', visualKey: 'ocean-facility', selectorIcon: 'ocean-research', backgroundGradient: { topLeft: 0x102d38, topRight: 0x155061, bottomLeft: 0x173c4c, bottomRight: 0x247784 }, releasable: true, monthlyRent: 5_000, contractCostContentId: 'facility/ocean-facility', floorTiles: rectangularTiles(20, 14) },
+    { id: 'space-facility', label: '우주 연산 시설', visualKey: 'space-facility', selectorIcon: 'space-compute', backgroundGradient: { topLeft: 0x101329, topRight: 0x29254d, bottomLeft: 0x1b2342, bottomRight: 0x4c3f68 }, releasable: true, monthlyRent: 10_000, contractCostContentId: 'facility/space-facility', floorTiles: rectangularTiles(24, 16) },
   ],
   inventoryItems: [
     { id: 'personal-pc-desk', label: '개인 PC 책상', kind: 'furniture', visualKey: 'personal-pc-desk', render: { color: 0x8a684b, height: 18 }, footprint: { width: 2, height: 2 }, fixtureRole: 'founder-workstation' },
@@ -899,6 +917,21 @@ export const INITIAL_GAME_SETUP = {
   ],
 } as const;
 
+export const INITIAL_TUTORIAL_DEFINITION = createTutorialDefinition({
+  startDelayMilliseconds: 2_500,
+  serverPressureThresholdRatio: 0.8,
+  basicResearchId: 'tutorial-basic',
+  starterModelPlacements: [
+    { slotId: 'input-representation', blockId: 'starter-input' },
+    { slotId: 'core-architecture', blockId: 'starter-core' },
+    { slotId: 'output-generation', blockId: 'starter-output' },
+  ],
+  serverDefinitionId: 'basic-server',
+  starterRackDefinitionId: 'compact-rack',
+  researchSeatDefinitionId: 'research-seat',
+  researcherRank: 1,
+});
+
 /** Single validated entry point consumed when a new game is assembled. */
 export const INITIAL_GAME_CONTENT = createGameContent({
   setup: INITIAL_GAME_SETUP,
@@ -912,6 +945,7 @@ export const INITIAL_GAME_CONTENT = createGameContent({
   researchCatalog: INITIAL_RESEARCH_CATALOG,
   facilityCatalog: INITIAL_FACILITY_CATALOG,
   serverCatalog: INITIAL_SERVER_CATALOG,
+  tutorial: INITIAL_TUTORIAL_DEFINITION,
 });
 
 function rectangularTiles(width: number, height: number) {

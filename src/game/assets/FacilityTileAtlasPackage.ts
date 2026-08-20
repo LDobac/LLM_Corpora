@@ -1,8 +1,8 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
-export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r05/facility-tile-atlas-r05.manifest.json';
-export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r05';
-export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = 'C29B698E3F67192FAF4767464E198279BD8C59BF5B2FA17991E663820260F972';
+export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json';
+export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r09';
+export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = '98D454B815C5D4A800FA76C1C04007D489D2758BE38853500718C030DBCB4B97';
 export const FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY = 'facility-tile-atlas-runtime-package';
 
 export const FACILITY_TILE_FRAME_NAMES = [
@@ -102,7 +102,7 @@ export interface FacilityTileAtlasLayoutStyle {
 export interface FacilityTileAtlasPackage {
   readonly schemaVersion: '1.0.0';
   readonly recordType: 'facility-tile-atlas-runtime-package';
-  readonly packageRevision: 'facility-tile-atlas-r05';
+  readonly packageRevision: 'facility-tile-atlas-r09';
   readonly status: 'first-pass-integrated';
   readonly authoritySha256: string;
   readonly projection: {
@@ -168,7 +168,7 @@ export function parseFacilityTileAtlasPackage(value: unknown): FacilityTileAtlas
   exactKeys(root, ['schemaVersion', 'recordType', 'packageRevision', 'status', 'authoritySha256', 'projection', 'atlases'], 'facility tile atlas manifest');
   literal(root.schemaVersion, '1.0.0', 'schemaVersion');
   literal(root.recordType, 'facility-tile-atlas-runtime-package', 'recordType');
-  literal(root.packageRevision, 'facility-tile-atlas-r05', 'packageRevision');
+  literal(root.packageRevision, 'facility-tile-atlas-r09', 'packageRevision');
   literal(root.status, 'first-pass-integrated', 'status');
   const authoritySha256 = sha256(root.authoritySha256, 'authoritySha256');
   const projection = parseProjection(root.projection);
@@ -184,7 +184,7 @@ export function parseFacilityTileAtlasPackage(value: unknown): FacilityTileAtlas
   return {
     schemaVersion: '1.0.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r05',
+    packageRevision: 'facility-tile-atlas-r09',
     status: 'first-pass-integrated',
     authoritySha256,
     projection,
@@ -197,14 +197,14 @@ function assertFacilityLayoutProfiles(
   atlasesByVisualKey: Readonly<Record<FacilityTileVisualKey, FacilityTileAtlasAsset>>,
 ): void {
   const home = atlasesByVisualKey.home.layoutStyle;
-  if (home.variantSeed !== 'home-seamless-forest-r05'
+  if (home.variantSeed !== 'home-seamless-window-cap-r09'
     || JSON.stringify(home.floorFrames) !== '["floor-cable"]'
     || home.floorVariantBlockSize !== undefined
     || JSON.stringify(home.fixedFixtureFloorFrames) !== '{"founderWorkstation":"floor-b","serverRack":"floor-a"}'
-    || JSON.stringify(home.rearWallXFrames) !== '["rear-wall-x","rear-wall-x-accent","rear-wall-x-terracotta"]'
-    || JSON.stringify(home.rearWallYFrames) !== '["rear-wall-y","rear-wall-y-accent","rear-wall-y-terracotta"]'
+    || JSON.stringify(home.rearWallXFrames) !== '["rear-wall-x"]'
+    || JSON.stringify(home.rearWallYFrames) !== '["rear-wall-y"]'
     || JSON.stringify(home.rightWallCenterWindowFrames) !== '["rear-window-y-left","rear-window-y-right"]') {
-    throw new Error('R05 home must provide its wood floor, fixed-fixture floor zones, complete three wall profile, and seamless two-module window profile.');
+    throw new Error('R09 home must provide its wood floor, fixed-fixture floor zones, beige-only wall profile, and seamless depth-layered open window profile.');
   }
   for (const visualKey of FACILITY_TILE_VISUAL_KEYS) {
     if (visualKey === 'home') continue;
@@ -214,7 +214,7 @@ function assertFacilityLayoutProfiles(
       || style.rightWallCenterWindowFrames !== undefined
       || JSON.stringify(style.rearWallXFrames) !== '["rear-wall-x"]'
       || JSON.stringify(style.rearWallYFrames) !== '["rear-wall-y"]') {
-      throw new Error(`R05 home-only residential wall, fixed-fixture floor-zone, and window variants must not leak into other facilities (${visualKey}).`);
+      throw new Error(`R09 home-only residential fixed-fixture floor-zone and window variants must not leak into other facilities (${visualKey}).`);
     }
   }
 }
@@ -403,13 +403,13 @@ function parseAtlas(value: unknown, framePixels1x: readonly [number, number], co
   if (oneX === undefined || twoX === undefined) throw new Error(`${context} must provide unique 1x and 2x representations.`);
   for (const representation of representations) {
     const resolution = representation.resolution;
-    const expectedTextureKey = `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r05::${resolution}`;
-    const expectedImageUrl = `/assets/runtime/facility-tile-atlas/r05/${visualKey}_${resolution}.png`;
-    const expectedAtlasUrl = `/assets/runtime/facility-tile-atlas/r05/${visualKey}_${resolution}.atlas.json`;
+    const expectedTextureKey = `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r09::${resolution}`;
+    const expectedImageUrl = `/assets/runtime/facility-tile-atlas/r09/${visualKey}_${resolution}.png`;
+    const expectedAtlasUrl = `/assets/runtime/facility-tile-atlas/r09/${visualKey}_${resolution}.atlas.json`;
     if (representation.textureKey !== expectedTextureKey
       || representation.imageUrl !== expectedImageUrl
       || representation.atlasUrl !== expectedAtlasUrl) {
-      throw new Error(`${context} must use only its exact R05 texture key and runtime URLs.`);
+      throw new Error(`${context} must use only its exact R09 texture key and runtime URLs.`);
     }
   }
   for (const frameName of FACILITY_TILE_FRAME_NAMES) {

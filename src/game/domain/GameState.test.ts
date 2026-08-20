@@ -35,7 +35,7 @@ describe('createInitialGameState', () => {
         activeResearch: null,
       },
       modelGraph: {
-        editing: { installations: [], enhancementSnapshotByContentId: {} },
+        editing: { installations: [], subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {} },
         service: null,
       },
       customers: {
@@ -80,10 +80,7 @@ describe('createInitialGameState', () => {
           sellable: false,
         },
       ],
-      tutorial: {
-        status: 'active',
-        step: 'check-starting-state',
-      },
+      tutorial: { status: 'pending' },
       time: {
         speed: 1,
         lastRunningSpeed: 1,

@@ -87,6 +87,17 @@ export function createGeneralCustomerState(catalog: GeneralCustomerCatalog): Gen
   return { customerCount: 0, trust: catalog.initialTrust, history: [], overload: { consecutiveGameHours: 0, stage: 'normal' }, lastDemandRequestsPerDay: 0, lastProcessedRequestsPerDay: 0, lastUnprocessedRequestsPerDay: 0, lastRevenuePerDay: 0 };
 }
 
+/** Converts current customer request demand into the server-capacity units consumed by the serving model. */
+export function getGeneralCustomerServerDemandPerDay(
+  state: Pick<GeneralCustomerState, 'customerCount'>,
+  catalog: Pick<GeneralCustomerCatalog, 'requestsPerCustomerPerDay' | 'minimumModelServerLoad'>,
+  serviceModel: ModelBlockStats | null,
+): number {
+  if (serviceModel === null) return 0;
+  const requestDemandPerDay = state.customerCount * catalog.requestsPerCustomerPerDay;
+  return requestDemandPerDay * Math.max(catalog.minimumModelServerLoad, serviceModel.serverLoad);
+}
+
 /** Advances the single aggregate customer market; individual customer objects are deliberately not stored. */
 export function advanceGeneralCustomers(
   state: GeneralCustomerState,
@@ -100,7 +111,7 @@ export function advanceGeneralCustomers(
   const availableServerCapacity = Math.max(0, input.serverCapacityPerDay - input.reservedServerCapacityPerDay);
   const serverLoad = Math.max(catalog.minimumModelServerLoad, input.serviceModel.serverLoad);
   const demand = state.customerCount * catalog.requestsPerCustomerPerDay;
-  const serverDemand = demand * serverLoad;
+  const serverDemand = getGeneralCustomerServerDemandPerDay(state, catalog, input.serviceModel);
   const processed = Math.min(demand, availableServerCapacity / serverLoad);
   const unprocessed = Math.max(0, demand - processed);
   const overloadRatio = availableServerCapacity === 0 ? (serverDemand > 0 ? Number.POSITIVE_INFINITY : 0) : Math.max(0, serverDemand - availableServerCapacity) / availableServerCapacity;

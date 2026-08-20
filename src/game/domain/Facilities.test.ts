@@ -8,11 +8,13 @@ import {
   getValidFacilityPlacementOrigins,
   getOrientedFootprint,
   movePlacedInventoryItem,
+  purchaseAndPlaceEquipment,
   removePlacedInventoryItem,
   placeInventoryItem,
   purchaseInventoryItem,
   releaseFacility,
   sellInventoryItem,
+  sellPlacedEquipment,
 } from './Facilities';
 import { createServerOperationsState } from './ServerOperations';
 import { createInitialGameState } from './GameState';
@@ -66,6 +68,90 @@ const catalog = createFacilityCatalog({
 }, costs);
 
 describe('facility management', () => {
+  it('charges for furniture or a rack only when its valid placement is confirmed', () => {
+    const state = createFacilityManagementState('home');
+    const cash = createCashState(1_500);
+
+    const invalid = purchaseAndPlaceEquipment(state, cash, costs, catalog, {
+      itemId: 'rack-1',
+      definitionId: 'server-rack',
+      facilityId: 'home',
+      origin: { x: 9, y: 9 },
+      date: DATE,
+    });
+    expect(invalid).toEqual({ status: 'rejected', reason: 'invalid-placement', state, cash });
+
+    const placed = purchaseAndPlaceEquipment(state, cash, costs, catalog, {
+      itemId: 'rack-1',
+      definitionId: 'server-rack',
+      facilityId: 'home',
+      origin: { x: 1, y: 0 },
+      date: DATE,
+    });
+    expect(placed).toMatchObject({
+      status: 'success',
+      cash: { current: 1_100 },
+      state: {
+        inventory: [],
+        facilities: [{
+          id: 'home',
+          placedItems: [{
+            itemId: 'rack-1',
+            definitionId: 'server-rack',
+            origin: { x: 1, y: 0 },
+            orientation: 'o000',
+            placementPolicy: 'player-managed',
+          }],
+        }],
+      },
+    });
+  });
+
+  it('moves player-managed equipment to a different contracted facility without using inventory', () => {
+    const state = {
+      facilities: [
+        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] },
+        { id: 'office-1', definitionId: 'office', placedItems: [] },
+      ],
+      inventory: [],
+    };
+
+    expect(movePlacedInventoryItem(state, catalog, {
+      itemId: 'rack-1', facilityId: 'office-1', origin: { x: 0, y: 0 },
+    })).toEqual({
+      status: 'success',
+      state: {
+        facilities: [
+          { id: 'home', definitionId: 'home', placedItems: [] },
+          { id: 'office-1', definitionId: 'office', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000', placementPolicy: 'player-managed' }] },
+        ],
+        inventory: [],
+      },
+    });
+  });
+
+  it('sells placed furniture or racks directly at resale value without creating inventory', () => {
+    const workforce = createInitialGameState(undefined, () => 0).workforce;
+    const state = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] }],
+      inventory: [],
+    };
+
+    const sold = sellPlacedEquipment(
+      state,
+      createCashState(1_000),
+      createServerOperationsState(),
+      workforce,
+      catalog,
+      { itemId: 'rack-1', date: DATE },
+    );
+    expect(sold).toMatchObject({
+      status: 'success',
+      state: { inventory: [], facilities: [{ placedItems: [] }] },
+      cash: { current: 1_200 },
+      workforce,
+    });
+  });
   it('derives all valid placement origins in one domain query without changing placement rules', () => {
     const state = {
       facilities: [{
@@ -131,7 +217,7 @@ describe('facility management', () => {
     }));
   });
 
-  it('does not apply furniture rotation to server racks', () => {
+  it('rotates server-rack footprints and persists the selected orientation', () => {
     const state = {
       facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
       inventory: [{ id: 'rack-1', definitionId: 'wide-rack' }],
@@ -139,7 +225,12 @@ describe('facility management', () => {
 
     expect(placeInventoryItem(state, catalog, {
       itemId: 'rack-1', facilityId: 'home', origin: { x: 0, y: 0 }, orientation: 'o090',
-    })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'item-not-rotatable' }));
+    })).toEqual(expect.objectContaining({
+      status: 'success',
+      state: expect.objectContaining({ facilities: [expect.objectContaining({
+        placedItems: [expect.objectContaining({ itemId: 'rack-1', orientation: 'o090' })],
+      })] }),
+    }));
   });
   it('contracts different facility types cumulatively but rejects a duplicate type', () => {
     const state = createFacilityManagementState('home');
@@ -463,7 +554,7 @@ describe('facility management', () => {
     ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-placement' }));
   });
 
-  it('requires confirmation before release and returns all placed equipment to company inventory', () => {
+  it('rejects releasing a facility until placed equipment has been moved or sold', () => {
     const workforce = createInitialGameState(undefined, () => 0).workforce;
     const state = {
       facilities: [
@@ -478,17 +569,11 @@ describe('facility management', () => {
     };
 
     expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
-      expect.objectContaining({ status: 'confirmation-required' }),
+      expect.objectContaining({ status: 'rejected', reason: 'facility-has-placed-equipment', state }),
     );
-    expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: true })).toEqual({
-      status: 'success',
-      state: {
-        facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
-        inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
-      },
-      operations: { installedServers: [] },
-      workforce,
-    });
+    expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: true })).toEqual(
+      expect.objectContaining({ status: 'rejected', reason: 'facility-has-placed-equipment', state }),
+    );
   });
 
   it('sells only inventory equipment at its data-defined resale value', () => {

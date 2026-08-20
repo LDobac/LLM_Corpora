@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createTutorialBlockers,
+  createTutorialCustomerGrowthTarget,
+  createTutorialOverlayPresentation,
+  getTutorialSpotlightPulse,
+  TUTORIAL_SPOTLIGHT_PADDING,
+  TUTORIAL_SPOTLIGHT_PULSE,
+} from './TutorialOverlayPresentation';
+
+describe('tutorial overlay presentation', () => {
+  it('routes a research step through the menu, action, and confirmation targets', () => {
+    const state = { status: 'active', step: 'start-basic-research', resumeOnExit: true } as const;
+
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'overview', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('menu:research');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('research:start');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: 'research/start', selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('confirmation:confirm');
+  });
+
+  it('routes each starter model placement through its slot and block card', () => {
+    const state = { status: 'active', step: 'place-starter-model', resumeOnExit: true } as const;
+    const nextModelPlacement = { slotId: 'core-architecture', blockId: 'starter-core' };
+
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement })?.targetKey).toBe('model:slot:core-architecture');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: 'core-architecture', nextModelPlacement })?.targetKey).toBe('model:block:starter-core');
+  });
+
+  it('keeps time controls actionable while explaining the research progress bar', () => {
+    const state = { status: 'active', step: 'resume-basic-research', resumeOnExit: true } as const;
+
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })).toMatchObject({
+      targetKey: 'time-controls',
+      focusTargetKeys: ['research:progress'],
+    });
+  });
+
+  it('focuses customer growth and cash before starting the passive server-pressure wait', () => {
+    const state = { status: 'active', step: 'resume-customer-growth', resumeOnExit: true } as const;
+
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'overview', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })).toMatchObject({
+      targetKey: 'time-controls',
+      focusTargetKeys: ['status:customers', 'status:cash'],
+    });
+  });
+
+  it.each(['wait-basic-research', 'wait-server-pressure'] as const)(
+    'removes the tutorial layer during the passive %s step',
+    (step) => {
+      const state = { status: 'active', step, resumeOnExit: true } as const;
+
+      expect(createTutorialOverlayPresentation({
+        state,
+        workspaceOpen: false,
+        tab: 'overview',
+        pendingConfirmationType: null,
+        selectedModelMainSlotId: null,
+        nextModelPlacement: null,
+      })).toBeNull();
+    },
+  );
+
+  it('focuses the customer count without exposing the integrated server-usage bar', () => {
+    const target = createTutorialCustomerGrowthTarget(
+      { x: 450, y: 10, width: 212, height: 60 },
+      { centerY: 54, height: 8 },
+    );
+    const serverBarTop = 50;
+
+    expect(target.y + target.height + TUTORIAL_SPOTLIGHT_PADDING).toBeLessThanOrEqual(serverBarTop);
+  });
+
+  it('builds four input-blocking rectangles around the spotlight without covering it', () => {
+    const target = { x: 100, y: 200, width: 80, height: 40 };
+    const blockers = createTutorialBlockers({ width: 1280, height: 720 }, target, 8);
+
+    expect(blockers).toHaveLength(4);
+    expect(blockers).toEqual([
+      { x: 0, y: 0, width: 1280, height: 192 },
+      { x: 0, y: 192, width: 92, height: 56 },
+      { x: 188, y: 192, width: 1092, height: 56 },
+      { x: 0, y: 248, width: 1280, height: 472 },
+    ]);
+  });
+
+  it('leaves multiple spotlight rectangles visible while blocking the rest of the viewport', () => {
+    const targets = [
+      { x: 10, y: 10, width: 30, height: 20 },
+      { x: 80, y: 60, width: 40, height: 30 },
+    ];
+    const blockers = createTutorialBlockers({ width: 160, height: 120 }, targets, 0);
+
+    const covers = (x: number, y: number) => blockers.some((blocker) => (
+      x >= blocker.x && x < blocker.x + blocker.width && y >= blocker.y && y < blocker.y + blocker.height
+    ));
+    expect(covers(20, 20)).toBe(false);
+    expect(covers(100, 75)).toBe(false);
+    expect(covers(60, 40)).toBe(true);
+  });
+
+  it('breathes from its resting scale to the expanded scale and back', () => {
+    expect(getTutorialSpotlightPulse(0)).toEqual({
+      scale: TUTORIAL_SPOTLIGHT_PULSE.minScale,
+      alpha: TUTORIAL_SPOTLIGHT_PULSE.minAlpha,
+    });
+    expect(getTutorialSpotlightPulse(TUTORIAL_SPOTLIGHT_PULSE.cycleMilliseconds / 2)).toEqual({
+      scale: TUTORIAL_SPOTLIGHT_PULSE.maxScale,
+      alpha: TUTORIAL_SPOTLIGHT_PULSE.maxAlpha,
+    });
+    expect(getTutorialSpotlightPulse(TUTORIAL_SPOTLIGHT_PULSE.cycleMilliseconds)).toEqual({
+      scale: TUTORIAL_SPOTLIGHT_PULSE.minScale,
+      alpha: TUTORIAL_SPOTLIGHT_PULSE.minAlpha,
+    });
+  });
+});

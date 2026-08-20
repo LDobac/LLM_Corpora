@@ -55,8 +55,12 @@ export async function createNewGameInSlot(
     return { ok: false, reason: 'slot-occupied' };
   }
 
-  const state = createInitialGameState(await repository.loadPlayerSettings(), () => dependencies.random.next());
+  const playerSettings = await repository.loadPlayerSettings();
+  const state = createInitialGameState(playerSettings, () => dependencies.random.next());
   await repository.saveSlot(slotId, state, dependencies.clock.now());
+  if (!playerSettings.tutorialCompleted) {
+    await repository.savePlayerSettings({ ...playerSettings, tutorialCompleted: true });
+  }
   return { ok: true, state };
 }
 

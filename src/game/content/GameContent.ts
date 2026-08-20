@@ -1,13 +1,14 @@
 import type { CompanyContractCatalog } from '../domain/CompanyContracts';
 import type { CostCatalog } from '../domain/CostCatalog';
 import type { GeneralCustomerCatalog } from '../domain/CustomerOperations';
-import { getOrientedFootprint, type FacilityCatalog, type FurnitureOrientation, type PlacementPolicy, type TileCoordinate } from '../domain/Facilities';
+import { getOrientedFootprint, isRotatableEquipmentKind, type FacilityCatalog, type FurnitureOrientation, type PlacementPolicy, type TileCoordinate } from '../domain/Facilities';
 import type { LoanCatalog } from '../domain/Economy';
 import type { ModelBlockCatalog, ModelBlockDefinition } from '../domain/ModelGraph';
 import type { PromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import type { ResearchCatalog } from '../domain/Research';
 import type { ServerCatalog } from '../domain/ServerOperations';
 import type { WorkforceCatalog } from '../domain/Workforce';
+import type { TutorialDefinition } from '../domain/Tutorial';
 
 export interface InitialGameSetupDefinition {
   readonly startingCash: number;
@@ -41,6 +42,7 @@ export interface GameContent {
   readonly researchCatalog: ResearchCatalog;
   readonly facilityCatalog: FacilityCatalog;
   readonly serverCatalog: ServerCatalog;
+  readonly tutorial: TutorialDefinition;
 }
 
 /**
@@ -53,6 +55,7 @@ export function createGameContent(input: GameContent): GameContent {
   validateSharedCatalogs(input);
   validatePresentation(input.facilityCatalog);
   validateResearchModelReferences(input.researchCatalog, input.modelBlockCatalog);
+  validateTutorialReferences(input);
 
   return Object.freeze({
     ...input,
@@ -65,12 +68,49 @@ export function createGameContent(input: GameContent): GameContent {
         origin: Object.freeze({ ...item.origin }),
       }))),
     }),
+    tutorial: Object.freeze({
+      ...input.tutorial,
+      starterModelPlacements: Object.freeze(input.tutorial.starterModelPlacements.map((placement) => Object.freeze({ ...placement }))),
+    }),
   });
+}
+
+function validateTutorialReferences(content: GameContent): void {
+  const tutorial = content.tutorial;
+  const tutorialResearch = content.researchCatalog.definitionsById[tutorial.basicResearchId];
+  if (tutorialResearch === undefined) {
+    throw new Error(`Unknown tutorial research '${tutorial.basicResearchId}'.`);
+  }
+  for (const placement of tutorial.starterModelPlacements) {
+    const slot = content.modelBlockCatalog.slotsById[placement.slotId];
+    const block = content.modelBlockCatalog.blocksById[placement.blockId];
+    if (slot === undefined || block?.kind !== 'main' || !block.compatibleSlotIds.includes(slot.id)) {
+      throw new Error(`Invalid tutorial model placement '${placement.slotId}:${placement.blockId}'.`);
+    }
+    if (!tutorialResearch.rewards.some((reward) => reward.type === 'unlock-content' && reward.contentId === block.contentId)) {
+      throw new Error(`Tutorial research does not unlock model block '${placement.blockId}'.`);
+    }
+  }
+  if (content.serverCatalog.serversByDefinitionId[tutorial.serverDefinitionId] === undefined
+    || content.facilityCatalog.inventoryItemsById[tutorial.serverDefinitionId]?.kind !== 'server') {
+    throw new Error(`Unknown tutorial server '${tutorial.serverDefinitionId}'.`);
+  }
+  if (content.serverCatalog.racksByDefinitionId[tutorial.starterRackDefinitionId] === undefined) {
+    throw new Error(`Unknown tutorial starter rack '${tutorial.starterRackDefinitionId}'.`);
+  }
+  const seat = content.facilityCatalog.inventoryItemsById[tutorial.researchSeatDefinitionId];
+  if (seat?.workforceEffect?.type !== 'research-seat') {
+    throw new Error(`Unknown tutorial research seat '${tutorial.researchSeatDefinitionId}'.`);
+  }
+  if (!content.workforceCatalog.guaranteedInitialCandidateRanks.includes(tutorial.researcherRank)) {
+    throw new Error(`Tutorial researcher rank '${tutorial.researcherRank}' is not guaranteed.`);
+  }
 }
 
 function validatePresentation(facilities: FacilityCatalog): void {
   for (const facility of Object.values(facilities.facilitiesById)) {
     if (facility.label === undefined) throw new Error(`Missing label for facility '${facility.id}'.`);
+    if (facility.selectorIcon === undefined) throw new Error(`Missing selector icon for facility '${facility.id}'.`);
     if (facility.backgroundGradient === undefined) throw new Error(`Missing background gradient for facility '${facility.id}'.`);
   }
   for (const item of Object.values(facilities.inventoryItemsById)) {
@@ -115,7 +155,7 @@ function validateStartingPlacedItems(setup: InitialGameSetupDefinition, faciliti
     if (item.placementPolicy !== 'fixed' && item.placementPolicy !== 'player-managed') {
       throw new Error(`Invalid placement policy for starting item '${item.itemId}'.`);
     }
-    if (item.orientation !== 'o000' && definition.kind !== 'furniture') {
+    if (item.orientation !== 'o000' && !isRotatableEquipmentKind(definition.kind)) {
       throw new Error(`Starting item '${item.itemId}' is not rotatable.`);
     }
     if (item.placementPolicy === 'fixed' && facility.releasable) {

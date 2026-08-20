@@ -22,5 +22,6 @@ export function createSlotBoundOfficeGameRuntime(options: {
     developmentCheatsEnabled: options.developmentCheatsEnabled,
     autoSavePersistence: persistence,
     endStatePersistence: persistence,
+    developmentProgressReset: options.repository,
   });
 }

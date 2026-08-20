@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getButtonPresentation, isPointInsideRectangle } from './ButtonPresentation';
+import { getButtonPresentation, getButtonSurfaceAlpha, isPointInsideRectangle } from './ButtonPresentation';
 
 describe('button presentation', () => {
   it('retains hover presentation for a stationary pointer inside rebuilt button bounds', () => {
@@ -28,5 +28,10 @@ describe('button presentation', () => {
       border: 0x34485e,
       label: '#DBE6F1',
     });
+  });
+
+  it('keeps an icon-only control clickable without drawing a background or border', () => {
+    expect(getButtonSurfaceAlpha(false, true, false)).toEqual({ fill: 0, border: 0 });
+    expect(getButtonSurfaceAlpha(false, true, true)).toEqual({ fill: 0, border: 0 });
   });
 });

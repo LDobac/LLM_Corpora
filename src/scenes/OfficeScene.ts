@@ -9,7 +9,7 @@ import {
 } from '../game/assets/BridgeBayRuntimePackage';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
-import { DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, type FacilityBackgroundGradient, type FurnitureOrientation, type InventoryItemKind } from '../game/domain/Facilities';
+import { DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, isRotatableEquipmentKind, type FacilityBackgroundGradient, type FurnitureOrientation, type InventoryItemKind, type TileCoordinate } from '../game/domain/Facilities';
 import {
   getIsometricFootprintPolygon,
   getIsometricPrismSilhouette,
@@ -20,7 +20,15 @@ import {
   tileToIso,
   type IsoPoint,
 } from './IsometricGeometry';
-import { bindPlacementTileInput, enablesOfficeObjectSelection, nextFurniturePlacementOrientation } from './SceneInputPolicy';
+import {
+  beginOfficeCameraGesture,
+  bindPlacementTileInput,
+  enablesOfficeObjectSelection,
+  isOfficeWorldClick,
+  moveOfficeCameraGesture,
+  nextFurniturePlacementOrientation,
+  type OfficeCameraGesture,
+} from './SceneInputPolicy';
 import { createResearchSeatProjection, selectFrontmostResearchSeatDepthAnchor } from './ResearchSeatProjection';
 import { createGroundAttachmentShadowRings, type EllipseShadowContract } from './RuntimeShadow';
 import { compareWorldDepth, createWorldDepthKey, type WorldDepthKey } from './WorldDepth';
@@ -85,10 +93,17 @@ import {
   resolvePersonalPcDeskR03ActorOnR02FurniturePresentation,
 } from './PersonalPcDeskR03RuntimePresentation';
 import { createFacilityTileBasePass, createFacilityTileLayout, projectFacilityTileLayout } from './FacilityTileLayout';
+import { createWindowMorningLightPresentation } from './WindowMorningLightPresentation';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
+import {
+  SEATED_CHARACTER_HOVER_CLEAR_EVENT,
+  SEATED_CHARACTER_HOVER_EVENT,
+  projectCharacterAnchorToScreen,
+  type SeatedCharacterHoverSource,
+} from './SeatedCharacterHoverPresentation';
 import { disposeOfficeSceneRun, shouldRebuildOfficeProjection, type OfficeProjectionIdentity } from './OfficeSceneLifecycle';
 import type {
-  EndingSequencePresentation,
+  EndingTargetCue,
   EndingTargetKind,
   EndingTargetSource,
 } from './EndingPresentation';
@@ -101,6 +116,14 @@ import {
   setCameraLogicalScroll,
   setCameraLogicalZoom,
 } from './SceneRenderQuality';
+import {
+  FURNITURE_PLACEMENT_CONTROL_LAYOUT,
+  createFurniturePlacementControlLayout,
+  createFurniturePlacementPresentation,
+  getFurniturePreviewVisibleTop,
+  placementClickBehavior,
+  type FurniturePlacementAction,
+} from './FurniturePlacementPresentation';
 
 const FLOOR_ORIGIN = { x: 525, y: 150 };
 const FIRST_PASS_CHARACTER_GROUND_LINE_RATIO = 0.875;
@@ -116,8 +139,12 @@ const CHARACTER_SHADOW = {
 const SERVER_MODULE_NATIVE_WORLD_SCALE_1X = 3 / 16;
 const OFFICE_CAMERA_MAX_INTERACTIVE_ZOOM = 1.65;
 
-type EndingTargetGameObject = Phaser.GameObjects.Container | Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+type EndingTargetGameObject = Phaser.GameObjects.Container | Phaser.GameObjects.Graphics | Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 type WorldEntryGameObject = Phaser.GameObjects.Container | Phaser.GameObjects.Image;
+interface FurniturePlacementPreviewObject {
+  readonly object: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
+  readonly top: number;
+}
 
 interface RegisteredEndingTarget {
   readonly source: EndingTargetSource;
@@ -130,17 +157,25 @@ export class OfficeScene extends Phaser.Scene {
   private background?: Phaser.GameObjects.Graphics;
   private backgroundGradient?: FacilityBackgroundGradient;
   private activeFacilityId: string | null = null;
-  private placement: { readonly mode: 'place' | 'move'; readonly itemId: string; readonly orientation: FurnitureOrientation } | null = null;
+  private placement: {
+    readonly mode: 'purchase' | 'move';
+    readonly itemId: string;
+    readonly definitionId: string;
+    readonly orientation: FurnitureOrientation;
+    readonly candidateOrigin: TileCoordinate | null;
+  } | null = null;
   private hoveredTile: { x: number; y: number } | null = null;
-  private cameraDrag: { x: number; y: number } | null = null;
+  private cameraDrag: OfficeCameraGesture | null = null;
+  private pendingPlacement: { readonly pointerId: number; readonly origin: { readonly x: number; readonly y: number } } | null = null;
   private framedFacilityId: string | null = null;
   private unsubscribe?: () => void;
   private readonly endingTargets = new Map<string, RegisteredEndingTarget>();
   private lastRenderedProjection?: OfficeProjectionIdentity;
-  private endingShadowPass?: Phaser.GameObjects.Graphics;
   private endingMode = false;
   private endingPlaybackStarted = false;
+  private readonly endingRemovedPersonIds = new Set<string>();
   private entryFadeInDurationMs = 0;
+  private morningLightAnimatedObjects: Phaser.GameObjects.Graphics[] = [];
   private readonly selectionListenerLifecycle = new SceneListenerLifecycle();
 
   constructor() { super(SCENE_KEYS.office); }
@@ -153,13 +188,15 @@ export class OfficeScene extends Phaser.Scene {
     this.placement = null;
     this.hoveredTile = null;
     this.cameraDrag = null;
+    this.pendingPlacement = null;
     this.framedFacilityId = null;
     this.endingTargets.clear();
     this.lastRenderedProjection = undefined;
-    this.endingShadowPass = undefined;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
+    this.endingRemovedPersonIds.clear();
     this.entryFadeInDurationMs = data.entryFadeInDurationMs ?? 0;
+    this.morningLightAnimatedObjects = [];
   }
 
   create(): void {
@@ -199,20 +236,9 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   /** Plays only projection tweens; it never mutates placed items, servers, or workforce state. */
-  playEndingTargetSequence(presentation: EndingSequencePresentation): boolean {
+  playEndingTargetSequence(presentation: { readonly targets: readonly EndingTargetCue[] }): boolean {
     if (!this.endingMode || this.endingPlaybackStarted) return false;
     this.endingPlaybackStarted = true;
-    const shadow = this.endingShadowPass;
-    if (shadow !== undefined) {
-      if (presentation.timeline.shadowFade.durationMs === 0) shadow.setAlpha(0);
-      else this.tweens.add({
-        targets: shadow,
-        alpha: 0,
-        delay: presentation.timeline.shadowFade.startMs,
-        duration: presentation.timeline.shadowFade.durationMs,
-        ease: 'Sine.easeIn',
-      });
-    }
     for (const cue of presentation.targets) {
       const targets = this.endingTargets.get(cue.id)?.objects;
       if (targets === undefined) continue;
@@ -256,26 +282,100 @@ export class OfficeScene extends Phaser.Scene {
     this.placement = null;
     this.hoveredTile = null;
     this.cameraDrag = null;
+    this.pendingPlacement = null;
+  }
+
+  /** Rebuilds an ending-only facility projection without re-enabling management input. */
+  showEndingFacility(facilityId: string, removedPersonIds: ReadonlySet<string>): boolean {
+    if (!this.endingMode) return false;
+    this.activeFacilityId = facilityId;
+    this.endingRemovedPersonIds.clear();
+    for (const personId of removedPersonIds) this.endingRemovedPersonIds.add(personId);
+    this.endingPlaybackStarted = false;
+    this.render(this.runtime.getDisplayModel(), true);
+    return true;
   }
 
   private readonly handleFacilitySelect = (facilityId: string): void => {
     if (this.endingMode) return;
     this.activeFacilityId = facilityId;
-    this.placement = null;
+    this.placement = this.placement?.mode === 'move'
+      ? { ...this.placement, candidateOrigin: null }
+      : null;
+    this.hoveredTile = null;
+    this.pendingPlacement = null;
     this.render();
   };
 
-  private readonly handlePlacementSelect = (placement: { readonly mode: 'place' | 'move'; readonly itemId: string } | null): void => {
+  private readonly handlePlacementSelect = (placement: { readonly mode: 'purchase' | 'move'; readonly itemId: string; readonly definitionId?: string } | null): void => {
     if (this.endingMode) return;
-    const placedOrientation = placement?.mode === 'move'
-      ? this.runtime.getDisplayModel().facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === placement.itemId)?.orientation
+    const placedItem = placement?.mode === 'move'
+      ? this.runtime.getDisplayModel().facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === placement.itemId)
       : undefined;
-    this.placement = placement === null ? null : { ...placement, orientation: placedOrientation ?? DEFAULT_FURNITURE_ORIENTATION };
+    const definitionId = placement?.definitionId ?? placedItem?.definitionId;
+    this.placement = placement === null || definitionId === undefined ? null : {
+      mode: placement.mode,
+      itemId: placement.itemId,
+      definitionId,
+      orientation: placedItem?.orientation ?? DEFAULT_FURNITURE_ORIENTATION,
+      candidateOrigin: null,
+    };
     this.hoveredTile = null;
+    this.pendingPlacement = null;
     this.render();
   };
+
+  private renderWindowMorningLight(
+    root: Phaser.GameObjects.Container,
+    facilityVisualKey: string,
+    rearModules: readonly { readonly frame: string; readonly worldPosition: IsoPoint }[],
+  ): void {
+    const presentation = createWindowMorningLightPresentation({ facilityVisualKey, rearModules });
+    if (presentation === null) return;
+    const shafts = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    for (const shaft of presentation.shafts) {
+      shafts.fillStyle(shaft.color, shaft.alpha);
+      fillPolygon(shafts, shaft.points);
+    }
+    root.add(shafts);
+    this.morningLightAnimatedObjects.push(shafts);
+    this.tweens.add({
+      targets: shafts,
+      alpha: 0.82,
+      duration: 3900,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+      repeat: -1,
+    });
+    for (const layer of presentation.dustLayers) {
+      const dust = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+      for (const mote of layer.motes) {
+        dust.fillStyle(layer.color, mote.alpha);
+        dust.fillCircle(mote.x, mote.y, mote.radius);
+      }
+      root.add(dust);
+      this.morningLightAnimatedObjects.push(dust);
+      this.tweens.add({
+        targets: dust,
+        x: layer.drift.x,
+        y: layer.drift.y,
+        alpha: { from: layer.alphaRange[0], to: layer.alphaRange[1] },
+        delay: layer.delayMs,
+        duration: layer.durationMs,
+        ease: 'Sine.easeInOut',
+        yoyo: true,
+        repeat: -1,
+      });
+    }
+  }
+
+  private disposeMorningLightTweens(): void {
+    for (const object of this.morningLightAnimatedObjects) this.tweens.killTweensOf(object);
+    this.morningLightAnimatedObjects = [];
+  }
 
   private dispose(): void {
+    this.disposeMorningLightTweens();
     disposeOfficeSceneRun({
       selectionListeners: this.selectionListenerLifecycle,
       unsubscribe: this.unsubscribe,
@@ -284,27 +384,19 @@ export class OfficeScene extends Phaser.Scene {
     });
     this.unsubscribe = undefined;
     this.lastRenderedProjection = undefined;
-    this.endingShadowPass = undefined;
     this.rendered = undefined;
     this.background = undefined;
     this.backgroundGradient = undefined;
+    this.cameraDrag = null;
+    this.pendingPlacement = null;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
+    this.endingRemovedPersonIds.clear();
   }
 
   private configurePlacementRotationInput(): void {
     const rotate = (event: KeyboardEvent) => {
-      if (this.placement === null) return;
-      const selected = this.runtime.getDisplayModel().inventory.find((item) => item.id === this.placement?.itemId);
-      if (selected === undefined) return;
-      const next = nextFurniturePlacementOrientation(this.placement.orientation, {
-        mode: this.placement.mode,
-        itemKind: selected.kind,
-        repeated: event.repeat,
-      });
-      if (next === this.placement.orientation) return;
-      this.placement = { ...this.placement, orientation: next };
-      this.render();
+      this.rotateFurniturePlacement(event.repeat);
     };
     this.input.keyboard?.on('keydown-R', rotate);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-R', rotate));
@@ -323,22 +415,32 @@ export class OfficeScene extends Phaser.Scene {
       this.renderBackground();
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (pointer.middleButtonDown()) this.cameraDrag = { x: pointer.x, y: pointer.y };
+      if (pointer.leftButtonDown()) this.cameraDrag = beginOfficeCameraGesture(pointer);
     });
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (this.cameraDrag === null || !pointer.middleButtonDown()) return;
+      if (this.cameraDrag === null) return;
+      const moved = moveOfficeCameraGesture(this.cameraDrag, pointer);
+      this.cameraDrag = moved.gesture;
+      if (moved.panDelta === null) return;
       const camera = this.cameras.main;
-      camera.scrollX -= (pointer.x - this.cameraDrag.x) / camera.zoom;
-      camera.scrollY -= (pointer.y - this.cameraDrag.y) / camera.zoom;
-      this.cameraDrag = { x: pointer.x, y: pointer.y };
+      camera.scrollX -= moved.panDelta.x / camera.zoom;
+      camera.scrollY -= moved.panDelta.y / camera.zoom;
     });
-    this.input.on('pointerup', () => { this.cameraDrag = null; });
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.button !== 0 || this.cameraDrag?.pointerId !== pointer.id) return;
+      const pendingPlacement = this.pendingPlacement;
+      const shouldPlace = pendingPlacement?.pointerId === pointer.id && isOfficeWorldClick(this.cameraDrag, pointer.id);
+      this.cameraDrag = null;
+      this.pendingPlacement = null;
+      if (shouldPlace && pendingPlacement !== null) this.handlePlacementWorldClick(pendingPlacement.origin);
+    });
   }
 
-  private render(display = this.runtime.getDisplayModel()): void {
-    if (this.endingMode) return;
+  private render(display = this.runtime.getDisplayModel(), endingFacilityRebuild = false): void {
+    if (this.endingMode && !endingFacilityRebuild) return;
+    this.events.emit(SEATED_CHARACTER_HOVER_CLEAR_EVENT);
     this.endingTargets.clear();
-    this.endingShadowPass = undefined;
+    this.disposeMorningLightTweens();
     this.rendered?.destroy(true);
     const root = this.add.container(0, 0);
     this.rendered = root;
@@ -384,6 +486,7 @@ export class OfficeScene extends Phaser.Scene {
           .setScale(facilityTileAtlas.displayScale)
       )));
     }
+    this.renderWindowMorningLight(root, facility.visualKey, facilityTileLayout.rear);
     const fallbackFloor = facilityTileAtlas === undefined ? this.add.graphics() : undefined;
     if (fallbackFloor !== undefined) root.add(fallbackFloor);
     for (const tile of facility.floorTiles) {
@@ -404,14 +507,18 @@ export class OfficeScene extends Phaser.Scene {
         .setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
       bindPlacementTileInput(
         zone,
-        () => { if (this.placement !== null) { this.hoveredTile = tile; this.render(); } },
-        () => this.placeAt(tile),
+        () => {
+          if (this.placement !== null && this.placement.candidateOrigin === null) {
+            this.hoveredTile = tile;
+            this.render();
+          }
+        },
+        (pointer) => { if (this.placement !== null) this.pendingPlacement = { pointerId: pointer.id, origin: tile }; },
       );
       root.add(zone);
     }
     const shadowPass = this.add.graphics();
     root.add(shadowPass);
-    this.endingShadowPass = shadowPass;
     const worldEntries: { readonly key: WorldDepthKey; readonly object: WorldEntryGameObject }[] = [];
     if (facilityTileAtlas !== undefined) {
       for (const module of facilityTileLayout.front) {
@@ -496,7 +603,7 @@ export class OfficeScene extends Phaser.Scene {
           const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
           furnitureLayerObjects[0]!.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
           furnitureLayerObjects[0]!.input!.cursor = 'pointer';
-          furnitureLayerObjects[0]!.on('pointerup', () => this.events.emit('office-selection', {
+          furnitureLayerObjects[0]!.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, {
             kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label,
           }));
         }
@@ -510,12 +617,19 @@ export class OfficeScene extends Phaser.Scene {
           presentation.actorPresentation.worldPosition.x,
           presentation.actorPresentation.worldPosition.y,
           firstActorFrame.key,
-        )
+          )
           .setDisplayOrigin(
             presentation.actorPresentation.nativeDisplayOrigin[0],
             presentation.actorPresentation.nativeDisplayOrigin[1],
           )
-          .setScale(presentation.actorPresentation.displayScale);
+          .setScale(presentation.actorPresentation.displayScale)
+          .setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
+        this.bindSeatedCharacterHover(actorObject, {
+          kind: 'founder',
+          displayName: display.workforce.founderDisplayName,
+          appearanceProfileId: display.workforce.founderAppearanceProfileId,
+          researchPower: display.workforce.founderResearchPower,
+        });
         const animation = founderAppearance === undefined
           ? createPersonalPcDeskR03ActorAnimationConfig(presentation)
           : {
@@ -533,6 +647,7 @@ export class OfficeScene extends Phaser.Scene {
         actorObject.play(animation.key);
         this.registerEndingTarget({
           id: 'character:founder',
+          personId: 'founder',
           kind: 'seated-character',
           x: presentation.actorPresentation.worldPosition.x,
           y: presentation.actorPresentation.worldPosition.y,
@@ -584,7 +699,7 @@ export class OfficeScene extends Phaser.Scene {
           const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
           furnitureLayerObjects[0]!.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
           furnitureLayerObjects[0]!.input!.cursor = 'pointer';
-          furnitureLayerObjects[0]!.on('pointerup', () => this.events.emit('office-selection', {
+          furnitureLayerObjects[0]!.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, {
             kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label,
           }));
         }
@@ -610,7 +725,14 @@ export class OfficeScene extends Phaser.Scene {
               actorPresentation.nativeDisplayOrigin[0],
               actorPresentation.nativeDisplayOrigin[1],
             )
-            .setScale(actorPresentation.displayScale);
+            .setScale(actorPresentation.displayScale)
+            .setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
+          this.bindSeatedCharacterHover(actorObject, {
+            kind: 'founder',
+            displayName: display.workforce.founderDisplayName,
+            appearanceProfileId: display.workforce.founderAppearanceProfileId,
+            researchPower: display.workforce.founderResearchPower,
+          });
           actorObject.play(createCharacterAnimationKey(
             characterLayer.representation.textureKey,
             actorPresentation.direction,
@@ -618,6 +740,7 @@ export class OfficeScene extends Phaser.Scene {
           ));
           this.registerEndingTarget({
             id: 'character:founder',
+            personId: 'founder',
             kind: 'seated-character',
             x: actorPresentation.worldPosition.x,
             y: actorPresentation.worldPosition.y,
@@ -670,7 +793,7 @@ export class OfficeScene extends Phaser.Scene {
             const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
             image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
             image.input!.cursor = 'pointer';
-            image.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+            image.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
           }
           furnitureLayerObjects.push(image);
 
@@ -714,14 +837,24 @@ export class OfficeScene extends Phaser.Scene {
                 if (!this.anims.exists(animation.key)) this.anims.create({ ...animation, frames: animation.frames.map((frame) => ({ ...frame })) });
                 sprite.play(animation.key);
               }
+              const bounds = presentation.nativeHitArea;
+              sprite.setInteractive(
+                new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height),
+                Phaser.Geom.Rectangle.Contains,
+              );
+              sprite.input!.cursor = 'pointer';
+              if (researcher?.appearanceProfileId !== undefined) {
+                this.bindSeatedCharacterHover(sprite, {
+                  kind: 'researcher',
+                  displayName: researcher.displayName ?? GAME_TEXT.staff.researcher(researcher.id),
+                  appearanceProfileId: researcher.appearanceProfileId,
+                  rank: researcher.rank,
+                  researchPower: researcher.researchPower,
+                  monthlySalary: researcher.monthlySalary,
+                });
+              }
               if (objectSelectionEnabled) {
-                const bounds = presentation.nativeHitArea;
-                sprite.setInteractive(
-                  new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height),
-                  Phaser.Geom.Rectangle.Contains,
-                );
-                sprite.input!.cursor = 'pointer';
-                sprite.on('pointerup', () => this.events.emit('office-selection', {
+                sprite.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, {
                   kind: 'researcher',
                   facilityId: facility.id,
                   researcherId: actor.researcherId,
@@ -731,6 +864,7 @@ export class OfficeScene extends Phaser.Scene {
               actorObject = sprite;
               this.registerEndingTarget({
                 id: `character:researcher:${actor.researcherId}`,
+                personId: actor.researcherId,
                 kind: 'seated-character',
                 x: presentation.worldPosition.x,
                 y: presentation.worldPosition.y,
@@ -784,7 +918,7 @@ export class OfficeScene extends Phaser.Scene {
           const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
           image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
           image.input!.cursor = 'pointer';
-          image.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+          image.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
         }
         const itemContainer = this.add.container(0, 0, [
           image,
@@ -828,7 +962,7 @@ export class OfficeScene extends Phaser.Scene {
           const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
           image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
           image.input!.cursor = 'pointer';
-          image.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+          image.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
         }
         const itemContainer = this.add.container(0, 0, [
           image,
@@ -874,7 +1008,7 @@ export class OfficeScene extends Phaser.Scene {
         const zone = this.add.zone(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, bounds.width, bounds.height)
           .setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
         zone.input!.cursor = 'pointer';
-        zone.on('pointerup', () => this.events.emit('office-selection', { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
+        zone.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }));
         itemContainer.add(zone);
       }
 
@@ -895,7 +1029,9 @@ export class OfficeScene extends Phaser.Scene {
     if (visualProductionPackage !== undefined && ambientProjection !== undefined && characterLayer !== undefined) {
       for (const character of ambientProjection.characters) {
         const point = tileToIso(character.tile.x, character.tile.y, FLOOR_ORIGIN);
-        drawCharacterShadow(shadowPass, point);
+        const characterShadow = this.add.graphics().setPosition(point.x, point.y);
+        drawCharacterShadow(characterShadow, { x: 0, y: 0 });
+        root.add(characterShadow);
         const sprite = this.add.sprite(point.x, point.y, characterLayer.representation.textureKey)
           .setDisplayOrigin(
             characterLayer.asset.framePixels1x[0] * characterLayer.representation.pixelScale * 0.5,
@@ -907,7 +1043,7 @@ export class OfficeScene extends Phaser.Scene {
           const bounds = createCharacterHitArea(characterLayer.asset.framePixels1x, characterLayer.representation.pixelScale);
           sprite.setInteractive(new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height), Phaser.Geom.Rectangle.Contains);
           sprite.input!.cursor = 'pointer';
-          sprite.on('pointerup', () => this.events.emit('office-selection', {
+          sprite.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, {
             kind: 'researcher',
             facilityId: facility.id,
             researcherId: character.id,
@@ -919,10 +1055,11 @@ export class OfficeScene extends Phaser.Scene {
         characterContainer.setDepth(key.quantizedY);
         this.registerEndingTarget({
           id: `ambient-character:${character.kind}:${character.id}`,
+          personId: character.id,
           kind: 'ambient-character',
           x: point.x,
           y: point.y,
-        }, characterContainer);
+        }, [characterShadow, characterContainer]);
         worldEntries.push({ key, object: characterContainer });
       }
     } else {
@@ -930,16 +1067,28 @@ export class OfficeScene extends Phaser.Scene {
         const seat = researcher.assignment === null ? undefined : facility.placedItems.find((item) => item.itemId === researcher.assignment?.seatItemId);
         if (seat === undefined) continue;
         const point = tileToIso(seat.origin.x, seat.origin.y, FLOOR_ORIGIN);
-        const employee = this.add.circle(point.x + 15, point.y - 33, 9, 0xe7b75b, 1).setStrokeStyle(2, 0xfff0b5, 0.8);
+        const employee = this.add.circle(point.x + 15, point.y - 33, 9, 0xe7b75b, 1)
+          .setStrokeStyle(2, 0xfff0b5, 0.8)
+          .setInteractive({ useHandCursor: true });
+        if (researcher.appearanceProfileId !== undefined) {
+          this.bindSeatedCharacterHover(employee, {
+            kind: 'researcher',
+            displayName: researcher.displayName ?? GAME_TEXT.staff.researcher(researcher.id),
+            appearanceProfileId: researcher.appearanceProfileId,
+            rank: researcher.rank,
+            researchPower: researcher.researchPower,
+            monthlySalary: researcher.monthlySalary,
+          });
+        }
         if (objectSelectionEnabled) {
-          employee.setInteractive({ useHandCursor: true });
-          employee.on('pointerup', () => this.events.emit('office-selection', { kind: 'researcher', facilityId: facility.id, researcherId: researcher.id, label: researcher.displayName ?? GAME_TEXT.staff.researcher(researcher.id) }));
+          employee.on('pointerup', (pointer: Phaser.Input.Pointer) => this.emitOfficeSelectionOnClick(pointer, { kind: 'researcher', facilityId: facility.id, researcherId: researcher.id, label: researcher.displayName ?? GAME_TEXT.staff.researcher(researcher.id) }));
         }
         const employeeContainer = this.add.container(0, 0, employee);
         const key = createWorldDepthKey({ x: point.x + 15, y: point.y - 24 }, `researcher:${researcher.id}`);
         employeeContainer.setDepth(key.quantizedY);
         this.registerEndingTarget({
           id: `character:researcher:${researcher.id}`,
+          personId: researcher.id,
           kind: 'seated-character',
           x: point.x + 15,
           y: point.y - 24,
@@ -951,23 +1100,44 @@ export class OfficeScene extends Phaser.Scene {
     worldEntries.sort((left, right) => compareWorldDepth(left.key, right.key));
     root.add(worldEntries.map((entry) => entry.object));
 
-    if (this.placement !== null && this.hoveredTile !== null) {
-      const selected = this.placement.mode === 'place'
-        ? display.inventory.find((item) => item.id === this.placement?.itemId)
-        : facility.placedItems.find((item) => item.itemId === this.placement?.itemId);
-      if (selected?.footprint !== undefined) {
-        const footprint = this.placement.mode === 'place'
-          ? getOrientedFootprint(selected.footprint, this.placement.orientation)
-          : selected.footprint;
-        const canPlace = facility.validPlacementOriginsByItemIdAndOrientation[this.placement.itemId]?.[this.placement.orientation]
-          ?.some((origin) => origin.x === this.hoveredTile?.x && origin.y === this.hoveredTile.y) === true;
-        const footprintPolygon = getIsometricFootprintPolygon(this.hoveredTile, footprint, FLOOR_ORIGIN);
+    const previewOrigin = this.placement?.candidateOrigin ?? this.hoveredTile;
+    if (this.placement !== null && previewOrigin !== null) {
+      const selected = display.purchasableItems.find((item) => item.definitionId === this.placement?.definitionId);
+      if (selected?.footprint !== undefined && selected.kind !== 'server') {
+        const footprint = getOrientedFootprint(selected.footprint, this.placement.orientation);
+        const validOrigins = this.placement.mode === 'purchase'
+          ? facility.validPlacementOriginsByDefinitionIdAndOrientation[this.placement.definitionId]?.[this.placement.orientation] ?? []
+          : facility.validPlacementOriginsByItemIdAndOrientation[this.placement.itemId]?.[this.placement.orientation] ?? [];
+        const presentation = createFurniturePlacementPresentation({
+          origin: previewOrigin,
+          validOrigins,
+          candidateSelected: this.placement.candidateOrigin !== null,
+          canRotate: isRotatableEquipmentKind(selected.kind),
+        });
+        const footprintPolygon = getIsometricFootprintPolygon(previewOrigin, footprint, FLOOR_ORIGIN);
         const marker = this.add.graphics();
-        marker.fillStyle(canPlace ? 0x41c989 : 0xd85262, 0.62);
+        marker.fillStyle(presentation.overlayFill, 0.62);
         fillPolygon(marker, footprintPolygon);
-        marker.lineStyle(2, canPlace ? 0xa7f3c5 : 0xffb1bc, 0.9);
+        marker.lineStyle(2, presentation.overlayStroke, 0.9);
         strokePolygon(marker, footprintPolygon);
         root.add(marker);
+
+        if (selected.kind === 'furniture' || selected.kind === 'server-rack') {
+          const previewObjects = this.createFurniturePlacementPreview({
+            item: selected,
+            origin: previewOrigin,
+            orientation: this.placement.orientation,
+            footprint,
+            tint: presentation.tint,
+            runtimeResolution,
+            runtimePackage,
+            standaloneRuntimePackages,
+          });
+          root.add(previewObjects.map((preview) => preview.object));
+          if (presentation.actions.length > 0) {
+            this.renderFurniturePlacementControls(root, footprintPolygon, previewObjects, presentation.actions);
+          }
+        }
       }
     }
     applyTextRenderQuality(root, getSceneRenderQuality(this));
@@ -1058,6 +1228,29 @@ export class OfficeScene extends Phaser.Scene {
       });
   }
 
+  private bindSeatedCharacterHover(
+    object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Arc,
+    source: SeatedCharacterHoverSource,
+  ): void {
+    const emitHover = (): void => {
+      const camera = this.cameras.main;
+      const profile = getSceneRenderQuality(this);
+      const bounds = object.getBounds();
+      this.events.emit(SEATED_CHARACTER_HOVER_EVENT, {
+        source,
+        characterAnchor: projectCharacterAnchorToScreen({
+          worldAnchor: { x: bounds.centerX, y: bounds.top },
+          screenWorldOrigin: camera.getWorldPoint(0, 0),
+          screenWorldXAxis: camera.getWorldPoint(1, 0),
+          screenWorldYAxis: camera.getWorldPoint(0, 1),
+          renderScale: profile.renderScale,
+        }),
+      });
+    };
+    object.on('pointerover', emitHover);
+    object.on('pointerout', () => this.events.emit(SEATED_CHARACTER_HOVER_CLEAR_EVENT));
+  }
+
   private registerEndingTarget(
     source: EndingTargetSource,
     objectOrObjects: EndingTargetGameObject | readonly EndingTargetGameObject[],
@@ -1065,6 +1258,13 @@ export class OfficeScene extends Phaser.Scene {
     if (this.endingTargets.has(source.id)) throw new Error(`Duplicate ending target '${source.id}'.`);
     const objects = Array.isArray(objectOrObjects) ? objectOrObjects : [objectOrObjects];
     if (objects.length === 0) throw new Error(`Ending target '${source.id}' must have at least one projection.`);
+    if (
+      (source.kind === 'seated-character' || source.kind === 'ambient-character')
+      && this.endingRemovedPersonIds.has(source.personId)
+    ) {
+      for (const object of objects) object.setVisible(false);
+      return;
+    }
     this.endingTargets.set(source.id, { source, objects });
   }
 
@@ -1084,15 +1284,221 @@ export class OfficeScene extends Phaser.Scene {
     }
   }
 
+  private createFurniturePlacementPreview(input: {
+    readonly item: OfficeGameDisplayModel['inventory'][number] | OfficeGameDisplayModel['purchasableItems'][number];
+    readonly origin: TileCoordinate;
+    readonly orientation: FurnitureOrientation;
+    readonly footprint: { readonly width: number; readonly height: number };
+    readonly tint: number;
+    readonly runtimeResolution: RuntimeAssetResolution;
+    readonly runtimePackage: ParsedBridgeBayRuntimePackage | undefined;
+    readonly standaloneRuntimePackages: ParsedStandaloneRuntimePackages | undefined;
+  }): FurniturePlacementPreviewObject[] {
+    const position = tileToIso(input.origin.x, input.origin.y, FLOOR_ORIGIN);
+    const tintPreview = (image: Phaser.GameObjects.Image): Phaser.GameObjects.Image => image
+      .setTint(input.tint)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setAlpha(0.78);
+
+    if (input.item.visualKey === 'research-seat' && input.runtimePackage !== undefined) {
+      return resolveBridgeBayEmptySeatLayers(input.runtimePackage, input.runtimeResolution, input.orientation)
+        .map((layer) => {
+          const projection = createResearchSeatProjection(position, layer.metadata, input.runtimeResolution);
+          const image = tintPreview(this.add.image(position.x, position.y, layer.representation.texture_key)
+            .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+            .setScale(layer.displayScale));
+          return {
+            object: image,
+            top: getFurniturePreviewVisibleTop({
+              worldAnchorY: position.y,
+              pixelAuthoritativeOriginY1x: layer.metadata.pixelAuthoritativeOrigin1x[1],
+              visibleBoundsY1x: layer.metadata.visibleBoundsPixels1x.y,
+            }),
+          };
+        });
+    }
+
+    if (input.standaloneRuntimePackages?.byVisualKey[input.item.visualKey] !== undefined) {
+      const layer = resolveStandaloneRuntimeProjection(
+        input.standaloneRuntimePackages,
+        input.item.visualKey,
+        input.orientation,
+        input.runtimeResolution,
+      );
+      const projection = createResearchSeatProjection(position, layer.metadata, input.runtimeResolution);
+      const image = tintPreview(this.add.image(position.x, position.y, layer.representation.texture_key)
+        .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+        .setScale(layer.displayScale));
+      return [{
+        object: image,
+        top: getFurniturePreviewVisibleTop({
+          worldAnchorY: position.y,
+          pixelAuthoritativeOriginY1x: layer.metadata.pixelAuthoritativeOrigin1x[1],
+          visibleBoundsY1x: layer.metadata.visibleBoundsPixels1x.y,
+        }),
+      }];
+    }
+
+    const base = getIsometricFootprintPolygon(input.origin, input.footprint, FLOOR_ORIGIN);
+    const objectHeight = input.item.render?.height ?? 20;
+    const top = base.map((point) => ({ x: point.x, y: point.y - objectHeight }));
+    const object = this.add.graphics();
+    object.fillStyle(input.tint, 0.78);
+    fillPolygon(object, [top[1], base[1], base[2], top[2]]);
+    fillPolygon(object, [top[2], base[2], base[3], top[3]]);
+    fillPolygon(object, top);
+    object.lineStyle(2, input.tint, 1);
+    strokePolygon(object, top);
+    return [{ object, top: Math.min(...top.map((point) => point.y)) }];
+  }
+
+  private renderFurniturePlacementControls(
+    root: Phaser.GameObjects.Container,
+    footprintPolygon: readonly IsoPoint[],
+    previewObjects: readonly FurniturePlacementPreviewObject[],
+    actions: readonly FurniturePlacementAction[],
+  ): void {
+    const layout = FURNITURE_PLACEMENT_CONTROL_LAYOUT;
+    const footprintBounds = getPolygonBounds(footprintPolygon);
+    const controls = createFurniturePlacementControlLayout({
+      centerX: footprintBounds.x + footprintBounds.width / 2,
+      furnitureTop: Math.min(...previewObjects.map((preview) => preview.top)),
+      worldToScreenScale: getCameraLogicalZoom(this.cameras.main, getSceneRenderQuality(this)),
+      actions,
+    });
+
+    controls.buttons.forEach((button) => {
+      const background = this.add.circle(
+        button.x,
+        button.y,
+        button.radius,
+        button.backgroundColor,
+        1,
+      )
+        .setStrokeStyle(1, layout.borderColor, 1)
+        .setInteractive({ useHandCursor: true });
+      background.on('pointerdown', (
+        _pointer: Phaser.Input.Pointer,
+        _localX: number,
+        _localY: number,
+        event: { stopPropagation(): void },
+      ) => {
+        event.stopPropagation();
+        this.cameraDrag = null;
+        this.pendingPlacement = null;
+        if (button.action === 'rotate') this.rotateFurniturePlacement(false);
+        else if (button.action === 'cancel') this.cancelFurniturePlacement();
+        else this.confirmFurniturePlacement();
+      });
+      const icon = this.createFurniturePlacementActionIcon(
+        button.action,
+        button.x,
+        button.y,
+        layout.iconSize,
+        button.iconColor,
+      );
+      root.add([background, icon]);
+    });
+  }
+
+  private createFurniturePlacementActionIcon(
+    action: FurniturePlacementAction,
+    x: number,
+    y: number,
+    size: number,
+    color: number,
+  ): Phaser.GameObjects.Graphics {
+    const icon = this.add.graphics().setPosition(x, y);
+    const half = size / 2;
+    icon.lineStyle(2, color, 1);
+    if (action === 'rotate') {
+      icon.beginPath();
+      icon.arc(0, 0, half * 0.7, -Math.PI * 0.72, Math.PI * 0.18, false);
+      icon.strokePath();
+      icon.lineBetween(half * 0.68, -half * 0.18, half * 0.72, half * 0.32);
+      icon.lineBetween(half * 0.68, -half * 0.18, half * 0.2, -half * 0.12);
+      icon.beginPath();
+      icon.arc(0, 0, half * 0.7, Math.PI * 0.28, Math.PI * 1.18, false);
+      icon.strokePath();
+      icon.lineBetween(-half * 0.68, half * 0.18, -half * 0.72, -half * 0.32);
+      icon.lineBetween(-half * 0.68, half * 0.18, -half * 0.2, half * 0.12);
+    } else if (action === 'cancel') {
+      icon.lineBetween(-half * 0.58, -half * 0.58, half * 0.58, half * 0.58);
+      icon.lineBetween(half * 0.58, -half * 0.58, -half * 0.58, half * 0.58);
+    } else {
+      icon.beginPath();
+      icon.moveTo(-half * 0.7, 0);
+      icon.lineTo(-half * 0.18, half * 0.52);
+      icon.lineTo(half * 0.78, -half * 0.58);
+      icon.strokePath();
+    }
+    return icon;
+  }
+
+  private handlePlacementWorldClick(origin: TileCoordinate): void {
+    if (this.placement === null) return;
+    const selected = this.runtime.getDisplayModel().purchasableItems.find((item) => item.definitionId === this.placement?.definitionId);
+    if (selected !== undefined && placementClickBehavior({ mode: this.placement.mode, itemKind: selected.kind }) === 'select-candidate') {
+      this.placement = { ...this.placement, candidateOrigin: { ...origin } };
+      this.hoveredTile = { ...origin };
+      this.render();
+      return;
+    }
+    this.placeAt(origin);
+  }
+
+  private rotateFurniturePlacement(repeated: boolean): void {
+    if (this.placement === null) return;
+    const selected = this.runtime.getDisplayModel().purchasableItems.find((item) => item.definitionId === this.placement?.definitionId);
+    if (selected === undefined) return;
+    const next = nextFurniturePlacementOrientation(this.placement.orientation, {
+      mode: this.placement.mode,
+      itemKind: selected.kind,
+      repeated,
+    });
+    if (next === this.placement.orientation) return;
+    this.placement = { ...this.placement, orientation: next };
+    this.render();
+  }
+
+  private cancelFurniturePlacement(): void {
+    if (this.placement === null) return;
+    const tutorial = this.runtime.getDisplayModel().tutorial;
+    if (tutorial.status === 'active' && tutorial.step === 'place-research-seat') return;
+    this.placement = null;
+    this.hoveredTile = null;
+    this.pendingPlacement = null;
+    this.events.emit('placement-select', null);
+  }
+
+  private confirmFurniturePlacement(): void {
+    const placement = this.placement;
+    if (placement === null || placement.candidateOrigin === null || this.activeFacilityId === null) return;
+    const display = this.runtime.getDisplayModel();
+    const facility = display.facilities.find((candidate) => candidate.id === this.activeFacilityId);
+    const selected = display.purchasableItems.find((item) => item.definitionId === placement.definitionId);
+    if (facility === undefined || (selected?.kind !== 'furniture' && selected?.kind !== 'server-rack')) return;
+    const validOrigins = placement.mode === 'purchase'
+      ? facility.validPlacementOriginsByDefinitionIdAndOrientation[placement.definitionId]?.[placement.orientation]
+      : facility.validPlacementOriginsByItemIdAndOrientation[placement.itemId]?.[placement.orientation];
+    const canPlace = validOrigins
+      ?.some((origin) => origin.x === placement.candidateOrigin?.x && origin.y === placement.candidateOrigin.y) === true;
+    if (canPlace) this.placeAt(placement.candidateOrigin);
+  }
+
   private placeAt(origin: { x: number; y: number }): void {
     if (this.placement === null || this.activeFacilityId === null) return;
-    const result = this.placement.mode === 'place'
-      ? this.runtime.dispatch({ type: 'facility/place-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin, orientation: this.placement.orientation })
-      : this.runtime.dispatch({ type: 'facility/move-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin });
+    const result = this.placement.mode === 'purchase'
+      ? this.runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: this.placement.definitionId, facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin, orientation: this.placement.orientation })
+      : this.runtime.dispatch({ type: 'facility/move-item', facilityId: this.activeFacilityId, itemId: this.placement.itemId, origin, orientation: this.placement.orientation });
     if (result.accepted) {
       this.placement = null;
       this.events.emit('placement-select', null);
     }
+  }
+
+  private emitOfficeSelectionOnClick(pointer: Phaser.Input.Pointer, selection: object): void {
+    if (isOfficeWorldClick(this.cameraDrag, pointer.id)) this.events.emit('office-selection', selection);
   }
 
 }
@@ -1156,7 +1562,7 @@ function visibleSupportPoint(bounds: {
   return [bounds.x + bounds.width / 2, bounds.y + bounds.height];
 }
 
-function endingTargetKindForPlacedItem(kind: InventoryItemKind): EndingTargetKind {
+function endingTargetKindForPlacedItem(kind: InventoryItemKind): Exclude<EndingTargetKind, 'seated-character' | 'ambient-character'> {
   if (kind === 'server-rack') return 'server-rack';
   if (kind === 'server') return 'server';
   return 'furniture';

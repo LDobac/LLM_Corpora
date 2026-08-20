@@ -3,6 +3,7 @@ import {
   FINANCE_WORKSPACE_TABS,
   createFacilityLeaseLines,
   createModelBlockCardStatLines,
+  createRecruitmentCandidateStatLines,
   getFacilityTemplateAction,
   getOverloadStageLabel,
   getSystemWorkspaceMeta,
@@ -23,7 +24,7 @@ describe('system workspace presentation', () => {
   it('uses horizontal finance sections instead of restoring a left menu', () => {
     expect(FINANCE_WORKSPACE_TABS).toEqual([
       { tab: 'overview', label: '운영 요약' },
-      { tab: 'campaign', label: '프로모션' },
+      { tab: 'campaign', label: '홍보' },
       { tab: 'contracts', label: '기업 계약' },
       { tab: 'loans', label: '대출' },
     ]);
@@ -71,6 +72,13 @@ describe('system workspace presentation', () => {
   it('keeps facility rent and contract prices on separate compact card lines', () => {
     expect(createFacilityLeaseLines(0, null)).toEqual(['월세 0 C', '기본 시설']);
     expect(createFacilityLeaseLines(10_000, 150_000)).toEqual(['월세 10,000 C', '계약 150,000 C']);
+  });
+
+  it('omits rank text from recruitment candidate stats while retaining research power and salary', () => {
+    expect(createRecruitmentCandidateStatLines({ researchPower: 12, monthlySalary: 1_500 })).toEqual([
+      '연구력 12 RP',
+      '월 급여 1,500 C',
+    ]);
   });
 
   it('formats basic, actual after-placement, and direct delta values for a model block card', () => {

@@ -10,7 +10,7 @@ import {
   MANAGEMENT_SCROLL_STEP,
   getManagementScrollIndicator,
   getManagementScrollLimit,
-  isManagementControlFullyVisible,
+  doesManagementControlIntersectViewport,
 } from './ManagementLayout';
 
 describe('management panel layout', () => {
@@ -18,14 +18,16 @@ describe('management panel layout', () => {
     expect(MANAGEMENT_TAB_BOTTOM).toBeLessThan(MANAGEMENT_HEADER_Y);
     expect(MANAGEMENT_HEADER_BOTTOM).toBeLessThanOrEqual(MANAGEMENT_VIEWPORT_TOP);
     expect(MANAGEMENT_CONTENT_START_Y).toBeGreaterThanOrEqual(MANAGEMENT_VIEWPORT_TOP);
-    expect(isManagementControlFullyVisible(MANAGEMENT_CONTENT_START_Y, 28)).toBe(true);
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_CONTENT_START_Y, 28)).toBe(true);
   });
 
-  it('clips controls against the actual content viewport', () => {
-    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_TOP + 14, 28)).toBe(true);
-    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_TOP + 13, 28)).toBe(false);
-    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_BOTTOM - 14, 28)).toBe(true);
-    expect(isManagementControlFullyVisible(MANAGEMENT_VIEWPORT_BOTTOM - 13, 28)).toBe(false);
+  it('renders controls as soon as any part intersects the content viewport', () => {
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_VIEWPORT_TOP + 14, 28)).toBe(true);
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_VIEWPORT_TOP - 13, 28)).toBe(true);
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_VIEWPORT_TOP - 14, 28)).toBe(false);
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_VIEWPORT_BOTTOM - 14, 28)).toBe(true);
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_VIEWPORT_BOTTOM + 13, 28)).toBe(true);
+    expect(doesManagementControlIntersectViewport(MANAGEMENT_VIEWPORT_BOTTOM + 14, 28)).toBe(false);
   });
 
   it('derives the scroll range from the reduced viewport height', () => {
@@ -46,5 +48,20 @@ describe('management panel layout', () => {
     expect(bottom).toMatchObject({ canScrollUp: true, canScrollDown: false });
     expect(middle!.thumbTop).toBe((top!.thumbTop + bottom!.thumbTop) / 2);
     expect(top!.thumbHeight).toBe(bottom!.thumbHeight);
+  });
+
+  it('uses the reduced viewport supplied by a bottom-dock workspace', () => {
+    const viewport = { top: 488, bottom: 634, height: 146 } as const;
+
+    expect(doesManagementControlIntersectViewport(502, 28, viewport)).toBe(true);
+    expect(doesManagementControlIntersectViewport(475, 28, viewport)).toBe(true);
+    expect(doesManagementControlIntersectViewport(474, 28, viewport)).toBe(false);
+    expect(getManagementScrollLimit(246, viewport.height)).toBe(100);
+    expect(getManagementScrollIndicator(292, 146, viewport)).toMatchObject({
+      trackTop: 496,
+      trackHeight: 130,
+      canScrollUp: true,
+      canScrollDown: false,
+    });
   });
 });

@@ -1,0 +1,163 @@
+import { isTutorialPassiveWaitStep, type TutorialState, type TutorialStep } from '../game/domain/Tutorial';
+import { GAME_TEXT } from '../game/content/GameText';
+import type { ManagementTab } from './OverlayUiPresentation';
+
+export type TutorialTargetKey =
+  | `menu:${'research' | 'model' | 'servers' | 'facility' | 'staff'}`
+  | 'time-controls'
+  | 'research:progress'
+  | 'research:start'
+  | 'status:customers'
+  | 'status:cash'
+  | 'confirmation:confirm'
+  | `model:slot:${string}`
+  | `model:block:${string}`
+  | 'model:apply'
+  | `server:purchase:${string}`
+  | `server:install:${string}`
+  | `facility:purchase:${string}`
+  | 'world:placement'
+  | 'workforce:hire'
+  | 'workforce:assign';
+
+export interface TutorialRectangle {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface TutorialOverlayPresentation {
+  readonly step: TutorialStep;
+  readonly title: string;
+  readonly instruction: string;
+  readonly targetKey: TutorialTargetKey | null;
+  readonly focusTargetKeys: readonly TutorialTargetKey[];
+  readonly finish: boolean;
+}
+
+export const TUTORIAL_SPOTLIGHT_PULSE = Object.freeze({
+  cycleMilliseconds: 1_600,
+  minScale: 1,
+  maxScale: 1.055,
+  minAlpha: 0.68,
+  maxAlpha: 1,
+});
+
+export const TUTORIAL_SPOTLIGHT_PADDING = 7;
+
+interface TutorialOverlayInput {
+  readonly state: TutorialState;
+  readonly workspaceOpen: boolean;
+  readonly tab: ManagementTab;
+  readonly pendingConfirmationType: string | null;
+  readonly selectedModelMainSlotId: string | null;
+  readonly nextModelPlacement: { readonly slotId: string; readonly blockId: string } | null;
+  readonly serverDefinitionId?: string;
+  readonly researchSeatDefinitionId?: string;
+}
+
+export function createTutorialOverlayPresentation(input: TutorialOverlayInput): TutorialOverlayPresentation | null {
+  if (input.state.status !== 'active') return null;
+  const step = input.state.step;
+  if (isTutorialPassiveWaitStep(step)) return null;
+  const copy = GAME_TEXT.tutorial.steps[step];
+  return {
+    step,
+    ...copy,
+    targetKey: getTargetKey(input, step),
+    focusTargetKeys: getFocusTargetKeys(step),
+    finish: step === 'finish-office-explanation',
+  };
+}
+
+function getFocusTargetKeys(step: TutorialStep): readonly TutorialTargetKey[] {
+  if (step === 'resume-basic-research') {
+    return ['research:progress'];
+  }
+  if (step === 'resume-customer-growth') {
+    return ['status:customers', 'status:cash'];
+  }
+  return [];
+}
+
+function getTargetKey(input: TutorialOverlayInput, step: TutorialStep): TutorialTargetKey | null {
+  if (step === 'start-basic-research') {
+    if (input.pendingConfirmationType === 'research/start') return 'confirmation:confirm';
+    return input.workspaceOpen && input.tab === 'research' ? 'research:start' : 'menu:research';
+  }
+  if (step === 'resume-basic-research' || step === 'resume-customer-growth') return 'time-controls';
+  if (step === 'place-starter-model') {
+    if (!input.workspaceOpen || input.tab !== 'model') return 'menu:model';
+    if (input.nextModelPlacement === null) return null;
+    return input.selectedModelMainSlotId === input.nextModelPlacement.slotId
+      ? `model:block:${input.nextModelPlacement.blockId}`
+      : `model:slot:${input.nextModelPlacement.slotId}`;
+  }
+  if (step === 'apply-starter-model') return input.workspaceOpen && input.tab === 'model' ? 'model:apply' : 'menu:model';
+  if (step === 'purchase-server') return input.workspaceOpen && input.tab === 'servers' ? `server:purchase:${input.serverDefinitionId ?? ''}` : 'menu:servers';
+  if (step === 'install-server') return input.workspaceOpen && input.tab === 'servers' ? `server:install:${input.serverDefinitionId ?? ''}` : 'menu:servers';
+  if (step === 'start-research-seat-placement') return input.workspaceOpen && input.tab === 'facility' ? `facility:purchase:${input.researchSeatDefinitionId ?? ''}` : 'menu:facility';
+  if (step === 'place-research-seat') return 'world:placement';
+  if (step === 'hire-researcher') return input.workspaceOpen && input.tab === 'staff' ? 'workforce:hire' : 'menu:staff';
+  if (step === 'assign-researcher') return input.workspaceOpen && input.tab === 'staff' ? 'workforce:assign' : 'menu:staff';
+  if (step === 'open-office-overview') return 'menu:facility';
+  return null;
+}
+
+export function createTutorialBlockers(
+  viewport: { readonly width: number; readonly height: number },
+  target: TutorialRectangle | readonly TutorialRectangle[] | null,
+  padding: number,
+): readonly TutorialRectangle[] {
+  const targets = target === null ? [] : Array.isArray(target) ? target : [target];
+  let blockers: readonly TutorialRectangle[] = [{ x: 0, y: 0, width: viewport.width, height: viewport.height }];
+  for (const rectangle of targets) {
+    const hole = {
+      x: Math.max(0, rectangle.x - padding),
+      y: Math.max(0, rectangle.y - padding),
+      width: Math.max(0, Math.min(viewport.width, rectangle.x + rectangle.width + padding) - Math.max(0, rectangle.x - padding)),
+      height: Math.max(0, Math.min(viewport.height, rectangle.y + rectangle.height + padding) - Math.max(0, rectangle.y - padding)),
+    };
+    blockers = blockers.flatMap((blocker) => subtractRectangle(blocker, hole));
+  }
+  return blockers;
+}
+
+export function createTutorialCustomerGrowthTarget(
+  base: TutorialRectangle,
+  serverUsageBar: { readonly centerY: number; readonly height: number },
+): TutorialRectangle {
+  const serverBarTop = serverUsageBar.centerY - serverUsageBar.height / 2;
+  const visibleBottom = Math.max(
+    base.y,
+    Math.min(base.y + base.height, serverBarTop - TUTORIAL_SPOTLIGHT_PADDING),
+  );
+  return { ...base, height: visibleBottom - base.y };
+}
+
+function subtractRectangle(source: TutorialRectangle, hole: TutorialRectangle): readonly TutorialRectangle[] {
+  const left = Math.max(source.x, hole.x);
+  const top = Math.max(source.y, hole.y);
+  const right = Math.min(source.x + source.width, hole.x + hole.width);
+  const bottom = Math.min(source.y + source.height, hole.y + hole.height);
+  if (left >= right || top >= bottom) return [source];
+  return [
+    { x: source.x, y: source.y, width: source.width, height: top - source.y },
+    { x: source.x, y: top, width: left - source.x, height: bottom - top },
+    { x: right, y: top, width: source.x + source.width - right, height: bottom - top },
+    { x: source.x, y: bottom, width: source.width, height: source.y + source.height - bottom },
+  ].filter((rectangle) => rectangle.width > 0 && rectangle.height > 0);
+}
+
+export function getTutorialSpotlightPulse(elapsedMilliseconds: number): { readonly scale: number; readonly alpha: number } {
+  const elapsed = Number.isFinite(elapsedMilliseconds) ? Math.max(0, elapsedMilliseconds) : 0;
+  const normalized = (elapsed % TUTORIAL_SPOTLIGHT_PULSE.cycleMilliseconds) / TUTORIAL_SPOTLIGHT_PULSE.cycleMilliseconds;
+  const breath = (1 - Math.cos(normalized * Math.PI * 2)) / 2;
+  return {
+    scale: TUTORIAL_SPOTLIGHT_PULSE.minScale
+      + (TUTORIAL_SPOTLIGHT_PULSE.maxScale - TUTORIAL_SPOTLIGHT_PULSE.minScale) * breath,
+    alpha: TUTORIAL_SPOTLIGHT_PULSE.minAlpha
+      + (TUTORIAL_SPOTLIGHT_PULSE.maxAlpha - TUTORIAL_SPOTLIGHT_PULSE.minAlpha) * breath,
+  };
+}

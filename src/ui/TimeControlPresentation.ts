@@ -6,15 +6,17 @@ export const TIME_SPEED_BUTTON_WIDTH = 44 * TIME_CONTROL_WIDTH_SCALE;
 export const TIME_STOP_BUTTON_HEIGHT = 34 * TIME_CONTROL_HEIGHT_SCALE;
 export const TIME_SPEED_BUTTON_HEIGHT = 34 * TIME_CONTROL_HEIGHT_SCALE;
 export const TIME_CONTROL_GAP = 4;
-export const TIME_CONTROL_RIGHT_MARGIN = 10;
 export const TIME_CONTROL_SURFACE_PADDING = 12;
 export const TIME_CONTROL_TOP_MARGIN = 12;
-const TIME_CONTROL_SURFACE_HEIGHT = TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_SURFACE_PADDING * 2;
-export const TIME_CONTROL_Y = 70 + TIME_CONTROL_TOP_MARGIN + TIME_CONTROL_SURFACE_HEIGHT / 2;
+
+export interface TimeControlPosition {
+  readonly x: number;
+  readonly y: number;
+}
 
 export interface TimeControlLayout {
-  readonly stopButtonX: number;
-  readonly speedButtonXs: readonly [number, number, number];
+  readonly stopButton: TimeControlPosition;
+  readonly speedButtons: readonly [TimeControlPosition, TimeControlPosition, TimeControlPosition];
   readonly surface: {
     readonly x: number;
     readonly y: number;
@@ -22,31 +24,44 @@ export interface TimeControlLayout {
     readonly height: number;
     readonly left: number;
     readonly right: number;
+    readonly top: number;
+    readonly bottom: number;
   };
 }
 
-export function createTimeControlLayout(canvasWidth: number): TimeControlLayout {
-  const surfaceRight = canvasWidth - TIME_CONTROL_RIGHT_MARGIN;
-  const thirdSpeedX = surfaceRight - TIME_CONTROL_SURFACE_PADDING - TIME_SPEED_BUTTON_WIDTH / 2;
-  const secondSpeedX = thirdSpeedX - TIME_SPEED_BUTTON_WIDTH - TIME_CONTROL_GAP;
-  const firstSpeedX = secondSpeedX - TIME_SPEED_BUTTON_WIDTH - TIME_CONTROL_GAP;
-  const stopButtonX = firstSpeedX
-    - TIME_SPEED_BUTTON_WIDTH / 2
-    - TIME_CONTROL_GAP
-    - TIME_STOP_BUTTON_WIDTH / 2;
-  const surfaceLeft = stopButtonX - TIME_STOP_BUTTON_WIDTH / 2 - TIME_CONTROL_SURFACE_PADDING;
-  const surfaceWidth = surfaceRight - surfaceLeft;
+export function createTimeControlLayout(input: {
+  readonly statusBarBottom: number;
+  readonly leftRail: { readonly x: number; readonly y: number; readonly width: number };
+}): TimeControlLayout {
+  const surfaceLeft = input.leftRail.x;
+  const surfaceTop = input.statusBarBottom + TIME_CONTROL_TOP_MARGIN;
+  const surfaceWidth = input.leftRail.width;
+  const surfaceHeight = TIME_STOP_BUTTON_HEIGHT
+    + TIME_SPEED_BUTTON_HEIGHT * 3
+    + TIME_CONTROL_GAP * 3
+    + TIME_CONTROL_SURFACE_PADDING * 2;
+  const buttonX = surfaceLeft + surfaceWidth / 2;
+  const stopButtonY = surfaceTop + TIME_CONTROL_SURFACE_PADDING + TIME_STOP_BUTTON_HEIGHT / 2;
+  const firstSpeedY = stopButtonY + TIME_STOP_BUTTON_HEIGHT / 2 + TIME_CONTROL_GAP + TIME_SPEED_BUTTON_HEIGHT / 2;
+  const secondSpeedY = firstSpeedY + TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_GAP;
+  const thirdSpeedY = secondSpeedY + TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_GAP;
 
   return {
-    stopButtonX,
-    speedButtonXs: [firstSpeedX, secondSpeedX, thirdSpeedX],
+    stopButton: { x: buttonX, y: stopButtonY },
+    speedButtons: [
+      { x: buttonX, y: firstSpeedY },
+      { x: buttonX, y: secondSpeedY },
+      { x: buttonX, y: thirdSpeedY },
+    ],
     surface: {
       x: surfaceLeft + surfaceWidth / 2,
-      y: TIME_CONTROL_Y,
+      y: surfaceTop + surfaceHeight / 2,
       width: surfaceWidth,
-      height: TIME_CONTROL_SURFACE_HEIGHT,
+      height: surfaceHeight,
       left: surfaceLeft,
-      right: surfaceRight,
+      right: surfaceLeft + surfaceWidth,
+      top: surfaceTop,
+      bottom: surfaceTop + surfaceHeight,
     },
   };
 }

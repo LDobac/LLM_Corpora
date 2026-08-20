@@ -33,6 +33,7 @@ import {
   createMonitorEntryPresentation,
   createMonitorScanlinePresentation,
   createMonitorStaticSequence,
+  createMonitorTitleReturnPresentation,
   getMonitorRoomAsset,
   getMonitorScreenGeometry,
   type MonitorRectangle,
@@ -61,20 +62,28 @@ export class MainMenuScene extends Phaser.Scene {
   private entryTransitionActive = false;
   private titleFadeInDurationMs = 0;
   private titleFadeInActive = false;
-  private titleFadeCover?: Phaser.GameObjects.Rectangle;
+  private titleFadeCover?: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Container;
+  private endingStaticCarryOver = false;
+  private titleStaticTimer?: Phaser.Time.TimerEvent;
+  private titleStaticSequence?: MonitorStaticSequence;
 
   constructor() {
     super(SCENE_KEYS.mainMenu);
   }
 
   init(data: MainMenuEntryTransitionData = {}): void {
-    this.titleFadeInDurationMs = createMainMenuEntryPresentation(data).fadeInDurationMs;
+    const presentation = createMainMenuEntryPresentation(data);
+    this.titleFadeInDurationMs = presentation.fadeInDurationMs;
+    this.endingStaticCarryOver = data.endingStaticCarryOver === true;
     this.titleFadeCover = undefined;
+    this.titleStaticTimer = undefined;
+    this.titleStaticSequence = undefined;
   }
 
   create(): void {
     const titleEntry = createMainMenuEntryPresentation({
       entryFadeInDurationMs: this.titleFadeInDurationMs,
+      endingStaticCarryOver: this.endingStaticCarryOver,
     });
     this.entryTransitionActive = false;
     this.titleFadeInActive = titleEntry.fadeInDurationMs > 0;
@@ -90,7 +99,10 @@ export class MainMenuScene extends Phaser.Scene {
     this.unsubscribe = this.menu.subscribe(() => this.render());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
     this.render();
-    if (this.titleFadeInActive) {
+    this.interfaceLayer?.setAlpha(titleEntry.interfaceInitialAlpha);
+    if (this.titleFadeInActive && this.endingStaticCarryOver) {
+      this.playEndingMonitorReturn();
+    } else if (this.titleFadeInActive) {
       const cover = configureLogicalViewportLayer(
         this.add.rectangle(
           GAME_WIDTH / 2,
@@ -126,14 +138,104 @@ export class MainMenuScene extends Phaser.Scene {
     if (this.interfaceLayer !== undefined) this.tweens.killTweensOf(this.interfaceLayer);
     if (staticGraphics !== undefined) this.tweens.killTweensOf(staticGraphics);
     disposeMainMenuTitleFadeCover(this.titleFadeCover, (target) => this.tweens.killTweensOf(target));
+    this.stopTitleStaticTimer();
     this.stopStaticTimer();
     this.entryTransitionActive = false;
     this.titleFadeInActive = false;
     this.titleFadeCover = undefined;
+    this.endingStaticCarryOver = false;
     this.input.enabled = true;
     this.root = undefined;
     this.interfaceLayer = undefined;
     this.staticGraphics = undefined;
+  }
+
+  private playEndingMonitorReturn(): void {
+    const root = this.root;
+    const interfaceLayer = this.interfaceLayer;
+    if (root === undefined || interfaceLayer === undefined) {
+      throw new Error('Ending title return requires a rendered monitor root and interface layer.');
+    }
+    const presentation = createMonitorTitleReturnPresentation(GAME_WIDTH, GAME_HEIGHT);
+    root.setPosition(presentation.from.x, presentation.from.y).setScale(presentation.from.scale);
+    interfaceLayer.setAlpha(0);
+    const staticLayer = this.createEndingStaticCarryOverLayer(root, getMonitorScreenGeometry(GAME_WIDTH, GAME_HEIGHT).aperture);
+    this.titleFadeCover = staticLayer;
+    this.tweens.add({
+      targets: root,
+      x: presentation.to.x,
+      y: presentation.to.y,
+      scaleX: presentation.to.scale,
+      scaleY: presentation.to.scale,
+      duration: presentation.timeline.zoomOut.durationMs,
+      ease: 'Cubic.easeInOut',
+      onComplete: () => {
+        if (!this.titleFadeInActive || this.titleFadeCover !== staticLayer) return;
+        this.titleFadeCover = undefined;
+        this.tweens.killTweensOf(staticLayer);
+        this.stopTitleStaticTimer();
+        if (staticLayer.active) staticLayer.destroy();
+        this.tweens.add({
+          targets: interfaceLayer,
+          alpha: 1,
+          duration: presentation.timeline.interfaceFadeIn.durationMs,
+          ease: 'Sine.easeInOut',
+          onComplete: () => {
+            if (!this.titleFadeInActive || this.interfaceLayer !== interfaceLayer) return;
+            this.titleFadeInActive = false;
+            this.input.enabled = true;
+          },
+        });
+      },
+    });
+    this.tweens.add({
+      targets: staticLayer,
+      alpha: 0,
+      duration: presentation.timeline.zoomOut.durationMs,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private createEndingStaticCarryOverLayer(
+    root: Phaser.GameObjects.Container,
+    aperture: MonitorRectangle,
+  ): Phaser.GameObjects.Container {
+    const layer = this.add.container(0, 0);
+    root.add(layer);
+    layer.add(this.add.rectangle(
+      aperture.x + aperture.width / 2,
+      aperture.y + aperture.height / 2,
+      aperture.width,
+      aperture.height,
+      0x071018,
+      0.96,
+    ));
+    const graphics = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    layer.add(graphics);
+    const sequence = createMonitorStaticSequence(0xe1d1_5eed);
+    this.titleStaticSequence = sequence;
+    const draw = () => {
+      if (this.titleStaticSequence !== sequence || !graphics.active) return;
+      const frame = sequence.next(aperture);
+      if (frame === null) return;
+      graphics.clear();
+      graphics.fillStyle(0x9ed7e4, 0.14 + frame.flickerAlpha * 4);
+      graphics.fillRect(aperture.x, aperture.y, aperture.width, aperture.height);
+      for (const segment of frame.segments) {
+        graphics.fillStyle(segment.tone === 'cool' ? 0x50c7e8 : 0xe7f6f8, Math.min(0.78, segment.alpha * 3.8));
+        graphics.fillRect(segment.x, segment.y, segment.width, segment.height);
+      }
+    };
+    draw();
+    this.titleStaticTimer = this.time.addEvent({ delay: MONITOR_STATIC_REFRESH_MS, loop: true, callback: draw });
+    return layer;
+  }
+
+  private stopTitleStaticTimer(): void {
+    this.titleStaticSequence?.stop();
+    this.titleStaticSequence = undefined;
+    this.titleStaticTimer?.remove(false);
+    this.titleStaticTimer = undefined;
   }
 
   private render(): void {
@@ -161,7 +263,7 @@ export class MainMenuScene extends Phaser.Scene {
 
     this.renderMonitorGlass(root, screen.aperture);
     this.startStatic(root, screen.aperture);
-    addRuntimeAssetDiagnosticBanner(this, root, this.registry, GAME_WIDTH, GAME_HEIGHT);
+    addRuntimeAssetDiagnosticBanner(this, interfaceLayer, this.registry, GAME_WIDTH, GAME_HEIGHT);
     applyTextRenderQuality(root, getSceneRenderQuality(this));
   }
 

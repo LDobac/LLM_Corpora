@@ -6,17 +6,19 @@ import {
   type MonitorMetaState,
   type MonitorMetaViewId,
 } from '../game/assets/MonitorMetaPackage';
+import { RESEARCH_COMPLETION_NOTIFICATION_TIMING } from '../ui/ResearchCompletionNotificationPresentation';
 
 export const ENDING_PRESENTATION_TIMING = {
   uiExitDurationMs: 700,
+  peopleStartDelayMs: 2_500,
   targetDurationMs: 700,
   targetStaggerMs: 700,
-  shadowFadeDurationMs: 700,
-  staticFadeDurationMs: 3_000,
-  monitorRevealDurationMs: 4_000,
-  roomRevealDurationMs: 6_000,
+  peopleGoneHoldDurationMs: 3_000,
+  staticFadeDurationMs: 5_250,
+  monitorRevealDurationMs: 7_000,
+  roomRevealDurationMs: 10_500,
   powerOffHoldDurationMs: 2_000,
-  endingFadeOutDurationMs: 3_000,
+  titleStaticFadeInDurationMs: 4_000,
 } as const;
 
 export type EndingTargetKind =
@@ -27,17 +29,34 @@ export type EndingTargetKind =
   | 'ambient-character'
   | 'ambient-decor';
 
-export interface EndingTargetSource {
+interface EndingTargetSourceBase {
   readonly id: string;
-  readonly kind: EndingTargetKind;
   readonly x: number;
   readonly y: number;
 }
 
-export interface EndingTargetCue extends EndingTargetSource {
+export type EndingPersonTargetSource = EndingTargetSourceBase & {
+  readonly kind: 'seated-character' | 'ambient-character';
+  readonly personId: string;
+};
+
+export type EndingTargetSource = EndingPersonTargetSource | EndingTargetSourceBase & {
+  readonly kind: Exclude<EndingTargetKind, EndingPersonTargetSource['kind']>;
+  readonly personId?: never;
+};
+
+export type EndingTargetCue = EndingTargetSource & {
   readonly index: number;
   readonly startMs: number;
   readonly endMs: number;
+  readonly durationMs: number;
+};
+
+export type EndingPersonTargetCue = EndingPersonTargetSource & Omit<EndingTargetCue, keyof EndingTargetSource>;
+
+export interface EndingPersonSequencePresentation {
+  readonly targets: readonly EndingPersonTargetCue[];
+  readonly completionAtMs: number;
   readonly durationMs: number;
 }
 
@@ -77,8 +96,10 @@ export interface EndingSequencePresentation {
   readonly targets: readonly EndingTargetCue[];
   readonly timeline: {
     readonly uiExit: EndingTimelinePhase;
+    readonly singularityNotice: EndingTimelinePhase;
     readonly objectVanish: EndingTimelinePhase;
     readonly shadowFade: EndingTimelinePhase;
+    readonly peopleGoneHold: EndingTimelinePhase;
     readonly staticFade: EndingTimelinePhase;
     readonly monitorReveal: EndingTimelinePhase;
     readonly roomReveal: EndingTimelinePhase;
@@ -117,29 +138,19 @@ export function createEndingSequencePresentation(
     seen.add(source.id);
   }
 
-  const orderedSources = [...sources].sort(compareEndingTargetSources);
-  const targetCount = orderedSources.length;
   const uiExit = phase(0, ENDING_PRESENTATION_TIMING.uiExitDurationMs);
-  const objectVanishStartMs = uiExit.endMs;
-  const targets = orderedSources.map((source, index): EndingTargetCue => {
-    const startMs = objectVanishStartMs + ENDING_PRESENTATION_TIMING.targetStaggerMs * index;
-    return {
-      ...source,
-      index,
-      startMs,
-      endMs: startMs + ENDING_PRESENTATION_TIMING.targetDurationMs,
-      durationMs: ENDING_PRESENTATION_TIMING.targetDurationMs,
-    };
-  });
-  const objectVanishEndMs = targets.at(-1)?.endMs ?? objectVanishStartMs;
+  const singularityNotice = phase(0, RESEARCH_COMPLETION_NOTIFICATION_TIMING.singularityDurationMs);
+  const objectVanishStartMs = ENDING_PRESENTATION_TIMING.peopleStartDelayMs;
+  const personSequence = createEndingPersonSequencePresentation(sources, objectVanishStartMs);
+  const targets = personSequence.targets;
+  const objectVanishEndMs = personSequence.completionAtMs;
   const objectVanish = phase(objectVanishStartMs, objectVanishEndMs);
-  const shadowFade = targetCount === 0
-    ? phase(objectVanishStartMs, objectVanishStartMs)
-    : phase(
-        objectVanish.startMs,
-        Math.min(objectVanish.endMs, objectVanish.startMs + ENDING_PRESENTATION_TIMING.shadowFadeDurationMs),
-      );
-  const staticFade = phase(objectVanish.endMs, objectVanish.endMs + ENDING_PRESENTATION_TIMING.staticFadeDurationMs);
+  const shadowFade = phase(objectVanishStartMs, objectVanishStartMs);
+  const peopleGoneHold = phase(
+    objectVanish.endMs,
+    objectVanish.endMs + ENDING_PRESENTATION_TIMING.peopleGoneHoldDurationMs,
+  );
+  const staticFade = phase(peopleGoneHold.endMs, peopleGoneHold.endMs + ENDING_PRESENTATION_TIMING.staticFadeDurationMs);
   const monitorReveal = phase(staticFade.endMs, staticFade.endMs + ENDING_PRESENTATION_TIMING.monitorRevealDurationMs);
   const roomReveal = phase(monitorReveal.endMs, monitorReveal.endMs + ENDING_PRESENTATION_TIMING.roomRevealDurationMs);
   const powerOff = phase(roomReveal.endMs, roomReveal.endMs + ENDING_PRESENTATION_TIMING.powerOffHoldDurationMs);
@@ -147,8 +158,10 @@ export function createEndingSequencePresentation(
     targets,
     timeline: {
       uiExit,
+      singularityNotice,
       objectVanish,
       shadowFade,
+      peopleGoneHold,
       staticFade,
       monitorReveal,
       roomReveal,
@@ -157,6 +170,76 @@ export function createEndingSequencePresentation(
       totalDurationMs: powerOff.endMs,
     },
   };
+}
+
+/** Builds the monitor-only tail after the last facility visit has completed. */
+export function createEndingMonitorSequencePresentation(startMs = 0): EndingSequencePresentation {
+  if (!Number.isFinite(startMs) || startMs < 0) throw new Error('Ending monitor sequence start must be non-negative.');
+  const empty = phase(startMs, startMs);
+  const staticFade = phase(startMs, startMs + ENDING_PRESENTATION_TIMING.staticFadeDurationMs);
+  const monitorReveal = phase(staticFade.endMs, staticFade.endMs + ENDING_PRESENTATION_TIMING.monitorRevealDurationMs);
+  const roomReveal = phase(monitorReveal.endMs, monitorReveal.endMs + ENDING_PRESENTATION_TIMING.roomRevealDurationMs);
+  const powerOff = phase(roomReveal.endMs, roomReveal.endMs + ENDING_PRESENTATION_TIMING.powerOffHoldDurationMs);
+  return {
+    targets: [],
+    timeline: {
+      uiExit: empty,
+      singularityNotice: empty,
+      objectVanish: empty,
+      shadowFade: empty,
+      peopleGoneHold: empty,
+      staticFade,
+      monitorReveal,
+      roomReveal,
+      powerOff,
+      completionAtMs: powerOff.endMs,
+      totalDurationMs: powerOff.endMs,
+    },
+  };
+}
+
+/** Visits the active facility first, then every other facility in display order. */
+export function createEndingFacilityVisitOrder(
+  activeFacilityId: string | null,
+  facilityIds: readonly string[],
+): readonly string[] {
+  const uniqueIds = new Set(facilityIds);
+  if (uniqueIds.size !== facilityIds.length) throw new Error('Ending facility visit order requires unique facility ids.');
+  if (activeFacilityId === null || !uniqueIds.has(activeFacilityId)) return [...facilityIds];
+  return [activeFacilityId, ...facilityIds.filter((facilityId) => facilityId !== activeFacilityId)];
+}
+
+/** Selects only not-yet-removed people and assigns complete, non-overlapping disappearance cues. */
+export function createEndingPersonSequencePresentation(
+  sources: readonly EndingTargetSource[],
+  startMs = 0,
+  removedPersonIds: ReadonlySet<string> = new Set(),
+): EndingPersonSequencePresentation {
+  if (!Number.isFinite(startMs) || startMs < 0) throw new Error('Ending person sequence start must be non-negative.');
+  const seenTargetIds = new Set<string>();
+  const seenPersonIds = new Set<string>();
+  const people: EndingPersonTargetSource[] = [];
+  for (const source of sources) {
+    if (seenTargetIds.has(source.id)) throw new Error(`Duplicate ending target '${source.id}'.`);
+    seenTargetIds.add(source.id);
+    if (!isEndingPersonTargetSource(source) || removedPersonIds.has(source.personId)) continue;
+    if (seenPersonIds.has(source.personId)) throw new Error(`Duplicate ending person '${source.personId}'.`);
+    seenPersonIds.add(source.personId);
+    people.push(source);
+  }
+  people.sort(compareEndingTargetSources);
+  const targets = people.map((source, index): EndingPersonTargetCue => {
+    const cueStartMs = startMs + ENDING_PRESENTATION_TIMING.targetStaggerMs * index;
+    return {
+      ...source,
+      index,
+      startMs: cueStartMs,
+      endMs: cueStartMs + ENDING_PRESENTATION_TIMING.targetDurationMs,
+      durationMs: ENDING_PRESENTATION_TIMING.targetDurationMs,
+    };
+  });
+  const completionAtMs = targets.at(-1)?.endMs ?? startMs;
+  return { targets, completionAtMs, durationMs: completionAtMs - startMs };
 }
 
 /** Resolves the authored camera-path bitmaps required at each ending phase. */
@@ -189,6 +272,10 @@ function compareEndingTargetSources(left: EndingTargetSource, right: EndingTarge
     || left.x - right.x
     || KIND_SORT_ORDER[left.kind] - KIND_SORT_ORDER[right.kind]
     || compareStableId(left.id, right.id);
+}
+
+function isEndingPersonTargetSource(source: EndingTargetSource): source is EndingPersonTargetSource {
+  return source.kind === 'seated-character' || source.kind === 'ambient-character';
 }
 
 function compareStableId(left: string, right: string): number {

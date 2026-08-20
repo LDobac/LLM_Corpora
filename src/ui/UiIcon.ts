@@ -68,6 +68,72 @@ export function createUiIcon(
     case 'building':
       drawUiIconGeometry(graphics, createBuildingIconGeometry(size), color);
       break;
+    case 'home-office':
+      graphics.beginPath();
+      graphics.moveTo(-half * 0.78, -half * 0.08);
+      graphics.lineTo(0, -half * 0.78);
+      graphics.lineTo(half * 0.78, -half * 0.08);
+      graphics.strokePath();
+      graphics.strokeRect(-half * 0.58, -half * 0.08, half * 1.16, half * 0.82);
+      graphics.strokeRect(-half * 0.16, half * 0.28, half * 0.32, half * 0.46);
+      break;
+    case 'city-office':
+      graphics.strokeRect(-half * 0.58, -half * 0.78, half * 1.16, half * 1.5);
+      for (const y of [-0.43, 0, 0.43]) {
+        graphics.lineBetween(-half * 0.3, half * y, -half * 0.08, half * y);
+        graphics.lineBetween(half * 0.08, half * y, half * 0.3, half * y);
+      }
+      break;
+    case 'expanding-office':
+      graphics.strokeRect(-half * 0.54, -half * 0.32, half * 0.62, half * 1.06);
+      graphics.strokeRect(-half * 0.08, -half * 0.72, half * 0.62, half * 1.46);
+      graphics.lineBetween(-half * 0.72, -half * 0.56, -half * 0.42, -half * 0.56);
+      graphics.lineBetween(-half * 0.72, -half * 0.56, -half * 0.58, -half * 0.7);
+      graphics.lineBetween(-half * 0.72, -half * 0.56, -half * 0.58, -half * 0.42);
+      graphics.lineBetween(half * 0.42, -half * 0.56, half * 0.72, -half * 0.56);
+      graphics.lineBetween(half * 0.72, -half * 0.56, half * 0.58, -half * 0.7);
+      graphics.lineBetween(half * 0.72, -half * 0.56, half * 0.58, -half * 0.42);
+      break;
+    case 'data-center':
+      for (const y of [-0.48, 0, 0.48]) {
+        graphics.strokeRoundedRect(-half * 0.72, half * y - size * 0.105, size * 0.72, size * 0.21, 2);
+        graphics.fillStyle(color, 1).fillCircle(half * 0.5, half * y, Math.max(1, size * 0.035));
+      }
+      graphics.lineBetween(-half * 0.82, -half * 0.72, -half * 0.82, half * 0.72);
+      break;
+    case 'ocean-research':
+      graphics.beginPath();
+      graphics.moveTo(-half * 0.82, half * 0.2);
+      graphics.lineTo(-half * 0.52, -half * 0.04);
+      graphics.lineTo(-half * 0.24, -half * 0.04);
+      graphics.lineTo(0, half * 0.2);
+      graphics.lineTo(half * 0.28, half * 0.44);
+      graphics.lineTo(half * 0.54, half * 0.44);
+      graphics.lineTo(half * 0.82, half * 0.2);
+      graphics.strokePath();
+      graphics.beginPath();
+      graphics.moveTo(-half * 0.72, half * 0.58);
+      graphics.lineTo(-half * 0.42, half * 0.4);
+      graphics.lineTo(-half * 0.2, half * 0.4);
+      graphics.lineTo(0, half * 0.58);
+      graphics.lineTo(half * 0.24, half * 0.74);
+      graphics.lineTo(half * 0.48, half * 0.74);
+      graphics.lineTo(half * 0.72, half * 0.58);
+      graphics.strokePath();
+      graphics.strokeRoundedRect(-half * 0.3, -half * 0.76, half * 0.6, half * 0.72, 2);
+      graphics.lineBetween(-half * 0.3, -half * 0.32, half * 0.3, -half * 0.32);
+      break;
+    case 'space-compute':
+      graphics.strokeCircle(0, 0, size * 0.19);
+      graphics.beginPath();
+      graphics.moveTo(-half * 0.78, half * 0.42);
+      graphics.lineTo(-half * 0.26, half * 0.68);
+      graphics.lineTo(half * 0.28, -half * 0.44);
+      graphics.lineTo(half * 0.78, -half * 0.42);
+      graphics.strokePath();
+      graphics.strokeRect(-half * 0.82, half * 0.26, half * 0.28, half * 0.28);
+      graphics.strokeRect(half * 0.54, -half * 0.58, half * 0.28, half * 0.28);
+      break;
     case 'calendar':
       graphics.strokeRoundedRect(-half * 0.7, -half * 0.58, size * 0.7, size * 0.66, 2);
       graphics.lineBetween(-half * 0.7, -half * 0.2, half * 0.7, -half * 0.2);
@@ -117,6 +183,19 @@ export function createUiIcon(
       graphics.lineTo(-half * 0.35, half * 0.6);
       graphics.closePath();
       graphics.strokePath();
+      break;
+    case 'settings':
+      graphics.strokeCircle(0, 0, size * 0.28);
+      graphics.strokeCircle(0, 0, size * 0.09);
+      for (let index = 0; index < 8; index += 1) {
+        const angle = index * Math.PI / 4;
+        graphics.lineBetween(
+          Math.cos(angle) * size * 0.31,
+          Math.sin(angle) * size * 0.31,
+          Math.cos(angle) * size * 0.46,
+          Math.sin(angle) * size * 0.46,
+        );
+      }
       break;
   }
   return graphics;

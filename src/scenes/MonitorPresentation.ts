@@ -30,6 +30,11 @@ export const MONITOR_ENTRY_TIMING = {
   staticFadeOutDurationMs: 820,
 } as const;
 
+export const MONITOR_TITLE_RETURN_TIMING = {
+  zoomOutDurationMs: 4_000,
+  interfaceFadeInDurationMs: 1_500,
+} as const;
+
 export interface MonitorRectangle {
   readonly x: number;
   readonly y: number;
@@ -84,6 +89,17 @@ export interface MonitorEntryPresentation {
     readonly fullStatic: MonitorTimelinePhase;
     readonly staticFadeOut: MonitorTimelinePhase;
     readonly inGameFadeIn: MonitorTimelinePhase;
+    readonly completionAtMs: number;
+    readonly totalDurationMs: number;
+  };
+}
+
+export interface MonitorTitleReturnPresentation {
+  readonly from: MonitorEntryPresentation['to'];
+  readonly to: MonitorEntryPresentation['from'];
+  readonly timeline: {
+    readonly zoomOut: MonitorTimelinePhase;
+    readonly interfaceFadeIn: MonitorTimelinePhase;
     readonly completionAtMs: number;
     readonly totalDurationMs: number;
   };
@@ -209,6 +225,26 @@ export function createMonitorEntryPresentation(width: number, height: number): M
       inGameFadeIn,
       completionAtMs: staticFadeOut.endMs,
       totalDurationMs: staticFadeOut.endMs,
+    },
+  };
+}
+
+/** Reverses the monitor-entry camera move, then reveals the title interface after the monitor is fully framed. */
+export function createMonitorTitleReturnPresentation(width: number, height: number): MonitorTitleReturnPresentation {
+  const monitorEntry = createMonitorEntryPresentation(width, height);
+  const zoomOut = phase(0, MONITOR_TITLE_RETURN_TIMING.zoomOutDurationMs);
+  const interfaceFadeIn = phase(
+    zoomOut.endMs,
+    zoomOut.endMs + MONITOR_TITLE_RETURN_TIMING.interfaceFadeInDurationMs,
+  );
+  return {
+    from: monitorEntry.to,
+    to: monitorEntry.from,
+    timeline: {
+      zoomOut,
+      interfaceFadeIn,
+      completionAtMs: interfaceFadeIn.endMs,
+      totalDurationMs: interfaceFadeIn.endMs,
     },
   };
 }

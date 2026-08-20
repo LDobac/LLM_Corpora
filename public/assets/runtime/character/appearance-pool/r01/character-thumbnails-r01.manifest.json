@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "character-thumbnail-runtime-package",
+  "packageRevision": "character-thumbnails-r01",
+  "status": "runtime-ready",
+  "runtimeAccepted": true,
+  "stableAssetId": "character/appearance-thumbnails",
+  "sourceAppearancePackageRevision": "character-appearance-pool-r01",
+  "framing": "front-head-and-shoulders",
+  "background": "warm-cream",
+  "thumbnails": [
+    {
+      "profileId": "founder-kang-dohyeon",
+      "displayName": "강도현",
+      "role": "founder",
+      "textureKey": "llm.character-thumbnail::founder-kang-dohyeon::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/founder-kang-dohyeon_profile-r01.png",
+      "sha256": "B3A244172114B9695969866667211A658055436A86B96E6DCBFE4B59B41D67B9",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-seo-yuna",
+      "displayName": "서윤아",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-seo-yuna::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-seo-yuna_profile-r01.png",
+      "sha256": "A447B1C3DC8B8CA9088DF6BEBBD0840E26DF19A3FFA41648A43FCAA27EC74562",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-han-jimin",
+      "displayName": "한지민",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-han-jimin::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-han-jimin_profile-r01.png",
+      "sha256": "EAC7F2C63FE1618543E92D8B77559CB51124A6A7ECE77DAE44952EA1F685753F",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-oh-minseo",
+      "displayName": "오민서",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-oh-minseo::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-oh-minseo_profile-r01.png",
+      "sha256": "98DE201EDCAC38667C48602EA1E5C25F4A83C54465B12982F8B5539C00B0D168",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-kim-taeo",
+      "displayName": "김태오",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-kim-taeo::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-kim-taeo_profile-r01.png",
+      "sha256": "FAC8029154DD9127EAD4F46271A3EDCF88DA1A345F5D849E934D2FF53803AFA5",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-park-junho",
+      "displayName": "박준호",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-park-junho::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-park-junho_profile-r01.png",
+      "sha256": "5EFFBB829A045D960DC85B7DA80CFA56E8F650BC4726862B490B129678F5859F",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-lee-doyun",
+      "displayName": "이도윤",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-lee-doyun::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-lee-doyun_profile-r01.png",
+      "sha256": "0D47900535160F4E2D46CE799F3C1240C1A0964128E91CE7399350B249D77E77",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-choi-hyunwoo",
+      "displayName": "최현우",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-choi-hyunwoo::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-choi-hyunwoo_profile-r01.png",
+      "sha256": "1C3D3439688C2AC234B05FBDE9AB50A838DA2EB98F1287D6BA3224E41AA6CF2D",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-kang-minjae",
+      "displayName": "강민재",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-kang-minjae::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-kang-minjae_profile-r01.png",
+      "sha256": "4D7AC7A1AF5499B037858AD8182F73840893E858806E808AFF350E555DDFA093",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-lim-sion",
+      "displayName": "임시온",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-lim-sion::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-lim-sion_profile-r01.png",
+      "sha256": "C3B34F4F7550671B9FEA0724A31E8B87C092BB118841FCFB71EC85128F161EEF",
+      "dimensions": [1254, 1254]
+    },
+    {
+      "profileId": "researcher-bae-jihun",
+      "displayName": "배지훈",
+      "role": "researcher-appearance",
+      "textureKey": "llm.character-thumbnail::researcher-bae-jihun::r01",
+      "publicUrl": "/assets/runtime/character/appearance-pool/r01/thumbnails/researcher-bae-jihun_profile-r01.png",
+      "sha256": "C07B1FA279B9416039D19008865833EC54A2C472DB491AD49931AF85F5679FF3",
+      "dimensions": [1254, 1254]
+    }
+  ]
+}

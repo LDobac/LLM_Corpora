@@ -40,6 +40,10 @@ export interface GameControllerOptions<State extends GameState, Command extends 
   readonly canDispatchWhileInactive?: (state: State, command: Command) => boolean;
   /** Keeps runtime-owned side-effect boundaries synchronized without exposing canonical state to scenes. */
   readonly onStateCommitted?: (state: State, command: Command) => void;
+  /** Rejects commands at a cross-domain interaction boundary before a handler can mutate state. */
+  readonly getDispatchRejectionReason?: (state: State, command: Command) => string | null;
+  /** Applies cross-domain state-machine progress to an otherwise accepted command atomically. */
+  readonly transformAcceptedState?: (previousState: State, nextState: State, command: Command) => State;
 }
 
 /**
@@ -63,6 +67,8 @@ export function createGameController<
       if (state.status !== 'active' && options.canDispatchWhileInactive?.(state, command) !== true) {
         return { accepted: false, reason: 'game-over' };
       }
+      const rejectionReason = options.getDispatchRejectionReason?.(state, command) ?? null;
+      if (rejectionReason !== null) return { accepted: false, reason: rejectionReason };
       const handler = handlers[command.type as Command['type']] as CommandHandler<
         State,
         Command
@@ -70,7 +76,7 @@ export function createGameController<
       const result = handler(state, command, dependencies);
 
       if (result.accepted) {
-        state = result.state;
+        state = options.transformAcceptedState?.(state, result.state, command) ?? result.state;
         options.onStateCommitted?.(state, command);
         return { accepted: true };
       }

@@ -1,6 +1,6 @@
 import type { ResearchCatalog, ResearchState } from './Research';
 
-export type ModelSlotKind = 'main' | 'auxiliary' | 'socket';
+export type ModelSlotKind = 'main';
 export type ModelBlockKind = 'main' | 'auxiliary' | 'socket-enhancement';
 
 export interface ModelBlockStats {
@@ -13,12 +13,11 @@ export interface ModelBlockStats {
 
 export interface ModelSlotDefinition {
   readonly id: string;
-  readonly kind: Exclude<ModelSlotKind, 'socket'>;
+  readonly kind: ModelSlotKind;
   readonly label: string;
-  readonly mainSlotId?: string;
 }
 
-/** Socket definitions belong to a specific main block, never to a bare graph slot. */
+/** The two definitions on a main block are rendered as its top and bottom sub-block ports. */
 export interface ModelSocketDefinition {
   readonly id: string;
   readonly label: string;
@@ -31,9 +30,9 @@ export interface ModelBlockDefinition {
   readonly label: string;
   readonly visualKey: string;
   readonly kind: ModelBlockKind;
-  /** Main/auxiliary target slots. Socket blocks are accepted by a main block's socket data. */
+  /** Main blocks name their fixed slot; auxiliary blocks name compatible main slots. */
   readonly compatibleSlotIds: readonly string[];
-  /** Optional data-defined parent-main compatibility for an auxiliary block. */
+  /** Optional data-defined parent-main compatibility for an auxiliary sub block. */
   readonly compatibleParentBlockIds?: readonly string[];
   readonly sockets?: readonly ModelSocketDefinition[];
   /** Research enhancement id to direct stat delta, both fully content-driven. */
@@ -52,8 +51,29 @@ export interface ModelInstallation {
   readonly blockId: string;
 }
 
+export interface ModelCanvasPosition {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface ModelSubBlockNode {
+  readonly nodeId: string;
+  readonly blockId: string;
+  readonly position: ModelCanvasPosition;
+}
+
+export interface ModelSubBlockConnection {
+  readonly nodeId: string;
+  readonly mainSlotId: string;
+  readonly portId: string;
+}
+
 export interface ModelConfiguration {
+  /** Only fixed main-slot installations live here. */
   readonly installations: readonly ModelInstallation[];
+  /** Auxiliary and socket-enhancement content share this free-placement collection. */
+  readonly subBlocks: readonly ModelSubBlockNode[];
+  readonly subConnections: readonly ModelSubBlockConnection[];
   /** Service captures research enhancements only when the player applies editing. */
   readonly enhancementSnapshotByContentId: Readonly<Record<string, readonly string[]>>;
 }
@@ -63,16 +83,57 @@ export interface ModelGraphState {
   readonly service: ModelConfiguration | null;
 }
 
+export interface ModelMainSlotDisplay {
+  readonly id: string;
+  readonly kind: 'main';
+  readonly label: string;
+  readonly blockId: string | null;
+  readonly compatibleBlockIds: readonly string[];
+}
+
+export interface ModelSubBlockPortDisplay {
+  readonly id: string;
+  readonly portId: string;
+  readonly mainSlotId: string;
+  readonly label: string;
+  readonly side: 'top' | 'bottom';
+  readonly connectedNodeId: string | null;
+  readonly compatibleBlockIds: readonly string[];
+}
+
+export interface ModelSubBlockDisplay extends ModelSubBlockNode {
+  readonly connection: { readonly mainSlotId: string; readonly portId: string } | null;
+}
+
+export type ModelGraphConnectionDisplay =
+  | { readonly kind: 'main'; readonly fromId: string; readonly toId: string }
+  | { readonly kind: 'sub'; readonly fromId: string; readonly toId: string };
+
 export interface ModelConfigurationDisplay {
-  readonly slots: readonly ({ readonly id: string; readonly kind: ModelSlotKind; readonly label: string; readonly mainSlotId?: string; readonly blockId: string | null; readonly compatibleBlockIds: readonly string[] })[];
-  readonly connections: readonly { readonly fromSlotId: string; readonly toSlotId: string }[];
+  readonly slots: readonly ModelMainSlotDisplay[];
+  readonly ports: readonly ModelSubBlockPortDisplay[];
+  readonly subBlocks: readonly ModelSubBlockDisplay[];
+  readonly connections: readonly ModelGraphConnectionDisplay[];
   readonly performance: ModelBlockStats;
 }
 
 export interface ModelGraphDisplay {
   readonly editing: ModelConfigurationDisplay;
   readonly service: ModelConfigurationDisplay | null;
-  readonly availableBlocks: readonly (ModelBlockDefinition & { readonly placementPreview: ModelBlockPlacementPreview | null })[];
+  readonly apply: ModelApplyDisplay;
+  readonly availableBlocks: readonly (ModelBlockDefinition & {
+    readonly isInstalled: boolean;
+    readonly placementPreview: ModelBlockPlacementPreview | null;
+  })[];
+}
+
+export type ModelApplyDisabledReason = 'model-graph-incomplete' | 'model-unchanged';
+
+export interface ModelApplyDisplay {
+  readonly canApply: boolean;
+  readonly disabledReason: ModelApplyDisabledReason | null;
+  readonly hasChanges: boolean;
+  readonly performanceDelta: ModelBlockStats;
 }
 
 export interface ModelBlockPlacementPreview {
@@ -101,13 +162,11 @@ export function createModelBlockCatalog(input: {
 }): ModelBlockCatalog {
   const slotsById: Record<string, ModelSlotDefinition> = {};
   for (const slot of input.slots) {
-    if (slot.id.trim() === '' || slot.label.trim() === '' || slotsById[slot.id] !== undefined) throw new Error(`Invalid or duplicate model slot '${slot.id}'.`);
-    if (slot.kind === 'main' ? slot.mainSlotId !== undefined : slot.mainSlotId === undefined) throw new Error(`Invalid model slot parent '${slot.id}'.`);
+    if (slot.id.trim() === '' || slot.label.trim() === '' || slot.kind !== 'main' || slotsById[slot.id] !== undefined) throw new Error(`Invalid or duplicate model slot '${slot.id}'.`);
     slotsById[slot.id] = Object.freeze({ ...slot });
   }
-  const mainSlotIds = Object.values(slotsById).filter((slot) => slot.kind === 'main').map((slot) => slot.id);
+  const mainSlotIds = Object.keys(slotsById);
   if (mainSlotIds.length !== 3) throw new Error('A model graph requires exactly three main slots.');
-  for (const slot of Object.values(slotsById)) if (slot.mainSlotId !== undefined && slotsById[slot.mainSlotId]?.kind !== 'main') throw new Error(`Unknown main slot '${slot.id}'.`);
 
   const blocksById: Record<string, ModelBlockDefinition> = {};
   const contentIds = new Set<string>();
@@ -115,8 +174,10 @@ export function createModelBlockCatalog(input: {
   const declaredMainBlockIds = new Set(input.blocks.filter((block) => block.kind === 'main').map((block) => block.id));
   for (const block of input.blocks) {
     if (block.id.trim() === '' || block.contentId.trim() === '' || block.label.trim() === '' || block.visualKey.trim() === '' || blocksById[block.id] !== undefined || contentIds.has(block.contentId)) throw new Error(`Invalid or duplicate model block '${block.id}'.`);
-    const expected = block.kind === 'main' ? 'main' : block.kind === 'auxiliary' ? 'auxiliary' : 'socket';
-    if (block.kind === 'socket-enhancement' ? block.compatibleSlotIds.length !== 0 : block.compatibleSlotIds.length === 0 || block.compatibleSlotIds.some((slotId) => slotsById[slotId]?.kind !== expected)) throw new Error(`Invalid model block compatibility '${block.id}'.`);
+    const validCompatibleSlots = block.kind === 'socket-enhancement'
+      ? block.compatibleSlotIds.length === 0
+      : block.compatibleSlotIds.length > 0 && block.compatibleSlotIds.every((slotId) => slotsById[slotId]?.kind === 'main');
+    if (!validCompatibleSlots) throw new Error(`Invalid model block compatibility '${block.id}'.`);
     if (block.compatibleParentBlockIds?.some((id) => id === block.id || !declaredBlockIds.has(id) || !declaredMainBlockIds.has(id))) throw new Error(`Invalid model block parent compatibility '${block.id}'.`);
     validateStats(block);
     const sockets = block.sockets ?? [];
@@ -128,7 +189,7 @@ export function createModelBlockCatalog(input: {
       compatibleSlotIds: Object.freeze([...block.compatibleSlotIds]),
       ...(block.compatibleParentBlockIds === undefined ? {} : { compatibleParentBlockIds: Object.freeze([...block.compatibleParentBlockIds]) }),
       sockets: Object.freeze(sockets.map((socket) => Object.freeze({ ...socket, compatibleEnhancementBlockIds: Object.freeze([...socket.compatibleEnhancementBlockIds]) }))),
-      enhancementStatsById: Object.freeze(Object.fromEntries(Object.entries(block.enhancementStatsById ?? {}).map(([id, stats]) => [id, Object.freeze({ ...stats })]))),
+      enhancementStatsById: Object.freeze(Object.fromEntries(Object.entries(block.enhancementStatsById ?? {}).map(([id, values]) => [id, Object.freeze({ ...values })]))),
       stats: Object.freeze({ ...block.stats }),
     });
     contentIds.add(block.contentId);
@@ -137,20 +198,25 @@ export function createModelBlockCatalog(input: {
 }
 
 export function createModelGraphState(): ModelGraphState {
-  return { editing: { installations: [], enhancementSnapshotByContentId: {} }, service: null };
+  return { editing: emptyConfiguration(), service: null };
 }
 
 export function getModelGraphDisplay(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog): ModelGraphDisplay {
   const editing = toConfigurationDisplay(state.editing, catalog, research.enhancementsByContentId);
+  const service = state.service === null
+    ? null
+    : toConfigurationDisplay(state.service, catalog, state.service.enhancementSnapshotByContentId);
   const availableBlocks = Object.values(catalog.blocksById)
     .filter((block) => research.unlockedContentIds.includes(block.contentId))
     .map((block) => ({
       ...block,
+      isInstalled: isBlockInstalled(state.editing, block.id),
       placementPreview: createModelBlockPlacementPreview(state.editing, editing, catalog, research.enhancementsByContentId, block),
     }));
   return {
     editing,
-    service: state.service === null ? null : toConfigurationDisplay(state.service, catalog, state.service.enhancementSnapshotByContentId),
+    service,
+    apply: createModelApplyDisplay(state, catalog, editing, service),
     availableBlocks,
   };
 }
@@ -162,15 +228,12 @@ function createModelBlockPlacementPreview(
   enhancements: Readonly<Record<string, readonly string[]>>,
   block: ModelBlockDefinition,
 ): ModelBlockPlacementPreview | null {
+  if (block.kind !== 'main') return null;
   const slot = display.slots.find((candidate) => candidate.blockId === null && candidate.compatibleBlockIds.includes(block.id));
   if (slot === undefined) return null;
-  const target = resolveTargetSlot(configuration, catalog, slot.id);
-  if (target === undefined) return null;
   const before = display.performance;
-  const after = getConfigurationPerformance({
-    ...configuration,
-    installations: installationsAfterPlacement(configuration.installations, catalog, target, block, slot.id),
-  }, catalog, enhancements);
+  const afterConfiguration = configurationAfterMainPlacement(configuration, catalog, block, slot.id);
+  const after = getConfigurationPerformance(afterConfiguration, catalog, enhancements);
   return { targetSlotId: slot.id, before, after, delta: subtractStats(after, before) };
 }
 
@@ -179,11 +242,6 @@ export function getServiceModelPerformance(state: ModelGraphState, catalog: Mode
   return state.service === null ? null : getConfigurationPerformance(state.service, catalog, state.service.enhancementSnapshotByContentId);
 }
 
-/**
- * Returns the best attainable value for each stat after every research reward
- * has been collected. Each stat may use a different legal build; this is a UI
- * scale reference, not a recommended single model configuration.
- */
 export function getMaximumResearchModelPerformance(catalog: ModelBlockCatalog, researchCatalog: ResearchCatalog): ModelBlockStats {
   const allResearchRewards = getAllResearchRewards(researchCatalog);
   return {
@@ -197,83 +255,201 @@ export function getMaximumResearchModelPerformance(catalog: ModelBlockCatalog, r
 
 export function placeModelBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly blockId: string; readonly slotId: string; readonly confirmed?: boolean }): ModelGraphResult {
   const block = catalog.blocksById[command.blockId];
-  if (block === undefined || !research.unlockedContentIds.includes(block.contentId)) return reject(state, block === undefined ? 'unknown-model-block-or-slot' : 'model-block-not-unlocked');
-  const target = resolveTargetSlot(state.editing, catalog, command.slotId);
-  if (target === undefined) return reject(state, 'unknown-model-block-or-slot');
-  if (target.kind !== (block.kind === 'socket-enhancement' ? 'socket' : block.kind)) return reject(state, 'incompatible-model-slot');
-  if (target.kind === 'socket' && !target.socket.compatibleEnhancementBlockIds.includes(block.id)) return reject(state, 'incompatible-model-slot');
-  if (target.kind !== 'socket' && !block.compatibleSlotIds.includes(target.id)) return reject(state, 'incompatible-model-slot');
-  if (target.kind === 'auxiliary') {
-    const parent = getInstalledBlock(state.editing, catalog, target.mainSlotId!);
-    if (parent === undefined) return reject(state, 'model-parent-slot-empty');
-    if (block.compatibleParentBlockIds !== undefined && !block.compatibleParentBlockIds.includes(parent.id)) return reject(state, 'incompatible-parent-model-block');
+  const slot = catalog.slotsById[command.slotId];
+  if (block === undefined || slot === undefined) return reject(state, 'unknown-model-block-or-slot');
+  if (!research.unlockedContentIds.includes(block.contentId)) return reject(state, 'model-block-not-unlocked');
+  if (block.kind !== 'main' || !block.compatibleSlotIds.includes(slot.id)) return reject(state, 'incompatible-model-slot');
+  const installed = state.editing.installations.find((installation) => installation.blockId === block.id);
+  if (installed?.slotId === slot.id) return { status: 'success', state };
+  if (installed !== undefined) return reject(state, 'model-block-already-installed');
+  const previous = state.editing.installations.find((installation) => installation.slotId === slot.id);
+  const nextEditing = configurationAfterMainPlacement(state.editing, catalog, block, slot.id);
+  if (previous !== undefined && previous.blockId !== block.id && command.confirmed !== true) return replacementConfirmation(state, previous.blockId, block.id, state.editing, nextEditing, catalog, research.enhancementsByContentId);
+  return { status: 'success', state: { ...state, editing: nextEditing } };
+}
+
+export function addModelSubBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly blockId: string; readonly position: ModelCanvasPosition }): ModelGraphResult {
+  const block = catalog.blocksById[command.blockId];
+  if (block === undefined) return reject(state, 'unknown-model-block');
+  if (!research.unlockedContentIds.includes(block.contentId)) return reject(state, 'model-block-not-unlocked');
+  if (block.kind === 'main') return reject(state, 'main-block-requires-fixed-slot');
+  if (command.nodeId.trim() === '' || state.editing.subBlocks.some((node) => node.nodeId === command.nodeId)) return reject(state, 'invalid-or-duplicate-model-node');
+  if (isBlockInstalled(state.editing, block.id)) return reject(state, 'model-block-already-installed');
+  if (!isFinitePosition(command.position)) return reject(state, 'invalid-model-node-position');
+  return {
+    status: 'success',
+    state: {
+      ...state,
+      editing: { ...state.editing, subBlocks: [...state.editing.subBlocks, { nodeId: command.nodeId, blockId: block.id, position: { ...command.position } }] },
+    },
+  };
+}
+
+export function moveModelSubBlock(state: ModelGraphState, command: { readonly nodeId: string; readonly position: ModelCanvasPosition }): ModelGraphResult {
+  if (!isFinitePosition(command.position)) return reject(state, 'invalid-model-node-position');
+  if (!state.editing.subBlocks.some((node) => node.nodeId === command.nodeId)) return reject(state, 'unknown-model-node');
+  return {
+    status: 'success',
+    state: {
+      ...state,
+      editing: {
+        ...state.editing,
+        subBlocks: state.editing.subBlocks.map((node) => node.nodeId === command.nodeId ? { ...node, position: { ...command.position } } : node),
+      },
+    },
+  };
+}
+
+export function connectModelSubBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly mainSlotId: string; readonly portId: string; readonly confirmed?: boolean }): ModelGraphResult {
+  const node = state.editing.subBlocks.find((candidate) => candidate.nodeId === command.nodeId);
+  const subBlock = node === undefined ? undefined : catalog.blocksById[node.blockId];
+  const mainBlock = getInstalledMainBlock(state.editing, catalog, command.mainSlotId);
+  const socket = mainBlock?.sockets?.find((candidate) => candidate.id === command.portId);
+  if (node === undefined || subBlock === undefined) return reject(state, 'unknown-model-node');
+  if (!research.unlockedContentIds.includes(subBlock.contentId)) return reject(state, 'model-block-not-unlocked');
+  if (mainBlock === undefined || socket === undefined) return reject(state, 'unknown-model-port');
+  if (!isSubBlockCompatibleWithPort(subBlock, mainBlock, command.mainSlotId, socket)) return reject(state, 'incompatible-model-port');
+  const occupied = state.editing.subConnections.find((connection) => connection.mainSlotId === command.mainSlotId && connection.portId === command.portId && connection.nodeId !== command.nodeId);
+  const nextEditing: ModelConfiguration = {
+    ...state.editing,
+    subConnections: [
+      ...state.editing.subConnections.filter((connection) => connection.nodeId !== command.nodeId && !(connection.mainSlotId === command.mainSlotId && connection.portId === command.portId)),
+      { nodeId: command.nodeId, mainSlotId: command.mainSlotId, portId: command.portId },
+    ],
+  };
+  if (occupied !== undefined && command.confirmed !== true) {
+    const previousNode = state.editing.subBlocks.find((candidate) => candidate.nodeId === occupied.nodeId);
+    if (previousNode === undefined) throw new Error(`Unknown connected sub block '${occupied.nodeId}'.`);
+    return replacementConfirmation(state, previousNode.blockId, node.blockId, state.editing, nextEditing, catalog, research.enhancementsByContentId);
   }
-  const previous = state.editing.installations.find((installation) => installation.slotId === command.slotId);
-  const nextInstallations = installationsAfterPlacement(state.editing.installations, catalog, target, block, command.slotId);
-  if (previous !== undefined && previous.blockId !== block.id && command.confirmed !== true) {
-    const old = catalog.blocksById[previous.blockId];
-    if (old === undefined) throw new Error(`Unknown installed model block '${previous.blockId}'.`);
-    const previousStats = getConfigurationPerformance(state.editing, catalog, research.enhancementsByContentId);
-    const nextStats = getConfigurationPerformance({ ...state.editing, installations: nextInstallations }, catalog, research.enhancementsByContentId);
-    return { status: 'confirmation-required', state, comparison: { previousBlockId: old.id, nextBlockId: block.id, previousStats, nextStats, serverLoadChange: nextStats.serverLoad - previousStats.serverLoad } };
-  }
-  if (previous?.blockId === block.id) return { status: 'success', state };
-  return { status: 'success', state: { ...state, editing: { ...state.editing, installations: nextInstallations } } };
+  return { status: 'success', state: { ...state, editing: nextEditing } };
 }
 
 export function removeModelBlock(state: ModelGraphState, catalog: ModelBlockCatalog, command: { readonly slotId: string }): ModelGraphResult {
-  const target = resolveTargetSlot(state.editing, catalog, command.slotId);
-  if (target === undefined) return reject(state, 'unknown-model-slot');
+  if (catalog.slotsById[command.slotId] === undefined) return reject(state, 'unknown-model-slot');
   if (!state.editing.installations.some((installation) => installation.slotId === command.slotId)) return reject(state, 'model-slot-empty');
-  const installations = target.kind === 'main'
-    ? state.editing.installations.filter((installation) => installation.slotId !== command.slotId && !isDependentOnMainSlot(installation, catalog, target.id, undefined))
-    : state.editing.installations.filter((installation) => installation.slotId !== command.slotId);
-  return { status: 'success', state: { ...state, editing: { ...state.editing, installations } } };
+  return {
+    status: 'success',
+    state: {
+      ...state,
+      editing: {
+        ...state.editing,
+        installations: state.editing.installations.filter((installation) => installation.slotId !== command.slotId),
+        subConnections: state.editing.subConnections.filter((connection) => connection.mainSlotId !== command.slotId),
+      },
+    },
+  };
+}
+
+export function removeModelSubBlock(state: ModelGraphState, command: { readonly nodeId: string }): ModelGraphResult {
+  if (!state.editing.subBlocks.some((node) => node.nodeId === command.nodeId)) return reject(state, 'unknown-model-node');
+  return {
+    status: 'success',
+    state: {
+      ...state,
+      editing: {
+        ...state.editing,
+        subBlocks: state.editing.subBlocks.filter((node) => node.nodeId !== command.nodeId),
+        subConnections: state.editing.subConnections.filter((connection) => connection.nodeId !== command.nodeId),
+      },
+    },
+  };
 }
 
 export function applyEditingModel(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog): ModelGraphResult {
   if (!catalog.mainSlotIds.every((slotId) => state.editing.installations.some((installation) => installation.slotId === slotId))) return reject(state, 'model-graph-incomplete');
+  const editingPerformance = getConfigurationPerformance(state.editing, catalog, research.enhancementsByContentId);
+  const servicePerformance = state.service === null
+    ? zeroStats()
+    : getConfigurationPerformance(state.service, catalog, state.service.enhancementSnapshotByContentId);
+  if (configurationsAreSemanticallyEqual(state.editing, state.service ?? emptyConfiguration()) && statsAreEqual(editingPerformance, servicePerformance)) return reject(state, 'model-unchanged');
   return { status: 'success', state: { ...state, service: { ...copyConfiguration(state.editing), enhancementSnapshotByContentId: copyEnhancements(research.enhancementsByContentId) } } };
 }
 
-function resolveTargetSlot(configuration: ModelConfiguration, catalog: ModelBlockCatalog, slotId: string): (ModelSlotDefinition & { readonly kind: Exclude<ModelSlotKind, 'socket'> }) | { readonly id: string; readonly kind: 'socket'; readonly label: string; readonly mainSlotId: string; readonly socket: ModelSocketDefinition } | undefined {
-  const staticSlot = catalog.slotsById[slotId];
-  if (staticSlot !== undefined) return staticSlot;
-  for (const mainSlotId of catalog.mainSlotIds) {
-    const main = getInstalledBlock(configuration, catalog, mainSlotId);
-    const socket = main?.sockets?.find((candidate) => dynamicSocketId(mainSlotId, candidate.id) === slotId);
-    if (socket !== undefined) return { id: slotId, kind: 'socket', label: socket.label, mainSlotId, socket };
-  }
-  return undefined;
+function createModelApplyDisplay(
+  state: ModelGraphState,
+  catalog: ModelBlockCatalog,
+  editing: ModelConfigurationDisplay,
+  service: ModelConfigurationDisplay | null,
+): ModelApplyDisplay {
+  const complete = catalog.mainSlotIds.every((slotId) => state.editing.installations.some((installation) => installation.slotId === slotId));
+  const servicePerformance = service?.performance ?? zeroStats();
+  const performanceDelta = subtractStats(editing.performance, servicePerformance);
+  const hasChanges = !configurationsAreSemanticallyEqual(state.editing, state.service ?? emptyConfiguration())
+    || !statsAreEqual(editing.performance, servicePerformance);
+  return {
+    canApply: complete && hasChanges,
+    disabledReason: !complete ? 'model-graph-incomplete' : !hasChanges ? 'model-unchanged' : null,
+    hasChanges,
+    performanceDelta,
+  };
 }
 
 function toConfigurationDisplay(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelConfigurationDisplay {
-  const slots: ModelConfigurationDisplay['slots'][number][] = Object.values(catalog.slotsById).map((slot) => {
-    const parentBlock = slot.mainSlotId === undefined ? undefined : getInstalledBlock(configuration, catalog, slot.mainSlotId);
-    const compatibleBlockIds = Object.values(catalog.blocksById)
-      .filter((block) => block.kind === slot.kind && block.compatibleSlotIds.includes(slot.id))
-      .filter((block) => slot.kind !== 'auxiliary' || parentBlock !== undefined && (block.compatibleParentBlockIds === undefined || block.compatibleParentBlockIds.includes(parentBlock.id)))
-      .map((block) => block.id);
-    return { ...slot, blockId: configuration.installations.find((installation) => installation.slotId === slot.id)?.blockId ?? null, compatibleBlockIds };
-  });
+  const slots = Object.values(catalog.slotsById).map<ModelMainSlotDisplay>((slot) => ({
+    ...slot,
+    blockId: configuration.installations.find((installation) => installation.slotId === slot.id)?.blockId ?? null,
+    compatibleBlockIds: Object.values(catalog.blocksById).filter((block) => block.kind === 'main' && block.compatibleSlotIds.includes(slot.id)).map((block) => block.id),
+  }));
+  const ports: ModelSubBlockPortDisplay[] = [];
   for (const mainSlotId of catalog.mainSlotIds) {
-    const main = getInstalledBlock(configuration, catalog, mainSlotId);
-    for (const socket of main?.sockets ?? []) {
-      const id = dynamicSocketId(mainSlotId, socket.id);
-      slots.push({ id, kind: 'socket', label: socket.label, mainSlotId, blockId: configuration.installations.find((installation) => installation.slotId === id)?.blockId ?? null, compatibleBlockIds: socket.compatibleEnhancementBlockIds });
-    }
+    const mainBlock = getInstalledMainBlock(configuration, catalog, mainSlotId);
+    mainBlock?.sockets?.forEach((socket, index) => {
+      const connection = configuration.subConnections.find((candidate) => candidate.mainSlotId === mainSlotId && candidate.portId === socket.id);
+      ports.push({
+        id: dynamicPortId(mainSlotId, socket.id),
+        portId: socket.id,
+        mainSlotId,
+        label: socket.label,
+        side: index === 0 ? 'top' : 'bottom',
+        connectedNodeId: connection?.nodeId ?? null,
+        compatibleBlockIds: Object.values(catalog.blocksById).filter((block) => isSubBlockCompatibleWithPort(block, mainBlock, mainSlotId, socket)).map((block) => block.id),
+      });
+    });
   }
-  const connections = catalog.mainSlotIds.slice(0, -1).flatMap((fromSlotId, index) => isInstalled(configuration, fromSlotId) && isInstalled(configuration, catalog.mainSlotIds[index + 1]) ? [{ fromSlotId, toSlotId: catalog.mainSlotIds[index + 1] }] : []);
-  for (const slot of slots) if (slot.mainSlotId !== undefined && slot.blockId !== null) connections.push({ fromSlotId: slot.mainSlotId, toSlotId: slot.id });
-  return { slots, connections, performance: getConfigurationPerformance(configuration, catalog, enhancements) };
+  const subBlocks = configuration.subBlocks.map<ModelSubBlockDisplay>((node) => {
+    const connection = configuration.subConnections.find((candidate) => candidate.nodeId === node.nodeId);
+    return { ...node, connection: connection === undefined ? null : { mainSlotId: connection.mainSlotId, portId: connection.portId } };
+  });
+  const connections: ModelGraphConnectionDisplay[] = catalog.mainSlotIds.slice(0, -1).flatMap((fromId, index) => isInstalled(configuration, fromId) && isInstalled(configuration, catalog.mainSlotIds[index + 1]!) ? [{ kind: 'main' as const, fromId, toId: catalog.mainSlotIds[index + 1]! }] : []);
+  configuration.subConnections.forEach((connection) => connections.push({ kind: 'sub', fromId: connection.nodeId, toId: dynamicPortId(connection.mainSlotId, connection.portId) }));
+  return { slots, ports, subBlocks, connections, performance: getConfigurationPerformance(configuration, catalog, enhancements) };
+}
+
+function configurationAfterMainPlacement(configuration: ModelConfiguration, catalog: ModelBlockCatalog, block: ModelBlockDefinition, slotId: string): ModelConfiguration {
+  const installations = [...configuration.installations.filter((installation) => installation.slotId !== slotId), { slotId, blockId: block.id }];
+  const candidate = { ...configuration, installations };
+  return {
+    ...candidate,
+    subConnections: candidate.subConnections.filter((connection) => isSubConnectionValid(candidate, catalog, connection)),
+  };
+}
+
+function isSubConnectionValid(configuration: ModelConfiguration, catalog: ModelBlockCatalog, connection: ModelSubBlockConnection): boolean {
+  const node = configuration.subBlocks.find((candidate) => candidate.nodeId === connection.nodeId);
+  const subBlock = node === undefined ? undefined : catalog.blocksById[node.blockId];
+  const mainBlock = getInstalledMainBlock(configuration, catalog, connection.mainSlotId);
+  const socket = mainBlock?.sockets?.find((candidate) => candidate.id === connection.portId);
+  return subBlock !== undefined && mainBlock !== undefined && socket !== undefined && isSubBlockCompatibleWithPort(subBlock, mainBlock, connection.mainSlotId, socket);
+}
+
+function isSubBlockCompatibleWithPort(block: ModelBlockDefinition, mainBlock: ModelBlockDefinition, mainSlotId: string, socket: ModelSocketDefinition): boolean {
+  if (block.kind === 'main') return false;
+  if (block.kind === 'socket-enhancement') return socket.compatibleEnhancementBlockIds.includes(block.id);
+  return block.compatibleSlotIds.includes(mainSlotId)
+    && (block.compatibleParentBlockIds === undefined || block.compatibleParentBlockIds.includes(mainBlock.id));
 }
 
 function getConfigurationPerformance(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelBlockStats {
-  const total = configuration.installations.reduce<ModelBlockStats>((sum, installation) => {
-    const block = catalog.blocksById[installation.blockId];
-    if (block === undefined) throw new Error(`Unknown installed model block '${installation.blockId}'.`);
-    const enhanced = (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>((value, enhancementId) => addStats(value, block.enhancementStatsById?.[enhancementId] ?? zeroStats()), block.stats);
-    return addStats(sum, enhanced);
+  const connectedSubNodeIds = new Set(configuration.subConnections.map((connection) => connection.nodeId));
+  const blockIds = [
+    ...configuration.installations.map((installation) => installation.blockId),
+    ...configuration.subBlocks.filter((node) => connectedSubNodeIds.has(node.nodeId)).map((node) => node.blockId),
+  ];
+  const total = blockIds.reduce<ModelBlockStats>((sum, blockId) => {
+    const block = catalog.blocksById[blockId];
+    if (block === undefined) throw new Error(`Unknown installed model block '${blockId}'.`);
+    return addStats(sum, getEnhancedBlockStats(block, enhancements));
   }, zeroStats());
   return { ...total, serverLoad: Math.max(0, total.serverLoad) };
 }
@@ -293,104 +469,105 @@ function getAllResearchRewards(researchCatalog: ResearchCatalog): AllResearchRew
   return { unlockedContentIds, enhancementsByContentId: enhancements };
 }
 
-function getMaximumStatValue(
-  catalog: ModelBlockCatalog,
-  allResearchRewards: AllResearchRewards,
-  stat: keyof ModelBlockStats,
-): number {
+function getMaximumStatValue(catalog: ModelBlockCatalog, allResearchRewards: AllResearchRewards, stat: keyof ModelBlockStats): number {
   const { unlockedContentIds, enhancementsByContentId } = allResearchRewards;
   const mainOptions = catalog.mainSlotIds.map((slotId) => Object.values(catalog.blocksById)
     .filter((block) => block.kind === 'main' && unlockedContentIds.has(block.contentId) && block.compatibleSlotIds.includes(slotId)));
   let maximum = Number.NEGATIVE_INFINITY;
-
   const visitMainChoices = (index: number, selected: readonly ModelBlockDefinition[], total: number): void => {
     if (index < mainOptions.length) {
-      for (const block of mainOptions[index] ?? []) visitMainChoices(index + 1, [...selected, block], total + getEnhancedBlockStats(block, enhancementsByContentId)[stat]);
+      for (const block of mainOptions[index] ?? []) {
+        if (selected.some((candidate) => candidate.id === block.id)) continue;
+        visitMainChoices(index + 1, [...selected, block], total + getEnhancedBlockStats(block, enhancementsByContentId)[stat]);
+      }
       return;
     }
-    const configurationTotal = selected.reduce((value, mainBlock, mainIndex) => {
+    const portOptions = selected.flatMap((mainBlock, mainIndex) => {
       const mainSlotId = catalog.mainSlotIds[mainIndex]!;
-      const auxiliarySlot = Object.values(catalog.slotsById).find((slot) => slot.kind === 'auxiliary' && slot.mainSlotId === mainSlotId);
-      const auxiliaryMaximum = auxiliarySlot === undefined ? 0 : getMaximumOptionalContribution(
-        Object.values(catalog.blocksById).filter((block) => block.kind === 'auxiliary'
-          && unlockedContentIds.has(block.contentId)
-          && block.compatibleSlotIds.includes(auxiliarySlot.id)
-          && (block.compatibleParentBlockIds === undefined || block.compatibleParentBlockIds.includes(mainBlock.id))),
-        enhancementsByContentId,
-        stat,
-      );
-      const socketMaximum = (mainBlock.sockets ?? []).reduce((socketTotal, socket) => socketTotal + getMaximumOptionalContribution(
-        socket.compatibleEnhancementBlockIds.map((blockId) => catalog.blocksById[blockId]!).filter((block) => block !== undefined && unlockedContentIds.has(block.contentId)),
-        enhancementsByContentId,
-        stat,
-      ), 0);
-      return value + auxiliaryMaximum + socketMaximum;
-    }, total);
+      return (mainBlock.sockets ?? []).map((socket) => Object.values(catalog.blocksById)
+        .filter((block) => unlockedContentIds.has(block.contentId) && isSubBlockCompatibleWithPort(block, mainBlock, mainSlotId, socket)));
+    });
+    const configurationTotal = total + getMaximumUniqueSubBlockContribution(portOptions, enhancementsByContentId, stat);
     maximum = Math.max(maximum, stat === 'serverLoad' ? Math.max(0, configurationTotal) : configurationTotal);
   };
-
   visitMainChoices(0, [], 0);
   return maximum;
 }
 
-function getMaximumOptionalContribution(
-  blocks: readonly ModelBlockDefinition[],
+function getMaximumUniqueSubBlockContribution(
+  portOptions: readonly (readonly ModelBlockDefinition[])[],
   enhancements: Readonly<Record<string, readonly string[]>>,
   stat: keyof ModelBlockStats,
 ): number {
-  return Math.max(0, ...blocks.map((block) => getEnhancedBlockStats(block, enhancements)[stat]));
+  let maximum = 0;
+  const visit = (portIndex: number, usedBlockIds: ReadonlySet<string>, total: number): void => {
+    if (portIndex >= portOptions.length) {
+      maximum = Math.max(maximum, total);
+      return;
+    }
+    visit(portIndex + 1, usedBlockIds, total);
+    for (const block of portOptions[portIndex] ?? []) {
+      if (usedBlockIds.has(block.id)) continue;
+      visit(
+        portIndex + 1,
+        new Set([...usedBlockIds, block.id]),
+        total + getEnhancedBlockStats(block, enhancements)[stat],
+      );
+    }
+  };
+  visit(0, new Set(), 0);
+  return maximum;
 }
 
 function getEnhancedBlockStats(block: ModelBlockDefinition, enhancements: Readonly<Record<string, readonly string[]>>): ModelBlockStats {
-  return (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>(
-    (stats, enhancementId) => addStats(stats, block.enhancementStatsById?.[enhancementId] ?? zeroStats()),
-    block.stats,
-  );
+  return (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>((values, enhancementId) => addStats(values, block.enhancementStatsById?.[enhancementId] ?? zeroStats()), block.stats);
 }
 
-function subtractStats(after: ModelBlockStats, before: ModelBlockStats): ModelBlockStats {
-  return {
-    quality: after.quality - before.quality,
-    hallucinationRate: after.hallucinationRate - before.hallucinationRate,
-    generationSpeed: after.generationSpeed - before.generationSpeed,
-    contextWindow: after.contextWindow - before.contextWindow,
-    serverLoad: after.serverLoad - before.serverLoad,
-  };
+function replacementConfirmation(state: ModelGraphState, previousBlockId: string, nextBlockId: string, before: ModelConfiguration, after: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelGraphResult {
+  const previousStats = getConfigurationPerformance(before, catalog, enhancements);
+  const nextStats = getConfigurationPerformance(after, catalog, enhancements);
+  return { status: 'confirmation-required', state, comparison: { previousBlockId, nextBlockId, previousStats, nextStats, serverLoadChange: nextStats.serverLoad - previousStats.serverLoad } };
 }
 
-function isDependentOnMainSlot(installation: ModelInstallation, catalog: ModelBlockCatalog, mainSlotId: string, nextMainBlockId: string | undefined): boolean {
-  if (installation.slotId.startsWith(`${mainSlotId}/socket/`)) return true;
-  const slot = catalog.slotsById[installation.slotId];
-  if (slot?.kind !== 'auxiliary' || slot.mainSlotId !== mainSlotId) return false;
-  const auxiliary = catalog.blocksById[installation.blockId];
-  return nextMainBlockId === undefined || auxiliary?.compatibleParentBlockIds !== undefined && !auxiliary.compatibleParentBlockIds.includes(nextMainBlockId);
-}
-
-function installationsAfterPlacement(
-  installations: readonly ModelInstallation[],
-  catalog: ModelBlockCatalog,
-  target: ReturnType<typeof resolveTargetSlot>,
-  block: ModelBlockDefinition,
-  slotId: string,
-): readonly ModelInstallation[] {
-  if (target === undefined) throw new Error('Unknown model slot.');
-  const withoutTarget = installations.filter((installation) => installation.slotId !== slotId);
-  const withoutInvalidDependents = target.kind === 'main'
-    ? withoutTarget.filter((installation) => !isDependentOnMainSlot(installation, catalog, target.id, block.id))
-    : withoutTarget;
-  return [...withoutInvalidDependents, { slotId, blockId: block.id }];
-}
-
-function getInstalledBlock(configuration: ModelConfiguration, catalog: ModelBlockCatalog, slotId: string): ModelBlockDefinition | undefined {
+function getInstalledMainBlock(configuration: ModelConfiguration, catalog: ModelBlockCatalog, slotId: string): ModelBlockDefinition | undefined {
   const installed = configuration.installations.find((installation) => installation.slotId === slotId);
   return installed === undefined ? undefined : catalog.blocksById[installed.blockId];
 }
 
+function emptyConfiguration(): ModelConfiguration {
+  return { installations: [], subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {} };
+}
+
+function configurationsAreSemanticallyEqual(left: ModelConfiguration, right: ModelConfiguration): boolean {
+  return left.installations.length === right.installations.length
+    && left.installations.every((installation) => right.installations.some((candidate) => candidate.slotId === installation.slotId && candidate.blockId === installation.blockId))
+    && left.subBlocks.length === right.subBlocks.length
+    && left.subBlocks.every((node) => right.subBlocks.some((candidate) => candidate.nodeId === node.nodeId
+      && candidate.blockId === node.blockId
+      && candidate.position.x === node.position.x
+      && candidate.position.y === node.position.y))
+    && left.subConnections.length === right.subConnections.length
+    && left.subConnections.every((connection) => right.subConnections.some((candidate) => candidate.nodeId === connection.nodeId
+      && candidate.mainSlotId === connection.mainSlotId
+      && candidate.portId === connection.portId));
+}
+
+function statsAreEqual(left: ModelBlockStats, right: ModelBlockStats): boolean {
+  return left.quality === right.quality
+    && left.hallucinationRate === right.hallucinationRate
+    && left.generationSpeed === right.generationSpeed
+    && left.contextWindow === right.contextWindow
+    && left.serverLoad === right.serverLoad;
+}
+
+function dynamicPortId(mainSlotId: string, portId: string): string { return `${mainSlotId}/port/${portId}`; }
 function isInstalled(configuration: ModelConfiguration, slotId: string): boolean { return configuration.installations.some((installation) => installation.slotId === slotId); }
-function dynamicSocketId(mainSlotId: string, socketId: string): string { return `${mainSlotId}/socket/${socketId}`; }
+function isBlockInstalled(configuration: ModelConfiguration, blockId: string): boolean { return configuration.installations.some((installation) => installation.blockId === blockId) || configuration.subBlocks.some((node) => node.blockId === blockId); }
+function isFinitePosition(position: ModelCanvasPosition): boolean { return Number.isFinite(position.x) && Number.isFinite(position.y); }
 function addStats(left: ModelBlockStats, right: ModelBlockStats): ModelBlockStats { return { quality: left.quality + right.quality, hallucinationRate: left.hallucinationRate + right.hallucinationRate, generationSpeed: left.generationSpeed + right.generationSpeed, contextWindow: left.contextWindow + right.contextWindow, serverLoad: left.serverLoad + right.serverLoad }; }
+function subtractStats(after: ModelBlockStats, before: ModelBlockStats): ModelBlockStats { return { quality: after.quality - before.quality, hallucinationRate: after.hallucinationRate - before.hallucinationRate, generationSpeed: after.generationSpeed - before.generationSpeed, contextWindow: after.contextWindow - before.contextWindow, serverLoad: after.serverLoad - before.serverLoad }; }
 function zeroStats(): ModelBlockStats { return { quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 0 }; }
-function copyConfiguration(configuration: ModelConfiguration): ModelConfiguration { return { installations: configuration.installations.map((item) => ({ ...item })), enhancementSnapshotByContentId: copyEnhancements(configuration.enhancementSnapshotByContentId) }; }
+function copyConfiguration(configuration: ModelConfiguration): ModelConfiguration { return { installations: configuration.installations.map((item) => ({ ...item })), subBlocks: configuration.subBlocks.map((node) => ({ ...node, position: { ...node.position } })), subConnections: configuration.subConnections.map((connection) => ({ ...connection })), enhancementSnapshotByContentId: copyEnhancements(configuration.enhancementSnapshotByContentId) }; }
 function copyEnhancements(source: Readonly<Record<string, readonly string[]>>): Readonly<Record<string, readonly string[]>> { return Object.fromEntries(Object.entries(source).map(([id, values]) => [id, [...values]])); }
-function validateStats(block: ModelBlockDefinition): void { if ([block.stats, ...Object.values(block.enhancementStatsById ?? {})].some((stats) => Object.values(stats).some((value) => !Number.isFinite(value)))) throw new Error(`Invalid model block stats '${block.id}'.`); }
+function validateStats(block: ModelBlockDefinition): void { if ([block.stats, ...Object.values(block.enhancementStatsById ?? {})].some((values) => Object.values(values).some((value) => !Number.isFinite(value)))) throw new Error(`Invalid model block stats '${block.id}'.`); }
 function reject(state: ModelGraphState, reason: string): ModelGraphResult { return { status: 'rejected', reason, state }; }

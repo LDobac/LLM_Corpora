@@ -15,6 +15,14 @@ export interface RectangleLike {
   readonly bottom: number;
 }
 
+export function getButtonSurfaceAlpha(surfaceVisible: boolean, enabled: boolean, hovered: boolean) {
+  if (!surfaceVisible) return { fill: 0, border: 0 } as const;
+  return {
+    fill: enabled ? hovered ? 1 : 0.96 : 0.5,
+    border: 0.8,
+  } as const;
+}
+
 export function getButtonPresentation(tone: ButtonTone, appearance: ButtonAppearance, hovered: boolean) {
   if (tone === 'danger') return {
     fill: hovered ? 0x9f4650 : UI_THEME.color.danger,

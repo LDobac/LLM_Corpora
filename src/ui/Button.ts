@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
-import { getButtonPresentation, isPointInsideRectangle, type ButtonAppearance, type ButtonTone } from './ButtonPresentation';
+import {
+  getButtonPresentation,
+  getButtonSurfaceAlpha,
+  isPointInsideRectangle,
+  type ButtonAppearance,
+  type ButtonTone,
+} from './ButtonPresentation';
+import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
 
 export interface ButtonConfig {
   readonly label: string;
@@ -9,6 +16,8 @@ export interface ButtonConfig {
   readonly tone?: ButtonTone;
   readonly appearance?: ButtonAppearance;
   readonly enabled?: boolean;
+  readonly surfaceVisible?: boolean;
+  readonly inputClip?: ViewportRectangle;
 }
 
 export class Button extends Phaser.GameObjects.Container {
@@ -20,26 +29,37 @@ export class Button extends Phaser.GameObjects.Container {
     const height = config.height ?? 30;
     const tone = config.tone ?? 'normal';
     const appearance = config.appearance ?? 'dark';
+    const surfaceVisible = config.surfaceVisible !== false;
     const idle = getButtonPresentation(tone, appearance, false);
-    const background = scene.add.rectangle(0, 0, width, height, idle.fill, config.enabled === false ? 0.5 : 0.96)
-      .setStrokeStyle(1, idle.border, 0.8);
-    if (config.enabled !== false) background.setInteractive({ useHandCursor: true });
+    const idleAlpha = getButtonSurfaceAlpha(surfaceVisible, config.enabled !== false, false);
+    const background = scene.add.rectangle(0, 0, width, height, idle.fill, idleAlpha.fill)
+      .setStrokeStyle(1, idle.border, idleAlpha.border);
     const label = scene.add.text(0, 0, config.label, {
       fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: idle.label, align: 'center',
     }).setOrigin(0.5);
     const draw = (hovered: boolean) => {
       const presentation = getButtonPresentation(tone, appearance, hovered);
-      background.setFillStyle(presentation.fill, config.enabled === false ? 0.5 : hovered ? 1 : 0.96);
-      background.setStrokeStyle(1, presentation.border, 0.8);
+      const alpha = getButtonSurfaceAlpha(surfaceVisible, config.enabled !== false, hovered);
+      background.setFillStyle(presentation.fill, alpha.fill);
+      background.setStrokeStyle(1, presentation.border, alpha.border);
       label.setColor(presentation.label);
     };
-    background.on('pointerover', () => draw(true));
-    background.on('pointerout', () => draw(false));
-    background.on('pointerup', () => config.onClick());
-    this.add([background, label]);
+    const hitArea = config.inputClip === undefined
+      ? { x: 0, y: 0, width, height }
+      : getClippedLocalRectangle({ x, y, width, height }, config.inputClip);
+    const hitTarget = hitArea === null
+      ? null
+      : scene.add.rectangle(hitArea.x, hitArea.y, hitArea.width, hitArea.height, 0x000000, 0.001);
+    if (config.enabled !== false && hitTarget !== null) {
+      hitTarget.setInteractive({ useHandCursor: true });
+      hitTarget.on('pointerover', () => draw(true));
+      hitTarget.on('pointerout', () => draw(false));
+      hitTarget.on('pointerup', () => config.onClick());
+    }
+    this.add(hitTarget === null ? [background, label] : [background, label, hitTarget]);
     const logicalPointer = new Phaser.Math.Vector2();
     scene.input.activePointer.positionToCamera(scene.cameras.main, logicalPointer);
-    if (config.enabled !== false && isPointInsideRectangle(logicalPointer, background.getBounds())) {
+    if (config.enabled !== false && hitTarget !== null && isPointInsideRectangle(logicalPointer, hitTarget.getBounds())) {
       draw(true);
     }
   }

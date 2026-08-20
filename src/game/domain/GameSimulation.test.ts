@@ -239,8 +239,8 @@ describe('game simulation research command', () => {
     const state = {
       ...running,
       modelGraph: {
-        editing: { installations: [], enhancementSnapshotByContentId: {} },
-        service: { installations: [{ slotId: 'input-representation', blockId: 'starter-input' }, { slotId: 'core-architecture', blockId: 'starter-core' }, { slotId: 'output-generation', blockId: 'starter-output' }], enhancementSnapshotByContentId: {} },
+        editing: { installations: [], subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {} },
+        service: { installations: [{ slotId: 'input-representation', blockId: 'starter-input' }, { slotId: 'core-architecture', blockId: 'starter-core' }, { slotId: 'output-generation', blockId: 'starter-output' }], subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {} },
       },
       companyContracts: {
         board: { candidateContractIds: ['research-partner', 'server-pilot'], remainingGameHoursUntilRefresh: 24, refreshSequence: 0 },

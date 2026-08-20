@@ -104,7 +104,7 @@ export const STANDALONE_RUNTIME_BOOTSTRAPS: readonly StandaloneRuntimeBootstrap[
   }),
   bootstrap({
     visualKey: 'compact-rack', stableAssetId: 'equipment/compact-rack', acceptanceRevision: 'c3-b-r01p02', payloadRevision: 'c3-b-r01p02',
-    logicalFootprint: [1, 1], rotationPolicy: 'fixed-o000', base: rackBase,
+    logicalFootprint: [1, 1], rotationPolicy: 'furniture-orientations', base: rackBase,
     acceptanceSha256: 'ABAFA3015B35310627B6365F72E70E3A14031DA0958E261C91922457AFE2035D',
     authoritySyncSha256: '36737D530ED2A2CFB30D2D626618AF5C5F71F5B1165CB50A13AAA73210C43F55',
     indexSha256: '1C93FC48E3A07BA99E647CBC4075515BAAD05E463CC269FB00CED82FDBC5927D',

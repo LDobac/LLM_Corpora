@@ -21,6 +21,8 @@ import {
 import personalPcDeskManifestRaw from '../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
 import researchSeatAppearancesRaw from '../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.research-seat-clips.json?raw';
 import { parseCharacterAppearanceResearchSeatPackage } from '../game/assets/CharacterAppearanceResearchSeatPackage';
+import characterThumbnailsRaw from '../../public/assets/runtime/character/appearance-pool/r01/character-thumbnails-r01.manifest.json?raw';
+import { parseCharacterThumbnailPackage } from '../game/assets/CharacterThumbnailPackage';
 
 describe('UI asset preview presentation', () => {
   it('resolves facility, rack, and server visual keys into contained card previews at the selected resolution', () => {
@@ -91,13 +93,23 @@ describe('UI asset preview presentation', () => {
     expect(assigned?.frame).toBeGreaterThanOrEqual(16);
   });
 
-  it('uses the assigned appearance profile for named candidate and researcher cards', () => {
+  it('uses the generated profile thumbnail for named candidate and researcher cards', () => {
     const runtimePackages = {
       ...makeRuntimePackages(),
       researchSeatAppearances: parseCharacterAppearanceResearchSeatPackage(JSON.parse(researchSeatAppearancesRaw) as unknown),
+      characterThumbnails: parseCharacterThumbnailPackage(JSON.parse(characterThumbnailsRaw) as unknown),
     };
-    const preview = createCharacterCardPreview(runtimePackages, '1x', 'candidate', 'researcher-seo-yuna', { x: 0, y: 0, width: 70, height: 72 });
-    expect(preview).toMatchObject({ layers: [{ textureKey: expect.stringContaining('researcher-seo-yuna') }], state: 'work', direction: 'right' });
+    const candidate = createCharacterCardPreview(runtimePackages, '1x', 'candidate', 'researcher-seo-yuna', { x: 0, y: 0, width: 70, height: 72 });
+    const assigned = createCharacterCardPreview(runtimePackages, '2x', 'researcher-assigned', 'researcher-seo-yuna', { x: 0, y: 0, width: 70, height: 72 });
+
+    expect(candidate).toMatchObject({
+      layers: [{ textureKey: 'llm.character-thumbnail::researcher-seo-yuna::r01' }],
+      displayWidth: 70,
+      displayHeight: 70,
+    });
+    expect(assigned).toEqual(candidate);
+    expect(candidate?.state).toBeUndefined();
+    expect(candidate?.direction).toBeUndefined();
   });
 });
 
@@ -147,7 +159,7 @@ function makeFacilityTilePackage(): FacilityTileAtlasPackage {
   return {
     schemaVersion: '1.0.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r05',
+    packageRevision: 'facility-tile-atlas-r09',
     status: 'first-pass-integrated',
     authoritySha256: '5'.repeat(64),
     projection: {

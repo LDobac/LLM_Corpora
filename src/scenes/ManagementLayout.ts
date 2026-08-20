@@ -16,20 +16,40 @@ export const MANAGEMENT_SCROLL_STEP = 96;
 export const MANAGEMENT_SCROLL_TRACK_INSET = 8;
 export const MANAGEMENT_SCROLL_THUMB_MIN_HEIGHT = 44;
 
-export function isManagementControlFullyVisible(y: number, height: number): boolean {
-  return y - height / 2 >= MANAGEMENT_VIEWPORT_TOP && y + height / 2 <= MANAGEMENT_VIEWPORT_BOTTOM;
+export interface ManagementViewport {
+  readonly top: number;
+  readonly bottom: number;
+  readonly height: number;
 }
 
-export function getManagementScrollLimit(contentHeight: number): number {
-  return Math.max(0, contentHeight - MANAGEMENT_VIEWPORT_HEIGHT);
+const DEFAULT_MANAGEMENT_VIEWPORT: ManagementViewport = {
+  top: MANAGEMENT_VIEWPORT_TOP,
+  bottom: MANAGEMENT_VIEWPORT_BOTTOM,
+  height: MANAGEMENT_VIEWPORT_HEIGHT,
+};
+
+export function doesManagementControlIntersectViewport(
+  y: number,
+  height: number,
+  viewport: ManagementViewport = DEFAULT_MANAGEMENT_VIEWPORT,
+): boolean {
+  return y + height / 2 > viewport.top && y - height / 2 < viewport.bottom;
 }
 
-export function getManagementScrollIndicator(contentHeight: number, scroll: number) {
-  const scrollLimit = getManagementScrollLimit(contentHeight);
+export function getManagementScrollLimit(contentHeight: number, viewportHeight = MANAGEMENT_VIEWPORT_HEIGHT): number {
+  return Math.max(0, contentHeight - viewportHeight);
+}
+
+export function getManagementScrollIndicator(
+  contentHeight: number,
+  scroll: number,
+  viewport: ManagementViewport = DEFAULT_MANAGEMENT_VIEWPORT,
+) {
+  const scrollLimit = getManagementScrollLimit(contentHeight, viewport.height);
   if (scrollLimit === 0) return null;
-  const trackTop = MANAGEMENT_VIEWPORT_TOP + MANAGEMENT_SCROLL_TRACK_INSET;
-  const trackHeight = MANAGEMENT_VIEWPORT_HEIGHT - MANAGEMENT_SCROLL_TRACK_INSET * 2;
-  const thumbHeight = Math.max(MANAGEMENT_SCROLL_THUMB_MIN_HEIGHT, trackHeight * MANAGEMENT_VIEWPORT_HEIGHT / contentHeight);
+  const trackTop = viewport.top + MANAGEMENT_SCROLL_TRACK_INSET;
+  const trackHeight = viewport.height - MANAGEMENT_SCROLL_TRACK_INSET * 2;
+  const thumbHeight = Math.max(MANAGEMENT_SCROLL_THUMB_MIN_HEIGHT, trackHeight * viewport.height / contentHeight);
   const clampedScroll = Math.min(scrollLimit, Math.max(0, scroll));
   const thumbTop = trackTop + (trackHeight - thumbHeight) * clampedScroll / scrollLimit;
   return {

@@ -1,4 +1,5 @@
 import type { PlayerSettings } from '../domain/PlayerSettings';
+import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 import type { SavedGame } from '../domain/SavedGame';
 import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
@@ -21,6 +22,11 @@ export class InMemorySaveRepository implements SaveRepository {
   async deleteSlot(slotId: SaveSlotId): Promise<void> {
     assertSaveSlotId(slotId);
     this.slots.delete(slotId);
+  }
+
+  async resetAllProgress(): Promise<void> {
+    this.slots.clear();
+    this.settings = { ...DEFAULT_PLAYER_SETTINGS };
   }
 
   async loadPlayerSettings(): Promise<PlayerSettings> {

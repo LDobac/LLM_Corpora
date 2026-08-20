@@ -33,9 +33,82 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v15');
   await Dexie.delete('office-tycoon-v16');
   await Dexie.delete('office-tycoon-v17');
+  await Dexie.delete('office-tycoon-v18');
+  await Dexie.delete('office-tycoon-v19');
+  await Dexie.delete('office-tycoon-v20');
+  await Dexie.delete('office-tycoon-v21');
+  await Dexie.delete('office-tycoon-v22');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts empty instead of loading v22 games with the previous tutorial step shape', async () => {
+    const legacy = new Dexie('office-tycoon-v22');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: { ...createInitialGameState(), tutorial: { status: 'active', step: 'check-starting-state' } },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v21 model graphs that may reuse one block multiple times', async () => {
+    const legacy = new Dexie('office-tycoon-v21');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          modelGraph: {
+            ...current.modelGraph,
+            editing: {
+              ...current.modelGraph.editing,
+              subBlocks: [
+                { nodeId: 'cache-1', blockId: 'kv-cache-enhancement', position: { x: 100, y: 100 } },
+                { nodeId: 'cache-2', blockId: 'kv-cache-enhancement', position: { x: 200, y: 100 } },
+              ],
+            },
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v20 fixed-slot model-graph development saves', async () => {
+    const legacy = new Dexie('office-tycoon-v20');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts from empty slots instead of loading v18 candidates with unconstrained name and appearance genders', async () => {
+    const legacy = new Dexie('office-tycoon-v18');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: current,
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts from empty slots instead of loading v16 states with the immutable desk at o090', async () => {
     const legacy = new Dexie('office-tycoon-v16');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -235,6 +308,23 @@ describe('DexieSaveRepository', () => {
     expect(await repository.loadSlot('slot-1')).toBeNull();
     expect(await repository.loadSlot('slot-2')).toMatchObject({ state: { cash: { current: 900 } }, lastSavedAt: 2000 });
     expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+  });
+
+  it('fully resets every save slot and the player-wide tutorial completion record', async () => {
+    const repository = new DexieSaveRepository();
+    await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(700) }, 1000);
+    await repository.saveSlot('slot-2', { ...createInitialGameState(), cash: createCashState(900) }, 2000);
+    await repository.saveSlot('slot-3', createInitialGameState(), 3000);
+    await repository.savePlayerSettings({ tutorialCompleted: true });
+
+    await repository.resetAllProgress();
+
+    await expect(Promise.all([
+      repository.loadSlot('slot-1'),
+      repository.loadSlot('slot-2'),
+      repository.loadSlot('slot-3'),
+    ])).resolves.toEqual([null, null, null]);
+    await expect(repository.loadPlayerSettings()).resolves.toEqual({ tutorialCompleted: false });
   });
 
   it('round-trips independently placed equipment for every facility', async () => {

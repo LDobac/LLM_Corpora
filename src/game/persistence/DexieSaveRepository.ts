@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** Named character identities and appearance assignments make prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v18';
+/** The guided tutorial state machine makes prior development save shapes incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v23';
 
 interface SaveSlotRecord {
   id: SaveSlotId;
@@ -49,6 +49,18 @@ export class DexieSaveRepository implements SaveRepository {
   async deleteSlot(slotId: SaveSlotId): Promise<void> {
     assertSaveSlotId(slotId);
     await this.database.slots.delete(slotId);
+  }
+
+  async resetAllProgress(): Promise<void> {
+    await this.database.transaction(
+      'rw',
+      this.database.slots,
+      this.database.playerSettings,
+      async () => {
+        await this.database.slots.clear();
+        await this.database.playerSettings.clear();
+      },
+    );
   }
 
   async loadPlayerSettings(): Promise<PlayerSettings> {

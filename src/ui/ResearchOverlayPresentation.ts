@@ -125,8 +125,9 @@ export function createResearchNodeVisualEmphasis(
 }
 
 export function createResearchDescription(
-  node: Pick<ResearchOverlayNode, 'label' | 'phase' | 'branch'>,
+  node: Pick<ResearchOverlayNode, 'label' | 'description' | 'phase' | 'branch'>,
 ): string {
+  if (node.description !== undefined) return node.description;
   const phaseLabel = PHASE_LABELS[node.phase ?? ''] ?? node.phase ?? '다음';
   const branchLabel = BRANCH_LABELS[node.branch ?? ''] ?? node.branch ?? '공통';
   const phaseDescription = PHASE_DESCRIPTIONS[node.phase ?? '']
@@ -366,6 +367,7 @@ export function createResearchInspectorPresentation(
   input: { readonly cash: number; readonly availableResearchPower: number; readonly researchInProgress: boolean },
 ) {
   const concealed = isResearchNodeConcealed(node, tree);
+  const showRewardSection = node.hideRewardsInUi !== true;
   const canStart = !concealed && node.status === 'available' && !input.researchInProgress && input.cash >= node.cost;
   const actionLabel = concealed
     ? '선행 연구 필요'
@@ -403,10 +405,13 @@ export function createResearchInspectorPresentation(
       const prerequisite = tree.find((item) => item.id === id);
       return { id, label: prerequisite?.label ?? id, completed: prerequisite?.status === 'completed' };
     }),
-    rewards: concealed ? [CONCEALED_RESEARCH_LABEL] : node.rewardLabels,
-    rewardPresentations: concealed
+    rewards: !showRewardSection ? [] : concealed ? [CONCEALED_RESEARCH_LABEL] : node.rewardLabels,
+    rewardPresentations: !showRewardSection
+      ? []
+      : concealed
       ? [{ title: CONCEALED_RESEARCH_LABEL, statChanges: [] }]
       : node.rewardPresentations ?? node.rewardLabels.map((title) => ({ title, statChanges: [] })),
+    showRewardSection,
     canStart,
     actionLabel,
   } as const;

@@ -76,6 +76,15 @@ import {
   type CharacterAppearanceResearchSeatPackage,
 } from '../game/assets/CharacterAppearanceResearchSeatPackage';
 import {
+  CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY,
+  CHARACTER_THUMBNAIL_MANIFEST_SHA256,
+  CHARACTER_THUMBNAIL_MANIFEST_URL,
+  CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY,
+  createCharacterThumbnailPreloadPlan,
+  parseCharacterThumbnailPackage,
+  type CharacterThumbnailPackage,
+} from '../game/assets/CharacterThumbnailPackage';
+import {
   FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
   FACILITY_TILE_ATLAS_MANIFEST_SHA256,
   FACILITY_TILE_ATLAS_MANIFEST_URL,
@@ -128,6 +137,9 @@ export class BootScene extends Phaser.Scene {
   private characterAppearanceResearchSeat?: CharacterAppearanceResearchSeatPackage;
   private characterAppearanceResearchSeatPlan?: ReturnType<typeof createCharacterAppearanceResearchSeatPreloadPlan>;
   private characterAppearanceResearchSeatContractError?: Error;
+  private characterThumbnailPackage?: CharacterThumbnailPackage;
+  private characterThumbnailPlan?: ReturnType<typeof createCharacterThumbnailPreloadPlan>;
+  private characterThumbnailContractError?: Error;
   private facilityTileAtlasPackage?: FacilityTileAtlasPackage;
   private facilityTileAtlasPlan?: FacilityTileAtlasPreloadPlan;
   private facilityTileAtlasContractError?: Error;
@@ -241,6 +253,19 @@ export class BootScene extends Phaser.Scene {
         this.queueCharacterAppearanceResearchSeatAssets(data);
       });
       this.load.text(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_URL);
+    }
+    const cachedCharacterThumbnailManifest = this.cache.text.get(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY) as string | undefined;
+    if (cachedCharacterThumbnailManifest !== undefined) {
+      this.queueCharacterThumbnailAssets(cachedCharacterThumbnailManifest);
+    } else {
+      this.load.once(`filecomplete-text-${CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
+        if (typeof data !== 'string') {
+          this.characterThumbnailContractError = new Error('Character thumbnail manifest did not load as text.');
+          return;
+        }
+        this.queueCharacterThumbnailAssets(data);
+      });
+      this.load.text(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY, CHARACTER_THUMBNAIL_MANIFEST_URL);
     }
     const cachedFacilityAtlasManifest = this.cache.text.get(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY) as string | undefined;
     if (cachedFacilityAtlasManifest !== undefined) {
@@ -360,6 +385,7 @@ export class BootScene extends Phaser.Scene {
       const personalPcDeskR03 = await this.validatePersonalPcDeskR03ProvisionalActivation();
       const characterAppearancePool = await this.validateCharacterAppearancePool();
       const characterAppearanceResearchSeat = await this.validateCharacterAppearanceResearchSeat();
+      const characterThumbnails = await this.validateCharacterThumbnailPackage();
       const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
       const monitorMeta = await this.validateMonitorMetaPackage();
       this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
@@ -369,6 +395,7 @@ export class BootScene extends Phaser.Scene {
       this.registry.set(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY, personalPcDeskR03);
       this.registry.set(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY, characterAppearancePool);
       this.registry.set(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY, characterAppearanceResearchSeat);
+      this.registry.set(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY, characterThumbnails);
       this.registry.set(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY, facilityTileAtlas);
       this.registry.set(MONITOR_META_PACKAGE_REGISTRY_KEY, monitorMeta);
       this.registry.remove(RUNTIME_ASSET_DIAGNOSTIC_KEY);
@@ -388,6 +415,7 @@ export class BootScene extends Phaser.Scene {
         this.registry.remove(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY);
         this.registry.remove(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY);
         this.registry.remove(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY);
+        this.registry.remove(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY);
         this.registry.remove(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY);
         this.registry.remove(MONITOR_META_PACKAGE_REGISTRY_KEY);
         this.scene.start(SCENE_KEYS.mainMenu);
@@ -552,6 +580,19 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
+  private queueCharacterThumbnailAssets(manifestText: string): void {
+    try {
+      this.characterThumbnailPackage = parseCharacterThumbnailPackage(JSON.parse(manifestText) as unknown);
+      this.characterThumbnailPlan = createCharacterThumbnailPreloadPlan(this.characterThumbnailPackage);
+      for (const image of this.characterThumbnailPlan.images) {
+        this.load.image(image.key, image.url);
+        this.load.binary(image.binaryKey, image.url);
+      }
+    } catch (error) {
+      this.characterThumbnailContractError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
   private queueFacilityTileAtlasAssets(manifestText: string): void {
     try {
       this.facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
@@ -671,6 +712,28 @@ export class BootScene extends Phaser.Scene {
     for (const image of plan.images) {
       const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
       if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) throw new Error(`${image.key} dimensions do not match the research-seat appearance manifest.`);
+    }
+    return runtimePackage;
+  }
+
+  private async validateCharacterThumbnailPackage(): Promise<CharacterThumbnailPackage> {
+    if (this.characterThumbnailContractError !== undefined) throw this.characterThumbnailContractError;
+    const manifestText = this.requiredText(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY);
+    await assertSha256(
+      new TextEncoder().encode(manifestText),
+      CHARACTER_THUMBNAIL_MANIFEST_SHA256,
+      CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY,
+    );
+    const runtimePackage = this.characterThumbnailPackage
+      ?? parseCharacterThumbnailPackage(JSON.parse(manifestText) as unknown);
+    const plan = this.characterThumbnailPlan ?? createCharacterThumbnailPreloadPlan(runtimePackage);
+    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
+    for (const image of plan.images) {
+      if (!this.textures.exists(image.key)) throw new Error(`Missing character thumbnail texture '${image.key}'.`);
+      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
+      if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) {
+        throw new Error(`${image.key} dimensions do not match the thumbnail manifest.`);
+      }
     }
     return runtimePackage;
   }

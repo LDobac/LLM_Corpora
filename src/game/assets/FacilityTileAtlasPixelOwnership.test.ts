@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import r02ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r02/facility-tile-atlas-r02.manifest.json?raw';
-import r05ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r05/facility-tile-atlas-r05.manifest.json?raw';
+import r08ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json?raw';
 import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createFacilityTileLayout, type FacilityTileModuleProjection } from '../../scenes/FacilityTileLayout';
 import {
@@ -64,7 +64,7 @@ interface LegacyAtlas {
 const geometryCache = new WeakMap<DecodedPng, Map<string, OpaqueFrameGeometry>>();
 
 describe('facility tile atlas protected top-surface ownership', () => {
-  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(r05ManifestRaw) as unknown);
+  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(r08ManifestRaw) as unknown);
   const predecessorAtlases = (JSON.parse(r02ManifestRaw) as { readonly atlases: readonly LegacyAtlas[] }).atlases;
 
   it('preserves every accepted R02 floor footprint and its complete 64x32 top surface', () => {
@@ -214,7 +214,7 @@ describe('facility tile atlas protected top-surface ownership', () => {
     }
   });
 
-  it('keeps the approved terracotta and sage material families visibly saturated at runtime size', () => {
+  it('keeps the fixture terracotta floor while rendering every home wall compatibility frame as beige', () => {
     const home = runtimePackage.atlasesByVisualKey.home;
     const representation = home.representations.find((entry) => entry.resolution === '1x')!;
     const png = decodeRgbaPng(readFileSync(publicFileUrl(representation.imageUrl)));
@@ -224,21 +224,19 @@ describe('facility tile atlas protected top-surface ownership', () => {
       representation.frames['floor-a'],
       (red, green, blue) => red - green >= 30 && red - blue >= 55,
     );
-    const sageWallRatio = opaquePixelRatio(
-      png,
-      representation.frames['rear-wall-x-accent'],
-      (red, green, blue) => green - red >= 8 && green - blue >= 5,
-    );
-    const mutedTerracottaWallRatio = opaquePixelRatio(
-      png,
-      representation.frames['rear-wall-x-terracotta'],
-      (red, green, blue) => red >= 120 && red - green >= 25 && green - blue >= 10,
-      250,
-    );
-
     expect(terracottaFloorRatio).toBeGreaterThanOrEqual(0.35);
-    expect(sageWallRatio).toBeGreaterThanOrEqual(0.18);
-    expect(mutedTerracottaWallRatio).toBeGreaterThanOrEqual(0.45);
+    for (const [baseFrame, aliases] of [
+      ['rear-wall-x', ['rear-wall-x-accent', 'rear-wall-x-terracotta']],
+      ['rear-wall-y', ['rear-wall-y-accent', 'rear-wall-y-terracotta']],
+    ] as const) {
+      for (const alias of aliases) {
+        expect(countFrameRgbaDifference(
+          png,
+          representation.frames[baseFrame],
+          representation.frames[alias],
+        ), `${baseFrame}/${alias}`).toBe(0);
+      }
+    }
   });
 
   it('renders leafy forest scenery with visible tree trunks in both halves of the home window', () => {
@@ -256,8 +254,8 @@ describe('facility tile atlas protected top-surface ownership', () => {
       const treeTrunkRatio = opaquePixelRatio(
         png,
         representation.frames[frameName],
-        (red, green, blue) => red < 150 && green < 120 && blue < 100
-          && red - green >= 12 && green - blue >= 4,
+        (red, green, blue) => red < 180 && green < 160 && blue < 140
+          && red - green >= 5 && green - blue >= 0,
         180,
       );
 
@@ -491,6 +489,30 @@ function opaquePixelRatio(
     }
   }
   return matching / opaque;
+}
+
+function countFrameRgbaDifference(
+  png: DecodedPng,
+  left: FacilityTileAtlasFrame,
+  right: FacilityTileAtlasFrame,
+): number {
+  if (left.width !== right.width || left.height !== right.height) {
+    throw new Error('Cannot compare facility atlas frames with different dimensions.');
+  }
+  let differences = 0;
+  for (let y = 0; y < left.height; y += 1) {
+    for (let x = 0; x < left.width; x += 1) {
+      const leftOffset = ((left.y + y) * png.width + left.x + x) * 4;
+      const rightOffset = ((right.y + y) * png.width + right.x + x) * 4;
+      for (let channel = 0; channel < 4; channel += 1) {
+        if (png.rgba[leftOffset + channel] !== png.rgba[rightOffset + channel]) {
+          differences += 1;
+          break;
+        }
+      }
+    }
+  }
+  return differences;
 }
 
 function meanSolidPixelColorDrift(

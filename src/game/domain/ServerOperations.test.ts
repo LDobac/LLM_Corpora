@@ -146,7 +146,7 @@ describe('server operations', () => {
     });
   });
 
-  it('returns servers from released facilities to inventory so they no longer produce capacity or electricity', () => {
+  it('requires servers and racks to be cleared before releasing a facility', () => {
     const facilities = {
       facilities: [
         { id: 'home', definitionId: 'home', placedItems: [] },
@@ -157,9 +157,9 @@ describe('server operations', () => {
     const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-office' }] };
     const result = releaseFacilityWithServers(facilities, operations, createInitialGameState().workforce, facilityCatalog, { facilityId: 'office', confirmed: true });
 
-    expect(result).toEqual(expect.objectContaining({ status: 'success', facilities: expect.objectContaining({ inventory: expect.arrayContaining([{ id: 'server-1', definitionId: 'beginner-server' }]) }) }));
-    expect(getCompanyServerCapacityPerDay(result.operations, catalog)).toBe(15);
-    expect(getInstalledServerMonthlyElectricity(result.operations, catalog)).toBe(0);
+    expect(result).toEqual(expect.objectContaining({ status: 'rejected', reason: 'facility-has-placed-equipment', facilities, operations }));
+    expect(getCompanyServerCapacityPerDay(result.operations, catalog)).toBe(45);
+    expect(getInstalledServerMonthlyElectricity(result.operations, catalog)).toBe(60);
   });
 
   it('does not let a rack be removed while it still contains installed servers', () => {

@@ -52,13 +52,16 @@ describe('standalone runtime packages', () => {
     const oneX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '1x');
     const twoX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '2x');
 
-    expect(oneX.images).toHaveLength(5);
-    expect(twoX.images).toHaveLength(5);
+    expect(oneX.images).toHaveLength(6);
+    expect(twoX.images).toHaveLength(6);
     expect(oneX.images.every((image) => image.displayScale === 1)).toBe(true);
     expect(twoX.images.every((image) => image.displayScale === 0.5)).toBe(true);
     expect([...oneX.texts.map((file) => file.url), ...oneX.images.map((image) => image.url)].some((url) => url.includes('master'))).toBe(false);
     expect(new Set(oneX.images.map((image) => image.key)).size).toBe(oneX.images.length);
-    expect(oneX.images.filter((image) => image.key.includes('equipment/compact-rack')).every((image) => image.key.includes('::o000::'))).toBe(true);
+    expect(oneX.images.filter((image) => image.key.includes('equipment/compact-rack')).map((image) => image.key)).toEqual([
+      'llm.asset::equipment/compact-rack::c3-b-r01p02::o000::1x',
+      'llm.asset::equipment/compact-rack::c3-b-r01p02::o090::1x',
+    ]);
   });
 
   it('rejects texture-key collisions and competing revisions for one stable asset', () => {
@@ -103,10 +106,10 @@ describe('standalone runtime packages', () => {
     expect(parsed.byVisualKey.sofa?.manifest.packageRevision).toBe('c1-r02p02');
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 58, y: 31, width: 107, height: 112 });
     expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o090.orientation).toBe('o090');
-    expect(parsed.byVisualKey['compact-rack']?.rotationPolicy).toBe('fixed-o000');
+    expect(parsed.byVisualKey['compact-rack']?.rotationPolicy).toBe('furniture-orientations');
   });
 
-  it('uses both furniture orientations but fixes server racks to o000', () => {
+  it('uses both orientations for furniture and server racks', () => {
     const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map(makeSource));
     const sofa = resolveStandaloneRuntimeProjection(parsed, 'sofa', 'o090', '2x');
     const coffee = resolveStandaloneRuntimeProjection(parsed, 'coffee-machine', 'o090', '1x');
@@ -114,7 +117,7 @@ describe('standalone runtime packages', () => {
 
     expect([sofa.orientation, sofa.displayScale, sofa.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::furniture/sofa::c1-r02p02::o090::2x']);
     expect(coffee.orientation).toBe('o090');
-    expect([rack.orientation, rack.displayScale, rack.representation.texture_key]).toEqual(['o000', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r01p02::o000::2x']);
+    expect([rack.orientation, rack.displayScale, rack.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r01p02::o090::2x']);
   });
 
   it('fails closed on detached-chain or schema changes and only permits explicit development fallback', () => {

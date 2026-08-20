@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { UI_THEME } from './UiTheme';
+import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
 
 export class WorkspaceActionButton extends Phaser.GameObjects.Container {
   constructor(
@@ -14,6 +15,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       readonly height?: number;
       readonly enabled?: boolean;
       readonly tone?: 'primary' | 'ghost' | 'danger';
+      readonly inputClip?: ViewportRectangle;
     },
   ) {
     super(scene, x, y);
@@ -38,8 +40,13 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       background.strokeRoundedRect(-width / 2, -height / 2, width, height, UI_THEME.radius.control);
     };
     draw(false);
-    const hitTarget = scene.add.rectangle(0, 0, width, height, 0x000000, 0.001);
-    if (enabled) {
+    const hitArea = options.inputClip === undefined
+      ? { x: 0, y: 0, width, height }
+      : getClippedLocalRectangle({ x, y, width, height }, options.inputClip);
+    const hitTarget = hitArea === null
+      ? null
+      : scene.add.rectangle(hitArea.x, hitArea.y, hitArea.width, hitArea.height, 0x000000, 0.001);
+    if (enabled && hitTarget !== null) {
       hitTarget.setInteractive({ useHandCursor: true });
       hitTarget.on('pointerover', () => draw(true));
       hitTarget.on('pointerout', () => draw(false));
@@ -58,6 +65,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
         fontSize: '11px',
         color: !enabled || tone === 'ghost' ? UI_THEME.text.muted : UI_THEME.text.onDark,
       }).setOrigin(0.5);
-    this.add(subLabel === null ? [background, label, hitTarget] : [background, label, subLabel, hitTarget]);
+    const children = subLabel === null ? [background, label] : [background, label, subLabel];
+    this.add(hitTarget === null ? children : [...children, hitTarget]);
   }
 }

@@ -148,6 +148,21 @@ describe('save slots', () => {
 });
 
 describe('player-wide tutorial settings', () => {
+  it('assigns the tutorial only to the first created game and consumes the player-wide flag immediately', async () => {
+    const repository = new InMemorySaveRepository();
+
+    const first = await createNewGameInSlot(repository, 'slot-1', dependencies);
+    const second = await createNewGameInSlot(repository, 'slot-2', dependencies);
+
+    expect(first).toEqual({ ok: true, state: expect.objectContaining({ tutorial: { status: 'pending' } }) });
+    expect(second).toEqual({ ok: true, state: expect.objectContaining({ tutorial: { status: 'not-shown' } }) });
+    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await loadGameFromSlot(repository, 'slot-1')).toEqual(expect.objectContaining({
+      ok: true,
+      state: expect.objectContaining({ tutorial: { status: 'pending' } }),
+    }));
+  });
+
   it('keeps tutorial completion outside the save slot and suppresses a new tutorial', async () => {
     const repository = new InMemorySaveRepository();
     await repository.savePlayerSettings({ tutorialCompleted: true });
@@ -164,8 +179,9 @@ describe('player-wide tutorial settings', () => {
     expect(await repository.loadSlot('slot-1')).not.toHaveProperty('playerSettings');
   });
 
-  it('preserves a skipped tutorial in its game without completing it globally', async () => {
+  it('preserves a skipped tutorial in its game independently of the consumed global setting', async () => {
     const repository = new InMemorySaveRepository();
+    await repository.savePlayerSettings({ tutorialCompleted: true });
     await repository.saveSlot(
       'slot-1',
       { ...createInitialGameState(), tutorial: { status: 'skipped' } },
@@ -177,6 +193,6 @@ describe('player-wide tutorial settings', () => {
       state: expect.objectContaining({ tutorial: { status: 'skipped' } }),
       lastSavedAt: 1000,
     });
-    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: false });
+    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
   });
 });

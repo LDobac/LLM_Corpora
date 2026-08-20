@@ -93,6 +93,48 @@ describe('slot-bound office runtime', () => {
     expect(repository.writes).toHaveLength(0);
   });
 
+  it('fully resets all slots and tutorial completion without allowing a pending autosave to recreate the active slot', async () => {
+    vi.useFakeTimers();
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', createInitialGameState(), 100);
+    await repository.saveSlot('slot-2', createInitialGameState(), 200);
+    await repository.saveSlot('slot-3', createInitialGameState(), 300);
+    await repository.savePlayerSettings({ tutorialCompleted: true });
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-2',
+      initialState: createInitialGameState(),
+      random: () => 0,
+      developmentCheatsEnabled: true,
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 })).toEqual({ accepted: true });
+    await expect(runtime.resetAllProgressForTutorialReplay()).resolves.toEqual({ accepted: true });
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    await expect(Promise.all([
+      repository.loadSlot('slot-1'),
+      repository.loadSlot('slot-2'),
+      repository.loadSlot('slot-3'),
+    ])).resolves.toEqual([null, null, null]);
+    await expect(repository.loadPlayerSettings()).resolves.toEqual({ tutorialCompleted: false });
+  });
+
+  it('does not expose the destructive full reset through a production runtime', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', createInitialGameState(), 100);
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      developmentCheatsEnabled: false,
+    });
+
+    await expect(runtime.resetAllProgressForTutorialReplay())
+      .resolves.toEqual({ accepted: false, reason: 'development-cheats-disabled' });
+    await expect(repository.loadSlot('slot-1')).resolves.not.toBeNull();
+  });
+
   it('autosaves a confirmed domain command after its state is committed', async () => {
     vi.useFakeTimers();
     const repository = new RecordingSaveRepository();

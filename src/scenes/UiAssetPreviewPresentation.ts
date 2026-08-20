@@ -27,6 +27,10 @@ import {
   resolveCharacterAppearanceResearchSeatClip,
   type CharacterAppearanceResearchSeatPackage,
 } from '../game/assets/CharacterAppearanceResearchSeatPackage';
+import {
+  resolveCharacterThumbnail,
+  type CharacterThumbnailPackage,
+} from '../game/assets/CharacterThumbnailPackage';
 
 export interface UiAssetPreviewBounds {
   readonly x: number;
@@ -59,6 +63,7 @@ export interface UiAssetPreviewPackages {
   readonly standalone: ParsedStandaloneRuntimePackages | null;
   readonly personalPcDesk: PersonalPcDeskPackage | null;
   readonly researchSeatAppearances?: CharacterAppearanceResearchSeatPackage | null;
+  readonly characterThumbnails?: CharacterThumbnailPackage | null;
 }
 
 export type EquipmentPreviewComposition = 'auto' | 'research-seat-empty';
@@ -167,6 +172,18 @@ export function createCharacterCardPreview(
   stableIdentity: string,
   bounds: UiAssetPreviewBounds,
 ): UiAssetPreview | null {
+  if (runtimePackages.characterThumbnails !== null && runtimePackages.characterThumbnails !== undefined) {
+    try {
+      const thumbnail = resolveCharacterThumbnail(runtimePackages.characterThumbnails, stableIdentity);
+      return fitRepresentations([{
+        textureKey: thumbnail.textureKey,
+        displayScale: 1,
+        dimensions: thumbnail.dimensions,
+      }], bounds);
+    } catch {
+      // Legacy identities intentionally fall through to the animated character packages.
+    }
+  }
   if (runtimePackages.researchSeatAppearances !== null && runtimePackages.researchSeatAppearances !== undefined) {
     try {
       const clip = resolveCharacterAppearanceResearchSeatClip(runtimePackages.researchSeatAppearances, stableIdentity, 'o000', resolution);

@@ -12,6 +12,7 @@ import { createEconomyState, type EconomyState } from './Economy';
 import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
 import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
+import type { TutorialState } from './Tutorial';
 
 export type GameStatus = 'active' | 'ending' | 'completed' | 'bankrupt';
 export type GameEndReason = 'singularity' | 'bankruptcy';
@@ -28,18 +29,7 @@ export interface EquipmentState {
   readonly sellable: false;
 }
 
-export type TutorialStep =
-  | 'check-starting-state'
-  | 'start-basic-research'
-  | 'advance-time'
-  | 'unlock-starting-blocks'
-  | 'place-model-blocks'
-  | 'apply-model'
-  | 'check-first-revenue';
-
-export type TutorialState =
-  | { readonly status: 'active'; readonly step: TutorialStep }
-  | { readonly status: 'skipped' | 'completed' | 'not-shown' };
+export type { TutorialState, TutorialStep } from './Tutorial';
 
 /**
  * Canonical serializable game state. Subsequent domain slices add their own
@@ -97,7 +87,7 @@ export function createInitialGameState(
     equipment: setup.startingEquipment.map((equipment) => ({ ...equipment })),
     tutorial: playerSettings.tutorialCompleted
       ? { status: 'not-shown' }
-      : { status: 'active', step: 'check-starting-state' },
+      : { status: 'pending' },
     time: createInitialGameTime(),
   };
 }

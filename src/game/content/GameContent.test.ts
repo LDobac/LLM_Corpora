@@ -39,6 +39,25 @@ describe('createGameContent', () => {
     expect(content.setup.startingFacilityDefinitionId).toBe('starter-office');
   });
 
+  it('requires a selector icon for every production facility', () => {
+    const facilityCatalog = {
+      ...INITIAL_GAME_CONTENT.facilityCatalog,
+      facilitiesById: {
+        ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById,
+        home: {
+          ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById.home!,
+          selectorIcon: undefined,
+        },
+      },
+    };
+
+    expect(() => createGameContent({
+      ...INITIAL_GAME_CONTENT,
+      facilityCatalog,
+      serverCatalog: { ...INITIAL_GAME_CONTENT.serverCatalog, facilityCatalog },
+    })).toThrow("Missing selector icon for facility 'home'");
+  });
+
   it('rejects invalid starter fixture references, placement, overlap, and fixed fixtures in releasable facilities', () => {
     const baseItem = INITIAL_GAME_CONTENT.setup.startingPlacedItems[0]!;
 
@@ -66,9 +85,12 @@ describe('createGameContent', () => {
       ...INITIAL_GAME_CONTENT,
       setup: {
         ...INITIAL_GAME_CONTENT.setup,
-        startingPlacedItems: [{ ...INITIAL_GAME_CONTENT.setup.startingPlacedItems[1]!, orientation: 'o090' }],
+        startingPlacedItems: [
+          INITIAL_GAME_CONTENT.setup.startingPlacedItems[0]!,
+          { ...INITIAL_GAME_CONTENT.setup.startingPlacedItems[1]!, orientation: 'o090' },
+        ],
       },
-    })).toThrow("Starting item 'home-compact-rack' is not rotatable");
+    })).not.toThrow();
 
     expect(() => createGameContent({
       ...INITIAL_GAME_CONTENT,
@@ -173,7 +195,7 @@ describe('createGameContent', () => {
   });
 
   it('accepts company-wide permanent rewards without treating them as model references', () => {
-    const researchCatalog = createResearchCatalog([{
+    const researchCatalog = createResearchCatalog([INITIAL_GAME_CONTENT.researchCatalog.definitionsById['tutorial-basic']!, {
       id: 'company-upgrade',
       costContentId: 'research/tutorial-basic',
       requiredResearchPoints: 1,

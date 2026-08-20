@@ -3,6 +3,7 @@ import { createCashState } from './Cash';
 import { createCostCatalog } from './CostCatalog';
 import {
   advanceResearch,
+  completeAllResearchExceptImmediately,
   createResearchCatalog,
   createResearchState,
   getResearchTreeDisplay,
@@ -44,15 +45,38 @@ describe('research', () => {
   });
 
   it('rejects blank optional presentation metadata while allowing legacy id fallback', () => {
-    const definition = (metadata: { readonly label?: string; readonly phase?: string; readonly branch?: string }) => [{
+    const definition = (metadata: { readonly label?: string; readonly phase?: string; readonly branch?: string; readonly description?: string }) => [{
       id: 'metadata', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [], ...metadata,
     }];
 
     expect(() => createResearchCatalog(definition({ label: ' ' }), costs)).toThrow("Invalid research label 'metadata'");
     expect(() => createResearchCatalog(definition({ phase: '' }), costs)).toThrow("Invalid research phase 'metadata'");
     expect(() => createResearchCatalog(definition({ branch: '' }), costs)).toThrow("Invalid research branch 'metadata'");
+    expect(() => createResearchCatalog(definition({ description: ' ' }), costs)).toThrow("Invalid research description 'metadata'");
     expect(getResearchTreeDisplay(createResearchState(), createResearchCatalog(definition({}), costs))[0]).toMatchObject({
       id: 'metadata', label: 'metadata',
+    });
+  });
+
+  it('preserves data-defined description and reward visibility in tree and confirmation displays', () => {
+    const specialCatalog = createResearchCatalog([{
+      id: 'special',
+      label: '특수 연구',
+      description: '직접적인 결과를 밝히지 않는 설명입니다.',
+      hideRewardsInUi: true,
+      costContentId: 'research/basic',
+      requiredResearchPoints: 10,
+      prerequisiteIds: [],
+      rewards: [],
+    }], costs);
+
+    expect(getResearchTreeDisplay(createResearchState(), specialCatalog)[0]).toMatchObject({
+      description: '직접적인 결과를 밝히지 않는 설명입니다.',
+      hideRewardsInUi: true,
+    });
+    expect(getResearchStartConfirmationDisplay(createResearchState(), specialCatalog, 'special', 2, 0)).toMatchObject({
+      researchId: 'special',
+      hideRewardsInUi: true,
     });
   });
 
@@ -116,6 +140,22 @@ describe('research', () => {
     expect(advancedDone.enhancementsByContentId).toEqual({ 'block/input-starter': ['input-v2'] });
     expect(startResearch(advancedDone, advancedStarted.cash, catalog, { researchId: 'advanced', date, confirmed: true }))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'research-already-completed' }));
+  });
+
+  it('batch-completes research rewards while preserving an excluded active research', () => {
+    const state = {
+      ...createResearchState(),
+      activeResearch: { researchId: 'advanced', progress: 7 },
+    };
+
+    const completed = completeAllResearchExceptImmediately(state, catalog, ['advanced']);
+
+    expect(completed).toMatchObject({
+      completedResearchIds: ['basic'],
+      unlockedContentIds: ['block/input-starter'],
+      enhancementsByContentId: {},
+      activeResearch: { researchId: 'advanced', progress: 7 },
+    });
   });
 
   it('adds flat rewards and additively accumulates percentage and company-wide research-power rewards once', () => {

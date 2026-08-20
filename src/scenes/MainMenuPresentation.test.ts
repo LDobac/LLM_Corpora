@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   MAIN_MENU_SECTION_HEADERS,
-  MAIN_MENU_TITLE_FADE_IN_DURATION_MS,
   createMainMenuEntryPresentation,
   disposeMainMenuTitleFadeCover,
   getAssetQualityOptions,
@@ -36,20 +35,34 @@ describe('main menu presentation', () => {
   });
 
   it('keeps the title rendered under an opaque black cover while the accepted 3000ms fade-in gates input', () => {
-    expect(MAIN_MENU_TITLE_FADE_IN_DURATION_MS).toBe(3_000);
     expect(createMainMenuEntryPresentation({
-      entryFadeInDurationMs: MAIN_MENU_TITLE_FADE_IN_DURATION_MS,
+      entryFadeInDurationMs: 3_000,
     })).toEqual({
       fadeInDurationMs: 3_000,
       cameraInitialAlpha: 1,
       blackCoverInitialAlpha: 1,
+      fullScreenStaticInitialAlpha: 0,
+      interfaceInitialAlpha: 1,
       inputEnabledInitially: false,
     });
     expect(createMainMenuEntryPresentation()).toEqual({
       fadeInDurationMs: 0,
       cameraInitialAlpha: 1,
       blackCoverInitialAlpha: 0,
+      fullScreenStaticInitialAlpha: 0,
+      interfaceInitialAlpha: 1,
       inputEnabledInitially: true,
+    });
+  });
+
+  it('keeps menu UI hidden and input gated throughout the ending-to-title monitor return', () => {
+    expect(createMainMenuEntryPresentation({ endingStaticCarryOver: true })).toEqual({
+      fadeInDurationMs: 5_500,
+      cameraInitialAlpha: 1,
+      blackCoverInitialAlpha: 0,
+      fullScreenStaticInitialAlpha: 0,
+      interfaceInitialAlpha: 0,
+      inputEnabledInitially: false,
     });
   });
 

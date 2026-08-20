@@ -3,6 +3,7 @@ import { createCashState } from '../domain/Cash';
 import { takeLoan } from '../domain/Economy';
 import { createInitialGameState } from '../domain/GameState';
 import {
+  INITIAL_GAME_CONTENT,
   INITIAL_FACILITY_CATALOG,
   INITIAL_LOAN_CATALOG,
   INITIAL_RESEARCH_CATALOG,
@@ -11,6 +12,125 @@ import {
 import { createOfficeGameRuntime } from './OfficeGameRuntime';
 
 describe('createOfficeGameRuntime', () => {
+  it('starts the pending tutorial, blocks unrelated domain commands, and advances only after confirmed research', () => {
+    const runtime = createOfficeGameRuntime();
+
+    expect(runtime.getDisplayModel().tutorial).toEqual({ status: 'pending' });
+    expect(runtime.dispatch({ type: 'tutorial/start' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      speed: 0,
+      tutorial: { status: 'active', step: 'start-basic-research', resumeOnExit: true },
+    });
+    expect(runtime.dispatch({
+      type: 'facility/contract', facilityDefinitionId: 'starter-office', facilityId: 'blocked-office',
+    })).toEqual({ accepted: false, reason: 'tutorial-input-blocked' });
+
+    expect(runtime.dispatch({
+      type: 'research/start', researchId: INITIAL_GAME_CONTENT.tutorial.basicResearchId,
+    })).toEqual({ accepted: false, reason: 'confirmation-required' });
+    expect(runtime.confirmPending()).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({
+      status: 'active',
+      step: 'resume-basic-research',
+    });
+  });
+
+  it('skips an active tutorial and restores the speed that was running before it started', () => {
+    const runtime = createOfficeGameRuntime();
+    runtime.dispatch({ type: 'tutorial/start' });
+
+    expect(runtime.dispatch({ type: 'tutorial/skip' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({ speed: 1, tutorial: { status: 'skipped' } });
+    expect(runtime.dispatch({
+      type: 'facility/contract', facilityDefinitionId: 'starter-office', facilityId: 'office-after-skip',
+    })).not.toEqual({ accepted: false, reason: 'tutorial-input-blocked' });
+  });
+
+  it('completes the guided research, model, server, seat, researcher, and office flow', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0 });
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+    runtime.dispatch({ type: 'tutorial/start' });
+    runtime.dispatch({ type: 'research/start', researchId: tutorial.basicResearchId });
+    expect(runtime.confirmPending()).toEqual({ accepted: true });
+
+    expect(runtime.dispatch({ type: 'time/set-speed', speed: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'wait-basic-research' });
+    expect(runtime.dispatch({ type: 'loan/take', productId: 'small' })).toEqual({ accepted: true });
+    runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 });
+    expect(runtime.getDisplayModel()).toMatchObject({ speed: 0, tutorial: { step: 'place-starter-model' } });
+
+    for (const placement of tutorial.starterModelPlacements) {
+      expect(runtime.dispatch({ type: 'model/place-block', ...placement })).toEqual({ accepted: true });
+    }
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'apply-starter-model' });
+    expect(runtime.dispatch({ type: 'model/apply' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'resume-customer-growth' });
+
+    runtime.dispatch({ type: 'time/set-speed', speed: 1 });
+    for (let day = 0; day < 10; day += 1) {
+      const tutorialState = runtime.getDisplayModel().tutorial;
+      if (tutorialState.status !== 'active' || tutorialState.step !== 'wait-server-pressure') break;
+      runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 });
+    }
+    expect(runtime.getDisplayModel()).toMatchObject({ speed: 0, tutorial: { step: 'purchase-server' } });
+
+    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: tutorial.serverDefinitionId, itemId: 'tutorial-server' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'install-server' });
+    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'tutorial-server', rackItemId: 'home-compact-rack' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'start-research-seat-placement' });
+
+    runtime.dispatch({ type: 'tutorial/start-research-seat-placement' });
+    const display = runtime.getDisplayModel();
+    const origin = display.facilities[0]!.validPlacementOriginsByDefinitionIdAndOrientation[tutorial.researchSeatDefinitionId]!.o000[0]!;
+    expect(runtime.dispatch({
+      type: 'facility/purchase-and-place-item',
+      definitionId: tutorial.researchSeatDefinitionId,
+      itemId: 'tutorial-seat',
+      facilityId: 'home',
+      origin,
+    })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'hire-researcher' });
+
+    const candidate = runtime.getDisplayModel().workforce.candidates.find((item) => item.rank === tutorial.researcherRank)!;
+    expect(runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: 'tutorial-researcher' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'workforce/assign-seat', researcherId: 'tutorial-researcher', seatItemId: 'tutorial-seat' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'open-office-overview' });
+
+    expect(runtime.dispatch({ type: 'tutorial/open-office-overview' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'finish-office-explanation' });
+    expect(runtime.dispatch({ type: 'tutorial/finish' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({ speed: 1, tutorial: { status: 'completed' } });
+  });
+
+  it('resumes after the passive wait when the guided server was installed during free operation', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0, developmentCheatsEnabled: true });
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+    runtime.dispatch({ type: 'tutorial/start' });
+    runtime.dispatch({ type: 'research/start', researchId: tutorial.basicResearchId });
+    runtime.confirmPending();
+    runtime.dispatch({ type: 'time/set-speed', speed: 1 });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'wait-basic-research' });
+
+    expect(runtime.dispatch({
+      type: 'facility/purchase-item', definitionId: tutorial.serverDefinitionId, itemId: 'early-tutorial-server',
+    })).toEqual({ accepted: true });
+    expect(runtime.dispatch({
+      type: 'server/install', serverItemId: 'early-tutorial-server', rackItemId: 'home-compact-rack',
+    })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'cheat/complete-active-research' })).toEqual({ accepted: true });
+    for (const placement of tutorial.starterModelPlacements) {
+      runtime.dispatch({ type: 'model/place-block', ...placement });
+    }
+    runtime.dispatch({ type: 'model/apply' });
+    runtime.dispatch({ type: 'time/set-speed', speed: 1 });
+    runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 });
+
+    expect(runtime.getDisplayModel()).toMatchObject({
+      speed: 0,
+      tutorial: { status: 'active', step: 'start-research-seat-placement' },
+    });
+  });
+
   it('projects facility, operating, and management data without exposing canonical state', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
 
@@ -29,7 +149,13 @@ describe('createOfficeGameRuntime', () => {
           bottomRight: 0x9a6137,
         },
       }],
-      server: { totalCapacityPerDay: 15 }, workforce: { totalResearchPower: 1 },
+      server: {
+        totalCapacityPerDay: 15,
+        reservedCapacityPerDay: 0,
+        availableToGeneralCustomersPerDay: 15,
+        generalCustomerDemandPerDay: 0,
+      },
+      workforce: { totalResearchPower: 1 },
       research: { availableResearchPower: 1 },
     });
     expect(runtime.getDisplayModel().purchasableItems).toEqual(expect.arrayContaining([
@@ -160,9 +286,11 @@ describe('createOfficeGameRuntime', () => {
   it('sends UI facility and time actions through named domain commands', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
 
-    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-1' })).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().inventory).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'seat-1', definitionId: 'research-seat' })]));
-    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-1', origin: { x: 3, y: 0 } })).toEqual({ accepted: true });
+    const cashBefore = runtime.getDisplayModel().cash;
+    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-inventory' })).toEqual({ accepted: false, reason: 'only-servers-use-inventory' });
+    expect(runtime.getDisplayModel().cash).toBe(cashBefore);
+    expect(runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: 'research-seat', itemId: 'seat-1', facilityId: 'home', origin: { x: 3, y: 0 } })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().inventory).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'seat-1' })]));
     expect(runtime.dispatch({ type: 'time/set-speed', speed: 2 })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().speed).toBe(2);
     expect(runtime.dispatch({ type: 'time/toggle-pause' })).toEqual({ accepted: true });
@@ -202,15 +330,37 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().server.totalCapacityPerDay).toBe(35);
   });
 
-  it('supports moving, recovering, and selling equipment from the management UI boundary', () => {
+  it('supports moving and directly selling placed equipment without recovery inventory', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
 
-    runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-1' });
-    runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-1', origin: { x: 3, y: 0 } });
+    runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: 'research-seat', itemId: 'seat-1', facilityId: 'home', origin: { x: 3, y: 0 } });
     expect(runtime.dispatch({ type: 'facility/move-item', facilityId: 'home', itemId: 'seat-1', origin: { x: 2, y: 1 } })).toEqual({ accepted: true });
-    expect(runtime.dispatch({ type: 'facility/remove-item', facilityId: 'home', itemId: 'seat-1' })).toEqual({ accepted: true });
-    expect(runtime.dispatch({ type: 'facility/sell-item', itemId: 'seat-1' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'facility/sell-placed-item', itemId: 'seat-1' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().inventory).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'seat-1' })]));
+  });
+
+  it('projects and commits a placed item move into another contracted office', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        facilities: {
+          ...initial.facilities,
+          facilities: [
+            ...initial.facilities.facilities,
+            { id: 'office-1', definitionId: 'starter-office', placedItems: [] },
+          ],
+        },
+      },
+      random: () => 0,
+    });
+    expect(runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: 'research-seat', itemId: 'seat-1', facilityId: 'home', origin: { x: 3, y: 0 } })).toEqual({ accepted: true });
+
+    const office = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'office-1')!;
+    expect(office.validPlacementOriginsByItemIdAndOrientation['seat-1']?.o000).toContainEqual({ x: 0, y: 0 });
+    expect(runtime.dispatch({ type: 'facility/move-item', facilityId: 'office-1', itemId: 'seat-1', origin: { x: 0, y: 0 } })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')?.placedItems).not.toEqual(expect.arrayContaining([expect.objectContaining({ itemId: 'seat-1' })]));
+    expect(runtime.getDisplayModel().facilities.find((facility) => facility.id === 'office-1')?.placedItems).toEqual(expect.arrayContaining([expect.objectContaining({ itemId: 'seat-1' })]));
   });
 
   it('allows a seated researcher to be explicitly unassigned through the UI boundary', () => {
@@ -301,6 +451,28 @@ describe('createOfficeGameRuntime', () => {
     ]));
   });
 
+  it('unlocks every research except singularity only in a development runtime', () => {
+    const productionRuntime = createOfficeGameRuntime({ random: () => 0 });
+    const developmentRuntime = createOfficeGameRuntime({ random: () => 0, developmentCheatsEnabled: true });
+
+    expect(productionRuntime.dispatch({ type: 'cheat/unlock-all-research' }))
+      .toEqual({ accepted: false, reason: 'development-cheats-disabled' });
+    expect(developmentRuntime.dispatch({ type: 'cheat/unlock-all-research' })).toEqual({ accepted: true });
+
+    const view = developmentRuntime.getDisplayModel();
+    expect(view.status).toBe('active');
+    expect(view.research.progress).toBeNull();
+    expect(view.research.tree
+      .filter((research) => research.id !== 'singularity')
+      .every((research) => research.status === 'completed'))
+      .toBe(true);
+    expect(view.research.tree.find((research) => research.id === 'singularity'))
+      .toMatchObject({ status: 'available' });
+    expect(view.model.availableBlocks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'starter-input' }),
+    ]));
+  });
+
   it('activates the ending sequence by completing singularity only in a development runtime', () => {
     const initial = createInitialGameState();
     const productionRuntime = createOfficeGameRuntime({ initialState: initial, random: () => 0 });
@@ -315,6 +487,10 @@ describe('createOfficeGameRuntime', () => {
     expect(developmentRuntime.getDisplayModel()).toMatchObject({
       status: 'ending',
       speed: 0,
+      ending: {
+        reason: 'singularity',
+        research: { researchId: 'singularity', researchLabel: '특이점' },
+      },
       research: { progress: null },
     });
     expect(developmentRuntime.getDisplayModel().research.tree.find((research) => research.id === 'singularity')).toMatchObject({
@@ -346,23 +522,24 @@ describe('createOfficeGameRuntime', () => {
 
   it('projects the canonical 2 by 2 research-seat footprint and its placement boundaries', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
-    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-preview' })).toEqual({ accepted: true });
 
     const homeBeforePlacement = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
-    expect(runtime.getDisplayModel().inventory).toContainEqual(expect.objectContaining({
-      id: 'seat-preview',
+    expect(runtime.getDisplayModel().purchasableItems).toContainEqual(expect.objectContaining({
       definitionId: 'research-seat',
+      visualKey: 'research-seat',
       footprint: { width: 2, height: 2 },
     }));
-    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toHaveLength(15);
-    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).toContainEqual({ x: 4, y: 3 });
-    expect(homeBeforePlacement.validPlacementOriginsByItemId['seat-preview']).not.toContainEqual({ x: 4, y: 4 });
-    expect(homeBeforePlacement.validPlacementOriginsByItemIdAndOrientation['seat-preview']?.o090).toEqual(
-      homeBeforePlacement.validPlacementOriginsByItemId['seat-preview'],
+    expect(homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['research-seat']?.o000).toHaveLength(15);
+    expect(homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['research-seat']?.o000).toContainEqual({ x: 4, y: 3 });
+    expect(homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['research-seat']?.o000).not.toContainEqual({ x: 4, y: 4 });
+    expect(homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['research-seat']?.o090).toEqual(
+      homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['research-seat']?.o000,
     );
-    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 4 } })).toEqual({ accepted: false, reason: 'invalid-placement' });
+    const cashBefore = runtime.getDisplayModel().cash;
+    expect(runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: 'research-seat', itemId: 'seat-preview', facilityId: 'home', origin: { x: 4, y: 4 } })).toEqual({ accepted: false, reason: 'invalid-placement' });
+    expect(runtime.getDisplayModel().cash).toBe(cashBefore);
 
-    expect(runtime.dispatch({ type: 'facility/place-item', facilityId: 'home', itemId: 'seat-preview', origin: { x: 4, y: 3 }, orientation: 'o090' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: 'research-seat', itemId: 'seat-preview', facilityId: 'home', origin: { x: 4, y: 3 }, orientation: 'o090' })).toEqual({ accepted: true });
     const homeAfterPlacement = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
     expect(homeAfterPlacement.placedItems).toContainEqual(expect.objectContaining({
       itemId: 'seat-preview',
@@ -413,6 +590,28 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().dateTime.hour).toBe(1);
   });
 
+  it('projects and purchases a server rack in its rotated o090 footprint', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0 });
+    const homeBeforePlacement = runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')!;
+    const rotatedOrigin = homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['basic-rack']?.o090[0];
+
+    expect(rotatedOrigin).toBeDefined();
+    expect(homeBeforePlacement.validPlacementOriginsByDefinitionIdAndOrientation['basic-rack']?.o090.length).toBeGreaterThan(0);
+    expect(runtime.dispatch({
+      type: 'facility/purchase-and-place-item',
+      definitionId: 'basic-rack',
+      itemId: 'rotated-rack',
+      facilityId: 'home',
+      origin: rotatedOrigin!,
+      orientation: 'o090',
+    })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().facilities.find((facility) => facility.id === 'home')?.placedItems).toContainEqual(expect.objectContaining({
+      itemId: 'rotated-rack',
+      footprint: { width: 1, height: 2 },
+      orientation: 'o090',
+    }));
+  });
+
   it('reuses the expensive facility projection until facility management state changes', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0, developmentCheatsEnabled: true });
     const initialProjection = runtime.getDisplayModel().facilities;
@@ -422,7 +621,7 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 250 })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().facilities).toBe(initialProjection);
 
-    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'research-seat', itemId: 'seat-cache-test' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'facility/purchase-and-place-item', definitionId: 'research-seat', itemId: 'seat-cache-test', facilityId: 'home', origin: { x: 3, y: 0 } })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().facilities).not.toBe(initialProjection);
   });
 
@@ -455,7 +654,7 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.dispatch({ type: 'campaign/start', campaignId: 'local-launch' })).toEqual({ accepted: true });
     expect(runtime.dispatch({ type: 'campaign/cancel' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().campaign.active).toBeNull();
-    expect(runtime.getDisplayModel().model.editing.slots).toHaveLength(6);
+    expect(runtime.getDisplayModel().model.editing.slots).toHaveLength(3);
   });
 
   it('requires UI confirmation before dismissing a researcher', () => {

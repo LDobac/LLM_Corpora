@@ -19,7 +19,7 @@ import {
   type VisualProductionPackage,
 } from './VisualProductionPackage';
 import visualProductionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
-import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r05/facility-tile-atlas-r05.manifest.json?raw';
+import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json?raw';
 import personalPcDeskManifestRaw from '../../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
 
 const RESOLUTIONS = ['1x', '2x'] as const;
@@ -33,7 +33,7 @@ const runtimeJsonTextByPath = import.meta.glob('../../../public/assets/runtime/*
 }) as Readonly<Record<string, string>>;
 
 type CoverageKind = 'facility' | 'furniture' | 'rack' | 'server' | 'starting-equipment' | 'character';
-type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r05' | 'personal-pc-desk-r02' | 'visual-production-r01';
+type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r09' | 'personal-pc-desk-r02' | 'visual-production-r01';
 
 interface VisualTarget {
   readonly kind: CoverageKind;
@@ -72,12 +72,12 @@ describe('runtime visual coverage', () => {
   it('keeps the observable catalog-to-source allocation collision-free', () => {
     expect(toAllocation(runtimeClaims)).toEqual({
       facility: {
-        home: 'facility-tile-atlas-r05',
-        'starter-office': 'facility-tile-atlas-r05',
-        'expansion-office': 'facility-tile-atlas-r05',
-        'data-center': 'facility-tile-atlas-r05',
-        'ocean-facility': 'facility-tile-atlas-r05',
-        'space-facility': 'facility-tile-atlas-r05',
+        home: 'facility-tile-atlas-r09',
+        'starter-office': 'facility-tile-atlas-r09',
+        'expansion-office': 'facility-tile-atlas-r09',
+        'data-center': 'facility-tile-atlas-r09',
+        'ocean-facility': 'facility-tile-atlas-r09',
+        'space-facility': 'facility-tile-atlas-r09',
       },
       furniture: {
         'personal-pc-desk': 'personal-pc-desk-r02',
@@ -198,7 +198,7 @@ function collectRuntimeClaims(
       'facility',
       asset,
       asset.representations,
-      'facility-tile-atlas-r05',
+      'facility-tile-atlas-r09',
     )),
     ...Object.values(visualProductionPackage.placeablesByVisualKey)
       .filter((asset) => asset.visualKey !== 'personal-pc-station')

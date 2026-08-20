@@ -1,5 +1,6 @@
 import type { SaveSlotDisplayModel } from '../game/domain/SaveSlotService';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import { MONITOR_TITLE_RETURN_TIMING } from './MonitorPresentation';
 
 export interface AssetQualityOption {
   readonly resolution: RuntimeAssetResolution;
@@ -25,12 +26,15 @@ export interface SaveSlotDeleteLayout {
 
 export interface MainMenuEntryTransitionData {
   readonly entryFadeInDurationMs?: number;
+  readonly endingStaticCarryOver?: boolean;
 }
 
 export interface MainMenuEntryPresentation {
   readonly fadeInDurationMs: number;
   readonly cameraInitialAlpha: 1;
   readonly blackCoverInitialAlpha: 0 | 1;
+  readonly fullScreenStaticInitialAlpha: 0 | 1;
+  readonly interfaceInitialAlpha: 0 | 1;
   readonly inputEnabledInitially: boolean;
 }
 
@@ -40,7 +44,6 @@ export interface MainMenuTitleFadeCover {
 }
 
 const MAIN_MENU_PROJECT_NAME = 'LLM CORPORA';
-export const MAIN_MENU_TITLE_FADE_IN_DURATION_MS = 3_000;
 
 export const MAIN_MENU_SECTION_HEADERS = {
   main: { kicker: 'SIMULATION CONTROL', title: '회사를 관측합니다' },
@@ -73,7 +76,10 @@ const SLOT_STATUS_LABELS: Readonly<Record<SaveSlotDisplayModel['status'], string
 export function createMainMenuEntryPresentation(
   data: MainMenuEntryTransitionData = {},
 ): MainMenuEntryPresentation {
-  const fadeInDurationMs = data.entryFadeInDurationMs ?? 0;
+  const endingStaticCarryOver = data.endingStaticCarryOver === true;
+  const fadeInDurationMs = endingStaticCarryOver
+    ? MONITOR_TITLE_RETURN_TIMING.zoomOutDurationMs + MONITOR_TITLE_RETURN_TIMING.interfaceFadeInDurationMs
+    : data.entryFadeInDurationMs ?? 0;
   if (!Number.isFinite(fadeInDurationMs) || fadeInDurationMs < 0) {
     throw new Error('Main menu fade-in duration must be a non-negative finite number.');
   }
@@ -81,7 +87,9 @@ export function createMainMenuEntryPresentation(
   return {
     fadeInDurationMs,
     cameraInitialAlpha: 1,
-    blackCoverInitialAlpha: fadeInActive ? 1 : 0,
+    blackCoverInitialAlpha: fadeInActive && !endingStaticCarryOver ? 1 : 0,
+    fullScreenStaticInitialAlpha: 0,
+    interfaceInitialAlpha: endingStaticCarryOver ? 0 : 1,
     inputEnabledInitially: !fadeInActive,
   };
 }

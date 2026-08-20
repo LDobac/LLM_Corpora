@@ -1,12 +1,21 @@
-import type {
-  DailyGeneralCustomerHistoryEntry,
-  GeneralCustomerDisplay,
-} from '../game/domain/CustomerOperations';
-import type { GameDate } from '../game/domain/GameTime';
+import type { GeneralCustomerDisplay } from '../game/domain/CustomerOperations';
 
-export type CustomerStatusTone = 'positive' | 'negative' | 'neutral';
 export type CustomerStatusInteractionTarget = 'base' | 'details';
-export type CustomerStatusDetailGroup = 'promotion' | 'traffic' | 'stability';
+export type CustomerStatusDetailGroup = 'traffic' | 'stability';
+export type CustomerServerUsageTone = 'safe' | 'warning' | 'danger';
+
+export const CUSTOMER_SERVER_USAGE_THRESHOLDS = {
+  warning: 0.6,
+  danger: 0.8,
+} as const;
+
+export const CUSTOMER_SERVER_USAGE_GRADIENTS = {
+  safe: { start: 0x2f8f62, end: 0x60c783 },
+  warning: { start: 0xe8c547, end: 0xf2a93b },
+  danger: { start: 0xe56b5d, end: 0xbd3545 },
+} as const;
+
+export const CUSTOMER_SERVER_USAGE_GRADIENT_SEGMENTS = 24;
 
 export interface CustomerStatusInteractionState {
   readonly baseHovered: boolean;
@@ -32,9 +41,6 @@ export interface CustomerStatusPointerTargets {
 }
 
 export type CustomerStatusDetailRowId =
-  | 'base-promotion'
-  | 'word-of-mouth-promotion'
-  | 'campaign-promotion'
   | 'demand'
   | 'processed'
   | 'unprocessed'
@@ -52,8 +58,8 @@ export interface CustomerStatusDetailRowPresentation {
 
 export interface CustomerStatusPresentationInput {
   readonly display: GeneralCustomerDisplay;
-  readonly history: readonly DailyGeneralCustomerHistoryEntry[];
-  readonly currentDate: GameDate;
+  readonly serverDemandPerDay: number;
+  readonly availableServerCapacityPerDay: number;
   readonly interaction: CustomerStatusInteractionState;
 }
 
@@ -62,12 +68,14 @@ export interface CustomerStatusPresentation {
     readonly id: 'customers';
     readonly label: '고객';
     readonly value: string;
-    readonly delta: { readonly text: string; readonly tone: CustomerStatusTone };
   };
-  readonly promotion: {
-    readonly id: 'promotion';
-    readonly label: '홍보';
-    readonly value: string;
+  readonly serverUsage: {
+    readonly ratio: number;
+    readonly fillRatio: number;
+    readonly tone: CustomerServerUsageTone;
+    readonly gradientStart: number;
+    readonly gradientEnd: number;
+    readonly gradientColors: readonly number[];
   };
   readonly details: {
     readonly visible: boolean;
@@ -130,29 +138,17 @@ export function createCustomerStatusPresentation(
   input: CustomerStatusPresentationInput,
 ): CustomerStatusPresentation {
   const displayedCustomerCount = roundForDisplay(input.display.customerCount, 1);
-  const customerDelta = roundForDisplay(
-    input.display.customerCount - getOpeningCustomerCount(input.history, input.currentDate),
-    1,
-  );
-  const deltaTone: CustomerStatusTone = customerDelta > 0
-    ? 'positive'
-    : customerDelta < 0 ? 'negative' : 'neutral';
-  const deltaText = customerDelta === 0
-    ? '0명'
-    : `${customerDelta > 0 ? '+' : ''}${formatNumber(customerDelta, 1)}명`;
 
   return {
     customer: {
       id: 'customers',
       label: '고객',
       value: `${formatNumber(displayedCustomerCount, 1)}명`,
-      delta: { text: deltaText, tone: deltaTone },
     },
-    promotion: {
-      id: 'promotion',
-      label: '홍보',
-      value: formatNumber(input.display.promotion, 3),
-    },
+    serverUsage: createCustomerServerUsagePresentation(
+      input.serverDemandPerDay,
+      input.availableServerCapacityPerDay,
+    ),
     details: {
       visible: isCustomerStatusDetailsVisible(input.interaction),
       title: '고객 현황',
@@ -161,11 +157,37 @@ export function createCustomerStatusPresentation(
   };
 }
 
+function createCustomerServerUsagePresentation(
+  serverDemandPerDay: number,
+  availableServerCapacityPerDay: number,
+): CustomerStatusPresentation['serverUsage'] {
+  const demand = Number.isFinite(serverDemandPerDay) ? Math.max(0, serverDemandPerDay) : 0;
+  const capacity = Number.isFinite(availableServerCapacityPerDay) ? Math.max(0, availableServerCapacityPerDay) : 0;
+  const ratio = capacity === 0 ? (demand === 0 ? 0 : Number.POSITIVE_INFINITY) : demand / capacity;
+  const fillRatio = Math.min(1, ratio);
+  const tone: CustomerServerUsageTone = ratio < CUSTOMER_SERVER_USAGE_THRESHOLDS.warning
+    ? 'safe'
+    : ratio <= CUSTOMER_SERVER_USAGE_THRESHOLDS.danger ? 'warning' : 'danger';
+  const gradient = CUSTOMER_SERVER_USAGE_GRADIENTS[tone];
+  return {
+    ratio,
+    fillRatio,
+    tone,
+    gradientStart: gradient.start,
+    gradientEnd: gradient.end,
+    gradientColors: Array.from(
+      { length: CUSTOMER_SERVER_USAGE_GRADIENT_SEGMENTS },
+      (_, index) => interpolateColor(
+        gradient.start,
+        gradient.end,
+        index / (CUSTOMER_SERVER_USAGE_GRADIENT_SEGMENTS - 1),
+      ),
+    ),
+  };
+}
+
 function createDetailRows(display: GeneralCustomerDisplay): readonly CustomerStatusDetailRowPresentation[] {
   return [
-    { id: 'base-promotion', group: 'promotion', label: '기본 홍보', value: formatNumber(display.basePromotion, 3) },
-    { id: 'word-of-mouth-promotion', group: 'promotion', label: '입소문 홍보', value: formatNumber(display.wordOfMouthPromotion, 3) },
-    { id: 'campaign-promotion', group: 'promotion', label: '캠페인 홍보', value: formatNumber(display.campaignPromotionBonus, 3) },
     { id: 'demand', group: 'traffic', label: '요청 수요', value: `${formatNumber(display.demandRequestsPerDay, 1)}/일` },
     { id: 'processed', group: 'traffic', label: '처리 요청', value: `${formatNumber(display.processedRequestsPerDay, 1)}/일` },
     { id: 'unprocessed', group: 'traffic', label: '미처리 요청', value: `${formatNumber(display.unprocessedRequestsPerDay, 1)}/일` },
@@ -174,20 +196,6 @@ function createDetailRows(display: GeneralCustomerDisplay): readonly CustomerSta
     { id: 'overload-stage', group: 'stability', label: '과부하 단계', value: display.overloadStage === 'normal' ? '정상' : '과부하' },
     { id: 'overload-hours', group: 'stability', label: '과부하 누적', value: `${formatNumber(display.overloadConsecutiveGameHours, 1)}시간` },
   ];
-}
-
-function getOpeningCustomerCount(
-  history: readonly DailyGeneralCustomerHistoryEntry[],
-  currentDate: GameDate,
-): number {
-  let latestPriorEntry: DailyGeneralCustomerHistoryEntry | undefined;
-  for (const entry of history) {
-    if (compareDate(entry.date, currentDate) >= 0) continue;
-    if (latestPriorEntry === undefined || compareDate(entry.date, latestPriorEntry.date) > 0) {
-      latestPriorEntry = entry;
-    }
-  }
-  return latestPriorEntry?.customerCount ?? 0;
 }
 
 function getVerticalBridge(
@@ -215,10 +223,6 @@ function isPointInsideBounds(
     && point.y <= bounds.y + bounds.height;
 }
 
-function compareDate(left: GameDate, right: GameDate): number {
-  return left.year - right.year || left.month - right.month || left.day - right.day;
-}
-
 function roundForDisplay(value: number, maximumFractionDigits: number): number {
   const factor = 10 ** maximumFractionDigits;
   return Math.sign(value) * Math.round((Math.abs(value) + Number.EPSILON) * factor) / factor;
@@ -226,4 +230,15 @@ function roundForDisplay(value: number, maximumFractionDigits: number): number {
 
 function formatNumber(value: number, maximumFractionDigits: number): string {
   return value.toLocaleString('en-US', { maximumFractionDigits });
+}
+
+function interpolateColor(start: number, end: number, ratio: number): number {
+  const red = interpolateChannel(start >> 16, end >> 16, ratio);
+  const green = interpolateChannel(start >> 8, end >> 8, ratio);
+  const blue = interpolateChannel(start, end, ratio);
+  return (red << 16) | (green << 8) | blue;
+}
+
+function interpolateChannel(start: number, end: number, ratio: number): number {
+  return Math.round((start & 0xff) + ((end & 0xff) - (start & 0xff)) * ratio);
 }

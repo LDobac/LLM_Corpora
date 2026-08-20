@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCashState } from './Cash';
-import { advanceGeneralCustomers, createGeneralCustomerCatalog, createGeneralCustomerState, getGeneralCustomerDisplay } from './CustomerOperations';
+import { advanceGeneralCustomers, createGeneralCustomerCatalog, createGeneralCustomerState, getGeneralCustomerDisplay, getGeneralCustomerServerDemandPerDay } from './CustomerOperations';
 
 const catalog = createGeneralCustomerCatalog({
   basePromotion: 1,
@@ -28,6 +28,14 @@ const model = { quality: 2, hallucinationRate: 0, generationSpeed: 0, contextWin
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('general customer operations', () => {
+  it('projects current server demand from customer request demand and the serving model load', () => {
+    const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
+
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, null)).toBe(0);
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, { ...model, serverLoad: 0.5 })).toBe(24);
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, { ...model, serverLoad: 2 })).toBe(48);
+  });
+
   it('keeps customer demand and revenue absent until a representative model is serving', () => {
     const state = createGeneralCustomerState(catalog);
     const result = advanceGeneralCustomers(state, createCashState(0), catalog, {

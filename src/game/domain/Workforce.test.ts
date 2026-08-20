@@ -33,8 +33,16 @@ const facilities = createFacilityCatalog({
 const catalog = createWorkforceCatalog({
   founderResearchPower: 1,
   founderIdentity: { displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
-  researcherNames: ['서윤아', '한지민'],
-  researcherAppearanceProfileIds: ['researcher-seo-yuna', 'researcher-han-jimin'],
+  researcherIdentities: [
+    { displayName: '서윤아', gender: 'female' },
+    { displayName: '한지민', gender: 'female' },
+    { displayName: '김태오', gender: 'male' },
+  ],
+  researcherAppearanceProfiles: [
+    { id: 'researcher-seo-yuna', gender: 'female' },
+    { id: 'researcher-han-jimin', gender: 'female' },
+    { id: 'researcher-kim-taeo', gender: 'male' },
+  ],
   candidateCount: 2,
   rerollCooldownGameHours: 24,
   ranks: [
@@ -55,7 +63,7 @@ const placedFacilities = {
 };
 
 describe('workforce', () => {
-  it('assigns names independently from appearance and allows duplicate appearance draws', () => {
+  it('draws duplicate appearances only from the same gender pool as each name', () => {
     const values = [0, 0, 0, 0, 0, 0];
     const state = createWorkforceState(catalog, () => values.shift() ?? 0);
 
@@ -71,6 +79,53 @@ describe('workforce', () => {
       candidateId: state.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date,
     });
     expect(hired.state.researchers[0]).toMatchObject({ displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna' });
+  });
+
+  it('never pairs a female or male name with an appearance from the other gender pool', () => {
+    const genderCatalog = createWorkforceCatalog({
+      founderResearchPower: 1,
+      researcherIdentities: [
+        { displayName: '서윤아', gender: 'female' },
+        { displayName: '김태오', gender: 'male' },
+      ],
+      researcherAppearanceProfiles: [
+        { id: 'female-a', gender: 'female' },
+        { id: 'female-b', gender: 'female' },
+        { id: 'male-a', gender: 'male' },
+        { id: 'male-b', gender: 'male' },
+      ],
+      candidateCount: 2,
+      rerollCooldownGameHours: 24,
+      ranks: [1, 2, 3, 4, 5].map((rank) => ({
+        rank: rank as ResearcherRank,
+        researchPower: rank,
+        monthlySalary: { min: 100, max: 100 },
+        hiringCostContentId: 'researcher/hire',
+      })),
+    }, costs);
+    const randomValues = [0, 0, 0.999999, 0, 0, 0];
+    const candidates = createWorkforceState(genderCatalog, () => randomValues.shift() ?? 0).recruitment.candidates;
+
+    expect(candidates).toEqual([
+      expect.objectContaining({ displayName: '서윤아', appearanceProfileId: 'female-b' }),
+      expect.objectContaining({ displayName: '김태오', appearanceProfileId: 'male-a' }),
+    ]);
+  });
+
+  it('rejects names whose gender has no compatible appearance profile', () => {
+    expect(() => createWorkforceCatalog({
+      founderResearchPower: 1,
+      researcherIdentities: [{ displayName: '서윤아', gender: 'female' }],
+      researcherAppearanceProfiles: [{ id: 'male-a', gender: 'male' }],
+      candidateCount: 1,
+      rerollCooldownGameHours: 24,
+      ranks: [1, 2, 3, 4, 5].map((rank) => ({
+        rank: rank as ResearcherRank,
+        researchPower: rank,
+        monthlySalary: { min: 100, max: 100 },
+        hiringCostContentId: 'researcher/hire',
+      })),
+    }, costs)).toThrow('compatible appearance profile');
   });
 
   it('requires all five ranks with strictly increasing research power', () => {
@@ -228,7 +283,7 @@ describe('workforce', () => {
     expect(dismissResearcher(hired.state, { researcherId: 'founder', confirmed: true })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'founder-cannot-be-dismissed' }));
   });
 
-  it('keeps a researcher hired but unassigned when its facility is released', () => {
+  it('keeps a researcher and assignment unchanged when release is blocked by placed equipment', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const officeFacilities = {
       facilities: [
@@ -241,6 +296,10 @@ describe('workforce', () => {
     const assigned = assignResearcherToSeat(hired.state, officeFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-office' });
     const released = releaseFacility(officeFacilities, createServerOperationsState(), assigned.state, facilities, { facilityId: 'office-1', confirmed: true });
 
-    expect(released).toEqual(expect.objectContaining({ status: 'success', workforce: expect.objectContaining({ researchers: [expect.objectContaining({ id: 'researcher-1', assignment: null })] }) }));
+    expect(released).toEqual(expect.objectContaining({
+      status: 'rejected',
+      reason: 'facility-has-placed-equipment',
+      workforce: expect.objectContaining({ researchers: [expect.objectContaining({ id: 'researcher-1', assignment: { seatItemId: 'seat-office' } })] }),
+    }));
   });
 });

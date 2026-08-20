@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { LEFT_RAIL_WIDTH } from './OverlayUiPresentation';
 import {
   createTimeControlLayout,
   TIME_CONTROL_GAP,
-  TIME_CONTROL_RIGHT_MARGIN,
   TIME_CONTROL_SURFACE_PADDING,
   TIME_CONTROL_TOP_MARGIN,
-  TIME_CONTROL_Y,
   shouldHandleTimeToggleShortcut,
   TIME_CONTROL_WIDTH_SCALE,
   TIME_SPEED_BUTTON_HEIGHT,
@@ -30,33 +29,38 @@ describe('time controls', () => {
     expect(TIME_CONTROL_SURFACE_PADDING).toBe(12);
   });
 
-  it('places the detached controls 12 pixels below the top bar', () => {
-    const layout = createTimeControlLayout(1280);
+  it('places the detached controls in the upper gap of the left rail', () => {
+    const layout = createTimeControlLayout({
+      statusBarBottom: 70,
+      leftRail: { x: 10, y: 218, width: LEFT_RAIL_WIDTH },
+    });
 
     expect(TIME_CONTROL_TOP_MARGIN).toBe(12);
-    expect(TIME_CONTROL_Y).toBeCloseTo(105.9);
-    expect(layout.surface.y - layout.surface.height / 2).toBeCloseTo(70 + TIME_CONTROL_TOP_MARGIN);
+    expect(layout.surface).toMatchObject({ left: 10, top: 82, width: 50 });
+    expect(layout.surface.bottom).toBeLessThan(218);
   });
 
-  it('right-aligns the controls with four-pixel gaps', () => {
-    const layout = createTimeControlLayout(1280);
-    const speedLeftEdges = layout.speedButtonXs.map((x) => x - TIME_SPEED_BUTTON_WIDTH / 2);
-    const speedRightEdges = layout.speedButtonXs.map((x) => x + TIME_SPEED_BUTTON_WIDTH / 2);
-    const stopRightEdge = layout.stopButtonX + TIME_STOP_BUTTON_WIDTH / 2;
+  it('stacks pause and speed buttons vertically on one center line', () => {
+    const layout = createTimeControlLayout({
+      statusBarBottom: 70,
+      leftRail: { x: 10, y: 218, width: LEFT_RAIL_WIDTH },
+    });
+    const buttons = [layout.stopButton, ...layout.speedButtons];
 
-    expect(TIME_CONTROL_RIGHT_MARGIN).toBe(10);
-    expect(layout.surface.right).toBeCloseTo(1270);
-    expect(speedRightEdges[2]).toBeCloseTo(
-      layout.surface.right - TIME_CONTROL_SURFACE_PADDING,
-    );
-    expect(speedLeftEdges[0] - stopRightEdge).toBeCloseTo(TIME_CONTROL_GAP);
-    expect(speedLeftEdges[1] - speedRightEdges[0]).toBeCloseTo(TIME_CONTROL_GAP);
-    expect(speedLeftEdges[2] - speedRightEdges[1]).toBeCloseTo(TIME_CONTROL_GAP);
-    expect(layout.surface.left).toBeCloseTo(
-      layout.stopButtonX - TIME_STOP_BUTTON_WIDTH / 2 - TIME_CONTROL_SURFACE_PADDING,
-    );
+    expect(buttons.map(({ x }) => x)).toEqual([35, 35, 35, 35]);
+    const expectedSteps = [
+      TIME_STOP_BUTTON_HEIGHT / 2 + TIME_CONTROL_GAP + TIME_SPEED_BUTTON_HEIGHT / 2,
+      TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_GAP,
+      TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_GAP,
+    ];
+    buttons.slice(1).forEach((button, index) => {
+      expect(button.y - buttons[index]!.y).toBeCloseTo(expectedSteps[index]!);
+    });
     expect(layout.surface.height).toBeCloseTo(
-      TIME_SPEED_BUTTON_HEIGHT + TIME_CONTROL_SURFACE_PADDING * 2,
+      TIME_STOP_BUTTON_HEIGHT
+      + TIME_SPEED_BUTTON_HEIGHT * 3
+      + TIME_CONTROL_GAP * 3
+      + TIME_CONTROL_SURFACE_PADDING * 2,
     );
   });
 

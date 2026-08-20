@@ -5,6 +5,7 @@ import {
   type ResearchNodeLayout,
 } from './ResearchOverlayPresentation';
 import { UI_THEME } from './UiTheme';
+import type { LocalRectangle } from './ViewportClipping';
 
 export class ResearchNodeButton extends Phaser.GameObjects.Container {
   constructor(
@@ -14,6 +15,7 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
     onClick: () => void,
     interactive = true,
     textResolution = 1,
+    inputArea: LocalRectangle = { x: 0, y: 0, width: node.width, height: node.height },
   ) {
     super(scene, node.x, node.y);
     scene.add.existing(this);
@@ -81,7 +83,7 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
     }).setOrigin(0, 0.5)
       .setResolution(textResolution * RESEARCH_CANVAS_ZOOM.max)
       .setAlpha(emphasis.contentAlpha);
-    const hitTarget = scene.add.rectangle(0, 0, node.width, node.height, 0x000000, 0.001);
+    const hitTarget = scene.add.rectangle(inputArea.x, inputArea.y, inputArea.width, inputArea.height, 0x000000, 0.001);
     if (interactive) hitTarget.setInteractive({ useHandCursor: true }).on('pointerup', onClick);
     this.add([background, symbol, label, hitTarget]);
   }

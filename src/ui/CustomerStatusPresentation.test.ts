@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  DailyGeneralCustomerHistoryEntry,
-  GeneralCustomerDisplay,
-} from '../game/domain/CustomerOperations';
-import type { GameDate } from '../game/domain/GameTime';
+import type { GeneralCustomerDisplay } from '../game/domain/CustomerOperations';
 import {
   createCustomerStatusInteractionState,
   createCustomerStatusPresentation,
@@ -20,15 +16,11 @@ describe('customer status presentation', () => {
     expect(isCustomerStatusDetailsVisible({ baseHovered: false, detailsHovered: false, detailsExpanded: true })).toBe(true);
   });
 
-  it('shows current customers, the signed current-day net change, and total promotion', () => {
-    const currentDate = date(2026, 1, 4, 'sunday');
+  it('exposes current customers without promotion in either the status bar or details', () => {
     const presentation = createCustomerStatusPresentation({
       display: customerDisplay({ customerCount: 1_234.5, promotion: 2.3456 }),
-      history: [
-        historyEntry(date(2026, 1, 3, 'saturday'), 1_200),
-        historyEntry(currentDate, 1_234.5),
-      ],
-      currentDate,
+      serverDemandPerDay: 30,
+      availableServerCapacityPerDay: 50,
       interaction: createCustomerStatusInteractionState(),
     });
 
@@ -36,52 +28,55 @@ describe('customer status presentation', () => {
       id: 'customers',
       label: '고객',
       value: '1,234.5명',
-      delta: { text: '+34.5명', tone: 'positive' },
     });
-    expect(presentation.promotion).toEqual({
-      id: 'promotion',
-      label: '홍보',
-      value: '2.346',
+    expect(presentation).not.toHaveProperty('promotion');
+    expect(presentation.details).not.toHaveProperty('promotion');
+    expect(presentation.serverUsage).toMatchObject({
+      ratio: 0.6,
+      fillRatio: 0.6,
+      tone: 'warning',
+      gradientStart: 0xe8c547,
+      gradientEnd: 0xf2a93b,
     });
+    expect(presentation.serverUsage.gradientColors).toHaveLength(24);
   });
 
-  it('uses the latest prior game-date snapshot as the opening count regardless of history order', () => {
-    const currentDate = date(2026, 1, 4, 'sunday');
+  it.each([
+    [59.9, 'safe', 0x2f8f62, 0x60c783],
+    [60, 'warning', 0xe8c547, 0xf2a93b],
+    [80, 'warning', 0xe8c547, 0xf2a93b],
+    [80.1, 'danger', 0xe56b5d, 0xbd3545],
+  ] as const)('maps %s%% server usage to the specified threshold tone and gradient', (percentage, tone, gradientStart, gradientEnd) => {
     const presentation = createCustomerStatusPresentation({
-      display: customerDisplay({ customerCount: 47.2 }),
-      history: [
-        historyEntry(currentDate, 999),
-        historyEntry(date(2026, 1, 2, 'friday'), 40),
-        historyEntry(date(2026, 1, 5, 'monday'), 1_200),
-        historyEntry(date(2026, 1, 3, 'saturday'), 50),
-      ],
-      currentDate,
+      display: customerDisplay(),
+      serverDemandPerDay: percentage,
+      availableServerCapacityPerDay: 100,
       interaction: createCustomerStatusInteractionState(),
     });
 
-    expect(presentation.customer.delta).toEqual({ text: '-2.8명', tone: 'negative' });
+    expect(presentation.serverUsage).toMatchObject({
+      ratio: percentage / 100,
+      fillRatio: percentage / 100,
+      tone,
+      gradientStart,
+      gradientEnd,
+    });
   });
 
-  it('keeps a zero current-day change visible and uses zero as the first-day opening count', () => {
-    const currentDate = date(2026, 1, 4, 'sunday');
-    const unchanged = createCustomerStatusPresentation({
-      display: customerDisplay({ customerCount: 10 }),
-      history: [historyEntry(date(2026, 1, 3, 'saturday'), 10)],
-      currentDate,
+  it('handles zero customer capacity and saturates the bar above full usage', () => {
+    const present = (serverDemandPerDay: number, availableServerCapacityPerDay: number) => createCustomerStatusPresentation({
+      display: customerDisplay(),
+      serverDemandPerDay,
+      availableServerCapacityPerDay,
       interaction: createCustomerStatusInteractionState(),
-    });
-    const firstDay = createCustomerStatusPresentation({
-      display: customerDisplay({ customerCount: 2.5 }),
-      history: [historyEntry(currentDate, 2.5)],
-      currentDate,
-      interaction: createCustomerStatusInteractionState(),
-    });
+    }).serverUsage;
 
-    expect(unchanged.customer.delta).toEqual({ text: '0명', tone: 'neutral' });
-    expect(firstDay.customer.delta).toEqual({ text: '+2.5명', tone: 'positive' });
+    expect(present(0, 0)).toMatchObject({ ratio: 0, fillRatio: 0, tone: 'safe' });
+    expect(present(1, 0)).toMatchObject({ ratio: Number.POSITIVE_INFINITY, fillRatio: 1, tone: 'danger' });
+    expect(present(120, 100)).toMatchObject({ ratio: 1.2, fillRatio: 1, tone: 'danger' });
   });
 
-  it('reveals detailed player-facing customer, promotion, and operating rows on hover', () => {
+  it('reveals detailed player-facing customer operating rows without promotion on hover', () => {
     const interaction = updateCustomerStatusInteractionState(
       createCustomerStatusInteractionState(),
       { type: 'hover-enter', target: 'base' },
@@ -100,17 +95,14 @@ describe('customer status presentation', () => {
         overloadStage: 'response-delay',
         overloadConsecutiveGameHours: 24.25,
       }),
-      history: [],
-      currentDate: date(2026, 1, 4, 'sunday'),
+      serverDemandPerDay: 0,
+      availableServerCapacityPerDay: 15,
       interaction,
     });
 
     expect(presentation.details.visible).toBe(true);
     expect(presentation.details.title).toBe('고객 현황');
     expect(presentation.details.rows).toEqual([
-      { id: 'base-promotion', group: 'promotion', label: '기본 홍보', value: '1' },
-      { id: 'word-of-mouth-promotion', group: 'promotion', label: '입소문 홍보', value: '0.002' },
-      { id: 'campaign-promotion', group: 'promotion', label: '캠페인 홍보', value: '1.5' },
       { id: 'demand', group: 'traffic', label: '요청 수요', value: '12,345.7/일' },
       { id: 'processed', group: 'traffic', label: '처리 요청', value: '12,000/일' },
       { id: 'unprocessed', group: 'traffic', label: '미처리 요청', value: '345.7/일' },
@@ -124,8 +116,8 @@ describe('customer status presentation', () => {
   it('maps normal and every content-defined overload id to canonical player-facing labels', () => {
     const present = (overloadStage: string) => createCustomerStatusPresentation({
       display: customerDisplay({ overloadStage }),
-      history: [],
-      currentDate: date(2026, 1, 4, 'sunday'),
+      serverDemandPerDay: 0,
+      availableServerCapacityPerDay: 15,
       interaction: createCustomerStatusInteractionState(),
     }).details.rows.find((row) => row.id === 'overload-stage')?.value;
 
@@ -143,8 +135,8 @@ describe('customer status presentation', () => {
     interaction = updateCustomerStatusInteractionState(interaction, { type: 'hover-leave', target: 'details' });
     expect(createCustomerStatusPresentation({
       display: customerDisplay(),
-      history: [],
-      currentDate: date(2026, 1, 4, 'sunday'),
+      serverDemandPerDay: 0,
+      availableServerCapacityPerDay: 15,
       interaction,
     }).details.visible).toBe(false);
 
@@ -191,25 +183,4 @@ function customerDisplay(overrides: Partial<GeneralCustomerDisplay> = {}): Gener
     overloadConsecutiveGameHours: 0,
     ...overrides,
   };
-}
-
-function historyEntry(dateValue: GameDate, customerCount: number): DailyGeneralCustomerHistoryEntry {
-  return {
-    date: dateValue,
-    customerCount,
-    trust: 50,
-    demandRequestsPerDay: 0,
-    processedRequestsPerDay: 0,
-    unprocessedRequestsPerDay: 0,
-    revenuePerDay: 0,
-  };
-}
-
-function date(
-  year: number,
-  month: number,
-  day: number,
-  weekday: GameDate['weekday'],
-): GameDate {
-  return { year, month, day, weekday };
 }
