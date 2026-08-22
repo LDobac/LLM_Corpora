@@ -9,19 +9,28 @@ import {
   resolveBridgeBayEmptySeatLayers,
   verifyBridgeBayAcceptanceLocks,
 } from './BridgeBayRuntimePackage';
-import { assertSha256 } from './RuntimeAssetIntegrity';
+import { assertTextSha256 } from './RuntimeAssetIntegrity';
+import acceptance from '../../../public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/acceptance.json?raw';
 import authoritySyncManifest from '../../../public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.manifest.json?raw';
 import authoritySyncAcceptance from '../../../public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.acceptance.json?raw';
 
 describe('Bridge Bay runtime package boundary', () => {
-  it('preserves detached authority-sync bytes across Windows checkouts', async () => {
-    await assertSha256(
-      new TextEncoder().encode(authoritySyncManifest),
+  it('accepts the primary contract after a Linux checkout normalizes its line endings', async () => {
+    await expect(assertTextSha256(
+      acceptance.replace(/\r\n/g, '\n'),
+      BRIDGE_BAY_RUNTIME_BOOTSTRAP.acceptance.sha256,
+      'Bridge Bay acceptance',
+    )).resolves.toBeUndefined();
+  });
+
+  it('preserves detached authority-sync text across platform checkouts', async () => {
+    await assertTextSha256(
+      authoritySyncManifest,
       BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.manifest.sha256,
       'authority sync manifest',
     );
-    await assertSha256(
-      new TextEncoder().encode(authoritySyncAcceptance),
+    await assertTextSha256(
+      authoritySyncAcceptance,
       BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.acceptance.sha256,
       'authority sync acceptance',
     );

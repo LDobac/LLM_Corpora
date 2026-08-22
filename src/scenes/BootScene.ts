@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/config';
 import { resolveAssetResolution, resolveRuntimeAssetFailure, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
-import { assertSha256 } from '../game/assets/RuntimeAssetIntegrity';
+import { assertSha256, assertTextSha256 } from '../game/assets/RuntimeAssetIntegrity';
 import {
   BRIDGE_BAY_RUNTIME_BOOTSTRAP,
   createBridgeBayPreloadPlan,
@@ -442,8 +442,8 @@ export class BootScene extends Phaser.Scene {
       ])) as Record<'o000' | 'o090', string>,
     }));
     const plan = createBridgeBayPreloadPlan(bootstrap, this.resolution);
-    await Promise.all(plan.texts.map((pointer) => assertSha256(
-      new TextEncoder().encode(this.requiredText(pointer.key)),
+    await Promise.all(plan.texts.map((pointer) => assertTextSha256(
+      this.requiredText(pointer.key),
       pointer.sha256,
       pointer.key,
     )));
@@ -473,8 +473,8 @@ export class BootScene extends Phaser.Scene {
 
   private async validateStandalonePackages(): Promise<ParsedStandaloneRuntimePackages> {
     const plan = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution);
-    await Promise.all(plan.texts.map((pointer) => assertSha256(
-      new TextEncoder().encode(this.requiredText(pointer.key)),
+    await Promise.all(plan.texts.map((pointer) => assertTextSha256(
+      this.requiredText(pointer.key),
       pointer.sha256,
       pointer.key,
     )));
@@ -631,8 +631,8 @@ export class BootScene extends Phaser.Scene {
   private async validateVisualProductionPackage(): Promise<VisualProductionPackage> {
     if (this.visualProductionContractError !== undefined) throw this.visualProductionContractError;
     const manifestText = this.requiredText(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY);
-    await assertSha256(
-      new TextEncoder().encode(manifestText),
+    await assertTextSha256(
+      manifestText,
       VISUAL_PRODUCTION_MANIFEST_SHA256,
       VISUAL_PRODUCTION_MANIFEST_CACHE_KEY,
     );
@@ -655,8 +655,8 @@ export class BootScene extends Phaser.Scene {
   private async validatePersonalPcDeskPackage(): Promise<PersonalPcDeskPackage> {
     if (this.personalPcDeskContractError !== undefined) throw this.personalPcDeskContractError;
     const manifestText = this.requiredText(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY);
-    await assertSha256(
-      new TextEncoder().encode(manifestText),
+    await assertTextSha256(
+      manifestText,
       PERSONAL_PC_DESK_MANIFEST_SHA256,
       PERSONAL_PC_DESK_MANIFEST_CACHE_KEY,
     );
@@ -691,7 +691,7 @@ export class BootScene extends Phaser.Scene {
   private async validateCharacterAppearancePool(): Promise<CharacterAppearancePoolPackage> {
     if (this.characterAppearanceContractError !== undefined) throw this.characterAppearanceContractError;
     const manifestText = this.requiredText(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
-    await assertSha256(new TextEncoder().encode(manifestText), CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256, CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
+    await assertTextSha256(manifestText, CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256, CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
     const runtimePackage = this.characterAppearancePool ?? parseCharacterAppearancePoolPackage(JSON.parse(manifestText) as unknown);
     const plan = this.characterAppearancePlan ?? { images: createCharacterAppearancePoolPreloadPlan(runtimePackage, this.resolution).images.filter(({ profileId }) => profileId === 'founder-kang-dohyeon') };
     await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
@@ -705,7 +705,7 @@ export class BootScene extends Phaser.Scene {
   private async validateCharacterAppearanceResearchSeat(): Promise<CharacterAppearanceResearchSeatPackage> {
     if (this.characterAppearanceResearchSeatContractError !== undefined) throw this.characterAppearanceResearchSeatContractError;
     const manifestText = this.requiredText(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY);
-    await assertSha256(new TextEncoder().encode(manifestText), CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_SHA256, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY);
+    await assertTextSha256(manifestText, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_SHA256, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY);
     const runtimePackage = this.characterAppearanceResearchSeat ?? parseCharacterAppearanceResearchSeatPackage(JSON.parse(manifestText) as unknown);
     const plan = this.characterAppearanceResearchSeatPlan ?? createCharacterAppearanceResearchSeatPreloadPlan(runtimePackage, this.resolution);
     await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
@@ -719,8 +719,8 @@ export class BootScene extends Phaser.Scene {
   private async validateCharacterThumbnailPackage(): Promise<CharacterThumbnailPackage> {
     if (this.characterThumbnailContractError !== undefined) throw this.characterThumbnailContractError;
     const manifestText = this.requiredText(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY);
-    await assertSha256(
-      new TextEncoder().encode(manifestText),
+    await assertTextSha256(
+      manifestText,
       CHARACTER_THUMBNAIL_MANIFEST_SHA256,
       CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY,
     );
@@ -741,8 +741,8 @@ export class BootScene extends Phaser.Scene {
   private async validateFacilityTileAtlasPackage(): Promise<FacilityTileAtlasPackage> {
     if (this.facilityTileAtlasContractError !== undefined) throw this.facilityTileAtlasContractError;
     const manifestText = this.requiredText(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY);
-    await assertSha256(
-      new TextEncoder().encode(manifestText),
+    await assertTextSha256(
+      manifestText,
       FACILITY_TILE_ATLAS_MANIFEST_SHA256,
       FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
     );
@@ -750,8 +750,8 @@ export class BootScene extends Phaser.Scene {
     const plan = this.facilityTileAtlasPlan ?? createFacilityTileAtlasPreloadPlan(runtimePackage, this.resolution);
     await Promise.all(plan.atlases.flatMap((atlas) => [
       this.assertRequiredBinarySha256(atlas.imageBinaryKey, atlas.imageSha256, atlas.key),
-      assertSha256(
-        new TextEncoder().encode(this.requiredText(atlas.atlasTextKey)),
+      assertTextSha256(
+        this.requiredText(atlas.atlasTextKey),
         atlas.atlasSha256,
         atlas.atlasTextKey,
       ),
@@ -775,8 +775,8 @@ export class BootScene extends Phaser.Scene {
   private async validateMonitorMetaPackage(): Promise<MonitorMetaPackage> {
     if (this.monitorMetaContractError !== undefined) throw this.monitorMetaContractError;
     const manifestText = this.requiredText(MONITOR_META_MANIFEST_CACHE_KEY);
-    await assertSha256(
-      new TextEncoder().encode(manifestText),
+    await assertTextSha256(
+      manifestText,
       MONITOR_META_MANIFEST_SHA256,
       MONITOR_META_MANIFEST_CACHE_KEY,
     );

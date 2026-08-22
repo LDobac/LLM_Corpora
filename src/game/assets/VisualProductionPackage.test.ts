@@ -15,15 +15,15 @@ import {
   type VisualProductionRepresentation,
   type VisualProductionManifest,
 } from './VisualProductionPackage';
-import { assertSha256 } from './RuntimeAssetIntegrity';
+import { assertTextSha256 } from './RuntimeAssetIntegrity';
 import productionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
 
 const AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 
 describe('visual production package', () => {
   it('parses the generated runtime manifest and pins its deployed bytes', async () => {
-    await expect(assertSha256(
-      new TextEncoder().encode(productionManifestRaw),
+    await expect(assertTextSha256(
+      productionManifestRaw,
       VISUAL_PRODUCTION_MANIFEST_SHA256,
       'visual-production-r01 manifest',
     )).resolves.toBeUndefined();

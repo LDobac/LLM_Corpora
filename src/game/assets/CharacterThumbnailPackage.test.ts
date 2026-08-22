@@ -8,7 +8,7 @@ import {
   parseCharacterThumbnailPackage,
   resolveCharacterThumbnail,
 } from './CharacterThumbnailPackage';
-import { assertSha256 } from './RuntimeAssetIntegrity';
+import { assertTextSha256 } from './RuntimeAssetIntegrity';
 
 describe('CharacterThumbnailPackage', () => {
   it('parses one founder and ten researcher profile thumbnails', () => {
@@ -45,8 +45,8 @@ describe('CharacterThumbnailPackage', () => {
     const parsed = parseCharacterThumbnailPackage(JSON.parse(manifestRaw) as unknown);
     const appearanceManifest = JSON.parse(appearanceManifestRaw) as { profiles: Array<{ id: string; displayName: string }> };
 
-    await expect(assertSha256(
-      new TextEncoder().encode(manifestRaw),
+    await expect(assertTextSha256(
+      manifestRaw,
       CHARACTER_THUMBNAIL_MANIFEST_SHA256,
       'character thumbnail manifest',
     )).resolves.toBeUndefined();

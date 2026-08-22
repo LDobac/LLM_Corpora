@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertSha256 } from './RuntimeAssetIntegrity';
+import { assertTextSha256 } from './RuntimeAssetIntegrity';
 import {
   MONITOR_META_MANIFEST_CACHE_KEY,
   MONITOR_META_MANIFEST_SHA256,
@@ -16,8 +16,8 @@ describe('monitor meta runtime package', () => {
   it('pins and strictly parses the generated monitor camera-path manifest', async () => {
     expect(MONITOR_META_MANIFEST_URL).toBe('/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json');
     expect(MONITOR_META_MANIFEST_CACHE_KEY).toBe('llm.monitor-meta::manifest::monitor-meta-r01');
-    await expect(assertSha256(
-      new TextEncoder().encode(manifestRaw),
+    await expect(assertTextSha256(
+      manifestRaw,
       MONITOR_META_MANIFEST_SHA256,
       MONITOR_META_MANIFEST_CACHE_KEY,
     )).resolves.toBeUndefined();

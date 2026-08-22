@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import manifestRaw from '../../../public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.manifest.json?raw';
 import technicalValidationRaw from '../../../public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.technical-validation.json?raw';
-import { assertSha256 } from './RuntimeAssetIntegrity';
+import { assertTextSha256 } from './RuntimeAssetIntegrity';
 import {
   PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
   PERSONAL_PC_DESK_R03_CHARACTER_AUTHORITY,
@@ -15,13 +15,13 @@ import {
 
 describe('personal PC desk r03 candidate package', () => {
   it('parses hash-locked generated technical-PASS fixtures while keeping runtime registration unapproved', async () => {
-    await expect(assertSha256(
-      new TextEncoder().encode(manifestRaw),
+    await expect(assertTextSha256(
+      manifestRaw,
       PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
       'personal PC desk r03 candidate manifest',
     )).resolves.toBeUndefined();
-    await expect(assertSha256(
-      new TextEncoder().encode(technicalValidationRaw),
+    await expect(assertTextSha256(
+      technicalValidationRaw,
       PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
       'personal PC desk r03 technical validation',
     )).resolves.toBeUndefined();

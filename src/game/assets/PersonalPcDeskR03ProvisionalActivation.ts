@@ -1,5 +1,5 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
-import { assertSha256 } from './RuntimeAssetIntegrity';
+import { assertSha256, assertTextSha256 } from './RuntimeAssetIntegrity';
 import {
   PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
   PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
@@ -79,13 +79,13 @@ export async function validatePersonalPcDeskR03ProvisionalActivation(
 ): Promise<PersonalPcDeskR03ProvisionalActivation> {
   const authorization = parseAuthorization(input.authorization);
 
-  await assertSha256(
-    new TextEncoder().encode(input.manifestText),
+  await assertTextSha256(
+    input.manifestText,
     PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
     'personal PC desk r03 candidate manifest',
   );
-  await assertSha256(
-    new TextEncoder().encode(input.technicalValidationText),
+  await assertTextSha256(
+    input.technicalValidationText,
     PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
     'personal PC desk r03 technical validation',
   );

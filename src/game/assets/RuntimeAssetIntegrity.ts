@@ -7,3 +7,18 @@ export async function assertSha256(data: BufferSource, expected: string, label: 
   const actual = await sha256Hex(data);
   if (actual !== expected) throw new Error(`${label} SHA-256 mismatch: expected ${expected}, received ${actual}.`);
 }
+
+export async function assertTextSha256(text: string, expected: string, label: string): Promise<void> {
+  const encoder = new TextEncoder();
+  const actual = await sha256Hex(encoder.encode(text));
+  if (actual === expected) return;
+
+  const lfText = text.replace(/\r\n?/g, '\n');
+  const lineEndingVariants = [lfText, lfText.replace(/\n/g, '\r\n')];
+  for (const variant of lineEndingVariants) {
+    if (variant === text) continue;
+    if (await sha256Hex(encoder.encode(variant)) === expected) return;
+  }
+
+  throw new Error(`${label} SHA-256 mismatch: expected ${expected}, received ${actual}.`);
+}
