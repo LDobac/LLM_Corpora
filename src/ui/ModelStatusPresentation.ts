@@ -1,4 +1,4 @@
-import type { ModelBlockStats } from '../game/domain/ModelGraph';
+import type { ModelPerformanceDisplay } from '../game/domain/ModelGraph';
 
 export interface ModelStatusPresentation {
   readonly label: string;
@@ -9,7 +9,7 @@ export interface ModelStatusPresentation {
 }
 
 export interface ModelStatusBarPresentation {
-  readonly id: keyof ModelBlockStats;
+  readonly id: keyof ModelPerformanceDisplay;
   readonly label: string;
   /** Current direct stat; the all-research maximum is used only for the bar scale. */
   readonly value: string;
@@ -35,8 +35,8 @@ export interface ModelStatusPointerTargets {
 }
 
 export function createModelStatusPresentation(
-  performance: ModelBlockStats | null,
-  maximumPerformance: ModelBlockStats,
+  performance: ModelPerformanceDisplay | null,
+  maximumPerformance: ModelPerformanceDisplay,
 ): ModelStatusPresentation {
   if (performance === null) {
     return {
@@ -52,13 +52,13 @@ export function createModelStatusPresentation(
   const hallucination = formatModelStat(performance.hallucinationRate);
   const speed = formatModelStat(performance.generationSpeed);
   const context = formatModelStat(performance.contextWindow);
-  const load = formatModelStat(performance.serverLoad);
+  const burden = formatModelStat(performance.serverBurden);
 
   return {
-    label: `모델 · 부 ${load}`,
+    label: `모델 · 부담 ${burden}`,
     primaryLine: `품 ${quality} · 환 ${hallucination}`,
     secondaryLine: `속 ${speed} · 문 ${context}`,
-    accessibleLabel: `서비스 모델 품질 ${quality}, 환각률 ${hallucination}, 생성 속도 ${speed}, 문맥 ${context}, 서버 부담 ${load}`,
+    accessibleLabel: `서비스 모델 품질 ${quality}, 환각률 ${hallucination}, 생성 속도 ${speed}, 문맥 ${context}, 서버 부담 ${burden}`,
     bars: createModelStatusBars(performance, maximumPerformance),
   };
 }
@@ -68,12 +68,12 @@ const MODEL_STATUS_BAR_DEFINITIONS = [
   { id: 'hallucinationRate', label: '환각', color: 0xd65c5c },
   { id: 'generationSpeed', label: '속도', color: 0x2f8f62 },
   { id: 'contextWindow', label: '문맥', color: 0x7c5db3 },
-  { id: 'serverLoad', label: '부담', color: 0xc7852b },
+  { id: 'serverBurden', label: '부담', color: 0xc7852b },
 ] as const satisfies readonly Pick<ModelStatusBarPresentation, 'id' | 'label' | 'color'>[];
 
 function createModelStatusBars(
-  performance: ModelBlockStats | null,
-  maximumPerformance: ModelBlockStats,
+  performance: ModelPerformanceDisplay | null,
+  maximumPerformance: ModelPerformanceDisplay,
 ): readonly ModelStatusBarPresentation[] {
   return MODEL_STATUS_BAR_DEFINITIONS.map(({ id, label, color }) => {
     const maximum = maximumPerformance[id];

@@ -12,8 +12,8 @@ export const CALENDAR_OVERLAY_SPACING = {
   dayHighlightHeight: 25,
   dayTextCenterOffset: -6,
   eventMarkerCenterOffset: 7,
-  legendStartInset: 69,
-  legendItemGap: 88,
+  legendStartInset: 30,
+  legendItemGap: 68,
 } as const;
 
 export interface CalendarOverlayBounds {

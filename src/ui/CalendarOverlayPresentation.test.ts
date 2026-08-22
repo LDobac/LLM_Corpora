@@ -140,6 +140,45 @@ describe('calendar overlay presentation', () => {
     ]);
   });
 
+  it('marks every calendar day covered by a public demand event as soon as it occurs', () => {
+    const publicDemandEvents = [{
+      occurrenceId: 'public-demand-event-1',
+      definitionId: 'viral-work-trend',
+      label: 'AI 업무 활용 열풍',
+      startedAt: { ...date(2026, 1, 31, 'saturday'), hour: 18 },
+      endsAt: { ...date(2026, 2, 2, 'monday'), hour: 6 },
+    }] as const;
+    const january = createCalendarOverlayPresentation({
+      currentDate: date(2026, 1, 31, 'saturday'),
+      displayedMonth: { year: 2026, month: 1 },
+      economy: { nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') }, activeLoans: [] },
+      publicDemandEvents,
+    });
+    const february = createCalendarOverlayPresentation({
+      currentDate: date(2026, 1, 31, 'saturday'),
+      displayedMonth: { year: 2026, month: 2 },
+      economy: { nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') }, activeLoans: [] },
+      publicDemandEvents,
+    });
+
+    expect(january.weeks.flat().find((cell) => cell?.day === 31)?.events).toContainEqual({
+      kind: 'public-demand-event',
+      label: 'AI 업무 활용 열풍',
+      occurrenceId: 'public-demand-event-1',
+    });
+    expect(february.weeks.flat().find((cell) => cell?.day === 1)?.events).toContainEqual(expect.objectContaining({
+      kind: 'public-demand-event',
+      occurrenceId: 'public-demand-event-1',
+    }));
+    expect(february.weeks.flat().find((cell) => cell?.day === 2)?.events).toContainEqual(expect.objectContaining({
+      kind: 'public-demand-event',
+      occurrenceId: 'public-demand-event-1',
+    }));
+    expect(february.weeks.flat().find((cell) => cell?.day === 3)?.events).not.toContainEqual(expect.objectContaining({
+      kind: 'public-demand-event',
+    }));
+  });
+
   it('reconstructs past interest markers for a repaid loan even when unpaid interest left no cash entry', () => {
     const input = {
       currentDate: date(2026, 6, 1, 'monday'),

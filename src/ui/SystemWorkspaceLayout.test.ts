@@ -8,8 +8,8 @@ import {
   MANAGEMENT_CONTENT_ORIGIN_X,
   SYSTEM_WORKSPACE_CONTENT_INSET,
   createFacilityWorkspaceLayout,
-  createServerWorkspaceLayout,
   createStaffWorkspaceLayout,
+  getStaffResearcherActionLayout,
   getSystemWorkspaceContentGrid,
   getSystemWorkspaceHeaderLayout,
   getSystemWorkspaceInnerLayout,
@@ -23,20 +23,18 @@ describe('system workspace content layout', () => {
   it('halves the bottom Workspace titles and icons while omitting their context status bands', () => {
     const defaultHeader = getSystemWorkspaceHeaderLayout('staff');
     const modelHeader = getSystemWorkspaceHeaderLayout('model');
-    const serverHeader = getSystemWorkspaceHeaderLayout('servers');
     const facilityHeader = getSystemWorkspaceHeaderLayout('facility');
 
-    expect(serverHeader).toMatchObject({
+    expect(facilityHeader).toMatchObject({
       headerHeight: 40,
       iconTileSize: 23,
       iconSize: 12,
       titleFontSize: 10.5,
       showContextBand: false,
     });
-    expect(serverHeader.iconTileSize).toBe(defaultHeader.iconTileSize * 0.5);
-    expect(serverHeader.iconSize).toBe(defaultHeader.iconSize * 0.5);
-    expect(serverHeader.titleFontSize).toBe(defaultHeader.titleFontSize * 0.5);
-    expect(facilityHeader).toEqual(serverHeader);
+    expect(facilityHeader.iconTileSize).toBe(defaultHeader.iconTileSize * 0.5);
+    expect(facilityHeader.iconSize).toBe(defaultHeader.iconSize * 0.5);
+    expect(facilityHeader.titleFontSize).toBe(defaultHeader.titleFontSize * 0.5);
     expect(defaultHeader.showContextBand).toBe(true);
     expect(modelHeader).toMatchObject({
       headerHeight: defaultHeader.headerHeight,
@@ -94,58 +92,24 @@ describe('system workspace content layout', () => {
     expect(fourCandidates.contentHeight - threeCandidates.contentHeight).toBe(104);
   });
 
-  it('keeps the last installed-server remove action reachable in a dense server workspace', () => {
-    const layout = createServerWorkspaceLayout({
-      rackTemplateCount: 4,
-      serverTemplateCount: 9,
-      inventoryRackCount: 1,
-      placedRackCount: 1,
-      looseServerCount: 1,
-      installedServerCount: 1,
-    });
-    const lastCardBottom = layout.installedServerCardsTop + 52;
+  it('keeps researcher navigation and dismissal actions adjacent after seat actions move to the seat popup', () => {
+    const actions = getStaffResearcherActionLayout(56, 820);
+    const moveRight = actions.move.centerX + actions.move.width / 2;
+    const dismissLeft = actions.dismiss.centerX - actions.dismiss.width / 2;
 
-    expect(bottomAtMaximumScroll(layout.contentHeight, lastCardBottom)).toBeLessThanOrEqual(MANAGEMENT_VIEWPORT_BOTTOM);
-    expect(bottomAtMaximumScroll(layout.contentHeight, lastCardBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
+    expect(dismissLeft - moveRight).toBe(8);
   });
 
-  it('keeps the last inventory sale action reachable in a dense facility workspace', () => {
+  it('keeps the last equipment purchase action reachable in a dense facility workspace', () => {
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: 6,
       releasableFacilityCount: 2,
       hasSelectedItem: true,
       purchasableItemCount: 12,
-      inventoryItemCount: 4,
     });
-    const lastRowBottom = layout.inventoryCardsTop + (Math.ceil(4 / 3) - 1) * 72 + 58;
+    const lastRowBottom = layout.purchaseCardsTop + (Math.ceil(12 / 3) - 1) * 82 + 66;
 
     expect(bottomAtMaximumScroll(layout.contentHeight, lastRowBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
   });
 
-  it('keeps the empty facility-inventory message visible at maximum scroll', () => {
-    const layout = createFacilityWorkspaceLayout({
-      facilityTemplateCount: 6,
-      releasableFacilityCount: 0,
-      hasSelectedItem: false,
-      purchasableItemCount: 16,
-      inventoryItemCount: 0,
-    });
-    const emptyMessageBottom = layout.inventoryCardsTop + 10 + 24;
-
-    expect(bottomAtMaximumScroll(layout.contentHeight, emptyMessageBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
-  });
-
-  it('keeps the empty rack-installation message visible at maximum scroll', () => {
-    const layout = createServerWorkspaceLayout({
-      rackTemplateCount: 4,
-      serverTemplateCount: 9,
-      inventoryRackCount: 0,
-      placedRackCount: 0,
-      looseServerCount: 0,
-      installedServerCount: 0,
-    });
-    const emptyMessageBottom = layout.placedRackCardsTop + 12 + 24;
-
-    expect(bottomAtMaximumScroll(layout.contentHeight, emptyMessageBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
-  });
 });

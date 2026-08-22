@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { createInitialGameState } from '../domain/GameState';
+import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveSlotId } from '../domain/SaveSlots';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
@@ -17,6 +18,52 @@ class RecordingSaveRepository extends InMemorySaveRepository {
 
 describe('slot-bound office runtime', () => {
   afterEach(() => vi.useRealTimers());
+
+  it('persists promotion tutorial progress in player settings instead of the save slot', async () => {
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      initialPlayerSettings: await repository.loadPlayerSettings(),
+    });
+
+    expect(runtime.dispatchPromotionTutorial({ type: 'promotion-tutorial/start' })).toEqual({ accepted: true });
+    expect(runtime.dispatchPromotionTutorial({ type: 'promotion-tutorial/advance' })).toEqual({ accepted: true });
+    await vi.waitFor(async () => {
+      expect(await repository.loadPlayerSettings()).toEqual({
+        ...DEFAULT_PLAYER_SETTINGS,
+        promotionTutorial: { status: 'active', step: 'daily-cost' },
+      });
+    });
+
+    expect(repository.writes).toHaveLength(0);
+  });
+
+  it('persists finance-tab tutorial progress in player settings instead of the save slot', async () => {
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      initialPlayerSettings: await repository.loadPlayerSettings(),
+    });
+
+    expect(runtime.dispatchFinanceTabTutorial({
+      type: 'finance-tab-tutorial/start',
+      tutorial: 'company-contracts',
+    })).toEqual({ accepted: true });
+    await vi.waitFor(async () => {
+      expect(await repository.loadPlayerSettings()).toMatchObject({
+        financeTabTutorials: {
+          companyContracts: { status: 'active', step: 'requirements' },
+          loans: { status: 'pending' },
+        },
+      });
+    });
+
+    expect(repository.writes).toHaveLength(0);
+  });
 
   it('debounces meaningful commands into one save containing the latest state', async () => {
     vi.useFakeTimers();
@@ -99,7 +146,7 @@ describe('slot-bound office runtime', () => {
     await repository.saveSlot('slot-1', createInitialGameState(), 100);
     await repository.saveSlot('slot-2', createInitialGameState(), 200);
     await repository.saveSlot('slot-3', createInitialGameState(), 300);
-    await repository.savePlayerSettings({ tutorialCompleted: true });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
     const runtime = createSlotBoundOfficeGameRuntime({
       repository,
       slotId: 'slot-2',
@@ -117,7 +164,7 @@ describe('slot-bound office runtime', () => {
       repository.loadSlot('slot-2'),
       repository.loadSlot('slot-3'),
     ])).resolves.toEqual([null, null, null]);
-    await expect(repository.loadPlayerSettings()).resolves.toEqual({ tutorialCompleted: false });
+    await expect(repository.loadPlayerSettings()).resolves.toEqual(DEFAULT_PLAYER_SETTINGS);
   });
 
   it('does not expose the destructive full reset through a production runtime', async () => {

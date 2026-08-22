@@ -1,9 +1,11 @@
 import type { CompanyContractCatalog } from '../domain/CompanyContracts';
 import type { CostCatalog } from '../domain/CostCatalog';
 import type { GeneralCustomerCatalog } from '../domain/CustomerOperations';
+import type { DemandEventCatalog } from '../domain/DemandEvents';
 import { getOrientedFootprint, isRotatableEquipmentKind, type FacilityCatalog, type FurnitureOrientation, type PlacementPolicy, type TileCoordinate } from '../domain/Facilities';
 import type { LoanCatalog } from '../domain/Economy';
 import type { ModelBlockCatalog, ModelBlockDefinition } from '../domain/ModelGraph';
+import type { ModelOperationsCatalog } from '../domain/ModelOperations';
 import type { PromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import type { ResearchCatalog } from '../domain/Research';
 import type { ServerCatalog } from '../domain/ServerOperations';
@@ -34,11 +36,13 @@ export interface GameContent {
   readonly setup: InitialGameSetupDefinition;
   readonly costCatalog: CostCatalog;
   readonly customerCatalog: GeneralCustomerCatalog;
+  readonly demandEventCatalog: DemandEventCatalog;
   readonly promotionCampaignCatalog: PromotionCampaignCatalog;
   readonly companyContractCatalog: CompanyContractCatalog;
   readonly loanCatalog: LoanCatalog;
   readonly workforceCatalog: WorkforceCatalog;
   readonly modelBlockCatalog: ModelBlockCatalog;
+  readonly modelOperationsCatalog: ModelOperationsCatalog;
   readonly researchCatalog: ResearchCatalog;
   readonly facilityCatalog: FacilityCatalog;
   readonly serverCatalog: ServerCatalog;
@@ -56,6 +60,7 @@ export function createGameContent(input: GameContent): GameContent {
   validatePresentation(input.facilityCatalog);
   validateResearchModelReferences(input.researchCatalog, input.modelBlockCatalog);
   validateTutorialReferences(input);
+  validateDemandEventReferences(input);
 
   return Object.freeze({
     ...input,
@@ -73,6 +78,15 @@ export function createGameContent(input: GameContent): GameContent {
       starterModelPlacements: Object.freeze(input.tutorial.starterModelPlacements.map((placement) => Object.freeze({ ...placement }))),
     }),
   });
+}
+
+function validateDemandEventReferences(content: GameContent): void {
+  const appearanceProfileIds = new Set(content.workforceCatalog.researcherAppearanceProfiles.map((profile) => profile.id));
+  for (const event of content.demandEventCatalog.publicEvents) {
+    if (!appearanceProfileIds.has(event.socialPost.appearanceProfileId)) {
+      throw new Error(`Unknown demand event appearance '${event.id}:${event.socialPost.appearanceProfileId}'.`);
+    }
+  }
 }
 
 function validateTutorialReferences(content: GameContent): void {
@@ -102,8 +116,8 @@ function validateTutorialReferences(content: GameContent): void {
   if (seat?.workforceEffect?.type !== 'research-seat') {
     throw new Error(`Unknown tutorial research seat '${tutorial.researchSeatDefinitionId}'.`);
   }
-  if (!content.workforceCatalog.guaranteedInitialCandidateRanks.includes(tutorial.researcherRank)) {
-    throw new Error(`Tutorial researcher rank '${tutorial.researcherRank}' is not guaranteed.`);
+  if (content.workforceCatalog.ranksByRank[tutorial.researcherRank] === undefined) {
+    throw new Error(`Unknown tutorial researcher rank '${tutorial.researcherRank}'.`);
   }
 }
 

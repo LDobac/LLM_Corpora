@@ -25,6 +25,42 @@ describe('tutorial overlay presentation', () => {
     expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: 'core-architecture', nextModelPlacement })?.targetKey).toBe('model:block:starter-core');
   });
 
+  it('routes researcher assignment through the placed seat and its dedicated popup', () => {
+    const state = { status: 'active', step: 'assign-researcher', resumeOnExit: true } as const;
+
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'staff', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: false })?.targetKey).toBe('world:research-seat');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'staff', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: true })?.targetKey).toBe('workforce:assign');
+  });
+
+  it.each(['purchase-server', 'install-server'] as const)(
+    'routes %s through the placed rack and its dedicated popup',
+    (step) => {
+      const state = { status: 'active', step, resumeOnExit: true } as const;
+      const targetPrefix = step === 'purchase-server' ? 'purchase' : 'install';
+
+      expect(createTutorialOverlayPresentation({
+        state,
+        workspaceOpen: false,
+        tab: 'facility',
+        pendingConfirmationType: null,
+        selectedModelMainSlotId: null,
+        nextModelPlacement: null,
+        serverDefinitionId: 'beginner-server',
+        serverRackPopupOpen: false,
+      })?.targetKey).toBe('world:server-rack');
+      expect(createTutorialOverlayPresentation({
+        state,
+        workspaceOpen: false,
+        tab: 'facility',
+        pendingConfirmationType: null,
+        selectedModelMainSlotId: null,
+        nextModelPlacement: null,
+        serverDefinitionId: 'beginner-server',
+        serverRackPopupOpen: true,
+      })?.targetKey).toBe(`server:${targetPrefix}:beginner-server`);
+    },
+  );
+
   it('keeps time controls actionable while explaining the research progress bar', () => {
     const state = { status: 'active', step: 'resume-basic-research', resumeOnExit: true } as const;
 

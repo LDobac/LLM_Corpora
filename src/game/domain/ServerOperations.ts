@@ -3,6 +3,7 @@ import {
   purchaseInventoryItem,
   releaseFacility,
   removePlacedInventoryItem,
+  sellInventoryItem,
   type FacilityCatalog,
   type FacilityManagementState,
 } from './Facilities';
@@ -59,6 +60,21 @@ export type ServerPurchaseResult =
       readonly reason: string;
       readonly facilities: FacilityManagementState;
       readonly cash: CashState;
+    };
+
+export type ServerSaleResult =
+  | {
+      readonly status: 'success';
+      readonly facilities: FacilityManagementState;
+      readonly cash: CashState;
+      readonly operations: ServerOperationsState;
+    }
+  | {
+      readonly status: 'rejected';
+      readonly reason: string;
+      readonly facilities: FacilityManagementState;
+      readonly cash: CashState;
+      readonly operations: ServerOperationsState;
     };
 
 export type ReleaseFacilityWithServersResult =
@@ -137,6 +153,65 @@ export function removeServerFromRack(
     facilities: { ...facilities, inventory: [...facilities.inventory, { id: installed.serverItemId, definitionId: installed.definitionId }] },
     operations: { installedServers: operations.installedServers.filter((item) => item.serverItemId !== installed.serverItemId) },
   };
+}
+
+/** Moves a server directly between racks so it never becomes loose inventory mid-command. */
+export function moveServerBetweenRacks(
+  facilities: FacilityManagementState,
+  operations: ServerOperationsState,
+  catalog: ServerCatalog,
+  command: { readonly serverItemId: string; readonly rackItemId: string },
+): ServerOperationResult {
+  const installed = operations.installedServers.find((item) => item.serverItemId === command.serverItemId);
+  const server = installed === undefined ? undefined : catalog.serversByDefinitionId[installed.definitionId];
+  if (installed === undefined || server === undefined) return reject(facilities, operations, 'server-not-installed');
+  if (installed.rackItemId === command.rackItemId) return reject(facilities, operations, 'same-server-rack');
+  const rack = findPlacedItem(facilities, command.rackItemId);
+  if (rack === undefined || catalog.racksByDefinitionId[rack.definitionId] === undefined) return reject(facilities, operations, 'rack-not-placed');
+  if (getRackCapacity(facilities, operations, catalog, command.rackItemId).remainingU < server.requiredU) {
+    return reject(facilities, operations, 'insufficient-rack-u');
+  }
+  return {
+    status: 'success',
+    facilities,
+    operations: {
+      installedServers: operations.installedServers.map((item) => item.serverItemId === installed.serverItemId
+        ? { ...item, rackItemId: rack.itemId }
+        : item),
+    },
+  };
+}
+
+/** Sells a loose or installed server as one domain command. */
+export function sellServer(
+  facilities: FacilityManagementState,
+  cash: CashState,
+  operations: ServerOperationsState,
+  facilityCatalog: FacilityCatalog,
+  serverCatalog: ServerCatalog,
+  command: { readonly serverItemId: string; readonly date: GameDate },
+): ServerSaleResult {
+  const rejectSale = (reason: string): ServerSaleResult => ({ status: 'rejected', reason, facilities, cash, operations });
+  if (facilityCatalog !== serverCatalog.facilityCatalog) return rejectSale('facility-catalog-mismatch');
+
+  const loose = facilities.inventory.find((item) => item.id === command.serverItemId);
+  const installed = operations.installedServers.find((item) => item.serverItemId === command.serverItemId);
+  const definitionId = loose?.definitionId ?? installed?.definitionId;
+  if (definitionId === undefined || serverCatalog.serversByDefinitionId[definitionId] === undefined
+    || facilityCatalog.inventoryItemsById[definitionId]?.kind !== 'server') {
+    return rejectSale('server-not-owned');
+  }
+
+  const saleFacilities = installed === undefined
+    ? facilities
+    : { ...facilities, inventory: [...facilities.inventory, { id: installed.serverItemId, definitionId: installed.definitionId }] };
+  const saleOperations = installed === undefined
+    ? operations
+    : { installedServers: operations.installedServers.filter((item) => item.serverItemId !== installed.serverItemId) };
+  const result = sellInventoryItem(saleFacilities, cash, facilityCatalog, { itemId: command.serverItemId, date: command.date });
+  return result.status === 'success'
+    ? { status: 'success', facilities: result.state, cash: result.cash, operations: saleOperations }
+    : rejectSale(result.reason);
 }
 
 export function getCompanyServerCapacityPerDay(

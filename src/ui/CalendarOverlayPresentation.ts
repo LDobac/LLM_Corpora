@@ -17,7 +17,7 @@ const WEEKDAY_INDEX: Readonly<Record<GameDate['weekday'], number>> = {
   saturday: 6,
 };
 
-export type CalendarEventKind = 'monthly-upkeep' | 'loan-interest' | 'loan-maturity';
+export type CalendarEventKind = 'monthly-upkeep' | 'loan-interest' | 'loan-maturity' | 'public-demand-event';
 
 export type CalendarEventPresentation =
   | {
@@ -28,6 +28,11 @@ export type CalendarEventPresentation =
     readonly kind: 'loan-interest' | 'loan-maturity';
     readonly label: string;
     readonly loanProductId: LoanProductId;
+  }
+  | {
+    readonly kind: 'public-demand-event';
+    readonly label: string;
+    readonly occurrenceId: string;
   };
 
 export interface CalendarDayPresentation {
@@ -71,6 +76,13 @@ export interface CalendarOverlayInput {
     readonly label: string;
     readonly termMonths?: number;
   }>>>;
+  readonly publicDemandEvents?: readonly {
+    readonly occurrenceId: string;
+    readonly definitionId: string;
+    readonly label: string;
+    readonly startedAt: GameDateTime;
+    readonly endsAt: GameDateTime;
+  }[];
 }
 
 export function toggleCalendarOverlay(open: boolean): boolean {
@@ -142,6 +154,7 @@ function collectDisplayedMonthEvents(
 
   collectClosedLoanScheduleEvents(input, year, month, eventsByDay);
   collectHistoricalEvents(input, year, month, eventsByDay);
+  collectPublicDemandEvents(input, year, month, eventsByDay);
 
   for (const loan of input.economy.activeLoans) {
     const product = input.loanProductsById?.[loan.productId];
@@ -168,6 +181,29 @@ function collectDisplayedMonthEvents(
     });
   }
   return eventsByDay;
+}
+
+function collectPublicDemandEvents(
+  input: CalendarOverlayInput,
+  year: number,
+  month: number,
+  eventsByDay: Map<number, CalendarEventPresentation[]>,
+): void {
+  const monthLength = getDaysInMonth(year, month);
+  for (const event of input.publicDemandEvents ?? []) {
+    const eventStart = dateTimeOrder(event.startedAt);
+    const eventEnd = dateTimeOrder(event.endsAt);
+    for (let day = 1; day <= monthLength; day += 1) {
+      const dayStart = dateTimeOrder({ year, month, day, hour: 0 });
+      const dayEnd = dayStart + 24;
+      if (eventStart >= dayEnd || eventEnd <= dayStart) continue;
+      addUniqueEvent(eventsByDay, day, {
+        kind: 'public-demand-event',
+        label: event.label,
+        occurrenceId: event.occurrenceId,
+      });
+    }
+  }
 }
 
 function collectClosedLoanScheduleEvents(
@@ -254,7 +290,9 @@ function addUniqueEvent(
 }
 
 function eventKey(event: CalendarEventPresentation): string {
-  return event.kind === 'monthly-upkeep' ? event.kind : `${event.kind}:${event.loanProductId}`;
+  if (event.kind === 'monthly-upkeep') return event.kind;
+  if (event.kind === 'public-demand-event') return `${event.kind}:${event.occurrenceId}`;
+  return `${event.kind}:${event.loanProductId}`;
 }
 
 function loanEventLabel(
@@ -297,6 +335,18 @@ function toMonthIndex(month: Pick<GameDate, 'year' | 'month'>): number {
 
 function dateOrder(date: GameDate): number {
   return toMonthIndex(date) * 32 + date.day;
+}
+
+function dateTimeOrder(date: Pick<GameDateTime, 'year' | 'month' | 'day' | 'hour'>): number {
+  const previousYear = date.year - 1;
+  let days = previousYear * 365
+    + Math.floor(previousYear / 4)
+    - Math.floor(previousYear / 100)
+    + Math.floor(previousYear / 400);
+  for (let priorMonth = 1; priorMonth < date.month; priorMonth += 1) {
+    days += getDaysInMonth(date.year, priorMonth);
+  }
+  return (days + date.day - 1) * 24 + date.hour;
 }
 
 function validateCalendarMonth(month: CalendarMonth): void {

@@ -3,8 +3,10 @@ import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
   INITIAL_FACILITY_CATALOG,
   INITIAL_GENERAL_CUSTOMER_CATALOG,
+  INITIAL_DEMAND_EVENT_CATALOG,
   INITIAL_LOAN_CATALOG,
   INITIAL_MODEL_BLOCK_CATALOG,
+  INITIAL_MODEL_OPERATIONS_CATALOG,
   INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   INITIAL_RESEARCH_CATALOG,
   INITIAL_SERVER_CATALOG,
@@ -21,11 +23,11 @@ import { createGameController, type CommandResult, type GameController } from '.
 import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
 import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, getValidFacilityPlacementOrigins, getValidFacilityPlacementOriginsForDefinition, isRotatableEquipmentKind, movePlacedInventoryItem, placeInventoryItem, purchaseAndPlaceEquipment, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, sellPlacedEquipment, type FacilityBackgroundGradient, type FacilityManagementState, type FacilitySelectorIconId, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type PlacementPolicy, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
-import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, removeServerFromRack, releaseFacilityWithServers } from '../domain/ServerOperations';
+import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, moveServerBetweenRacks, removeServerFromRack, releaseFacilityWithServers, sellServer } from '../domain/ServerOperations';
 import { assignResearcherToSeat, dismissResearcher, hireResearcher, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
 import { completeActiveResearchImmediately, completeAllResearchExceptImmediately, completeResearchImmediately, getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
 import { addModelSubBlock, applyEditingModel, connectModelSubBlock, getMaximumResearchModelPerformance, getModelGraphDisplay, getServiceModelPerformance, moveModelSubBlock, placeModelBlock, removeModelBlock, removeModelSubBlock, type ModelCanvasPosition } from '../domain/ModelGraph';
-import { cancelPromotionCampaign, getCampaignPromotionBonus, startPromotionCampaign } from '../domain/PromotionCampaign';
+import { cancelPromotionCampaign, getCampaignPromotionBonus, getPromotionCampaignDailyCost, startPromotionCampaign } from '../domain/PromotionCampaign';
 import { executeCompanyContractGuardedAction, getCompanyContractReservation, startCompanyContract } from '../domain/CompanyContracts';
 import { getEconomyDisplay, getMonthlyUpkeep, repayLoan, takeLoan } from '../domain/Economy';
 import { completeGameEnding, SINGULARITY_RESEARCH_ID, startSingularityEnding } from '../domain/GameCompletion';
@@ -33,6 +35,21 @@ import { getGeneralCustomerDisplay, getGeneralCustomerServerDemandPerDay } from 
 import { AUTO_SAVE_POLICY } from './AutoSavePolicy';
 import { createResearchRewardLabel, createResearchRewardPresentation, createResearchTreeRewardLabels, type ResearchRewardPresentation, type ResearchTreeDisplayItemWithRewards } from './ResearchRewardPresentation';
 import { advanceTutorialAfterAcceptedCommand, beginTutorial, canDispatchDuringTutorial, completeTutorial, skipTutorial } from '../domain/Tutorial';
+import { getCurrentDemandMultiplier, getPublicDemandEventHistoryDisplay } from '../domain/DemandEvents';
+import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from '../domain/PlayerSettings';
+import {
+  advancePromotionTutorial,
+  completePromotionTutorial,
+  startPromotionTutorial,
+  type PromotionTutorialState,
+} from '../domain/PromotionTutorial';
+import {
+  advanceFinanceTabTutorial,
+  completeFinanceTabTutorial,
+  startFinanceTabTutorial,
+  type FinanceTabTutorialId,
+  type FinanceTabTutorialsState,
+} from '../domain/FinanceTabTutorial';
 
 export type OfficeGameCommand =
   | { readonly type: 'time/pause' }
@@ -55,17 +72,19 @@ export type OfficeGameCommand =
   | { readonly type: 'facility/release'; readonly facilityId: string; readonly confirmed?: boolean }
   | { readonly type: 'server/install'; readonly serverItemId: string; readonly rackItemId: string; readonly confirmed?: boolean }
   | { readonly type: 'server/remove'; readonly serverItemId: string; readonly confirmed?: boolean }
+  | { readonly type: 'server/move'; readonly serverItemId: string; readonly rackItemId: string; readonly confirmed?: boolean }
+  | { readonly type: 'server/sell'; readonly serverItemId: string; readonly confirmed?: boolean }
   | { readonly type: 'workforce/reroll' }
   | { readonly type: 'workforce/hire'; readonly candidateId: string; readonly researcherId: string }
   | { readonly type: 'workforce/dismiss'; readonly researcherId: string; readonly confirmed?: boolean }
-  | { readonly type: 'workforce/assign-seat'; readonly researcherId: string; readonly seatItemId: string }
+  | { readonly type: 'workforce/assign-seat'; readonly researcherId: string; readonly seatItemId: string; readonly confirmed?: boolean }
   | { readonly type: 'workforce/unassign-seat'; readonly researcherId: string; readonly confirmed?: boolean }
   | { readonly type: 'research/start'; readonly researchId: string; readonly confirmed?: boolean }
-  | { readonly type: 'model/place-block'; readonly blockId: string; readonly slotId: string; readonly confirmed?: boolean }
+  | { readonly type: 'model/place-block'; readonly blockId: string; readonly slotId: string }
   | { readonly type: 'model/remove-block'; readonly slotId: string; readonly confirmed?: boolean }
   | { readonly type: 'model/add-sub-block'; readonly nodeId: string; readonly blockId: string; readonly position: ModelCanvasPosition }
   | { readonly type: 'model/move-sub-block'; readonly nodeId: string; readonly position: ModelCanvasPosition }
-  | { readonly type: 'model/connect-sub-block'; readonly nodeId: string; readonly mainSlotId: string; readonly portId: string; readonly confirmed?: boolean }
+  | { readonly type: 'model/connect-sub-block'; readonly nodeId: string; readonly mainSlotId: string; readonly portId: string }
   | { readonly type: 'model/remove-sub-block'; readonly nodeId: string }
   | { readonly type: 'model/apply'; readonly confirmed?: boolean }
   | { readonly type: 'campaign/start'; readonly campaignId: string }
@@ -80,6 +99,16 @@ export type OfficeGameCommand =
   | { readonly type: 'cheat/unlock-all-research' }
   | { readonly type: 'cheat/activate-ending' };
 
+export type PromotionTutorialCommand =
+  | { readonly type: 'promotion-tutorial/start' }
+  | { readonly type: 'promotion-tutorial/advance' }
+  | { readonly type: 'promotion-tutorial/skip' };
+
+export type FinanceTabTutorialCommand = {
+  readonly type: 'finance-tab-tutorial/start' | 'finance-tab-tutorial/advance' | 'finance-tab-tutorial/skip';
+  readonly tutorial: FinanceTabTutorialId;
+};
+
 export interface OfficeGameDisplayModel {
   readonly status: GameState['status'];
   readonly ending: {
@@ -93,6 +122,8 @@ export interface OfficeGameDisplayModel {
   readonly elapsedGameHours: number;
   readonly tutorial: GameState['tutorial'];
   readonly tutorialDefinition: typeof INITIAL_GAME_CONTENT.tutorial;
+  readonly promotionTutorial: PromotionTutorialState;
+  readonly financeTabTutorials: FinanceTabTutorialsState;
   readonly facilities: readonly {
     readonly id: string;
     readonly definitionId: string;
@@ -142,7 +173,13 @@ export interface OfficeGameDisplayModel {
   readonly model: ReturnType<typeof getModelGraphDisplay> & { readonly maximumPerformance: ReturnType<typeof getMaximumResearchModelPerformance> };
   readonly customers: ReturnType<typeof getGeneralCustomerDisplay>;
   readonly customerHistory: GameState['customers']['history'];
-  readonly campaign: { readonly active: GameState['promotionCampaign']['activeCampaign']; readonly bonus: number; readonly templates: readonly (typeof INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns[number] & { readonly cost: number })[] };
+  readonly customerDemandHistory: GameState['customers']['hourlyDemandHistory'];
+  readonly demandEvents: {
+    readonly currentDemandMultiplier: number;
+    readonly active: GameState['demandEvents']['activePublicEvent'];
+    readonly history: ReturnType<typeof getPublicDemandEventHistoryDisplay>;
+  };
+  readonly campaign: { readonly active: GameState['promotionCampaign']['activeCampaign']; readonly bonus: number; readonly templates: readonly (typeof INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns[number] & { readonly weeklyCost: number; readonly dailyCost: number })[] };
   readonly contracts: { readonly boardIds: readonly string[]; readonly active: GameState['companyContracts']['activeContract']; readonly templates: typeof INITIAL_COMPANY_CONTRACT_CATALOG.contracts };
   readonly economy: ReturnType<typeof getEconomyDisplay> & { readonly loanTemplates: typeof INITIAL_LOAN_CATALOG.products };
   readonly loanMaturityRisks: readonly { readonly date: ReturnType<typeof getCurrentGameDateTime>; readonly requiredCash: number; readonly shortfall: number }[];
@@ -154,6 +191,8 @@ export interface OfficeGameDisplayModel {
 
 export interface OfficeGameRuntime {
   dispatch(command: OfficeGameCommand): CommandResult;
+  dispatchPromotionTutorial(command: PromotionTutorialCommand): CommandResult;
+  dispatchFinanceTabTutorial(command: FinanceTabTutorialCommand): CommandResult;
   getDisplayModel(): OfficeGameDisplayModel;
   subscribe(listener: () => void): () => void;
   confirmPending(): CommandResult | null;
@@ -176,11 +215,17 @@ export interface OfficeGameProgressReset {
   resetAllProgress(): Promise<void>;
 }
 
+export interface OfficeGamePlayerSettingsPersistence {
+  save(settings: PlayerSettings): Promise<void>;
+}
+
 export function createOfficeGameRuntime(options: {
   readonly initialState?: GameState;
   readonly random?: () => number;
   readonly now?: () => number;
   readonly developmentCheatsEnabled?: boolean;
+  readonly initialPlayerSettings?: PlayerSettings;
+  readonly playerSettingsPersistence?: OfficeGamePlayerSettingsPersistence;
   readonly autoSavePersistence?: OfficeGameStatePersistence;
   readonly endStatePersistence?: OfficeGameStatePersistence;
   readonly developmentProgressReset?: OfficeGameProgressReset;
@@ -190,7 +235,9 @@ export function createOfficeGameRuntime(options: {
   let pendingConfirmation: OfficeGameCommand | null = null;
   let simulationNotification = { visibleChange: false, becameInactive: false };
   let canonicalState = options.initialState ?? createInitialGameState(undefined, random);
+  let playerSettings = options.initialPlayerSettings ?? DEFAULT_PLAYER_SETTINGS;
   let persistenceQueue: Promise<void> = Promise.resolve();
+  let playerSettingsPersistenceQueue: Promise<void> = Promise.resolve();
   let autoSaveTimer: ReturnType<typeof setTimeout> | undefined;
   let autoSaveGeneration = 0;
   let developmentResetInProgress = false;
@@ -207,7 +254,12 @@ export function createOfficeGameRuntime(options: {
     canonicalState,
     createHandlers(options.developmentCheatsEnabled === true, (notification) => { simulationNotification = notification; }),
     { clock: { now: options.now ?? Date.now }, random: { next: random } },
-    (state) => toDisplayModel(state, pendingConfirmation, options.developmentCheatsEnabled === true),
+    (state) => toDisplayModel(
+      state,
+      pendingConfirmation,
+      options.developmentCheatsEnabled === true,
+      playerSettings,
+    ),
     {
       canDispatchWhileInactive: (state, command) => state.status === 'ending' && command.type === 'ending/complete',
       onStateCommitted: (state) => { canonicalState = state; },
@@ -332,6 +384,43 @@ export function createOfficeGameRuntime(options: {
     return result;
   };
 
+  const dispatchPromotionTutorial = (command: PromotionTutorialCommand): CommandResult => {
+    const previous = playerSettings.promotionTutorial;
+    const next = command.type === 'promotion-tutorial/start'
+      ? startPromotionTutorial(previous)
+      : command.type === 'promotion-tutorial/advance'
+        ? advancePromotionTutorial(previous)
+        : completePromotionTutorial(previous);
+    if (next === previous) return { accepted: false, reason: 'promotion-tutorial-command-unavailable' };
+    playerSettings = { ...playerSettings, promotionTutorial: next };
+    persistPlayerSettings();
+    notify(listeners);
+    return { accepted: true };
+  };
+
+  const dispatchFinanceTabTutorial = (command: FinanceTabTutorialCommand): CommandResult => {
+    const previous = playerSettings.financeTabTutorials;
+    const next = command.type === 'finance-tab-tutorial/start'
+      ? startFinanceTabTutorial(previous, command.tutorial)
+      : command.type === 'finance-tab-tutorial/advance'
+        ? advanceFinanceTabTutorial(previous, command.tutorial)
+        : completeFinanceTabTutorial(previous, command.tutorial);
+    if (next === previous) return { accepted: false, reason: 'finance-tab-tutorial-command-unavailable' };
+    playerSettings = { ...playerSettings, financeTabTutorials: next };
+    persistPlayerSettings();
+    notify(listeners);
+    return { accepted: true };
+  };
+
+  function persistPlayerSettings(): void {
+    const persistence = options.playerSettingsPersistence;
+    if (persistence === undefined) return;
+    const snapshot = playerSettings;
+    const save = playerSettingsPersistenceQueue.then(() => persistence.save(snapshot));
+    playerSettingsPersistenceQueue = save.catch(() => undefined);
+    void save.catch(() => undefined);
+  }
+
   const persistEndState = (): Promise<void> => {
     if ((canonicalState.status !== 'ending' && canonicalState.status !== 'completed') || canonicalState.endReason !== 'singularity') {
       return Promise.reject(new Error(`Cannot persist non-ending game state '${canonicalState.status}'.`));
@@ -360,6 +449,7 @@ export function createOfficeGameRuntime(options: {
     persistenceQueue = reset.then(() => undefined, () => undefined);
     try {
       await reset;
+      playerSettings = DEFAULT_PLAYER_SETTINGS;
       return { accepted: true };
     } catch {
       developmentResetInProgress = false;
@@ -369,7 +459,14 @@ export function createOfficeGameRuntime(options: {
 
   return {
     dispatch,
-    getDisplayModel: () => toDisplayModelFromController(controller, pendingConfirmation, options.developmentCheatsEnabled === true),
+    dispatchPromotionTutorial,
+    dispatchFinanceTabTutorial,
+    getDisplayModel: () => toDisplayModelFromController(
+      controller,
+      pendingConfirmation,
+      options.developmentCheatsEnabled === true,
+      playerSettings,
+    ),
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     confirmPending() {
       if (pendingConfirmation === null) return null;
@@ -466,9 +563,19 @@ function createHandlers(
       const result = removeServerFromRack(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
       return result.status === 'success' ? guardContract(state, { ...state, facilities: result.facilities, servers: result.operations }, command.confirmed === true) : reject(result.reason);
     },
+    'server/move': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/move' }>) => {
+      const result = moveServerBetweenRacks(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
+      return result.status === 'success' ? guardContract(state, { ...state, facilities: result.facilities, servers: result.operations }, command.confirmed === true) : reject(result.reason);
+    },
+    'server/sell': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/sell' }>) => {
+      const result = sellServer(state.facilities, state.cash, state.servers, INITIAL_FACILITY_CATALOG, INITIAL_SERVER_CATALOG, { ...command, date: dateOf(state) });
+      return result.status === 'success'
+        ? guardContract(state, { ...state, facilities: result.facilities, cash: result.cash, servers: result.operations }, command.confirmed === true)
+        : reject(result.reason);
+    },
     'workforce/reroll': (state: GameState, _command: Extract<OfficeGameCommand, { type: 'workforce/reroll' }>, dependencies: { readonly random: { next(): number } }) => resultToState(state, rerollRecruitmentCandidates(state.workforce, INITIAL_WORKFORCE_CATALOG, state.time.elapsedGameHours, dependencies.random.next)),
-    'workforce/hire': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/hire' }>) => {
-      const result = hireResearcher(state.workforce, state.cash, INITIAL_WORKFORCE_CATALOG, state.facilities, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
+    'workforce/hire': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/hire' }>, dependencies: { readonly random: { next(): number } }) => {
+      const result = hireResearcher(state.workforce, state.cash, INITIAL_WORKFORCE_CATALOG, state.facilities, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) }, dependencies.random.next);
       return result.status === 'success' ? accept({ ...state, workforce: result.state, cash: result.cash }) : reject(result.reason);
     },
     'workforce/dismiss': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/dismiss' }>) => {
@@ -478,7 +585,12 @@ function createHandlers(
         ? guardContract(state, { ...state, workforce: result.state }, command.confirmed === true)
         : reject(result.reason);
     },
-    'workforce/assign-seat': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/assign-seat' }>) => resultToState(state, assignResearcherToSeat(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, command)),
+    'workforce/assign-seat': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/assign-seat' }>) => {
+      const result = assignResearcherToSeat(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, command);
+      return result.status === 'success'
+        ? guardContract(state, { ...state, workforce: result.state }, command.confirmed === true)
+        : result.status === 'rejected' ? reject(result.reason) : reject('confirmation-required');
+    },
     'workforce/unassign-seat': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/unassign-seat' }>) => {
       const researcher = state.workforce.researchers.find((item) => item.id === command.researcherId);
       if (researcher === undefined) return reject('unknown-researcher');
@@ -489,17 +601,11 @@ function createHandlers(
       const result = startResearch(state.research, state.cash, INITIAL_RESEARCH_CATALOG, { ...command, date: dateOf(state) });
       return result.status === 'success' ? accept({ ...state, research: result.state, cash: result.cash }) : result.status === 'confirmation-required' ? reject('confirmation-required') : reject(result.reason);
     },
-    'model/place-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/place-block' }>) => {
-      const result = placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);
-      return result.status === 'confirmation-required' ? reject('confirmation-required') : resultToState(state, result);
-    },
+    'model/place-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/place-block' }>) => resultToState(state, placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command)),
     'model/remove-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/remove-block' }>) => resultToState(state, removeModelBlock(state.modelGraph, INITIAL_MODEL_BLOCK_CATALOG, command)),
     'model/add-sub-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/add-sub-block' }>) => resultToState(state, addModelSubBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command)),
     'model/move-sub-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/move-sub-block' }>) => resultToState(state, moveModelSubBlock(state.modelGraph, command)),
-    'model/connect-sub-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/connect-sub-block' }>) => {
-      const result = connectModelSubBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);
-      return result.status === 'confirmation-required' ? reject('confirmation-required') : resultToState(state, result);
-    },
+    'model/connect-sub-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/connect-sub-block' }>) => resultToState(state, connectModelSubBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command)),
     'model/remove-sub-block': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/remove-sub-block' }>) => resultToState(state, removeModelSubBlock(state.modelGraph, command)),
     'model/apply': (state: GameState, command: Extract<OfficeGameCommand, { type: 'model/apply' }>) => {
       const result = applyEditingModel(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG);
@@ -568,7 +674,9 @@ const simulationCatalogs = {
   serverCatalog: INITIAL_SERVER_CATALOG,
   loanCatalog: INITIAL_LOAN_CATALOG,
   customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+  demandEventCatalog: INITIAL_DEMAND_EVENT_CATALOG,
   modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+  modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG,
   promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   companyContractCatalog: INITIAL_COMPANY_CONTRACT_CATALOG,
 };
@@ -576,13 +684,30 @@ const simulationCatalogs = {
 const MAXIMUM_RESEARCH_MODEL_PERFORMANCE = getMaximumResearchModelPerformance(
   INITIAL_MODEL_BLOCK_CATALOG,
   INITIAL_RESEARCH_CATALOG,
+  INITIAL_MODEL_OPERATIONS_CATALOG,
 );
 
-function toDisplayModelFromController(controller: GameController<OfficeGameCommand>, pendingConfirmation: OfficeGameCommand | null, developmentCheatsEnabled: boolean): OfficeGameDisplayModel {
-  return { ...(controller.getDisplayModel() as OfficeGameDisplayModel), pendingConfirmation, developmentCheatsEnabled };
+function toDisplayModelFromController(
+  controller: GameController<OfficeGameCommand>,
+  pendingConfirmation: OfficeGameCommand | null,
+  developmentCheatsEnabled: boolean,
+  playerSettings: PlayerSettings,
+): OfficeGameDisplayModel {
+  return {
+    ...(controller.getDisplayModel() as OfficeGameDisplayModel),
+    pendingConfirmation,
+    developmentCheatsEnabled,
+    promotionTutorial: playerSettings.promotionTutorial,
+    financeTabTutorials: playerSettings.financeTabTutorials,
+  };
 }
 
-function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand | null, developmentCheatsEnabled = false): OfficeGameDisplayModel {
+function toDisplayModel(
+  state: GameState,
+  pendingConfirmation: OfficeGameCommand | null,
+  developmentCheatsEnabled = false,
+  playerSettings: PlayerSettings = DEFAULT_PLAYER_SETTINGS,
+): OfficeGameDisplayModel {
   const racks = state.facilities.facilities.flatMap((facility) => facility.placedItems
     .filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.kind === 'server-rack')
     .map((item) => ({ itemId: item.itemId, definitionId: item.definitionId, facilityId: facility.id, ...getRackCapacity(state.facilities, state.servers, INITIAL_SERVER_CATALOG, item.itemId) })));
@@ -591,6 +716,12 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
   const reservedResearchPower = contractReservation.researchPower;
   const totalServerCapacityPerDay = getCompanyServerCapacityPerDay(state.servers, INITIAL_SERVER_CATALOG, state.research.permanentBonuses);
   const serviceModelPerformance = getServiceModelPerformance(state.modelGraph, INITIAL_MODEL_BLOCK_CATALOG);
+  const dateTime = getCurrentGameDateTime(state.time);
+  const currentDemandMultiplier = getCurrentDemandMultiplier(
+    state.demandEvents,
+    INITIAL_DEMAND_EVENT_CATALOG,
+    dateTime.hour,
+  );
   return {
     status: state.status,
     ending: state.endReason === 'singularity'
@@ -604,11 +735,13 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
       : null,
     cash: state.cash.current,
     financeHistory: getDailyCashSummaries(state.cash, dateOf(state)),
-    dateTime: getCurrentGameDateTime(state.time),
+    dateTime,
     speed: state.time.speed,
     elapsedGameHours: state.time.elapsedGameHours,
     tutorial: state.tutorial,
     tutorialDefinition: INITIAL_GAME_CONTENT.tutorial,
+    promotionTutorial: playerSettings.promotionTutorial,
+    financeTabTutorials: playerSettings.financeTabTutorials,
     facilities: getFacilityDisplayProjection(state.facilities),
     facilityTemplates: Object.values(INITIAL_FACILITY_CATALOG.facilitiesById).map((definition) => ({
       id: definition.id,
@@ -620,7 +753,7 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
       const definition = INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]!;
       return { ...item, label: definition.label ?? definition.id, kind: definition.kind, visualKey: definition.visualKey, ...(definition.render === undefined ? {} : { render: definition.render }), ...(definition.workforceEffect === undefined ? {} : { workforceEffect: definition.workforceEffect }), ...(definition.footprint === undefined ? {} : { footprint: definition.footprint }) };
     }),
-    purchasableItems: Object.values(INITIAL_FACILITY_CATALOG.inventoryItemsById).flatMap((definition) => definition.purchaseCostContentId === undefined ? [] : [{
+    purchasableItems: Object.values(INITIAL_FACILITY_CATALOG.inventoryItemsById).flatMap((definition) => definition.purchaseCostContentId === undefined || definition.kind === 'server' ? [] : [{
       definitionId: definition.id,
       label: definition.label ?? definition.id,
       kind: definition.kind,
@@ -637,7 +770,9 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
       generalCustomerDemandPerDay: getGeneralCustomerServerDemandPerDay(
         state.customers,
         INITIAL_GENERAL_CUSTOMER_CATALOG,
+        INITIAL_MODEL_OPERATIONS_CATALOG,
         serviceModelPerformance,
+        currentDemandMultiplier,
       ),
       personalPcCapacityPerDay: INITIAL_SERVER_CATALOG.personalPcCapacityPerDay,
       installed: state.servers.installedServers,
@@ -666,7 +801,7 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
       availableResearchPower: Math.max(0, power - reservedResearchPower),
     },
     model: {
-      ...getModelGraphDisplay(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG),
+      ...getModelGraphDisplay(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_MODEL_OPERATIONS_CATALOG),
       maximumPerformance: MAXIMUM_RESEARCH_MODEL_PERFORMANCE,
     },
     customers: getGeneralCustomerDisplay(
@@ -675,10 +810,20 @@ function toDisplayModel(state: GameState, pendingConfirmation: OfficeGameCommand
       getCampaignPromotionBonus(state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG),
     ),
     customerHistory: state.customers.history,
+    customerDemandHistory: state.customers.hourlyDemandHistory,
+    demandEvents: {
+      currentDemandMultiplier,
+      active: state.demandEvents.activePublicEvent,
+      history: getPublicDemandEventHistoryDisplay(state.demandEvents, INITIAL_DEMAND_EVENT_CATALOG),
+    },
     campaign: {
       active: state.promotionCampaign.activeCampaign,
       bonus: getCampaignPromotionBonus(state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG),
-      templates: INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns.map((campaign) => ({ ...campaign, cost: INITIAL_PROMOTION_CAMPAIGN_CATALOG.costs.amountsByContentId[campaign.costContentId]! })),
+      templates: INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns.map((campaign) => ({
+        ...campaign,
+        weeklyCost: INITIAL_PROMOTION_CAMPAIGN_CATALOG.costs.amountsByContentId[campaign.costContentId]!,
+        dailyCost: getPromotionCampaignDailyCost(campaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG),
+      })),
     },
     contracts: { boardIds: state.companyContracts.board.candidateContractIds, active: state.companyContracts.activeContract, templates: INITIAL_COMPANY_CONTRACT_CATALOG.contracts },
     economy: {
@@ -787,12 +932,6 @@ function getConfirmationDetails(state: GameState, command: OfficeGameCommand | n
       ? metrics
       : [...metrics, `연구 효과 ${details.rewards.map((reward) => createResearchRewardLabel(reward, INITIAL_MODEL_BLOCK_CATALOG, details.researchLabel)).join(', ') || '없음'}`];
   }
-  if (command.type === 'model/place-block' || command.type === 'model/connect-sub-block') {
-    const result = command.type === 'model/place-block'
-      ? placeModelBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command)
-      : connectModelSubBlock(state.modelGraph, state.research, INITIAL_MODEL_BLOCK_CATALOG, command);
-    return result.status === 'confirmation-required' ? [`전: Q${result.comparison.previousStats.quality} / 환각${result.comparison.previousStats.hallucinationRate} / 속도${result.comparison.previousStats.generationSpeed} / 문맥${result.comparison.previousStats.contextWindow} / 부하${result.comparison.previousStats.serverLoad}`, `후: Q${result.comparison.nextStats.quality} / 환각${result.comparison.nextStats.hallucinationRate} / 속도${result.comparison.nextStats.generationSpeed} / 문맥${result.comparison.nextStats.contextWindow} / 부하${result.comparison.nextStats.serverLoad}`] : [];
-  }
   if (command.type === 'facility/release') {
     const facility = state.facilities.facilities.find((item) => item.id === command.facilityId);
     if (facility === undefined) return [];
@@ -815,6 +954,14 @@ function pendingBreaksCompanyContract(state: GameState, command: OfficeGameComma
   const contextAfter = (() => {
     if (command.type === 'server/remove') {
       const result = removeServerFromRack(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
+      return result.status === 'success' ? contractContext({ ...state, facilities: result.facilities, servers: result.operations }) : null;
+    }
+    if (command.type === 'server/move') {
+      const result = moveServerBetweenRacks(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);
+      return result.status === 'success' ? contractContext({ ...state, facilities: result.facilities, servers: result.operations }) : null;
+    }
+    if (command.type === 'server/sell') {
+      const result = sellServer(state.facilities, state.cash, state.servers, INITIAL_FACILITY_CATALOG, INITIAL_SERVER_CATALOG, { ...command, date: dateOf(state) });
       return result.status === 'success' ? contractContext({ ...state, facilities: result.facilities, servers: result.operations }) : null;
     }
     if (command.type === 'facility/move-item') {
@@ -850,7 +997,7 @@ function pendingBreaksCompanyContract(state: GameState, command: OfficeGameComma
 }
 
 function guardContract(before: GameState, after: GameState, confirmed: boolean) {
-  const guarded = executeCompanyContractGuardedAction(before.companyContracts, before.cash, INITIAL_COMPANY_CONTRACT_CATALOG, { action: after, contextAfterAction: contractContext(after) }, { confirmed });
+  const guarded = executeCompanyContractGuardedAction(before.companyContracts, after.cash, INITIAL_COMPANY_CONTRACT_CATALOG, { action: after, contextAfterAction: contractContext(after) }, { confirmed });
   if (guarded.status === 'confirmation-required') return reject('confirmation-required');
   const customers = guarded.trustChange === 0 ? after.customers : { ...after.customers, trust: Math.max(0, after.customers.trust + guarded.trustChange) };
   return accept({ ...guarded.action, companyContracts: guarded.state, cash: guarded.cash, customers });

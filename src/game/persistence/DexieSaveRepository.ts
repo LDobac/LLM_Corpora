@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** The guided tutorial state machine makes prior development save shapes incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v23';
+/** Finance-tab tutorial progress makes prior development player settings incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v27';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

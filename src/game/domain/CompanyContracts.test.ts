@@ -18,7 +18,7 @@ const catalog = createCompanyContractCatalog({
     { id: 'server-scale', label: '서버 확장', durationGameHours: 4, resource: { kind: 'server-capacity', amount: 8 }, minimumModel: { quality: 2, maximumHallucinationRate: -1, generationSpeed: 1, contextWindow: 1 }, minimumTrust: 60, successCashReward: 1_200, successTrustBonus: 15, failureTrustPenalty: 12 },
   ],
 });
-const context = { totalServerCapacityPerDay: 15, totalResearchPower: 3, trust: 50, serviceModel: { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverLoad: 1 } };
+const context = { totalServerCapacityPerDay: 15, totalResearchPower: 3, trust: 50, serviceModel: { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1 } };
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('company contracts', () => {

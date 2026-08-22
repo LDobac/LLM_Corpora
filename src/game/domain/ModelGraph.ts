@@ -1,4 +1,5 @@
 import type { ResearchCatalog, ResearchState } from './Research';
+import { getModelOperatingMetrics, type ModelOperationsCatalog } from './ModelOperations';
 
 export type ModelSlotKind = 'main';
 export type ModelBlockKind = 'main' | 'auxiliary' | 'socket-enhancement';
@@ -8,7 +9,12 @@ export interface ModelBlockStats {
   readonly hallucinationRate: number;
   readonly generationSpeed: number;
   readonly contextWindow: number;
-  readonly serverLoad: number;
+}
+
+const MODEL_BLOCK_STAT_KEYS = ['quality', 'hallucinationRate', 'generationSpeed', 'contextWindow'] as const satisfies readonly (keyof ModelBlockStats)[];
+
+export interface ModelPerformanceDisplay extends ModelBlockStats {
+  readonly serverBurden: number;
 }
 
 export interface ModelSlotDefinition {
@@ -114,7 +120,7 @@ export interface ModelConfigurationDisplay {
   readonly ports: readonly ModelSubBlockPortDisplay[];
   readonly subBlocks: readonly ModelSubBlockDisplay[];
   readonly connections: readonly ModelGraphConnectionDisplay[];
-  readonly performance: ModelBlockStats;
+  readonly performance: ModelPerformanceDisplay;
 }
 
 export interface ModelGraphDisplay {
@@ -133,28 +139,19 @@ export interface ModelApplyDisplay {
   readonly canApply: boolean;
   readonly disabledReason: ModelApplyDisabledReason | null;
   readonly hasChanges: boolean;
-  readonly performanceDelta: ModelBlockStats;
+  readonly performanceDelta: ModelPerformanceDisplay;
 }
 
 export interface ModelBlockPlacementPreview {
   readonly targetSlotId: string;
-  readonly before: ModelBlockStats;
-  readonly after: ModelBlockStats;
-  readonly delta: ModelBlockStats;
+  readonly before: ModelPerformanceDisplay;
+  readonly after: ModelPerformanceDisplay;
+  readonly delta: ModelPerformanceDisplay;
 }
 
 export type ModelGraphResult =
   | { readonly status: 'success'; readonly state: ModelGraphState }
-  | { readonly status: 'confirmation-required'; readonly state: ModelGraphState; readonly comparison: ModelBlockReplacementComparison }
   | { readonly status: 'rejected'; readonly reason: string; readonly state: ModelGraphState };
-
-export interface ModelBlockReplacementComparison {
-  readonly previousBlockId: string;
-  readonly nextBlockId: string;
-  readonly previousStats: ModelBlockStats;
-  readonly nextStats: ModelBlockStats;
-  readonly serverLoadChange: number;
-}
 
 export function createModelBlockCatalog(input: {
   readonly slots: readonly ModelSlotDefinition[];
@@ -201,17 +198,17 @@ export function createModelGraphState(): ModelGraphState {
   return { editing: emptyConfiguration(), service: null };
 }
 
-export function getModelGraphDisplay(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog): ModelGraphDisplay {
-  const editing = toConfigurationDisplay(state.editing, catalog, research.enhancementsByContentId);
+export function getModelGraphDisplay(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, modelOperations: ModelOperationsCatalog): ModelGraphDisplay {
+  const editing = toConfigurationDisplay(state.editing, catalog, research.enhancementsByContentId, modelOperations);
   const service = state.service === null
     ? null
-    : toConfigurationDisplay(state.service, catalog, state.service.enhancementSnapshotByContentId);
+    : toConfigurationDisplay(state.service, catalog, state.service.enhancementSnapshotByContentId, modelOperations);
   const availableBlocks = Object.values(catalog.blocksById)
     .filter((block) => research.unlockedContentIds.includes(block.contentId))
     .map((block) => ({
       ...block,
       isInstalled: isBlockInstalled(state.editing, block.id),
-      placementPreview: createModelBlockPlacementPreview(state.editing, editing, catalog, research.enhancementsByContentId, block),
+      placementPreview: createModelBlockPlacementPreview(state.editing, editing, catalog, research.enhancementsByContentId, modelOperations, block),
     }));
   return {
     editing,
@@ -226,6 +223,7 @@ function createModelBlockPlacementPreview(
   display: ModelConfigurationDisplay,
   catalog: ModelBlockCatalog,
   enhancements: Readonly<Record<string, readonly string[]>>,
+  modelOperations: ModelOperationsCatalog,
   block: ModelBlockDefinition,
 ): ModelBlockPlacementPreview | null {
   if (block.kind !== 'main') return null;
@@ -233,8 +231,8 @@ function createModelBlockPlacementPreview(
   if (slot === undefined) return null;
   const before = display.performance;
   const afterConfiguration = configurationAfterMainPlacement(configuration, catalog, block, slot.id);
-  const after = getConfigurationPerformance(afterConfiguration, catalog, enhancements);
-  return { targetSlotId: slot.id, before, after, delta: subtractStats(after, before) };
+  const after = getConfigurationPerformanceDisplay(afterConfiguration, catalog, enhancements, modelOperations);
+  return { targetSlotId: slot.id, before, after, delta: subtractPerformance(after, before) };
 }
 
 /** The only model performance that customer simulation may consume. */
@@ -242,18 +240,28 @@ export function getServiceModelPerformance(state: ModelGraphState, catalog: Mode
   return state.service === null ? null : getConfigurationPerformance(state.service, catalog, state.service.enhancementSnapshotByContentId);
 }
 
-export function getMaximumResearchModelPerformance(catalog: ModelBlockCatalog, researchCatalog: ResearchCatalog): ModelBlockStats {
+export function getMaximumResearchModelPerformance(catalog: ModelBlockCatalog, researchCatalog: ResearchCatalog, modelOperations: ModelOperationsCatalog): ModelPerformanceDisplay {
   const allResearchRewards = getAllResearchRewards(researchCatalog);
-  return {
+  const direct = {
     quality: getMaximumStatValue(catalog, allResearchRewards, 'quality'),
     hallucinationRate: getMaximumStatValue(catalog, allResearchRewards, 'hallucinationRate'),
     generationSpeed: getMaximumStatValue(catalog, allResearchRewards, 'generationSpeed'),
     contextWindow: getMaximumStatValue(catalog, allResearchRewards, 'contextWindow'),
-    serverLoad: getMaximumStatValue(catalog, allResearchRewards, 'serverLoad'),
+  };
+  const display = toPerformanceDisplay(direct, modelOperations);
+  const maximumServerBurdenContribution = getMaximumConfigurationValue(catalog, allResearchRewards, (stats) => (
+    stats.quality * modelOperations.qualityServerBurdenPerPoint
+    - stats.hallucinationRate * modelOperations.hallucinationServerBurdenReductionPerPoint
+    - stats.generationSpeed * modelOperations.generationSpeedServerBurdenReductionPerPoint
+    + stats.contextWindow * modelOperations.contextWindowServerBurdenPerPoint
+  ));
+  return {
+    ...display,
+    serverBurden: Math.max(modelOperations.minimumServerBurden, modelOperations.baseServerBurden + maximumServerBurdenContribution),
   };
 }
 
-export function placeModelBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly blockId: string; readonly slotId: string; readonly confirmed?: boolean }): ModelGraphResult {
+export function placeModelBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly blockId: string; readonly slotId: string }): ModelGraphResult {
   const block = catalog.blocksById[command.blockId];
   const slot = catalog.slotsById[command.slotId];
   if (block === undefined || slot === undefined) return reject(state, 'unknown-model-block-or-slot');
@@ -262,9 +270,7 @@ export function placeModelBlock(state: ModelGraphState, research: ResearchState,
   const installed = state.editing.installations.find((installation) => installation.blockId === block.id);
   if (installed?.slotId === slot.id) return { status: 'success', state };
   if (installed !== undefined) return reject(state, 'model-block-already-installed');
-  const previous = state.editing.installations.find((installation) => installation.slotId === slot.id);
   const nextEditing = configurationAfterMainPlacement(state.editing, catalog, block, slot.id);
-  if (previous !== undefined && previous.blockId !== block.id && command.confirmed !== true) return replacementConfirmation(state, previous.blockId, block.id, state.editing, nextEditing, catalog, research.enhancementsByContentId);
   return { status: 'success', state: { ...state, editing: nextEditing } };
 }
 
@@ -300,7 +306,7 @@ export function moveModelSubBlock(state: ModelGraphState, command: { readonly no
   };
 }
 
-export function connectModelSubBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly mainSlotId: string; readonly portId: string; readonly confirmed?: boolean }): ModelGraphResult {
+export function connectModelSubBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly mainSlotId: string; readonly portId: string }): ModelGraphResult {
   const node = state.editing.subBlocks.find((candidate) => candidate.nodeId === command.nodeId);
   const subBlock = node === undefined ? undefined : catalog.blocksById[node.blockId];
   const mainBlock = getInstalledMainBlock(state.editing, catalog, command.mainSlotId);
@@ -309,7 +315,6 @@ export function connectModelSubBlock(state: ModelGraphState, research: ResearchS
   if (!research.unlockedContentIds.includes(subBlock.contentId)) return reject(state, 'model-block-not-unlocked');
   if (mainBlock === undefined || socket === undefined) return reject(state, 'unknown-model-port');
   if (!isSubBlockCompatibleWithPort(subBlock, mainBlock, command.mainSlotId, socket)) return reject(state, 'incompatible-model-port');
-  const occupied = state.editing.subConnections.find((connection) => connection.mainSlotId === command.mainSlotId && connection.portId === command.portId && connection.nodeId !== command.nodeId);
   const nextEditing: ModelConfiguration = {
     ...state.editing,
     subConnections: [
@@ -317,11 +322,6 @@ export function connectModelSubBlock(state: ModelGraphState, research: ResearchS
       { nodeId: command.nodeId, mainSlotId: command.mainSlotId, portId: command.portId },
     ],
   };
-  if (occupied !== undefined && command.confirmed !== true) {
-    const previousNode = state.editing.subBlocks.find((candidate) => candidate.nodeId === occupied.nodeId);
-    if (previousNode === undefined) throw new Error(`Unknown connected sub block '${occupied.nodeId}'.`);
-    return replacementConfirmation(state, previousNode.blockId, node.blockId, state.editing, nextEditing, catalog, research.enhancementsByContentId);
-  }
   return { status: 'success', state: { ...state, editing: nextEditing } };
 }
 
@@ -373,10 +373,10 @@ function createModelApplyDisplay(
   service: ModelConfigurationDisplay | null,
 ): ModelApplyDisplay {
   const complete = catalog.mainSlotIds.every((slotId) => state.editing.installations.some((installation) => installation.slotId === slotId));
-  const servicePerformance = service?.performance ?? zeroStats();
-  const performanceDelta = subtractStats(editing.performance, servicePerformance);
+  const servicePerformance = service?.performance ?? zeroPerformance();
+  const performanceDelta = subtractPerformance(editing.performance, servicePerformance);
   const hasChanges = !configurationsAreSemanticallyEqual(state.editing, state.service ?? emptyConfiguration())
-    || !statsAreEqual(editing.performance, servicePerformance);
+    || !performanceIsEqual(editing.performance, servicePerformance);
   return {
     canApply: complete && hasChanges,
     disabledReason: !complete ? 'model-graph-incomplete' : !hasChanges ? 'model-unchanged' : null,
@@ -385,7 +385,7 @@ function createModelApplyDisplay(
   };
 }
 
-function toConfigurationDisplay(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelConfigurationDisplay {
+function toConfigurationDisplay(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>, modelOperations: ModelOperationsCatalog): ModelConfigurationDisplay {
   const slots = Object.values(catalog.slotsById).map<ModelMainSlotDisplay>((slot) => ({
     ...slot,
     blockId: configuration.installations.find((installation) => installation.slotId === slot.id)?.blockId ?? null,
@@ -413,7 +413,7 @@ function toConfigurationDisplay(configuration: ModelConfiguration, catalog: Mode
   });
   const connections: ModelGraphConnectionDisplay[] = catalog.mainSlotIds.slice(0, -1).flatMap((fromId, index) => isInstalled(configuration, fromId) && isInstalled(configuration, catalog.mainSlotIds[index + 1]!) ? [{ kind: 'main' as const, fromId, toId: catalog.mainSlotIds[index + 1]! }] : []);
   configuration.subConnections.forEach((connection) => connections.push({ kind: 'sub', fromId: connection.nodeId, toId: dynamicPortId(connection.mainSlotId, connection.portId) }));
-  return { slots, ports, subBlocks, connections, performance: getConfigurationPerformance(configuration, catalog, enhancements) };
+  return { slots, ports, subBlocks, connections, performance: getConfigurationPerformanceDisplay(configuration, catalog, enhancements, modelOperations) };
 }
 
 function configurationAfterMainPlacement(configuration: ModelConfiguration, catalog: ModelBlockCatalog, block: ModelBlockDefinition, slotId: string): ModelConfiguration {
@@ -441,17 +441,29 @@ function isSubBlockCompatibleWithPort(block: ModelBlockDefinition, mainBlock: Mo
 }
 
 function getConfigurationPerformance(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelBlockStats {
-  const connectedSubNodeIds = new Set(configuration.subConnections.map((connection) => connection.nodeId));
-  const blockIds = [
-    ...configuration.installations.map((installation) => installation.blockId),
-    ...configuration.subBlocks.filter((node) => connectedSubNodeIds.has(node.nodeId)).map((node) => node.blockId),
-  ];
-  const total = blockIds.reduce<ModelBlockStats>((sum, blockId) => {
+  return getEffectiveBlockIds(configuration).reduce<ModelBlockStats>((sum, blockId) => {
     const block = catalog.blocksById[blockId];
     if (block === undefined) throw new Error(`Unknown installed model block '${blockId}'.`);
     return addStats(sum, getEnhancedBlockStats(block, enhancements));
   }, zeroStats());
-  return { ...total, serverLoad: Math.max(0, total.serverLoad) };
+}
+
+function getConfigurationPerformanceDisplay(
+  configuration: ModelConfiguration,
+  catalog: ModelBlockCatalog,
+  enhancements: Readonly<Record<string, readonly string[]>>,
+  modelOperations: ModelOperationsCatalog,
+): ModelPerformanceDisplay {
+  if (getEffectiveBlockIds(configuration).length === 0) return zeroPerformance();
+  return toPerformanceDisplay(getConfigurationPerformance(configuration, catalog, enhancements), modelOperations);
+}
+
+function getEffectiveBlockIds(configuration: ModelConfiguration): readonly string[] {
+  const connectedSubNodeIds = new Set(configuration.subConnections.map((connection) => connection.nodeId));
+  return [
+    ...configuration.installations.map((installation) => installation.blockId),
+    ...configuration.subBlocks.filter((node) => connectedSubNodeIds.has(node.nodeId)).map((node) => node.blockId),
+  ];
 }
 
 interface AllResearchRewards {
@@ -470,6 +482,14 @@ function getAllResearchRewards(researchCatalog: ResearchCatalog): AllResearchRew
 }
 
 function getMaximumStatValue(catalog: ModelBlockCatalog, allResearchRewards: AllResearchRewards, stat: keyof ModelBlockStats): number {
+  return getMaximumConfigurationValue(catalog, allResearchRewards, (stats) => stats[stat]);
+}
+
+function getMaximumConfigurationValue(
+  catalog: ModelBlockCatalog,
+  allResearchRewards: AllResearchRewards,
+  getValue: (stats: ModelBlockStats) => number,
+): number {
   const { unlockedContentIds, enhancementsByContentId } = allResearchRewards;
   const mainOptions = catalog.mainSlotIds.map((slotId) => Object.values(catalog.blocksById)
     .filter((block) => block.kind === 'main' && unlockedContentIds.has(block.contentId) && block.compatibleSlotIds.includes(slotId)));
@@ -478,7 +498,7 @@ function getMaximumStatValue(catalog: ModelBlockCatalog, allResearchRewards: All
     if (index < mainOptions.length) {
       for (const block of mainOptions[index] ?? []) {
         if (selected.some((candidate) => candidate.id === block.id)) continue;
-        visitMainChoices(index + 1, [...selected, block], total + getEnhancedBlockStats(block, enhancementsByContentId)[stat]);
+        visitMainChoices(index + 1, [...selected, block], total + getValue(getEnhancedBlockStats(block, enhancementsByContentId)));
       }
       return;
     }
@@ -487,8 +507,8 @@ function getMaximumStatValue(catalog: ModelBlockCatalog, allResearchRewards: All
       return (mainBlock.sockets ?? []).map((socket) => Object.values(catalog.blocksById)
         .filter((block) => unlockedContentIds.has(block.contentId) && isSubBlockCompatibleWithPort(block, mainBlock, mainSlotId, socket)));
     });
-    const configurationTotal = total + getMaximumUniqueSubBlockContribution(portOptions, enhancementsByContentId, stat);
-    maximum = Math.max(maximum, stat === 'serverLoad' ? Math.max(0, configurationTotal) : configurationTotal);
+    const configurationTotal = total + getMaximumUniqueSubBlockContribution(portOptions, enhancementsByContentId, getValue);
+    maximum = Math.max(maximum, configurationTotal);
   };
   visitMainChoices(0, [], 0);
   return maximum;
@@ -497,7 +517,7 @@ function getMaximumStatValue(catalog: ModelBlockCatalog, allResearchRewards: All
 function getMaximumUniqueSubBlockContribution(
   portOptions: readonly (readonly ModelBlockDefinition[])[],
   enhancements: Readonly<Record<string, readonly string[]>>,
-  stat: keyof ModelBlockStats,
+  getValue: (stats: ModelBlockStats) => number,
 ): number {
   let maximum = 0;
   const visit = (portIndex: number, usedBlockIds: ReadonlySet<string>, total: number): void => {
@@ -511,7 +531,7 @@ function getMaximumUniqueSubBlockContribution(
       visit(
         portIndex + 1,
         new Set([...usedBlockIds, block.id]),
-        total + getEnhancedBlockStats(block, enhancements)[stat],
+        total + getValue(getEnhancedBlockStats(block, enhancements)),
       );
     }
   };
@@ -521,12 +541,6 @@ function getMaximumUniqueSubBlockContribution(
 
 function getEnhancedBlockStats(block: ModelBlockDefinition, enhancements: Readonly<Record<string, readonly string[]>>): ModelBlockStats {
   return (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>((values, enhancementId) => addStats(values, block.enhancementStatsById?.[enhancementId] ?? zeroStats()), block.stats);
-}
-
-function replacementConfirmation(state: ModelGraphState, previousBlockId: string, nextBlockId: string, before: ModelConfiguration, after: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>): ModelGraphResult {
-  const previousStats = getConfigurationPerformance(before, catalog, enhancements);
-  const nextStats = getConfigurationPerformance(after, catalog, enhancements);
-  return { status: 'confirmation-required', state, comparison: { previousBlockId, nextBlockId, previousStats, nextStats, serverLoadChange: nextStats.serverLoad - previousStats.serverLoad } };
 }
 
 function getInstalledMainBlock(configuration: ModelConfiguration, catalog: ModelBlockCatalog, slotId: string): ModelBlockDefinition | undefined {
@@ -556,18 +570,41 @@ function statsAreEqual(left: ModelBlockStats, right: ModelBlockStats): boolean {
   return left.quality === right.quality
     && left.hallucinationRate === right.hallucinationRate
     && left.generationSpeed === right.generationSpeed
-    && left.contextWindow === right.contextWindow
-    && left.serverLoad === right.serverLoad;
+    && left.contextWindow === right.contextWindow;
+}
+
+function performanceIsEqual(left: ModelPerformanceDisplay, right: ModelPerformanceDisplay): boolean {
+  return statsAreEqual(left, right)
+    && left.serverBurden === right.serverBurden;
 }
 
 function dynamicPortId(mainSlotId: string, portId: string): string { return `${mainSlotId}/port/${portId}`; }
 function isInstalled(configuration: ModelConfiguration, slotId: string): boolean { return configuration.installations.some((installation) => installation.slotId === slotId); }
 function isBlockInstalled(configuration: ModelConfiguration, blockId: string): boolean { return configuration.installations.some((installation) => installation.blockId === blockId) || configuration.subBlocks.some((node) => node.blockId === blockId); }
 function isFinitePosition(position: ModelCanvasPosition): boolean { return Number.isFinite(position.x) && Number.isFinite(position.y); }
-function addStats(left: ModelBlockStats, right: ModelBlockStats): ModelBlockStats { return { quality: left.quality + right.quality, hallucinationRate: left.hallucinationRate + right.hallucinationRate, generationSpeed: left.generationSpeed + right.generationSpeed, contextWindow: left.contextWindow + right.contextWindow, serverLoad: left.serverLoad + right.serverLoad }; }
-function subtractStats(after: ModelBlockStats, before: ModelBlockStats): ModelBlockStats { return { quality: after.quality - before.quality, hallucinationRate: after.hallucinationRate - before.hallucinationRate, generationSpeed: after.generationSpeed - before.generationSpeed, contextWindow: after.contextWindow - before.contextWindow, serverLoad: after.serverLoad - before.serverLoad }; }
-function zeroStats(): ModelBlockStats { return { quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 0 }; }
+function addStats(left: ModelBlockStats, right: ModelBlockStats): ModelBlockStats { return { quality: left.quality + right.quality, hallucinationRate: left.hallucinationRate + right.hallucinationRate, generationSpeed: left.generationSpeed + right.generationSpeed, contextWindow: left.contextWindow + right.contextWindow }; }
+function zeroStats(): ModelBlockStats { return { quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }; }
+function zeroPerformance(): ModelPerformanceDisplay { return { ...zeroStats(), serverBurden: 0 }; }
+function toPerformanceDisplay(stats: ModelBlockStats, modelOperations: ModelOperationsCatalog): ModelPerformanceDisplay {
+  const operating = getModelOperatingMetrics(stats, modelOperations);
+  return { ...stats, serverBurden: operating.serverBurden };
+}
+function subtractPerformance(after: ModelPerformanceDisplay, before: ModelPerformanceDisplay): ModelPerformanceDisplay {
+  return {
+    quality: after.quality - before.quality,
+    hallucinationRate: after.hallucinationRate - before.hallucinationRate,
+    generationSpeed: after.generationSpeed - before.generationSpeed,
+    contextWindow: after.contextWindow - before.contextWindow,
+    serverBurden: after.serverBurden - before.serverBurden,
+  };
+}
 function copyConfiguration(configuration: ModelConfiguration): ModelConfiguration { return { installations: configuration.installations.map((item) => ({ ...item })), subBlocks: configuration.subBlocks.map((node) => ({ ...node, position: { ...node.position } })), subConnections: configuration.subConnections.map((connection) => ({ ...connection })), enhancementSnapshotByContentId: copyEnhancements(configuration.enhancementSnapshotByContentId) }; }
 function copyEnhancements(source: Readonly<Record<string, readonly string[]>>): Readonly<Record<string, readonly string[]>> { return Object.fromEntries(Object.entries(source).map(([id, values]) => [id, [...values]])); }
-function validateStats(block: ModelBlockDefinition): void { if ([block.stats, ...Object.values(block.enhancementStatsById ?? {})].some((values) => Object.values(values).some((value) => !Number.isFinite(value)))) throw new Error(`Invalid model block stats '${block.id}'.`); }
+function validateStats(block: ModelBlockDefinition): void {
+  const stats = [block.stats, ...Object.values(block.enhancementStatsById ?? {})];
+  if (stats.some((values) => Object.keys(values).length !== MODEL_BLOCK_STAT_KEYS.length
+    || MODEL_BLOCK_STAT_KEYS.some((key) => !Object.hasOwn(values, key) || !Number.isFinite(values[key])))) {
+    throw new Error(`Invalid model block stats '${block.id}'.`);
+  }
+}
 function reject(state: ModelGraphState, reason: string): ModelGraphResult { return { status: 'rejected', reason, state }; }

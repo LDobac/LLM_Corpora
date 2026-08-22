@@ -1,20 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { createCashState } from './Cash';
 import { advanceGeneralCustomers, createGeneralCustomerCatalog, createGeneralCustomerState, getGeneralCustomerDisplay, getGeneralCustomerServerDemandPerDay } from './CustomerOperations';
+import { createModelOperationsCatalog } from './ModelOperations';
 
 const catalog = createGeneralCustomerCatalog({
   basePromotion: 1,
   wordOfMouthPromotionPerCustomer: 0.1,
   acquisitionPerPromotionPerDay: 1,
-  qualityRetentionPerPointPerDay: 0.01,
   trustRetentionPerPointPerDay: 0.001,
   hallucinationChurnPerPointPerDay: 0.002,
-  generationSpeedRetentionPerPointPerDay: 0.002,
   contextWindowRetentionPerPointPerDay: 0.001,
   baseDailyChurnRate: 0.02,
   requestsPerCustomerPerDay: 1,
-  minimumModelServerLoad: 1,
-  fixedRevenuePerProcessedRequest: 3,
   capacityLimitedGrowthMultiplier: 0.5,
   initialTrust: 50,
   stableTrustPerGameHour: 0.1,
@@ -24,53 +21,92 @@ const catalog = createGeneralCustomerCatalog({
     { id: 'outage', minimumOverloadRatio: 0.5, minimumConsecutiveGameHours: 4, customerChurnRatePerDay: 0.2, trustChangePerGameHour: -3 },
   ],
 });
-const model = { quality: 2, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, serverLoad: 1 } as const;
+const operations = createModelOperationsCatalog({
+  baseRequestSalePrice: 2,
+  qualityRequestSalePricePerPoint: 0.5,
+  minimumRequestSalePrice: 1,
+  maximumRequestSalePrice: 25,
+  baseServerBurden: 0.6,
+  qualityServerBurdenPerPoint: 0.15,
+  hallucinationServerBurdenReductionPerPoint: 0.05,
+  generationSpeedServerBurdenReductionPerPoint: 0.05,
+  contextWindowServerBurdenPerPoint: 0.1,
+  minimumServerBurden: 0.25,
+  baseGenerationSpeedCapacityMultiplier: 0.9,
+  generationSpeedCapacityMultiplierPerPoint: 0.1,
+  minimumGenerationSpeedCapacityMultiplier: 0.25,
+  maximumGenerationSpeedCapacityMultiplier: 3,
+});
+const model = { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1 } as const;
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('general customer operations', () => {
-  it('projects current server demand from customer request demand and the serving model load', () => {
+  it('projects server demand from request volume, derived burden, and generation-speed processing', () => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
 
-    expect(getGeneralCustomerServerDemandPerDay(state, catalog, null)).toBe(0);
-    expect(getGeneralCustomerServerDemandPerDay(state, catalog, { ...model, serverLoad: 0.5 })).toBe(24);
-    expect(getGeneralCustomerServerDemandPerDay(state, catalog, { ...model, serverLoad: 2 })).toBe(48);
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, operations, null)).toBe(0);
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, operations, model)).toBeCloseTo(24);
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, operations, { ...model, contextWindow: 11 })).toBeCloseTo(48);
+    expect(getGeneralCustomerServerDemandPerDay(state, catalog, operations, { ...model, generationSpeed: 2 })).toBeLessThan(24);
+  });
+
+  it('applies demand-event multipliers to requests, processing, and revenue without directly changing acquisition', () => {
+    const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
+    const baseline = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 1_000, reservedServerCapacityPerDay: 0,
+    });
+    const surged = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 1_000, reservedServerCapacityPerDay: 0,
+      demandMultiplier: 2,
+    });
+
+    expect(baseline.state.lastDemandRequestsPerDay).toBe(24);
+    expect(surged.state.lastDemandRequestsPerDay).toBe(48);
+    expect(surged.state.lastProcessedRequestsPerDay).toBe(48);
+    expect(surged.state.lastRevenuePerDay).toBe(baseline.state.lastRevenuePerDay * 2);
+    expect(surged.state.customerCount).toBe(baseline.state.customerCount);
   });
 
   it('keeps customer demand and revenue absent until a representative model is serving', () => {
     const state = createGeneralCustomerState(catalog);
-    const result = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const result = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: null, serverCapacityPerDay: 15, reservedServerCapacityPerDay: 0,
     });
 
     expect(result).toEqual({ state, cash: createCashState(0) });
   });
 
-  it('uses only processed demand for fixed-price revenue and treats model server load as capacity consumption', () => {
+  it('uses derived processing capacity and quality-based price for processed-request revenue', () => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
-    const light = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const light = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
     });
-    const heavy = advanceGeneralCustomers(state, createCashState(0), catalog, {
-      date, elapsedGameHours: 24, serviceModel: { ...model, serverLoad: 2 }, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
+    const heavy = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 24, serviceModel: { ...model, contextWindow: 11 }, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
+    });
+    const premium = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 24, serviceModel: { ...model, quality: 4 }, serverCapacityPerDay: 1_000, reservedServerCapacityPerDay: 0,
     });
 
     expect(light.state.lastProcessedRequestsPerDay).toBe(24);
     expect(light.cash.current).toBe(72);
-    expect(heavy.state.lastProcessedRequestsPerDay).toBe(12);
+    expect(heavy.state.lastProcessedRequestsPerDay).toBeCloseTo(12);
     expect(heavy.state.lastUnprocessedRequestsPerDay).toBeGreaterThan(0);
-    expect(heavy.cash.current).toBe(36);
+    expect(heavy.cash.current).toBeCloseTo(36);
+    expect(premium.state.lastProcessedRequestsPerDay).toBe(24);
+    expect(premium.cash.current).toBe(96);
   });
 
   it('keeps one indefinitely retained end-of-tick customer snapshot per game date', () => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
-    const first = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const first = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
     });
-    const sameDay = advanceGeneralCustomers(first.state, first.cash, catalog, {
+    const sameDay = advanceGeneralCustomers(first.state, first.cash, catalog, operations, {
       date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
     });
     const nextDate = { year: 2026, month: 1, day: 4, weekday: 'sunday' } as const;
-    const nextDay = advanceGeneralCustomers(sameDay.state, sameDay.cash, catalog, {
+    const nextDay = advanceGeneralCustomers(sameDay.state, sameDay.cash, catalog, operations, {
       date: nextDate, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 24, reservedServerCapacityPerDay: 0,
     });
 
@@ -86,15 +122,42 @@ describe('general customer operations', () => {
     expect(nextDay.state.history[1]).toMatchObject({ date: nextDate, customerCount: nextDay.state.customerCount });
   });
 
+  it('keeps the latest 24 hourly demand samples without replacing the daily history', () => {
+    let state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
+    let cash = createCashState(0);
+
+    for (let hour = 0; hour < 26; hour += 1) {
+      const result = advanceGeneralCustomers(state, cash, catalog, operations, {
+        date: { ...date, day: hour < 24 ? 3 : 4, weekday: hour < 24 ? 'saturday' : 'sunday', hour: hour % 24 },
+        elapsedGameHours: 1,
+        serviceModel: model,
+        serverCapacityPerDay: hour % 2 === 0 ? 24 : 12,
+        reservedServerCapacityPerDay: 0,
+      });
+      state = result.state;
+      cash = result.cash;
+    }
+
+    expect(state.hourlyDemandHistory).toHaveLength(24);
+    expect(state.hourlyDemandHistory[0]?.dateTime).toMatchObject({ day: 3, hour: 2 });
+    expect(state.hourlyDemandHistory.at(-1)).toMatchObject({
+      dateTime: { day: 4, hour: 1 },
+      demandRequestsPerDay: expect.any(Number),
+      processedRequestsPerDay: expect.any(Number),
+      unprocessedRequestsPerDay: expect.any(Number),
+    });
+    expect(state.history).toHaveLength(2);
+  });
+
   it('slows but does not stop growth under capacity pressure and escalates overload only after data-defined duration', () => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 24 };
-    const first = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const first = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 12, reservedServerCapacityPerDay: 0,
     });
-    const delayed = advanceGeneralCustomers(first.state, first.cash, catalog, {
+    const delayed = advanceGeneralCustomers(first.state, first.cash, catalog, operations, {
       date, elapsedGameHours: 1, serviceModel: model, serverCapacityPerDay: 12, reservedServerCapacityPerDay: 0,
     });
-    const outage = advanceGeneralCustomers(delayed.state, delayed.cash, catalog, {
+    const outage = advanceGeneralCustomers(delayed.state, delayed.cash, catalog, operations, {
       date, elapsedGameHours: 2, serviceModel: model, serverCapacityPerDay: 12, reservedServerCapacityPerDay: 0,
     });
 
@@ -105,30 +168,32 @@ describe('general customer operations', () => {
     expect(outage.state.trust).toBeLessThan(first.state.trust);
   });
 
-  it('uses current model quality and trust as separate data-defined customer retention inputs', () => {
+  it('uses trust as a customer-retention input without using quality for churn', () => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 100 };
-    const lowTrust = advanceGeneralCustomers({ ...state, trust: 0 }, createCashState(0), catalog, {
+    const lowTrust = advanceGeneralCustomers({ ...state, trust: 0 }, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: { ...model, quality: 0 }, serverCapacityPerDay: 200, reservedServerCapacityPerDay: 0,
     });
-    const highQualityAndTrust = advanceGeneralCustomers({ ...state, trust: 100 }, createCashState(0), catalog, {
+    const highTrust = advanceGeneralCustomers({ ...state, trust: 100 }, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 24, serviceModel: { ...model, quality: 2 }, serverCapacityPerDay: 200, reservedServerCapacityPerDay: 0,
+    });
+    const highQuality = advanceGeneralCustomers({ ...state, trust: 0 }, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: { ...model, quality: 2 }, serverCapacityPerDay: 200, reservedServerCapacityPerDay: 0,
     });
 
-    expect(highQualityAndTrust.state.customerCount).toBeGreaterThan(lowTrust.state.customerCount);
-    expect(highQualityAndTrust.state.trust).toBeGreaterThan(100);
+    expect(highTrust.state.customerCount).toBeGreaterThan(lowTrust.state.customerCount);
+    expect(highQuality.state.customerCount).toBe(lowTrust.state.customerCount);
+    expect(highTrust.state.trust).toBeGreaterThan(100);
   });
 
   it.each([
-    ['quality', { quality: 2 }],
     ['hallucination rate', { hallucinationRate: -3 }],
-    ['generation speed', { generationSpeed: 3 }],
     ['context window', { contextWindow: 4 }],
   ] as const)('improves customer retention when only model %s improves', (_label, improvement) => {
     const state = { ...createGeneralCustomerState(catalog), customerCount: 100, trust: 0 };
-    const baseline = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const baseline = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: { ...model, quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }, serverCapacityPerDay: 200, reservedServerCapacityPerDay: 0,
     });
-    const improved = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const improved = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: { ...model, quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, ...improvement }, serverCapacityPerDay: 200, reservedServerCapacityPerDay: 0,
     });
 
@@ -136,8 +201,22 @@ describe('general customer operations', () => {
   });
 
   it.each([
+    ['quality', { quality: 3 }],
+    ['generation speed', { generationSpeed: 3 }],
+  ] as const)('does not change customer retention when only model %s improves', (_label, improvement) => {
+    const state = { ...createGeneralCustomerState(catalog), customerCount: 100, trust: 0 };
+    const baseline = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 24, serviceModel: { ...model, quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0 }, serverCapacityPerDay: 1_000, reservedServerCapacityPerDay: 0,
+    });
+    const improved = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
+      date, elapsedGameHours: 24, serviceModel: { ...model, quality: 0, hallucinationRate: 0, generationSpeed: 0, contextWindow: 0, ...improvement }, serverCapacityPerDay: 1_000, reservedServerCapacityPerDay: 0,
+    });
+
+    expect(improved.state.customerCount).toBe(baseline.state.customerCount);
+  });
+
+  it.each([
     ['hallucinationChurnPerPointPerDay', -0.001],
-    ['generationSpeedRetentionPerPointPerDay', Number.POSITIVE_INFINITY],
     ['contextWindowRetentionPerPointPerDay', Number.NaN],
   ] as const)('rejects an invalid %s balance value', (key, value) => {
     expect(() => createGeneralCustomerCatalog({ ...catalog, [key]: value })).toThrow('Invalid customer balance');
@@ -154,10 +233,10 @@ describe('general customer operations', () => {
 
   it('applies a campaign bonus only while it is supplied by the campaign system', () => {
     const state = createGeneralCustomerState(catalog);
-    const withoutCampaign = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const withoutCampaign = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: model, serverCapacityPerDay: 15, reservedServerCapacityPerDay: 0,
     });
-    const withCampaign = advanceGeneralCustomers(state, createCashState(0), catalog, {
+    const withCampaign = advanceGeneralCustomers(state, createCashState(0), catalog, operations, {
       date, elapsedGameHours: 24, serviceModel: model, serverCapacityPerDay: 15, reservedServerCapacityPerDay: 0, campaignPromotionBonus: 2,
     });
 

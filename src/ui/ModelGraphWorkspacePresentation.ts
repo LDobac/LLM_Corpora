@@ -1,5 +1,5 @@
 import { GAME_TEXT } from '../game/content/GameText';
-import type { ModelApplyDisabledReason, ModelBlockDefinition } from '../game/domain/ModelGraph';
+import type { ModelApplyDisabledReason, ModelBlockDefinition, ModelPerformanceDisplay } from '../game/domain/ModelGraph';
 import { getClippedLocalRectangle, type LocalRectangle, type ViewportRectangle } from './ViewportClipping';
 
 export interface ModelGraphRectangle {
@@ -46,6 +46,10 @@ export const MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING = 10;
 export const MODEL_GRAPH_LIBRARY_CONTENT_TOP = 58;
 export const MODEL_GRAPH_LIBRARY_CONTENT_BOTTOM_PADDING = 10;
 export const MODEL_GRAPH_LIBRARY_CARD_HEIGHT = 52;
+export const MODEL_STAT_TOOLTIP_SIZE = { width: 250, height: 72 } as const;
+export const MODEL_STAT_TOOLTIP_GAP = 8;
+
+export type ModelStatKey = keyof ModelPerformanceDisplay;
 
 const MAIN_NODE_LAYOUTS: readonly Omit<ModelGraphMainNodeLayout, 'ports'>[] = [
   { slotId: 'input-representation', x: 120, y: 210, width: 184, height: 118 },
@@ -127,6 +131,10 @@ export function getModelGraphLibrarySelectionAfterCanvasGesture<T extends string
   return !hasPanned && isModelGraphCanvasClick(start, end) ? null : currentSelection;
 }
 
+export function getModelGraphLibrarySubtitle(hasSelectedMainSlot: boolean): string | null {
+  return hasSelectedMainSlot ? null : '카드를 캔버스로 드래그하세요';
+}
+
 export function createModelApplyAlertPresentation(reason: ModelApplyDisabledReason) {
   return {
     title: GAME_TEXT.workspace.modelApplyAlertTitle,
@@ -158,6 +166,33 @@ export function getModelStatDeltaPresentation(delta: number): {
   if (value > 0) return { text: `+${value}`, tone: 'positive' };
   if (value < 0) return { text: String(value), tone: 'negative' };
   return { text: '±0', tone: 'neutral' };
+}
+
+export function createModelStatTooltipPresentation(stat: ModelStatKey): {
+  readonly title: string;
+  readonly description: string;
+  readonly direction: string;
+} {
+  const titleByStat: Readonly<Record<ModelStatKey, string>> = {
+    quality: GAME_TEXT.research.quality,
+    hallucinationRate: GAME_TEXT.research.hallucinationRate,
+    generationSpeed: GAME_TEXT.research.generationSpeed,
+    contextWindow: GAME_TEXT.research.contextWindow,
+    serverBurden: GAME_TEXT.research.serverBurden,
+  };
+  return { title: titleByStat[stat], ...GAME_TEXT.workspace.modelStatDescriptions[stat] };
+}
+
+export function getModelStatTooltipLayout(anchorX: number, statusBar: ModelGraphRectangle) {
+  return {
+    x: clamp(
+      anchorX - MODEL_STAT_TOOLTIP_SIZE.width / 2,
+      statusBar.x,
+      statusBar.x + statusBar.width - MODEL_STAT_TOOLTIP_SIZE.width,
+    ),
+    y: statusBar.y - MODEL_STAT_TOOLTIP_GAP - MODEL_STAT_TOOLTIP_SIZE.height,
+    ...MODEL_STAT_TOOLTIP_SIZE,
+  } as const;
 }
 
 export function createModelGraphCableGeometry(from: ModelGraphPoint, to: ModelGraphPoint): {

@@ -1,7 +1,8 @@
 import type { GeneralCustomerDisplay } from '../game/domain/CustomerOperations';
+import type { HourlyGeneralCustomerDemandHistoryEntry } from '../game/domain/CustomerOperations';
+import { createCustomerDemandChartPresentation, type CustomerDemandChartPresentation } from './CustomerDemandChartPresentation';
 
 export type CustomerStatusInteractionTarget = 'base' | 'details';
-export type CustomerStatusDetailGroup = 'traffic' | 'stability';
 export type CustomerServerUsageTone = 'safe' | 'warning' | 'danger';
 
 export const CUSTOMER_SERVER_USAGE_THRESHOLDS = {
@@ -40,24 +41,9 @@ export interface CustomerStatusPointerTargets {
   readonly detailsHovered: boolean;
 }
 
-export type CustomerStatusDetailRowId =
-  | 'demand'
-  | 'processed'
-  | 'unprocessed'
-  | 'revenue'
-  | 'trust'
-  | 'overload-stage'
-  | 'overload-hours';
-
-export interface CustomerStatusDetailRowPresentation {
-  readonly id: CustomerStatusDetailRowId;
-  readonly group: CustomerStatusDetailGroup;
-  readonly label: string;
-  readonly value: string;
-}
-
 export interface CustomerStatusPresentationInput {
   readonly display: GeneralCustomerDisplay;
+  readonly hourlyDemandHistory?: readonly HourlyGeneralCustomerDemandHistoryEntry[];
   readonly serverDemandPerDay: number;
   readonly availableServerCapacityPerDay: number;
   readonly interaction: CustomerStatusInteractionState;
@@ -80,7 +66,12 @@ export interface CustomerStatusPresentation {
   readonly details: {
     readonly visible: boolean;
     readonly title: '고객 현황';
-    readonly rows: readonly CustomerStatusDetailRowPresentation[];
+    readonly chart: CustomerDemandChartPresentation;
+    readonly summary: {
+      readonly revenue: string;
+      readonly trust: string;
+      readonly overload: string;
+    };
   };
 }
 
@@ -152,7 +143,14 @@ export function createCustomerStatusPresentation(
     details: {
       visible: isCustomerStatusDetailsVisible(input.interaction),
       title: '고객 현황',
-      rows: createDetailRows(input.display),
+      chart: createCustomerDemandChartPresentation(input.hourlyDemandHistory ?? []),
+      summary: {
+        revenue: `매출 ${formatNumber(input.display.revenuePerDay, 1)} C/일`,
+        trust: `신뢰도 ${formatNumber(input.display.trust, 1)}`,
+        overload: input.display.overloadStage === 'normal'
+          ? '과부하 정상'
+          : `과부하 ${formatNumber(input.display.overloadConsecutiveGameHours, 1)}시간`,
+      },
     },
   };
 }
@@ -184,18 +182,6 @@ function createCustomerServerUsagePresentation(
       ),
     ),
   };
-}
-
-function createDetailRows(display: GeneralCustomerDisplay): readonly CustomerStatusDetailRowPresentation[] {
-  return [
-    { id: 'demand', group: 'traffic', label: '요청 수요', value: `${formatNumber(display.demandRequestsPerDay, 1)}/일` },
-    { id: 'processed', group: 'traffic', label: '처리 요청', value: `${formatNumber(display.processedRequestsPerDay, 1)}/일` },
-    { id: 'unprocessed', group: 'traffic', label: '미처리 요청', value: `${formatNumber(display.unprocessedRequestsPerDay, 1)}/일` },
-    { id: 'revenue', group: 'traffic', label: '일 매출', value: `${formatNumber(display.revenuePerDay, 1)} C/일` },
-    { id: 'trust', group: 'stability', label: '신뢰도', value: formatNumber(display.trust, 1) },
-    { id: 'overload-stage', group: 'stability', label: '과부하 단계', value: display.overloadStage === 'normal' ? '정상' : '과부하' },
-    { id: 'overload-hours', group: 'stability', label: '과부하 누적', value: `${formatNumber(display.overloadConsecutiveGameHours, 1)}시간` },
-  ];
 }
 
 function getVerticalBridge(

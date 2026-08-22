@@ -36,7 +36,6 @@ export interface WorkforceCatalog {
   readonly researcherIdentities: readonly ResearcherIdentityDefinition[];
   readonly researcherAppearanceProfiles: readonly ResearcherAppearanceProfileDefinition[];
   readonly candidateCount: number;
-  readonly guaranteedInitialCandidateRanks: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
   readonly ranksByRank: Readonly<Record<ResearcherRank, ResearcherRankDefinition>>;
 }
@@ -91,7 +90,6 @@ export function createWorkforceCatalog(input: {
   readonly researcherIdentities?: readonly ResearcherIdentityDefinition[];
   readonly researcherAppearanceProfiles?: readonly ResearcherAppearanceProfileDefinition[];
   readonly candidateCount: number;
-  readonly guaranteedInitialCandidateRanks?: readonly ResearcherRank[];
   readonly rerollCooldownGameHours: number;
   readonly ranks: readonly ResearcherRankDefinition[];
 }, costs: CostCatalog): WorkforceCatalog {
@@ -114,11 +112,6 @@ export function createWorkforceCatalog(input: {
   }
   if (researcherIdentities.some((identity) => !researcherAppearanceProfiles.some((profile) => profile.gender === identity.gender))) {
     throw new Error('Every researcher identity gender requires a compatible appearance profile.');
-  }
-  const guaranteedInitialCandidateRanks = [...(input.guaranteedInitialCandidateRanks ?? [])];
-  if (guaranteedInitialCandidateRanks.length > input.candidateCount
-    || guaranteedInitialCandidateRanks.some((rank) => !Number.isInteger(rank) || rank < 1 || rank > 5)) {
-    throw new Error('Invalid guaranteed initial candidate ranks.');
   }
   const ranksByRank = {} as Record<ResearcherRank, ResearcherRankDefinition>;
   for (const definition of input.ranks) {
@@ -143,18 +136,25 @@ export function createWorkforceCatalog(input: {
     researcherIdentities: Object.freeze(researcherIdentities.map((identity) => Object.freeze(identity))),
     researcherAppearanceProfiles: Object.freeze(researcherAppearanceProfiles.map((profile) => Object.freeze(profile))),
     candidateCount: input.candidateCount,
-    guaranteedInitialCandidateRanks: Object.freeze(guaranteedInitialCandidateRanks),
     rerollCooldownGameHours: input.rerollCooldownGameHours,
     ranksByRank: Object.freeze(ranksByRank),
   });
 }
 
-export function createWorkforceState(catalog: WorkforceCatalog, random: () => number): WorkforceState {
+export function createWorkforceState(
+  catalog: WorkforceCatalog,
+  random: () => number,
+  guidedInitialCandidateRanks: readonly ResearcherRank[] = [],
+): WorkforceState {
+  if (guidedInitialCandidateRanks.length > catalog.candidateCount
+    || guidedInitialCandidateRanks.some((rank) => !Number.isInteger(rank) || rank < 1 || rank > 5)) {
+    throw new Error('Invalid guided initial candidate ranks.');
+  }
   return {
     founder: { id: 'founder', researchPower: catalog.founderResearchPower, ...catalog.founderIdentity },
     researchers: [],
     recruitment: {
-      candidates: generateCandidates(catalog, 0, random, catalog.guaranteedInitialCandidateRanks),
+      candidates: generateCandidates(catalog, 0, random, catalog.candidateCount, guidedInitialCandidateRanks),
       nextRerollAtElapsedGameHours: catalog.rerollCooldownGameHours,
       nextCandidateSequence: catalog.candidateCount,
     },
@@ -173,7 +173,7 @@ export function rerollRecruitmentCandidates(
     state: {
       ...state,
       recruitment: {
-        candidates: generateCandidates(catalog, state.recruitment.nextCandidateSequence, random),
+        candidates: generateCandidates(catalog, state.recruitment.nextCandidateSequence, random, catalog.candidateCount),
         nextRerollAtElapsedGameHours: elapsedGameHours + catalog.rerollCooldownGameHours,
         nextCandidateSequence: state.recruitment.nextCandidateSequence + catalog.candidateCount,
       },
@@ -188,6 +188,7 @@ export function hireResearcher(
   facilities: FacilityManagementState,
   facilityCatalog: FacilityCatalog,
   command: { readonly candidateId: string; readonly researcherId: string; readonly date: GameDate },
+  random: () => number,
 ): WorkforceCashResult {
   if (catalog.costs !== facilityCatalog.costs) return rejectCash(state, cash, 'cost-catalog-mismatch');
   const candidate = state.recruitment.candidates.find((item) => item.id === command.candidateId);
@@ -196,6 +197,9 @@ export function hireResearcher(
   if (state.researchers.length >= getResearcherHiringCapacity(facilities, facilityCatalog)) return rejectCash(state, cash, 'researcher-hiring-capacity-reached');
   const expense = attemptContentExpense(cash, catalog.costs, { date: command.date, reason: CashChangeReason.Hiring, contentId: candidate.hiringCostContentId });
   if (expense.status === 'rejected') return { ...expense, state };
+  const remainingCandidates = state.recruitment.candidates.filter((item) => item.id !== candidate.id);
+  const replacementCount = Math.max(0, catalog.candidateCount - remainingCandidates.length);
+  const replacements = generateCandidates(catalog, state.recruitment.nextCandidateSequence, random, replacementCount);
   return {
     status: 'success',
     cash: expense.cash,
@@ -210,7 +214,11 @@ export function hireResearcher(
         monthlySalary: candidate.monthlySalary,
         assignment: null,
       }],
-      recruitment: { ...state.recruitment, candidates: state.recruitment.candidates.filter((item) => item.id !== candidate.id) },
+      recruitment: {
+        ...state.recruitment,
+        candidates: [...remainingCandidates, ...replacements],
+        nextCandidateSequence: state.recruitment.nextCandidateSequence + replacementCount,
+      },
     },
   };
 }
@@ -234,9 +242,18 @@ export function assignResearcherToSeat(
   const researcher = state.researchers.find((item) => item.id === command.researcherId);
   if (researcher === undefined) return reject(state, 'unknown-researcher');
   if (researcher.assignment !== null) return reject(state, 'researcher-already-assigned');
-  if (state.researchers.some((item) => item.assignment?.seatItemId === command.seatItemId)) return reject(state, 'research-seat-already-assigned');
   if (findPlacedWorkforceItem(facilities, catalog, command.seatItemId)?.definition.workforceEffect?.type !== 'research-seat') return reject(state, 'invalid-research-seat');
-  return { status: 'success', state: { ...state, researchers: state.researchers.map((item) => item.id === researcher.id ? { ...item, assignment: { seatItemId: command.seatItemId } } : item) } };
+  return {
+    status: 'success',
+    state: {
+      ...state,
+      researchers: state.researchers.map((item) => {
+        if (item.id === researcher.id) return { ...item, assignment: { seatItemId: command.seatItemId } };
+        if (item.assignment?.seatItemId === command.seatItemId) return { ...item, assignment: null };
+        return item;
+      }),
+    },
+  };
 }
 
 export function unassignResearchersFromSeatItems(state: WorkforceState, seatItemIds: readonly string[]): WorkforceState {
@@ -277,10 +294,11 @@ function generateCandidates(
   catalog: WorkforceCatalog,
   sequence: number,
   random: () => number,
+  count: number,
   guaranteedRanks: readonly ResearcherRank[] = [],
 ): readonly RecruitmentCandidate[] {
   const ranks = Object.values(catalog.ranksByRank).sort((left, right) => left.rank - right.rank);
-  return Array.from({ length: catalog.candidateCount }, (_, index) => {
+  return Array.from({ length: count }, (_, index) => {
     const identity = catalog.researcherIdentities[(sequence + index) % catalog.researcherIdentities.length]!;
     const guaranteedRank = guaranteedRanks[index];
     const rank = guaranteedRank === undefined

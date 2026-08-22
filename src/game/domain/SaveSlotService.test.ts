@@ -4,6 +4,7 @@ import { createCashState } from './Cash';
 import { createNewGameInSlot, deleteGameFromSlot, listSaveSlots, loadGameFromSlot } from './SaveSlotService';
 import { createFixedDomainDependencies } from '../testing/builders';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
+import { DEFAULT_PLAYER_SETTINGS } from './PlayerSettings';
 
 const dependencies = createFixedDomainDependencies({ now: 1000 });
 
@@ -156,7 +157,7 @@ describe('player-wide tutorial settings', () => {
 
     expect(first).toEqual({ ok: true, state: expect.objectContaining({ tutorial: { status: 'pending' } }) });
     expect(second).toEqual({ ok: true, state: expect.objectContaining({ tutorial: { status: 'not-shown' } }) });
-    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true });
     expect(await loadGameFromSlot(repository, 'slot-1')).toEqual(expect.objectContaining({
       ok: true,
       state: expect.objectContaining({ tutorial: { status: 'pending' } }),
@@ -165,7 +166,7 @@ describe('player-wide tutorial settings', () => {
 
   it('keeps tutorial completion outside the save slot and suppresses a new tutorial', async () => {
     const repository = new InMemorySaveRepository();
-    await repository.savePlayerSettings({ tutorialCompleted: true });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true });
 
     const result = await createNewGameInSlot(repository, 'slot-1', dependencies);
 
@@ -175,13 +176,13 @@ describe('player-wide tutorial settings', () => {
         tutorial: { status: 'not-shown' },
       }),
     });
-    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true });
     expect(await repository.loadSlot('slot-1')).not.toHaveProperty('playerSettings');
   });
 
   it('preserves a skipped tutorial in its game independently of the consumed global setting', async () => {
     const repository = new InMemorySaveRepository();
-    await repository.savePlayerSettings({ tutorialCompleted: true });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true });
     await repository.saveSlot(
       'slot-1',
       { ...createInitialGameState(), tutorial: { status: 'skipped' } },
@@ -193,6 +194,6 @@ describe('player-wide tutorial settings', () => {
       state: expect.objectContaining({ tutorial: { status: 'skipped' } }),
       lastSavedAt: 1000,
     });
-    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true });
   });
 });

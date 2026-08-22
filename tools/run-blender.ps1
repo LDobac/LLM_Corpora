@@ -17,12 +17,16 @@ New-Item -ItemType Directory -Force -Path $cacheRoot | Out-Null
 
 $previousHome = $env:HOME
 $previousXdgCacheHome = $env:XDG_CACHE_HOME
+$locationPushed = $false
 
 try {
     # Blender's legacy thumbnail code can fall back to a malformed relative home
-    # directory when HOME is absent in non-interactive Windows processes.
+    # directory when HOME is absent in non-interactive Windows processes. Keep
+    # both its environment roots and its relative-path fallback outside the repo.
     $env:HOME = $cacheRoot
     $env:XDG_CACHE_HOME = $cacheRoot
+    Push-Location -LiteralPath $cacheRoot
+    $locationPushed = $true
 
     & $resolvedBlender --background --python $resolvedScript -- @AdditionalArguments
     if ($LASTEXITCODE -ne 0) {
@@ -30,6 +34,9 @@ try {
     }
 }
 finally {
+    if ($locationPushed) {
+        Pop-Location
+    }
     $env:HOME = $previousHome
     $env:XDG_CACHE_HOME = $previousXdgCacheHome
 }

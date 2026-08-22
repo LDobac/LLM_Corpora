@@ -66,9 +66,8 @@ describe('overlay UI presentation', () => {
     ]);
   });
 
-  it('keeps only server and facility as icon-only bottom inventory actions', () => {
+  it('keeps facility as the only bottom inventory action', () => {
     expect(BOTTOM_MENU_ITEMS).toEqual([
-      { id: 'servers', label: '서버', icon: 'server-rack' },
       { id: 'facility', label: '시설', icon: 'building' },
     ]);
   });
@@ -78,35 +77,30 @@ describe('overlay UI presentation', () => {
     const research = getWorkspaceLayoutForMenu(chrome, 'research');
     const model = getWorkspaceLayoutForMenu(chrome, 'model');
     const finance = getWorkspaceLayoutForMenu(chrome, 'finance');
-    const servers = getWorkspaceLayoutForMenu(chrome, 'servers');
     const facility = getWorkspaceLayoutForMenu(chrome, 'facility');
 
     expect(research.workspace).toEqual(chrome.workspace);
     expect(finance.workspace).toEqual(chrome.workspace);
     expect(research.viewport).toEqual({ top: 218, bottom: 622, height: 404, contentStart: 234 });
     expect(model.viewport).toEqual({ top: 146, bottom: 622, height: 476, contentStart: 162 });
-    expect(servers.workspace).toMatchObject({ x: 72, y: 352, width: 1198, height: 356, bottom: 708 });
-    expect(servers.viewport).toEqual({ top: 392, bottom: 634, height: 242, contentStart: 408 });
-    expect(facility).toEqual(servers);
+    expect(facility.workspace).toMatchObject({ x: 72, y: 352, width: 1198, height: 356, bottom: 708 });
+    expect(facility.viewport).toEqual({ top: 392, bottom: 634, height: 242, contentStart: 408 });
   });
 
   it('wraps bottom icons in a workspace-colored rounded surface only while a bottom workspace is open', () => {
     const chrome = getOverlayChromeLayout(1280, 720);
 
-    expect(getBottomDockSurfaceLayout(chrome, false, 'servers')).toBeNull();
+    expect(getBottomDockSurfaceLayout(chrome, false, 'facility')).toBeNull();
     expect(getBottomDockSurfaceLayout(chrome, true, 'research')).toBeNull();
-    expect(getBottomDockSurfaceLayout(chrome, true, 'servers')).toMatchObject({
-      x: 573,
+    expect(getBottomDockSurfaceLayout(chrome, true, 'facility')).toMatchObject({
+      x: 605,
       y: 646,
-      width: 134,
+      width: 70,
       height: 62,
       bottom: 708,
     });
-    expect(getBottomDockSurfaceLayout(chrome, true, 'facility')).toEqual(
-      getBottomDockSurfaceLayout(chrome, true, 'servers'),
-    );
-    expect(getBottomDockSurfaceLayout(chrome, true, 'servers')!.top)
-      .toBeLessThan(getWorkspaceLayoutForMenu(chrome, 'servers').workspace.bottom);
+    expect(getBottomDockSurfaceLayout(chrome, true, 'facility')!.top)
+      .toBeLessThan(getWorkspaceLayoutForMenu(chrome, 'facility').workspace.bottom);
   });
 
   it('centers every bottom-tab label directly below its icon', () => {
@@ -154,8 +148,8 @@ describe('overlay UI presentation', () => {
 
   it('routes world selections to the Workspace that owns their actions', () => {
     expect(getManagementTabForOfficeSelection('overview', { researcherId: 'researcher-1' })).toBe('staff');
-    expect(getManagementTabForOfficeSelection('overview', { item: { kind: 'server-rack' } })).toBe('servers');
-    expect(getManagementTabForOfficeSelection('overview', { item: { kind: 'furniture', workforceEffectType: 'research-seat' } })).toBe('staff');
+    expect(getManagementTabForOfficeSelection('overview', { item: { kind: 'server-rack' } })).toBe('facility');
+    expect(getManagementTabForOfficeSelection('overview', { item: { kind: 'furniture', workforceEffectType: 'research-seat' } })).toBe('facility');
     expect(getManagementTabForOfficeSelection('overview', { item: { kind: 'furniture' } })).toBe('facility');
     expect(getManagementTabForOfficeSelection('overview', {})).toBe('overview');
   });
@@ -209,7 +203,7 @@ describe('overlay UI presentation', () => {
       overloadStage: 'normal',
       overloadConsecutiveGameHours: 0,
     };
-    const servicePerformance = { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverLoad: 1 };
+    const servicePerformance = { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverBurden: 1 };
 
     expect(createStatusBarInputFromDisplayModel({
       dateTime: { year: 2026, month: 1, day: 3, hour: 9 },
@@ -222,8 +216,8 @@ describe('overlay UI presentation', () => {
         generalCustomerDemandPerDay: 20,
       },
       model: {
-        editing: { performance: { quality: 99, hallucinationRate: 99, generationSpeed: 99, contextWindow: 99, serverLoad: 99 } },
-        maximumPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverLoad: 8 },
+        editing: { performance: { quality: 99, hallucinationRate: 99, generationSpeed: 99, contextWindow: 99, serverBurden: 99 } },
+        maximumPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverBurden: 8 },
         service: { performance: servicePerformance },
       },
       customers,
@@ -236,7 +230,7 @@ describe('overlay UI presentation', () => {
       researcherCount: 2,
       hiringCapacity: 4,
       serviceModelPerformance: servicePerformance,
-      maximumModelPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverLoad: 8 },
+      maximumModelPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverBurden: 8 },
       customers,
     });
   });
@@ -250,8 +244,8 @@ describe('overlay UI presentation', () => {
       customerServerDemandPerDay: 20,
       researcherCount: 3,
       hiringCapacity: 8,
-      serviceModelPerformance: { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverLoad: 1 },
-      maximumModelPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverLoad: 8 },
+      serviceModelPerformance: { quality: 2, hallucinationRate: -1, generationSpeed: 1, contextWindow: 1, serverBurden: 1 },
+      maximumModelPerformance: { quality: 20, hallucinationRate: 10, generationSpeed: 12, contextWindow: 16, serverBurden: 8 },
       customers: {
         basePromotion: 1,
         wordOfMouthPromotion: 0.02,
@@ -274,7 +268,7 @@ describe('overlay UI presentation', () => {
       ['자금', '1,500 C'],
     ]);
     expect(presentation.model).toMatchObject({
-      label: '모델 · 부 1',
+      label: '모델 · 부담 1',
       primaryLine: '품 2 · 환 -1',
       secondaryLine: '속 1 · 문 1',
     });
@@ -333,7 +327,7 @@ describe('overlay UI presentation', () => {
     const customerX = 190 + 204 + 68;
     expect(STATUS_BAR_CUSTOMER_BASE_BOUNDS).toEqual({ x: customerX, y: 10, width: 204, height: 60 });
     expect(CUSTOMER_SERVER_USAGE_BAR_LAYOUT).toEqual({ left: customerX + 30, width: 158, centerY: 53, height: 8 });
-    expect(CUSTOMER_STATUS_DETAILS_BOUNDS).toEqual({ x: customerX, y: 76, width: 366, height: 146 });
+    expect(CUSTOMER_STATUS_DETAILS_BOUNDS).toEqual({ x: customerX, y: 76, width: 544, height: 270 });
     expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x).toBe(STATUS_BAR_CUSTOMER_BASE_BOUNDS.x);
     expect(CUSTOMER_STATUS_DETAILS_BOUNDS.y).toBe(STATUS_BAR_CUSTOMER_BASE_BOUNDS.y + STATUS_BAR_CUSTOMER_BASE_BOUNDS.height + 6);
     expect(CUSTOMER_STATUS_DETAILS_BOUNDS.x + CUSTOMER_STATUS_DETAILS_BOUNDS.width).toBeLessThanOrEqual(1_280);

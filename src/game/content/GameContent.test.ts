@@ -208,4 +208,19 @@ describe('createGameContent', () => {
 
     expect(createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog }).researchCatalog).toBe(researchCatalog);
   });
+
+  it('rejects a public demand event whose SNS author has no character appearance', () => {
+    const first = INITIAL_GAME_CONTENT.demandEventCatalog.publicEvents[0]!;
+    const demandEventCatalog = {
+      ...INITIAL_GAME_CONTENT.demandEventCatalog,
+      publicEvents: [{
+        ...first,
+        socialPost: { ...first.socialPost, appearanceProfileId: 'missing-profile' },
+      }],
+    };
+
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, demandEventCatalog })).toThrow(
+      `Unknown demand event appearance '${first.id}:missing-profile'`,
+    );
+  });
 });

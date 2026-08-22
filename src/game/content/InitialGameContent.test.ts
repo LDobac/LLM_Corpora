@@ -8,9 +8,11 @@ import characterAppearanceManifestRaw from '../../../public/assets/runtime/chara
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
   INITIAL_COST_CATALOG,
+  INITIAL_DEMAND_EVENT_CATALOG,
   INITIAL_FACILITY_CATALOG,
   INITIAL_LOAN_CATALOG,
   INITIAL_MODEL_BLOCK_CATALOG,
+  INITIAL_MODEL_OPERATIONS_CATALOG,
   INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   INITIAL_RESEARCH_CATALOG,
   INITIAL_SERVER_CATALOG,
@@ -22,8 +24,47 @@ import {
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('initial game content', () => {
+  it('stores four direct model stats and keeps operating coefficients independently tunable', () => {
+    expect(Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById).every((block) => (
+      Object.keys(block.stats).sort().join(',') === 'contextWindow,generationSpeed,hallucinationRate,quality'
+      && Object.values(block.enhancementStatsById ?? {}).every((stats) => !('serverLoad' in stats))
+    ))).toBe(true);
+    expect(INITIAL_MODEL_OPERATIONS_CATALOG).toMatchObject({
+      baseRequestSalePrice: 2,
+      qualityRequestSalePricePerPoint: 0.5,
+      baseServerBurden: 0.6,
+      minimumServerBurden: 0.25,
+      baseGenerationSpeedCapacityMultiplier: 0.9,
+      generationSpeedCapacityMultiplierPerPoint: 0.1,
+    });
+  });
+
   it('starts the first-game tutorial after a 2.5-second observation delay', () => {
     expect(INITIAL_TUTORIAL_DEFINITION.startDelayMilliseconds).toBe(2_500);
+  });
+
+  it('keeps hidden daily demand bands and immediate public-event effects in tunable content', () => {
+    expect(INITIAL_DEMAND_EVENT_CATALOG).toMatchObject({
+      initialPublicEventDelayGameHours: 72,
+      publicEventCooldownGameHours: 120,
+      historyLimit: 120,
+      dailyDemandBands: [
+        { id: 'dawn', startHourInclusive: 0, endHourExclusive: 6, demandMultiplier: 0.6 },
+        { id: 'work-hours', startHourInclusive: 9, endHourExclusive: 18, demandMultiplier: 1.35 },
+      ],
+    });
+    expect(INITIAL_DEMAND_EVENT_CATALOG.publicEvents.map((event) => event.id)).toEqual([
+      'viral-work-trend',
+      'digital-detox-wave',
+    ]);
+    expect(INITIAL_DEMAND_EVENT_CATALOG.publicEvents.map((event) => event.demandMultiplier)).toEqual([2, 0.5]);
+    expect(INITIAL_DEMAND_EVENT_CATALOG.publicEvents.every((event) => (
+      event.label.trim() !== ''
+      && event.durationGameHours > 0
+      && event.socialPost.handle.startsWith('@')
+      && event.socialPost.body.trim() !== ''
+      && event.socialPost.appearanceProfileId.startsWith('researcher-')
+    ))).toBe(true);
   });
 
   it('keeps six facilities, four racks, and nine servers connected through data definitions', () => {
@@ -69,7 +110,7 @@ describe('initial game content', () => {
       && serverItems.some((item) => item.id === server.definitionId))).toBe(true);
   });
 
-  it('keeps seven campaigns with their tunable costs, durations, and bonuses in data', () => {
+  it('keeps seven campaigns with a shared seven-day duration and tunable weekly costs and bonuses', () => {
     const campaigns = INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns;
 
     expect(campaigns).toHaveLength(7);
@@ -79,7 +120,7 @@ describe('initial game content', () => {
       'singularity-preview',
     ]));
     expect(campaigns.every((campaign) => campaign.label.trim() !== ''
-      && campaign.durationGameHours > 0
+      && campaign.durationGameHours === 168
       && campaign.promotionBonus > 0
       && INITIAL_PROMOTION_CAMPAIGN_CATALOG.costs.amountsByContentId[campaign.costContentId] !== undefined)).toBe(true);
   });
@@ -120,8 +161,9 @@ describe('initial game content', () => {
       && definition.monthlySalary.min > 0
       && definition.monthlySalary.max >= definition.monthlySalary.min
       && INITIAL_WORKFORCE_CATALOG.costs.amountsByContentId[definition.hiringCostContentId] !== undefined)).toBe(true);
-    expect(INITIAL_WORKFORCE_CATALOG.guaranteedInitialCandidateRanks).toEqual([1]);
     expect(createWorkforceState(INITIAL_WORKFORCE_CATALOG, () => 0.999999).recruitment.candidates
+      .map((candidate) => candidate.rank)).toEqual([5, 5, 5]);
+    expect(createWorkforceState(INITIAL_WORKFORCE_CATALOG, () => 0.999999, [INITIAL_TUTORIAL_DEFINITION.researcherRank]).recruitment.candidates
       .map((candidate) => candidate.rank)).toEqual([1, 5, 5]);
   });
 
@@ -396,7 +438,7 @@ describe('initial game content', () => {
     const research = advanceResearch(started.state, INITIAL_RESEARCH_CATALOG, {
       elapsedGameHours: 24, totalResearchPower: 1, reservedForContracts: 0,
     });
-    const display = getModelGraphDisplay(createModelGraphState(), research, INITIAL_MODEL_BLOCK_CATALOG);
+    const display = getModelGraphDisplay(createModelGraphState(), research, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_MODEL_OPERATIONS_CATALOG);
 
     expect(INITIAL_RESEARCH_CATALOG.definitionsById['tutorial-basic']).toMatchObject({ requiredResearchPoints: 24 });
     expect(display.availableBlocks.map((block) => block.id)).toEqual(['starter-input', 'starter-core', 'starter-output']);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGameContent } from '../content/GameContent';
 import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createInitialGameState } from './GameState';
+import { DEFAULT_PLAYER_SETTINGS } from './PlayerSettings';
 
 describe('createInitialGameState', () => {
   it('creates a serializable company with the approved starting resources', () => {
@@ -42,11 +43,18 @@ describe('createInitialGameState', () => {
         customerCount: 0,
         trust: 50,
         history: [],
+        hourlyDemandHistory: [],
         overload: { consecutiveGameHours: 0, stage: 'normal' },
         lastDemandRequestsPerDay: 0,
         lastProcessedRequestsPerDay: 0,
         lastUnprocessedRequestsPerDay: 0,
         lastRevenuePerDay: 0,
+      },
+      demandEvents: {
+        activePublicEvent: null,
+        remainingGameHoursUntilNextPublicEvent: 72,
+        nextPublicEventSequence: 0,
+        history: [],
       },
       promotionCampaign: { activeCampaign: null },
       companyContracts: {
@@ -91,11 +99,17 @@ describe('createInitialGameState', () => {
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 
-  it('applies the configured initial rank guarantee before using the new-game random source', () => {
-    const state = createInitialGameState(undefined, () => 0.999);
+  it('guarantees the guided rank only for a new game that will run the tutorial', () => {
+    const tutorialState = createInitialGameState({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: false }, () => 0.999);
+    const regularState = createInitialGameState({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true }, () => 0.999);
 
-    expect(state.workforce.recruitment.candidates.map(({ rank, researchPower }) => ({ rank, researchPower }))).toEqual([
+    expect(tutorialState.workforce.recruitment.candidates.map(({ rank, researchPower }) => ({ rank, researchPower }))).toEqual([
       { rank: 1, researchPower: 1 },
+      { rank: 5, researchPower: 5 },
+      { rank: 5, researchPower: 5 },
+    ]);
+    expect(regularState.workforce.recruitment.candidates.map(({ rank, researchPower }) => ({ rank, researchPower }))).toEqual([
+      { rank: 5, researchPower: 5 },
       { rank: 5, researchPower: 5 },
       { rank: 5, researchPower: 5 },
     ]);

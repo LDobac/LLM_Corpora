@@ -7,11 +7,13 @@ import {
   getServerCapacityBreakdown,
   getInstalledServerMonthlyElectricity,
   installServerInRack,
+  moveServerBetweenRacks,
   purchaseServer,
   purchaseServerRack,
   releaseFacilityWithServers,
   removeServerRack,
   removeServerFromRack,
+  sellServer,
 } from './ServerOperations';
 import { createCashState } from './Cash';
 import { createCostCatalog } from './CostCatalog';
@@ -101,6 +103,75 @@ describe('server operations', () => {
     expect(result).toEqual(expect.objectContaining({ status: 'success' }));
     expect(getCompanyServerCapacityPerDay(result.operations, catalog)).toBe(15);
     expect(getInstalledServerMonthlyElectricity(result.operations, catalog)).toBe(0);
+  });
+
+  it('moves an installed server atomically between placed racks with enough remaining U', () => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [
+          { itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+          { itemId: 'rack-2', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+        ],
+      }],
+      inventory: [],
+    };
+    const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };
+
+    const result = moveServerBetweenRacks(facilities, operations, catalog, { serverItemId: 'server-1', rackItemId: 'rack-2' });
+
+    expect(result).toEqual(expect.objectContaining({
+      status: 'success',
+      facilities,
+      operations: { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-2' }] },
+    }));
+    expect(result.facilities.inventory).toEqual([]);
+  });
+
+  it('rejects a server move when the destination rack lacks U without changing either state', () => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [
+          { itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+          { itemId: 'rack-2', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+        ],
+      }],
+      inventory: [],
+    };
+    const operations = {
+      installedServers: [
+        { serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' },
+        { serverItemId: 'server-2', definitionId: 'beginner-server', rackItemId: 'rack-2' },
+        { serverItemId: 'server-3', definitionId: 'beginner-server', rackItemId: 'rack-2' },
+        { serverItemId: 'server-4', definitionId: 'beginner-server', rackItemId: 'rack-2' },
+      ],
+    };
+
+    expect(moveServerBetweenRacks(facilities, operations, catalog, { serverItemId: 'server-1', rackItemId: 'rack-2' }))
+      .toEqual({ status: 'rejected', reason: 'insufficient-rack-u', facilities, operations });
+  });
+
+  it('sells an installed server directly without leaving an inventory intermediate state', () => {
+    const facilities = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
+      inventory: [],
+    };
+    const operations = { installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-1' }] };
+
+    const result = sellServer(facilities, createCashState(100), operations, facilityCatalog, catalog, {
+      serverItemId: 'server-1',
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+    });
+
+    expect(result).toEqual(expect.objectContaining({
+      status: 'success',
+      facilities: expect.objectContaining({ inventory: [] }),
+      operations: { installedServers: [] },
+      cash: expect.objectContaining({ current: 550 }),
+    }));
   });
 
   it('purchases a server into company inventory only when it can pay the full central cost', () => {

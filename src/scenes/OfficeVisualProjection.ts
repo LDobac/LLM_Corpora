@@ -157,10 +157,7 @@ export function findSafeFootprintOrigin(input: {
   return null;
 }
 
-/**
- * Ambient staging for unassigned researchers. The founder is never projected
- * as a standing ambient actor; the fixed founder workstation owns that actor.
- */
+/** Researchers are visible only while assigned to and seated at a research seat. */
 export function createAmbientOfficeProjection(input: {
   readonly facilityVisualKey: string;
   readonly floorTiles: readonly OfficeVisualTile[];
@@ -170,35 +167,8 @@ export function createAmbientOfficeProjection(input: {
     readonly assignment: { readonly seatItemId: string } | null;
   }[];
 }): AmbientOfficeProjection {
-  const occupiedItems: Pick<OfficeVisualPlacedItem, 'origin' | 'footprint'>[] = [
-    ...input.placedItems,
-  ];
-  const characterCandidates = createCharacterCandidateTiles(input.floorTiles);
-  const visiblePeople = input.researchers
-    .filter((researcher) => researcher.assignment === null)
-    .slice()
-    .sort((left, right) => compareStableId(left.id, right.id))
-    .map((researcher) => ({ id: researcher.id, kind: 'researcher' as const }));
-  const characters: AmbientCharacterProjection[] = [];
-
-  for (const [index, person] of visiblePeople.entries()) {
-    const tile = findSafeFootprintOrigin({
-      floorTiles: input.floorTiles,
-      occupiedItems,
-      footprint: { width: 1, height: 1 },
-      candidates: characterCandidates,
-    });
-    if (tile === null) break;
-    occupiedItems.push({ origin: tile, footprint: { width: 1, height: 1 } });
-    characters.push({
-      ...person,
-      tile,
-      direction: index === 0 ? 'front' : CHARACTER_VISUAL_DIRECTIONS[index % CHARACTER_VISUAL_DIRECTIONS.length]!,
-      state: index === 0 || index % 2 === 0 ? 'idle' : 'walk',
-    });
-  }
-
-  return { characters };
+  void input;
+  return { characters: [] };
 }
 
 /** Maps the data-authored founder fixture to its single persistent work actor. */
@@ -430,24 +400,6 @@ export function createServerModuleProjections(input: {
     });
   }
   return projections;
-}
-
-function createCharacterCandidateTiles(floorTiles: readonly OfficeVisualTile[]): readonly OfficeVisualTile[] {
-  if (floorTiles.length === 0) return [];
-  const maxX = Math.max(...floorTiles.map((tile) => tile.x));
-  const maxY = Math.max(...floorTiles.map((tile) => tile.y));
-  return floorTiles.slice().sort((left, right) => {
-    const leftInterior = isInterior(left, maxX, maxY) ? 1 : 0;
-    const rightInterior = isInterior(right, maxX, maxY) ? 1 : 0;
-    return rightInterior - leftInterior
-      || (right.x + right.y) - (left.x + left.y)
-      || right.x - left.x
-      || right.y - left.y;
-  });
-}
-
-function isInterior(tile: OfficeVisualTile, maxX: number, maxY: number): boolean {
-  return tile.x > 0 && tile.y > 0 && tile.x < maxX && tile.y < maxY;
 }
 
 function createOccupiedTileKeys(items: readonly Pick<OfficeVisualPlacedItem, 'origin' | 'footprint'>[]): Set<string> {

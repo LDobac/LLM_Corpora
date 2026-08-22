@@ -57,7 +57,7 @@ describe('office visual projection', () => {
     })).toEqual({ characters: [] });
   });
 
-  it('projects only unassigned researchers deterministically without duplicating seated actors', () => {
+  it('does not project unassigned researchers as ambient actors', () => {
     const input = {
       facilityVisualKey: 'home',
       floorTiles: rectangularTiles(6, 5),
@@ -69,16 +69,7 @@ describe('office visual projection', () => {
       ],
     } as const;
 
-    const first = createAmbientOfficeProjection(input);
-    const second = createAmbientOfficeProjection(input);
-
-    expect(first).toEqual(second);
-    expect(first.characters.map((character) => character.id)).toEqual(['researcher-b', 'researcher-z']);
-    expect(first.characters.map((character) => character.state)).toEqual(['idle', 'walk']);
-    expect(new Set(first.characters.map((character) => `${character.tile.x}:${character.tile.y}`)).size).toBe(2);
-    expect(first.characters.every((character) => !(
-      character.tile.x < 2 && character.tile.y < 2
-    ))).toBe(true);
+    expect(createAmbientOfficeProjection(input)).toEqual({ characters: [] });
   });
 
   it('does not render a researcher assigned to a seat in another facility', () => {

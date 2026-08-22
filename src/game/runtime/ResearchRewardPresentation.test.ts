@@ -36,7 +36,7 @@ describe('research reward presentation', () => {
       '프로덕션 시스템 수렴',
     );
 
-    expect(label).toBe('경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2 · 서버 부담 -0.25)');
+    expect(label).toBe('경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2)');
     expect(label).not.toContain('model-block/');
     expect(label).not.toContain('production-mastery');
   });
@@ -81,7 +81,6 @@ describe('research reward presentation', () => {
         { label: '환각률', value: '+1' },
         { label: '생성 속도', value: '+3' },
         { label: '문맥', value: '-1' },
-        { label: '서버 부담', value: '+0.25' },
       ],
     });
   });

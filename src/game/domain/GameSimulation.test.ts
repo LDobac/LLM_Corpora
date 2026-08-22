@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createCashState } from './Cash';
+import { CashChangeReason, createCashState } from './Cash';
 import { createCostCatalog } from './CostCatalog';
 import { createFacilityCatalog } from './Facilities';
 import { executeGameTimeCommand } from './GameTime';
-import { createInitialGameState } from './GameState';
+import { createInitialGameState, type GameState } from './GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from './GameSimulation';
 import { advanceResearch, createResearchCatalog, createResearchState, startResearch } from './Research';
 import { applyEditingModel, placeModelBlock } from './ModelGraph';
@@ -11,7 +11,8 @@ import { dismissResearcher } from './Workforce';
 import { createServerCatalog } from './ServerOperations';
 import { getCampaignPromotionBonus, startPromotionCampaign } from './PromotionCampaign';
 import { createCompanyContractCatalog } from './CompanyContracts';
-import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_LOAN_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
+import { createDemandEventCatalog, createDemandEventState } from './DemandEvents';
+import { INITIAL_GENERAL_CUSTOMER_CATALOG, INITIAL_LOAN_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_MODEL_OPERATIONS_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
 
 const costs = createCostCatalog([{ contentId: 'research/tutorial', amount: 100 }]);
 const researchCatalog = createResearchCatalog([
@@ -22,7 +23,7 @@ const facilityCatalog = createFacilityCatalog({
   inventoryItems: [{ id: 'seat', kind: 'furniture', visualKey: 'seat', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } }],
 }, costs);
 const economyServerCatalog = createServerCatalog({ personalPcCapacityPerDay: 15, racks: [], servers: [] }, facilityCatalog);
-const coreSimulationCatalogs = { researchCatalog, facilityCatalog, serverCatalog: economyServerCatalog, loanCatalog: INITIAL_LOAN_CATALOG };
+const coreSimulationCatalogs = { researchCatalog, facilityCatalog, serverCatalog: economyServerCatalog, loanCatalog: INITIAL_LOAN_CATALOG, modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG };
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 function createRunningResearchState() {
@@ -143,7 +144,7 @@ describe('game simulation research command', () => {
     });
   });
 
-  it('automatically turns service-model customer demand into fixed-price revenue on game-time ticks', () => {
+  it('automatically turns service-model customer demand into quality-priced revenue on game-time ticks', () => {
     const facilityCatalog = createFacilityCatalog({
       facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
       inventoryItems: [],
@@ -158,7 +159,7 @@ describe('game simulation research command', () => {
       { blockId: 'starter-core', slotId: 'core-architecture' },
       { blockId: 'starter-output', slotId: 'output-generation' },
     ]) {
-      const result = placeModelBlock(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG, { ...command, confirmed: true });
+      const result = placeModelBlock(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG, command);
       if (result.status !== 'success') throw new Error('test setup failed');
       modelGraph = result.state;
     }
@@ -171,7 +172,7 @@ describe('game simulation research command', () => {
     };
     const catalogs = {
       researchCatalog: INITIAL_RESEARCH_CATALOG, facilityCatalog, customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
-      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, serverCatalog, loanCatalog: INITIAL_LOAN_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG, modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG, serverCatalog, loanCatalog: INITIAL_LOAN_CATALOG,
     };
     const batched = executeGameSimulationCommand(serving, catalogs, {
       type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0,
@@ -202,6 +203,82 @@ describe('game simulation research command', () => {
     expect([...new Set(twoDays.state.cash.history.map((entry) => entry.date.day))]).toEqual([3, 4, 5]);
   });
 
+  it('starts a public demand event and applies it to customer demand on the same simulation tick', () => {
+    const demandEventCatalog = createDemandEventCatalog({
+      initialPublicEventDelayGameHours: 1,
+      publicEventCooldownGameHours: 24,
+      historyLimit: 10,
+      dailyDemandBands: [],
+      publicEvents: [{
+        id: 'surge', label: '수요 폭증', durationGameHours: 2, demandMultiplier: 2,
+        socialPost: {
+          displayName: '트렌드 데스크', handle: '@trend_desk', body: '요청이 늘고 있습니다.',
+          appearanceProfileId: 'researcher-seo-yuna',
+        },
+      }],
+    });
+    const initial = createInitialGameState();
+    const serving: GameState = {
+      ...initial,
+      customers: { ...initial.customers, customerCount: 10 },
+      demandEvents: createDemandEventState(demandEventCatalog),
+      modelGraph: {
+        ...initial.modelGraph,
+        service: {
+          installations: [
+            { slotId: 'input-representation', blockId: 'starter-input' },
+            { slotId: 'core-architecture', blockId: 'starter-core' },
+            { slotId: 'output-generation', blockId: 'starter-output' },
+          ],
+          subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {},
+        },
+      },
+    };
+
+    const result = executeGameSimulationCommand(serving, {
+      ...coreSimulationCatalogs,
+      customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+      demandEventCatalog,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
+
+    expect(result.events).toContainEqual(expect.objectContaining({
+      type: 'public-demand-event-started',
+      occurrence: expect.objectContaining({ definitionId: 'surge' }),
+    }));
+    expect(result.state.demandEvents.activePublicEvent?.definitionId).toBe('surge');
+    expect(result.state.customers.lastDemandRequestsPerDay).toBe(20);
+
+    const batched = executeGameSimulationCommand(serving, {
+      ...coreSimulationCatalogs,
+      customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+      demandEventCatalog,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 10 * 1_250, reservedForContracts: 0 });
+    let tickByTick = serving;
+    for (let hour = 0; hour < 10; hour += 1) {
+      tickByTick = executeGameSimulationCommand(tickByTick, {
+        ...coreSimulationCatalogs,
+        customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+        modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+        demandEventCatalog,
+      }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 }).state;
+    }
+    expect(batched.state).toEqual(tickByTick);
+
+    const pausedServing = {
+      ...result.state,
+      time: executeGameTimeCommand(result.state.time, { type: 'time/pause' }),
+    };
+    const paused = executeGameSimulationCommand(pausedServing, {
+      ...coreSimulationCatalogs,
+      customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+      demandEventCatalog,
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0 });
+    expect(paused.state.demandEvents).toBe(pausedServing.demandEvents);
+  });
+
   it('keeps campaign duration paused, applies its promotion to customer inflow, and removes it after game-time expiry', () => {
     const initial = createInitialGameState();
     const started = startPromotionCampaign(initial.promotionCampaign, initial.cash, INITIAL_PROMOTION_CAMPAIGN_CATALOG, { campaignId: 'local-launch', date });
@@ -219,11 +296,16 @@ describe('game simulation research command', () => {
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
     const finished = executeGameSimulationCommand(running.state, {
       ...coreSimulationCatalogs, promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
-    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 71 * 1_250, reservedForContracts: 0 });
+    }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 167 * 1_250, reservedForContracts: 0 });
 
     expect(paused.state.promotionCampaign).toEqual(started.state);
-    expect(running.state.promotionCampaign.activeCampaign).toEqual({ campaignId: 'local-launch', remainingGameHours: 71 });
+    expect(running.state.promotionCampaign.activeCampaign).toEqual({ campaignId: 'local-launch', remainingGameHours: 167 });
     expect(getCampaignPromotionBonus(finished.state.promotionCampaign, INITIAL_PROMOTION_CAMPAIGN_CATALOG)).toBe(0);
+    expect(finished.state.cash.current).toBeCloseTo(initial.cash.current - 170);
+    const dailyPromotionExpenses = finished.state.cash.history.filter((entry) => entry.reason === CashChangeReason.Campaign);
+    expect(dailyPromotionExpenses).toHaveLength(7);
+    expect(dailyPromotionExpenses.map((entry) => entry.date.day)).toEqual([3, 4, 5, 6, 7, 8, 9]);
+    expect(dailyPromotionExpenses.every((entry) => Math.abs(entry.amount + 170 / 7) < 0.000_001)).toBe(true);
   });
 
   it('reserves company research power before player research and awards cash and trust when its duration completes', () => {

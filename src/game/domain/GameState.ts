@@ -13,6 +13,7 @@ import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from './PlayerSettings';
 import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
 import type { TutorialState } from './Tutorial';
+import { createDemandEventState, type DemandEventState } from './DemandEvents';
 
 export type GameStatus = 'active' | 'ending' | 'completed' | 'bankrupt';
 export type GameEndReason = 'singularity' | 'bankruptcy';
@@ -44,6 +45,7 @@ export interface GameState {
   readonly research: ResearchState;
   readonly modelGraph: ModelGraphState;
   readonly customers: GeneralCustomerState;
+  readonly demandEvents: DemandEventState;
   readonly promotionCampaign: PromotionCampaignState;
   readonly companyContracts: CompanyContractState;
   readonly economy: EconomyState;
@@ -79,10 +81,15 @@ export function createInitialGameState(
     research: createResearchState(),
     modelGraph: createModelGraphState(),
     customers: createGeneralCustomerState(content.customerCatalog),
+    demandEvents: createDemandEventState(content.demandEventCatalog),
     promotionCampaign: createPromotionCampaignState(),
     companyContracts: createCompanyContractState(content.companyContractCatalog),
     economy: createEconomyState(),
-    workforce: createWorkforceState(content.workforceCatalog, random),
+    workforce: createWorkforceState(
+      content.workforceCatalog,
+      random,
+      playerSettings.tutorialCompleted ? [] : [content.tutorial.researcherRank],
+    ),
     people: [{ ...setup.founder }],
     equipment: setup.startingEquipment.map((equipment) => ({ ...equipment })),
     tutorial: playerSettings.tutorialCompleted

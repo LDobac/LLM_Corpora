@@ -7,7 +7,7 @@ import type { SaveRepository } from '../persistence/SaveRepository';
 
 export class InMemorySaveRepository implements SaveRepository {
   private readonly slots = new Map<SaveSlotId, SavedGame>();
-  private settings: PlayerSettings = { tutorialCompleted: false };
+  private settings: PlayerSettings = { ...DEFAULT_PLAYER_SETTINGS };
 
   async loadSlot(slotId: SaveSlotId): Promise<SavedGame | null> {
     assertSaveSlotId(slotId);

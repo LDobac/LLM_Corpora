@@ -2,6 +2,7 @@ import type { GameState } from '../domain/GameState';
 import type { SaveSlotId } from '../domain/SaveSlots';
 import type { SaveRepository } from '../persistence/SaveRepository';
 import { createOfficeGameRuntime, type OfficeGameRuntime } from './OfficeGameRuntime';
+import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from '../domain/PlayerSettings';
 
 export function createSlotBoundOfficeGameRuntime(options: {
   readonly repository: SaveRepository;
@@ -10,6 +11,7 @@ export function createSlotBoundOfficeGameRuntime(options: {
   readonly random?: () => number;
   readonly now?: () => number;
   readonly developmentCheatsEnabled?: boolean;
+  readonly initialPlayerSettings?: PlayerSettings;
 }): OfficeGameRuntime {
   const now = options.now ?? Date.now;
   const persistence = {
@@ -20,6 +22,10 @@ export function createSlotBoundOfficeGameRuntime(options: {
     random: options.random,
     now,
     developmentCheatsEnabled: options.developmentCheatsEnabled,
+    initialPlayerSettings: options.initialPlayerSettings ?? DEFAULT_PLAYER_SETTINGS,
+    playerSettingsPersistence: {
+      save: (settings) => options.repository.savePlayerSettings(settings),
+    },
     autoSavePersistence: persistence,
     endStatePersistence: persistence,
     developmentProgressReset: options.repository,

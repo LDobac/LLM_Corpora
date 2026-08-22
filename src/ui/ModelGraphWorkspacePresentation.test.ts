@@ -5,6 +5,7 @@ import {
   MODEL_GRAPH_CANVAS_RADIUS,
   MODEL_GRAPH_WORLD,
   createModelGraphCableGeometry,
+  createModelStatTooltipPresentation,
   createModelGraphWorkspaceLayout,
   createModelApplyAlertPresentation,
   filterMainBlocksForSlot,
@@ -12,14 +13,21 @@ import {
   getModelGraphCanvasClip,
   getModelGraphLibraryCardHitArea,
   getModelGraphLibraryClip,
+  getModelGraphLibrarySubtitle,
   getModelGraphLibrarySelectionAfterCanvasGesture,
   getModelStatDeltaPresentation,
+  getModelStatTooltipLayout,
   isModelGraphCanvasClick,
   moveModelGraphPan,
   screenToModelGraphPoint,
 } from './ModelGraphWorkspacePresentation';
 
 describe('model graph workspace presentation', () => {
+  it('omits the compatibility subtext while a main-slot picker is open', () => {
+    expect(getModelGraphLibrarySubtitle(true)).toBeNull();
+    expect(getModelGraphLibrarySubtitle(false)).toBe('카드를 캔버스로 드래그하세요');
+  });
+
   it('places fixed input, larger core, and output main nodes from left to right with top and bottom ports', () => {
     const layout = createModelGraphWorkspaceLayout({ x: 100, y: 140, width: 900, height: 480 });
     const [input, core, output] = layout.mainNodes;
@@ -154,5 +162,35 @@ describe('model graph workspace presentation', () => {
     expect(getModelStatDeltaPresentation(2)).toEqual({ text: '+2', tone: 'positive' });
     expect(getModelStatDeltaPresentation(-1.5)).toEqual({ text: '-1.5', tone: 'negative' });
     expect(getModelStatDeltaPresentation(0)).toEqual({ text: '±0', tone: 'neutral' });
+  });
+
+  it('explains four direct metrics and the calculated server burden above the status bar', () => {
+    expect(createModelStatTooltipPresentation('quality')).toEqual({
+      title: '품질',
+      description: '응답 가치를 높여 요청당 판매 단가를 올리지만 서버 부담도 늘립니다.',
+      direction: '높을수록 좋음',
+    });
+    expect(createModelStatTooltipPresentation('hallucinationRate')).toEqual({
+      title: '환각률',
+      description: '사실과 다르거나 근거 없는 내용을 생성하는 경향을 나타냅니다.',
+      direction: '낮을수록 좋음',
+    });
+    expect(createModelStatTooltipPresentation('generationSpeed')).toMatchObject({
+      title: '생성 속도',
+      description: expect.stringContaining('요청 처리'),
+      direction: '높을수록 좋음',
+    });
+    expect(createModelStatTooltipPresentation('contextWindow').title).toBe('문맥');
+    expect(createModelStatTooltipPresentation('serverBurden')).toMatchObject({
+      title: '서버 부담',
+      direction: '낮을수록 좋음',
+    });
+
+    const statusBar = { x: 56, y: 570, width: 1_146, height: 52 } as const;
+    const leftTooltip = getModelStatTooltipLayout(60, statusBar);
+    const rightTooltip = getModelStatTooltipLayout(1_198, statusBar);
+    expect(leftTooltip.x).toBeGreaterThanOrEqual(statusBar.x);
+    expect(rightTooltip.x + rightTooltip.width).toBeLessThanOrEqual(statusBar.x + statusBar.width);
+    expect(leftTooltip.y + leftTooltip.height).toBeLessThan(statusBar.y);
   });
 });

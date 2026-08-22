@@ -77,7 +77,7 @@ describe('workforce', () => {
 
     const hired = hireResearcher(state, createCashState(150), catalog, placedFacilities, facilities, {
       candidateId: state.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date,
-    });
+    }, () => 0);
     expect(hired.state.researchers[0]).toMatchObject({ displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna' });
   });
 
@@ -143,53 +143,14 @@ describe('workforce', () => {
     }, costs)).toThrow('Higher researcher ranks');
   });
 
-  it('guarantees configured ranks only for the initial candidates and freezes the copied configuration', () => {
-    const guaranteedInitialCandidateRanks: ResearcherRank[] = [1];
-    const guaranteedCatalog = createWorkforceCatalog({
-      founderResearchPower: 1,
-      candidateCount: 3,
-      rerollCooldownGameHours: 24,
-      guaranteedInitialCandidateRanks,
-      ranks: [1, 2, 3, 4, 5].map((rank) => ({
-        rank: rank as ResearcherRank,
-        researchPower: rank,
-        monthlySalary: { min: rank * 100, max: rank * 100 },
-        hiringCostContentId: 'researcher/hire',
-      })),
-    }, costs);
+  it('applies explicitly requested ranks only to the initial candidate draw', () => {
+    const regular = createWorkforceState(catalog, () => 0.999999);
+    const guided = createWorkforceState(catalog, () => 0.999999, [1]);
+    const rerolled = rerollRecruitmentCandidates(guided, catalog, 24, () => 0.999999);
 
-    guaranteedInitialCandidateRanks[0] = 5;
-    const initial = createWorkforceState(guaranteedCatalog, () => 0.999999);
-    const rerolled = rerollRecruitmentCandidates(initial, guaranteedCatalog, 24, () => 0.999999);
-
-    expect(guaranteedCatalog.guaranteedInitialCandidateRanks).toEqual([1]);
-    expect(Object.isFrozen(guaranteedCatalog.guaranteedInitialCandidateRanks)).toBe(true);
-    expect(initial.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([1, 5, 5]);
-    expect(rerolled.state.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([5, 5, 5]);
-  });
-
-  it('rejects an invalid guaranteed initial candidate rank configuration', () => {
-    const ranks = [1, 2, 3, 4, 5].map((rank) => ({
-      rank: rank as ResearcherRank,
-      researchPower: rank,
-      monthlySalary: { min: 100, max: 100 },
-      hiringCostContentId: 'researcher/hire',
-    }));
-
-    expect(() => createWorkforceCatalog({
-      founderResearchPower: 1,
-      candidateCount: 1,
-      rerollCooldownGameHours: 24,
-      guaranteedInitialCandidateRanks: [1, 2],
-      ranks,
-    }, costs)).toThrow('guaranteed initial candidate ranks');
-    expect(() => createWorkforceCatalog({
-      founderResearchPower: 1,
-      candidateCount: 1,
-      rerollCooldownGameHours: 24,
-      guaranteedInitialCandidateRanks: [0 as ResearcherRank],
-      ranks,
-    }, costs)).toThrow('guaranteed initial candidate ranks');
+    expect(regular.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([5, 5]);
+    expect(guided.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([1, 5]);
+    expect(rerolled.state.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([5, 5]);
   });
 
   it('keeps the founder outside rank, salary, seating, and furniture bonuses', () => {
@@ -213,20 +174,27 @@ describe('workforce', () => {
     expect(rerolled.state.recruitment.candidates[0]).toMatchObject({ rank: 2, researchPower: 2, monthlySalary: 500 });
   });
 
-  it('hires an identified candidate only within placed-seat capacity and preserves its rank and wage', () => {
+  it('hires an identified candidate, immediately fills the vacant slot, and preserves rank and wage', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const candidate = initial.recruitment.candidates[0]!;
-    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: candidate.id, researcherId: 'researcher-1', date });
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: candidate.id, researcherId: 'researcher-1', date }, () => 0.999999);
 
     expect(hired).toEqual(expect.objectContaining({ status: 'success', cash: expect.objectContaining({ current: 0 }), state: expect.objectContaining({ researchers: [expect.objectContaining({ id: 'researcher-1', rank: candidate.rank, monthlySalary: candidate.monthlySalary, assignment: null })] }) }));
-    expect(hireResearcher(hired.state, hired.cash, catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[1]!.id, researcherId: 'researcher-2', date }))
+    expect(hired.state.recruitment).toMatchObject({
+      nextCandidateSequence: 3,
+      candidates: [
+        expect.objectContaining({ id: 'candidate-1' }),
+        expect.objectContaining({ id: 'candidate-2', rank: 5 }),
+      ],
+    });
+    expect(hireResearcher(hired.state, hired.cash, catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[1]!.id, researcherId: 'researcher-2', date }, () => 0))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'researcher-hiring-capacity-reached' }));
     expect(getTotalMonthlyResearcherSalary(hired.state)).toBe(320);
   });
 
   it('assigns a researcher to one valid seat, applies nearby furniture only while assigned, and unassigns it when the seat disappears', () => {
     const initial = createWorkforceState(catalog, () => 0);
-    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date });
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
     const assigned = assignResearcherToSeat(hired.state, placedFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' });
 
     expect(assigned).toEqual(expect.objectContaining({ status: 'success' }));
@@ -244,7 +212,7 @@ describe('workforce', () => {
 
   it('uses only the highest nearby furniture bonus and removes bonuses after furniture removal or range exit', () => {
     const initial = createWorkforceState(catalog, () => 0);
-    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date });
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
     const assigned = assignResearcherToSeat(hired.state, placedFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' });
     const withoutCoffee = { ...placedFacilities, facilities: [{ ...placedFacilities.facilities[0]!, placedItems: placedFacilities.facilities[0]!.placedItems.filter((item) => item.itemId !== 'coffee-1') }] };
     const sofaOutOfRange = { ...withoutCoffee, facilities: [{ ...withoutCoffee.facilities[0]!, placedItems: withoutCoffee.facilities[0]!.placedItems.map((item) => item.itemId === 'sofa-1' ? { ...item, origin: { x: 2, y: 0 } } : item) }] };
@@ -254,29 +222,32 @@ describe('workforce', () => {
     expect(getTotalResearchPower(assigned.state, sofaOutOfRange, facilities)).toBe(2);
   });
 
-  it('rejects insufficient hiring cash and a second researcher on an occupied seat', () => {
+  it('rejects insufficient hiring cash and atomically replaces the researcher on an occupied seat', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const twoSeats = { facilities: [{ id: 'home', definitionId: 'home', placedItems: [
       { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
       { itemId: 'seat-2', definitionId: 'research-seat', origin: { x: 1, y: 0 }, orientation: 'o000' as const },
     ] }], inventory: [] };
-    expect(hireResearcher(initial, createCashState(149), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }))
+    expect(hireResearcher(initial, createCashState(149), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'insufficient-cash', state: initial }));
-    const first = hireResearcher(initial, createCashState(300), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date });
-    const second = hireResearcher(first.state, first.cash, catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[1]!.id, researcherId: 'researcher-2', date });
+    const first = hireResearcher(initial, createCashState(300), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
+    const second = hireResearcher(first.state, first.cash, catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[1]!.id, researcherId: 'researcher-2', date }, () => 0);
     const assigned = assignResearcherToSeat(second.state, twoSeats, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' });
 
     expect(assignResearcherToSeat(assigned.state, twoSeats, facilities, { researcherId: 'researcher-2', seatItemId: 'seat-1' }))
-      .toEqual(expect.objectContaining({ status: 'rejected', reason: 'research-seat-already-assigned' }));
+      .toEqual(expect.objectContaining({ status: 'success', state: expect.objectContaining({ researchers: [
+        expect.objectContaining({ id: 'researcher-1', assignment: null }),
+        expect.objectContaining({ id: 'researcher-2', assignment: { seatItemId: 'seat-1' } }),
+      ] }) }));
     expect(assignResearcherToSeat(assigned.state, twoSeats, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-2' }))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'researcher-already-assigned' }));
-    expect(hireResearcher(initial, createCashState(150), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'founder', date }))
+    expect(hireResearcher(initial, createCashState(150), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'founder', date }, () => 0))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'researcher-id-already-used' }));
   });
 
   it('requires confirmation before dismissing a researcher and never exposes the founder to dismissal', () => {
     const initial = createWorkforceState(catalog, () => 0);
-    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date });
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
 
     expect(dismissResearcher(hired.state, { researcherId: 'researcher-1', confirmed: false })).toEqual(expect.objectContaining({ status: 'confirmation-required' }));
     expect(dismissResearcher(hired.state, { researcherId: 'researcher-1', confirmed: true })).toEqual(expect.objectContaining({ status: 'success', state: expect.objectContaining({ researchers: [] }) }));
@@ -292,7 +263,7 @@ describe('workforce', () => {
       ],
       inventory: [],
     };
-    const hired = hireResearcher(initial, createCashState(150), catalog, officeFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date });
+    const hired = hireResearcher(initial, createCashState(150), catalog, officeFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
     const assigned = assignResearcherToSeat(hired.state, officeFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-office' });
     const released = releaseFacility(officeFacilities, createServerOperationsState(), assigned.state, facilities, { facilityId: 'office-1', confirmed: true });
 

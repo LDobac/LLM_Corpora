@@ -34,6 +34,25 @@ export function shouldFrameFacility(previousFacilityId: string | null, nextFacil
   return previousFacilityId !== nextFacilityId;
 }
 
+export function createOfficeCameraFocusScroll(
+  target: IsoPoint,
+  zoom: number,
+  viewport: { readonly width: number; readonly height: number },
+): IsoPoint {
+  const { safeInsets } = OFFICE_CAMERA_FRAME_CONFIG;
+  const availableWidth = viewport.width - safeInsets.left - safeInsets.right;
+  const availableHeight = viewport.height - safeInsets.top - safeInsets.bottom;
+  const safeCenter = {
+    x: safeInsets.left + availableWidth / 2,
+    y: safeInsets.top + availableHeight / 2,
+  };
+  const viewportCenter = { x: viewport.width / 2, y: viewport.height / 2 };
+  return {
+    x: target.x - viewportCenter.x - (safeCenter.x - viewportCenter.x) / zoom,
+    y: target.y - viewportCenter.y - (safeCenter.y - viewportCenter.y) / zoom,
+  };
+}
+
 /** Fits both the runtime diamond and the upward-rising shell into the unobscured play area. */
 export function createOfficeCameraFrame(input: OfficeCameraFrameInput): OfficeCameraFrame {
   const { safeInsets } = OFFICE_CAMERA_FRAME_CONFIG;

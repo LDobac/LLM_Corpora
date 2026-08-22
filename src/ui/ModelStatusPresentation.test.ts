@@ -18,20 +18,20 @@ describe('service model status presentation', () => {
         { id: 'hallucinationRate', label: '환각', value: '—', ratio: 0, color: 0xd65c5c },
         { id: 'generationSpeed', label: '속도', value: '—', ratio: 0, color: 0x2f8f62 },
         { id: 'contextWindow', label: '문맥', value: '—', ratio: 0, color: 0x7c5db3 },
-        { id: 'serverLoad', label: '부담', value: '—', ratio: 0, color: 0xc7852b },
+        { id: 'serverBurden', label: '부담', value: '—', ratio: 0, color: 0xc7852b },
       ],
     });
   });
 
-  it('shows all five direct stats from the serving model without substituting editing values', () => {
+  it('shows generation speed as the sole request-processing stat and server burden as the calculated stat', () => {
     expect(createModelStatusPresentation({
       quality: 12,
       hallucinationRate: -1.25,
       generationSpeed: 3.5,
       contextWindow: 8,
-      serverLoad: 2.75,
+      serverBurden: 2.75,
     }, maximumPerformance)).toEqual({
-      label: '모델 · 부 2.75',
+      label: '모델 · 부담 2.75',
       primaryLine: '품 12 · 환 -1.25',
       secondaryLine: '속 3.5 · 문 8',
       accessibleLabel: '서비스 모델 품질 12, 환각률 -1.25, 생성 속도 3.5, 문맥 8, 서버 부담 2.75',
@@ -40,7 +40,7 @@ describe('service model status presentation', () => {
         { id: 'hallucinationRate', label: '환각', value: '-1.25', ratio: 0, color: 0xd65c5c },
         { id: 'generationSpeed', label: '속도', value: '3.5', ratio: 0.2916666666666667, color: 0x2f8f62 },
         { id: 'contextWindow', label: '문맥', value: '8', ratio: 0.5, color: 0x7c5db3 },
-        { id: 'serverLoad', label: '부담', value: '2.75', ratio: 0.34375, color: 0xc7852b },
+        { id: 'serverBurden', label: '부담', value: '2.75', ratio: 0.34375, color: 0xc7852b },
       ],
     });
   });
@@ -64,5 +64,5 @@ const maximumPerformance = {
   hallucinationRate: 10,
   generationSpeed: 12,
   contextWindow: 16,
-  serverLoad: 8,
+  serverBurden: 8,
 } as const;

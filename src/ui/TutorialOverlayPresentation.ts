@@ -1,9 +1,12 @@
 import { isTutorialPassiveWaitStep, type TutorialState, type TutorialStep } from '../game/domain/Tutorial';
 import { GAME_TEXT } from '../game/content/GameText';
 import type { ManagementTab } from './OverlayUiPresentation';
+import type { PromotionTutorialTargetKey } from './PromotionTutorialPresentation';
+import type { FinanceTabTutorialTargetKey } from './FinanceTabTutorialPresentation';
 
-export type TutorialTargetKey =
-  | `menu:${'research' | 'model' | 'servers' | 'facility' | 'staff'}`
+export type TutorialTargetKey = PromotionTutorialTargetKey
+  | FinanceTabTutorialTargetKey
+  | `menu:${'research' | 'model' | 'facility' | 'staff'}`
   | 'time-controls'
   | 'research:progress'
   | 'research:start'
@@ -17,6 +20,8 @@ export type TutorialTargetKey =
   | `server:install:${string}`
   | `facility:purchase:${string}`
   | 'world:placement'
+  | 'world:research-seat'
+  | 'world:server-rack'
   | 'workforce:hire'
   | 'workforce:assign';
 
@@ -55,6 +60,8 @@ interface TutorialOverlayInput {
   readonly nextModelPlacement: { readonly slotId: string; readonly blockId: string } | null;
   readonly serverDefinitionId?: string;
   readonly researchSeatDefinitionId?: string;
+  readonly researcherSeatPopupOpen?: boolean;
+  readonly serverRackPopupOpen?: boolean;
 }
 
 export function createTutorialOverlayPresentation(input: TutorialOverlayInput): TutorialOverlayPresentation | null {
@@ -95,12 +102,12 @@ function getTargetKey(input: TutorialOverlayInput, step: TutorialStep): Tutorial
       : `model:slot:${input.nextModelPlacement.slotId}`;
   }
   if (step === 'apply-starter-model') return input.workspaceOpen && input.tab === 'model' ? 'model:apply' : 'menu:model';
-  if (step === 'purchase-server') return input.workspaceOpen && input.tab === 'servers' ? `server:purchase:${input.serverDefinitionId ?? ''}` : 'menu:servers';
-  if (step === 'install-server') return input.workspaceOpen && input.tab === 'servers' ? `server:install:${input.serverDefinitionId ?? ''}` : 'menu:servers';
+  if (step === 'purchase-server') return input.serverRackPopupOpen ? `server:purchase:${input.serverDefinitionId ?? ''}` : 'world:server-rack';
+  if (step === 'install-server') return input.serverRackPopupOpen ? `server:install:${input.serverDefinitionId ?? ''}` : 'world:server-rack';
   if (step === 'start-research-seat-placement') return input.workspaceOpen && input.tab === 'facility' ? `facility:purchase:${input.researchSeatDefinitionId ?? ''}` : 'menu:facility';
   if (step === 'place-research-seat') return 'world:placement';
   if (step === 'hire-researcher') return input.workspaceOpen && input.tab === 'staff' ? 'workforce:hire' : 'menu:staff';
-  if (step === 'assign-researcher') return input.workspaceOpen && input.tab === 'staff' ? 'workforce:assign' : 'menu:staff';
+  if (step === 'assign-researcher') return input.researcherSeatPopupOpen ? 'workforce:assign' : 'world:research-seat';
   if (step === 'open-office-overview') return 'menu:facility';
   return null;
 }

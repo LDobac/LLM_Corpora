@@ -85,7 +85,8 @@ import {
   createServerModuleProjections,
   type ServerModuleProjection,
 } from './OfficeVisualProjection';
-import { OFFICE_CAMERA_FRAME_CONFIG, createOfficeCameraFrame, shouldFrameFacility } from './OfficeCameraPresentation';
+import { OFFICE_CAMERA_FRAME_CONFIG, createOfficeCameraFocusScroll, createOfficeCameraFrame, shouldFrameFacility } from './OfficeCameraPresentation';
+import type { ResearcherOfficeTarget } from '../ui/ResearcherOfficeNavigation';
 import { createOfficeBackgroundPresentation } from './OfficeBackgroundPresentation';
 import { getFixedLogicalViewportOffset } from './LogicalViewportLayer';
 import {
@@ -138,6 +139,7 @@ const CHARACTER_SHADOW = {
 };
 const SERVER_MODULE_NATIVE_WORLD_SCALE_1X = 3 / 16;
 const OFFICE_CAMERA_MAX_INTERACTIVE_ZOOM = 1.65;
+export const OFFICE_FOCUS_RESEARCHER_EVENT = 'office-focus-researcher';
 
 type EndingTargetGameObject = Phaser.GameObjects.Container | Phaser.GameObjects.Graphics | Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 type WorldEntryGameObject = Phaser.GameObjects.Container | Phaser.GameObjects.Image;
@@ -167,6 +169,7 @@ export class OfficeScene extends Phaser.Scene {
   private hoveredTile: { x: number; y: number } | null = null;
   private cameraDrag: OfficeCameraGesture | null = null;
   private pendingPlacement: { readonly pointerId: number; readonly origin: { readonly x: number; readonly y: number } } | null = null;
+  private pendingResearcherFocus: ResearcherOfficeTarget | null = null;
   private framedFacilityId: string | null = null;
   private unsubscribe?: () => void;
   private readonly endingTargets = new Map<string, RegisteredEndingTarget>();
@@ -189,6 +192,7 @@ export class OfficeScene extends Phaser.Scene {
     this.hoveredTile = null;
     this.cameraDrag = null;
     this.pendingPlacement = null;
+    this.pendingResearcherFocus = null;
     this.framedFacilityId = null;
     this.endingTargets.clear();
     this.lastRenderedProjection = undefined;
@@ -212,6 +216,10 @@ export class OfficeScene extends Phaser.Scene {
     this.selectionListenerLifecycle.bind(
       () => this.events.on('placement-select', this.handlePlacementSelect),
       () => this.events.off('placement-select', this.handlePlacementSelect),
+    );
+    this.selectionListenerLifecycle.bind(
+      () => this.events.on(OFFICE_FOCUS_RESEARCHER_EVENT, this.handleResearcherFocus),
+      () => this.events.off(OFFICE_FOCUS_RESEARCHER_EVENT, this.handleResearcherFocus),
     );
     this.unsubscribe = this.runtime.subscribe(() => this.handleRuntimeNotification());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
@@ -305,7 +313,28 @@ export class OfficeScene extends Phaser.Scene {
     this.hoveredTile = null;
     this.pendingPlacement = null;
     this.render();
+    this.focusPendingResearcher();
   };
+
+  private readonly handleResearcherFocus = (target: ResearcherOfficeTarget): void => {
+    if (this.endingMode) return;
+    this.pendingResearcherFocus = target;
+    this.focusPendingResearcher();
+  };
+
+  private focusPendingResearcher(): void {
+    const target = this.pendingResearcherFocus;
+    if (target === null || target.facilityId !== this.activeFacilityId) return;
+    const seatPoint = tileToIso(target.origin.x, target.origin.y, FLOOR_ORIGIN);
+    const profile = getSceneRenderQuality(this);
+    const scroll = createOfficeCameraFocusScroll(
+      { x: seatPoint.x + 15, y: seatPoint.y - 24 },
+      getCameraLogicalZoom(this.cameras.main, profile),
+      { width: GAME_WIDTH, height: GAME_HEIGHT },
+    );
+    setCameraLogicalScroll(this.cameras.main, scroll.x, scroll.y, profile);
+    this.pendingResearcherFocus = null;
+  }
 
   private readonly handlePlacementSelect = (placement: { readonly mode: 'purchase' | 'move'; readonly itemId: string; readonly definitionId?: string } | null): void => {
     if (this.endingMode) return;
@@ -322,6 +351,7 @@ export class OfficeScene extends Phaser.Scene {
     };
     this.hoveredTile = null;
     this.pendingPlacement = null;
+    this.pendingResearcherFocus = null;
     this.render();
   };
 
@@ -389,6 +419,7 @@ export class OfficeScene extends Phaser.Scene {
     this.backgroundGradient = undefined;
     this.cameraDrag = null;
     this.pendingPlacement = null;
+    this.pendingResearcherFocus = null;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
     this.endingRemovedPersonIds.clear();

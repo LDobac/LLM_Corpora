@@ -1,5 +1,5 @@
 import type { ManagementTab, PrimaryMenuId, DockIconId } from './OverlayUiPresentation';
-import type { ModelBlockPlacementPreview, ModelBlockStats } from '../game/domain/ModelGraph';
+import type { ModelBlockPlacementPreview, ModelBlockStats, ModelPerformanceDisplay } from '../game/domain/ModelGraph';
 
 export type SystemWorkspaceMenu = Exclude<PrimaryMenuId, 'research'>;
 
@@ -11,7 +11,6 @@ export interface SystemWorkspaceMeta {
 
 const SYSTEM_WORKSPACE_META: Readonly<Record<SystemWorkspaceMenu, SystemWorkspaceMeta>> = {
   staff: { menu: 'staff', icon: 'staff-group', title: '연구원' },
-  servers: { menu: 'servers', icon: 'server-rack', title: '서버' },
   model: { menu: 'model', icon: 'connected-nodes', title: '모델' },
   finance: { menu: 'finance', icon: 'bar-chart', title: '재정' },
   facility: { menu: 'facility', icon: 'building', title: '시설' },
@@ -85,9 +84,10 @@ export function createRecruitmentCandidateStatLines(candidate: { readonly resear
 }
 
 export function createModelBlockCardStatLines(stats: ModelBlockStats, preview: ModelBlockPlacementPreview | null): readonly string[] {
-  const line = (prefix: string, values: ModelBlockStats, signed: boolean) => `${prefix} 품${formatStat(values.quality, signed)} · 환${formatStat(values.hallucinationRate, signed)} · 속${formatStat(values.generationSpeed, signed)} · 문${formatStat(values.contextWindow, signed)} · 부${formatStat(values.serverLoad, signed)}`;
-  if (preview === null) return [line('기본', stats, false), '호환되는 빈 슬롯 없음'];
-  return [line('기본', stats, false), line('장착 후', preview.after, false), line('증감', preview.delta, true)];
+  const directLine = (prefix: string, values: ModelBlockStats, signed: boolean) => `${prefix} 품${formatStat(values.quality, signed)} · 환${formatStat(values.hallucinationRate, signed)} · 속${formatStat(values.generationSpeed, signed)} · 문${formatStat(values.contextWindow, signed)}`;
+  const performanceLine = (prefix: string, values: ModelPerformanceDisplay, signed: boolean) => `${directLine(prefix, values, signed)} · 부담${formatStat(values.serverBurden, signed)}`;
+  if (preview === null) return [directLine('기본', stats, false), '호환되는 빈 슬롯 없음'];
+  return [directLine('기본', stats, false), performanceLine('장착 후', preview.after, false), performanceLine('증감', preview.delta, true)];
 }
 
 function formatStat(value: number, signed: boolean): string {

@@ -1,12 +1,12 @@
 import { UI_THEME } from './UiTheme';
 import type { GeneralCustomerDisplay } from '../game/domain/CustomerOperations';
-import type { ModelBlockStats } from '../game/domain/ModelGraph';
+import type { ModelPerformanceDisplay } from '../game/domain/ModelGraph';
 import { createModelStatusPresentation } from './ModelStatusPresentation';
 import { BOTTOM_WORKSPACE_HEADER_HEIGHT, DEFAULT_SYSTEM_WORKSPACE_HEADER_HEIGHT } from './SystemWorkspaceLayout';
 import type { FacilitySelectorIconId } from '../game/domain/Facilities';
 
-export type ManagementTab = 'overview' | 'facility' | 'servers' | 'staff' | 'research' | 'model' | 'campaign' | 'contracts' | 'loans';
-export type PrimaryMenuId = 'research' | 'staff' | 'servers' | 'model' | 'finance' | 'facility';
+export type ManagementTab = 'overview' | 'facility' | 'staff' | 'research' | 'model' | 'campaign' | 'contracts' | 'loans';
+export type PrimaryMenuId = 'research' | 'staff' | 'model' | 'finance' | 'facility';
 export type DockIconId = 'flask' | 'staff-group' | 'server-rack' | 'connected-nodes' | 'bar-chart' | 'building';
 export type UiIconId = DockIconId | FacilitySelectorIconId | 'calendar' | 'research-power' | 'electricity' | 'cash' | 'researcher' | 'pause' | 'play' | 'settings';
 
@@ -26,7 +26,6 @@ export const LEFT_MENU_ITEMS: readonly PrimaryMenuItem[] = [
 ] as const;
 
 export const BOTTOM_MENU_ITEMS: readonly PrimaryMenuItem[] = [
-  { id: 'servers', label: '서버', icon: 'server-rack' },
   { id: 'facility', label: '시설', icon: 'building' },
 ] as const;
 
@@ -94,8 +93,8 @@ export function getOverlayChromeLayout(width: number, height: number) {
 
 export type OverlayChromeLayout = ReturnType<typeof getOverlayChromeLayout>;
 
-export function isBottomDockMenu(menu: PrimaryMenuId): menu is 'servers' | 'facility' {
-  return menu === 'servers' || menu === 'facility';
+export function isBottomDockMenu(menu: PrimaryMenuId): menu is 'facility' {
+  return menu === 'facility';
 }
 
 export function getWorkspaceLayoutForMenu(chrome: OverlayChromeLayout, menu: PrimaryMenuId) {
@@ -149,7 +148,6 @@ export function getPrimaryMenuForManagementTab(tab: ManagementTab): PrimaryMenuI
   switch (tab) {
     case 'research':
     case 'staff':
-    case 'servers':
     case 'model':
     case 'facility':
       return tab;
@@ -169,8 +167,8 @@ export function getManagementTabForOfficeSelection(
     readonly item?: { readonly kind: string; readonly workforceEffectType?: string };
   },
 ): ManagementTab {
-  if (selection.researcherId !== undefined || selection.item?.workforceEffectType === 'research-seat') return 'staff';
-  if (selection.item?.kind === 'server-rack') return 'servers';
+  if (selection.researcherId !== undefined) return 'staff';
+  if (selection.item?.kind === 'server-rack') return 'facility';
   if (selection.item !== undefined) return 'facility';
   return currentTab;
 }
@@ -266,8 +264,8 @@ export interface StatusBarInput {
   readonly customerServerDemandPerDay: number;
   readonly researcherCount: number;
   readonly hiringCapacity: number;
-  readonly serviceModelPerformance: ModelBlockStats | null;
-  readonly maximumModelPerformance: ModelBlockStats;
+  readonly serviceModelPerformance: ModelPerformanceDisplay | null;
+  readonly maximumModelPerformance: ModelPerformanceDisplay;
   readonly customers: GeneralCustomerDisplay;
 }
 
@@ -353,8 +351,8 @@ export const CASH_STATUS_DETAILS_BOUNDS = {
 export const CUSTOMER_STATUS_DETAILS_BOUNDS = {
   x: STATUS_BAR_METRIC_LAYOUT.customer.x,
   y: 76,
-  width: 366,
-  height: 146,
+  width: 544,
+  height: 270,
 } as const;
 
 export function createStatusBarPresentation(input: StatusBarInput) {
@@ -380,9 +378,9 @@ export function createStatusBarInputFromDisplayModel(view: {
     readonly generalCustomerDemandPerDay: number;
   };
   readonly model: {
-    readonly service: { readonly performance: ModelBlockStats } | null;
-    readonly maximumPerformance: ModelBlockStats;
-    readonly editing?: { readonly performance: ModelBlockStats };
+    readonly service: { readonly performance: ModelPerformanceDisplay } | null;
+    readonly maximumPerformance: ModelPerformanceDisplay;
+    readonly editing?: { readonly performance: ModelPerformanceDisplay };
   };
   readonly customers: GeneralCustomerDisplay;
 }): StatusBarInput {

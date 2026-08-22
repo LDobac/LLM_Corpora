@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { takeLoan } from '../domain/Economy';
 import { createInitialGameState } from '../domain/GameState';
@@ -6,12 +6,95 @@ import {
   INITIAL_GAME_CONTENT,
   INITIAL_FACILITY_CATALOG,
   INITIAL_LOAN_CATALOG,
+  INITIAL_MODEL_BLOCK_CATALOG,
   INITIAL_RESEARCH_CATALOG,
   INITIAL_SERVER_CATALOG,
 } from '../content/InitialGameContent';
 import { createOfficeGameRuntime } from './OfficeGameRuntime';
+import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 
 describe('createOfficeGameRuntime', () => {
+  it('persists player-wide promotion tutorial progress independently from game state', async () => {
+    const savedSettings: unknown[] = [];
+    const runtime = createOfficeGameRuntime({
+      playerSettingsPersistence: {
+        save: async (settings) => { savedSettings.push(settings); },
+      },
+    });
+
+    expect(runtime.getDisplayModel().promotionTutorial).toEqual({ status: 'pending' });
+    expect(runtime.dispatchPromotionTutorial({ type: 'promotion-tutorial/start' })).toEqual({ accepted: true });
+    expect(runtime.dispatchPromotionTutorial({ type: 'promotion-tutorial/advance' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().promotionTutorial).toEqual({ status: 'active', step: 'daily-cost' });
+    await vi.waitFor(() => expect(savedSettings).toHaveLength(2));
+
+    expect(savedSettings).toEqual([
+      { ...DEFAULT_PLAYER_SETTINGS, promotionTutorial: { status: 'active', step: 'customer-inflow' } },
+      { ...DEFAULT_PLAYER_SETTINGS, promotionTutorial: { status: 'active', step: 'daily-cost' } },
+    ]);
+  });
+
+  it('persists company-contract and loan tutorial progress independently from each other and game state', async () => {
+    const savedSettings: unknown[] = [];
+    const runtime = createOfficeGameRuntime({
+      playerSettingsPersistence: {
+        save: async (settings) => { savedSettings.push(settings); },
+      },
+    });
+
+    expect(runtime.getDisplayModel().financeTabTutorials).toEqual({
+      companyContracts: { status: 'pending' },
+      loans: { status: 'pending' },
+    });
+    expect(runtime.dispatchFinanceTabTutorial({
+      type: 'finance-tab-tutorial/start',
+      tutorial: 'company-contracts',
+    })).toEqual({ accepted: true });
+    expect(runtime.dispatchFinanceTabTutorial({
+      type: 'finance-tab-tutorial/start',
+      tutorial: 'loans',
+    })).toEqual({ accepted: true });
+    expect(runtime.dispatchFinanceTabTutorial({
+      type: 'finance-tab-tutorial/advance',
+      tutorial: 'loans',
+    })).toEqual({ accepted: true });
+
+    expect(runtime.getDisplayModel().financeTabTutorials).toEqual({
+      companyContracts: { status: 'active', step: 'requirements' },
+      loans: { status: 'active', step: 'monthly-interest' },
+    });
+    await vi.waitFor(() => expect(savedSettings).toHaveLength(3));
+    expect(savedSettings.at(-1)).toMatchObject({
+      financeTabTutorials: {
+        companyContracts: { status: 'active', step: 'requirements' },
+        loans: { status: 'active', step: 'monthly-interest' },
+      },
+    });
+  });
+
+  it('applies main-slot and occupied-port model replacements without creating a pending confirmation', () => {
+    const initialState = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initialState,
+        research: {
+          ...initialState.research,
+          unlockedContentIds: Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById).map((block) => block.contentId),
+        },
+      },
+    });
+
+    expect(runtime.dispatch({ type: 'model/place-block', blockId: 'starter-input', slotId: 'input-representation' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'model/add-sub-block', nodeId: 'cache-node', blockId: 'kv-cache', position: { x: 100, y: 100 } })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'model/add-sub-block', nodeId: 'quantization-node', blockId: 'int8-quantization', position: { x: 240, y: 140 } })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'model/connect-sub-block', nodeId: 'cache-node', mainSlotId: 'input-representation', portId: 'input-efficiency' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'model/connect-sub-block', nodeId: 'quantization-node', mainSlotId: 'input-representation', portId: 'input-efficiency' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'model/place-block', blockId: 'curated-embedding', slotId: 'input-representation' })).toEqual({ accepted: true });
+
+    expect(runtime.getDisplayModel().pendingConfirmation).toBeNull();
+    expect(runtime.getDisplayModel().model.editing.slots.find((slot) => slot.id === 'input-representation')).toMatchObject({ blockId: 'curated-embedding' });
+  });
+
   it('starts the pending tutorial, blocks unrelated domain commands, and advances only after confirmed research', () => {
     const runtime = createOfficeGameRuntime();
 
@@ -93,6 +176,8 @@ describe('createOfficeGameRuntime', () => {
 
     const candidate = runtime.getDisplayModel().workforce.candidates.find((item) => item.rank === tutorial.researcherRank)!;
     expect(runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: 'tutorial-researcher' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().workforce.candidates).toHaveLength(INITIAL_GAME_CONTENT.workforceCatalog.candidateCount);
+    expect(runtime.getDisplayModel().workforce.candidates).not.toContainEqual(expect.objectContaining({ id: candidate.id }));
     expect(runtime.dispatch({ type: 'workforce/assign-seat', researcherId: 'tutorial-researcher', seatItemId: 'tutorial-seat' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'open-office-overview' });
 
@@ -166,19 +251,24 @@ describe('createOfficeGameRuntime', () => {
         workforceEffect: { type: 'research-seat' },
       }),
     ]));
-    expect(runtime.getDisplayModel().campaign.templates[0]).toMatchObject({ label: '지역 커뮤니티 공개', cost: 170 });
+    expect(runtime.getDisplayModel().campaign.templates[0]).toMatchObject({
+      label: '지역 커뮤니티 공개',
+      durationGameHours: 168,
+      weeklyCost: 170,
+      dailyCost: 170 / 7,
+    });
     expect(runtime.getDisplayModel().economy.loanTemplates.map((product) => product.label)).toEqual(['소액 대출', '중액 대출', '대액 대출']);
     const tutorial = runtime.getDisplayModel().research.tree.find((item) => item.id === 'tutorial-basic')!;
     expect(tutorial.rewardLabels).toEqual([
       '기초 토큰 표현 해금 (품질 +1 · 문맥 +1)',
-      '기초 순환형 코어 해금 (품질 +1 · 서버 부담 +1)',
+      '기초 순환형 코어 해금 (품질 +1)',
       '기초 자동회귀 출력 해금 (환각률 -1 · 생성 속도 +1)',
     ]);
     expect(tutorial.rewardLabels.join(' ')).not.toContain('model-block/');
     const productionMastery = runtime.getDisplayModel().research.tree.find((item) => item.id === 'production-mastery')!;
     expect(productionMastery.rewardLabels).toEqual(expect.arrayContaining([
-      '경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2 · 서버 부담 -0.25)',
-      '고속 디코더 · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2 · 서버 부담 -0.25)',
+      '경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2)',
+      '고속 디코더 · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2)',
     ]));
   });
 
@@ -193,6 +283,12 @@ describe('createOfficeGameRuntime', () => {
       unprocessedRequestsPerDay: 245,
       revenuePerDay: 45,
     }];
+    const hourlyDemandHistory = [{
+      dateTime: { year: 2026, month: 1, day: 3, weekday: 'saturday' as const, hour: 9 },
+      demandRequestsPerDay: 260,
+      processedRequestsPerDay: 15,
+      unprocessedRequestsPerDay: 245,
+    }];
     const runtime = createOfficeGameRuntime({
       initialState: {
         ...initial,
@@ -200,6 +296,7 @@ describe('createOfficeGameRuntime', () => {
           customerCount: 250,
           trust: 47,
           history,
+          hourlyDemandHistory,
           overload: { consecutiveGameHours: 30, stage: 'response-delay' },
           lastDemandRequestsPerDay: 260,
           lastProcessedRequestsPerDay: 15,
@@ -228,6 +325,55 @@ describe('createOfficeGameRuntime', () => {
     expect(display.customers).not.toHaveProperty('history');
     expect(display.customers).not.toHaveProperty('lastRevenuePerDay');
     expect(display.customerHistory).toEqual(history);
+    expect(display.customerDemandHistory).toEqual(hourlyDemandHistory);
+  });
+
+  it('projects the combined work-hour and active public-event multiplier into server demand and SNS history', () => {
+    const initial = createInitialGameState();
+    const occurrence = {
+      occurrenceId: 'public-demand-event-1',
+      definitionId: 'viral-work-trend',
+      startedAt: { year: 2026, month: 1, day: 3, weekday: 'saturday' as const, hour: 9 },
+      endsAt: { year: 2026, month: 1, day: 5, weekday: 'monday' as const, hour: 9 },
+    };
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        time: { ...initial.time, elapsedGameHours: 9 },
+        customers: { ...initial.customers, customerCount: 10 },
+        demandEvents: {
+          activePublicEvent: {
+            occurrenceId: occurrence.occurrenceId,
+            definitionId: occurrence.definitionId,
+            remainingGameHours: 48,
+          },
+          remainingGameHoursUntilNextPublicEvent: 0,
+          nextPublicEventSequence: 1,
+          history: [occurrence],
+        },
+        modelGraph: {
+          ...initial.modelGraph,
+          service: {
+            installations: [
+              { slotId: 'input-representation', blockId: 'starter-input' },
+              { slotId: 'core-architecture', blockId: 'starter-core' },
+              { slotId: 'output-generation', blockId: 'starter-output' },
+            ],
+            subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {},
+          },
+        },
+      },
+    });
+
+    const display = runtime.getDisplayModel();
+    expect(display.demandEvents.currentDemandMultiplier).toBe(2.7);
+    expect(display.server.generalCustomerDemandPerDay).toBe(27);
+    expect(display.demandEvents.history[0]).toMatchObject({
+      occurrenceId: occurrence.occurrenceId,
+      label: 'AI 업무 활용 열풍',
+      demandMultiplier: 2,
+      socialPost: { handle: '@trend_desk' },
+    });
   });
 
   it('projects the starter desk and compact rack as fixed fixtures without granting a server', () => {
@@ -330,6 +476,50 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().server.totalCapacityPerDay).toBe(35);
   });
 
+  it('moves an installed server between racks and sells it directly through server commands', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        cash: createCashState(5_000),
+        facilities: {
+          ...initial.facilities,
+          facilities: initial.facilities.facilities.map((facility) => facility.id === 'home'
+            ? {
+                ...facility,
+                placedItems: [...facility.placedItems, {
+                  itemId: 'second-rack',
+                  definitionId: 'compact-rack',
+                  origin: { x: 1, y: 2 },
+                  orientation: 'o000' as const,
+                  placementPolicy: 'player-managed' as const,
+                }],
+              }
+            : facility),
+        },
+      },
+      random: () => 0,
+    });
+
+    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'efficient-server', itemId: 'server-1' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'server-1', rackItemId: 'home-compact-rack' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'server/move', serverItemId: 'server-1', rackItemId: 'second-rack' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().server.installed).toContainEqual(expect.objectContaining({ serverItemId: 'server-1', rackItemId: 'second-rack' }));
+
+    const cashBeforeSale = runtime.getDisplayModel().cash;
+    expect(runtime.dispatch({ type: 'server/sell', serverItemId: 'server-1' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().server.installed).not.toEqual(expect.arrayContaining([expect.objectContaining({ serverItemId: 'server-1' })]));
+    expect(runtime.getDisplayModel().inventory).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'server-1' })]));
+    expect(runtime.getDisplayModel().cash).toBe(cashBeforeSale + INITIAL_FACILITY_CATALOG.inventoryItemsById['efficient-server']!.resaleValue!);
+  });
+
+  it('keeps servers out of the facility purchase projection', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0 });
+
+    expect(runtime.getDisplayModel().purchasableItems.some((item) => item.kind === 'server')).toBe(false);
+    expect(runtime.getDisplayModel().purchasableItems.some((item) => item.kind === 'server-rack')).toBe(true);
+  });
+
   it('supports moving and directly selling placed equipment without recovery inventory', () => {
     const runtime = createOfficeGameRuntime({ random: () => 0 });
 
@@ -372,6 +562,30 @@ describe('createOfficeGameRuntime', () => {
 
     expect(runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: 'researcher-1' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().workforce.researchers[0]?.assignment).toBeNull();
+  });
+
+  it('atomically replaces an occupied seat through the UI command boundary', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({ initialState: {
+      ...initial,
+      workforce: {
+        ...initial.workforce,
+        researchers: [
+          { id: 'seated', rank: 1, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'seat-1' } },
+          { id: 'replacement', rank: 2, researchPower: 3, monthlySalary: 640, assignment: null },
+        ],
+      },
+      facilities: {
+        facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' }] }],
+        inventory: [],
+      },
+    }, random: () => 0 });
+
+    expect(runtime.dispatch({ type: 'workforce/assign-seat', researcherId: 'replacement', seatItemId: 'seat-1' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().workforce.researchers).toEqual([
+      expect.objectContaining({ id: 'seated', assignment: null }),
+      expect.objectContaining({ id: 'replacement', assignment: { seatItemId: 'seat-1' } }),
+    ]);
   });
 
   it('includes maturity-day interest when projecting a bankruptcy risk', () => {

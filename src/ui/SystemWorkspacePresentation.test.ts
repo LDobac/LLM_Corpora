@@ -12,9 +12,8 @@ import {
 
 describe('system workspace presentation', () => {
   it('uses a Korean-only title without an English kicker or description for every non-research menu', () => {
-    expect(['staff', 'servers', 'model', 'finance', 'facility'].map((menu) => getSystemWorkspaceMeta(menu as never))).toEqual([
+    expect(['staff', 'model', 'finance', 'facility'].map((menu) => getSystemWorkspaceMeta(menu as never))).toEqual([
       { menu: 'staff', icon: 'staff-group', title: '연구원' },
-      { menu: 'servers', icon: 'server-rack', title: '서버' },
       { menu: 'model', icon: 'connected-nodes', title: '모델' },
       { menu: 'finance', icon: 'bar-chart', title: '재정' },
       { menu: 'facility', icon: 'building', title: '시설' },
@@ -83,17 +82,17 @@ describe('system workspace presentation', () => {
 
   it('formats basic, actual after-placement, and direct delta values for a model block card', () => {
     expect(createModelBlockCardStatLines(
-      { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: -0.5 },
+      { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0 },
       {
         targetSlotId: 'input/socket/cache-1',
-        before: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverLoad: 0 },
-        after: { quality: 1, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverLoad: 0 },
-        delta: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverLoad: 0 },
+        before: { quality: 1, hallucinationRate: 0, generationSpeed: 0, contextWindow: 1, serverBurden: 0.85 },
+        after: { quality: 1, hallucinationRate: 0, generationSpeed: 1, contextWindow: 1, serverBurden: 0.8 },
+        delta: { quality: 0, hallucinationRate: 0, generationSpeed: 1, contextWindow: 0, serverBurden: -0.05 },
       },
     )).toEqual([
-      '기본 품0 · 환0 · 속1 · 문0 · 부-0.5',
-      '장착 후 품1 · 환0 · 속1 · 문1 · 부0',
-      '증감 품0 · 환0 · 속+1 · 문0 · 부0',
+      '기본 품0 · 환0 · 속1 · 문0',
+      '장착 후 품1 · 환0 · 속1 · 문1 · 부담0.8',
+      '증감 품0 · 환0 · 속+1 · 문0 · 부담-0.05',
     ]);
   });
 });

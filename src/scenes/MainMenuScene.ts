@@ -504,11 +504,13 @@ export class MainMenuScene extends Phaser.Scene {
     const selected = await this.menu.selectSaveSlot(slotId);
     if (!selected.ok || this.entryTransitionActive) return;
     const repository = this.registry.get(SAVE_REPOSITORY_KEY) as SaveRepository;
+    const playerSettings = await repository.loadPlayerSettings();
     this.registry.set(ACTIVE_SAVE_SLOT_KEY, selected.slotId);
     this.registry.set(OFFICE_GAME_RUNTIME_KEY, createSlotBoundOfficeGameRuntime({
       repository,
       slotId: selected.slotId,
       initialState: selected.state,
+      initialPlayerSettings: playerSettings,
       developmentCheatsEnabled: import.meta.env.DEV,
     }));
     this.playMonitorEntry(() => {

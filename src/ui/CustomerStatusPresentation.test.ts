@@ -76,7 +76,7 @@ describe('customer status presentation', () => {
     expect(present(120, 100)).toMatchObject({ ratio: 1.2, fillRatio: 1, tone: 'danger' });
   });
 
-  it('reveals detailed player-facing customer operating rows without promotion on hover', () => {
+  it('reveals an hourly demand chart instead of text operating rows on hover', () => {
     const interaction = updateCustomerStatusInteractionState(
       createCustomerStatusInteractionState(),
       { type: 'hover-enter', target: 'base' },
@@ -98,31 +98,28 @@ describe('customer status presentation', () => {
       serverDemandPerDay: 0,
       availableServerCapacityPerDay: 15,
       interaction,
+      hourlyDemandHistory: [{
+        dateTime: { year: 2026, month: 1, day: 3, weekday: 'saturday', hour: 9 },
+        demandRequestsPerDay: 12_345.67,
+        processedRequestsPerDay: 12_000,
+        unprocessedRequestsPerDay: 345.67,
+      }],
     });
 
     expect(presentation.details.visible).toBe(true);
     expect(presentation.details.title).toBe('고객 현황');
-    expect(presentation.details.rows).toEqual([
-      { id: 'demand', group: 'traffic', label: '요청 수요', value: '12,345.7/일' },
-      { id: 'processed', group: 'traffic', label: '처리 요청', value: '12,000/일' },
-      { id: 'unprocessed', group: 'traffic', label: '미처리 요청', value: '345.7/일' },
-      { id: 'revenue', group: 'traffic', label: '일 매출', value: '36,000.3 C/일' },
-      { id: 'trust', group: 'stability', label: '신뢰도', value: '57.3' },
-      { id: 'overload-stage', group: 'stability', label: '과부하 단계', value: '과부하' },
-      { id: 'overload-hours', group: 'stability', label: '과부하 누적', value: '24.3시간' },
-    ]);
-  });
-
-  it('maps normal and every content-defined overload id to canonical player-facing labels', () => {
-    const present = (overloadStage: string) => createCustomerStatusPresentation({
-      display: customerDisplay({ overloadStage }),
-      serverDemandPerDay: 0,
-      availableServerCapacityPerDay: 15,
-      interaction: createCustomerStatusInteractionState(),
-    }).details.rows.find((row) => row.id === 'overload-stage')?.value;
-
-    expect(present('normal')).toBe('정상');
-    expect(present('content-specific-emergency')).toBe('과부하');
+    expect(presentation.details).not.toHaveProperty('rows');
+    expect(presentation.details.chart.points[0]).toMatchObject({
+      xAxisLabel: '1/3 09시',
+      total: 12_345.67,
+      processed: 12_000,
+      unprocessed: 345.67,
+    });
+    expect(presentation.details.summary).toEqual({
+      revenue: '매출 36,000.3 C/일',
+      trust: '신뢰도 57.3',
+      overload: '과부하 24.3시간',
+    });
   });
 
   it('keeps details visible while moving between the base and details or explicitly expanding them', () => {

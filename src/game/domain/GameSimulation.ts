@@ -5,17 +5,26 @@ import { advanceResearch, getResearchProgressDisplay, type ResearchCatalog } fro
 import { getTotalResearchPower } from './Workforce';
 import { advanceGeneralCustomers, type GeneralCustomerCatalog } from './CustomerOperations';
 import { getServiceModelPerformance, type ModelBlockCatalog } from './ModelGraph';
+import type { ModelOperationsCatalog } from './ModelOperations';
 import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOperations';
 import { advancePromotionCampaign, getCampaignPromotionBonus, type PromotionCampaignCatalog } from './PromotionCampaign';
 import { advanceCompanyContracts, getCompanyContractReservation, type CompanyContractCatalog } from './CompanyContracts';
 import { getMonthlyUpkeep, settleEconomyForDate, type LoanCatalog } from './Economy';
 import { SINGULARITY_RESEARCH_ID, startSingularityEnding } from './GameCompletion';
+import {
+  advanceDemandEventsOneHour,
+  getCurrentDemandMultiplier,
+  type DemandEventCatalog,
+  type DemandEventDomainEvent,
+} from './DemandEvents';
 
 export interface GameSimulationCatalogs {
   readonly researchCatalog: ResearchCatalog;
   readonly facilityCatalog: FacilityCatalog;
   readonly customerCatalog?: GeneralCustomerCatalog;
+  readonly demandEventCatalog?: DemandEventCatalog;
   readonly modelBlockCatalog?: ModelBlockCatalog;
+  readonly modelOperationsCatalog?: ModelOperationsCatalog;
   /** Required so installed-server capacity and monthly electricity cannot be bypassed. */
   readonly serverCatalog: ServerCatalog;
   readonly promotionCampaignCatalog?: PromotionCampaignCatalog;
@@ -40,6 +49,7 @@ export interface GameSimulationResult {
 
 export type GameSimulationEvent =
   | GameTimeEvent
+  | DemandEventDomainEvent
   | { readonly type: 'ending-started'; readonly researchId: typeof SINGULARITY_RESEARCH_ID };
 
 /** UI/controller projection that always derives power and ETA from canonical game state. */
@@ -73,17 +83,20 @@ export function executeGameSimulationCommand(
   const elapsedGameHours = timeResult.events.filter((event) => event.type === 'simulation-tick').length;
   if (elapsedGameHours === 0) return { state: { ...state, time: timeResult.time }, events: timeResult.events };
   const serviceModel = catalogs.modelBlockCatalog === undefined ? null : getServiceModelPerformance(state.modelGraph, catalogs.modelBlockCatalog);
-  const canAdvanceCustomers = catalogs.customerCatalog !== undefined && serviceModel !== null;
+  const modelOperations = catalogs.modelOperationsCatalog;
   let research = state.research;
   let customers = state.customers;
+  let demandEvents = state.demandEvents;
   let cash = state.cash;
   let promotionCampaign = state.promotionCampaign;
   let companyContracts = state.companyContracts;
   let economy = state.economy;
   let status: GameState['status'] = state.status;
   let processedSimulationTicks = 0;
+  const emittedEvents: GameSimulationEvent[] = [];
   for (let eventIndex = 0; eventIndex < timeResult.events.length; eventIndex += 1) {
     const event = timeResult.events[eventIndex]!;
+    emittedEvents.push(event);
     if (event.type !== 'simulation-tick') continue;
     processedSimulationTicks += 1;
     if (event.dateTime.hour === 0) {
@@ -105,12 +118,13 @@ export function executeGameSimulationCommand(
             time: { ...state.time, elapsedGameHours: state.time.elapsedGameHours + processedSimulationTicks, elapsedGameHourProgressNanoseconds: 0 },
             research,
             customers,
+            demandEvents,
             cash,
             promotionCampaign,
             companyContracts,
             economy,
           },
-          events: timeResult.events.slice(0, eventIndex + 1),
+          events: emittedEvents,
         };
       }
     }
@@ -137,15 +151,13 @@ export function executeGameSimulationCommand(
           },
           research,
           customers,
+          demandEvents,
           cash,
           promotionCampaign,
           companyContracts,
           economy,
         }),
-        events: [
-          ...timeResult.events.slice(0, eventIndex + 1),
-          { type: 'ending-started', researchId: SINGULARITY_RESEARCH_ID },
-        ],
+        events: [...emittedEvents, { type: 'ending-started', researchId: SINGULARITY_RESEARCH_ID }],
       };
     }
     const totalResearchPower = getTotalResearchPower(
@@ -155,20 +167,36 @@ export function executeGameSimulationCommand(
       research.permanentBonuses.researchPowerFlat,
     );
     const serverCapacityPerDay = getCompanyServerCapacityPerDay(state.servers, catalogs.serverCatalog, research.permanentBonuses);
-    if (canAdvanceCustomers) {
-      const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, {
+    let demandMultiplier = 1;
+    if (catalogs.demandEventCatalog !== undefined) {
+      const demandEventResult = advanceDemandEventsOneHour(demandEvents, catalogs.demandEventCatalog, {
+        serviceActive: serviceModel !== null,
+        dateTime: event.dateTime,
+      });
+      demandEvents = demandEventResult.state;
+      emittedEvents.push(...demandEventResult.events);
+      demandMultiplier = getCurrentDemandMultiplier(demandEvents, catalogs.demandEventCatalog, event.dateTime.hour);
+    }
+    if (catalogs.customerCatalog !== undefined && serviceModel !== null && modelOperations !== undefined) {
+      const customerResult = advanceGeneralCustomers(customers, cash, catalogs.customerCatalog, modelOperations, {
         date: event.dateTime,
         elapsedGameHours: 1,
         serviceModel,
         serverCapacityPerDay,
         reservedServerCapacityPerDay: reservation.serverCapacityPerDay,
         campaignPromotionBonus: catalogs.promotionCampaignCatalog === undefined ? 0 : getCampaignPromotionBonus(promotionCampaign, catalogs.promotionCampaignCatalog),
+        demandMultiplier,
       });
       customers = customerResult.state;
       cash = customerResult.cash;
     }
     if (catalogs.promotionCampaignCatalog !== undefined) {
-      promotionCampaign = advancePromotionCampaign(promotionCampaign, catalogs.promotionCampaignCatalog, 1);
+      const campaignResult = advancePromotionCampaign(promotionCampaign, cash, catalogs.promotionCampaignCatalog, {
+        elapsedGameHours: 1,
+        date: event.dateTime,
+      });
+      promotionCampaign = campaignResult.state;
+      cash = campaignResult.cash;
     }
     if (catalogs.companyContractCatalog !== undefined) {
       const contractResult = advanceCompanyContracts(companyContracts, cash, catalogs.companyContractCatalog, {
@@ -182,5 +210,5 @@ export function executeGameSimulationCommand(
       if (contractResult.trustChange !== 0) customers = { ...customers, trust: Math.max(0, customers.trust + contractResult.trustChange) };
     }
   }
-  return { state: { ...state, status, time: timeResult.time, research, customers, cash, promotionCampaign, companyContracts, economy }, events: timeResult.events };
+  return { state: { ...state, status, time: timeResult.time, research, customers, demandEvents, cash, promotionCampaign, companyContracts, economy }, events: emittedEvents };
 }

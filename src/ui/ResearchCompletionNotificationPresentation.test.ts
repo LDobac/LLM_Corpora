@@ -6,6 +6,7 @@ import {
   getResearchCompletionNotificationLayout,
   resolveCompletedResearchNotification,
 } from './ResearchCompletionNotificationPresentation';
+import { UI_LAYER_DEPTH } from './UiLayerDepth';
 
 describe('research completion notification presentation', () => {
   const tree: readonly ResearchTreeDisplayItem[] = [
@@ -77,12 +78,14 @@ describe('research completion notification presentation', () => {
       top: 82,
       width: 440,
       height: 84,
+      depth: UI_LAYER_DEPTH.researchCompletionNotification,
     });
     expect(getResearchCompletionNotificationLayout(1_280, 'singularity')).toEqual({
       centerX: 640,
       top: 82,
       width: 520,
       height: 96,
+      depth: UI_LAYER_DEPTH.researchCompletionNotification,
     });
   });
 });

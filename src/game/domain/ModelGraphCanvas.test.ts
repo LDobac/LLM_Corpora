@@ -12,13 +12,21 @@ import {
   removeModelBlock,
   removeModelSubBlock,
 } from './ModelGraph';
+import { createModelOperationsCatalog } from './ModelOperations';
+
+const operations = createModelOperationsCatalog({
+  baseRequestSalePrice: 2, qualityRequestSalePricePerPoint: 0.5, minimumRequestSalePrice: 1, maximumRequestSalePrice: 25,
+  baseServerBurden: 0.6, qualityServerBurdenPerPoint: 0.15, hallucinationServerBurdenReductionPerPoint: 0.05,
+  generationSpeedServerBurdenReductionPerPoint: 0.05, contextWindowServerBurdenPerPoint: 0.1, minimumServerBurden: 0.25,
+  baseGenerationSpeedCapacityMultiplier: 0.9, generationSpeedCapacityMultiplierPerPoint: 0.1,
+  minimumGenerationSpeedCapacityMultiplier: 0.25, maximumGenerationSpeedCapacityMultiplier: 3,
+});
 
 const stats = (quality = 0, generationSpeed = 0) => ({
   quality,
   hallucinationRate: 0,
   generationSpeed,
   contextWindow: 0,
-  serverLoad: 0,
 });
 
 const catalog = createModelBlockCatalog({
@@ -78,7 +86,7 @@ const research = {
 };
 
 function placeMain(state: ReturnType<typeof createModelGraphState>, blockId: string, slotId: string) {
-  const result = placeModelBlock(state, research, catalog, { blockId, slotId, confirmed: true });
+  const result = placeModelBlock(state, research, catalog, { blockId, slotId });
   if (result.status !== 'success') throw new Error('test setup failed');
   return result.state;
 }
@@ -97,7 +105,7 @@ describe('free-placement model sub blocks', () => {
     expect(first.status).toBe('success');
     if (first.status !== 'success') return;
 
-    expect(getModelGraphDisplay(first.state, research, catalog).availableBlocks.find((block) => block.id === 'cache'))
+    expect(getModelGraphDisplay(first.state, research, catalog, operations).availableBlocks.find((block) => block.id === 'cache'))
       .toMatchObject({ isInstalled: true });
     expect(addModelSubBlock(first.state, research, catalog, {
       nodeId: 'sub-cache-2', blockId: 'cache', position: { x: 240, y: 160 },
@@ -106,7 +114,7 @@ describe('free-placement model sub blocks', () => {
     const removed = removeModelSubBlock(first.state, { nodeId: 'sub-cache-1' });
     expect(removed.status).toBe('success');
     if (removed.status !== 'success') return;
-    expect(getModelGraphDisplay(removed.state, research, catalog).availableBlocks.find((block) => block.id === 'cache'))
+    expect(getModelGraphDisplay(removed.state, research, catalog, operations).availableBlocks.find((block) => block.id === 'cache'))
       .toMatchObject({ isInstalled: false });
     expect(addModelSubBlock(removed.state, research, catalog, {
       nodeId: 'sub-cache-3', blockId: 'cache', position: { x: 320, y: 220 },
@@ -117,7 +125,7 @@ describe('free-placement model sub blocks', () => {
     let state = placeMain(createModelGraphState(), 'starter-input', 'input');
     state = addSub(state, 'sub-context-1', 'context-module', 180, 90);
 
-    const before = getModelGraphDisplay(state, research, catalog);
+    const before = getModelGraphDisplay(state, research, catalog, operations);
     expect(before.editing.subBlocks).toEqual([
       expect.objectContaining({ nodeId: 'sub-context-1', blockId: 'context-module', position: { x: 180, y: 90 }, connection: null }),
     ]);
@@ -125,29 +133,52 @@ describe('free-placement model sub blocks', () => {
     expect(before.editing.ports.find((port) => port.id === 'input/port/top')?.compatibleBlockIds).toEqual(['context-module', 'cache']);
 
     const connected = connectModelSubBlock(state, research, catalog, {
-      nodeId: 'sub-context-1', mainSlotId: 'input', portId: 'top', confirmed: true,
+      nodeId: 'sub-context-1', mainSlotId: 'input', portId: 'top',
     });
     expect(connected.status).toBe('success');
     if (connected.status !== 'success') return;
-    const after = getModelGraphDisplay(connected.state, research, catalog);
+    const after = getModelGraphDisplay(connected.state, research, catalog, operations);
     expect(after.editing.performance.quality).toBe(2);
     expect(after.editing.connections).toEqual([
       { kind: 'sub', fromId: 'sub-context-1', toId: 'input/port/top' },
     ]);
   });
 
+  it('replaces an occupied sub-block port immediately and leaves the previous node on the canvas', () => {
+    let state = placeMain(createModelGraphState(), 'starter-input', 'input');
+    state = addSub(state, 'sub-context-1', 'context-module', 180, 90);
+    state = addSub(state, 'sub-cache-1', 'cache', 320, 140);
+    const connected = connectModelSubBlock(state, research, catalog, {
+      nodeId: 'sub-context-1', mainSlotId: 'input', portId: 'top',
+    });
+    if (connected.status !== 'success') throw new Error('test setup failed');
+
+    const replaced = connectModelSubBlock(connected.state, research, catalog, {
+      nodeId: 'sub-cache-1', mainSlotId: 'input', portId: 'top',
+    });
+    expect(replaced.status).toBe('success');
+    if (replaced.status !== 'success') return;
+    expect(replaced.state.editing.subConnections).toEqual([
+      { nodeId: 'sub-cache-1', mainSlotId: 'input', portId: 'top' },
+    ]);
+    expect(replaced.state.editing.subBlocks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ nodeId: 'sub-context-1', position: { x: 180, y: 90 } }),
+      expect.objectContaining({ nodeId: 'sub-cache-1', position: { x: 320, y: 140 } }),
+    ]));
+  });
+
   it('moves connected sub blocks freely without changing their connection or performance', () => {
     let state = placeMain(createModelGraphState(), 'starter-input', 'input');
     state = addSub(state, 'sub-cache-1', 'cache', 80, 240);
     const connected = connectModelSubBlock(state, research, catalog, {
-      nodeId: 'sub-cache-1', mainSlotId: 'input', portId: 'bottom', confirmed: true,
+      nodeId: 'sub-cache-1', mainSlotId: 'input', portId: 'bottom',
     });
     if (connected.status !== 'success') throw new Error('test setup failed');
 
     const moved = moveModelSubBlock(connected.state, { nodeId: 'sub-cache-1', position: { x: 420, y: 310 } });
     expect(moved.status).toBe('success');
     if (moved.status !== 'success') return;
-    const display = getModelGraphDisplay(moved.state, research, catalog);
+    const display = getModelGraphDisplay(moved.state, research, catalog, operations);
     expect(display.editing.subBlocks[0]).toMatchObject({
       position: { x: 420, y: 310 },
       connection: { mainSlotId: 'input', portId: 'bottom' },
@@ -162,7 +193,7 @@ describe('free-placement model sub blocks', () => {
     state = placeMain(state, 'starter-output', 'output');
     state = addSub(state, 'sub-cache-1', 'cache', 100, 100);
 
-    expect(getModelGraphDisplay(state, research, catalog).editing.connections).toEqual([
+    expect(getModelGraphDisplay(state, research, catalog, operations).editing.connections).toEqual([
       { kind: 'main', fromId: 'input', toId: 'core' },
       { kind: 'main', fromId: 'core', toId: 'output' },
     ]);
@@ -172,12 +203,12 @@ describe('free-placement model sub blocks', () => {
     let state = placeMain(createModelGraphState(), 'starter-input', 'input');
     state = addSub(state, 'sub-context-1', 'context-module', 180, 90);
     const connected = connectModelSubBlock(state, research, catalog, {
-      nodeId: 'sub-context-1', mainSlotId: 'input', portId: 'top', confirmed: true,
+      nodeId: 'sub-context-1', mainSlotId: 'input', portId: 'top',
     });
     if (connected.status !== 'success') throw new Error('test setup failed');
 
     const replaced = placeModelBlock(connected.state, research, catalog, {
-      blockId: 'alternate-input', slotId: 'input', confirmed: true,
+      blockId: 'alternate-input', slotId: 'input',
     });
     expect(replaced.status).toBe('success');
     if (replaced.status !== 'success') return;
@@ -199,7 +230,7 @@ describe('free-placement model sub blocks', () => {
     state = placeMain(state, 'starter-output', 'output');
     state = addSub(state, 'sub-cache-1', 'cache', 100, 100);
     const connected = connectModelSubBlock(state, research, catalog, {
-      nodeId: 'sub-cache-1', mainSlotId: 'input', portId: 'top', confirmed: true,
+      nodeId: 'sub-cache-1', mainSlotId: 'input', portId: 'top',
     });
     if (connected.status !== 'success') throw new Error('test setup failed');
 

@@ -2,7 +2,8 @@ import type { GameContent } from '../content/GameContent';
 import { getCompanyContractReservation } from './CompanyContracts';
 import { getGeneralCustomerServerDemandPerDay } from './CustomerOperations';
 import type { GameState } from './GameState';
-import { executeGameTimeCommand } from './GameTime';
+import { executeGameTimeCommand, getCurrentGameDateTime } from './GameTime';
+import { getCurrentDemandMultiplier } from './DemandEvents';
 import { getServiceModelPerformance } from './ModelGraph';
 import { getCompanyServerCapacityPerDay } from './ServerOperations';
 import type { ResearcherRank } from './Workforce';
@@ -305,7 +306,14 @@ export function hasReachedServerPressure(
   content: GameContent,
 ): boolean {
   const serviceModel = getServiceModelPerformance(state.modelGraph, content.modelBlockCatalog);
-  const demand = getGeneralCustomerServerDemandPerDay(state.customers, content.customerCatalog, serviceModel);
+  const dateTime = getCurrentGameDateTime(state.time);
+  const demand = getGeneralCustomerServerDemandPerDay(
+    state.customers,
+    content.customerCatalog,
+    content.modelOperationsCatalog,
+    serviceModel,
+    getCurrentDemandMultiplier(state.demandEvents, content.demandEventCatalog, dateTime.hour),
+  );
   const capacity = getCompanyServerCapacityPerDay(state.servers, content.serverCatalog, state.research.permanentBonuses);
   const reserved = getCompanyContractReservation(state.companyContracts, content.companyContractCatalog).serverCapacityPerDay;
   const available = Math.max(0, capacity - reserved);

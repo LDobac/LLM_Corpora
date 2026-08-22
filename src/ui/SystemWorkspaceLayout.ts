@@ -1,12 +1,14 @@
 const BOTTOM_REVEAL_PADDING = 16;
 const EMPTY_STATE_MESSAGE_HEIGHT = 24;
-const FACILITY_EMPTY_STATE_TOP_INSET = 10;
-const SERVER_EMPTY_STATE_TOP_INSET = 12;
 const STAFF_CANDIDATE_COLUMN_COUNT = 3;
 const STAFF_CANDIDATE_COLUMN_GAP = 16;
 const STAFF_CANDIDATE_CARD_HEIGHT = 88;
 const STAFF_CANDIDATE_ROW_PITCH = 104;
 const STAFF_RESEARCHER_ROW_PITCH = 98;
+const STAFF_RESEARCHER_ACTION_GAP = 8;
+const STAFF_RESEARCHER_ACTION_RIGHT_INSET = 10;
+const STAFF_RESEARCHER_MOVE_ACTION_WIDTH = 72;
+const STAFF_RESEARCHER_DISMISS_ACTION_WIDTH = 72;
 
 export const MANAGEMENT_CONTENT_ORIGIN_X = 56;
 export const SYSTEM_WORKSPACE_CONTENT_INSET = 18;
@@ -47,7 +49,7 @@ const BOTTOM_SYSTEM_WORKSPACE_HEADER_LAYOUT = {
 } as const;
 
 export function getSystemWorkspaceHeaderLayout(menu: string) {
-  if (menu === 'servers' || menu === 'facility') return BOTTOM_SYSTEM_WORKSPACE_HEADER_LAYOUT;
+  if (menu === 'facility') return BOTTOM_SYSTEM_WORKSPACE_HEADER_LAYOUT;
   if (menu === 'model') return MODEL_SYSTEM_WORKSPACE_HEADER_LAYOUT;
   return DEFAULT_SYSTEM_WORKSPACE_HEADER_LAYOUT;
 }
@@ -90,7 +92,6 @@ export interface FacilityWorkspaceLayoutInput {
   readonly releasableFacilityCount: number;
   readonly hasSelectedItem: boolean;
   readonly purchasableItemCount: number;
-  readonly inventoryItemCount: number;
 }
 
 export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInput) {
@@ -110,14 +111,9 @@ export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInpu
   const purchaseTitle = cursor;
   cursor += 30;
   const purchaseCardsTop = cursor;
-  cursor += rows(input.purchasableItemCount, 3) * 82 + 12;
-
-  const inventoryTitle = cursor;
-  cursor += 30;
-  const inventoryCardsTop = cursor;
-  const inventoryBottom = input.inventoryItemCount > 0
-    ? inventoryCardsTop + (rows(input.inventoryItemCount, 3) - 1) * 72 + 58
-    : inventoryCardsTop + FACILITY_EMPTY_STATE_TOP_INSET + EMPTY_STATE_MESSAGE_HEIGHT;
+  const purchaseBottom = input.purchasableItemCount > 0
+    ? purchaseCardsTop + (rows(input.purchasableItemCount, 3) - 1) * 82 + 66
+    : purchaseCardsTop;
 
   return {
     facilityTitle,
@@ -127,19 +123,8 @@ export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInpu
     selectedCardTop,
     purchaseTitle,
     purchaseCardsTop,
-    inventoryTitle,
-    inventoryCardsTop,
-    contentHeight: inventoryBottom + BOTTOM_REVEAL_PADDING,
+    contentHeight: purchaseBottom + BOTTOM_REVEAL_PADDING,
   } as const;
-}
-
-export interface ServerWorkspaceLayoutInput {
-  readonly rackTemplateCount: number;
-  readonly serverTemplateCount: number;
-  readonly inventoryRackCount: number;
-  readonly placedRackCount: number;
-  readonly looseServerCount: number;
-  readonly installedServerCount: number;
 }
 
 export interface StaffWorkspaceLayoutInput {
@@ -170,51 +155,21 @@ export function createStaffWorkspaceLayout(input: StaffWorkspaceLayoutInput) {
   } as const;
 }
 
-export function createServerWorkspaceLayout(input: ServerWorkspaceLayoutInput) {
-  let cursor = 0;
-  const rackCatalogTitle = cursor;
-  cursor += 30;
-  const rackTemplateCardsTop = cursor;
-  cursor += rows(input.rackTemplateCount, 4) * 96 + 12;
-
-  const serverCatalogTitle = cursor;
-  cursor += 30;
-  const serverTemplateCardsTop = cursor;
-  cursor += rows(input.serverTemplateCount, 3) * 100 + 12;
-
-  const inventoryRackTitle = input.inventoryRackCount > 0 ? cursor : null;
-  const inventoryRackCardsTop = input.inventoryRackCount > 0 ? cursor + 30 : null;
-  if (inventoryRackCardsTop !== null) cursor = inventoryRackCardsTop + rows(input.inventoryRackCount, 3) * 66 + 12;
-
-  const installationTitle = cursor;
-  cursor += 30;
-  const placedRackCardsTop = cursor;
-  cursor += Math.max(1, rows(input.placedRackCount, 3)) * 76 + 8;
-
-  const looseServerCardsTop = cursor;
-  cursor += rows(input.looseServerCount, 3) * 66;
-  const installedServerCardsTop = cursor;
-
-  const lastCardBottom = input.installedServerCount > 0
-    ? installedServerCardsTop + (rows(input.installedServerCount, 3) - 1) * 66 + 52
-    : input.looseServerCount > 0
-      ? looseServerCardsTop + (rows(input.looseServerCount, 3) - 1) * 66 + 52
-      : input.placedRackCount > 0
-        ? placedRackCardsTop + (rows(input.placedRackCount, 3) - 1) * 76 + 60
-        : placedRackCardsTop + SERVER_EMPTY_STATE_TOP_INSET + EMPTY_STATE_MESSAGE_HEIGHT;
+export function getStaffResearcherActionLayout(cardLeft: number, cardWidth: number) {
+  const cardRight = cardLeft + cardWidth;
+  const dismissRight = cardRight - STAFF_RESEARCHER_ACTION_RIGHT_INSET;
+  const dismissLeft = dismissRight - STAFF_RESEARCHER_DISMISS_ACTION_WIDTH;
+  const moveRight = dismissLeft - STAFF_RESEARCHER_ACTION_GAP;
 
   return {
-    rackCatalogTitle,
-    rackTemplateCardsTop,
-    serverCatalogTitle,
-    serverTemplateCardsTop,
-    inventoryRackTitle,
-    inventoryRackCardsTop,
-    installationTitle,
-    placedRackCardsTop,
-    looseServerCardsTop,
-    installedServerCardsTop,
-    contentHeight: lastCardBottom + BOTTOM_REVEAL_PADDING,
+    move: {
+      centerX: moveRight - STAFF_RESEARCHER_MOVE_ACTION_WIDTH / 2,
+      width: STAFF_RESEARCHER_MOVE_ACTION_WIDTH,
+    },
+    dismiss: {
+      centerX: dismissRight - STAFF_RESEARCHER_DISMISS_ACTION_WIDTH / 2,
+      width: STAFF_RESEARCHER_DISMISS_ACTION_WIDTH,
+    },
   } as const;
 }
 

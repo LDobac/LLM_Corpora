@@ -21,7 +21,6 @@ const STAT_LABELS: readonly [keyof ModelBlockStats, string][] = [
   ['hallucinationRate', GAME_TEXT.research.hallucinationRate],
   ['generationSpeed', GAME_TEXT.research.generationSpeed],
   ['contextWindow', GAME_TEXT.research.contextWindow],
-  ['serverLoad', GAME_TEXT.research.serverLoad],
 ];
 
 export function createResearchRewardLabel(

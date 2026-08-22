@@ -50,7 +50,7 @@ const CASH_REASON_LABELS: Readonly<Record<CashChangeReason, string>> = {
   [CashChangeReason.Research]: '연구',
   [CashChangeReason.Purchase]: '장비 구매',
   [CashChangeReason.Hiring]: '연구원 채용',
-  [CashChangeReason.Campaign]: '프로모션',
+  [CashChangeReason.Campaign]: '홍보',
   [CashChangeReason.FacilityContract]: '시설 계약',
   [CashChangeReason.EquipmentSale]: '장비 판매',
   [CashChangeReason.ContractReward]: '기업 계약 보상',

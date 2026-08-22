@@ -1,5 +1,6 @@
 import { GAME_TEXT } from '../game/content/GameText';
 import type { ResearchTreeDisplayItem } from '../game/domain/Research';
+import { UI_LAYER_DEPTH } from './UiLayerDepth';
 
 export const RESEARCH_COMPLETION_NOTIFICATION_TIMING = {
   standardDurationMs: 1_500,
@@ -28,6 +29,7 @@ export interface ResearchCompletionNotificationLayout {
   readonly top: number;
   readonly width: number;
   readonly height: number;
+  readonly depth: number;
 }
 
 export function createResearchCompletionNotificationPresentation(
@@ -86,5 +88,6 @@ export function getResearchCompletionNotificationLayout(
     top: 82,
     width: kind === 'singularity' ? 520 : 440,
     height: kind === 'singularity' ? 96 : 84,
+    depth: UI_LAYER_DEPTH.researchCompletionNotification,
   };
 }

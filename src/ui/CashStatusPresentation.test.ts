@@ -40,6 +40,7 @@ describe('cash status presentation', () => {
           entry(currentDate, -100, CashChangeReason.Research),
           entry(currentDate, -250, CashChangeReason.Purchase),
           entry(currentDate, -50, CashChangeReason.Purchase),
+          entry(currentDate, -25, CashChangeReason.Campaign),
         ]),
       ],
       nextMonthlyUpkeep: {
@@ -50,8 +51,8 @@ describe('cash status presentation', () => {
 
     expect(presentation.summary).toEqual({
       income: '1,500 C',
-      expense: '400 C',
-      netChange: '+1,100 C',
+      expense: '425 C',
+      netChange: '+1,075 C',
     });
     expect(presentation.incomeRows).toEqual([
       { reason: CashChangeReason.GeneralCustomerRevenue, label: '일반 고객 매출', value: '+1,200 C' },
@@ -60,6 +61,7 @@ describe('cash status presentation', () => {
     expect(presentation.expenseRows).toEqual([
       { reason: CashChangeReason.Research, label: '연구', value: '-100 C' },
       { reason: CashChangeReason.Purchase, label: '장비 구매', value: '-300 C' },
+      { reason: CashChangeReason.Campaign, label: '홍보', value: '-25 C' },
     ]);
     expect(presentation.upkeep).toEqual({
       dateLabel: '2026.02.06',

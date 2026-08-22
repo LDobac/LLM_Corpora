@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   OFFICE_CAMERA_FRAME_CONFIG,
+  createOfficeCameraFocusScroll,
   createOfficeCameraFrame,
   shouldFrameFacility,
 } from './OfficeCameraPresentation';
@@ -57,6 +58,19 @@ describe('office camera presentation', () => {
     expect(shouldFrameFacility(null, 'home-1')).toBe(true);
     expect(shouldFrameFacility('home-1', 'home-1')).toBe(false);
     expect(shouldFrameFacility('home-1', 'starter-office-1')).toBe(true);
+  });
+
+  it('scrolls a requested office target into the unobscured viewport center at the current zoom', () => {
+    const target = { x: 412, y: 286 };
+    const zoom = 0.8;
+    const scroll = createOfficeCameraFocusScroll(target, zoom, { width: 1280, height: 720 });
+    const viewportCenter = { x: 640, y: 360 };
+    const projected = {
+      x: viewportCenter.x + zoom * (target.x - scroll.x - viewportCenter.x),
+      y: viewportCenter.y + zoom * (target.y - scroll.y - viewportCenter.y),
+    };
+
+    expect(projected).toEqual({ x: 640, y: 359 });
   });
 });
 

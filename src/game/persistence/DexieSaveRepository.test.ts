@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createInitialGameState } from '../domain/GameState';
+import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 import { createCashState } from '../domain/Cash';
 import { createCostCatalog } from '../domain/CostCatalog';
 import { createFacilityCatalog } from '../domain/Facilities';
@@ -38,9 +39,67 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v20');
   await Dexie.delete('office-tycoon-v21');
   await Dexie.delete('office-tycoon-v22');
+  await Dexie.delete('office-tycoon-v23');
+  await Dexie.delete('office-tycoon-v24');
+  await Dexie.delete('office-tycoon-v25');
+  await Dexie.delete('office-tycoon-v26');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts empty instead of loading v26 player settings without finance-tab tutorial progress', async () => {
+    const legacy = new Dexie('office-tycoon-v26');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
+    });
+    await legacy.table('playerSettings').put({
+      id: 'player-settings',
+      settings: { tutorialCompleted: true, promotionTutorial: { status: 'completed' } },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v25 customer states without hourly demand history', async () => {
+    const legacy = new Dexie('office-tycoon-v25');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    const { hourlyDemandHistory: _hourlyDemandHistory, ...legacyCustomers } = current.customers;
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v24 player settings without promotion tutorial progress', async () => {
+    const legacy = new Dexie('office-tycoon-v24');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v23 games without demand-event state', async () => {
+    const legacy = new Dexie('office-tycoon-v23');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts empty instead of loading v22 games with the previous tutorial step shape', async () => {
     const legacy = new Dexie('office-tycoon-v22');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -52,7 +111,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -80,7 +139,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -89,7 +148,7 @@ describe('DexieSaveRepository', () => {
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -105,7 +164,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v23');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -284,7 +343,7 @@ describe('DexieSaveRepository', () => {
     const repository = new DexieSaveRepository();
     await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(700) }, 1000);
     await repository.saveSlot('slot-2', createInitialGameState(), 2000);
-    await repository.savePlayerSettings({ tutorialCompleted: true });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({
       state: { cash: { current: 700 } },
@@ -294,20 +353,20 @@ describe('DexieSaveRepository', () => {
       state: { cash: { current: 1500 } },
       lastSavedAt: 2000,
     });
-    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
   });
 
   it('deletes only the requested slot while preserving other slots and player settings', async () => {
     const repository = new DexieSaveRepository();
     await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(700) }, 1000);
     await repository.saveSlot('slot-2', { ...createInitialGameState(), cash: createCashState(900) }, 2000);
-    await repository.savePlayerSettings({ tutorialCompleted: true });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
 
     await repository.deleteSlot('slot-1');
 
     expect(await repository.loadSlot('slot-1')).toBeNull();
     expect(await repository.loadSlot('slot-2')).toMatchObject({ state: { cash: { current: 900 } }, lastSavedAt: 2000 });
-    expect(await repository.loadPlayerSettings()).toEqual({ tutorialCompleted: true });
+    expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
   });
 
   it('fully resets every save slot and the player-wide tutorial completion record', async () => {
@@ -315,7 +374,7 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', { ...createInitialGameState(), cash: createCashState(700) }, 1000);
     await repository.saveSlot('slot-2', { ...createInitialGameState(), cash: createCashState(900) }, 2000);
     await repository.saveSlot('slot-3', createInitialGameState(), 3000);
-    await repository.savePlayerSettings({ tutorialCompleted: true });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
 
     await repository.resetAllProgress();
 
@@ -324,7 +383,7 @@ describe('DexieSaveRepository', () => {
       repository.loadSlot('slot-2'),
       repository.loadSlot('slot-3'),
     ])).resolves.toEqual([null, null, null]);
-    await expect(repository.loadPlayerSettings()).resolves.toEqual({ tutorialCompleted: false });
+    await expect(repository.loadPlayerSettings()).resolves.toEqual(DEFAULT_PLAYER_SETTINGS);
   });
 
   it('round-trips independently placed equipment for every facility', async () => {
@@ -443,7 +502,7 @@ describe('DexieSaveRepository', () => {
       { blockId: 'starter-core', slotId: 'core-architecture' },
       { blockId: 'starter-output', slotId: 'output-generation' },
     ]) {
-      const result = placeModelBlock(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG, { ...command, confirmed: true });
+      const result = placeModelBlock(modelGraph, research, INITIAL_MODEL_BLOCK_CATALOG, command);
       if (result.status !== 'success') throw new Error('test setup failed');
       modelGraph = result.state;
     }
@@ -490,6 +549,12 @@ describe('DexieSaveRepository', () => {
           unprocessedRequestsPerDay: 9,
           revenuePerDay: 45,
         }],
+        hourlyDemandHistory: [{
+          dateTime: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const, hour: 9 },
+          demandRequestsPerDay: 24,
+          processedRequestsPerDay: 15,
+          unprocessedRequestsPerDay: 9,
+        }],
         overload: { consecutiveGameHours: 26, stage: 'response-delay' as const },
         lastDemandRequestsPerDay: 24,
         lastProcessedRequestsPerDay: 15,
@@ -501,6 +566,34 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { customers: state.customers } });
+  });
+
+  it('round-trips active and historical public demand events', async () => {
+    const repository = new DexieSaveRepository();
+    const initial = createInitialGameState();
+    const occurrence = {
+      occurrenceId: 'public-demand-event-1',
+      definitionId: 'viral-work-trend',
+      startedAt: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const, hour: 9 },
+      endsAt: { year: 2026, month: 1, day: 6, weekday: 'tuesday' as const, hour: 9 },
+    };
+    const state = {
+      ...initial,
+      demandEvents: {
+        activePublicEvent: {
+          occurrenceId: occurrence.occurrenceId,
+          definitionId: occurrence.definitionId,
+          remainingGameHours: 24,
+        },
+        remainingGameHoursUntilNextPublicEvent: 0,
+        nextPublicEventSequence: 1,
+        history: [occurrence],
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { demandEvents: state.demandEvents } });
   });
 
   it('round-trips an active data-defined promotion campaign', async () => {
