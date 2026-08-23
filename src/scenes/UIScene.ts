@@ -985,7 +985,10 @@ export class UIScene extends Phaser.Scene {
     if (view.status === 'bankruptcy-pending') {
       const crisis = view.economy.bankruptcy;
       if (crisis !== null) {
-        if (shouldStartBankruptcy) this.prepareBankruptcyPresentation();
+        if (shouldStartBankruptcy) {
+          if (crisis.reason === 'monthly-upkeep') playUiSound(this, 'warning');
+          this.prepareBankruptcyPresentation();
+        }
         const nextSession = updateBankruptcyCrisisPresentationSession({
           crisisKey: this.lastBankruptcyCrisisKey,
           modalState: this.bankruptcyModalState,
@@ -1119,6 +1122,7 @@ export class UIScene extends Phaser.Scene {
       && view.status === 'active'
       && (!tutorialGuidanceActive || modelUnlock !== null)
     ) {
+      playUiSound(this, 'research-complete');
       this.showResearchCompletionNotification(notification);
     }
     if (modelUnlock !== null && view.status === 'active') {
@@ -6170,7 +6174,7 @@ export class UIScene extends Phaser.Scene {
         const removeTarget = this.add.rectangle(left + nodeLayout.width - 18, top + 17, 26, 26, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
         bindPointerClaimedAction(removeTarget, () => {
           this.runtime.dispatch({ type: 'model/remove-block', slotId: slot.id });
-        }, () => { playUiSound(this, 'caution'); });
+        }, () => { playUiSound(this, 'warning'); });
         graph.add(removeTarget);
       }
     });
@@ -6269,7 +6273,7 @@ export class UIScene extends Phaser.Scene {
       const removeTarget = this.add.rectangle(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 - 15, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 14, 24, 24, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
       bindPointerClaimedAction(removeTarget, () => {
         this.runtime.dispatch({ type: 'model/remove-sub-block', nodeId: node.nodeId });
-      }, () => { playUiSound(this, 'caution'); });
+      }, () => { playUiSound(this, 'warning'); });
       nodeRoot.add(removeTarget);
       const connector = this.add.graphics();
       connector.fillStyle(accent, 1).fillCircle(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, 0, 8);
@@ -6360,6 +6364,7 @@ export class UIScene extends Phaser.Scene {
       width: applyButton.width,
       height: applyButton.height,
       enabled: view.model.apply.canApply,
+      soundCue: 'model-service-checkout',
       onClick: () => {
         this.clearModelApplyAlert();
         this.runtime.dispatch({ type: 'model/apply' });
@@ -6376,7 +6381,7 @@ export class UIScene extends Phaser.Scene {
         0.001,
       ).setInteractive({ cursor: 'not-allowed' });
       disabledTarget.on('pointerup', () => {
-        playUiSound(this, 'caution');
+        playUiSound(this, 'warning');
         this.showModelApplyDisabledAlert(
           disabledReason,
           root.x + applyButton.centerX,

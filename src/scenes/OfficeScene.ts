@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { UI_THEME } from '../ui/UiTheme';
+import { playUiSound } from '../ui/UiSound';
 import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
 import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
@@ -382,6 +383,7 @@ export class OfficeScene extends Phaser.Scene {
     readonly candidateOrigin?: TileCoordinate;
   } | null): void => {
     if (this.endingMode) return;
+    const canceledPlacement = placement === null && this.placement !== null;
     const placedItem = placement?.mode === 'move'
       ? this.runtime.getDisplayModel().facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === placement.itemId)
       : undefined;
@@ -399,6 +401,7 @@ export class OfficeScene extends Phaser.Scene {
       : { ...this.placement.candidateOrigin };
     this.pendingPlacement = null;
     this.pendingResearcherFocus = null;
+    if (canceledPlacement) playUiSound(this, 'furniture-delete');
     this.render();
   };
 
@@ -1526,6 +1529,7 @@ export class OfficeScene extends Phaser.Scene {
           this.pendingPlacement = null;
           if (button.action === 'sell') {
             if (this.furnitureContextItemId !== null) {
+              playUiSound(this, 'furniture-delete');
               this.runtime.dispatch({ type: 'facility/sell-placed-item', itemId: this.furnitureContextItemId });
             }
           } else {
@@ -1758,6 +1762,7 @@ export class OfficeScene extends Phaser.Scene {
     if (this.placement === null) return;
     const tutorial = this.runtime.getDisplayModel().tutorial;
     if (tutorial.status === 'active' && tutorial.step === 'place-research-seat') return;
+    playUiSound(this, 'furniture-delete');
     this.placement = null;
     this.hoveredTile = null;
     this.pendingPlacement = null;
@@ -1776,7 +1781,10 @@ export class OfficeScene extends Phaser.Scene {
       : facility.validPlacementOriginsByItemIdAndOrientation[placement.itemId]?.[placement.orientation];
     const canPlace = validOrigins
       ?.some((origin) => origin.x === placement.candidateOrigin?.x && origin.y === placement.candidateOrigin.y) === true;
-    if (canPlace) this.placeAt(placement.candidateOrigin);
+    if (canPlace) {
+      playUiSound(this, 'placement-check');
+      this.placeAt(placement.candidateOrigin);
+    }
   }
 
   private placeAt(origin: { x: number; y: number }): void {

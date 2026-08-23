@@ -15,6 +15,7 @@ import {
   SAVE_REPOSITORY_KEY,
 } from '../game/runtime/RegistryKeys';
 import { Button } from '../ui/Button';
+import type { UiSoundCue } from '../ui/UiSound';
 import { UI_THEME } from '../ui/UiTheme';
 import {
   MAIN_MENU_SECTION_HEADERS,
@@ -440,7 +441,17 @@ export class MainMenuScene extends Phaser.Scene {
         const selectable = isSaveSlotSelectable(slot) && !view.busy;
         const y = 365 + index * 54;
         const deletion = getSaveSlotDeletePresentation(slot, view.confirmingDeleteSlotId, view.busy);
-        this.button(root, deletion === null ? CONTENT_CENTER_X : 510, y, getSaveSlotLabel(slot), () => { void this.selectSlot(slot.id); }, slot.status === 'empty' ? 'accent' : 'normal', selectable && deletion?.confirming !== true, deletion === null ? MENU_BUTTON_WIDTH : 520);
+        this.button(
+          root,
+          deletion === null ? CONTENT_CENTER_X : 510,
+          y,
+          getSaveSlotLabel(slot),
+          () => { void this.selectSlot(slot.id); },
+          slot.status === 'empty' ? 'accent' : 'normal',
+          selectable && deletion?.confirming !== true,
+          deletion === null ? MENU_BUTTON_WIDTH : 520,
+          { soundCue: 'save-slot-expand' },
+        );
         if (deletion !== null) {
           const layout = getSaveSlotDeleteLayout(deletion.confirming);
           this.button(root, layout.deleteButton.centerX, y, deletion.label, () => this.handleDeleteSlot(slot.id, deletion.confirming), 'danger', deletion.enabled, layout.deleteButton.width);
@@ -599,8 +610,17 @@ export class MainMenuScene extends Phaser.Scene {
     tone: 'normal' | 'accent' | 'danger',
     enabled = true,
     width = MENU_BUTTON_WIDTH,
+    options: { readonly soundCue?: UiSoundCue | false } = {},
   ): void {
-    root.add(new Button(this, x, y, { label, onClick, tone, enabled, width, height: 38 }));
+    root.add(new Button(this, x, y, {
+      label,
+      onClick,
+      tone,
+      enabled,
+      width,
+      height: 38,
+      soundCue: options.soundCue,
+    }));
   }
 
   private text(x: number, y: number, value: string, size: number, color: string): Phaser.GameObjects.Text {

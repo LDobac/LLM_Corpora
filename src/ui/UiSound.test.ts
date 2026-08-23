@@ -42,8 +42,8 @@ describe('playUiSound', () => {
   it('does not start the cooldown when the sound manager rejects playback', () => {
     const { host, play } = createHost({ playResult: false });
 
-    expect(playUiSound(host, 'caution', 100)).toBe(false);
-    expect(playUiSound(host, 'caution', 101)).toBe(false);
+    expect(playUiSound(host, 'warning', 100)).toBe(false);
+    expect(playUiSound(host, 'warning', 101)).toBe(false);
 
     expect(play).toHaveBeenCalledTimes(2);
   });

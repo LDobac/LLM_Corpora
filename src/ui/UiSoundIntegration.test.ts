@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import mainMenuSceneSource from '../scenes/MainMenuScene.ts?raw';
+import officeSceneSource from '../scenes/OfficeScene.ts?raw';
 import uiSceneSource from '../scenes/UIScene.ts?raw';
 import buttonSource from './Button.ts?raw';
 import customerSocialFeedSource from './CustomerSocialFeed.ts?raw';
@@ -32,6 +33,17 @@ describe('UI sound integration', () => {
   it('covers scene-owned navigation and destructive click targets', () => {
     expect(uiSceneSource).toContain("from '../ui/UiSound'");
     expect(uiSceneSource).toContain("playUiSound(this, 'navigate')");
-    expect(uiSceneSource).toContain("playUiSound(this, 'caution')");
+    expect(uiSceneSource).toContain("playUiSound(this, 'warning')");
+  });
+
+  it('routes the requested Zen cues at their exact UI event boundaries', () => {
+    expect(officeSceneSource).toContain("playUiSound(this, 'furniture-delete')");
+    expect(officeSceneSource).toContain("playUiSound(this, 'placement-check')");
+    expect(mainMenuSceneSource).toContain("soundCue: 'save-slot-expand'");
+    expect(uiSceneSource).toContain("playUiSound(this, 'research-complete')");
+    expect(uiSceneSource).toContain("soundCue: 'model-service-checkout'");
+    expect(uiSceneSource).toMatch(
+      /crisis\.reason === 'monthly-upkeep'[\s\S]{0,180}playUiSound\(this, 'warning'\)/,
+    );
   });
 });

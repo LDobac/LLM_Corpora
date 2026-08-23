@@ -32,7 +32,12 @@ describe('UI sound package', () => {
     expect(UI_SOUND_PACKAGE.definitions.map(({ cue, semanticCue }) => [cue, semanticCue])).toEqual([
       ['activate', 'press'],
       ['navigate', 'select'],
-      ['caution', 'warning'],
+      ['warning', 'warning'],
+      ['furniture-delete', 'delete'],
+      ['placement-check', 'check'],
+      ['save-slot-expand', 'expand'],
+      ['research-complete', 'complete'],
+      ['model-service-checkout', 'checkout'],
     ]);
     expect(licenseText).toContain('CC0 1.0 Universal Public Domain Dedication');
   });

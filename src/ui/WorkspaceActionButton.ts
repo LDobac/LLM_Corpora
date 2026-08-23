@@ -30,7 +30,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
     const height = options.height ?? 42;
     const enabled = options.enabled !== false;
     const tone = options.tone ?? 'primary';
-    const soundCue = options.soundCue ?? (tone === 'danger' ? 'caution' : tone === 'ghost' ? 'navigate' : 'activate');
+    const soundCue = options.soundCue ?? (tone === 'danger' ? 'warning' : tone === 'ghost' ? 'navigate' : 'activate');
     const background = scene.add.graphics();
     const draw = (hovered: boolean) => {
       background.clear();

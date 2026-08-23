@@ -34,7 +34,7 @@ export class Button extends Phaser.GameObjects.Container {
     const height = config.height ?? 30;
     const tone = config.tone ?? 'normal';
     const appearance = config.appearance ?? 'dark';
-    const soundCue = config.soundCue ?? (tone === 'danger' ? 'caution' : 'activate');
+    const soundCue = config.soundCue ?? (tone === 'danger' ? 'warning' : 'activate');
     const surfaceVisible = config.surfaceVisible !== false;
     const idle = getButtonPresentation(tone, appearance, false);
     const idleAlpha = getButtonSurfaceAlpha(surfaceVisible, config.enabled !== false, false);
