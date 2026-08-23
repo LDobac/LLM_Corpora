@@ -20,14 +20,14 @@ export interface UiSoundPreloadItem {
   readonly instances: number;
 }
 
-const UI_SOUND_BASE_URL = '/assets/runtime/audio/third-party/uisfx/v0.4.0/minimal';
+const UI_SOUND_BASE_URL = '/assets/runtime/audio/third-party/uisfx/v0.4.0/zen';
 const UI_SOUND_HTML5_INSTANCES = 4;
 
 export const UI_SOUND_PACKAGE = Object.freeze({
   library: 'UI SFX',
   version: '0.4.0',
   revision: 'c80bb9f',
-  pack: 'minimal',
+  pack: 'zen',
   license: 'CC0-1.0',
   sourceUrl: 'https://github.com/romainsimon/uisfx/tree/v0.4.0',
   licenseUrl: 'https://github.com/romainsimon/uisfx/blob/v0.4.0/LICENSE-AUDIO',
@@ -38,24 +38,24 @@ export const UI_SOUND_PACKAGE = Object.freeze({
       semanticCue: 'press',
       volume: 0.2,
       cooldownMs: 35,
-      oggSha256: '174B27587E2BD6A26CD5AF32CAECD13BA73CC30DF9B0C03250175D76848CA647',
-      mp3Sha256: 'D3DE9C403511A1EE7E8C2877ABB00F4718105D1C5DD8C15D115DB49FC5A01AA0',
+      oggSha256: '207FD9FD465261A9BE86A0466B6069BCF0873B29FAFBAEB0BB09FA13E2938A91',
+      mp3Sha256: 'E323F95066734D3FCCBB369D18699ABA97AC4CEA62F09A3FCFA5B27E7C9843A2',
     }),
     definition({
       cue: 'navigate',
       semanticCue: 'select',
       volume: 0.2,
       cooldownMs: 50,
-      oggSha256: 'C26F9C43C4A7EFD908F06E73D0117B43BA74714574E00D8EFF4CA770ABD31D4A',
-      mp3Sha256: '4800158D8879420358E003BECE28C83BFB80C4E70D78C398EE2F39BFED6BD92D',
+      oggSha256: '6FC6623B108AF37767FC2C08CAFC99B6281E7C9B65FB21A0979254102EF77DD0',
+      mp3Sha256: '7FC8A7319161E3CF1FFBE84D38C0200D710F07DC6860B1001DE4A15822ACBAC1',
     }),
     definition({
       cue: 'caution',
       semanticCue: 'warning',
       volume: 0.22,
       cooldownMs: 180,
-      oggSha256: 'B163569E8805040A5BBBC66D1C01B3BCF86087705690EF48140AA89ACEDD46D5',
-      mp3Sha256: '61157399C2F92CABC0F891D3007EE6EF031F90C4164D9AD8AE960F6532A4921B',
+      oggSha256: '3E378E9EBBF171DC896F00280AC4DAFF2D867E4FB8F70A7F1626E9BF6839A436',
+      mp3Sha256: '5EC4D697C5FF0873182471D80F446BF57BFD2AD0872EB0A4E3BF5009C85B7B6A',
     }),
   ]),
 } as const);
@@ -105,7 +105,7 @@ function definition(input: {
   return Object.freeze({
     cue: input.cue,
     semanticCue: input.semanticCue,
-    key: `ui-sfx.v0.4.0.minimal.${input.semanticCue}`,
+    key: `ui-sfx.v0.4.0.zen.${input.semanticCue}`,
     volume: input.volume,
     cooldownMs: input.cooldownMs,
     sources: Object.freeze({

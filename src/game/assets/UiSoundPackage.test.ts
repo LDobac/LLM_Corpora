@@ -21,12 +21,12 @@ if (nodeRuntime?.getBuiltinModule === undefined) {
 const { readFileSync } = nodeRuntime.getBuiltinModule('node:fs') as { readonly readFileSync: ReadFileSync };
 
 describe('UI sound package', () => {
-  it('maps stable game cues to one coherent UI SFX Minimal pack', () => {
+  it('maps stable game cues to one coherent UI SFX Zen pack', () => {
     expect(UI_SOUND_PACKAGE).toMatchObject({
       library: 'UI SFX',
       version: '0.4.0',
       revision: 'c80bb9f',
-      pack: 'minimal',
+      pack: 'zen',
       license: 'CC0-1.0',
     });
     expect(UI_SOUND_PACKAGE.definitions.map(({ cue, semanticCue }) => [cue, semanticCue])).toEqual([

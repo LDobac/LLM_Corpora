@@ -17,7 +17,7 @@ describe('playUiSound', () => {
 
     expect(playUiSound(host, 'activate', 100)).toBe(true);
 
-    expect(play).toHaveBeenCalledWith('ui-sfx.v0.4.0.minimal.press', { volume: 0.2 });
+    expect(play).toHaveBeenCalledWith('ui-sfx.v0.4.0.zen.press', { volume: 0.2 });
   });
 
   it('silently ignores an unavailable optional audio asset', () => {
