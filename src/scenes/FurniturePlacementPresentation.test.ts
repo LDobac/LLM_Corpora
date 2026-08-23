@@ -1,13 +1,90 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FURNITURE_CONTEXT_ACTION_COLORS,
   FURNITURE_PLACEMENT_ACTION_COLORS,
   FURNITURE_PLACEMENT_CONTROL_LAYOUT,
   FURNITURE_PLACEMENT_COLORS,
+  createFurnitureContextControlLayout,
+  createFurnitureContextPresentation,
   createFurniturePlacementControlLayout,
   getFurniturePreviewVisibleTop,
   createFurniturePlacementPresentation,
   placementClickBehavior,
 } from './FurniturePlacementPresentation';
+
+describe('placed furniture context controls', () => {
+  it('offers rotate, sell, and move for player-managed furniture', () => {
+    expect(createFurnitureContextPresentation({
+      kind: 'furniture',
+      canMove: true,
+      canSell: true,
+      canRotate: true,
+      sellBlocked: false,
+    })).toEqual({
+      actions: [
+        { action: 'rotate', enabled: true },
+        { action: 'sell', enabled: true },
+        { action: 'move', enabled: true },
+      ],
+    });
+  });
+
+  it('keeps an occupied research desk movable and rotatable while disabling sale', () => {
+    expect(createFurnitureContextPresentation({
+      kind: 'furniture',
+      canMove: true,
+      canSell: true,
+      canRotate: true,
+      sellBlocked: true,
+    })?.actions).toEqual([
+      { action: 'rotate', enabled: true },
+      { action: 'sell', enabled: false },
+      { action: 'move', enabled: true },
+    ]);
+  });
+
+  it('does not open generic furniture controls for fixed fixtures or server racks', () => {
+    expect(createFurnitureContextPresentation({
+      kind: 'furniture',
+      canMove: false,
+      canSell: false,
+      canRotate: true,
+      sellBlocked: false,
+    })).toBeNull();
+    expect(createFurnitureContextPresentation({
+      kind: 'server-rack',
+      canMove: true,
+      canSell: true,
+      canRotate: true,
+      sellBlocked: false,
+    })).toBeNull();
+  });
+
+  it('uses the placement control geometry for blue rotate, red sale, and green move icons', () => {
+    expect(FURNITURE_CONTEXT_ACTION_COLORS).toEqual({
+      rotate: 0x3b82f6,
+      sell: 0xdc3545,
+      move: 0x2f9f68,
+    });
+    const layout = createFurnitureContextControlLayout({
+      centerX: 200,
+      furnitureTop: 100,
+      worldToScreenScale: 1,
+      actions: [
+        { action: 'rotate', enabled: true },
+        { action: 'sell', enabled: true },
+        { action: 'move', enabled: true },
+      ],
+    });
+
+    expect(layout.buttons).toEqual([
+      expect.objectContaining({ action: 'rotate', enabled: true, x: 160, iconColor: 0x3b82f6 }),
+      expect.objectContaining({ action: 'sell', enabled: true, x: 200, iconColor: 0xdc3545 }),
+      expect.objectContaining({ action: 'move', enabled: true, x: 240, iconColor: 0x2f9f68 }),
+    ]);
+    expect(100 - (layout.centerY + FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter / 2)).toBe(16);
+  });
+});
 
 describe('furniture placement confirmation presentation', () => {
   it('keeps furniture and rack purchase or movement as a candidate until explicit confirmation', () => {

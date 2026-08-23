@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDeveloperCheatButtonLayout,
+  DEVELOPER_CHEAT_CASH_PRESETS,
   DEVELOPER_CHEAT_BUTTON_MARGIN,
   DEVELOPER_CHEAT_TIME_SPEEDS,
   DEVELOPER_FULL_RESET_COPY,
@@ -17,6 +18,13 @@ describe('developer cheat button', () => {
 
   it('offers the requested fast-forward speeds in ascending order', () => {
     expect(DEVELOPER_CHEAT_TIME_SPEEDS).toEqual([10, 20, 30]);
+  });
+
+  it('defines cash cheats as named presentation presets', () => {
+    expect(DEVELOPER_CHEAT_CASH_PRESETS).toEqual([
+      { label: '+1,000 C', amount: 1_000, x: 101, width: 124 },
+      { label: '+10,000 C', amount: 10_000, x: 247, width: 144 },
+    ]);
   });
 
   it('requires a separate confirmation before the destructive full reset starts', () => {

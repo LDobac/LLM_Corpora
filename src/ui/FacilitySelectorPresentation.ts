@@ -5,7 +5,6 @@ export const FACILITY_SELECTOR_LAYOUT = {
   scale: 0.75,
   diameter: BOTTOM_DOCK_BUTTON_LAYOUT.diameter * 0.75,
   gap: BOTTOM_DOCK_BUTTON_LAYOUT.gap * 0.75,
-  bottomGap: 10,
 } as const;
 
 interface FacilitySelectorInput {
@@ -18,6 +17,7 @@ interface BottomDockBounds {
   readonly x: number;
   readonly y: number;
   readonly width: number;
+  readonly height: number;
   readonly top: number;
 }
 
@@ -27,9 +27,9 @@ export function createFacilitySelectorPresentation(
   bottomDock: BottomDockBounds,
 ) {
   if (facilities.length < 2) return null;
-  const { diameter, gap, bottomGap } = FACILITY_SELECTOR_LAYOUT;
+  const { diameter, gap } = FACILITY_SELECTOR_LAYOUT;
   const groupWidth = facilities.length * diameter + (facilities.length - 1) * gap;
-  const centerY = bottomDock.top - bottomGap - diameter / 2;
+  const centerY = bottomDock.y + bottomDock.height / 2;
   const groupLeft = bottomDock.x + (bottomDock.width - groupWidth) / 2;
 
   return {

@@ -201,7 +201,7 @@ describe('slot-bound office runtime', () => {
     expect(repository.writes[0]?.state.research.activeResearch).toMatchObject({ researchId: 'tutorial-basic' });
   });
 
-  it('persists bankruptcy immediately without also writing the crossed-day autosave', async () => {
+  it('persists a pending bankruptcy decision immediately without also writing the crossed-day autosave', async () => {
     const repository = new RecordingSaveRepository();
     const initialState = createInitialGameState();
     const runtime = createSlotBoundOfficeGameRuntime({
@@ -215,9 +215,9 @@ describe('slot-bound office runtime', () => {
           activeLoans: [{
             productId: 'small',
             principal: 100,
-            billingDay: 4,
+            interestAccrualStartDate: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
             earliestRepaymentDate: { year: 2026, month: 1, day: 4, weekday: 'sunday' },
-            nextInterestDate: { year: 2026, month: 2, day: 4, weekday: 'wednesday' },
+            nextInterestDate: { year: 2026, month: 2, day: 6, weekday: 'friday' },
             maturityDate: { year: 2026, month: 1, day: 4, weekday: 'sunday' },
           }],
         },
@@ -230,13 +230,44 @@ describe('slot-bound office runtime', () => {
       .toEqual({ accepted: true });
     await Promise.resolve();
 
-    expect(runtime.getDisplayModel().status).toBe('bankrupt');
+    expect(runtime.getDisplayModel()).toMatchObject({
+      status: 'bankruptcy-pending',
+      bankruptcyRecoveryLoanProductIds: ['medium', 'large'],
+    });
     expect(repository.writes).toHaveLength(1);
     expect(repository.writes[0]).toMatchObject({
       slotId: 'slot-2',
       savedAt: 789,
-      state: { status: 'bankrupt', endReason: 'bankruptcy' },
+      state: {
+        status: 'bankruptcy-pending',
+        endReason: null,
+        economy: { bankruptcy: { reason: 'loan-maturity', amountDue: 100.1 } },
+      },
     });
+  });
+
+  it('writes the finalized bankruptcy only to the selected save slot', async () => {
+    const repository = new InMemorySaveRepository();
+    const otherSlot = createInitialGameState();
+    await repository.saveSlot('slot-2', otherSlot, 50);
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      now: () => 900,
+      random: () => 0,
+      developmentCheatsEnabled: true,
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/trigger-bankruptcy' })).toEqual({ accepted: true });
+    await Promise.resolve();
+    await expect(runtime.finalizeBankruptcyAndPersist()).resolves.toEqual({ accepted: true });
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({
+      state: { status: 'bankrupt', endReason: 'bankruptcy' },
+      lastSavedAt: 900,
+    });
+    expect(await repository.loadSlot('slot-2')).toEqual({ state: otherSlot, lastSavedAt: 50 });
   });
 
   it('persists ending entry immediately and reuses that durable write for presentation', async () => {

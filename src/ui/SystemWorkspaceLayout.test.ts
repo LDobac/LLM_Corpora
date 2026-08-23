@@ -5,11 +5,14 @@ import {
   getManagementScrollLimit,
 } from '../scenes/ManagementLayout';
 import {
+  CAMPAIGN_WORKSPACE_MIN_COLUMN_WIDTH,
+  FACILITY_WORKSPACE_MIN_COLUMN_WIDTH,
   MANAGEMENT_CONTENT_ORIGIN_X,
   SYSTEM_WORKSPACE_CONTENT_INSET,
+  createCampaignWorkspaceLayout,
   createFacilityWorkspaceLayout,
-  createStaffWorkspaceLayout,
-  getStaffResearcherActionLayout,
+  getCampaignActiveSummaryLayout,
+  getResponsiveWorkspaceColumnCount,
   getSystemWorkspaceContentGrid,
   getSystemWorkspaceHeaderLayout,
   getSystemWorkspaceInnerLayout,
@@ -20,22 +23,16 @@ function bottomAtMaximumScroll(contentHeight: number, itemBottomOffset: number):
 }
 
 describe('system workspace content layout', () => {
-  it('halves the bottom Workspace titles and icons while omitting their context status bands', () => {
-    const defaultHeader = getSystemWorkspaceHeaderLayout('staff');
+  it('removes the facility context band while keeping the standard compact header', () => {
+    const defaultHeader = getSystemWorkspaceHeaderLayout('finance');
     const modelHeader = getSystemWorkspaceHeaderLayout('model');
     const facilityHeader = getSystemWorkspaceHeaderLayout('facility');
 
+    expect(defaultHeader.showContextBand).toBe(true);
     expect(facilityHeader).toMatchObject({
-      headerHeight: 40,
-      iconTileSize: 23,
-      iconSize: 12,
-      titleFontSize: 10.5,
+      headerHeight: defaultHeader.headerHeight,
       showContextBand: false,
     });
-    expect(facilityHeader.iconTileSize).toBe(defaultHeader.iconTileSize * 0.5);
-    expect(facilityHeader.iconSize).toBe(defaultHeader.iconSize * 0.5);
-    expect(facilityHeader.titleFontSize).toBe(defaultHeader.titleFontSize * 0.5);
-    expect(defaultHeader.showContextBand).toBe(true);
     expect(modelHeader).toMatchObject({
       headerHeight: defaultHeader.headerHeight,
       showContextBand: false,
@@ -67,49 +64,66 @@ describe('system workspace content layout', () => {
     }
   });
 
-  it('places the three recruitment candidates in one horizontal row', () => {
-    const layout = createStaffWorkspaceLayout({ candidateCount: 3, researcherCount: 0 });
-    const grid = getSystemWorkspaceContentGrid(856, layout.candidateColumnCount, layout.candidateColumnGap);
-
-    expect(layout).toMatchObject({
-      candidateColumnCount: 3,
-      candidateRows: 1,
-      candidateCardsTop: 30,
-      researcherTitle: 148,
-      researcherCardsTop: 178,
+  it('puts contract candidates directly after equipment purchases without a selected-equipment row', () => {
+    const layout = createFacilityWorkspaceLayout({
+      facilityTemplateCount: 2,
+      purchasableItemCount: 3,
+      columnCount: 1,
     });
-    expect(grid.columns).toHaveLength(3);
-    expect(grid.columns.every((column) => column.width >= 250)).toBe(true);
+
+    expect(layout.purchaseTitle).toBe(0);
+    expect(layout.purchaseCardsTop).toBe(30);
+    expect(layout).not.toHaveProperty('selectedCardTop');
+    expect(layout.facilityTitle).toBe(layout.purchaseCardsTop + 2 * 82 + 66 + 12);
+    expect(layout.facilityCardsTop).toBe(layout.facilityTitle + 30);
   });
 
-  it('wraps only candidates beyond the configured three-card row and grows scroll height from that row count', () => {
-    const threeCandidates = createStaffWorkspaceLayout({ candidateCount: 3, researcherCount: 2 });
-    const fourCandidates = createStaffWorkspaceLayout({ candidateCount: 4, researcherCount: 2 });
-
-    expect(threeCandidates.candidateRows).toBe(1);
-    expect(fourCandidates.candidateRows).toBe(2);
-    expect(fourCandidates.researcherTitle - threeCandidates.researcherTitle).toBe(104);
-    expect(fourCandidates.contentHeight - threeCandidates.contentHeight).toBe(104);
-  });
-
-  it('keeps researcher navigation and dismissal actions adjacent after seat actions move to the seat popup', () => {
-    const actions = getStaffResearcherActionLayout(56, 820);
-    const moveRight = actions.move.centerX + actions.move.width / 2;
-    const dismissLeft = actions.dismiss.centerX - actions.dismiss.width / 2;
-
-    expect(dismissLeft - moveRight).toBe(8);
-  });
-
-  it('keeps the last equipment purchase action reachable in a dense facility workspace', () => {
+  it('keeps the last contract action reachable in a dense facility workspace', () => {
+    const columnCount = getResponsiveWorkspaceColumnCount(640, 3, FACILITY_WORKSPACE_MIN_COLUMN_WIDTH);
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: 6,
-      releasableFacilityCount: 2,
-      hasSelectedItem: true,
       purchasableItemCount: 12,
+      columnCount,
     });
-    const lastRowBottom = layout.purchaseCardsTop + (Math.ceil(12 / 3) - 1) * 82 + 66;
+    const lastRowBottom = layout.facilityCardsTop + (Math.ceil(6 / columnCount) - 1) * 92 + 76;
 
     expect(bottomAtMaximumScroll(layout.contentHeight, lastRowBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
+  });
+
+  it('flows directly from equipment to contract candidates without management sections', () => {
+    const layout = createFacilityWorkspaceLayout({
+      facilityTemplateCount: 2,
+      purchasableItemCount: 1,
+      columnCount: 1,
+    });
+
+    expect(layout).not.toHaveProperty('operatingTitle');
+    expect(layout).not.toHaveProperty('operatingCardsTop');
+    expect(layout).not.toHaveProperty('selectedCardTop');
+    expect(layout.facilityTitle).toBe(layout.purchaseCardsTop + 66 + 12);
+  });
+
+  it('uses one readable card column for facility and promotion content at half-screen width', () => {
+    expect(getResponsiveWorkspaceColumnCount(640, 3, FACILITY_WORKSPACE_MIN_COLUMN_WIDTH)).toBe(1);
+    expect(getResponsiveWorkspaceColumnCount(640, 2, CAMPAIGN_WORKSPACE_MIN_COLUMN_WIDTH)).toBe(1);
+
+    const facilityGrid = getSystemWorkspaceContentGrid(640, 1);
+    expect(facilityGrid.columns).toEqual([{ left: MANAGEMENT_CONTENT_ORIGIN_X, width: 604 }]);
+
+    const campaign = createCampaignWorkspaceLayout(640, 4);
+    expect(campaign).toMatchObject({ columnCount: 1, rowCount: 4 });
+    expect(campaign.contentHeight).toBeGreaterThan(
+      campaign.cardsTopOffset + 3 * campaign.rowPitch + campaign.cardHeight,
+    );
+  });
+
+  it('keeps the active promotion copy, bonus, and cancel action separated', () => {
+    const layout = getCampaignActiveSummaryLayout(56, 604);
+
+    expect(layout.summary.left).toBe(74);
+    expect(layout.bonus.left).toBeGreaterThanOrEqual(layout.summary.left + layout.summary.width);
+    expect(layout.action.left).toBeGreaterThanOrEqual(layout.bonus.left + layout.bonus.width);
+    expect(layout.action.right).toBeLessThanOrEqual(56 + 604);
   });
 
 });

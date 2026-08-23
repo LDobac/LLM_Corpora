@@ -3,6 +3,7 @@ import { createGameContent } from '../content/GameContent';
 import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createInitialGameState } from './GameState';
 import { DEFAULT_PLAYER_SETTINGS } from './PlayerSettings';
+import { FOUNDER_PERSON_ID } from './Workforce';
 
 describe('createInitialGameState', () => {
   it('creates a serializable company with the approved starting resources', () => {
@@ -74,9 +75,11 @@ describe('createInitialGameState', () => {
             { id: 'candidate-0', displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
             { id: 'candidate-1', displayName: '한지민', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
             { id: 'candidate-2', displayName: '오민서', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-3', displayName: '김태오', appearanceProfileId: 'researcher-kim-taeo', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
+            { id: 'candidate-4', displayName: '박준호', appearanceProfileId: 'researcher-kim-taeo', rank: 1, researchPower: rankOne.researchPower, monthlySalary: rankOne.monthlySalary.min, hiringCostContentId: rankOne.hiringCostContentId },
           ],
           nextRerollAtElapsedGameHours: 24,
-          nextCandidateSequence: 3,
+          nextCandidateSequence: 5,
         },
       },
       people: [{ id: 'founder', role: 'founder' }],
@@ -107,22 +110,25 @@ describe('createInitialGameState', () => {
       { rank: 1, researchPower: 1 },
       { rank: 5, researchPower: 5 },
       { rank: 5, researchPower: 5 },
+      { rank: 5, researchPower: 5 },
+      { rank: 5, researchPower: 5 },
     ]);
     expect(regularState.workforce.recruitment.candidates.map(({ rank, researchPower }) => ({ rank, researchPower }))).toEqual([
+      { rank: 5, researchPower: 5 },
+      { rank: 5, researchPower: 5 },
       { rank: 5, researchPower: 5 },
       { rank: 5, researchPower: 5 },
       { rank: 5, researchPower: 5 },
     ]);
   });
 
-  it('builds starting company identities and location from content data', () => {
+  it('builds the starting location and equipment from content data while retaining the canonical founder id', () => {
     const facilityCatalog = {
       ...INITIAL_GAME_CONTENT.facilityCatalog,
       facilitiesById: {
         ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById,
         'starter-office': {
           ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById['starter-office']!,
-          releasable: false,
         },
       },
     };
@@ -133,7 +139,7 @@ describe('createInitialGameState', () => {
       setup: {
         ...INITIAL_GAME_CONTENT.setup,
         startingFacilityDefinitionId: 'starter-office',
-        founder: { id: 'custom-founder', role: 'founder' },
+        founder: { id: FOUNDER_PERSON_ID, role: 'founder' },
         startingEquipment: [{
           id: 'custom-pc',
           type: 'personal-pc',
@@ -158,7 +164,7 @@ describe('createInitialGameState', () => {
         })),
       },
     ]);
-    expect(state.people).toEqual([{ id: 'custom-founder', role: 'founder' }]);
+    expect(state.people).toEqual([{ id: FOUNDER_PERSON_ID, role: 'founder' }]);
     expect(state.equipment).toEqual([{
       id: 'custom-pc',
       type: 'personal-pc',

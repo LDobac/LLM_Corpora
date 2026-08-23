@@ -6,6 +6,7 @@ import {
   createCompanyContractState,
   executeCompanyContractGuardedAction,
   getCompanyContractReservation,
+  MINIMUM_COMPANY_CONTRACT_CANDIDATE_COUNT,
   startCompanyContract,
 } from './CompanyContracts';
 
@@ -22,6 +23,10 @@ const context = { totalServerCapacityPerDay: 15, totalResearchPower: 3, trust: 5
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('company contracts', () => {
+  it('exposes the board minimum as a named policy value', () => {
+    expect(MINIMUM_COMPANY_CONTRACT_CANDIDATE_COUNT).toBe(2);
+  });
+
   it('creates a data-defined multi-candidate board and rotates candidates on its game-time refresh interval', () => {
     const initial = createCompanyContractState(catalog, 0);
     const refreshed = advanceCompanyContracts(initial, createCashState(0), catalog, context, { elapsedGameHours: 24, date });

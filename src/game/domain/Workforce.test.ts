@@ -1,37 +1,53 @@
 import { describe, expect, it } from 'vitest';
 import { createCashState } from './Cash';
 import { createCostCatalog } from './CostCatalog';
-import { createFacilityCatalog, placeInventoryItem, releaseFacility, removePlacedInventoryItem } from './Facilities';
+import { createFacilityCatalog, removePlacedInventoryItem } from './Facilities';
 import { createServerOperationsState } from './ServerOperations';
 import {
   assignResearcherToSeat,
+  assertValidWorkforceIdentityState,
   createWorkforceCatalog,
   createWorkforceState,
   dismissResearcher,
+  dismissResearcherAtSeat,
+  FOUNDER_PERSON_ID,
   getResearcherHiringCapacity,
   getTotalMonthlyResearcherSalary,
   getTotalResearchPower,
   hireResearcher,
+  hireResearcherAtSeat,
+  isResearcherRank,
+  RESEARCHER_RANKS,
   rerollRecruitmentCandidates,
-  unassignResearchersFromSeatItems,
   type ResearcherRank,
 } from './Workforce';
 
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 const costs = createCostCatalog([{ contentId: 'researcher/hire', amount: 150 }]);
+const currentResearchPowerPolicy = {
+  nearbyFurnitureBonusAggregation: 'maximum',
+  founderNearbyFurnitureBonus: 'excluded',
+} as const;
+const requiredIdentityDefinitions = {
+  founderIdentity: { displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
+  researcherIdentities: [{ displayName: '서윤아', gender: 'female' as const }],
+  researcherAppearanceProfiles: [{ id: 'researcher-seo-yuna', gender: 'female' as const }],
+};
 const facilities = createFacilityCatalog({
   facilities: [
-    { id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }] },
-    { id: 'office', visualKey: 'office', releasable: true, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] },
+    { id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }] },
+    { id: 'office', visualKey: 'office', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] },
   ],
   inventoryItems: [
     { id: 'research-seat', kind: 'furniture', visualKey: 'seat', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } },
+    { id: 'founder-desk', kind: 'furniture', visualKey: 'founder-desk', footprint: { width: 1, height: 1 }, fixtureRole: 'founder-workstation' },
     { id: 'sofa', kind: 'furniture', visualKey: 'sofa', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 1, researchPowerBonus: 2, distance: 'manhattan' } },
     { id: 'coffee-machine', kind: 'furniture', visualKey: 'coffee-machine', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 2, researchPowerBonus: 3, distance: 'manhattan' } },
   ],
 }, costs);
 const catalog = createWorkforceCatalog({
   founderResearchPower: 1,
+  researchPowerPolicy: currentResearchPowerPolicy,
   founderIdentity: { displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' },
   researcherIdentities: [
     { displayName: '서윤아', gender: 'female' },
@@ -55,14 +71,103 @@ const catalog = createWorkforceCatalog({
 }, costs);
 const placedFacilities = {
   facilities: [{ id: 'home', definitionId: 'home', placedItems: [
-    { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
-    { itemId: 'sofa-1', definitionId: 'sofa', origin: { x: 1, y: 0 }, orientation: 'o000' as const },
-    { itemId: 'coffee-1', definitionId: 'coffee-machine', origin: { x: 2, y: 0 }, orientation: 'o000' as const },
+    { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+    { itemId: 'sofa-1', definitionId: 'sofa', origin: { x: 1, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+    { itemId: 'coffee-1', definitionId: 'coffee-machine', origin: { x: 2, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+  ] }],
+  inventory: [],
+};
+const founderWorkstationFacilities = {
+  facilities: [{ id: 'home', definitionId: 'home', placedItems: [
+    { itemId: 'founder-desk-1', definitionId: 'founder-desk', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'fixed' as const },
+    { itemId: 'founder-sofa-1', definitionId: 'sofa', origin: { x: 1, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+    { itemId: 'founder-coffee-1', definitionId: 'coffee-machine', origin: { x: 2, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
   ] }],
   inventory: [],
 };
 
+function createMinimalCatalogInput() {
+  return {
+    ...requiredIdentityDefinitions,
+    founderResearchPower: 1,
+    researchPowerPolicy: currentResearchPowerPolicy,
+    candidateCount: 1,
+    rerollCooldownGameHours: 24,
+    ranks: [1, 2, 3, 4, 5].map((rank) => ({
+      rank: rank as ResearcherRank,
+      researchPower: rank,
+      monthlySalary: { min: 100, max: 100 },
+      hiringCostContentId: 'researcher/hire',
+    })),
+  };
+}
+
 describe('workforce', () => {
+  it('uses one canonical founder person id across state and commands', () => {
+    const state = createWorkforceState(catalog, () => 0);
+
+    expect(state.founder.id).toBe(FOUNDER_PERSON_ID);
+    expect(dismissResearcher(state, {
+      researcherId: state.founder.id,
+      confirmed: true,
+    })).toEqual(expect.objectContaining({
+      status: 'rejected',
+      reason: 'founder-cannot-be-dismissed',
+    }));
+    expect(() => assertValidWorkforceIdentityState({
+      ...state,
+      founder: { ...state.founder, id: 'duplicated-founder-id' },
+    } as unknown as typeof state)).toThrow('Invalid founder identity state.');
+  });
+
+  it('derives researcher rank validation from one canonical ordered list', () => {
+    expect(RESEARCHER_RANKS).toEqual([1, 2, 3, 4, 5]);
+    expect(RESEARCHER_RANKS.every(isResearcherRank)).toBe(true);
+    expect(isResearcherRank(0)).toBe(false);
+    expect(isResearcherRank(6)).toBe(false);
+  });
+
+  it('rejects persisted researcher identity records with missing display data', () => {
+    const state = createWorkforceState(catalog, () => 0);
+    const malformed = {
+      ...state,
+      researchers: [{
+        id: 'researcher-invalid',
+        displayName: '',
+        appearanceProfileId: 'researcher-seo-yuna',
+        rank: 1 as const,
+        researchPower: 1,
+        monthlySalary: 320,
+        assignment: null,
+      }],
+    };
+
+    expect(() => assertValidWorkforceIdentityState(malformed)).toThrow(
+      "Invalid researcher identity state 'researcher-invalid'.",
+    );
+  });
+
+  it('rejects placed workforce state that references an unknown inventory definition', () => {
+    const malformedFacilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'unknown-placed-item',
+          definitionId: 'missing-definition',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+
+    expect(() => getResearcherHiringCapacity(malformedFacilities, facilities)).toThrow(
+      "Unknown placed workforce item definition 'missing-definition'.",
+    );
+  });
+
   it('draws duplicate appearances only from the same gender pool as each name', () => {
     const values = [0, 0, 0, 0, 0, 0];
     const state = createWorkforceState(catalog, () => values.shift() ?? 0);
@@ -84,6 +189,8 @@ describe('workforce', () => {
   it('never pairs a female or male name with an appearance from the other gender pool', () => {
     const genderCatalog = createWorkforceCatalog({
       founderResearchPower: 1,
+      founderIdentity: requiredIdentityDefinitions.founderIdentity,
+      researchPowerPolicy: currentResearchPowerPolicy,
       researcherIdentities: [
         { displayName: '서윤아', gender: 'female' },
         { displayName: '김태오', gender: 'male' },
@@ -103,7 +210,7 @@ describe('workforce', () => {
         hiringCostContentId: 'researcher/hire',
       })),
     }, costs);
-    const randomValues = [0, 0, 0.999999, 0, 0, 0];
+    const randomValues = [0, 0, 1, 0, 0, 0];
     const candidates = createWorkforceState(genderCatalog, () => randomValues.shift() ?? 0).recruitment.candidates;
 
     expect(candidates).toEqual([
@@ -115,6 +222,8 @@ describe('workforce', () => {
   it('rejects names whose gender has no compatible appearance profile', () => {
     expect(() => createWorkforceCatalog({
       founderResearchPower: 1,
+      founderIdentity: requiredIdentityDefinitions.founderIdentity,
+      researchPowerPolicy: currentResearchPowerPolicy,
       researcherIdentities: [{ displayName: '서윤아', gender: 'female' }],
       researcherAppearanceProfiles: [{ id: 'male-a', gender: 'male' }],
       candidateCount: 1,
@@ -128,25 +237,55 @@ describe('workforce', () => {
     }, costs)).toThrow('compatible appearance profile');
   });
 
+  it('requires founder and researcher identity data instead of creating fallback content', () => {
+    const completeInput = createMinimalCatalogInput();
+
+    expect(() => createWorkforceCatalog(
+      { ...completeInput, founderIdentity: undefined } as unknown as Parameters<typeof createWorkforceCatalog>[0],
+      costs,
+    )).toThrow('Invalid founder identity');
+    expect(() => createWorkforceCatalog(
+      { ...completeInput, researcherIdentities: undefined } as unknown as Parameters<typeof createWorkforceCatalog>[0],
+      costs,
+    )).toThrow('Invalid or duplicate researcher identity');
+    expect(() => createWorkforceCatalog(
+      { ...completeInput, researcherAppearanceProfiles: undefined } as unknown as Parameters<typeof createWorkforceCatalog>[0],
+      costs,
+    )).toThrow('Invalid or duplicate researcher appearance profile');
+  });
+
+  it('rejects unknown research-power policies', () => {
+    expect(() => createWorkforceCatalog({
+      ...createMinimalCatalogInput(),
+      researchPowerPolicy: {
+        nearbyFurnitureBonusAggregation: 'average',
+        founderNearbyFurnitureBonus: 'excluded',
+      },
+    } as unknown as Parameters<typeof createWorkforceCatalog>[0], costs)).toThrow('Invalid research power policy');
+  });
+
   it('requires all five ranks with strictly increasing research power', () => {
     expect(() => createWorkforceCatalog({
+      ...requiredIdentityDefinitions, researchPowerPolicy: currentResearchPowerPolicy,
       founderResearchPower: 0, candidateCount: 1, rerollCooldownGameHours: 24,
       ranks: [1, 2, 3, 4, 5].map((rank) => ({ rank: rank as 1 | 2 | 3 | 4 | 5, researchPower: rank, monthlySalary: { min: 1, max: 1 }, hiringCostContentId: 'researcher/hire' })),
     }, costs)).toThrow('Invalid founder');
     expect(() => createWorkforceCatalog({
+      ...requiredIdentityDefinitions, researchPowerPolicy: currentResearchPowerPolicy,
       founderResearchPower: 1, candidateCount: 1, rerollCooldownGameHours: 24,
       ranks: [{ rank: 1, researchPower: 1, monthlySalary: { min: 1, max: 1 }, hiringCostContentId: 'researcher/hire' }],
     }, costs)).toThrow('1 through 5');
     expect(() => createWorkforceCatalog({
+      ...requiredIdentityDefinitions, researchPowerPolicy: currentResearchPowerPolicy,
       founderResearchPower: 1, candidateCount: 1, rerollCooldownGameHours: 24,
       ranks: [1, 2, 3, 4, 5].map((rank) => ({ rank: rank as 1 | 2 | 3 | 4 | 5, researchPower: 1, monthlySalary: { min: 1, max: 1 }, hiringCostContentId: 'researcher/hire' })),
     }, costs)).toThrow('Higher researcher ranks');
   });
 
   it('applies explicitly requested ranks only to the initial candidate draw', () => {
-    const regular = createWorkforceState(catalog, () => 0.999999);
-    const guided = createWorkforceState(catalog, () => 0.999999, [1]);
-    const rerolled = rerollRecruitmentCandidates(guided, catalog, 24, () => 0.999999);
+    const regular = createWorkforceState(catalog, () => 1);
+    const guided = createWorkforceState(catalog, () => 1, [1]);
+    const rerolled = rerollRecruitmentCandidates(guided, catalog, 24, () => 1);
 
     expect(regular.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([5, 5]);
     expect(guided.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([1, 5]);
@@ -158,8 +297,8 @@ describe('workforce', () => {
 
     expect(state.founder).toEqual({ id: 'founder', researchPower: 1, displayName: '강도현', appearanceProfileId: 'founder-kang-dohyeon' });
     expect(getResearcherHiringCapacity(placedFacilities, facilities)).toBe(1);
-    expect(getTotalResearchPower(state, placedFacilities, facilities)).toBe(1);
-    expect(getTotalResearchPower(state, placedFacilities, facilities, 3)).toBe(4);
+    expect(getTotalResearchPower(state, placedFacilities, facilities, catalog.researchPowerPolicy)).toBe(1);
+    expect(getTotalResearchPower(state, placedFacilities, facilities, catalog.researchPowerPolicy, 3)).toBe(4);
   });
 
   it('shows immutable candidates and allows a time-gated reroll', () => {
@@ -177,7 +316,7 @@ describe('workforce', () => {
   it('hires an identified candidate, immediately fills the vacant slot, and preserves rank and wage', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const candidate = initial.recruitment.candidates[0]!;
-    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: candidate.id, researcherId: 'researcher-1', date }, () => 0.999999);
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: candidate.id, researcherId: 'researcher-1', date }, () => 1);
 
     expect(hired).toEqual(expect.objectContaining({ status: 'success', cash: expect.objectContaining({ current: 0 }), state: expect.objectContaining({ researchers: [expect.objectContaining({ id: 'researcher-1', rank: candidate.rank, monthlySalary: candidate.monthlySalary, assignment: null })] }) }));
     expect(hired.state.recruitment).toMatchObject({
@@ -192,22 +331,79 @@ describe('workforce', () => {
     expect(getTotalMonthlyResearcherSalary(hired.state)).toBe(320);
   });
 
-  it('assigns a researcher to one valid seat, applies nearby furniture only while assigned, and unassigns it when the seat disappears', () => {
+  it('atomically hires into an empty research seat or replaces its occupant', () => {
+    const initial = createWorkforceState(catalog, () => 0);
+    const candidate = initial.recruitment.candidates[0]!;
+    const hired = hireResearcherAtSeat(initial, createCashState(150), catalog, placedFacilities, facilities, {
+      candidateId: candidate.id,
+      researcherId: 'researcher-1',
+      seatItemId: 'seat-1',
+      date,
+    }, () => 1);
+
+    expect(hired).toEqual(expect.objectContaining({
+      status: 'success',
+      cash: expect.objectContaining({ current: 0 }),
+      state: expect.objectContaining({
+        researchers: [expect.objectContaining({
+          id: 'researcher-1',
+          assignment: { seatItemId: 'seat-1' },
+        })],
+      }),
+    }));
+    expect(hired.state.recruitment.candidates).toHaveLength(catalog.candidateCount);
+
+    const replacementCandidate = hired.state.recruitment.candidates[0]!;
+    const insufficientCash = hireResearcherAtSeat(hired.state, createCashState(149), catalog, placedFacilities, facilities, {
+      candidateId: replacementCandidate.id,
+      researcherId: 'researcher-2',
+      seatItemId: 'seat-1',
+      date,
+    }, () => 0);
+    expect(insufficientCash).toEqual(expect.objectContaining({
+      status: 'rejected',
+      reason: 'insufficient-cash',
+      state: hired.state,
+      cash: createCashState(149),
+    }));
+
+    const occupied = hireResearcherAtSeat(hired.state, createCashState(150), catalog, placedFacilities, facilities, {
+      candidateId: replacementCandidate.id,
+      researcherId: 'researcher-2',
+      seatItemId: 'seat-1',
+      date,
+    }, () => 0);
+    expect(occupied).toEqual(expect.objectContaining({
+      status: 'success',
+      state: expect.objectContaining({
+        researchers: [expect.objectContaining({
+          id: 'researcher-2',
+          assignment: { seatItemId: 'seat-1' },
+        })],
+      }),
+      cash: expect.objectContaining({ current: 0 }),
+    }));
+    expect(occupied.state.researchers).not.toContainEqual(expect.objectContaining({ id: 'researcher-1' }));
+    expect(occupied.state.recruitment.candidates).toHaveLength(catalog.candidateCount);
+  });
+
+  it('assigns a researcher to one valid seat, applies nearby furniture, and blocks removing the occupied seat', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
     const assigned = assignResearcherToSeat(hired.state, placedFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' });
 
     expect(assigned).toEqual(expect.objectContaining({ status: 'success' }));
-    expect(getTotalResearchPower(assigned.state, placedFacilities, facilities)).toBe(5);
+    expect(getTotalResearchPower(assigned.state, placedFacilities, facilities, catalog.researchPowerPolicy)).toBe(5);
     expect(assignResearcherToSeat(assigned.state, placedFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' }))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'researcher-already-assigned' }));
-    const removedSeat = removePlacedInventoryItem(placedFacilities, createServerOperationsState(), assigned.state, { facilityId: 'home', itemId: 'seat-1' });
-    expect(removedSeat).toEqual(expect.objectContaining({ status: 'success', workforce: expect.objectContaining({ researchers: [expect.objectContaining({ assignment: null })] }) }));
-    expect(getTotalResearchPower(removedSeat.workforce, removedSeat.state, facilities)).toBe(1);
-    const restoredSeat = placeInventoryItem(removedSeat.state, facilities, { itemId: 'seat-1', facilityId: 'home', origin: { x: 0, y: 0 } });
-    const reassigned = assignResearcherToSeat(removedSeat.workforce, restoredSeat.state, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' });
-    expect(getTotalResearchPower(reassigned.state, restoredSeat.state, facilities)).toBe(5);
-    expect(unassignResearchersFromSeatItems(assigned.state, ['seat-1']).researchers[0]!.assignment).toBeNull();
+    const removedSeat = removePlacedInventoryItem(placedFacilities, createServerOperationsState(), assigned.state, facilities, { facilityId: 'home', itemId: 'seat-1' });
+    expect(removedSeat).toEqual(expect.objectContaining({
+      status: 'rejected',
+      reason: 'research-seat-occupied',
+      state: placedFacilities,
+      workforce: assigned.state,
+    }));
+    expect(getTotalResearchPower(removedSeat.workforce, removedSeat.state, facilities, catalog.researchPowerPolicy)).toBe(5);
   });
 
   it('uses only the highest nearby furniture bonus and removes bonuses after furniture removal or range exit', () => {
@@ -217,16 +413,63 @@ describe('workforce', () => {
     const withoutCoffee = { ...placedFacilities, facilities: [{ ...placedFacilities.facilities[0]!, placedItems: placedFacilities.facilities[0]!.placedItems.filter((item) => item.itemId !== 'coffee-1') }] };
     const sofaOutOfRange = { ...withoutCoffee, facilities: [{ ...withoutCoffee.facilities[0]!, placedItems: withoutCoffee.facilities[0]!.placedItems.map((item) => item.itemId === 'sofa-1' ? { ...item, origin: { x: 2, y: 0 } } : item) }] };
 
-    expect(getTotalResearchPower(assigned.state, placedFacilities, facilities)).toBe(5);
-    expect(getTotalResearchPower(assigned.state, withoutCoffee, facilities)).toBe(4);
-    expect(getTotalResearchPower(assigned.state, sofaOutOfRange, facilities)).toBe(2);
+    expect(getTotalResearchPower(assigned.state, placedFacilities, facilities, catalog.researchPowerPolicy)).toBe(5);
+    expect(getTotalResearchPower(assigned.state, withoutCoffee, facilities, catalog.researchPowerPolicy)).toBe(4);
+    expect(getTotalResearchPower(assigned.state, sofaOutOfRange, facilities, catalog.researchPowerPolicy)).toBe(2);
+  });
+
+  it('rejects persisted researcher assignments whose seat reference is missing or is not a research seat', () => {
+    const base = createWorkforceState(catalog, () => 0);
+    const researcher = {
+      id: 'researcher-invalid-assignment',
+      displayName: '서윤아',
+      appearanceProfileId: 'researcher-seo-yuna',
+      rank: 1 as const,
+      researchPower: 1,
+      monthlySalary: 320,
+      assignment: { seatItemId: 'missing-seat' },
+    };
+
+    expect(() => getTotalResearchPower(
+      { ...base, researchers: [researcher] },
+      placedFacilities,
+      facilities,
+      catalog.researchPowerPolicy,
+    )).toThrow("Invalid researcher seat assignment 'researcher-invalid-assignment:missing-seat'.");
+
+    expect(() => getTotalResearchPower(
+      { ...base, researchers: [{ ...researcher, assignment: { seatItemId: 'sofa-1' } }] },
+      placedFacilities,
+      facilities,
+      catalog.researchPowerPolicy,
+    )).toThrow("Invalid researcher seat assignment 'researcher-invalid-assignment:sofa-1'.");
+  });
+
+  it('uses the configured nearby-furniture aggregation policy', () => {
+    const initial = createWorkforceState(catalog, () => 0);
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
+    const assigned = assignResearcherToSeat(hired.state, placedFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-1' });
+
+    expect(getTotalResearchPower(assigned.state, placedFacilities, facilities, {
+      nearbyFurnitureBonusAggregation: 'sum',
+      founderNearbyFurnitureBonus: 'excluded',
+    })).toBe(7);
+  });
+
+  it('uses the configured founder-workstation eligibility policy', () => {
+    const state = createWorkforceState(catalog, () => 0);
+
+    expect(getTotalResearchPower(state, founderWorkstationFacilities, facilities, {
+      nearbyFurnitureBonusAggregation: 'maximum',
+      founderNearbyFurnitureBonus: 'founder-workstation',
+    })).toBe(4);
   });
 
   it('rejects insufficient hiring cash and atomically replaces the researcher on an occupied seat', () => {
     const initial = createWorkforceState(catalog, () => 0);
     const twoSeats = { facilities: [{ id: 'home', definitionId: 'home', placedItems: [
-      { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
-      { itemId: 'seat-2', definitionId: 'research-seat', origin: { x: 1, y: 0 }, orientation: 'o000' as const },
+      { itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+      { itemId: 'seat-2', definitionId: 'research-seat', origin: { x: 1, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
     ] }], inventory: [] };
     expect(hireResearcher(initial, createCashState(149), catalog, twoSeats, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0))
       .toEqual(expect.objectContaining({ status: 'rejected', reason: 'insufficient-cash', state: initial }));
@@ -254,23 +497,30 @@ describe('workforce', () => {
     expect(dismissResearcher(hired.state, { researcherId: 'founder', confirmed: true })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'founder-cannot-be-dismissed' }));
   });
 
-  it('keeps a researcher and assignment unchanged when release is blocked by placed equipment', () => {
+  it('dismisses a researcher only through the research seat they occupy', () => {
     const initial = createWorkforceState(catalog, () => 0);
-    const officeFacilities = {
-      facilities: [
-        { id: 'home', definitionId: 'home', placedItems: [] },
-        { id: 'office-1', definitionId: 'office', placedItems: [{ itemId: 'seat-office', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
-      ],
-      inventory: [],
-    };
-    const hired = hireResearcher(initial, createCashState(150), catalog, officeFacilities, facilities, { candidateId: initial.recruitment.candidates[0]!.id, researcherId: 'researcher-1', date }, () => 0);
-    const assigned = assignResearcherToSeat(hired.state, officeFacilities, facilities, { researcherId: 'researcher-1', seatItemId: 'seat-office' });
-    const released = releaseFacility(officeFacilities, createServerOperationsState(), assigned.state, facilities, { facilityId: 'office-1', confirmed: true });
+    const hired = hireResearcherAtSeat(initial, createCashState(150), catalog, placedFacilities, facilities, {
+      candidateId: initial.recruitment.candidates[0]!.id,
+      researcherId: 'researcher-1',
+      seatItemId: 'seat-1',
+      date,
+    }, () => 0);
 
-    expect(released).toEqual(expect.objectContaining({
-      status: 'rejected',
-      reason: 'facility-has-placed-equipment',
-      workforce: expect.objectContaining({ researchers: [expect.objectContaining({ id: 'researcher-1', assignment: { seatItemId: 'seat-office' } })] }),
-    }));
+    expect(dismissResearcherAtSeat(hired.state, placedFacilities, facilities, {
+      researcherId: 'researcher-1',
+      seatItemId: 'missing-seat',
+      confirmed: true,
+    })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-research-seat' }));
+    expect(dismissResearcherAtSeat(hired.state, placedFacilities, facilities, {
+      researcherId: 'researcher-1',
+      seatItemId: 'seat-1',
+      confirmed: false,
+    })).toEqual(expect.objectContaining({ status: 'confirmation-required' }));
+    expect(dismissResearcherAtSeat(hired.state, placedFacilities, facilities, {
+      researcherId: 'researcher-1',
+      seatItemId: 'seat-1',
+      confirmed: true,
+    })).toEqual(expect.objectContaining({ status: 'success', state: expect.objectContaining({ researchers: [] }) }));
   });
+
 });

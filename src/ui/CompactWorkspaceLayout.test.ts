@@ -3,9 +3,15 @@ import { LEFT_MENU_ITEMS } from './OverlayUiPresentation';
 import { getSystemWorkspaceContentGrid } from './SystemWorkspaceLayout';
 import { UI_THEME } from './UiTheme';
 import {
-  COMPACT_WORKSPACE_MAX_WIDTH,
+  COMPACT_WORKSPACE_SCREEN_RATIO,
   getCompactWorkspaceBounds,
   getCompactWorkspaceContentLayout,
+  getFinanceHistoryRowLayout,
+  getOverviewWorkspaceContentHeight,
+  getResearchInspectorDetailsLayout,
+  getResearchInspectorFlowLayout,
+  getResearchInspectorScrollLimit,
+  getResearchInspectorScrollOffsetAfterWheel,
   getWorkspaceBodySurfaceGeometry,
 } from './CompactWorkspaceLayout';
 
@@ -21,45 +27,122 @@ describe('compact workspace layout', () => {
     bottom: 634,
   } as const;
 
-  it('uses the annotated width for every left-rail workspace', () => {
-    const boundsByMenu = LEFT_MENU_ITEMS.map((item) => [item.id, getCompactWorkspaceBounds(fullWorkspace)] as const);
+  it('limits every left-rail workspace to half of the logical screen width', () => {
+    const boundsByMenu = LEFT_MENU_ITEMS.map((item) => [item.id, getCompactWorkspaceBounds(fullWorkspace, 1280)] as const);
 
-    expect(COMPACT_WORKSPACE_MAX_WIDTH).toBe(856);
+    expect(COMPACT_WORKSPACE_SCREEN_RATIO).toBe(0.5);
     expect(boundsByMenu).toHaveLength(4);
     for (const [, bounds] of boundsByMenu) {
-      expect(bounds).toMatchObject({ x: 72, width: 856, right: 928, height: 552, bottom: 634 });
+      expect(bounds).toMatchObject({ x: 72, width: 640, right: 712, height: 552, bottom: 634 });
     }
   });
 
-  it('keeps one- and two-column content inside the compact workspace inset', () => {
-    const layout = getCompactWorkspaceContentLayout(COMPACT_WORKSPACE_MAX_WIDTH);
+  it('stacks finance overview cards and keeps all content inside the half-width inset', () => {
+    const layout = getCompactWorkspaceContentLayout(640);
 
-    expect(layout.contentWidth).toBe(820);
+    expect(layout.contentWidth).toBe(604);
+    expect(layout.overviewChart).toMatchObject({ left: 56, width: 604, topOffset: 0 });
+    expect(layout.overviewStatus.left).toBe(56);
+    expect(layout.overviewStatus.width).toBe(604);
+    expect(layout.overviewStatus.topOffset).toBeGreaterThan(
+      layout.overviewChart.topOffset + layout.overviewChart.height,
+    );
     for (const columns of [1, 2]) {
-      const grid = getSystemWorkspaceContentGrid(COMPACT_WORKSPACE_MAX_WIDTH, columns);
+      const grid = getSystemWorkspaceContentGrid(640, columns);
       expect(grid.columns[0]!.left).toBe(layout.contentLeft);
       const last = grid.columns.at(-1)!;
       expect(last.left + last.width).toBe(layout.contentRight);
     }
   });
 
+  it('reserves separate vertical space for finance and operating summaries', () => {
+    const status = getCompactWorkspaceContentLayout(640).overviewStatus;
+
+    expect(status.operatingTopOffset).toBeGreaterThanOrEqual(
+      status.summaryTopOffset + status.summaryHeight + 8,
+    );
+    expect(status.operatingTopOffset + status.operatingHeight).toBeLessThanOrEqual(status.height);
+  });
+
   it('rounds the shared body fill at both bottom corners', () => {
-    const workspace = getCompactWorkspaceBounds(fullWorkspace);
+    const workspace = getCompactWorkspaceBounds(fullWorkspace, 1280);
 
     expect(getWorkspaceBodySurfaceGeometry(workspace, 64, UI_THEME.radius.panel)).toEqual({
       x: 72,
       y: 146,
-      width: 856,
+      width: 640,
       height: 488,
       radius: { tl: 0, tr: 0, br: UI_THEME.radius.panel, bl: UI_THEME.radius.panel },
     });
   });
 
-  it('preserves usable research tree and inspector widths inside the compact panel', () => {
-    const layout = getCompactWorkspaceContentLayout(COMPACT_WORKSPACE_MAX_WIDTH);
+  it('preserves usable research tree and inspector widths inside the half-width panel', () => {
+    const layout = getCompactWorkspaceContentLayout(640);
 
-    expect(layout.research.treeWidth).toBeGreaterThan(400);
-    expect(layout.research.inspectorWidth).toBe(310);
-    expect(layout.research.treeWidth + layout.research.inspectorWidth).toBe(COMPACT_WORKSPACE_MAX_WIDTH);
+    expect(layout.research.treeWidth).toBeGreaterThanOrEqual(380);
+    expect(layout.research.inspectorWidth).toBeGreaterThanOrEqual(240);
+    expect(layout.research.treeWidth + layout.research.inspectorWidth).toBe(640);
+  });
+
+  it('flows wrapped research titles and descriptions before the inspector divider', () => {
+    const flow = getResearchInspectorFlowLayout(48, 69);
+
+    expect(flow.descriptionTopOffset).toBeGreaterThanOrEqual(flow.titleTopOffset + 48 + flow.titleDescriptionGap);
+    expect(flow.dividerTopOffset).toBeGreaterThanOrEqual(
+      flow.descriptionTopOffset + 69 + flow.descriptionDividerGap,
+    );
+    expect(flow.dividerTopOffset).toBeLessThan(488 - 88);
+  });
+
+  it('keeps the research progress and action footer outside the scrollable details viewport', () => {
+    const layout = getResearchInspectorDetailsLayout(488);
+
+    expect(layout.detailsHeight).toBe(388);
+    expect(layout.detailsBottomOffset).toBeLessThanOrEqual(layout.progressLabelTopOffset - 8);
+    expect(layout.progressLabelTopOffset).toBeLessThan(layout.progressBarTopOffset);
+    expect(layout.progressBarTopOffset).toBeLessThan(layout.actionTopOffset);
+    expect(layout.detailsBottomOffset).toBeLessThan(layout.actionTopOffset);
+    expect(layout.actionTopOffset + layout.actionHeight).toBeLessThanOrEqual(488);
+  });
+
+  it('scrolls a wrapped three-reward research node far enough to reveal its final reward above the footer', () => {
+    // Measured compact rendering: two-line title, four-line description, and three
+    // reward entries with wrapped titles plus a stat line reach this bottom offset.
+    const wrappedMasteryContentBottomOffset = 459;
+    const viewport = getResearchInspectorDetailsLayout(488);
+    const limit = getResearchInspectorScrollLimit(
+      wrappedMasteryContentBottomOffset,
+      viewport.detailsHeight,
+    );
+
+    expect(limit).toBe(79);
+    expect(wrappedMasteryContentBottomOffset - limit)
+      .toBeLessThanOrEqual(viewport.detailsBottomOffset - viewport.detailsBottomPadding);
+    expect(getResearchInspectorScrollOffsetAfterWheel(0, 120, limit)).toBeGreaterThan(0);
+    expect(getResearchInspectorScrollOffsetAfterWheel(limit, -120, limit)).toBeLessThan(limit);
+    expect(getResearchInspectorScrollOffsetAfterWheel(0, -120, limit)).toBe(0);
+    expect(getResearchInspectorScrollOffsetAfterWheel(limit, 120, limit)).toBe(limit);
+  });
+
+  it('fits every daily finance field inside the half-width history row without overlap', () => {
+    const layout = getCompactWorkspaceContentLayout(640);
+    const fields = getFinanceHistoryRowLayout(layout.contentLeft, layout.contentWidth);
+
+    expect(fields).toHaveLength(5);
+    expect(fields[0]!.left).toBe(layout.contentLeft + 18);
+    fields.slice(1).forEach((field, index) => {
+      const previous = fields[index]!;
+      expect(field.left).toBeGreaterThanOrEqual(previous.left + previous.width);
+    });
+    const last = fields.at(-1)!;
+    expect(last.left + last.width).toBeLessThanOrEqual(layout.contentRight - 18);
+  });
+
+  it('includes stacked overview sections and every history row in scroll height', () => {
+    const layout = getCompactWorkspaceContentLayout(640);
+
+    expect(getOverviewWorkspaceContentHeight(3)).toBeGreaterThan(
+      layout.cashFlowRowsTopOffset + 3 * layout.cashFlowRowPitch,
+    );
   });
 });

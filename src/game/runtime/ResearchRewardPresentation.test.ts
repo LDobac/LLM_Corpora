@@ -31,14 +31,28 @@ describe('research reward presentation', () => {
 
   it('projects an enhancement as its research name and exact stat deltas', () => {
     const label = createResearchRewardLabel(
-      { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-mastery' },
+      { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-core-mastery' },
       INITIAL_MODEL_BLOCK_CATALOG,
       '프로덕션 시스템 수렴',
     );
 
-    expect(label).toBe('경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2)');
+    expect(label).toBe('경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +1)');
     expect(label).not.toContain('model-block/');
-    expect(label).not.toContain('production-mastery');
+    expect(label).not.toContain('production-core-mastery');
+  });
+
+  it('rejects missing model block and enhancement references instead of hiding them as generic rewards', () => {
+    expect(() => createResearchRewardPresentation(
+      { type: 'enhance-content', contentId: 'model-block/missing', enhancementId: 'missing' },
+      INITIAL_MODEL_BLOCK_CATALOG,
+      '잘못된 연구',
+    )).toThrow("Unknown enhanced model content 'model-block/missing'.");
+
+    expect(() => createResearchRewardPresentation(
+      { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'missing' },
+      INITIAL_MODEL_BLOCK_CATALOG,
+      '잘못된 연구',
+    )).toThrow("Unknown model enhancement 'model-block/compact-transformer:missing'.");
   });
 
   it('derives main-block gateway emphasis from catalog data instead of research ids', () => {
@@ -62,8 +76,8 @@ describe('research reward presentation', () => {
         requiredResearchPoints: 20,
         prerequisiteIds: ['renamed-main-gateway'],
         rewards: [
-          { type: 'unlock-content', contentId: 'model-block/safety-evaluator' },
-          { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-mastery' },
+          { type: 'unlock-content', contentId: 'model-block/kv-cache' },
+          { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-core-mastery' },
         ],
       },
     ];
@@ -74,7 +88,7 @@ describe('research reward presentation', () => {
       { id: 'renamed-main-gateway', unlocksMainBlock: true },
       { id: 'supporting-upgrade', unlocksMainBlock: false },
     ]);
-    expect(projected[0]?.rewardPresentations?.[0]).toEqual({
+    expect(projected[0]?.rewardPresentations[0]).toEqual({
       title: '경량 Transformer 해금',
       statChanges: [
         { label: '품질', value: '+2' },
@@ -83,5 +97,6 @@ describe('research reward presentation', () => {
         { label: '문맥', value: '-1' },
       ],
     });
+    expect(projected.every((node) => Array.isArray(node.rewardPresentations))).toBe(true);
   });
 });

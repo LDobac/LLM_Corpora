@@ -6,7 +6,7 @@ import type { FinanceTabTutorialTargetKey } from './FinanceTabTutorialPresentati
 
 export type TutorialTargetKey = PromotionTutorialTargetKey
   | FinanceTabTutorialTargetKey
-  | `menu:${'research' | 'model' | 'facility' | 'staff'}`
+  | `menu:${'research' | 'model' | 'facility'}`
   | 'time-controls'
   | 'research:progress'
   | 'research:start'
@@ -22,8 +22,7 @@ export type TutorialTargetKey = PromotionTutorialTargetKey
   | 'world:placement'
   | 'world:research-seat'
   | 'world:server-rack'
-  | 'workforce:hire'
-  | 'workforce:assign';
+  | 'workforce:hire';
 
 export interface TutorialRectangle {
   readonly x: number;
@@ -37,6 +36,7 @@ export interface TutorialOverlayPresentation {
   readonly title: string;
   readonly instruction: string;
   readonly targetKey: TutorialTargetKey | null;
+  readonly interactionTargetKeys: readonly TutorialTargetKey[];
   readonly focusTargetKeys: readonly TutorialTargetKey[];
   readonly finish: boolean;
 }
@@ -69,13 +69,35 @@ export function createTutorialOverlayPresentation(input: TutorialOverlayInput): 
   const step = input.state.step;
   if (isTutorialPassiveWaitStep(step)) return null;
   const copy = GAME_TEXT.tutorial.steps[step];
+  const targetKey = getTargetKey(input, step);
   return {
     step,
     ...copy,
-    targetKey: getTargetKey(input, step),
+    targetKey,
+    interactionTargetKeys: getInteractionTargetKeys(input, step, targetKey),
     focusTargetKeys: getFocusTargetKeys(step),
     finish: step === 'finish-office-explanation',
   };
+}
+
+function getInteractionTargetKeys(
+  input: TutorialOverlayInput,
+  step: TutorialStep,
+  targetKey: TutorialTargetKey | null,
+): readonly TutorialTargetKey[] {
+  if (
+    step === 'place-starter-model'
+    && input.workspaceOpen
+    && input.tab === 'model'
+    && input.nextModelPlacement !== null
+    && input.selectedModelMainSlotId === input.nextModelPlacement.slotId
+  ) {
+    return [
+      `model:block:${input.nextModelPlacement.blockId}`,
+      `model:slot:${input.nextModelPlacement.slotId}`,
+    ];
+  }
+  return targetKey === null ? [] : [targetKey];
 }
 
 function getFocusTargetKeys(step: TutorialStep): readonly TutorialTargetKey[] {
@@ -102,14 +124,18 @@ function getTargetKey(input: TutorialOverlayInput, step: TutorialStep): Tutorial
       : `model:slot:${input.nextModelPlacement.slotId}`;
   }
   if (step === 'apply-starter-model') return input.workspaceOpen && input.tab === 'model' ? 'model:apply' : 'menu:model';
-  if (step === 'purchase-server') return input.serverRackPopupOpen ? `server:purchase:${input.serverDefinitionId ?? ''}` : 'world:server-rack';
-  if (step === 'install-server') return input.serverRackPopupOpen ? `server:install:${input.serverDefinitionId ?? ''}` : 'world:server-rack';
-  if (step === 'start-research-seat-placement') return input.workspaceOpen && input.tab === 'facility' ? `facility:purchase:${input.researchSeatDefinitionId ?? ''}` : 'menu:facility';
+  if (step === 'purchase-server') return input.serverRackPopupOpen ? `server:purchase:${requireTutorialContentId(input.serverDefinitionId, 'serverDefinitionId')}` : 'world:server-rack';
+  if (step === 'install-server') return input.serverRackPopupOpen ? `server:install:${requireTutorialContentId(input.serverDefinitionId, 'serverDefinitionId')}` : 'world:server-rack';
+  if (step === 'start-research-seat-placement') return input.workspaceOpen && input.tab === 'facility' ? `facility:purchase:${requireTutorialContentId(input.researchSeatDefinitionId, 'researchSeatDefinitionId')}` : 'menu:facility';
   if (step === 'place-research-seat') return 'world:placement';
-  if (step === 'hire-researcher') return input.workspaceOpen && input.tab === 'staff' ? 'workforce:hire' : 'menu:staff';
-  if (step === 'assign-researcher') return input.researcherSeatPopupOpen ? 'workforce:assign' : 'world:research-seat';
+  if (step === 'hire-researcher') return input.researcherSeatPopupOpen ? 'workforce:hire' : 'world:research-seat';
   if (step === 'open-office-overview') return 'menu:facility';
   return null;
+}
+
+function requireTutorialContentId(value: string | undefined, field: string): string {
+  if (value === undefined || value.trim() === '') throw new Error(`Missing tutorial content id '${field}'.`);
+  return value;
 }
 
 export function createTutorialBlockers(

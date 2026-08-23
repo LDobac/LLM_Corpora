@@ -6,7 +6,9 @@ import {
   type ButtonAppearance,
   type ButtonTone,
 } from './ButtonPresentation';
+import { bindPointerClaimedAction } from './PointerClaimedAction';
 import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
+import { UI_THEME } from './UiTheme';
 
 export interface ButtonConfig {
   readonly label: string;
@@ -18,6 +20,7 @@ export interface ButtonConfig {
   readonly enabled?: boolean;
   readonly surfaceVisible?: boolean;
   readonly inputClip?: ViewportRectangle;
+  readonly interactive?: boolean;
 }
 
 export class Button extends Phaser.GameObjects.Container {
@@ -35,7 +38,7 @@ export class Button extends Phaser.GameObjects.Container {
     const background = scene.add.rectangle(0, 0, width, height, idle.fill, idleAlpha.fill)
       .setStrokeStyle(1, idle.border, idleAlpha.border);
     const label = scene.add.text(0, 0, config.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: idle.label, align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: idle.label, align: 'center',
     }).setOrigin(0.5);
     const draw = (hovered: boolean) => {
       const presentation = getButtonPresentation(tone, appearance, hovered);
@@ -44,7 +47,9 @@ export class Button extends Phaser.GameObjects.Container {
       background.setStrokeStyle(1, presentation.border, alpha.border);
       label.setColor(presentation.label);
     };
-    const hitArea = config.inputClip === undefined
+    const hitArea = config.interactive === false
+      ? null
+      : config.inputClip === undefined
       ? { x: 0, y: 0, width, height }
       : getClippedLocalRectangle({ x, y, width, height }, config.inputClip);
     const hitTarget = hitArea === null
@@ -54,12 +59,12 @@ export class Button extends Phaser.GameObjects.Container {
       hitTarget.setInteractive({ useHandCursor: true });
       hitTarget.on('pointerover', () => draw(true));
       hitTarget.on('pointerout', () => draw(false));
-      hitTarget.on('pointerup', () => config.onClick());
+      bindPointerClaimedAction(hitTarget, () => config.onClick());
     }
     this.add(hitTarget === null ? [background, label] : [background, label, hitTarget]);
     const logicalPointer = new Phaser.Math.Vector2();
     scene.input.activePointer.positionToCamera(scene.cameras.main, logicalPointer);
-    if (config.enabled !== false && hitTarget !== null && isPointInsideRectangle(logicalPointer, hitTarget.getBounds())) {
+    if (config.interactive !== false && config.enabled !== false && hitTarget !== null && isPointInsideRectangle(logicalPointer, hitTarget.getBounds())) {
       draw(true);
     }
   }

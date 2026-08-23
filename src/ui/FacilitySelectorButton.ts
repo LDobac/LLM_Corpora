@@ -5,6 +5,7 @@ import {
   getIconOnlyDockButtonContentLayout,
 } from './OverlayUiPresentation';
 import { createUiIcon } from './UiIcon';
+import { bindPointerClaimedAction } from './PointerClaimedAction';
 
 export class FacilitySelectorButton extends Phaser.GameObjects.Container {
   constructor(
@@ -37,7 +38,7 @@ export class FacilitySelectorButton extends Phaser.GameObjects.Container {
       .setInteractive({ useHandCursor: true });
     hitTarget.on('pointerover', () => draw(true));
     hitTarget.on('pointerout', () => draw(false));
-    hitTarget.on('pointerup', onClick);
+    bindPointerClaimedAction(hitTarget, onClick);
 
     const presentation = getDockButtonPresentation(active, false);
     const content = getIconOnlyDockButtonContentLayout(diameter);

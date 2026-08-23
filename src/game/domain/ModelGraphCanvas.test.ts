@@ -29,15 +29,26 @@ const stats = (quality = 0, generationSpeed = 0) => ({
   contextWindow: 0,
 });
 
+const testDescriptions = {
+  roleDescription: '테스트용 역할 설명',
+  technicalDescription: '테스트용 기술 설명',
+} as const;
+
+const slotPresentation = (displayOrder: number) => ({
+  displayOrder,
+  accentColor: 0x102030 + displayOrder,
+  node: { x: 100 + displayOrder * 200, y: displayOrder === 1 ? 115 : 76, width: 124, height: 112 },
+});
+
 const catalog = createModelBlockCatalog({
   slots: [
-    { id: 'input', kind: 'main', label: '입력 표현' },
-    { id: 'core', kind: 'main', label: '핵심 아키텍처' },
-    { id: 'output', kind: 'main', label: '출력 생성' },
+    { id: 'input', kind: 'main', label: '입력 표현', presentation: slotPresentation(0) },
+    { id: 'core', kind: 'main', label: '핵심 아키텍처', presentation: slotPresentation(1) },
+    { id: 'output', kind: 'main', label: '출력 생성', presentation: slotPresentation(2) },
   ],
   blocks: [
     {
-      id: 'starter-input', contentId: 'model/starter-input', label: '입력', visualKey: 'input', kind: 'main', compatibleSlotIds: ['input'],
+      ...testDescriptions, id: 'starter-input', contentId: 'model/starter-input', label: '입력', visualKey: 'input', kind: 'main', compatibleSlotIds: ['input'],
       sockets: [
         { id: 'top', label: '상단', compatibleEnhancementBlockIds: ['cache'] },
         { id: 'bottom', label: '하단', compatibleEnhancementBlockIds: ['cache'] },
@@ -45,7 +56,7 @@ const catalog = createModelBlockCatalog({
       stats: stats(1),
     },
     {
-      id: 'alternate-input', contentId: 'model/alternate-input', label: '대체 입력', visualKey: 'alternate-input', kind: 'main', compatibleSlotIds: ['input'],
+      ...testDescriptions, id: 'alternate-input', contentId: 'model/alternate-input', label: '대체 입력', visualKey: 'alternate-input', kind: 'main', compatibleSlotIds: ['input'],
       sockets: [
         { id: 'top', label: '상단', compatibleEnhancementBlockIds: ['cache'] },
         { id: 'bottom', label: '하단', compatibleEnhancementBlockIds: ['cache'] },
@@ -53,7 +64,7 @@ const catalog = createModelBlockCatalog({
       stats: stats(2),
     },
     {
-      id: 'starter-core', contentId: 'model/starter-core', label: '코어', visualKey: 'core', kind: 'main', compatibleSlotIds: ['core'],
+      ...testDescriptions, id: 'starter-core', contentId: 'model/starter-core', label: '코어', visualKey: 'core', kind: 'main', compatibleSlotIds: ['core'],
       sockets: [
         { id: 'top', label: '상단', compatibleEnhancementBlockIds: ['cache'] },
         { id: 'bottom', label: '하단', compatibleEnhancementBlockIds: ['cache'] },
@@ -61,7 +72,7 @@ const catalog = createModelBlockCatalog({
       stats: stats(2),
     },
     {
-      id: 'starter-output', contentId: 'model/starter-output', label: '출력', visualKey: 'output', kind: 'main', compatibleSlotIds: ['output'],
+      ...testDescriptions, id: 'starter-output', contentId: 'model/starter-output', label: '출력', visualKey: 'output', kind: 'main', compatibleSlotIds: ['output'],
       sockets: [
         { id: 'top', label: '상단', compatibleEnhancementBlockIds: ['cache'] },
         { id: 'bottom', label: '하단', compatibleEnhancementBlockIds: ['cache'] },
@@ -69,12 +80,12 @@ const catalog = createModelBlockCatalog({
       stats: stats(1),
     },
     {
-      id: 'context-module', contentId: 'model/context-module', label: '문맥 모듈', visualKey: 'context', kind: 'auxiliary', compatibleSlotIds: ['input'],
+      ...testDescriptions, id: 'context-module', contentId: 'model/context-module', label: '문맥 모듈', visualKey: 'context', kind: 'auxiliary', compatibleSlotIds: ['input'],
       compatibleParentBlockIds: ['starter-input'],
       stats: stats(1),
     },
     {
-      id: 'cache', contentId: 'model/cache', label: '캐시', visualKey: 'cache', kind: 'socket-enhancement', compatibleSlotIds: [],
+      ...testDescriptions, id: 'cache', contentId: 'model/cache', label: '캐시', visualKey: 'cache', kind: 'socket-enhancement', compatibleSlotIds: [],
       stats: stats(0, 2),
     },
   ],
@@ -111,7 +122,7 @@ describe('free-placement model sub blocks', () => {
       nodeId: 'sub-cache-2', blockId: 'cache', position: { x: 240, y: 160 },
     })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'model-block-already-installed' }));
 
-    const removed = removeModelSubBlock(first.state, { nodeId: 'sub-cache-1' });
+    const removed = removeModelSubBlock(first.state, catalog, { nodeId: 'sub-cache-1' });
     expect(removed.status).toBe('success');
     if (removed.status !== 'success') return;
     expect(getModelGraphDisplay(removed.state, research, catalog, operations).availableBlocks.find((block) => block.id === 'cache'))
@@ -175,7 +186,7 @@ describe('free-placement model sub blocks', () => {
     });
     if (connected.status !== 'success') throw new Error('test setup failed');
 
-    const moved = moveModelSubBlock(connected.state, { nodeId: 'sub-cache-1', position: { x: 420, y: 310 } });
+    const moved = moveModelSubBlock(connected.state, catalog, { nodeId: 'sub-cache-1', position: { x: 420, y: 310 } });
     expect(moved.status).toBe('success');
     if (moved.status !== 'success') return;
     const display = getModelGraphDisplay(moved.state, research, catalog, operations);
@@ -237,7 +248,7 @@ describe('free-placement model sub blocks', () => {
     const applied = applyEditingModel(connected.state, research, catalog);
     expect(applied.status).toBe('success');
     if (applied.status !== 'success') return;
-    const moved = moveModelSubBlock(applied.state, { nodeId: 'sub-cache-1', position: { x: 500, y: 500 } });
+    const moved = moveModelSubBlock(applied.state, catalog, { nodeId: 'sub-cache-1', position: { x: 500, y: 500 } });
     if (moved.status !== 'success') throw new Error('test setup failed');
     expect(moved.state.service?.subBlocks[0]?.position).toEqual({ x: 100, y: 100 });
     expect(moved.state.editing.subBlocks[0]?.position).toEqual({ x: 500, y: 500 });

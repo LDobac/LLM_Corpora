@@ -83,6 +83,37 @@ describe('tutorial progression', () => {
     expect(advanced.tutorial).toMatchObject({ status: 'active', step: 'resume-basic-research' });
     expect(advanced.time.speed).toBe(0);
   });
+
+  it('keeps time running when the basic research completion opens the starter-block unlock flow', () => {
+    const initial = createInitialGameState();
+    const waiting = {
+      ...initial,
+      tutorial: { status: 'active', step: 'wait-basic-research', resumeOnExit: true } as const,
+      research: {
+        ...initial.research,
+        activeResearch: { researchId: INITIAL_TUTORIAL_DEFINITION.basicResearchId, progress: 23 },
+      },
+    };
+    const completed = {
+      ...waiting,
+      research: {
+        ...waiting.research,
+        activeResearch: null,
+        completedResearchIds: [INITIAL_TUTORIAL_DEFINITION.basicResearchId],
+      },
+    };
+
+    const advanced = advanceTutorialAfterAcceptedCommand(
+      waiting,
+      completed,
+      { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_000 },
+      INITIAL_TUTORIAL_DEFINITION,
+      INITIAL_GAME_CONTENT,
+    );
+
+    expect(advanced.tutorial).toMatchObject({ status: 'active', step: 'place-starter-model' });
+    expect(advanced.time.speed).toBe(1);
+  });
 });
 
 describe('createTutorialDefinition', () => {

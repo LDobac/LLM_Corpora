@@ -3,8 +3,17 @@ import type { ResearchTreeDisplayItem } from '../game/domain/Research';
 import { UI_LAYER_DEPTH } from './UiLayerDepth';
 
 export const RESEARCH_COMPLETION_NOTIFICATION_TIMING = {
-  standardDurationMs: 1_500,
-  singularityDurationMs: 5_000,
+  standardDurationMs: 1_000,
+  singularityDurationMs: 2_000,
+} as const;
+
+export const RESEARCH_COMPLETION_NOTIFICATION_MOTION = {
+  enterDurationMs: 160,
+  exitDurationMs: 140,
+  enterOffsetY: -10,
+  enterScale: 0.96,
+  exitOffsetY: -8,
+  exitScale: 0.97,
 } as const;
 
 export type ResearchCompletionNotificationKind = 'standard' | 'singularity';
@@ -69,14 +78,22 @@ export function resolveCompletedResearchNotification(
   previousActiveResearch: ActiveResearchNotificationSource | null,
   currentTree: readonly ResearchTreeDisplayItem[],
 ): ResearchCompletionNotificationPresentation | null {
-  if (previousActiveResearch === null) return null;
-  const completed = currentTree.find((research) => (
-    research.id === previousActiveResearch.researchId
-    && research.status === 'completed'
-  ));
-  return completed === undefined
+  const completed = resolveCompletedResearchTransitionTarget(previousActiveResearch, currentTree);
+  return completed === null
     ? null
     : createResearchCompletionNotificationPresentation(completed.id, completed.label);
+}
+
+export function resolveCompletedResearchTransitionTarget(
+  previousActiveResearch: ActiveResearchNotificationSource | null,
+  currentTree: readonly ResearchTreeDisplayItem[],
+): ResearchTreeDisplayItem | null {
+  if (previousActiveResearch === null) return null;
+  const research = currentTree.find((item) => item.id === previousActiveResearch.researchId);
+  if (research === undefined) {
+    throw new Error(`Missing completed-research lookup target '${previousActiveResearch.researchId}'.`);
+  }
+  return research.status === 'completed' ? research : null;
 }
 
 export function getResearchCompletionNotificationLayout(
@@ -86,8 +103,12 @@ export function getResearchCompletionNotificationLayout(
   return {
     centerX: viewportWidth / 2,
     top: 82,
-    width: kind === 'singularity' ? 520 : 440,
-    height: kind === 'singularity' ? 96 : 84,
+    width: kind === 'singularity' ? 360 : 320,
+    height: kind === 'singularity' ? 64 : 60,
     depth: UI_LAYER_DEPTH.researchCompletionNotification,
   };
+}
+
+export function getResearchCompletionNotificationExitDelay(durationMs: number): number {
+  return Math.max(0, durationMs - RESEARCH_COMPLETION_NOTIFICATION_MOTION.exitDurationMs);
 }

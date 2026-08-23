@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import manifestRaw from '../../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.manifest.json?raw';
 import {
   createCharacterAppearancePoolPreloadPlan,
+  createCharacterAppearanceRolePreloadPlan,
   parseCharacterAppearancePoolPackage,
   resolveCharacterAppearanceSitWorkClip,
 } from './CharacterAppearancePoolPackage';
@@ -23,5 +24,16 @@ describe('CharacterAppearancePoolPackage', () => {
     expect(clip.frames).toHaveLength(8);
     expect(clip.frames.every((frame) => frame.url.includes('founder-kang-dohyeon'))).toBe(true);
     expect(createCharacterAppearancePoolPreloadPlan(parsed, '2x').images).toHaveLength(88);
+  });
+
+  it('selects preload images by semantic appearance role instead of a profile id', () => {
+    const parsed = parseCharacterAppearancePoolPackage(manifest);
+
+    const plan = createCharacterAppearanceRolePreloadPlan(parsed, 'founder', '1x');
+
+    expect(plan.images).toHaveLength(8);
+    expect(new Set(plan.images.map((image) => image.profileId))).toEqual(
+      new Set(parsed.profiles.filter((profile) => profile.role === 'founder').map((profile) => profile.id)),
+    );
   });
 });

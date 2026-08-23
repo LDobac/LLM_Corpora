@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { bindPointerClaimedAction } from './PointerClaimedAction';
 import { UI_THEME } from './UiTheme';
 import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
 
@@ -14,8 +15,11 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       readonly width?: number;
       readonly height?: number;
       readonly enabled?: boolean;
+      readonly interactive?: boolean;
       readonly tone?: 'primary' | 'ghost' | 'danger';
       readonly inputClip?: ViewportRectangle;
+      readonly labelFontSize?: number;
+      readonly labelMaxWidth?: number;
     },
   ) {
     super(scene, x, y);
@@ -40,7 +44,9 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       background.strokeRoundedRect(-width / 2, -height / 2, width, height, UI_THEME.radius.control);
     };
     draw(false);
-    const hitArea = options.inputClip === undefined
+    const hitArea = options.interactive === false
+      ? null
+      : options.inputClip === undefined
       ? { x: 0, y: 0, width, height }
       : getClippedLocalRectangle({ x, y, width, height }, options.inputClip);
     const hitTarget = hitArea === null
@@ -50,18 +56,20 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       hitTarget.setInteractive({ useHandCursor: true });
       hitTarget.on('pointerover', () => draw(true));
       hitTarget.on('pointerout', () => draw(false));
-      hitTarget.on('pointerup', () => options.onClick());
+      bindPointerClaimedAction(hitTarget, () => options.onClick());
     }
     const label = scene.add.text(0, options.subLabel === undefined ? 0 : -7, options.label, {
-      fontFamily: 'system-ui, sans-serif',
-      fontSize: '13px',
+      fontFamily: UI_THEME.typography.fontFamily,
+      fontSize: `${options.labelFontSize ?? 13}px`,
       fontStyle: 'bold',
       color: !enabled ? UI_THEME.text.muted : tone === 'ghost' ? UI_THEME.text.body : '#FFFFFF',
+      align: 'center',
+      ...(options.labelMaxWidth === undefined ? {} : { wordWrap: { width: options.labelMaxWidth, useAdvancedWrap: true } }),
     }).setOrigin(0.5);
     const subLabel = options.subLabel === undefined
       ? null
       : scene.add.text(0, 9, options.subLabel, {
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: UI_THEME.typography.fontFamily,
         fontSize: '11px',
         color: !enabled || tone === 'ghost' ? UI_THEME.text.muted : UI_THEME.text.onDark,
       }).setOrigin(0.5);

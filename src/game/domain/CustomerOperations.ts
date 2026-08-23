@@ -1,5 +1,6 @@
 import { CashChangeReason, recordCashIncome, type CashState } from './Cash';
-import type { GameDate, GameDateTime } from './GameTime';
+import { GAME_HOURS_PER_DAY, type GameDate, type GameDateTime } from './GameTime';
+import { BASE_DEMAND_MULTIPLIER } from './DemandEvents';
 import type { ModelBlockStats } from './ModelGraph';
 import { getGenerationSpeedCapacityMultiplier, getModelOperatingMetrics, type ModelOperationsCatalog } from './ModelOperations';
 
@@ -7,6 +8,7 @@ export type OverloadStageId = 'normal' | string;
 
 export interface OverloadStageDefinition {
   readonly id: Exclude<OverloadStageId, 'normal'>;
+  readonly label: string;
   readonly minimumOverloadRatio: number;
   readonly minimumConsecutiveGameHours: number;
   readonly customerChurnRatePerDay: number;
@@ -15,6 +17,9 @@ export interface OverloadStageDefinition {
 
 /** All first-pass customer, revenue, trust, and overload tuning values live here. */
 export interface GeneralCustomerCatalog {
+  readonly revenueContentId: string;
+  readonly normalOverloadStageLabel: string;
+  readonly unknownOverloadStageLabel: string;
   readonly basePromotion: number;
   readonly wordOfMouthPromotionPerCustomer: number;
   readonly acquisitionPerPromotionPerDay: number;
@@ -42,7 +47,8 @@ export interface GeneralCustomerState {
   readonly lastRevenuePerDay: number;
 }
 
-export const GENERAL_CUSTOMER_HOURLY_DEMAND_HISTORY_LIMIT = 24;
+export const GENERAL_CUSTOMER_HOURLY_DEMAND_HISTORY_LIMIT = GAME_HOURS_PER_DAY;
+const NO_CAMPAIGN_PROMOTION_BONUS = 0;
 
 export interface HourlyGeneralCustomerDemandHistoryEntry {
   readonly dateTime: GameDateTime;
@@ -73,6 +79,7 @@ export interface GeneralCustomerDisplay {
   readonly revenuePerDay: number;
   readonly trust: number;
   readonly overloadStage: OverloadStageId;
+  readonly overloadStageLabel: string;
   readonly overloadConsecutiveGameHours: number;
 }
 
@@ -80,11 +87,15 @@ export function createGeneralCustomerCatalog(input: GeneralCustomerCatalog): Gen
   const nonNegative = ['basePromotion', 'wordOfMouthPromotionPerCustomer', 'acquisitionPerPromotionPerDay', 'trustRetentionPerPointPerDay', 'hallucinationChurnPerPointPerDay', 'contextWindowRetentionPerPointPerDay', 'baseDailyChurnRate', 'stableTrustPerGameHour', 'overloadRecoveryPerGameHour'] as const;
   for (const key of nonNegative) if (!Number.isFinite(input[key]) || input[key] < 0) throw new Error(`Invalid customer balance '${key}'.`);
   if (!Number.isFinite(input.requestsPerCustomerPerDay) || input.requestsPerCustomerPerDay <= 0 || !Number.isFinite(input.capacityLimitedGrowthMultiplier) || input.capacityLimitedGrowthMultiplier < 0 || input.capacityLimitedGrowthMultiplier > 1 || !Number.isFinite(input.initialTrust)) throw new Error('Invalid general customer balance.');
+  if (input.normalOverloadStageLabel.trim() === '' || input.unknownOverloadStageLabel.trim() === '') {
+    throw new Error('Invalid overload stage label.');
+  }
+  if (input.revenueContentId.trim() === '') throw new Error('Invalid customer revenue content id.');
   const ids = new Set<string>();
   let previousRatio = -1;
   let previousHours = -1;
   for (const stage of input.overloadStages) {
-    if (stage.id.trim() === '' || ids.has(stage.id) || !Number.isFinite(stage.minimumOverloadRatio) || stage.minimumOverloadRatio <= 0 || !Number.isFinite(stage.minimumConsecutiveGameHours) || stage.minimumConsecutiveGameHours <= 0 || !Number.isFinite(stage.customerChurnRatePerDay) || stage.customerChurnRatePerDay < 0 || !Number.isFinite(stage.trustChangePerGameHour) || stage.trustChangePerGameHour >= 0 || stage.minimumOverloadRatio < previousRatio || stage.minimumConsecutiveGameHours < previousHours) throw new Error(`Invalid overload stage '${stage.id}'.`);
+    if (stage.id.trim() === '' || stage.label.trim() === '' || ids.has(stage.id) || !Number.isFinite(stage.minimumOverloadRatio) || stage.minimumOverloadRatio <= 0 || !Number.isFinite(stage.minimumConsecutiveGameHours) || stage.minimumConsecutiveGameHours <= 0 || !Number.isFinite(stage.customerChurnRatePerDay) || stage.customerChurnRatePerDay < 0 || !Number.isFinite(stage.trustChangePerGameHour) || stage.trustChangePerGameHour >= 0 || stage.minimumOverloadRatio < previousRatio || stage.minimumConsecutiveGameHours < previousHours) throw new Error(`Invalid overload stage '${stage.id}'.`);
     ids.add(stage.id); previousRatio = stage.minimumOverloadRatio; previousHours = stage.minimumConsecutiveGameHours;
   }
   return Object.freeze({ ...input, overloadStages: Object.freeze(input.overloadStages.map((stage) => Object.freeze({ ...stage }))) });
@@ -100,7 +111,7 @@ export function getGeneralCustomerServerDemandPerDay(
   catalog: Pick<GeneralCustomerCatalog, 'requestsPerCustomerPerDay'>,
   modelOperations: ModelOperationsCatalog,
   serviceModel: ModelBlockStats | null,
-  demandMultiplier = 1,
+  demandMultiplier = BASE_DEMAND_MULTIPLIER,
 ): number {
   if (serviceModel === null) return 0;
   validateDemandMultiplier(demandMultiplier);
@@ -120,8 +131,8 @@ export function advanceGeneralCustomers(
 ): { readonly state: GeneralCustomerState; readonly cash: CashState } {
   if (input.serviceModel === null || !Number.isFinite(input.elapsedGameHours) || input.elapsedGameHours <= 0) return { state, cash };
   if (!Number.isFinite(input.serverCapacityPerDay) || input.serverCapacityPerDay < 0 || !Number.isFinite(input.reservedServerCapacityPerDay) || input.reservedServerCapacityPerDay < 0) throw new Error('Invalid server capacity for general customers.');
-  const elapsedDays = input.elapsedGameHours / 24;
-  const demandMultiplier = input.demandMultiplier ?? 1;
+  const elapsedDays = input.elapsedGameHours / GAME_HOURS_PER_DAY;
+  const demandMultiplier = input.demandMultiplier ?? BASE_DEMAND_MULTIPLIER;
   validateDemandMultiplier(demandMultiplier);
   const availableServerCapacity = Math.max(0, input.serverCapacityPerDay - input.reservedServerCapacityPerDay);
   const operating = getModelOperatingMetrics(input.serviceModel, modelOperations);
@@ -134,7 +145,7 @@ export function advanceGeneralCustomers(
   const overloadRatio = availableServerCapacity === 0 ? (serverDemand > 0 ? Number.POSITIVE_INFINITY : 0) : Math.max(0, serverDemand - availableServerCapacity) / availableServerCapacity;
   const consecutiveGameHours = unprocessed > 0 ? state.overload.consecutiveGameHours + input.elapsedGameHours : Math.max(0, state.overload.consecutiveGameHours - catalog.overloadRecoveryPerGameHour * input.elapsedGameHours);
   const stage = getOverloadStage(catalog, overloadRatio, consecutiveGameHours);
-  const campaignPromotionBonus = input.campaignPromotionBonus ?? 0;
+  const campaignPromotionBonus = input.campaignPromotionBonus ?? NO_CAMPAIGN_PROMOTION_BONUS;
   if (!Number.isFinite(campaignPromotionBonus) || campaignPromotionBonus < 0) throw new Error('Invalid campaign promotion bonus.');
   const promotion = getPromotion(state, catalog, campaignPromotionBonus);
   const growth = promotion * catalog.acquisitionPerPromotionPerDay * elapsedDays * (unprocessed > 0 ? catalog.capacityLimitedGrowthMultiplier : 1);
@@ -188,18 +199,23 @@ export function advanceGeneralCustomers(
     lastRevenuePerDay: processed * operating.requestSalePrice,
   };
   const revenue = processed * operating.requestSalePrice * elapsedDays;
-  return { state: nextState, cash: revenue > 0 ? recordCashIncome(cash, { date: input.date, amount: revenue, reason: CashChangeReason.GeneralCustomerRevenue, contentId: 'general-customers', details: { processedRequests: processed * elapsedDays } }) : cash };
+  return { state: nextState, cash: revenue > 0 ? recordCashIncome(cash, { date: input.date, amount: revenue, reason: CashChangeReason.GeneralCustomerRevenue, contentId: catalog.revenueContentId, details: { processedRequests: processed * elapsedDays } }) : cash };
 }
 
-export function getGeneralCustomerDisplay(state: GeneralCustomerState, catalog: GeneralCustomerCatalog, campaignPromotionBonus = 0): GeneralCustomerDisplay {
+export function getGeneralCustomerDisplay(state: GeneralCustomerState, catalog: GeneralCustomerCatalog, campaignPromotionBonus = NO_CAMPAIGN_PROMOTION_BONUS): GeneralCustomerDisplay {
   if (!Number.isFinite(campaignPromotionBonus) || campaignPromotionBonus < 0) throw new Error('Invalid campaign promotion bonus.');
   const wordOfMouthPromotion = getWordOfMouthPromotion(state, catalog);
-  return { basePromotion: catalog.basePromotion, wordOfMouthPromotion, campaignPromotionBonus, promotion: catalog.basePromotion + wordOfMouthPromotion + campaignPromotionBonus, customerCount: state.customerCount, demandRequestsPerDay: state.lastDemandRequestsPerDay, processedRequestsPerDay: state.lastProcessedRequestsPerDay, unprocessedRequestsPerDay: state.lastUnprocessedRequestsPerDay, revenuePerDay: state.lastRevenuePerDay, trust: state.trust, overloadStage: state.overload.stage, overloadConsecutiveGameHours: state.overload.consecutiveGameHours };
+  return { basePromotion: catalog.basePromotion, wordOfMouthPromotion, campaignPromotionBonus, promotion: catalog.basePromotion + wordOfMouthPromotion + campaignPromotionBonus, customerCount: state.customerCount, demandRequestsPerDay: state.lastDemandRequestsPerDay, processedRequestsPerDay: state.lastProcessedRequestsPerDay, unprocessedRequestsPerDay: state.lastUnprocessedRequestsPerDay, revenuePerDay: state.lastRevenuePerDay, trust: state.trust, overloadStage: state.overload.stage, overloadStageLabel: getOverloadStageLabel(catalog, state.overload.stage), overloadConsecutiveGameHours: state.overload.consecutiveGameHours };
 }
 
-function getPromotion(state: GeneralCustomerState, catalog: GeneralCustomerCatalog, campaignPromotionBonus = 0): number { return catalog.basePromotion + getWordOfMouthPromotion(state, catalog) + campaignPromotionBonus; }
+function getPromotion(state: GeneralCustomerState, catalog: GeneralCustomerCatalog, campaignPromotionBonus = NO_CAMPAIGN_PROMOTION_BONUS): number { return catalog.basePromotion + getWordOfMouthPromotion(state, catalog) + campaignPromotionBonus; }
 function getWordOfMouthPromotion(state: GeneralCustomerState, catalog: GeneralCustomerCatalog): number { return state.customerCount * catalog.wordOfMouthPromotionPerCustomer; }
 function getOverloadStage(catalog: GeneralCustomerCatalog, overloadRatio: number, hours: number): OverloadStageId { return catalog.overloadStages.reduce<OverloadStageId>((current, stage) => overloadRatio >= stage.minimumOverloadRatio && hours >= stage.minimumConsecutiveGameHours ? stage.id : current, 'normal'); }
+function getOverloadStageLabel(catalog: GeneralCustomerCatalog, stage: OverloadStageId): string {
+  if (stage === 'normal') return catalog.normalOverloadStageLabel;
+  return catalog.overloadStages.find((definition) => definition.id === stage)?.label
+    ?? catalog.unknownOverloadStageLabel;
+}
 function isSameDate(left: GameDate, right: GameDate): boolean { return left.year === right.year && left.month === right.month && left.day === right.day; }
 function isSameDateTime(left: GameDateTime, right: GameDateTime): boolean { return isSameDate(left, right) && left.hour === right.hour; }
 function toGameDate(date: GameDate | GameDateTime): GameDate {

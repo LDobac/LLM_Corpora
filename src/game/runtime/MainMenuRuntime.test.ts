@@ -50,6 +50,29 @@ describe('createMainMenuRuntime', () => {
     expect(await runtime.selectSaveSlot('slot-3')).toEqual({ ok: false, reason: 'game-over' });
   });
 
+  it('loads a pending bankruptcy slot so its decision presentation can resume', async () => {
+    const initial = createInitialGameState();
+    const pending = {
+      ...initial,
+      status: 'bankruptcy-pending' as const,
+      time: { ...initial.time, speed: 0 as const },
+      economy: {
+        ...initial.economy,
+        bankruptcy: {
+          reason: 'monthly-upkeep' as const,
+          date: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const },
+          amountDue: 3_000,
+        },
+      },
+    };
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', pending, 100);
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+
+    await runtime.openSaveSlots();
+    expect(await runtime.selectSaveSlot('slot-1')).toEqual({ ok: true, slotId: 'slot-1', state: pending });
+  });
+
   it('opens options and credits screens and returns to the main menu', () => {
     const runtime = createMainMenuRuntime(new InMemorySaveRepository(), createFixedDomainDependencies());
 

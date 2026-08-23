@@ -1,5 +1,6 @@
 export const UI_LAYER_DEPTH = {
   contextualOverlay: 10_000,
   actionAlert: 10_001,
-  researchCompletionNotification: 10_002,
+  modelBlockUnlockPopup: 10_002,
+  researchCompletionNotification: 10_003,
 } as const;

@@ -20,7 +20,7 @@ describe('facility selector presentation', () => {
     expect(createFacilitySelectorPresentation(facilities.slice(0, 2), 'home', chrome.bottomDock)).not.toBeNull();
   });
 
-  it('centers 75%-scale circular buttons 10px above the bottom dock icons', () => {
+  it('centers 75%-scale circular buttons on the former facility dock button row', () => {
     const presentation = createFacilitySelectorPresentation(facilities, 'starter', chrome.bottomDock)!;
     const first = presentation.buttons[0]!;
     const last = presentation.buttons.at(-1)!;
@@ -28,7 +28,7 @@ describe('facility selector presentation', () => {
     expect(first.diameter).toBe(50 * 0.75);
     expect(FACILITY_SELECTOR_LAYOUT.gap).toBe(14 * 0.75);
     expect((first.centerX + last.centerX) / 2).toBe(640);
-    expect(chrome.bottomDock.top - (first.centerY + first.diameter / 2)).toBe(10);
+    expect(first.centerY).toBe(chrome.bottomDock.y + chrome.bottomDock.height / 2);
     expect(presentation.buttons.every((button) => button.shape === 'circle')).toBe(true);
   });
 

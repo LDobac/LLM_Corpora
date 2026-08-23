@@ -9,6 +9,14 @@ import {
 const launcher = { x: 1140, y: 676, width: 240, height: 48 };
 
 describe('customer social activity presentation', () => {
+  it('owns activity-entry scale and duration outside the coordinating scene', () => {
+    expect(CUSTOMER_SOCIAL_ACTIVITY_ANIMATION.entry).toEqual({
+      startScale: 0.76,
+      durationMs: 160,
+      ease: 'Back.easeOut',
+    });
+  });
+
   it('does not animate the initial customer snapshot', () => {
     const current = createCustomerSocialActivitySnapshot({
       customerCount: 10,

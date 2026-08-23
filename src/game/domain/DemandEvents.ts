@@ -1,4 +1,6 @@
-import { isLeapYear, type GameDateTime, type Weekday } from './GameTime';
+import { addGameHours, GAME_HOURS_PER_DAY, type GameDateTime } from './GameTime';
+
+export const BASE_DEMAND_MULTIPLIER = 1;
 
 export interface DailyDemandBandDefinition {
   readonly id: string;
@@ -78,7 +80,7 @@ export function createDemandEventCatalog(input: Omit<DemandEventCatalog, 'public
       || !Number.isInteger(band.startHourInclusive)
       || !Number.isInteger(band.endHourExclusive)
       || band.startHourInclusive < 0
-      || band.endHourExclusive > 24
+      || band.endHourExclusive > GAME_HOURS_PER_DAY
       || band.startHourInclusive >= band.endHourExclusive
       || !isPositiveFinite(band.demandMultiplier)) {
       throw new Error(`Invalid daily demand band '${band.id}'.`);
@@ -99,7 +101,7 @@ export function createDemandEventCatalog(input: Omit<DemandEventCatalog, 'public
       || event.label.trim() === ''
       || !isPositiveInteger(event.durationGameHours)
       || !isPositiveFinite(event.demandMultiplier)
-      || event.demandMultiplier === 1
+      || event.demandMultiplier === BASE_DEMAND_MULTIPLIER
       || post.displayName.trim() === ''
       || !post.handle.startsWith('@')
       || post.body.trim() === ''
@@ -130,13 +132,41 @@ export function createDemandEventState(catalog: DemandEventCatalog): DemandEvent
   };
 }
 
-export function advanceDemandEventsOneHour(
+export function advanceDemandEvents(
   state: DemandEventState,
   catalog: DemandEventCatalog,
-  input: { readonly serviceActive: boolean; readonly dateTime: GameDateTime },
+  input: {
+    readonly serviceActive: boolean;
+    readonly elapsedGameHours: number;
+    /** Date-time at the end of the elapsed simulation interval. */
+    readonly dateTime: GameDateTime;
+  },
 ): { readonly state: DemandEventState; readonly events: readonly DemandEventDomainEvent[] } {
+  if (!isPositiveInteger(input.elapsedGameHours)) {
+    throw new Error('Invalid elapsed game hours for demand events.');
+  }
   if (!input.serviceActive) return { state, events: [] };
 
+  let nextState = state;
+  const events: DemandEventDomainEvent[] = [];
+  const firstElapsedDateTime = addGameHours(input.dateTime, 1 - input.elapsedGameHours);
+  for (let elapsedHour = 0; elapsedHour < input.elapsedGameHours; elapsedHour += 1) {
+    const result = advanceDemandEventsForHour(
+      nextState,
+      catalog,
+      addGameHours(firstElapsedDateTime, elapsedHour),
+    );
+    nextState = result.state;
+    events.push(...result.events);
+  }
+  return { state: nextState, events };
+}
+
+function advanceDemandEventsForHour(
+  state: DemandEventState,
+  catalog: DemandEventCatalog,
+  dateTime: GameDateTime,
+): { readonly state: DemandEventState; readonly events: readonly DemandEventDomainEvent[] } {
   if (state.activePublicEvent !== null) {
     const remainingGameHours = state.activePublicEvent.remainingGameHours - 1;
     if (remainingGameHours > 0) {
@@ -169,8 +199,8 @@ export function advanceDemandEventsOneHour(
   const occurrence: PublicDemandEventOccurrence = {
     occurrenceId: `public-demand-event-${state.nextPublicEventSequence + 1}`,
     definitionId: definition.id,
-    startedAt: { ...input.dateTime },
-    endsAt: addGameHours(input.dateTime, definition.durationGameHours),
+    startedAt: { ...dateTime },
+    endsAt: addGameHours(dateTime, definition.durationGameHours),
   };
   const history = [...state.history, occurrence].slice(-catalog.historyLimit);
   return {
@@ -193,10 +223,10 @@ export function getCurrentDemandMultiplier(
   catalog: DemandEventCatalog,
   hour: number,
 ): number {
-  if (!Number.isInteger(hour) || hour < 0 || hour >= 24) throw new Error('Invalid game hour for demand events.');
+  if (!Number.isInteger(hour) || hour < 0 || hour >= GAME_HOURS_PER_DAY) throw new Error('Invalid game hour for demand events.');
   const dailyMultiplier = catalog.dailyDemandBands.find((band) => (
     hour >= band.startHourInclusive && hour < band.endHourExclusive
-  ))?.demandMultiplier ?? 1;
+  ))?.demandMultiplier ?? BASE_DEMAND_MULTIPLIER;
   if (state.activePublicEvent === null) return dailyMultiplier;
   return dailyMultiplier * getPublicEventDefinition(catalog, state.activePublicEvent.definitionId).demandMultiplier;
 }
@@ -220,36 +250,6 @@ function getPublicEventDefinition(catalog: DemandEventCatalog, definitionId: str
   const definition = catalog.publicEventsById[definitionId];
   if (definition === undefined) throw new Error(`Unknown public demand event '${definitionId}'.`);
   return definition;
-}
-
-function addGameHours(dateTime: GameDateTime, gameHours: number): GameDateTime {
-  if (!isPositiveInteger(gameHours)) throw new Error('Invalid public demand event duration.');
-  let { year, month, day, weekday } = dateTime;
-  const totalHours = dateTime.hour + gameHours;
-  const daysToAdd = Math.floor(totalHours / 24);
-  const weekdays: readonly Weekday[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  let weekdayIndex = weekdays.indexOf(weekday);
-  if (weekdayIndex === -1) throw new Error('Invalid public demand event date.');
-
-  for (let index = 0; index < daysToAdd; index += 1) {
-    day += 1;
-    if (day > daysInMonth(year, month)) {
-      day = 1;
-      month += 1;
-      if (month > 12) {
-        month = 1;
-        year += 1;
-      }
-    }
-    weekdayIndex = (weekdayIndex + 1) % weekdays.length;
-    weekday = weekdays[weekdayIndex]!;
-  }
-  return { year, month, day, weekday, hour: totalHours % 24 };
-}
-
-function daysInMonth(year: number, month: number): number {
-  if (month === 2) return isLeapYear(year) ? 29 : 28;
-  return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
 function isPositiveInteger(value: number): boolean {

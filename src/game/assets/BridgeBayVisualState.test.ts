@@ -7,7 +7,11 @@ import {
 describe('Bridge Bay non-persistent visual state', () => {
   it('derives one actor per seat from separate furniture and researcher domain projections', () => {
     expect(createBridgeBaySeatAssignmentProjections(
-      [{ itemId: 'seat-1', visualKey: 'research-seat' }, { itemId: 'sofa-1', visualKey: 'sofa' }, { itemId: 'seat-2', visualKey: 'research-seat' }],
+      [
+        { itemId: 'seat-1', visualKey: 'custom-seat-a', workforceEffect: { type: 'research-seat' } as const },
+        { itemId: 'sofa-1', visualKey: 'research-seat', workforceEffect: { type: 'research-bonus' } as const },
+        { itemId: 'seat-2', visualKey: 'custom-seat-b', workforceEffect: { type: 'research-seat' } as const },
+      ],
       [{ id: 'researcher-1', assignment: { seatItemId: 'seat-1' } }, { id: 'researcher-2', assignment: null }],
     )).toEqual([
       { seatItemId: 'seat-1', assignedResearcherId: 'researcher-1' },
@@ -15,7 +19,7 @@ describe('Bridge Bay non-persistent visual state', () => {
     ]);
 
     expect(() => createBridgeBaySeatAssignmentProjections(
-      [{ itemId: 'seat-1', visualKey: 'research-seat' }],
+      [{ itemId: 'seat-1', visualKey: 'custom-seat', workforceEffect: { type: 'research-seat' } as const }],
       [
         { id: 'researcher-1', assignment: { seatItemId: 'seat-1' } },
         { id: 'researcher-2', assignment: { seatItemId: 'seat-1' } },

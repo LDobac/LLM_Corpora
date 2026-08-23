@@ -8,6 +8,7 @@ import {
   type CustomerSocialFeedPresentation,
 } from './CustomerSocialFeedPresentation';
 import { UI_THEME } from './UiTheme';
+import { bindPointerClaimedAction } from './PointerClaimedAction';
 
 export class CustomerSocialActivityFeedback extends Phaser.GameObjects.Container {
   constructor(
@@ -21,7 +22,7 @@ export class CustomerSocialActivityFeedback extends Phaser.GameObjects.Container
     background.fillStyle(UI_THEME.color.surface100, 0.96).fillRoundedRect(-22, -13, 44, 26, 13);
     background.lineStyle(1, color, 0.65).strokeRoundedRect(-22, -13, 44, 26, 13);
     const sign = scene.add.text(-12, 0, presentation.sign, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '16px',
       color: presentation.direction === 'increase' ? UI_THEME.text.positive : UI_THEME.text.danger,
       fontStyle: 'bold',
@@ -36,62 +37,52 @@ export class CustomerSocialFeedLauncher extends Phaser.GameObjects.Container {
   constructor(
     scene: Phaser.Scene,
     presentation: CustomerSocialFeedPresentation['launcher'],
-    options: { readonly open: boolean; readonly onClick: () => void },
+    options: { readonly open: boolean; readonly hasUnread: boolean; readonly onClick: () => void },
   ) {
     super(scene, presentation.x, presentation.y);
     scene.add.existing(this);
-    const radius = 14;
-    const halfWidth = presentation.width / 2;
-    const halfHeight = presentation.height / 2;
+    const radius = presentation.width / 2;
     const shadow = scene.add.graphics();
-    shadow.fillStyle(UI_THEME.color.chrome950, 0.22).fillRoundedRect(
-      -halfWidth + 2,
-      -halfHeight + 4,
-      presentation.width,
-      presentation.height,
-      radius,
-    );
+    shadow.fillStyle(UI_THEME.color.chrome950, 0.22).fillCircle(2, 4, radius);
     const background = scene.add.graphics();
     const drawBackground = (hovered: boolean) => {
       background.clear();
       background.fillStyle(hovered ? UI_THEME.color.primary700 : UI_THEME.color.primary600, 1);
-      background.fillRoundedRect(-halfWidth, -halfHeight, presentation.width, presentation.height, radius);
-      background.lineStyle(1, 0xffffff, hovered ? 0.5 : 0.28).strokeRoundedRect(
-        -halfWidth,
-        -halfHeight,
-        presentation.width,
-        presentation.height,
-        radius,
-      );
+      background.fillCircle(0, 0, radius);
+      background.lineStyle(1, 0xffffff, hovered ? 0.5 : 0.28).strokeCircle(0, 0, radius - 0.5);
     };
     drawBackground(false);
     const icon = scene.add.graphics();
     icon.lineStyle(2, 0xffffff, 1);
-    const iconX = presentation.iconOffsetX;
-    icon.strokeRoundedRect(iconX - 11, -8, 22, 16, 5);
-    icon.beginPath();
-    icon.moveTo(iconX - 5, 8);
-    icon.lineTo(iconX - 9, 12);
-    icon.lineTo(iconX + 1, 8);
-    icon.strokePath();
-    icon.fillStyle(0xffffff, 1);
-    [-5, 0, 5].forEach((offset) => icon.fillCircle(iconX + offset, 0, 1.2));
-    const chevron = scene.add.graphics();
-    chevron.lineStyle(2, 0xffffff, 1);
-    const chevronX = presentation.chevronOffsetX;
     if (options.open) {
-      chevron.lineBetween(chevronX - 6, -3, chevronX, 3);
-      chevron.lineBetween(chevronX, 3, chevronX + 6, -3);
+      icon.lineBetween(-7, -7, 7, 7);
+      icon.lineBetween(7, -7, -7, 7);
     } else {
-      chevron.lineBetween(chevronX - 6, 3, chevronX, -3);
-      chevron.lineBetween(chevronX, -3, chevronX + 6, 3);
+      icon.strokeRoundedRect(-12, -9, 24, 18, 6);
+      icon.beginPath();
+      icon.moveTo(-6, 9);
+      icon.lineTo(-10, 14);
+      icon.lineTo(0, 9);
+      icon.strokePath();
+      icon.fillStyle(0xffffff, 1);
+      [-6, 0, 6].forEach((x) => icon.fillCircle(x, 0, 1.4));
     }
-    const hitTarget = scene.add.rectangle(0, 0, presentation.width, presentation.height, 0x000000, 0.001)
+    const unreadBadge = options.hasUnread ? scene.add.graphics() : null;
+    if (unreadBadge !== null) {
+      unreadBadge.fillStyle(UI_THEME.color.danger, 1).fillCircle(radius - 5, -radius + 5, 9);
+      unreadBadge.lineStyle(2, 0xffffff, 1).strokeCircle(radius - 5, -radius + 5, 9);
+      unreadBadge.lineStyle(1.8, 0xffffff, 1);
+      unreadBadge.lineBetween(radius - 9, -radius + 5, radius - 1, -radius + 5);
+      unreadBadge.lineBetween(radius - 5, -radius + 9, radius - 5, -radius + 1);
+    }
+    const hitTarget = scene.add.circle(0, 0, radius, 0x000000, 0.001)
       .setInteractive({ useHandCursor: true });
     hitTarget.on('pointerover', () => drawBackground(true));
     hitTarget.on('pointerout', () => drawBackground(false));
-    hitTarget.on('pointerup', options.onClick);
-    this.add([shadow, background, icon, chevron, hitTarget]);
+    bindPointerClaimedAction(hitTarget, options.onClick);
+    this.add([shadow, background, icon]);
+    if (unreadBadge !== null) this.add(unreadBadge);
+    this.add(hitTarget);
   }
 }
 
@@ -139,6 +130,7 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
     options: {
       readonly resolveThumbnailTextureKey: (appearanceProfileId: string) => string;
       readonly onScrollOffsetChange: (offset: number) => void;
+      readonly onPointerRelease?: (pointer: Phaser.Input.Pointer) => void;
     },
   ) {
     super(scene);
@@ -179,7 +171,10 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
       if (event?.stopPropagation !== undefined) stopPanelInputPropagation(event);
     };
     inputBlocker.on('pointerdown', blockInput);
-    inputBlocker.on('pointerup', blockInput);
+    inputBlocker.on('pointerup', (pointer: Phaser.Input.Pointer, ...args: unknown[]) => {
+      options.onPointerRelease?.(pointer);
+      blockInput(pointer, ...args);
+    });
     inputBlocker.on('pointermove', blockInput);
     this.add([surface, inputBlocker]);
 
@@ -268,8 +263,13 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
       card.height,
       12,
     );
-    cardSurface.fillStyle(0xffffff, 1).fillRoundedRect(card.x, card.y, card.width, card.height, 12);
-    cardSurface.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(card.x, card.y, card.width, card.height, 12);
+    cardSurface.fillStyle(card.tone === 'event' ? UI_THEME.color.primarySoft : 0xffffff, 1)
+      .fillRoundedRect(card.x, card.y, card.width, card.height, 12);
+    cardSurface.lineStyle(
+      card.tone === 'event' ? 2 : 1,
+      card.tone === 'event' ? UI_THEME.color.primary600 : UI_THEME.color.surface300,
+      1,
+    ).strokeRoundedRect(card.x, card.y, card.width, card.height, 12);
     target.add(cardSurface);
 
     const thumbnailFrame = scene.add.graphics();
@@ -297,17 +297,17 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
     target.add(thumbnailBorder);
 
     const name = scene.add.text(card.identityRow.textX, card.identityRow.textY, card.post.displayName, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
     });
     target.add(name);
     target.add(scene.add.text(
       name.x + name.width + 8,
       card.identityRow.handleAndTimeY,
       `${card.post.handle}  ·  ${card.post.relativeTime}`,
-      { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted },
+      { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted },
     ));
     target.add(scene.add.text(card.x + 18, card.bodyY, card.post.body, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '12px',
       color: UI_THEME.text.body,
       lineSpacing: 4,

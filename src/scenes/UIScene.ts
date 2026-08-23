@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
+import { INITIAL_GAME_CONTENT } from '../game/content/InitialGameContent';
 import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import {
@@ -22,9 +23,11 @@ import { OFFICE_GAME_RUNTIME_KEY, RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASS
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { OfficeGameDisplayModel, OfficeGameRuntime } from '../game/runtime/OfficeGameRuntime';
 import { isTutorialPassiveWaitStep } from '../game/domain/Tutorial';
+import { GAME_HOURS_PER_DAY, STANDARD_RUNNING_GAME_SPEEDS } from '../game/domain/GameTime';
 import { Button } from '../ui/Button';
 import { CustomerSocialActivityFeedback, CustomerSocialFeedLauncher, CustomerSocialFeedPanel } from '../ui/CustomerSocialFeed';
 import {
+  CUSTOMER_SOCIAL_ACTIVITY_ANIMATION,
   createCustomerSocialActivityFeedback,
   createCustomerSocialActivitySnapshot,
   getCustomerSocialActivitySwayEndX,
@@ -33,6 +36,7 @@ import {
 } from '../ui/CustomerSocialActivityPresentation';
 import {
   createDeveloperCheatButtonLayout,
+  DEVELOPER_CHEAT_CASH_PRESETS,
   DEVELOPER_CHEAT_TIME_SPEEDS,
   DEVELOPER_FULL_RESET_COPY,
   getNextDeveloperFullResetState,
@@ -42,7 +46,9 @@ import {
   createCustomerSocialControlsVisibility,
   createCustomerSocialFeedHistory,
   createCustomerSocialFeedPresentation,
+  getCustomerSocialFeedPostReadKey,
   getNextCustomerSocialFeedState,
+  hasUnreadCustomerSocialFeedPosts,
   shouldCloseCustomerSocialFeedFromEmptyPointer,
   type CustomerSocialFeedState,
 } from '../ui/CustomerSocialFeedPresentation';
@@ -52,18 +58,17 @@ import { createFacilitySelectorPresentation } from '../ui/FacilitySelectorPresen
 import {
   createStatusBarPresentation,
   createStatusBarInputFromDisplayModel,
-  BOTTOM_DOCK_BUTTON_LAYOUT,
-  BOTTOM_MENU_ITEMS,
   CASH_STATUS_DETAILS_BOUNDS,
   CUSTOMER_STATUS_DETAILS_BOUNDS,
   CUSTOMER_SERVER_USAGE_BAR_LAYOUT,
-  getBottomDockSurfaceLayout,
   getOverlayChromeLayout,
+  getLeftRailMenuItemLayout,
+  getLeftRailSeparatorLayouts,
   getManagementTabForOfficeSelection,
+  getPrimaryMenuShortcut,
   getPrimaryMenuForManagementTab,
   getWorkspaceTransition,
   getWorkspaceLayoutForMenu,
-  isBottomDockMenu,
   LEFT_RAIL_BUTTON_LAYOUT,
   LEFT_MENU_ITEMS,
   MODEL_STATUS_BAR_GRAPH_LAYOUT,
@@ -76,13 +81,14 @@ import {
   type ManagementTab,
 } from '../ui/OverlayUiPresentation';
 import {
+  createCalendarLoanProductsById,
   createCalendarOverlayPresentation,
   moveCalendarMonth,
   toggleCalendarOverlay,
   type CalendarEventKind,
   type CalendarMonth,
 } from '../ui/CalendarOverlayPresentation';
-import { createCashDeltaPresentation, type CashDeltaTone } from '../ui/CashDeltaPresentation';
+import { createCashUpkeepPresentation, getCashUpkeepWarningPulseAlpha } from '../ui/CashUpkeepPresentation';
 import {
   createCashStatusInteractionState,
   createCashStatusPresentation,
@@ -93,10 +99,6 @@ import {
 } from '../ui/CashStatusPresentation';
 import {
   createResearchWorkforceMetricPresentation,
-  createResearchWorkforceMetricState,
-  getResearchWorkforceMetricPointerTargets,
-  updateResearchWorkforceMetricState,
-  type ResearchWorkforceMetricState,
 } from '../ui/ResearchWorkforceMetricPresentation';
 import {
   createModelStatusInteractionState,
@@ -119,11 +121,16 @@ import {
   type CustomerDemandSeries,
 } from '../ui/CustomerDemandChartPresentation';
 import { OverlaySurface } from '../ui/OverlaySurface';
+import { bindPointerClaimedAction } from '../ui/PointerClaimedAction';
 import { createFinanceHistoryPresentation, type FinanceHistoryPresentation } from '../ui/FinanceHistoryPresentation';
 import {
-  getCompactWorkspaceBounds,
   getCompactWorkspaceContentLayout,
-  RESEARCH_INSPECTOR_WIDTH,
+  getFinanceHistoryRowLayout,
+  getOverviewWorkspaceContentHeight,
+  getResearchInspectorDetailsLayout,
+  getResearchInspectorFlowLayout,
+  getResearchInspectorScrollLimit,
+  getResearchInspectorScrollOffsetAfterWheel,
   getWorkspaceBodySurfaceGeometry,
 } from '../ui/CompactWorkspaceLayout';
 import { ResearchNodeButton } from '../ui/ResearchNodeButton';
@@ -132,34 +139,54 @@ import {
   RESEARCH_WORKSPACE_HEADER,
   createResearchInspectorPresentation,
   createResearchTreeLayout,
+  getResearchConfirmationPanelHeight,
   getResearchCanvasZoomAfterWheel,
-  getCenteredResearchCanvasPan,
+  isEndingResearchNode,
   moveResearchCanvasPan,
+  resolveResearchCanvasViewPan,
   zoomResearchCanvasAtPoint,
   type ResearchCanvasPan,
 } from '../ui/ResearchOverlayPresentation';
 import {
   FINANCE_WORKSPACE_TABS,
   createFacilityLeaseLines,
-  createRecruitmentCandidateStatLines,
-  getFacilityTemplateAction,
   getSystemWorkspaceMeta,
   getWorkforceRerollAction,
 } from '../ui/SystemWorkspacePresentation';
 import {
+  FACILITY_WORKSPACE_MIN_COLUMN_WIDTH,
+  createCampaignWorkspaceLayout,
   createFacilityWorkspaceLayout,
-  createStaffWorkspaceLayout,
-  getStaffResearcherActionLayout,
+  getCampaignActiveSummaryLayout,
+  getResponsiveWorkspaceColumnCount,
   getSystemWorkspaceContentGrid,
   getSystemWorkspaceHeaderLayout,
   getSystemWorkspaceInnerLayout,
 } from '../ui/SystemWorkspaceLayout';
-import { navigateToResearcherOffice } from '../ui/ResearcherOfficeNavigation';
 import {
-  createResearcherSeatAssignmentPresentation,
-  sortResearchersForStaffWorkspace,
+  createResearchDeskManagementPresentation,
+  getNextAvailableResearcherId,
+  getResearcherHireFailureMessage,
 } from '../ui/ResearcherSeatAssignmentPresentation';
-import { createServerRackManagementPresentation } from '../ui/ServerRackManagementPresentation';
+import { createResearchDeskManagementLayout } from '../ui/ResearchDeskManagementLayout';
+import {
+  createServerRackManagementPresentation,
+  formatAvailableServerRackStartUs,
+  requireServerRackCrossProjection,
+} from '../ui/ServerRackManagementPresentation';
+import {
+  createServerRackFrontLayout,
+  createServerRackPopupChromePresentation,
+  createServerRackPopupLayout,
+  createServerRackRightListLayout,
+  getServerRackDropCandidate,
+  getServerRackListScrollOffsetAfterWheel,
+  getServerRackListScrollOffsetPreservingPurchaseAnchor,
+  getServerRackPopupOpenOverlayState,
+  type ServerRackFrontLayout,
+  type ServerRackInstalledRange,
+  type ServerRackRightListLayout,
+} from '../ui/ServerRackManagementLayout';
 import { createUiIcon } from '../ui/UiIcon';
 import {
   createTimeControlLayout,
@@ -173,14 +200,32 @@ import {
 import { UI_THEME } from '../ui/UiTheme';
 import { UI_LAYER_DEPTH } from '../ui/UiLayerDepth';
 import { WorkspaceActionButton } from '../ui/WorkspaceActionButton';
+import {
+  BANKRUPTCY_PRESENTATION_TIMING,
+  createBankruptcyAnimationTimeline,
+  createBankruptcyPresentation,
+  getNextBankruptcyModalState,
+  shouldStartBankruptcyPresentation,
+  updateBankruptcyCrisisPresentationSession,
+  type BankruptcyModalState,
+} from '../ui/BankruptcyPresentation';
 import { getClippedLocalRectangle, type ViewportRectangle } from '../ui/ViewportClipping';
 import {
+  RESEARCH_COMPLETION_NOTIFICATION_MOTION,
   createSingularityResearchCompletionNotificationPresentation,
+  getResearchCompletionNotificationExitDelay,
   getResearchCompletionNotificationLayout,
   resolveCompletedResearchNotification,
   type ActiveResearchNotificationSource,
   type ResearchCompletionNotificationPresentation,
 } from '../ui/ResearchCompletionNotificationPresentation';
+import {
+  getModelBlockUnlockModalLayout,
+  resolveModelBlockUnlockPresentation,
+  setModelBlockUnlockPresentationPage,
+  type ModelBlockUnlockPresentation,
+} from '../ui/ModelBlockUnlockPresentation';
+import { getModelBlockGraphVisualPresentation } from '../ui/ModelBlockVisualPresentation';
 import { createActionConfirmationLayout } from '../ui/ActionConfirmationLayout';
 import {
   PAUSE_MENU_LAYOUT,
@@ -233,18 +278,28 @@ import {
   type MonitorStaticSequence,
   type InGameEntryTransitionData,
 } from './MonitorPresentation';
-import { OFFICE_FOCUS_RESEARCHER_EVENT, type OfficeScene } from './OfficeScene';
+import type { OfficeScene } from './OfficeScene';
+import { LatestFrameRenderRequest } from './LatestFrameRenderRequest';
 import { PointerSafeRenderGate } from './PointerSafeRenderGate';
+import { RuntimeHudLayers } from './RuntimeHudLayers';
 import { SceneListenerLifecycle } from './SceneListenerLifecycle';
 import { disposeUiSceneTransitionTween } from './UISceneLifecycle';
+import {
+  createFurniturePlacementItemId,
+  createFurniturePlacementWorkspaceRestore,
+  FURNITURE_PLACEMENT_COMPLETED_EVENT,
+  getFurniturePlacementCompletionTransition,
+  type FurniturePlacementCompletion,
+  type FurniturePlacementWorkspaceRestore,
+} from './FurniturePlacementFlow';
 import { FACILITY_MOVE_TRANSITION, FacilityTransitionController, contractFacilityAndSelect } from './FacilityTransition';
 import { EndingFacilitySequenceController } from './EndingFacilitySequence';
 import { RESEARCH_EFFECT_FONT_SIZE } from './ResearchPresentation';
-import { createEquipmentManagementActions } from './EquipmentManagementPresentation';
 import {
   createCharacterCardPreview,
   createEquipmentCardPreview,
   createFacilityCardPreview,
+  createServerCardPreview,
   type UiAssetPreview,
   type UiAssetPreviewPackages,
 } from './UiAssetPreviewPresentation';
@@ -298,29 +353,51 @@ import {
   createModelStatTooltipPresentation,
   MODEL_GRAPH_CANVAS_RADIUS,
   MODEL_GRAPH_GRID_SIZE,
+  MODEL_GRAPH_LIBRARY_CARD_HEIGHT,
+  MODEL_GRAPH_LIBRARY_CARD_WIDTH,
+  MODEL_GRAPH_LIBRARY_TITLE,
   MODEL_GRAPH_SUB_BLOCK_SIZE,
   MODEL_GRAPH_WORLD,
+  MODEL_GRAPH_PORT_COMPATIBLE_RADIUS,
+  MODEL_GRAPH_PORT_COMPATIBLE_STROKE_WIDTH,
+  MODEL_GRAPH_PORT_RADIUS,
   createModelGraphCableGeometry,
+  createModelGraphLibraryCardContentLayout,
+  createModelGraphMainNodeContentLayout,
+  createModelGraphMainNodeStatLines,
+  createModelGraphSubBlockContentLayout,
   createModelGraphWorkspaceLayout,
+  createModelStatusBarLayout,
   filterMainBlocksForSlot,
   filterSubBlocksForLibrary,
   getModelGraphCanvasClip,
+  getModelGraphLibraryCardCenter,
   getModelGraphLibraryCardHitArea,
   getModelGraphLibraryClip,
-  getModelGraphLibrarySubtitle,
   getModelGraphLibrarySelectionAfterCanvasGesture,
+  getModelGraphLibraryScrollAfterWheel,
+  getModelGraphCanvasHint,
+  getModelGraphCanvasHintTop,
   getModelApplyAlertLayout,
   getModelStatDeltaPresentation,
   getModelStatTooltipLayout,
   isModelGraphCanvasClick,
+  isModelGraphMainBlockDropOnSelectedSlot,
   isPointInsideModelGraphRectangle,
   modelGraphPointToScreen,
   moveModelGraphPan,
   screenToModelGraphPoint,
+  type ModelGraphMainNodeLayout,
   type ModelGraphPan,
   type ModelGraphRectangle,
   type ModelStatKey,
 } from '../ui/ModelGraphWorkspacePresentation';
+import {
+  WorkspaceMotionController,
+  applyWorkspaceMotionFollowerFrame,
+  type WorkspaceMotionFollower,
+  type WorkspaceMotionRun,
+} from '../ui/WorkspaceMotion';
 
 export const SIMULATION_PULSE_MILLISECONDS = 250;
 
@@ -328,20 +405,41 @@ const DATE_CONTROL_BOUNDS = { x: 10, y: 10, width: 168, height: 60 } as const;
 const STATUS_BAR_MODEL_BASE_BOUNDS = { ...STATUS_BAR_METRIC_LAYOUT.model, y: 10, height: 60 } as const;
 const MODEL_STATUS_DETAILS_BOUNDS = { x: 190, y: 78, width: 380, height: 208 } as const;
 const RESEARCH_WORKFORCE_BASE_BOUNDS = { ...STATUS_BAR_METRIC_LAYOUT['research-workforce'], y: 10, height: 60 } as const;
-const RESEARCHER_POPOVER_BOUNDS = { x: 1065, y: 76, width: 158, height: 62 } as const;
+const RESEARCH_PROGRESS_BAR_LAYOUT = {
+  left: RESEARCH_WORKFORCE_BASE_BOUNDS.x + 30,
+  width: RESEARCH_WORKFORCE_BASE_BOUNDS.width - 46,
+  centerY: 55,
+  height: 7,
+} as const;
+const ACTIVE_RESEARCH_TEXT_LAYOUT = {
+  topY: 14,
+  bottomY: 30,
+  percentReservedWidth: 38,
+} as const;
 const CALENDAR_OVERLAY_LAYOUT = { x: 88, y: 78, width: 330, height: 348 } as const;
+const OVERLAY_CHROME_LAYOUT = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT);
+const CUSTOMER_SOCIAL_LAUNCHER_LAYOUT = createCustomerSocialFeedPresentation(GAME_WIDTH, GAME_HEIGHT).launcher;
+const SERVER_RACK_POPUP_LAYOUT = createServerRackPopupLayout({
+  statusBarBottom: OVERLAY_CHROME_LAYOUT.statusBar.bottom,
+  leftRailRight: OVERLAY_CHROME_LAYOUT.leftRail.right,
+  socialLauncherLeft: CUSTOMER_SOCIAL_LAUNCHER_LAYOUT.x - CUSTOMER_SOCIAL_LAUNCHER_LAYOUT.width / 2,
+  socialLauncherTop: CUSTOMER_SOCIAL_LAUNCHER_LAYOUT.y - CUSTOMER_SOCIAL_LAUNCHER_LAYOUT.height / 2,
+});
+
+const SERVER_RACK_DROP_COLORS = {
+  valid: 0x38c8f4,
+  invalid: 0xbd5964,
+  emptySlot: 0x162638,
+  slotLine: 0x3b536a,
+  installed: 0x2b6fa8,
+  selected: 0x38c8f4,
+} as const;
 
 const CALENDAR_EVENT_COLOR: Readonly<Record<CalendarEventKind, number>> = {
   'monthly-upkeep': UI_THEME.color.warning,
   'loan-interest': UI_THEME.color.primary600,
   'loan-maturity': UI_THEME.color.danger,
   'public-demand-event': UI_THEME.color.accentCyan,
-};
-
-const CASH_DELTA_COLOR: Readonly<Record<CashDeltaTone, string>> = {
-  positive: UI_THEME.text.positive,
-  negative: UI_THEME.text.danger,
-  neutral: UI_THEME.text.muted,
 };
 
 interface OfficeSelection {
@@ -353,6 +451,7 @@ interface OfficeSelection {
 
 interface ResearchCanvasDrag {
   readonly pointerId: number;
+  readonly downTime: number;
   readonly lastX: number;
   readonly lastY: number;
 }
@@ -365,6 +464,7 @@ interface ModelCanvasDrag extends ResearchCanvasDrag {
 
 interface ModelConnectionDrag {
   readonly pointerId: number;
+  readonly downTime: number;
   readonly nodeId: string;
   readonly currentX: number;
   readonly currentY: number;
@@ -378,19 +478,64 @@ interface ModelPortHitTarget {
   readonly compatibleBlockIds: readonly string[];
 }
 
+interface PointerPressClaim {
+  readonly id: number;
+  readonly downTime: number;
+}
+
+interface PendingServerPurchaseAnchor {
+  readonly definitionId: string;
+  readonly previousLayout: ServerRackRightListLayout;
+}
+
+interface RuntimeHudVolatileInput {
+  readonly condition: string;
+  readonly onDisable?: () => void;
+}
+
+type ServerRackManagementView = NonNullable<ReturnType<typeof createServerRackManagementPresentation>>;
+type ServerRackInstalledDisplay = ServerRackManagementView['installedServers'][number];
+
 export class UIScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
   private root?: Phaser.GameObjects.Container;
+  private runtimeHudRoot?: Phaser.GameObjects.Container;
+  private runtimeHudTooltipRoot?: Phaser.GameObjects.Container;
+  private runtimeHudLayers?: RuntimeHudLayers<Phaser.GameObjects.Container>;
+  private readonly runtimeHudConditionalInputGroups = new Map<string, readonly Phaser.GameObjects.GameObject[]>();
+  private readonly runtimeHudVolatileInputs = new Map<Phaser.GameObjects.GameObject, RuntimeHudVolatileInput>();
+  private readonly runtimeHudInputObjects = new Set<Phaser.GameObjects.GameObject>();
+  private readonly runtimeHudBoundaryReleasePointers = new Map<string, PointerPressClaim>();
+  private readonly runtimeHudRefreshRequest = new LatestFrameRenderRequest<OfficeGameDisplayModel>();
   private activeFacilityId: string | null = null;
   private tab: ManagementTab = 'overview';
   private workspaceOpen = false;
+  private workspaceVisualRoot?: Phaser.GameObjects.Container;
+  private workspaceMotionTween?: Phaser.Tweens.Tween;
+  private workspaceMotionInputBlocker?: Phaser.GameObjects.Rectangle;
+  private lastRenderedWorkspaceOpen = false;
+  private readonly workspaceCloseCallbacks: Array<() => void> = [];
+  private readonly workspaceMotionFollowers: WorkspaceMotionFollower[] = [];
+  private readonly workspaceMotion = new WorkspaceMotionController<Phaser.GameObjects.Container>((target, frame) => {
+    target.setPosition(frame.x, 0).setAlpha(frame.alpha);
+    this.workspaceMotionFollowers.forEach((follower) => {
+      applyWorkspaceMotionFollowerFrame(follower, frame.x);
+    });
+  });
+  private furniturePlacementWorkspaceRestore: FurniturePlacementWorkspaceRestore | null = null;
   private calendarOpen = false;
   private calendarMonth: CalendarMonth | null = null;
   private modelStatusInteractionState: ModelStatusInteractionState = createModelStatusInteractionState();
   private cashStatusInteractionState: CashStatusInteractionState = createCashStatusInteractionState();
-  private researchWorkforceMetricState: ResearchWorkforceMetricState = createResearchWorkforceMetricState();
+  private cashUpkeepText?: Phaser.GameObjects.Text;
+  private cashUpkeepFlashing = false;
   private customerStatusInteractionState: CustomerStatusInteractionState = createCustomerStatusInteractionState();
   private selectedResearchId: string | null = null;
+  private researchInspectorContentId: string | null = null;
+  private researchInspectorScroll = 0;
+  private researchInspectorScrollLimit = 0;
+  private researchInspectorViewport: { x: number; y: number; width: number; height: number } | null = null;
+  private researchInspectorBounds: { x: number; y: number; width: number; height: number } | null = null;
   private researchPan: ResearchCanvasPan = { x: 0, y: 0 };
   private researchZoom: number = RESEARCH_CANVAS_ZOOM.default;
   private researchPanInitialized = false;
@@ -405,20 +550,20 @@ export class UIScene extends Phaser.Scene {
   private modelPortHitTargets: readonly ModelPortHitTarget[] = [];
   private selectedModelMainSlotId: string | null = null;
   private modelLibraryScroll = 0;
-  private selectedObjectLabel: string = GAME_TEXT.workspace.selectedObjectNone;
-  private selectedItem: { readonly facilityId: string; readonly itemId: string; readonly label: string } | null = null;
-  private selectedResearcherId: string | null = null;
   private researcherSeatPopupItemId: string | null = null;
-  private researcherSeatPopupPage = 0;
+  private researcherSeatPopupFailure: string | null = null;
   private serverRackPopupItemId: string | null = null;
-  private serverRackPopupTab: 'installed' | 'owned' | 'purchase' | 'move' = 'installed';
-  private serverRackPopupPage = 0;
+  private serverRackPopupScroll = 0;
+  private selectedInstalledServerItemId: string | null = null;
   private movingServerItemId: string | null = null;
+  private serverRackMoveTargetRackItemId: string | null = null;
+  private pendingServerPurchaseAnchor: PendingServerPurchaseAnchor | null = null;
   private nextGeneratedId = 1;
   private managementScroll = 0;
   private managementContent?: Phaser.GameObjects.Container;
   private customerSocialFeedState: CustomerSocialFeedState = 'closed';
   private customerSocialFeedScrollOffset = 0;
+  private readonly readCustomerSocialPostKeys = new Set<string>();
   private customerSocialActivitySnapshot: CustomerSocialActivitySnapshot | null = null;
   private readonly customerSocialActivityEffects = new Set<CustomerSocialActivityFeedback>();
   private cheatPanelOpen = false;
@@ -427,6 +572,14 @@ export class UIScene extends Phaser.Scene {
   private resumeOnPauseMenuClose = false;
   private unsubscribe?: () => void;
   private lastRenderedStatus: OfficeGameDisplayModel['status'] | null = null;
+  private bankruptcyModalState: BankruptcyModalState = 'animating';
+  private bankruptcyFinalizationState: 'idle' | 'saving' | 'failed' = 'idle';
+  private bankruptcyAnimationTimer?: Phaser.Time.TimerEvent;
+  private readonly bankruptcyAnimationTargets = new Set<Phaser.GameObjects.GameObject>();
+  private lastBankruptcyCrisisKey: string | null = null;
+  private bankruptcyGameplayInputLocked = false;
+  private bankruptcyOfficeInputRestoreEnabled = true;
+  private bankruptcyFinalizationRunToken = 0;
   private readonly renderGate = new PointerSafeRenderGate();
   private simulationPulseTimer?: Phaser.Time.TimerEvent;
   private tutorialStartTimer?: Phaser.Time.TimerEvent;
@@ -437,7 +590,11 @@ export class UIScene extends Phaser.Scene {
   private endingStaticTimer?: Phaser.Time.TimerEvent;
   private endingUiExitRoot?: Phaser.GameObjects.Container;
   private researchCompletionNotificationRoot?: Phaser.GameObjects.Container;
-  private researchCompletionProgressBar?: Phaser.GameObjects.Rectangle;
+  private researchCompletionDismissTimer?: Phaser.Time.TimerEvent;
+  private researchCompletionExitActive = false;
+  private modelBlockUnlockPopupRoot?: Phaser.GameObjects.Container;
+  private modelBlockUnlockPresentation: ModelBlockUnlockPresentation | null = null;
+  private modelBlockUnlockPageIndex = 0;
   private modelApplyAlertRoot?: Phaser.GameObjects.Container;
   private lastActiveResearchNotificationSource: ActiveResearchNotificationSource | null = null;
   private readonly endingStaticSequences: MonitorStaticSequence[] = [];
@@ -457,21 +614,55 @@ export class UIScene extends Phaser.Scene {
   constructor() { super(SCENE_KEYS.ui); }
 
   init(data: InGameEntryTransitionData = {}): void {
+    this.workspaceMotionTween?.stop();
+    this.workspaceMotionTween = undefined;
+    this.workspaceMotion.detach();
+    this.workspaceMotion.cancel();
+    this.workspaceOpen = false;
+    this.workspaceVisualRoot = undefined;
+    this.workspaceMotionInputBlocker = undefined;
+    this.workspaceMotionFollowers.length = 0;
+    this.lastRenderedWorkspaceOpen = false;
+    this.workspaceCloseCallbacks.length = 0;
     this.root = undefined;
+    this.runtimeHudRoot = undefined;
+    this.runtimeHudTooltipRoot = undefined;
+    this.runtimeHudLayers = undefined;
+    this.runtimeHudConditionalInputGroups.clear();
+    this.runtimeHudVolatileInputs.clear();
+    this.runtimeHudInputObjects.clear();
+    this.runtimeHudBoundaryReleasePointers.clear();
+    this.runtimeHudRefreshRequest.cancel();
     this.lastRenderedStatus = null;
+    this.bankruptcyModalState = 'animating';
+    this.bankruptcyFinalizationState = 'idle';
+    this.bankruptcyAnimationTimer = undefined;
+    this.bankruptcyAnimationTargets.clear();
+    this.lastBankruptcyCrisisKey = null;
+    this.bankruptcyGameplayInputLocked = false;
+    this.bankruptcyOfficeInputRestoreEnabled = true;
+    this.bankruptcyFinalizationRunToken += 1;
     this.pauseMenu = 'closed';
+    this.furniturePlacementWorkspaceRestore = null;
     this.calendarOpen = false;
     this.calendarMonth = null;
     this.modelStatusInteractionState = createModelStatusInteractionState();
     this.cashStatusInteractionState = createCashStatusInteractionState();
-    this.researchWorkforceMetricState = createResearchWorkforceMetricState();
+    this.cashUpkeepText = undefined;
+    this.cashUpkeepFlashing = false;
     this.customerStatusInteractionState = createCustomerStatusInteractionState();
     this.customerSocialFeedState = 'closed';
     this.customerSocialFeedScrollOffset = 0;
+    this.readCustomerSocialPostKeys.clear();
     this.customerSocialActivitySnapshot = null;
     this.customerSocialActivityEffects.clear();
     this.cheatPanelOpen = false;
     this.developerFullResetState = 'idle';
+    this.researchInspectorContentId = null;
+    this.researchInspectorScroll = 0;
+    this.researchInspectorScrollLimit = 0;
+    this.researchInspectorViewport = null;
+    this.researchInspectorBounds = null;
     this.researchPan = { x: 0, y: 0 };
     this.researchZoom = RESEARCH_CANVAS_ZOOM.default;
     this.researchPanInitialized = false;
@@ -487,11 +678,13 @@ export class UIScene extends Phaser.Scene {
     this.selectedModelMainSlotId = null;
     this.modelLibraryScroll = 0;
     this.researcherSeatPopupItemId = null;
-    this.researcherSeatPopupPage = 0;
+    this.researcherSeatPopupFailure = null;
     this.serverRackPopupItemId = null;
-    this.serverRackPopupTab = 'installed';
-    this.serverRackPopupPage = 0;
+    this.serverRackPopupScroll = 0;
+    this.selectedInstalledServerItemId = null;
     this.movingServerItemId = null;
+    this.serverRackMoveTargetRackItemId = null;
+    this.pendingServerPurchaseAnchor = null;
     this.resumeOnPauseMenuClose = false;
     this.simulationPulseTimer = undefined;
     this.tutorialStartTimer = undefined;
@@ -503,7 +696,11 @@ export class UIScene extends Phaser.Scene {
     this.endingStaticTimer = undefined;
     this.endingUiExitRoot = undefined;
     this.researchCompletionNotificationRoot = undefined;
-    this.researchCompletionProgressBar = undefined;
+    this.researchCompletionDismissTimer = undefined;
+    this.researchCompletionExitActive = false;
+    this.modelBlockUnlockPopupRoot = undefined;
+    this.modelBlockUnlockPresentation = null;
+    this.modelBlockUnlockPageIndex = 0;
     this.modelApplyAlertRoot = undefined;
     this.lastActiveResearchNotificationSource = null;
     this.endingStaticSequences.length = 0;
@@ -530,7 +727,12 @@ export class UIScene extends Phaser.Scene {
     this.facilityTransition = new FacilityTransitionController({
       setInputEnabled: (enabled) => {
         this.input.enabled = enabled;
-        office.input.enabled = enabled;
+        if (this.bankruptcyGameplayInputLocked) {
+          this.bankruptcyOfficeInputRestoreEnabled = enabled;
+          office.input.enabled = false;
+        } else {
+          office.input.enabled = enabled;
+        }
       },
       fadeOut: (durationMs, complete) => {
         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, complete);
@@ -554,6 +756,10 @@ export class UIScene extends Phaser.Scene {
       () => office.events.off('office-selection', this.handleOfficeSelection),
     );
     this.officeSelectionListenerLifecycle.bind(
+      () => office.events.on(FURNITURE_PLACEMENT_COMPLETED_EVENT, this.handleFurniturePlacementCompleted),
+      () => office.events.off(FURNITURE_PLACEMENT_COMPLETED_EVENT, this.handleFurniturePlacementCompleted),
+    );
+    this.officeSelectionListenerLifecycle.bind(
       () => office.events.on(SEATED_CHARACTER_HOVER_EVENT, this.handleSeatedCharacterHover),
       () => office.events.off(SEATED_CHARACTER_HOVER_EVENT, this.handleSeatedCharacterHover),
     );
@@ -566,35 +772,91 @@ export class UIScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
     this.input.keyboard?.on('keydown-ESC', this.handleEscape, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-ESC', this.handleEscape, this));
+    this.input.keyboard?.on('keydown', this.handlePrimaryMenuShortcut, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.handlePrimaryMenuShortcut, this));
     this.input.keyboard?.addCapture('SPACE');
     this.input.keyboard?.on('keydown-SPACE', this.handleTimeToggle, this);
-    this.input.on('pointerup', () => {
-      if (this.renderGate.release()) this.render();
-    });
+    this.input.on('pointerup', this.handlePointerRelease, this);
+    this.input.on('pointerupoutside', this.handlePointerReleaseOutside, this);
     this.input.on('pointerdown', this.handleCustomerSocialFeedEmptyPointerDown, this);
     this.input.on('pointermove', this.handleResearchCanvasPointerMove, this);
     this.input.on('pointermove', this.handleModelCanvasPointerMove, this);
     this.input.on('pointermove', this.handleModelStatusPointerMove, this);
     this.input.on('pointermove', this.handleCashStatusPointerMove, this);
-    this.input.on('pointermove', this.handleResearchWorkforcePointerMove, this);
     this.input.on('pointermove', this.handleCustomerStatusPointerMove, this);
-    this.input.on('pointerup', this.handleResearchCanvasPointerUp, this);
-    this.input.on('pointerup', this.handleModelCanvasPointerUp, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('pointermove', this.handleResearchCanvasPointerMove, this);
       this.input.off('pointermove', this.handleModelCanvasPointerMove, this);
       this.input.off('pointermove', this.handleModelStatusPointerMove, this);
       this.input.off('pointermove', this.handleCashStatusPointerMove, this);
-      this.input.off('pointermove', this.handleResearchWorkforcePointerMove, this);
       this.input.off('pointermove', this.handleCustomerStatusPointerMove, this);
-      this.input.off('pointerup', this.handleResearchCanvasPointerUp, this);
-      this.input.off('pointerup', this.handleModelCanvasPointerUp, this);
+      this.input.off('pointerup', this.handlePointerRelease, this);
+      this.input.off('pointerupoutside', this.handlePointerReleaseOutside, this);
       this.input.off('pointerdown', this.handleCustomerSocialFeedEmptyPointerDown, this);
     });
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
-      if (!this.workspaceOpen) return;
+      if (this.workspaceMotion.activeMode !== null) {
+        this.input.stopPropagation();
+        return;
+      }
+      if (this.modelBlockUnlockPresentation !== null) {
+        this.input.stopPropagation();
+        return;
+      }
+      if (this.runtime.getDisplayModel().status === 'bankruptcy-pending') {
+        this.input.stopPropagation();
+        return;
+      }
       const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+      if (this.serverRackPopupItemId !== null) {
+        this.input.stopPropagation();
+        const viewport = SERVER_RACK_POPUP_LAYOUT.rightListViewport;
+        const pointerInsideList = logicalPointer.x >= viewport.x
+          && logicalPointer.x <= viewport.x + viewport.width
+          && logicalPointer.y >= viewport.y
+          && logicalPointer.y <= viewport.y + viewport.height;
+        if (pointerInsideList) {
+          const listLayout = this.createServerRackPopupRightListLayout(
+            this.runtime.getDisplayModel(),
+            this.serverRackPopupScroll,
+          );
+          if (listLayout !== null) {
+            const nextScroll = getServerRackListScrollOffsetAfterWheel(
+              listLayout.offset,
+              dy,
+              listLayout.maxOffset,
+            );
+            if (nextScroll !== this.serverRackPopupScroll) {
+              this.serverRackPopupScroll = nextScroll;
+              this.render();
+            }
+          }
+        }
+        return;
+      }
+      if (!this.workspaceOpen) return;
       if (this.tab === 'research') {
+        const inspectorBounds = this.researchInspectorBounds;
+        if (inspectorBounds !== null && captureWheelInBounds(this.input, logicalPointer, inspectorBounds)) {
+          const inspectorViewport = this.researchInspectorViewport;
+          const pointerInsideDetails = inspectorViewport !== null
+            && logicalPointer.x >= inspectorViewport.x
+            && logicalPointer.x <= inspectorViewport.x + inspectorViewport.width
+            && logicalPointer.y >= inspectorViewport.y
+            && logicalPointer.y <= inspectorViewport.y + inspectorViewport.height;
+          if (pointerInsideDetails) {
+            const nextScroll = getResearchInspectorScrollOffsetAfterWheel(
+              this.researchInspectorScroll,
+              dy,
+              this.researchInspectorScrollLimit,
+            );
+            if (nextScroll !== this.researchInspectorScroll) {
+              this.researchInspectorScroll = nextScroll;
+              this.render();
+            }
+          }
+          return;
+        }
         const viewport = this.getResearchTreeViewport();
         if (!captureWheelInBounds(this.input, logicalPointer, viewport)) return;
         const layout = createResearchTreeLayout(this.runtime.getDisplayModel().research.tree, viewport);
@@ -620,10 +882,22 @@ export class UIScene extends Phaser.Scene {
       if (this.tab === 'model') {
         const library = this.modelLibraryViewport;
         if (library === null || !captureWheelInBounds(this.input, logicalPointer, library)) return;
-        const subBlockCount = filterSubBlocksForLibrary(this.runtime.getDisplayModel().model.availableBlocks).length;
-        const visibleHeight = Math.max(0, library.height - 82);
-        const contentHeight = subBlockCount * 62;
-        this.modelLibraryScroll = Phaser.Math.Clamp(this.modelLibraryScroll + Math.sign(dy) * 54, 0, Math.max(0, contentHeight - visibleHeight));
+        const model = this.runtime.getDisplayModel().model;
+        const selectedSlot = this.selectedModelMainSlotId === null
+          ? undefined
+          : requireModelGraphProjectionReference(
+              model.editing.slots.find((slot) => slot.id === this.selectedModelMainSlotId),
+              `selected main slot '${this.selectedModelMainSlotId}'`,
+            );
+        const cardCount = selectedSlot === undefined
+          ? filterSubBlocksForLibrary(model.availableBlocks).length
+          : filterMainBlocksForSlot(model.availableBlocks, selectedSlot.id).length;
+        this.modelLibraryScroll = getModelGraphLibraryScrollAfterWheel(
+          this.modelLibraryScroll,
+          dy,
+          library,
+          cardCount,
+        );
         this.render();
         return;
       }
@@ -650,6 +924,7 @@ export class UIScene extends Phaser.Scene {
         duration: this.entryFadeInDurationMs,
         ease: MONITOR_ENTRY_FADE_EASE,
         onComplete: () => {
+          this.entryFadeInDurationMs = 0;
           this.input.enabled = true;
           this.startSimulationPulse();
         },
@@ -665,10 +940,16 @@ export class UIScene extends Phaser.Scene {
       delay: SIMULATION_PULSE_MILLISECONDS,
       loop: true,
       callback: () => {
+        this.updateCashUpkeepPulse();
         if (!this.endingActive) this.runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: SIMULATION_PULSE_MILLISECONDS });
       },
     });
     this.scheduleTutorialStart();
+  }
+
+  private updateCashUpkeepPulse(): void {
+    if (!this.cashUpkeepFlashing || this.cashUpkeepText?.active !== true) return;
+    this.cashUpkeepText.setAlpha(getCashUpkeepWarningPulseAlpha(this.time.now));
   }
 
   private scheduleTutorialStart(): void {
@@ -684,6 +965,10 @@ export class UIScene extends Phaser.Scene {
 
   private render(force = false): void {
     const view = this.runtime.getDisplayModel();
+    if (view.status !== 'active' && this.modelBlockUnlockPresentation !== null) {
+      this.clearModelBlockUnlockPopup();
+    }
+    const previousStatus = this.lastRenderedStatus;
     const tutorialGuidanceActive = (view.tutorial.status === 'active'
       && !isTutorialPassiveWaitStep(view.tutorial.step))
       || (view.promotionTutorial.status === 'active' && this.workspaceOpen && this.tab === 'campaign')
@@ -691,17 +976,65 @@ export class UIScene extends Phaser.Scene {
     if (this.workspaceOpen || this.researcherSeatPopupItemId !== null || this.serverRackPopupItemId !== null || this.pauseMenu !== 'closed' || view.pendingConfirmation !== null) {
       this.clearSeatedCharacterHover();
     }
-    const shouldStartEnding = shouldStartEndingPresentation(this.lastRenderedStatus, view.status);
+    const shouldStartEnding = shouldStartEndingPresentation(previousStatus, view.status);
+    const shouldStartBankruptcy = shouldStartBankruptcyPresentation(previousStatus, view.status);
+    if (view.status === 'bankruptcy-pending' || view.status === 'bankrupt') {
+      this.lockOfficeGameplayInput();
+    }
+    if (view.status === 'bankruptcy-pending') {
+      const crisis = view.economy.bankruptcy;
+      if (crisis !== null) {
+        if (shouldStartBankruptcy) this.prepareBankruptcyPresentation();
+        const nextSession = updateBankruptcyCrisisPresentationSession({
+          crisisKey: this.lastBankruptcyCrisisKey,
+          modalState: this.bankruptcyModalState,
+        }, crisis);
+        if (nextSession.modalState !== this.bankruptcyModalState) {
+          this.bankruptcyFinalizationState = 'idle';
+        }
+        this.bankruptcyModalState = nextSession.modalState;
+        this.lastBankruptcyCrisisKey = nextSession.crisisKey;
+      } else {
+        this.lastBankruptcyCrisisKey = null;
+      }
+    } else {
+      this.lastBankruptcyCrisisKey = null;
+    }
     if (view.status === 'ending') {
       this.lastRenderedStatus = view.status;
       if (shouldStartEnding && !this.endingActive && !this.endingPreparationActive) this.prepareEndingPresentation();
       return;
     }
     if (this.endingActive) return;
-    if (!force && !this.renderGate.request(this.input.activePointer.primaryDown)) return;
+    const renderAction = force ? 'rebuild' : this.renderGate.request(this.hasPrimaryPointerDown());
+    if (renderAction === 'refresh-passive') {
+      this.requestRuntimeHudRefresh(view);
+      return;
+    }
+    this.cancelRuntimeHudRefresh();
     this.alignTutorialWorkspace(view);
+    const shouldStartWorkspaceEntrance = this.workspaceOpen
+      && !this.lastRenderedWorkspaceOpen
+      && this.workspaceMotion.activeMode !== 'exit';
+    this.lastRenderedWorkspaceOpen = this.workspaceOpen;
     this.lastRenderedStatus = view.status;
+    this.clearBankruptcyAnimation();
     this.tutorialSpotlightOutlines.clear();
+    this.runtimeHudRoot = undefined;
+    this.runtimeHudTooltipRoot = undefined;
+    this.runtimeHudLayers = undefined;
+    this.runtimeHudConditionalInputGroups.clear();
+    this.runtimeHudVolatileInputs.clear();
+    this.runtimeHudInputObjects.clear();
+    this.workspaceMotion.detach(this.workspaceVisualRoot);
+    this.workspaceVisualRoot = undefined;
+    this.workspaceMotionInputBlocker = undefined;
+    this.workspaceMotionFollowers.length = 0;
+    this.researchInspectorScrollLimit = 0;
+    this.researchInspectorViewport = null;
+    this.researchInspectorBounds = null;
+    this.cashUpkeepText = undefined;
+    this.cashUpkeepFlashing = false;
     this.root?.destroy(true);
     this.tutorialTargets.clear();
     if (!tutorialGuidanceActive) this.stopTutorialSpotlightPulse();
@@ -713,17 +1046,26 @@ export class UIScene extends Phaser.Scene {
       this.applyRootTextQuality(root);
       return;
     }
+    if (view.status === 'bankruptcy-pending') {
+      this.renderBankruptcyPresentation(root, view);
+      this.applyRootTextQuality(root);
+      return;
+    }
+    this.unlockOfficeGameplayInput();
     if (!view.facilities.some((facility) => facility.id === this.activeFacilityId)) this.activeFacilityId = view.facilities[0]?.id ?? null;
     // This selector intentionally renders before Workspace surfaces so open panels occlude it.
     this.renderFacilitySelector(root, view);
     if (this.workspaceOpen) {
-      if (this.tab === 'research') this.renderResearchWorkspace(root, view);
-      else this.renderSystemWorkspace(root, view);
+      this.renderWorkspaceBackdrop(root);
+      const workspaceVisualRoot = this.add.container(0, 0);
+      this.workspaceVisualRoot = workspaceVisualRoot;
+      root.add(workspaceVisualRoot);
+      if (this.tab === 'research') this.renderResearchWorkspace(workspaceVisualRoot, view);
+      else this.renderSystemWorkspace(workspaceVisualRoot, view);
+      this.workspaceMotion.attach(workspaceVisualRoot);
     }
-    this.renderTopBar(root, view);
-    this.renderTimeControls(root, view);
+    this.renderRuntimeHud(root, view);
     this.renderLeftRail(root);
-    this.renderBottomDock(root);
     const customerSocialControls = createCustomerSocialControlsVisibility({
       workspaceOpen: this.workspaceOpen,
       tutorialGuidanceActive,
@@ -743,6 +1085,8 @@ export class UIScene extends Phaser.Scene {
     this.renderFinanceTabTutorialOverlay(root, view);
     this.applyRootTextQuality(root);
     this.raiseCustomerSocialActivityEffects();
+    if (shouldStartWorkspaceEntrance) this.startWorkspaceMotion('enter');
+    else if (this.workspaceMotion.activeMode !== null) this.ensureWorkspaceMotionInputBlocker();
   }
 
   private handleRuntimeNotification(): void {
@@ -758,13 +1102,26 @@ export class UIScene extends Phaser.Scene {
       && !isTutorialPassiveWaitStep(view.tutorial.step))
       || (view.promotionTutorial.status === 'active' && this.workspaceOpen && this.tab === 'campaign')
       || (this.workspaceOpen && isFinanceTabTutorialActive(this.tab, view.financeTabTutorials));
+    const previousActiveResearch = this.lastActiveResearchNotificationSource;
     const notification = resolveCompletedResearchNotification(
-      this.lastActiveResearchNotificationSource,
+      previousActiveResearch,
       view.research.tree,
     );
+    const modelUnlock = resolveModelBlockUnlockPresentation(
+      previousActiveResearch,
+      view.research.tree,
+      view.model.availableBlocks,
+    );
     this.lastActiveResearchNotificationSource = this.getActiveResearchNotificationSource(view);
-    if (notification?.kind === 'standard' && view.status === 'active' && !tutorialGuidanceActive) {
+    if (
+      notification?.kind === 'standard'
+      && view.status === 'active'
+      && (!tutorialGuidanceActive || modelUnlock !== null)
+    ) {
       this.showResearchCompletionNotification(notification);
+    }
+    if (modelUnlock !== null && view.status === 'active') {
+      this.showModelBlockUnlockPopup(modelUnlock);
     }
     if (tutorialGuidanceActive) {
       this.pauseMenu = 'closed';
@@ -806,64 +1163,396 @@ export class UIScene extends Phaser.Scene {
   private showResearchCompletionNotification(notification: ResearchCompletionNotificationPresentation): void {
     this.clearResearchCompletionNotification();
     const layout = getResearchCompletionNotificationLayout(GAME_WIDTH, notification.kind);
+    const centerY = layout.top + layout.height / 2;
     const root = configureLogicalViewportLayer(
-      this.add.container(layout.centerX, layout.top + layout.height / 2),
-    ).setDepth(layout.depth);
+      this.add.container(layout.centerX, centerY + RESEARCH_COMPLETION_NOTIFICATION_MOTION.enterOffsetY),
+    )
+      .setDepth(layout.depth)
+      .setScale(RESEARCH_COMPLETION_NOTIFICATION_MOTION.enterScale);
     this.researchCompletionNotificationRoot = root;
+    this.researchCompletionExitActive = false;
     root.add(new OverlaySurface(this, 0, 0, layout.width, layout.height));
 
-    const progressBar = this.add.rectangle(
-      -layout.width / 2,
-      -layout.height / 2 + 2,
-      layout.width,
-      4,
-      notification.kind === 'singularity' ? UI_THEME.color.accentCyan : UI_THEME.color.primary600,
-      1,
-    ).setOrigin(0, 0.5);
-    this.researchCompletionProgressBar = progressBar;
-    root.add(progressBar);
-
-    const textLeft = -layout.width / 2 + 24;
-    root.add(this.add.text(textLeft, -layout.height / 2 + 18, notification.title, {
-      fontFamily: 'system-ui, sans-serif',
-      fontSize: notification.kind === 'singularity' ? '18px' : '15px',
+    const textLeft = -layout.width / 2 + 18;
+    root.add(this.add.text(textLeft, -layout.height / 2 + 10, notification.title, {
+      fontFamily: UI_THEME.typography.fontFamily,
+      fontSize: notification.kind === 'singularity' ? '15px' : '14px',
       color: UI_THEME.text.strong,
       fontStyle: 'bold',
     }));
-    root.add(this.add.text(textLeft, -layout.height / 2 + (notification.kind === 'singularity' ? 52 : 45), notification.message, {
-      fontFamily: 'system-ui, sans-serif',
-      fontSize: '12px',
+    root.add(this.add.text(textLeft, -layout.height / 2 + 35, notification.message, {
+      fontFamily: UI_THEME.typography.fontFamily,
+      fontSize: '11px',
       color: UI_THEME.text.body,
     }));
     if (notification.dismissible) {
-      root.add(new Button(this, layout.width / 2 - 25, -layout.height / 2 + 25, {
+      root.add(new Button(this, layout.width / 2 - 20, -layout.height / 2 + 20, {
         label: '×',
-        onClick: () => this.clearResearchCompletionNotification(),
+        onClick: () => this.startResearchCompletionNotificationExit(root, centerY),
         appearance: 'light',
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         surfaceVisible: false,
       }));
     }
     this.applyRootTextQuality(root);
     this.tweens.add({
-      targets: progressBar,
-      scaleX: 0,
-      duration: notification.durationMs,
-      ease: 'Linear',
+      targets: root,
+      y: centerY,
+      scaleX: 1,
+      scaleY: 1,
+      duration: RESEARCH_COMPLETION_NOTIFICATION_MOTION.enterDurationMs,
+      ease: 'Cubic.easeOut',
+    });
+    const dismissTimer = this.time.delayedCall(getResearchCompletionNotificationExitDelay(notification.durationMs), () => {
+      if (this.researchCompletionDismissTimer === dismissTimer) {
+        this.startResearchCompletionNotificationExit(root, centerY);
+      }
+    });
+    this.researchCompletionDismissTimer = dismissTimer;
+  }
+
+  private startResearchCompletionNotificationExit(root: Phaser.GameObjects.Container, centerY: number): void {
+    if (this.researchCompletionNotificationRoot !== root || this.researchCompletionExitActive) return;
+    this.researchCompletionExitActive = true;
+    this.researchCompletionDismissTimer?.remove(false);
+    this.researchCompletionDismissTimer = undefined;
+    this.tweens.killTweensOf(root);
+    this.tweens.add({
+      targets: root,
+      y: centerY + RESEARCH_COMPLETION_NOTIFICATION_MOTION.exitOffsetY,
+      scaleX: RESEARCH_COMPLETION_NOTIFICATION_MOTION.exitScale,
+      scaleY: RESEARCH_COMPLETION_NOTIFICATION_MOTION.exitScale,
+      duration: RESEARCH_COMPLETION_NOTIFICATION_MOTION.exitDurationMs,
+      ease: 'Cubic.easeIn',
       onComplete: () => {
-        if (this.researchCompletionProgressBar === progressBar) this.clearResearchCompletionNotification();
+        if (this.researchCompletionNotificationRoot === root) this.clearResearchCompletionNotification();
       },
     });
   }
 
   private clearResearchCompletionNotification(): void {
-    if (this.researchCompletionProgressBar !== undefined) {
-      this.tweens.killTweensOf(this.researchCompletionProgressBar);
-      this.researchCompletionProgressBar = undefined;
+    this.researchCompletionDismissTimer?.remove(false);
+    this.researchCompletionDismissTimer = undefined;
+    if (this.researchCompletionNotificationRoot !== undefined) {
+      this.tweens.killTweensOf(this.researchCompletionNotificationRoot);
     }
     this.researchCompletionNotificationRoot?.destroy(true);
     this.researchCompletionNotificationRoot = undefined;
+    this.researchCompletionExitActive = false;
+  }
+
+  private showModelBlockUnlockPopup(presentation: ModelBlockUnlockPresentation): void {
+    this.clearModelBlockUnlockPopup();
+    this.researchCanvasDrag = null;
+    this.modelCanvasDrag = null;
+    this.modelConnectionDrag = null;
+    this.clearSeatedCharacterHover();
+    this.modelBlockUnlockPresentation = presentation;
+    this.modelBlockUnlockPageIndex = presentation.pageIndex;
+    this.renderModelBlockUnlockPopup();
+  }
+
+  private renderModelBlockUnlockPopup(): void {
+    const storedPresentation = this.modelBlockUnlockPresentation;
+    if (storedPresentation === null) return;
+    const presentation = setModelBlockUnlockPresentationPage(
+      storedPresentation,
+      this.modelBlockUnlockPageIndex,
+    );
+    this.modelBlockUnlockPresentation = presentation;
+    this.modelBlockUnlockPageIndex = presentation.pageIndex;
+    this.modelBlockUnlockPopupRoot?.destroy(true);
+
+    const layout = getModelBlockUnlockModalLayout(GAME_WIDTH, GAME_HEIGHT);
+    const root = configureLogicalViewportLayer(this.add.container(0, 0)).setDepth(layout.depth);
+    this.modelBlockUnlockPopupRoot = root;
+    const backdrop = this.add.rectangle(
+      layout.backdrop.centerX,
+      layout.backdrop.centerY,
+      layout.backdrop.width,
+      layout.backdrop.height,
+      UI_THEME.color.chrome950,
+      layout.backdrop.alpha,
+    ).setInteractive();
+    const stopBackdropInput = (...args: unknown[]) => {
+      const event = args[args.length - 1] as { stopPropagation?: () => void } | undefined;
+      event?.stopPropagation?.();
+    };
+    backdrop.on('pointerdown', stopBackdropInput);
+    backdrop.on('pointerup', stopBackdropInput);
+    backdrop.on('pointermove', stopBackdropInput);
+    root.add(backdrop);
+    root.add(new OverlaySurface(
+      this,
+      layout.panel.centerX,
+      layout.panel.centerY,
+      layout.panel.width,
+      layout.panel.height,
+      'workspace',
+    ));
+
+    root.add(this.add.text(layout.header.left, layout.header.top, presentation.title, {
+      fontFamily: UI_THEME.typography.fontFamily,
+      fontSize: '22px',
+      color: UI_THEME.text.strong,
+      fontStyle: 'bold',
+    }));
+    root.add(this.add.text(
+      layout.header.left,
+      layout.header.top + 32,
+      GAME_TEXT.research.blockUnlockRewardTitle(presentation.researchLabel, presentation.pages.length),
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '11px',
+        color: UI_THEME.text.muted,
+      },
+    ));
+    const divider = this.add.graphics();
+    divider.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(
+      layout.header.left,
+      layout.header.dividerY,
+      layout.header.left + layout.header.width,
+      layout.header.dividerY,
+    );
+    root.add(divider);
+    root.add(new Button(this, layout.closeButton.centerX, layout.closeButton.centerY, {
+      label: '×',
+      onClick: () => this.clearModelBlockUnlockPopup(),
+      appearance: 'light',
+      width: layout.closeButton.size,
+      height: layout.closeButton.size,
+      surfaceVisible: false,
+    }));
+
+    this.renderModelBlockUnlockPreview(root, presentation, layout.preview);
+    this.renderModelBlockUnlockDetails(root, presentation, layout.details);
+
+    root.add(new WorkspaceActionButton(
+      this,
+      layout.navigation.previousButton.centerX,
+      layout.navigation.previousButton.centerY,
+      {
+        label: presentation.navigation.previous.label,
+        width: layout.navigation.previousButton.width,
+        height: layout.navigation.previousButton.height,
+        tone: 'ghost',
+        enabled: presentation.navigation.previous.enabled,
+        onClick: () => {
+          this.modelBlockUnlockPageIndex = this.modelBlockUnlockPageIndex - 1;
+          this.renderModelBlockUnlockPopup();
+        },
+      },
+    ));
+    root.add(this.add.text(
+      layout.navigation.pageIndicator.centerX,
+      layout.navigation.pageIndicator.centerY,
+      presentation.navigation.pageLabel,
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '12px',
+        color: UI_THEME.text.muted,
+        fontStyle: 'bold',
+      },
+    ).setOrigin(0.5));
+    const nextPageAvailable = presentation.navigation.next.enabled;
+    root.add(new WorkspaceActionButton(
+      this,
+      layout.navigation.nextButton.centerX,
+      layout.navigation.nextButton.centerY,
+      {
+        label: nextPageAvailable
+          ? presentation.navigation.next.label
+          : presentation.navigation.closeLabel,
+        width: layout.navigation.nextButton.width,
+        height: layout.navigation.nextButton.height,
+        tone: 'primary',
+        onClick: () => {
+          if (!nextPageAvailable) {
+            this.clearModelBlockUnlockPopup();
+            return;
+          }
+          this.modelBlockUnlockPageIndex = this.modelBlockUnlockPageIndex + 1;
+          this.renderModelBlockUnlockPopup();
+        },
+      },
+    ));
+    this.applyRootTextQuality(root);
+  }
+
+  private renderModelBlockUnlockPreview(
+    root: Phaser.GameObjects.Container,
+    presentation: ModelBlockUnlockPresentation,
+    bounds: { readonly left: number; readonly top: number; readonly width: number; readonly height: number },
+  ): void {
+    const page = presentation.currentPage;
+    const surface = this.add.graphics();
+    surface.fillStyle(UI_THEME.color.surface200, 1).fillRoundedRect(
+      bounds.left,
+      bounds.top,
+      bounds.width,
+      bounds.height,
+      14,
+    );
+    surface.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(
+      bounds.left,
+      bounds.top,
+      bounds.width,
+      bounds.height,
+      14,
+    );
+    root.add(surface);
+    root.add(this.add.text(bounds.left + 16, bounds.top + 14, GAME_TEXT.research.blockAppearance, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted, fontStyle: 'bold',
+    }));
+    const badgeWidth = page.kind === 'socket-enhancement' ? 88 : 78;
+    const badge = this.add.graphics();
+    badge.fillStyle(page.accent.fillColor, 1).fillRoundedRect(
+      bounds.left + bounds.width - badgeWidth - 14,
+      bounds.top + 10,
+      badgeWidth,
+      24,
+      8,
+    );
+    badge.lineStyle(1, page.accent.borderColor, 1).strokeRoundedRect(
+      bounds.left + bounds.width - badgeWidth - 14,
+      bounds.top + 10,
+      badgeWidth,
+      24,
+      8,
+    );
+    root.add(badge);
+    root.add(this.add.text(
+      bounds.left + bounds.width - badgeWidth / 2 - 14,
+      bounds.top + 22,
+      page.kindLabel,
+      { fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: page.accent.textColor, fontStyle: 'bold' },
+    ).setOrigin(0.5));
+
+    const nodeWidth = bounds.width - 40;
+    const nodeHeight = page.kind === 'main' ? 146 : 120;
+    const nodeLeft = bounds.left + 20;
+    const nodeTop = bounds.top + 76;
+    const node = this.add.graphics();
+    node.fillStyle(0x000000, 0.2).fillRoundedRect(nodeLeft + 4, nodeTop + 6, nodeWidth, nodeHeight, 14);
+    node.fillStyle(0x121a24, 1).fillRoundedRect(nodeLeft, nodeTop, nodeWidth, nodeHeight, 14);
+    node.fillStyle(page.accent.borderColor, 0.94).fillRoundedRect(
+      nodeLeft,
+      nodeTop,
+      nodeWidth,
+      34,
+      { tl: 14, tr: 14, bl: 0, br: 0 },
+    );
+    node.lineStyle(2, page.accent.borderColor, 1).strokeRoundedRect(nodeLeft, nodeTop, nodeWidth, nodeHeight, 14);
+    if (page.kind === 'main') {
+      node.fillStyle(page.accent.borderColor, 1).fillCircle(nodeLeft + nodeWidth / 2, nodeTop, 7);
+      node.fillCircle(nodeLeft + nodeWidth / 2, nodeTop + nodeHeight, 7);
+      node.lineStyle(2, 0xf3f7fb, 0.96).strokeCircle(nodeLeft + nodeWidth / 2, nodeTop, 7);
+      node.strokeCircle(nodeLeft + nodeWidth / 2, nodeTop + nodeHeight, 7);
+    } else {
+      const connectorY = nodeTop + nodeHeight / 2;
+      node.fillStyle(page.accent.borderColor, 1).fillCircle(nodeLeft + nodeWidth, connectorY, 8);
+      node.lineStyle(2, 0xf3f7fb, 0.96).strokeCircle(nodeLeft + nodeWidth, connectorY, 8);
+    }
+    root.add(node);
+    root.add(this.add.text(
+      nodeLeft + 14,
+      nodeTop + 9,
+      page.kind === 'main' ? page.graphVisual.headerLabel : page.label,
+      {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: '#eef8ff', fontStyle: 'bold',
+      },
+    ));
+    if (page.kind === 'main') root.add(this.add.text(nodeLeft + 14, nodeTop + 49, page.label, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: '#ffffff', fontStyle: 'bold',
+      wordWrap: { width: nodeWidth - 28 },
+    }));
+    root.add(this.add.text(
+      nodeLeft + 14,
+      page.kind === 'main' ? nodeTop + nodeHeight - 34 : nodeTop + 52,
+      GAME_TEXT.research.blockStats(page.stats),
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '11px',
+        color: '#b7c6d6',
+        lineSpacing: 8,
+      },
+    ));
+    root.add(this.add.text(
+      bounds.left + bounds.width / 2,
+      bounds.top + bounds.height - 30,
+      page.installationRoleLabel,
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '10px',
+        color: UI_THEME.text.primary,
+        fontStyle: 'bold',
+      },
+    ).setOrigin(0.5));
+  }
+
+  private renderModelBlockUnlockDetails(
+    root: Phaser.GameObjects.Container,
+    presentation: ModelBlockUnlockPresentation,
+    bounds: { readonly left: number; readonly top: number; readonly width: number; readonly height: number },
+  ): void {
+    const page = presentation.currentPage;
+    const sectionLabelStyle: Phaser.Types.GameObjects.Text.TextStyle = {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted, fontStyle: 'bold',
+    };
+    root.add(this.add.text(bounds.left, bounds.top, presentation.sectionLabels.installationRole, sectionLabelStyle));
+    root.add(this.add.text(bounds.left, bounds.top + 19, page.installationRoleLabel, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+
+    const effectsTop = bounds.top + 54;
+    root.add(this.add.text(bounds.left, effectsTop, presentation.sectionLabels.baseEffects, sectionLabelStyle));
+    if (page.statEffects.length === 0) {
+      root.add(this.add.text(bounds.left, effectsTop + 22, GAME_TEXT.research.noDirectStatChange, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.muted,
+      }));
+    } else {
+      const gap = 8;
+      const chipWidth = (bounds.width - gap * (page.statEffects.length - 1)) / page.statEffects.length;
+      page.statEffects.forEach((effect, index) => {
+        const left = bounds.left + index * (chipWidth + gap);
+        const color = effect.tone === 'beneficial'
+          ? UI_THEME.color.cashPositive
+          : effect.tone === 'detrimental'
+            ? UI_THEME.color.danger
+            : UI_THEME.color.textMuted;
+        const chip = this.add.graphics();
+        chip.fillStyle(UI_THEME.color.surface200, 1).fillRoundedRect(left, effectsTop + 20, chipWidth, 48, 9);
+        chip.lineStyle(1, color, 0.82).strokeRoundedRect(left, effectsTop + 20, chipWidth, 48, 9);
+        root.add(chip);
+        root.add(this.add.text(left + 10, effectsTop + 28, effect.label, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted,
+        }));
+        root.add(this.add.text(left + 10, effectsTop + 43, effect.formattedValue, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: `#${color.toString(16).padStart(6, '0')}`, fontStyle: 'bold',
+        }));
+      });
+    }
+
+    const roleTop = bounds.top + 132;
+    root.add(this.add.text(bounds.left, roleTop, presentation.sectionLabels.role, sectionLabelStyle));
+    root.add(this.add.text(bounds.left, roleTop + 19, page.roleDescription, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body,
+      lineSpacing: 4, wordWrap: { width: bounds.width },
+    }));
+    const technicalTop = bounds.top + 202;
+    root.add(this.add.text(bounds.left, technicalTop, presentation.sectionLabels.technicalDescription, sectionLabelStyle));
+    root.add(this.add.text(bounds.left, technicalTop + 19, page.technicalDescription, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body,
+      lineSpacing: 4, wordWrap: { width: bounds.width },
+    }));
+  }
+
+  private clearModelBlockUnlockPopup(): void {
+    this.modelBlockUnlockPopupRoot?.destroy(true);
+    this.modelBlockUnlockPopupRoot = undefined;
+    this.modelBlockUnlockPresentation = null;
+    this.modelBlockUnlockPageIndex = 0;
   }
 
   private showModelApplyDisabledAlert(
@@ -895,13 +1584,13 @@ export class UIScene extends Phaser.Scene {
     );
     root.add(surface);
     root.add(this.add.text(-layout.width / 2 + 16, -15, presentation.title, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '11px',
       color: UI_THEME.text.strong,
       fontStyle: 'bold',
     }));
     root.add(this.add.text(-layout.width / 2 + 16, 3, presentation.message, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '10px',
       color: UI_THEME.text.body,
     }));
@@ -1002,6 +1691,7 @@ export class UIScene extends Phaser.Scene {
     if (this.endingPreparationActive || this.endingActive) return;
     const runToken = this.endingFlowRunToken;
     if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    this.closeWorkspaceImmediately();
     this.endingPreparationActive = true;
     this.input.enabled = false;
     this.simulationPulseTimer?.remove(false);
@@ -1105,10 +1795,10 @@ export class UIScene extends Phaser.Scene {
     this.root = root;
     root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x020407, 0.98).setInteractive());
     root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 38, GAME_TEXT.workspace.saveFailedTitle, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
     root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, GAME_TEXT.workspace.saveFailedDescription, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#b7cae0', align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: '#b7cae0', align: 'center',
     }).setOrigin(0.5));
     root.add(new Button(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 66, {
       label: GAME_TEXT.workspace.retrySave,
@@ -1237,43 +1927,55 @@ export class UIScene extends Phaser.Scene {
   }
 
   private readonly handleOfficeSelection = (selection: OfficeSelection): void => {
-    this.selectedObjectLabel = selection.label;
-    this.selectedItem = selection.itemId === undefined ? null : { facilityId: selection.facilityId, itemId: selection.itemId, label: selection.label };
-    this.selectedResearcherId = selection.researcherId ?? null;
     const view = this.runtime.getDisplayModel();
     const item = selection.itemId === undefined ? undefined : view.facilities.flatMap((facility) => facility.placedItems).find((candidate) => candidate.itemId === selection.itemId);
     if (item?.workforceEffect?.type === 'research-seat') {
-      this.serverRackPopupItemId = null;
+      this.closeServerRackPopup(false);
       this.researcherSeatPopupItemId = item.itemId;
-      this.researcherSeatPopupPage = 0;
-      this.workspaceOpen = false;
+      this.researcherSeatPopupFailure = null;
       this.managementScroll = 0;
-      this.render();
+      this.renderAfterWorkspaceClose();
       return;
     }
     if (item?.kind === 'server-rack') {
       this.researcherSeatPopupItemId = null;
+      this.researcherSeatPopupFailure = null;
+      this.closeServerRackPopup(false);
+      const overlayState = getServerRackPopupOpenOverlayState({
+        socialFeedState: this.customerSocialFeedState,
+        socialFeedScrollOffset: this.customerSocialFeedScrollOffset,
+      });
+      this.customerSocialFeedState = overlayState.socialFeedState;
+      this.customerSocialFeedScrollOffset = overlayState.socialFeedScrollOffset;
       this.serverRackPopupItemId = item.itemId;
-      this.serverRackPopupTab = view.tutorial.status === 'active' && view.tutorial.step === 'purchase-server'
-        ? 'purchase'
-        : view.tutorial.status === 'active' && view.tutorial.step === 'install-server'
-          ? 'owned'
-          : 'installed';
-      this.serverRackPopupPage = 0;
-      this.movingServerItemId = null;
-      this.workspaceOpen = false;
       this.managementScroll = 0;
-      this.render();
+      this.renderAfterWorkspaceClose();
       return;
     }
     this.researcherSeatPopupItemId = null;
-    this.serverRackPopupItemId = null;
+    this.researcherSeatPopupFailure = null;
+    this.closeServerRackPopup(false);
     this.tab = getManagementTabForOfficeSelection(this.tab, {
       ...(selection.researcherId === undefined ? {} : { researcherId: selection.researcherId }),
-      ...(item === undefined ? {} : { item: { kind: item.kind, workforceEffectType: item.workforceEffect?.type } }),
     });
+    this.prepareWorkspaceOpen();
     this.workspaceOpen = true;
     this.managementScroll = 0;
+    this.render();
+  };
+
+  private readonly handleFurniturePlacementCompleted = (completion: FurniturePlacementCompletion): void => {
+    const transition = getFurniturePlacementCompletionTransition({
+      restore: this.furniturePlacementWorkspaceRestore,
+      completion,
+    });
+    if (transition === null) return;
+    this.furniturePlacementWorkspaceRestore = null;
+    if (transition.open) this.prepareWorkspaceOpen();
+    else this.closeWorkspaceImmediately();
+    this.workspaceOpen = transition.open;
+    this.tab = transition.tab;
+    this.managementScroll = transition.managementScroll;
     this.render();
   };
 
@@ -1316,13 +2018,13 @@ export class UIScene extends Phaser.Scene {
       .setDisplaySize(SEATED_CHARACTER_HOVER_LAYOUT.thumbnailSize - 4, SEATED_CHARACTER_HOVER_LAYOUT.thumbnailSize - 4));
     const textX = panel.x + 16 + SEATED_CHARACTER_HOVER_LAYOUT.thumbnailSize + 14;
     root.add(this.add.text(textX, panel.y + 17, presentation.displayName, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '16px', color: '#f2f7fa', fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '16px', color: '#f2f7fa', fontStyle: 'bold',
     }));
     root.add(this.add.text(textX, panel.y + 43, presentation.roleLabel, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: '#9fb6c2',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: '#9fb6c2',
     }));
     root.add(this.add.text(textX, panel.y + 67, presentation.statLines.join('\n'), {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: '#cddae0', lineSpacing: 4,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: '#cddae0', lineSpacing: 4,
     }));
     this.applyRootTextQuality(root);
   };
@@ -1333,6 +2035,18 @@ export class UIScene extends Phaser.Scene {
   };
 
   private dispose(): void {
+    this.workspaceMotionTween?.stop();
+    this.workspaceMotionTween = undefined;
+    this.workspaceMotion.detach();
+    this.workspaceMotion.cancel();
+    this.workspaceOpen = false;
+    this.workspaceVisualRoot = undefined;
+    this.workspaceMotionInputBlocker = undefined;
+    this.workspaceMotionFollowers.length = 0;
+    this.workspaceCloseCallbacks.length = 0;
+    this.bankruptcyFinalizationRunToken += 1;
+    this.clearBankruptcyAnimation();
+    this.unlockOfficeGameplayInput();
     this.endingFacilitySequence?.cancel();
     this.endingFacilitySequence = undefined;
     this.facilityTransition?.cancel();
@@ -1343,6 +2057,7 @@ export class UIScene extends Phaser.Scene {
     this.clearSeatedCharacterHover();
     this.clearCustomerSocialActivityEffects();
     this.clearResearchCompletionNotification();
+    this.clearModelBlockUnlockPopup();
     this.clearModelApplyAlert();
     this.stopTutorialSpotlightPulse();
     this.unsubscribe?.();
@@ -1353,6 +2068,17 @@ export class UIScene extends Phaser.Scene {
     for (const timer of this.endingTimers) timer.remove(false);
     this.endingTimers.length = 0;
     this.root = undefined;
+    this.runtimeHudRoot = undefined;
+    this.runtimeHudTooltipRoot = undefined;
+    this.runtimeHudLayers = undefined;
+    this.runtimeHudConditionalInputGroups.clear();
+    this.runtimeHudVolatileInputs.clear();
+    this.runtimeHudInputObjects.clear();
+    this.runtimeHudBoundaryReleasePointers.clear();
+    this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.flushRuntimeHudBoundaryPointerReleases, this);
+    this.cancelRuntimeHudRefresh();
+    this.cashUpkeepText = undefined;
+    this.cashUpkeepFlashing = false;
     this.endingUiExitRoot = undefined;
     this.lastActiveResearchNotificationSource = null;
     this.endingActive = false;
@@ -1360,17 +2086,46 @@ export class UIScene extends Phaser.Scene {
     this.endingCompletionDispatched = false;
     this.endingFadeOutActive = false;
     this.input.enabled = true;
+    this.input.keyboard?.off('keydown', this.handlePrimaryMenuShortcut, this);
     this.input.keyboard?.off('keydown-SPACE', this.handleTimeToggle, this);
     this.input.keyboard?.removeCapture('SPACE');
   }
 
   private handleTimeToggle(event: KeyboardEvent): void {
+    if (this.modelBlockUnlockPresentation !== null) {
+      event.stopPropagation();
+      return;
+    }
     const view = this.runtime.getDisplayModel();
+    if (view.status === 'bankruptcy-pending' || view.status === 'bankrupt') return;
     if (this.workspaceOpen && (
       (this.tab === 'campaign' && view.promotionTutorial.status === 'active')
       || isFinanceTabTutorialActive(this.tab, view.financeTabTutorials)
     )) return;
     if (this.pauseMenu === 'closed' && shouldHandleTimeToggleShortcut(event)) this.runtime.dispatch({ type: 'time/toggle-pause' });
+  }
+
+  private handlePrimaryMenuShortcut(event: KeyboardEvent): void {
+    if (this.modelBlockUnlockPresentation !== null) {
+      event.stopPropagation();
+      return;
+    }
+    const menu = getPrimaryMenuShortcut(event);
+    if (menu === null) return;
+    const view = this.runtime.getDisplayModel();
+    const tutorialBlocksKeyboard = (view.tutorial.status === 'active' && !isTutorialPassiveWaitStep(view.tutorial.step))
+      || view.promotionTutorial.status === 'active'
+      || isFinanceTabTutorialActive(this.tab, view.financeTabTutorials);
+    if (
+      tutorialBlocksKeyboard
+      || this.pauseMenu !== 'closed'
+      || view.pendingConfirmation !== null
+      || this.researcherSeatPopupItemId !== null
+      || this.serverRackPopupItemId !== null
+      || this.developerFullResetState !== 'idle'
+      || view.status !== 'active'
+    ) return;
+    this.togglePrimaryMenu(menu);
   }
 
   private registerTutorialTarget(
@@ -1389,24 +2144,29 @@ export class UIScene extends Phaser.Scene {
   private alignTutorialWorkspace(view: OfficeGameDisplayModel): void {
     if (view.tutorial.status !== 'active') return;
     if (view.tutorial.step === 'resume-basic-research') {
+      this.prepareWorkspaceOpen();
       this.workspaceOpen = true;
       this.tab = 'research';
       this.selectedResearchId = view.tutorialDefinition.basicResearchId;
     }
-    if (view.tutorial.step === 'assign-researcher' && this.researcherSeatPopupItemId === null) {
-      this.workspaceOpen = false;
+    if (view.tutorial.step === 'hire-researcher' && this.researcherSeatPopupItemId === null) {
+      this.closeWorkspaceImmediately();
     }
     if (view.tutorial.step === 'purchase-server' || view.tutorial.step === 'install-server') {
-      this.workspaceOpen = false;
-      if (this.serverRackPopupItemId !== null) this.serverRackPopupTab = view.tutorial.step === 'purchase-server' ? 'purchase' : 'owned';
+      this.closeWorkspaceImmediately();
     }
     if (!this.workspaceOpen) return;
     if (view.tutorial.step === 'start-research-seat-placement' && this.tab === 'facility') {
+      const workspaceWidth = this.getActiveWorkspaceLayout().workspace.width;
+      const columnCount = getResponsiveWorkspaceColumnCount(
+        workspaceWidth,
+        3,
+        FACILITY_WORKSPACE_MIN_COLUMN_WIDTH,
+      );
       const layout = createFacilityWorkspaceLayout({
         facilityTemplateCount: view.facilityTemplates.length,
-        releasableFacilityCount: view.facilities.filter((facility) => facility.releasable).length,
-        hasSelectedItem: this.selectedItem !== null,
         purchasableItemCount: view.purchasableItems.length,
+        columnCount,
       });
       this.managementScroll = Math.max(0, layout.purchaseCardsTop - 90);
     }
@@ -1430,16 +2190,22 @@ export class UIScene extends Phaser.Scene {
       serverRackPopupOpen: this.serverRackPopupItemId !== null,
     });
     if (presentation === null) return;
-    if (presentation.targetKey === 'world:placement' || presentation.targetKey === 'world:research-seat' || presentation.targetKey === 'world:server-rack') {
-      this.tutorialTargets.set(presentation.targetKey, { x: 88, y: 82, width: GAME_WIDTH - 98, height: GAME_HEIGHT - 168 });
+    for (const interactionTargetKey of presentation.interactionTargetKeys) {
+      if (interactionTargetKey === 'world:placement' || interactionTargetKey === 'world:research-seat' || interactionTargetKey === 'world:server-rack') {
+        this.tutorialTargets.set(interactionTargetKey, { x: 88, y: 82, width: GAME_WIDTH - 98, height: GAME_HEIGHT - 168 });
+      }
     }
     const target = presentation.targetKey === null ? null : this.tutorialTargets.get(presentation.targetKey) ?? null;
+    const interactionTargets = presentation.interactionTargetKeys.flatMap((key) => {
+      const bounds = this.tutorialTargets.get(key);
+      return bounds === undefined ? [] : [{ key, bounds }];
+    });
     const focusTargets = presentation.focusTargetKeys.flatMap((key) => {
       const bounds = this.tutorialTargets.get(key);
       return bounds === undefined ? [] : [{ key, bounds }];
     });
     const spotlightTargets = [
-      ...(target === null ? [] : [target]),
+      ...interactionTargets.map(({ bounds }) => bounds),
       ...focusTargets.map(({ bounds }) => bounds),
     ];
     const consumePointer = (...args: unknown[]): void => {
@@ -1488,10 +2254,10 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, panelX, panelY, panelWidth, panelHeight, 'workspace'));
     root.add(this.add.rectangle(panelX, panelY, panelWidth, panelHeight, 0x000000, 0.001).setInteractive());
     root.add(this.add.text(panelX - panelWidth / 2 + 22, panelY - 37, presentation.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(this.add.text(panelX - panelWidth / 2 + 22, panelY - 9, presentation.instruction, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, wordWrap: { width: panelWidth - 205 }, lineSpacing: 3,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body, wordWrap: { width: panelWidth - 205 }, lineSpacing: 3,
     }));
     if (presentation.finish) {
       root.add(new WorkspaceActionButton(this, panelX + panelWidth / 2 - 260, panelY + 25, {
@@ -1561,10 +2327,10 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, panelX, panelY, panelWidth, panelHeight, 'workspace'));
     root.add(this.add.rectangle(panelX, panelY, panelWidth, panelHeight, 0x000000, 0.001).setInteractive());
     root.add(this.add.text(panelX - panelWidth / 2 + 22, panelY - 43, presentation.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(this.add.text(panelX - panelWidth / 2 + 22, panelY - 13, presentation.instruction, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, wordWrap: { width: panelWidth - 220 }, lineSpacing: 3,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body, wordWrap: { width: panelWidth - 220 }, lineSpacing: 3,
     }));
     root.add(new WorkspaceActionButton(this, panelX + panelWidth / 2 - 260, panelY + 33, {
       label: presentation.action === 'finish' ? GAME_TEXT.promotionTutorial.finish : GAME_TEXT.promotionTutorial.next,
@@ -1632,10 +2398,10 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, panelX, panelY, panelWidth, panelHeight, 'workspace'));
     root.add(this.add.rectangle(panelX, panelY, panelWidth, panelHeight, 0x000000, 0.001).setInteractive());
     root.add(this.add.text(panelX - panelWidth / 2 + 22, panelY - 43, presentation.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(this.add.text(panelX - panelWidth / 2 + 22, panelY - 13, presentation.instruction, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, wordWrap: { width: panelWidth - 220 }, lineSpacing: 3,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body, wordWrap: { width: panelWidth - 220 }, lineSpacing: 3,
     }));
     root.add(new WorkspaceActionButton(this, panelX + panelWidth / 2 - 260, panelY + 33, {
       label: presentation.action === 'finish' ? GAME_TEXT.financeTabTutorial.finish : GAME_TEXT.financeTabTutorial.next,
@@ -1701,38 +2467,613 @@ export class UIScene extends Phaser.Scene {
     root.add(outline);
   }
 
+  private prepareBankruptcyPresentation(): void {
+    this.bankruptcyModalState = 'animating';
+    this.bankruptcyFinalizationState = 'idle';
+    this.closeWorkspaceImmediately();
+    this.calendarOpen = false;
+    this.customerSocialFeedState = 'closed';
+    this.customerSocialFeedScrollOffset = 0;
+    this.cheatPanelOpen = false;
+    this.developerFullResetState = 'idle';
+    this.pauseMenu = 'closed';
+    this.resumeOnPauseMenuClose = false;
+    this.researcherSeatPopupItemId = null;
+    this.researcherSeatPopupFailure = null;
+    this.closeServerRackPopup(false);
+    this.researchCanvasDrag = null;
+    this.modelCanvasDrag = null;
+    this.modelConnectionDrag = null;
+    this.clearSeatedCharacterHover();
+    this.clearCustomerSocialActivityEffects();
+  }
+
+  private renderBankruptcyPresentation(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+  ): void {
+    const crisis = view.economy.bankruptcy;
+    if (crisis === null) {
+      this.renderTerminalState(root);
+      return;
+    }
+    const presentation = createBankruptcyPresentation({
+      reason: crisis.reason,
+      amountDue: crisis.amountDue,
+      state: this.bankruptcyModalState,
+      products: view.economy.loanTemplates,
+      eligibleLoanProductIds: view.bankruptcyRecoveryLoanProductIds,
+      activeLoanProductIds: view.economy.activeLoans.map((loan) => loan.productId),
+    });
+    const { layout } = presentation;
+    const animationActive = this.bankruptcyModalState === 'animating';
+    const actionsEnabled = this.bankruptcyFinalizationState !== 'saving';
+    const backdrop = this.add.rectangle(
+      layout.backdrop.centerX,
+      layout.backdrop.centerY,
+      layout.backdrop.width,
+      layout.backdrop.height,
+      UI_THEME.color.chrome950,
+      0.88,
+    ).setInteractive().setAlpha(animationActive ? 0 : 1);
+    root.add(backdrop);
+
+    const panelRoot = this.add.container(layout.panel.centerX, layout.panel.centerY);
+    panelRoot.add(new OverlaySurface(this, 0, 0, layout.panel.width, layout.panel.height, 'workspace'));
+    root.add(panelRoot);
+
+    if (presentation.screen === 'decision') {
+      const iconTile = this.add.graphics();
+      iconTile.fillStyle(UI_THEME.color.danger, 1).fillRoundedRect(
+        layout.warning.icon.centerX - layout.panel.centerX - layout.warning.icon.size / 2,
+        layout.warning.icon.centerY - layout.panel.centerY - layout.warning.icon.size / 2,
+        layout.warning.icon.size,
+        layout.warning.icon.size,
+        13,
+      );
+      panelRoot.add(iconTile);
+      panelRoot.add(createUiIcon(
+        this,
+        'electricity',
+        layout.warning.icon.centerX - layout.panel.centerX,
+        layout.warning.icon.centerY - layout.panel.centerY,
+        25,
+        0xffffff,
+      ));
+      panelRoot.add(this.add.text(
+        layout.warning.title.centerX - layout.panel.centerX,
+        layout.warning.title.centerY - layout.panel.centerY,
+        presentation.title,
+        {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: '30px',
+          color: UI_THEME.text.danger,
+          fontStyle: 'bold',
+          align: 'center',
+          wordWrap: { width: layout.warning.title.maxWidth },
+        },
+      ).setOrigin(0.5));
+      panelRoot.add(this.add.text(
+        layout.warning.description.centerX - layout.panel.centerX,
+        layout.warning.description.centerY - layout.panel.centerY,
+        presentation.reasonDescription,
+        {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: '14px',
+          color: UI_THEME.text.body,
+          align: 'center',
+          wordWrap: { width: layout.warning.description.maxWidth },
+        },
+      ).setOrigin(0.5));
+      panelRoot.add(this.add.text(
+        layout.warning.obligation.centerX - layout.panel.centerX,
+        layout.warning.obligation.centerY - layout.panel.centerY,
+        `${presentation.obligation.label}  ${presentation.obligation.value}`,
+        {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: '15px',
+          color: UI_THEME.text.danger,
+          fontStyle: 'bold',
+          align: 'center',
+          wordWrap: { width: layout.warning.obligation.maxWidth },
+        },
+      ).setOrigin(0.5));
+
+      const decisionRoot = this.add.container(0, animationActive ? 18 : 0).setAlpha(animationActive ? 0 : 1);
+      decisionRoot.add(this.add.text(
+        layout.decision.prompt.centerX,
+        layout.decision.prompt.centerY,
+        presentation.decision.prompt,
+        {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: '17px',
+          color: UI_THEME.text.strong,
+          fontStyle: 'bold',
+          align: 'center',
+          wordWrap: { width: layout.decision.prompt.maxWidth },
+        },
+      ).setOrigin(0.5));
+      decisionRoot.add(new WorkspaceActionButton(this, layout.decision.continueButton.centerX, layout.decision.continueButton.centerY, {
+        label: presentation.decision.continueWithLoan.label,
+        width: layout.decision.continueButton.width,
+        height: layout.decision.continueButton.height,
+        enabled: actionsEnabled && presentation.decision.continueWithLoan.enabled,
+        onClick: () => {
+          this.bankruptcyModalState = getNextBankruptcyModalState(this.bankruptcyModalState, 'open-loan-selection');
+          this.render();
+        },
+      }));
+      decisionRoot.add(new WorkspaceActionButton(this, layout.decision.mainMenuButton.centerX, layout.decision.mainMenuButton.centerY, {
+        label: presentation.decision.leaveForMainMenu.label,
+        width: layout.decision.mainMenuButton.width,
+        height: layout.decision.mainMenuButton.height,
+        tone: 'danger',
+        enabled: actionsEnabled && presentation.decision.leaveForMainMenu.enabled,
+        onClick: () => this.finalizeBankruptcyAndLeaveForMainMenu(),
+      }));
+      root.add(decisionRoot);
+
+      if (animationActive) this.startBankruptcyAnimation(backdrop, panelRoot, decisionRoot);
+      return;
+    }
+
+    panelRoot.add(this.add.text(
+      layout.loanSelection.title.centerX - layout.panel.centerX,
+      layout.loanSelection.title.centerY - layout.panel.centerY,
+      presentation.loanSelection.title,
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '25px',
+        color: UI_THEME.text.strong,
+        fontStyle: 'bold',
+        align: 'center',
+        wordWrap: { width: layout.loanSelection.title.maxWidth },
+      },
+    ).setOrigin(0.5));
+    panelRoot.add(this.add.text(
+      layout.loanSelection.description.centerX - layout.panel.centerX,
+      layout.loanSelection.description.centerY - layout.panel.centerY,
+      presentation.loanSelection.description,
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '13px',
+        color: UI_THEME.text.muted,
+        align: 'center',
+        wordWrap: { width: layout.loanSelection.description.maxWidth },
+      },
+    ).setOrigin(0.5));
+    panelRoot.add(this.add.text(
+      layout.loanSelection.obligation.centerX - layout.panel.centerX,
+      layout.loanSelection.obligation.centerY - layout.panel.centerY,
+      `${presentation.obligation.label}  ${presentation.obligation.value}`,
+      {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '12px',
+        color: UI_THEME.text.danger,
+        fontStyle: 'bold',
+        align: 'center',
+        wordWrap: { width: layout.loanSelection.obligation.maxWidth },
+      },
+    ).setOrigin(0.5));
+    presentation.loanSelection.products.forEach((product, index) => {
+      const card = layout.loanSelection.card;
+      const top = card.top + index * (card.height + card.gap);
+      const cardGraphics = this.add.graphics();
+      cardGraphics.fillStyle(UI_THEME.color.surface100, 1).fillRoundedRect(card.left, top, card.width, card.height, UI_THEME.radius.control);
+      cardGraphics.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(card.left, top, card.width, card.height, UI_THEME.radius.control);
+      root.add(cardGraphics);
+      root.add(this.add.text(card.left + 18, top + 9, product.label, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      }));
+      root.add(this.add.text(
+        card.left + 18,
+        top + 31,
+        `${product.principal.label} ${product.principal.value}  ·  ${product.interest.label} ${product.interest.value}`,
+        { fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body },
+      ));
+      root.add(this.add.text(
+        card.left + 18,
+        top + 49,
+        `${product.term.label} ${product.term.value}  ·  ${product.minimumRepayment.label} ${product.minimumRepayment.value}`,
+        { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted },
+      ));
+      root.add(this.add.text(card.left + 18, top + 65, product.availabilityDescription, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '9px',
+        color: product.action.enabled ? UI_THEME.text.positive : UI_THEME.text.danger,
+        fontStyle: 'bold',
+      }));
+      root.add(new WorkspaceActionButton(this, card.left + card.width - 92, top + card.height / 2, {
+        label: product.action.label,
+        width: 164,
+        height: 36,
+        enabled: actionsEnabled && product.action.enabled,
+        onClick: () => this.runtime.dispatch({ type: 'bankruptcy/recover-with-loan', productId: product.id }),
+      }));
+    });
+    root.add(new WorkspaceActionButton(this, layout.loanSelection.backButton.centerX, layout.loanSelection.backButton.centerY, {
+      label: presentation.loanSelection.back.label,
+      width: layout.loanSelection.backButton.width,
+      height: layout.loanSelection.backButton.height,
+      tone: 'ghost',
+      enabled: actionsEnabled && presentation.loanSelection.back.enabled,
+      onClick: () => {
+        this.bankruptcyModalState = getNextBankruptcyModalState(this.bankruptcyModalState, 'back');
+        this.render();
+      },
+    }));
+  }
+
+  private startBankruptcyAnimation(
+    backdrop: Phaser.GameObjects.Rectangle,
+    panelRoot: Phaser.GameObjects.Container,
+    decisionRoot: Phaser.GameObjects.Container,
+  ): void {
+    const timeline = createBankruptcyAnimationTimeline();
+    panelRoot.setY(panelRoot.y + 24).setScale(0.92).setAlpha(0);
+    this.bankruptcyAnimationTargets.add(backdrop);
+    this.bankruptcyAnimationTargets.add(panelRoot);
+    this.bankruptcyAnimationTargets.add(decisionRoot);
+    this.tweens.add({
+      targets: backdrop,
+      alpha: 1,
+      duration: BANKRUPTCY_PRESENTATION_TIMING.backdropFadeInDurationMs,
+      ease: 'Sine.easeOut',
+    });
+    this.tweens.add({
+      targets: panelRoot,
+      y: panelRoot.y - 24,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      delay: BANKRUPTCY_PRESENTATION_TIMING.warningEnterDelayMs,
+      duration: BANKRUPTCY_PRESENTATION_TIMING.warningEnterDurationMs,
+      ease: 'Back.easeOut',
+    });
+    this.tweens.add({
+      targets: decisionRoot,
+      y: 0,
+      alpha: 1,
+      delay: timeline.choices.startMs,
+      duration: BANKRUPTCY_PRESENTATION_TIMING.choicesEnterDurationMs,
+      ease: 'Cubic.easeOut',
+    });
+    this.bankruptcyAnimationTimer = this.time.delayedCall(timeline.choicesEnabledAtMs, () => {
+      this.bankruptcyAnimationTimer = undefined;
+      if (this.runtime.getDisplayModel().status !== 'bankruptcy-pending' || this.bankruptcyModalState !== 'animating') return;
+      this.bankruptcyModalState = getNextBankruptcyModalState(this.bankruptcyModalState, 'animation-complete');
+      this.render();
+    });
+  }
+
+  private clearBankruptcyAnimation(): void {
+    this.bankruptcyAnimationTimer?.remove(false);
+    this.bankruptcyAnimationTimer = undefined;
+    this.bankruptcyAnimationTargets.forEach((target) => this.tweens.killTweensOf(target));
+    this.bankruptcyAnimationTargets.clear();
+  }
+
+  private lockOfficeGameplayInput(): void {
+    if (this.bankruptcyGameplayInputLocked) return;
+    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+    this.bankruptcyOfficeInputRestoreEnabled = this.entryFadeInDurationMs > 0 ? true : office.input.enabled;
+    office.input.enabled = false;
+    this.bankruptcyGameplayInputLocked = true;
+  }
+
+  private unlockOfficeGameplayInput(): void {
+    if (!this.bankruptcyGameplayInputLocked) return;
+    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+    office.input.enabled = this.bankruptcyOfficeInputRestoreEnabled;
+    this.bankruptcyGameplayInputLocked = false;
+  }
+
+  private finalizeBankruptcyAndLeaveForMainMenu(): void {
+    if (this.bankruptcyFinalizationState === 'saving') return;
+    this.bankruptcyFinalizationState = 'saving';
+    const runToken = ++this.bankruptcyFinalizationRunToken;
+    this.render();
+    void this.runtime.finalizeBankruptcyAndPersist().then((result) => {
+      if (runToken !== this.bankruptcyFinalizationRunToken) return;
+      if (!result.accepted) {
+        this.bankruptcyFinalizationState = 'failed';
+        this.render();
+        return;
+      }
+      this.leaveForMainMenu();
+    }).catch(() => {
+      if (runToken !== this.bankruptcyFinalizationRunToken) return;
+      this.bankruptcyFinalizationState = 'failed';
+      this.render();
+    });
+  }
+
   private renderTerminalState(root: Phaser.GameObjects.Container): void {
     root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.98).setInteractive());
+    if (this.bankruptcyFinalizationState === 'failed') {
+      root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 52, GAME_TEXT.workspace.saveFailedTitle, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
+      }).setOrigin(0.5));
+      root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 8, GAME_TEXT.workspace.saveFailedDescription, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: '#b7cae0', align: 'center',
+      }).setOrigin(0.5));
+      root.add(new WorkspaceActionButton(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 62, {
+        label: GAME_TEXT.workspace.retrySave,
+        width: 220,
+        height: 42,
+        tone: 'danger',
+        onClick: () => this.finalizeBankruptcyAndLeaveForMainMenu(),
+      }));
+      return;
+    }
     root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, TERMINAL_STATE_HEADER.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '38px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '38px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
   }
 
-  private renderTopBar(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+  private renderRuntimeHud(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+  ): void {
+    const hudRoot = this.add.container(0, 0);
+    const inputRoot = this.add.container(0, 0);
+    const visualRoot = this.add.container(0, 0);
+    const tooltipRoot = this.add.container(0, 0);
+    root.add(hudRoot);
+    hudRoot.add([inputRoot, visualRoot, tooltipRoot]);
+    this.runtimeHudRoot = hudRoot;
+    this.runtimeHudTooltipRoot = tooltipRoot;
+    this.runtimeHudLayers = new RuntimeHudLayers(inputRoot, (staleVisualRoot) => staleVisualRoot.destroy(true));
+    this.runtimeHudLayers.replaceVisual(visualRoot);
+    this.renderTopBar(inputRoot, view, true);
+    this.renderTimeControls(inputRoot, view, true);
+    this.makeRuntimeHudInputOnly(inputRoot);
+    this.renderRuntimeHudPassiveVisuals(visualRoot, view);
+    this.syncRuntimeHudConditionalInputs();
+  }
+
+  private requestRuntimeHudRefresh(view: OfficeGameDisplayModel): void {
+    if (!this.runtimeHudRefreshRequest.push(view)) return;
+    this.events.once(Phaser.Scenes.Events.POST_UPDATE, this.flushRuntimeHudRefresh, this);
+  }
+
+  private flushRuntimeHudRefresh(): void {
+    const view = this.runtimeHudRefreshRequest.consume();
+    const layers = this.runtimeHudLayers;
+    const hudRoot = this.runtimeHudRoot;
+    if (view === undefined || layers === undefined || hudRoot === undefined || !layers.interactiveRoot.active) return;
+    const refreshRoot = this.add.container(0, 0);
+    layers.replaceVisual(refreshRoot);
+    const tooltipIndex = this.runtimeHudTooltipRoot === undefined
+      ? hudRoot.list.length
+      : hudRoot.getIndex(this.runtimeHudTooltipRoot);
+    hudRoot.addAt(refreshRoot, Math.max(0, tooltipIndex));
+    this.renderRuntimeHudPassiveVisuals(refreshRoot, view);
+    this.syncRuntimeHudConditionalInputs();
+    this.applyRootTextQuality(refreshRoot);
+  }
+
+  private renderRuntimeHudPassiveVisuals(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+  ): void {
+    this.renderTopBar(root, view, false);
+    this.renderTimeControls(root, view, false);
+  }
+
+  private makeRuntimeHudInputOnly(root: Phaser.GameObjects.Container): void {
+    for (const child of root.list) {
+      if (child instanceof Phaser.GameObjects.Container) {
+        this.makeRuntimeHudInputOnly(child);
+      } else if (child.input === null) {
+        (child as Phaser.GameObjects.GameObject & { setVisible(visible: boolean): unknown }).setVisible(false);
+      } else {
+        this.runtimeHudInputObjects.add(child);
+        (child as Phaser.GameObjects.GameObject & { setAlpha(alpha: number): unknown }).setAlpha(0.001);
+      }
+    }
+  }
+
+  private rememberRuntimeHudConditionalInputs(
+    key: string,
+    root: Phaser.GameObjects.Container,
+    firstChildIndex: number,
+  ): void {
+    this.runtimeHudConditionalInputGroups.set(key, root.list.slice(firstChildIndex));
+  }
+
+  private syncRuntimeHudConditionalInputs(): void {
+    const visibility = new Map<string, boolean>([
+      ['model-details', isModelStatusDetailsVisible(this.modelStatusInteractionState)],
+      ['cash-details', isCashStatusDetailsVisible(this.cashStatusInteractionState)],
+      ['customer-details', isCustomerStatusDetailsVisible(this.customerStatusInteractionState)],
+      ['calendar', this.calendarOpen],
+    ]);
+    for (const [key, objects] of this.runtimeHudConditionalInputGroups) {
+      const enabled = visibility.get(key) ?? false;
+      for (const object of objects) this.setRuntimeHudInputEnabled(object, enabled);
+    }
+    const stableInputData = !this.hasPrimaryPointerDown();
+    for (const [object, volatileInput] of this.runtimeHudVolatileInputs) {
+      const enabled = stableInputData && (visibility.get(volatileInput.condition) ?? false);
+      if (!enabled) volatileInput.onDisable?.();
+      this.setRuntimeHudInputEnabled(object, enabled);
+    }
+  }
+
+  private setRuntimeHudInputEnabled(gameObject: Phaser.GameObjects.GameObject, enabled: boolean): void {
+    if (gameObject.input !== null) {
+      if (enabled) this.input.enable(gameObject);
+      else this.input.disable(gameObject, true);
+    }
+    if (!(gameObject instanceof Phaser.GameObjects.Container)) return;
+    for (const child of gameObject.list) this.setRuntimeHudInputEnabled(child, enabled);
+  }
+
+  private cancelRuntimeHudRefresh(): void {
+    if (!this.runtimeHudRefreshRequest.cancel()) return;
+    this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.flushRuntimeHudRefresh, this);
+  }
+
+  private handlePointerRelease(
+    pointer: Phaser.Input.Pointer,
+    currentlyOver: readonly Phaser.GameObjects.GameObject[] = [],
+  ): void {
+    if (pointer.button !== 0) return;
+    if (this.workspaceMotion.activeMode !== null) {
+      const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+      office.releasePrimaryPointerGesture(pointer, { allowWorldAction: false });
+      this.input.stopPropagation();
+      const claim = { id: pointer.id, downTime: pointer.downTime };
+      const researchChanged = this.cancelResearchCanvasPointer(claim);
+      const modelChanged = this.cancelModelCanvasPointer(claim);
+      const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+      if (researchChanged || modelChanged || shouldRebuild) this.render();
+      return;
+    }
+    const hitsRuntimeHud = currentlyOver.some(
+      (target) => this.runtimeHudInputObjects.has(target),
+    );
+    const researchOwnsPointer = this.researchCanvasDrag?.pointerId === pointer.id
+      && this.researchCanvasDrag.downTime === pointer.downTime;
+    const modelOwnsPointer = (
+      (this.modelConnectionDrag?.pointerId === pointer.id
+        && this.modelConnectionDrag.downTime === pointer.downTime)
+      || (this.modelCanvasDrag?.pointerId === pointer.id
+        && this.modelCanvasDrag.downTime === pointer.downTime)
+    );
+    if (pointer.wasCanceled || hitsRuntimeHud) {
+      const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+      office.releasePrimaryPointerGesture(pointer, { allowWorldAction: false });
+      this.input.stopPropagation();
+      const researchChanged = this.cancelResearchCanvasPointer(pointer);
+      const modelChanged = this.cancelModelCanvasPointer(pointer);
+      const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+      if (researchChanged || modelChanged || shouldRebuild) this.render();
+      return;
+    }
+    if (researchOwnsPointer || modelOwnsPointer) {
+      const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+      office.releasePrimaryPointerGesture(pointer, { allowWorldAction: false });
+      this.input.stopPropagation();
+      const researchChanged = researchOwnsPointer
+        ? this.releaseResearchCanvasPointer(pointer)
+        : false;
+      const modelChanged = !modelOwnsPointer
+        ? false
+        : this.isModelCanvasPointerInside(pointer)
+          ? this.releaseModelCanvasPointer(pointer)
+          : this.cancelModelCanvasPointer(pointer);
+      const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+      if (researchChanged || modelChanged || shouldRebuild) this.render();
+      return;
+    }
+    if (currentlyOver.length > 0) {
+      const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+      office.releasePrimaryPointerGesture(pointer, { allowWorldAction: false });
+      this.input.stopPropagation();
+      const researchChanged = this.cancelResearchCanvasPointer(pointer);
+      const modelChanged = this.cancelModelCanvasPointer(pointer);
+      const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+      if (researchChanged || modelChanged || shouldRebuild) this.render();
+      return;
+    }
+    const researchChanged = this.releaseResearchCanvasPointer(pointer);
+    const modelChanged = this.releaseModelCanvasPointer(pointer);
+    const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+    if (researchChanged || modelChanged || shouldRebuild) this.render();
+  }
+
+  private isModelCanvasPointerInside(pointer: Phaser.Input.Pointer): boolean {
+    const viewport = this.modelCanvasViewport;
+    if (viewport === null) return false;
+    const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+    return logicalPointer.x >= viewport.x
+      && logicalPointer.x <= viewport.x + viewport.width
+      && logicalPointer.y >= viewport.y
+      && logicalPointer.y <= viewport.y + viewport.height;
+  }
+
+  private handlePointerReleaseOutside(pointer: Phaser.Input.Pointer): void {
+    if (pointer.button !== 0) return;
+    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+    office.releasePrimaryPointerGesture(pointer, { allowWorldAction: false });
+    const researchChanged = this.cancelResearchCanvasPointer(pointer);
+    const modelChanged = this.cancelModelCanvasPointer(pointer);
+    const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+    if (researchChanged || modelChanged || shouldRebuild) this.render();
+  }
+
+  private queueRuntimeHudBoundaryPointerRelease(pointer: Phaser.Input.Pointer): void {
+    if (pointer.button !== 0) return;
+    const claim = { id: pointer.id, downTime: pointer.downTime };
+    const shouldSchedule = this.runtimeHudBoundaryReleasePointers.size === 0;
+    this.runtimeHudBoundaryReleasePointers.set(`${claim.id}:${claim.downTime}`, claim);
+    if (shouldSchedule) {
+      this.events.once(
+        Phaser.Scenes.Events.POST_UPDATE,
+        this.flushRuntimeHudBoundaryPointerReleases,
+        this,
+      );
+    }
+  }
+
+  private flushRuntimeHudBoundaryPointerReleases(): void {
+    const claims = [...this.runtimeHudBoundaryReleasePointers.values()];
+    this.runtimeHudBoundaryReleasePointers.clear();
+    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+    let canvasChanged = false;
+    for (const claim of claims) {
+      office.releasePrimaryPointerGesture(claim, { allowWorldAction: false });
+      const researchChanged = this.cancelResearchCanvasPointer(claim);
+      const modelChanged = this.cancelModelCanvasPointer(claim);
+      canvasChanged = researchChanged || modelChanged || canvasChanged;
+    }
+    const shouldRebuild = this.renderGate.release(this.hasPrimaryPointerDown());
+    if (canvasChanged || shouldRebuild) this.render();
+  }
+
+  private hasPrimaryPointerDown(): boolean {
+    return this.input.manager.pointers.some((pointer) => pointer.primaryDown);
+  }
+
+  private renderTopBar(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, interactive: boolean): void {
     const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).statusBar;
-    root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
+    root.add(new OverlaySurface(
+      this,
+      layout.x + layout.width / 2,
+      layout.y + layout.height / 2,
+      layout.width,
+      layout.height,
+      'chrome',
+      interactive,
+      interactive ? (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer) : undefined,
+    ));
     const statusInput = createStatusBarInputFromDisplayModel(view);
     const status = createStatusBarPresentation(statusInput);
 
     root.add(createUiIcon(this, 'calendar', 31, 40, 20, UI_THEME.color.textMuted));
-    root.add(this.add.text(49, 24, status.date, { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted }));
-    root.add(this.add.text(49, 40, status.time, { fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
-    const dateControl = this.add.rectangle(
-      DATE_CONTROL_BOUNDS.x + DATE_CONTROL_BOUNDS.width / 2,
-      DATE_CONTROL_BOUNDS.y + DATE_CONTROL_BOUNDS.height / 2,
-      DATE_CONTROL_BOUNDS.width,
-      DATE_CONTROL_BOUNDS.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    dateControl.on('pointerup', () => {
-      this.calendarOpen = toggleCalendarOverlay(this.calendarOpen);
-      this.calendarMonth = this.calendarOpen
-        ? { year: view.dateTime.year, month: view.dateTime.month }
-        : null;
-      this.render();
-    });
-    root.add(dateControl);
+    root.add(this.add.text(49, 24, status.date, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.muted }));
+    root.add(this.add.text(49, 40, status.time, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    if (interactive) {
+      const dateControl = this.add.rectangle(
+        DATE_CONTROL_BOUNDS.x + DATE_CONTROL_BOUNDS.width / 2,
+        DATE_CONTROL_BOUNDS.y + DATE_CONTROL_BOUNDS.height / 2,
+        DATE_CONTROL_BOUNDS.width,
+        DATE_CONTROL_BOUNDS.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(dateControl, () => {
+        this.calendarOpen = toggleCalendarOverlay(this.calendarOpen);
+        const currentDateTime = this.runtime.getDisplayModel().dateTime;
+        this.calendarMonth = this.calendarOpen
+          ? { year: currentDateTime.year, month: currentDateTime.month }
+          : null;
+        this.render();
+      });
+      root.add(dateControl);
+    }
 
     const modelIconX = STATUS_BAR_MODEL_BASE_BOUNDS.x + 12;
     root.add(createUiIcon(this, 'connected-nodes', modelIconX, 40, 19, UI_THEME.color.textMuted));
@@ -1754,22 +3095,26 @@ export class UIScene extends Phaser.Scene {
         bar.color,
       ));
     });
-    const modelControl = this.add.rectangle(
-      STATUS_BAR_MODEL_BASE_BOUNDS.x + STATUS_BAR_MODEL_BASE_BOUNDS.width / 2,
-      STATUS_BAR_MODEL_BASE_BOUNDS.y + STATUS_BAR_MODEL_BASE_BOUNDS.height / 2,
-      STATUS_BAR_MODEL_BASE_BOUNDS.width,
-      STATUS_BAR_MODEL_BASE_BOUNDS.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    modelControl.on('pointerup', () => this.openTopBarWorkspace('model'));
-    root.add(modelControl);
-    if (isModelStatusDetailsVisible(this.modelStatusInteractionState)) this.renderModelStatusDetails(root, status.model);
+    if (interactive) {
+      const modelControl = this.add.rectangle(
+        STATUS_BAR_MODEL_BASE_BOUNDS.x + STATUS_BAR_MODEL_BASE_BOUNDS.width / 2,
+        STATUS_BAR_MODEL_BASE_BOUNDS.y + STATUS_BAR_MODEL_BASE_BOUNDS.height / 2,
+        STATUS_BAR_MODEL_BASE_BOUNDS.width,
+        STATUS_BAR_MODEL_BASE_BOUNDS.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(modelControl, () => this.openTopBarWorkspace('model'));
+      root.add(modelControl);
+    }
+    if (interactive || isModelStatusDetailsVisible(this.modelStatusInteractionState)) {
+      this.renderModelStatusDetails(root, status.model, interactive);
+    }
 
-    this.renderCustomerStatus(root, statusInput, view.customerDemandHistory);
+    this.renderCustomerStatus(root, statusInput, view.customerDemandHistory, interactive);
 
-    this.renderCashStatus(root, view);
-    this.renderResearchWorkforceMetric(root, statusInput);
+    this.renderCashStatus(root, view, interactive);
+    this.renderResearchWorkforceMetric(root, statusInput, interactive);
 
     const settingsButton = STATUS_BAR_SETTINGS_BUTTON_LAYOUT;
     root.add(new Button(this, settingsButton.x, settingsButton.y, {
@@ -1779,46 +3124,57 @@ export class UIScene extends Phaser.Scene {
       width: settingsButton.size,
       height: settingsButton.size,
       surfaceVisible: false,
+      interactive,
     }));
     root.add(createUiIcon(this, 'settings', settingsButton.x, settingsButton.y, 22, UI_THEME.color.textMuted));
 
-    if (this.calendarOpen) this.renderCalendarOverlay(root, view);
+    if (interactive || this.calendarOpen) this.renderCalendarOverlay(root, view, interactive);
   }
 
-  private renderCashStatus(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+  private renderCashStatus(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, interactive: boolean): void {
     const presentation = createCashStatusPresentation({
       cash: view.cash,
       currentDate: view.dateTime,
       financeHistory: view.financeHistory,
-      nextMonthlyUpkeep: view.economy.nextMonthlyUpkeep,
+      nextScheduledPayment: view.economy.nextScheduledPayment,
       interaction: this.cashStatusInteractionState,
     });
-    const cashDelta = createCashDeltaPresentation(view.financeHistory, view.dateTime);
+    const cashUpkeep = createCashUpkeepPresentation({
+      cash: view.cash,
+      scheduledPaymentTotal: view.economy.nextScheduledPayment.amount.total,
+      daysUntilDue: view.economy.nextScheduledPayment.daysUntilDue,
+      pulseElapsedMilliseconds: this.time.now,
+    });
     const x = STATUS_BAR_METRIC_ICON_X.cash;
     root.add(createUiIcon(this, 'cash', x, 40, 19, UI_THEME.color.textMuted));
     root.add(this.add.text(x + 18, 16, presentation.base.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
     }));
     root.add(this.add.text(x + 18, 29, presentation.base.value, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
-    root.add(this.add.text(x + 18, 48, cashDelta.text, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: CASH_DELTA_COLOR[cashDelta.tone], fontStyle: 'bold',
-    }));
+    this.cashUpkeepText = this.add.text(x + 18, 48, cashUpkeep.text, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.danger, fontStyle: 'bold',
+    }).setAlpha(cashUpkeep.alpha);
+    this.cashUpkeepFlashing = cashUpkeep.flashing;
+    root.add(this.cashUpkeepText);
     const base = STATUS_BAR_CASH_BASE_BOUNDS;
     this.registerTutorialTarget('status:cash', root, base);
-    const baseControl = this.add.rectangle(
-      base.x + base.width / 2,
-      base.y + base.height / 2,
-      base.width,
-      base.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    baseControl.on('pointerup', () => this.openTopBarWorkspace(presentation.workspace));
-    root.add(baseControl);
+    if (interactive) {
+      const baseControl = this.add.rectangle(
+        base.x + base.width / 2,
+        base.y + base.height / 2,
+        base.width,
+        base.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(baseControl, () => this.openTopBarWorkspace(presentation.workspace));
+      root.add(baseControl);
+    }
 
-    if (!presentation.detailsVisible) return;
+    if (!interactive && !presentation.detailsVisible) return;
+    const firstDetailsChildIndex = root.list.length;
     const details = CASH_STATUS_DETAILS_BOUNDS;
     root.add(new OverlaySurface(
       this,
@@ -1826,62 +3182,70 @@ export class UIScene extends Phaser.Scene {
       details.y + details.height / 2,
       details.width,
       details.height,
+      'chrome',
+      interactive,
+      interactive ? (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer) : undefined,
     ));
     root.add(this.add.text(details.x + 16, details.y + 12, presentation.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(this.add.text(
       details.x + 90,
       details.y + 14,
-      `수입 ${presentation.summary.income} · 지출 ${presentation.summary.expense} · 순변동 ${presentation.summary.netChange}`,
-      { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted },
+      GAME_TEXT.workspace.dailyFinanceSummary(presentation.summary.income, presentation.summary.expense, presentation.summary.netChange),
+      { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted },
     ));
 
     const columns = [
-      { id: 'income', title: '오늘 수입', x: details.x + 16, rows: presentation.incomeRows, tone: UI_THEME.text.positive },
-      { id: 'expense', title: '오늘 지출', x: details.x + 194, rows: presentation.expenseRows, tone: UI_THEME.text.danger },
-      { id: 'upkeep', title: '다음 유지비', x: details.x + 372, rows: presentation.upkeep.rows, tone: UI_THEME.text.primary },
+      { id: 'income', title: GAME_TEXT.workspace.todayIncome, x: details.x + 16, rows: presentation.incomeRows, tone: UI_THEME.text.positive },
+      { id: 'expense', title: GAME_TEXT.workspace.todayExpense, x: details.x + 194, rows: presentation.expenseRows, tone: UI_THEME.text.danger },
+      { id: 'upkeep', title: GAME_TEXT.workspace.nextRegularWithdrawal, x: details.x + 372, rows: presentation.upkeep.rows, tone: UI_THEME.text.primary },
     ] as const;
     columns.forEach((column) => {
       root.add(this.add.text(column.x, details.y + 43, column.title, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: column.tone, fontStyle: 'bold',
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: column.tone, fontStyle: 'bold',
       }));
       const rows = column.rows.length === 0
-        ? [{ label: '변동 없음', value: '0 C' }]
+        ? [GAME_TEXT.workspace.noChangeRow]
         : column.rows;
       rows.forEach((row, index) => {
         const y = details.y + 64 + index * 16;
         root.add(this.add.text(column.x, y, row.label, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted,
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted,
         }));
         root.add(this.add.text(column.x + 162, y, row.value, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
         }).setOrigin(1, 0));
       });
       if (column.id !== 'upkeep') return;
-      root.add(this.add.text(column.x, details.y + details.height - 24, `${presentation.upkeep.dateLabel} · 합계`, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted,
+      root.add(this.add.text(column.x, details.y + details.height - 24, GAME_TEXT.workspace.upkeepTotal(presentation.upkeep.dateLabel), {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted,
       }));
       root.add(this.add.text(column.x + 162, details.y + details.height - 24, presentation.upkeep.total, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
       }).setOrigin(1, 0));
     });
-    const detailsControl = this.add.rectangle(
-      details.x + details.width / 2,
-      details.y + details.height / 2,
-      details.width,
-      details.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    detailsControl.on('pointerup', () => this.openTopBarWorkspace(presentation.workspace));
-    root.add(detailsControl);
+    if (interactive) {
+      const detailsControl = this.add.rectangle(
+        details.x + details.width / 2,
+        details.y + details.height / 2,
+        details.width,
+        details.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(detailsControl, () => this.openTopBarWorkspace(presentation.workspace));
+      root.add(detailsControl);
+      this.rememberRuntimeHudConditionalInputs('cash-details', root, firstDetailsChildIndex);
+    }
   }
 
   private renderModelStatusDetails(
     root: Phaser.GameObjects.Container,
     model: ReturnType<typeof createStatusBarPresentation>['model'],
+    interactive: boolean,
   ): void {
+    const firstDetailsChildIndex = root.list.length;
     const details = MODEL_STATUS_DETAILS_BOUNDS;
     root.add(new OverlaySurface(
       this,
@@ -1889,39 +3253,45 @@ export class UIScene extends Phaser.Scene {
       details.y + details.height / 2,
       details.width,
       details.height,
+      'chrome',
+      interactive,
+      interactive ? (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer) : undefined,
     ));
     root.add(this.add.text(details.x + 18, details.y + 14, model.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(this.add.text(details.x + 18, details.y + 35, `${model.primaryLine} · ${model.secondaryLine}`, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
     }));
     const graphLeft = details.x + 84;
     const graphWidth = 238;
     model.bars.forEach((bar, index) => {
       const y = details.y + 70 + index * 24;
       root.add(this.add.text(details.x + 18, y - 6, bar.label, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, fontStyle: 'bold',
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body, fontStyle: 'bold',
       }));
       root.add(this.add.rectangle(graphLeft + graphWidth / 2, y, graphWidth, 12, UI_THEME.color.surface300));
       if (bar.ratio > 0) root.add(this.add.rectangle(graphLeft + graphWidth * bar.ratio / 2, y, graphWidth * bar.ratio, 12, bar.color));
       root.add(this.add.text(details.x + details.width - 18, y - 7, bar.value, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'right',
       }).setOrigin(1, 0));
     });
-    const detailsControl = this.add.rectangle(
-      details.x + details.width / 2,
-      details.y + details.height / 2,
-      details.width,
-      details.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    detailsControl.on('pointerup', () => this.openTopBarWorkspace('model'));
-    root.add(detailsControl);
+    if (interactive) {
+      const detailsControl = this.add.rectangle(
+        details.x + details.width / 2,
+        details.y + details.height / 2,
+        details.width,
+        details.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(detailsControl, () => this.openTopBarWorkspace('model'));
+      root.add(detailsControl);
+      this.rememberRuntimeHudConditionalInputs('model-details', root, firstDetailsChildIndex);
+    }
   }
 
-  private renderTimeControls(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+  private renderTimeControls(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, interactive: boolean): void {
     const chrome = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT);
     const layout = createTimeControlLayout({
       statusBarBottom: chrome.statusBar.bottom,
@@ -1933,11 +3303,20 @@ export class UIScene extends Phaser.Scene {
       width: layout.surface.width,
       height: layout.surface.height,
     });
-    root.add(new OverlaySurface(this, layout.surface.x, layout.surface.y, layout.surface.width, layout.surface.height));
-    this.button(root, layout.stopButton.x, layout.stopButton.y, TIME_STOP_BUTTON_ICON, () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', TIME_STOP_BUTTON_WIDTH, TIME_STOP_BUTTON_HEIGHT);
-    ([1, 2, 3] as const).forEach((speed, index) => {
+    root.add(new OverlaySurface(
+      this,
+      layout.surface.x,
+      layout.surface.y,
+      layout.surface.width,
+      layout.surface.height,
+      'chrome',
+      interactive,
+      interactive ? (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer) : undefined,
+    ));
+    this.button(root, layout.stopButton.x, layout.stopButton.y, TIME_STOP_BUTTON_ICON, () => this.runtime.dispatch({ type: 'time/pause' }), view.speed === 0 ? 'accent' : 'normal', TIME_STOP_BUTTON_WIDTH, TIME_STOP_BUTTON_HEIGHT, true, interactive);
+    STANDARD_RUNNING_GAME_SPEEDS.forEach((speed, index) => {
       const position = layout.speedButtons[index];
-      this.button(root, position.x, position.y, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', TIME_SPEED_BUTTON_WIDTH, TIME_SPEED_BUTTON_HEIGHT);
+      this.button(root, position.x, position.y, `${speed}×`, () => this.runtime.dispatch({ type: 'time/set-speed', speed }), view.speed === speed ? 'accent' : 'normal', TIME_SPEED_BUTTON_WIDTH, TIME_SPEED_BUTTON_HEIGHT, true, interactive);
     });
   }
 
@@ -1945,6 +3324,7 @@ export class UIScene extends Phaser.Scene {
     root: Phaser.GameObjects.Container,
     input: ReturnType<typeof createStatusBarInputFromDisplayModel>,
     hourlyDemandHistory: OfficeGameDisplayModel['customerDemandHistory'],
+    interactive: boolean,
   ): void {
     const presentation = createCustomerStatusPresentation({
       display: input.customers,
@@ -1956,10 +3336,10 @@ export class UIScene extends Phaser.Scene {
     const x = STATUS_BAR_METRIC_ICON_X.customer;
     root.add(createUiIcon(this, 'staff-group', x, 40, 19, UI_THEME.color.textMuted));
     root.add(this.add.text(x + 18, 15, presentation.customer.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
     }));
     root.add(this.add.text(x + 18, 30, presentation.customer.value, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     const usageBar = CUSTOMER_SERVER_USAGE_BAR_LAYOUT;
     root.add(this.add.rectangle(
@@ -1988,24 +3368,27 @@ export class UIScene extends Phaser.Scene {
       root,
       createTutorialCustomerGrowthTarget(base, usageBar),
     );
-    const baseControl = this.add.rectangle(
-      base.x + base.width / 2,
-      base.y + base.height / 2,
-      base.width,
-      base.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    baseControl.on('pointerup', () => {
-      this.customerStatusInteractionState = updateCustomerStatusInteractionState(
-        this.customerStatusInteractionState,
-        { type: 'toggle-details' },
-      );
-      this.render();
-    });
-    root.add(baseControl);
+    if (interactive) {
+      const baseControl = this.add.rectangle(
+        base.x + base.width / 2,
+        base.y + base.height / 2,
+        base.width,
+        base.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(baseControl, () => {
+        this.customerStatusInteractionState = updateCustomerStatusInteractionState(
+          this.customerStatusInteractionState,
+          { type: 'toggle-details' },
+        );
+        this.render();
+      });
+      root.add(baseControl);
+    }
 
-    if (!presentation.details.visible) return;
+    if (!interactive && !presentation.details.visible) return;
+    const firstDetailsChildIndex = root.list.length;
     const details = CUSTOMER_STATUS_DETAILS_BOUNDS;
     root.add(new OverlaySurface(
       this,
@@ -2013,11 +3396,17 @@ export class UIScene extends Phaser.Scene {
       details.y + details.height / 2,
       details.width,
       details.height,
+      'chrome',
+      interactive,
+      interactive ? (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer) : undefined,
     ));
     root.add(this.add.text(details.x + 16, details.y + 12, presentation.details.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
-    this.renderCustomerDemandChart(root, presentation.details.chart, presentation.details.summary, details);
+    this.renderCustomerDemandChart(root, presentation.details.chart, presentation.details.summary, details, interactive);
+    if (interactive) {
+      this.rememberRuntimeHudConditionalInputs('customer-details', root, firstDetailsChildIndex);
+    }
   }
 
   private renderCustomerDemandChart(
@@ -2025,6 +3414,7 @@ export class UIScene extends Phaser.Scene {
     chart: CustomerDemandChartPresentation,
     summary: { readonly revenue: string; readonly trust: string; readonly overload: string },
     details: typeof CUSTOMER_STATUS_DETAILS_BOUNDS,
+    interactive: boolean,
   ): void {
     const legendStartX = details.x + 120;
     chart.legend.forEach((item, index) => {
@@ -2038,7 +3428,7 @@ export class UIScene extends Phaser.Scene {
       }
       root.add(symbol);
       root.add(this.add.text(x + 21, details.y + 15, item.label, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted,
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted,
       }));
     });
 
@@ -2062,17 +3452,17 @@ export class UIScene extends Phaser.Scene {
       graphics.lineStyle(1, UI_THEME.color.line, tick === 0 ? 0.55 : 0.3)
         .lineBetween(plotLeft, y, plotRight, y);
       root.add(this.add.text(plotLeft - 8, y, formatCustomerDemandAxisValue(tick), {
-        fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: UI_THEME.text.muted, align: 'right',
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '8px', color: UI_THEME.text.muted, align: 'right',
       }).setOrigin(1, 0.5));
     });
     root.add(graphics);
     root.add(this.add.text(details.x + 12, plotTop - 2, chart.yAxis.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: UI_THEME.text.muted,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '8px', color: UI_THEME.text.muted,
     }).setOrigin(0, 1));
 
     if (chart.points.length === 0) {
-      root.add(this.add.text(plotLeft + plotWidth / 2, plotTop + plotHeight / 2, '시간별 수요 데이터가 아직 없습니다', {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.muted,
+      root.add(this.add.text(plotLeft + plotWidth / 2, plotTop + plotHeight / 2, GAME_TEXT.workspace.noHourlyDemandData, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.muted,
       }).setOrigin(0.5));
       return;
     }
@@ -2088,15 +3478,24 @@ export class UIScene extends Phaser.Scene {
       anchorX: number,
       anchorY: number,
     ) => {
-      target.setInteractive({ cursor: 'help' });
-      target.on('pointerover', () => {
-        activeTooltip?.destroy(true);
-        activeTooltip = this.createCustomerDemandChartTooltip(root, point, series, anchorX, anchorY, details);
-      });
-      target.on('pointerout', () => {
-        activeTooltip?.destroy(true);
-        activeTooltip = null;
-      });
+      if (interactive) {
+        target.setInteractive({ cursor: 'help' });
+        this.runtimeHudVolatileInputs.set(target, {
+          condition: 'customer-details',
+          onDisable: () => {
+            activeTooltip?.destroy(true);
+            activeTooltip = null;
+          },
+        });
+        target.on('pointerover', () => {
+          activeTooltip?.destroy(true);
+          activeTooltip = this.createCustomerDemandChartTooltip(root, point, series, anchorX, anchorY, details);
+        });
+        target.on('pointerout', () => {
+          activeTooltip?.destroy(true);
+          activeTooltip = null;
+        });
+      }
     };
 
     chart.points.forEach((point) => {
@@ -2146,7 +3545,7 @@ export class UIScene extends Phaser.Scene {
       const point = chart.points[index];
       if (point === undefined) return;
       root.add(this.add.text(pointX(point.xRatio), plotBottom + 8, point.xAxisLabel, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: UI_THEME.text.muted,
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '8px', color: UI_THEME.text.muted,
       }).setOrigin(0.5, 0));
     });
     root.add(this.add.text(details.x + details.width - 16, details.y + details.height - 17, [
@@ -2154,7 +3553,7 @@ export class UIScene extends Phaser.Scene {
       summary.trust,
       summary.overload,
     ].join('  ·  '), {
-      fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: UI_THEME.text.muted, align: 'right',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '8px', color: UI_THEME.text.muted, align: 'right',
     }).setOrigin(1, 0.5));
   }
 
@@ -2177,87 +3576,106 @@ export class UIScene extends Phaser.Scene {
     surface.lineStyle(1, presentation.color, 0.9).strokeRoundedRect(x, y, width, height, 8);
     tooltip.add(surface);
     tooltip.add(this.add.text(x + 10, y + 7, presentation.dateTimeLabel, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: UI_THEME.text.mutedDark,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '8px', color: UI_THEME.text.mutedDark,
     }));
     tooltip.add(this.add.text(x + 10, y + 23, presentation.seriesLabel, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: toCssColor(presentation.color), fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: toCssColor(presentation.color), fontStyle: 'bold',
     }));
     tooltip.add(this.add.text(x + width - 10, y + 23, presentation.valueLabel, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.onDark, fontStyle: 'bold', align: 'right',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.onDark, fontStyle: 'bold', align: 'right',
     }).setOrigin(1, 0));
-    root.add(tooltip);
+    (this.runtimeHudTooltipRoot ?? root).add(tooltip);
     return tooltip;
   }
 
   private renderResearchWorkforceMetric(
     root: Phaser.GameObjects.Container,
     input: ReturnType<typeof createStatusBarInputFromDisplayModel>,
+    interactive: boolean,
   ): void {
     const presentation = createResearchWorkforceMetricPresentation({
       totalResearchPower: input.totalResearchPower,
-      researcherCount: input.researcherCount,
-      hiringCapacity: input.hiringCapacity,
-      interaction: this.researchWorkforceMetricState,
+      activeResearch: input.activeResearch,
     });
     const x = STATUS_BAR_METRIC_ICON_X['research-workforce'];
     root.add(createUiIcon(this, presentation.base.icon, x, 40, 19, UI_THEME.color.primary600));
-    root.add(this.add.text(x + 18, 23, presentation.base.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
-    }));
-    root.add(this.add.text(x + 18, 38, presentation.base.value, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.primary, fontStyle: 'bold',
-    }));
-    const baseControl = this.add.rectangle(
-      RESEARCH_WORKFORCE_BASE_BOUNDS.x + RESEARCH_WORKFORCE_BASE_BOUNDS.width / 2,
-      RESEARCH_WORKFORCE_BASE_BOUNDS.y + RESEARCH_WORKFORCE_BASE_BOUNDS.height / 2,
-      RESEARCH_WORKFORCE_BASE_BOUNDS.width,
-      RESEARCH_WORKFORCE_BASE_BOUNDS.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    baseControl.on('pointerup', () => this.openTopBarWorkspace(presentation.base.workspace));
-    root.add(baseControl);
-
-    if (!presentation.researcherPopover.visible) return;
-    const popover = RESEARCHER_POPOVER_BOUNDS;
-    root.add(new OverlaySurface(
-      this,
-      popover.x + popover.width / 2,
-      popover.y + popover.height / 2,
-      popover.width,
-      popover.height,
-    ));
-    root.add(createUiIcon(this, presentation.researcherPopover.icon, popover.x + 24, popover.y + 31, 19, UI_THEME.color.textMuted));
-    root.add(this.add.text(popover.x + 43, popover.y + 13, presentation.researcherPopover.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
-    }));
-    root.add(this.add.text(popover.x + 43, popover.y + 31, presentation.researcherPopover.value, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.strong, fontStyle: 'bold',
-    }));
-    const popoverControl = this.add.rectangle(
-      popover.x + popover.width / 2,
-      popover.y + popover.height / 2,
-      popover.width,
-      popover.height,
-      0x000000,
-      0.001,
-    ).setInteractive({ useHandCursor: true });
-    popoverControl.on('pointerup', () => this.openTopBarWorkspace(presentation.researcherPopover.workspace));
-    root.add(popoverControl);
+    if (presentation.progress === null) {
+      root.add(this.add.text(x + 18, 23, presentation.base.topLine, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
+      }));
+      root.add(this.add.text(x + 18, 38, presentation.base.bottomLine, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.primary, fontStyle: 'bold',
+      }));
+    } else {
+      root.add(this.add.text(x + 18, ACTIVE_RESEARCH_TEXT_LAYOUT.topY, presentation.base.topLine, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '11px',
+        color: UI_THEME.text.primary,
+        fontStyle: 'bold',
+        fixedWidth: RESEARCH_PROGRESS_BAR_LAYOUT.width - ACTIVE_RESEARCH_TEXT_LAYOUT.percentReservedWidth,
+        maxLines: 1,
+      }));
+      root.add(this.add.text(x + 18, ACTIVE_RESEARCH_TEXT_LAYOUT.bottomY, presentation.base.bottomLine, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '11px',
+        color: UI_THEME.text.strong,
+        fontStyle: 'bold',
+        fixedWidth: RESEARCH_PROGRESS_BAR_LAYOUT.width,
+        maxLines: 1,
+      }));
+      root.add(this.add.text(
+        RESEARCH_PROGRESS_BAR_LAYOUT.left + RESEARCH_PROGRESS_BAR_LAYOUT.width,
+        ACTIVE_RESEARCH_TEXT_LAYOUT.topY,
+        presentation.progress.percentLabel,
+        { fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.muted, align: 'right' },
+      ).setOrigin(1, 0));
+      root.add(this.add.rectangle(
+        RESEARCH_PROGRESS_BAR_LAYOUT.left + RESEARCH_PROGRESS_BAR_LAYOUT.width / 2,
+        RESEARCH_PROGRESS_BAR_LAYOUT.centerY,
+        RESEARCH_PROGRESS_BAR_LAYOUT.width,
+        RESEARCH_PROGRESS_BAR_LAYOUT.height,
+        UI_THEME.color.surface300,
+      ));
+      if (presentation.progress.ratio > 0) {
+        const fillWidth = RESEARCH_PROGRESS_BAR_LAYOUT.width * presentation.progress.ratio;
+        root.add(this.add.rectangle(
+          RESEARCH_PROGRESS_BAR_LAYOUT.left + fillWidth / 2,
+          RESEARCH_PROGRESS_BAR_LAYOUT.centerY,
+          fillWidth,
+          RESEARCH_PROGRESS_BAR_LAYOUT.height,
+          UI_THEME.color.primary600,
+        ));
+      }
+    }
+    if (interactive) {
+      const baseControl = this.add.rectangle(
+        RESEARCH_WORKFORCE_BASE_BOUNDS.x + RESEARCH_WORKFORCE_BASE_BOUNDS.width / 2,
+        RESEARCH_WORKFORCE_BASE_BOUNDS.y + RESEARCH_WORKFORCE_BASE_BOUNDS.height / 2,
+        RESEARCH_WORKFORCE_BASE_BOUNDS.width,
+        RESEARCH_WORKFORCE_BASE_BOUNDS.height,
+        0x000000,
+        0.001,
+      ).setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(baseControl, () => this.openTopBarWorkspace(presentation.base.workspace));
+      root.add(baseControl);
+    }
   }
 
   private openTopBarWorkspace(workspace: ManagementTab): void {
     this.calendarOpen = false;
     this.researcherSeatPopupItemId = null;
+    this.researcherSeatPopupFailure = null;
+    this.closeServerRackPopup(false);
+    this.prepareWorkspaceOpen();
     this.workspaceOpen = true;
     this.tab = workspace;
     this.managementScroll = 0;
-    this.researchWorkforceMetricState = createResearchWorkforceMetricState();
     this.cashStatusInteractionState = createCashStatusInteractionState();
     this.render();
   }
 
-  private renderCalendarOverlay(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
+  private renderCalendarOverlay(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, interactive: boolean): void {
+    const firstCalendarChildIndex = root.list.length;
     const overlay = CALENDAR_OVERLAY_LAYOUT;
     const displayedMonth = this.calendarMonth ?? { year: view.dateTime.year, month: view.dateTime.month };
     const calendar = createCalendarOverlayPresentation({
@@ -2265,10 +3683,7 @@ export class UIScene extends Phaser.Scene {
       displayedMonth,
       economy: view.economy,
       financeHistory: view.financeHistory,
-      loanProductsById: Object.fromEntries(view.economy.loanTemplates.map((product) => [product.id, {
-        label: product.label,
-        termMonths: product.termMonths,
-      }])),
+      loanProductsById: createCalendarLoanProductsById(view.economy.loanTemplates),
       publicDemandEvents: view.demandEvents.history,
     });
     const header = getCalendarOverlayHeader(calendar.titleLabel);
@@ -2280,15 +3695,18 @@ export class UIScene extends Phaser.Scene {
       overlay.y + overlay.height / 2,
       overlay.width,
       overlay.height,
+      'chrome',
+      interactive,
+      interactive ? (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer) : undefined,
     ));
     root.add(this.add.text(layout.titleX, layout.titleY, header.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '16px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '16px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
 
     calendar.weekdayLabels.forEach((label, column) => {
       const x = layout.gridX + column * layout.cellWidth + layout.cellWidth / 2;
       root.add(this.add.text(x, layout.weekdayY, label, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: column === 0 ? UI_THEME.text.danger : UI_THEME.text.muted, fontStyle: 'bold',
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: column === 0 ? UI_THEME.text.danger : UI_THEME.text.muted, fontStyle: 'bold',
       }).setOrigin(0.5));
     });
 
@@ -2308,7 +3726,7 @@ export class UIScene extends Phaser.Scene {
           ));
         }
         root.add(this.add.text(cellX + layout.cellWidth / 2, layout.dayTextY(row), String(cell.day), {
-          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: cell.isToday ? UI_THEME.text.primary : UI_THEME.text.body, fontStyle: cell.isToday ? 'bold' : 'normal',
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: cell.isToday ? UI_THEME.text.primary : UI_THEME.text.body, fontStyle: cell.isToday ? 'bold' : 'normal',
         }).setOrigin(0.5));
         cell.events.forEach((event, eventIndex) => {
           root.add(this.add.circle(
@@ -2333,71 +3751,46 @@ export class UIScene extends Phaser.Scene {
       const y = layout.legendY;
       root.add(this.add.circle(x, y, 3, CALENDAR_EVENT_COLOR[item.kind], 1));
       root.add(this.add.text(x + 8, y, item.label, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.body,
       }).setOrigin(0, 0.5));
     });
 
-    root.add(new WorkspaceActionButton(this, layout.previousMonthX, layout.navigationY, {
+    const previousMonthButton = new WorkspaceActionButton(this, layout.previousMonthX, layout.navigationY, {
       label: GAME_TEXT.calendar.previousMonth,
       width: 132,
       height: 28,
       tone: 'ghost',
+      interactive,
       onClick: () => {
-        this.calendarMonth = moveCalendarMonth(displayedMonth, -1);
+        const currentDateTime = this.runtime.getDisplayModel().dateTime;
+        this.calendarMonth = moveCalendarMonth(
+          this.calendarMonth ?? { year: currentDateTime.year, month: currentDateTime.month },
+          -1,
+        );
         this.render();
       },
-    }));
-    root.add(new WorkspaceActionButton(this, layout.nextMonthX, layout.navigationY, {
+    });
+    const nextMonthButton = new WorkspaceActionButton(this, layout.nextMonthX, layout.navigationY, {
       label: GAME_TEXT.calendar.nextMonth,
       width: 132,
       height: 28,
       tone: 'ghost',
+      interactive,
       onClick: () => {
-        this.calendarMonth = moveCalendarMonth(displayedMonth, 1);
+        const currentDateTime = this.runtime.getDisplayModel().dateTime;
+        this.calendarMonth = moveCalendarMonth(
+          this.calendarMonth ?? { year: currentDateTime.year, month: currentDateTime.month },
+          1,
+        );
         this.render();
       },
-    }));
-  }
-
-  private renderBottomDock(root: Phaser.GameObjects.Container): void {
-    const chrome = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT);
-    const layout = chrome.bottomDock;
-    const activeMenu = getPrimaryMenuForManagementTab(this.tab);
-    const surface = getBottomDockSurfaceLayout(chrome, this.workspaceOpen, activeMenu);
-    if (surface !== null) {
-      root.add(new OverlaySurface(
-        this,
-        surface.x + surface.width / 2,
-        surface.y + surface.height / 2,
-        surface.width,
-        surface.height,
-        'workspace',
-      ));
-    }
-    const { diameter, gap } = BOTTOM_DOCK_BUTTON_LAYOUT;
-    const groupWidth = BOTTOM_MENU_ITEMS.length * diameter + (BOTTOM_MENU_ITEMS.length - 1) * gap;
-    BOTTOM_MENU_ITEMS.forEach((item, index) => {
-      const x = layout.x + (layout.width - groupWidth) / 2 + diameter * (index + 0.5) + gap * index;
-      if (item.id === 'facility') {
-        this.registerTutorialTarget(`menu:${item.id}`, root, {
-          x: x - diameter / 2,
-          y: layout.y + (layout.height - diameter) / 2,
-          width: diameter,
-          height: diameter,
-        });
-      }
-      root.add(new DockButton(
-        this,
-        x,
-        layout.y + layout.height / 2,
-        diameter,
-        diameter,
-        item,
-        this.workspaceOpen && item.id === activeMenu,
-        () => this.togglePrimaryMenu(item.id),
-        'icon-only-circle',
-      ));
     });
+    root.add([previousMonthButton, nextMonthButton]);
+    if (interactive) {
+      this.runtimeHudVolatileInputs.set(previousMonthButton, { condition: 'calendar' });
+      this.runtimeHudVolatileInputs.set(nextMonthButton, { condition: 'calendar' });
+      this.rememberRuntimeHudConditionalInputs('calendar', root, firstCalendarChildIndex);
+    }
   }
 
   private renderFacilitySelector(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
@@ -2419,18 +3812,156 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  private renderWorkspaceBackdrop(root: Phaser.GameObjects.Container): void {
+    const backdrop = this.add.rectangle(
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2,
+      GAME_WIDTH,
+      GAME_HEIGHT,
+      UI_THEME.color.chrome950,
+      WORKSPACE_BACKDROP_ALPHA,
+    ).setInteractive({ useHandCursor: false });
+    backdrop.on('pointerup', () => this.requestWorkspaceClose());
+    root.add(backdrop);
+  }
+
+  private stopWorkspaceMotion(discardCloseCallbacks: boolean): void {
+    this.workspaceMotionTween?.stop();
+    this.workspaceMotionTween = undefined;
+    this.workspaceMotion.detach(this.workspaceVisualRoot);
+    this.workspaceMotion.cancel();
+    this.clearWorkspaceMotionInputBlocker();
+    this.workspaceMotionFollowers.length = 0;
+    if (discardCloseCallbacks) this.workspaceCloseCallbacks.length = 0;
+  }
+
+  private closeWorkspaceImmediately(): void {
+    this.stopWorkspaceMotion(true);
+    this.workspaceOpen = false;
+    this.lastRenderedWorkspaceOpen = false;
+  }
+
+  private prepareWorkspaceOpen(): void {
+    if (this.workspaceMotion.activeMode !== 'exit') return;
+    this.workspaceCloseCallbacks.length = 0;
+    this.startWorkspaceMotion('enter', true);
+  }
+
+  private renderAfterWorkspaceClose(): void {
+    if (this.workspaceOpen) {
+      this.requestWorkspaceClose();
+      return;
+    }
+    this.render();
+  }
+
+  private startWorkspaceMotion(mode: 'enter' | 'exit', preserveOpenness = false): void {
+    this.workspaceMotionTween?.stop();
+    this.cancelWorkspaceCanvasGestures();
+    const run = this.workspaceMotion.begin(mode, { preserveOpenness });
+    this.ensureWorkspaceMotionInputBlocker();
+    this.workspaceMotionTween = this.tweens.add({
+      targets: run.progress,
+      value: run.to,
+      duration: run.durationMs,
+      ease: run.ease,
+      onUpdate: () => this.workspaceMotion.update(run.token, run.progress.value),
+      onComplete: () => this.completeWorkspaceMotion(run),
+    });
+  }
+
+  private cancelWorkspaceCanvasGestures(): void {
+    this.researchCanvasDrag = null;
+    this.modelCanvasDrag = null;
+    this.modelConnectionDrag = null;
+  }
+
+  private completeWorkspaceMotion(run: WorkspaceMotionRun): void {
+    const result = this.workspaceMotion.complete(run.token);
+    if (result === null) return;
+    this.workspaceMotionTween = undefined;
+    this.clearWorkspaceMotionInputBlocker();
+    if (result === 'entered') return;
+    this.workspaceOpen = false;
+    const callbacks = this.workspaceCloseCallbacks.splice(0);
+    callbacks.forEach((callback) => callback());
+    this.render();
+  }
+
+  private ensureWorkspaceMotionInputBlocker(): void {
+    if (this.workspaceMotionInputBlocker?.active === true || this.root === undefined) return;
+    const blocker = this.add.rectangle(
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2,
+      GAME_WIDTH,
+      GAME_HEIGHT,
+      0x000000,
+      0.001,
+    ).setInteractive({ useHandCursor: false });
+    const stopBlockerInput = (...args: unknown[]): void => {
+      const event = args.at(-1) as { stopPropagation?: () => void } | undefined;
+      event?.stopPropagation?.();
+    };
+    blocker.on('pointerdown', stopBlockerInput);
+    blocker.on('pointerup', stopBlockerInput);
+    blocker.on('pointermove', stopBlockerInput);
+    this.workspaceMotionInputBlocker = blocker;
+    this.root.add(blocker);
+  }
+
+  private clearWorkspaceMotionInputBlocker(): void {
+    this.workspaceMotionInputBlocker?.destroy();
+    this.workspaceMotionInputBlocker = undefined;
+  }
+
+  private requestWorkspaceClose(afterClose?: () => void): void {
+    if (afterClose !== undefined) this.workspaceCloseCallbacks.push(afterClose);
+    if (!this.workspaceOpen) {
+      const callbacks = this.workspaceCloseCallbacks.splice(0);
+      callbacks.forEach((callback) => callback());
+      return;
+    }
+    if (this.workspaceMotion.activeMode === 'exit') return;
+    if (this.workspaceVisualRoot === undefined) {
+      this.workspaceOpen = false;
+      const callbacks = this.workspaceCloseCallbacks.splice(0);
+      callbacks.forEach((callback) => callback());
+      this.render();
+      return;
+    }
+    this.startWorkspaceMotion('exit');
+  }
+
   private renderLeftRail(root: Phaser.GameObjects.Container): void {
     const layout = getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT).leftRail;
-    root.add(new OverlaySurface(this, layout.x + layout.width / 2, layout.y + layout.height / 2, layout.width, layout.height));
+    root.add(new OverlaySurface(
+      this,
+      layout.x + layout.width / 2,
+      layout.y + layout.height / 2,
+      layout.width,
+      layout.height,
+      'chrome',
+      true,
+      (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer),
+    ));
+    root.add(getLeftRailSeparatorLayouts(layout).map((separator) => this.add.rectangle(
+      separator.x + separator.width / 2,
+      separator.y,
+      separator.width,
+      separator.height,
+      UI_THEME.color.surface300,
+      1,
+    )));
     const activeMenu = getPrimaryMenuForManagementTab(this.tab);
     LEFT_MENU_ITEMS.forEach((item, index) => {
-      const centerY = layout.y + LEFT_RAIL_BUTTON_LAYOUT.topPadding + LEFT_RAIL_BUTTON_LAYOUT.buttonHeight / 2 + LEFT_RAIL_BUTTON_LAYOUT.step * index;
-      if (item.id === 'research' || item.id === 'model' || item.id === 'staff') {
+      const menuLayout = getLeftRailMenuItemLayout(layout.y, index);
+      const centerY = menuLayout.buttonCenterY;
+      if (item.id === 'research' || item.id === 'model' || item.id === 'facility') {
         this.registerTutorialTarget(`menu:${item.id}`, root, {
           x: layout.x + LEFT_RAIL_BUTTON_LAYOUT.horizontalInset,
-          y: centerY - LEFT_RAIL_BUTTON_LAYOUT.buttonHeight / 2,
+          y: menuLayout.interaction.top,
           width: layout.width - LEFT_RAIL_BUTTON_LAYOUT.horizontalInset * 2,
-          height: LEFT_RAIL_BUTTON_LAYOUT.buttonHeight,
+          height: menuLayout.interaction.height,
         });
       }
       root.add(new DockButton(
@@ -2448,12 +3979,13 @@ export class UIScene extends Phaser.Scene {
 
   private togglePrimaryMenu(menu: Parameters<typeof getWorkspaceTransition>[2]): void {
     this.researcherSeatPopupItemId = null;
-    this.serverRackPopupItemId = null;
-    this.movingServerItemId = null;
+    this.researcherSeatPopupFailure = null;
+    this.closeServerRackPopup(false);
     const tutorial = this.runtime.getDisplayModel().tutorial;
     if (tutorial.status === 'active' && tutorial.step === 'open-office-overview' && menu === 'facility') {
       const result = this.runtime.dispatch({ type: 'tutorial/open-office-overview' });
       if (result.accepted) {
+        this.prepareWorkspaceOpen();
         this.workspaceOpen = true;
         this.tab = 'facility';
         this.managementScroll = 0;
@@ -2461,16 +3993,30 @@ export class UIScene extends Phaser.Scene {
       }
       return;
     }
-    const transition = getWorkspaceTransition(getPrimaryMenuForManagementTab(this.tab), this.workspaceOpen, menu);
-    this.workspaceOpen = transition.open;
+    const transition = getWorkspaceTransition(
+      getPrimaryMenuForManagementTab(this.tab),
+      this.workspaceOpen && this.workspaceMotion.activeMode !== 'exit',
+      menu,
+    );
+    if (!transition.open) {
+      this.requestWorkspaceClose();
+      return;
+    }
+    this.prepareWorkspaceOpen();
+    this.workspaceOpen = true;
     this.tab = transition.tab;
     this.managementScroll = transition.managementScroll;
     this.render();
   }
 
   private ensureResearchCanvasPan(
-    layout: { readonly contentWidth: number; readonly contentHeight: number },
+    layout: {
+      readonly contentWidth: number;
+      readonly contentHeight: number;
+      readonly nodes: readonly { readonly id: string; readonly x: number; readonly y: number }[];
+    },
     viewport: { readonly width: number; readonly height: number },
+    initialFocusId?: string,
   ): void {
     this.researchCanvasLayoutSize = { width: layout.contentWidth, height: layout.contentHeight };
     const content = {
@@ -2478,26 +4024,38 @@ export class UIScene extends Phaser.Scene {
       height: layout.contentHeight * this.researchZoom,
     };
     this.researchCanvasContentSize = content;
-    this.researchPan = this.researchPanInitialized
-      ? moveResearchCanvasPan(this.researchPan, { x: 0, y: 0 }, content, viewport)
-      : getCenteredResearchCanvasPan(content, viewport);
+    this.researchPan = resolveResearchCanvasViewPan(
+      this.researchPanInitialized ? this.researchPan : null,
+      layout.nodes.find((node) => node.id === initialFocusId),
+      this.researchZoom,
+      this.researchCanvasLayoutSize,
+      viewport,
+    );
     this.researchPanInitialized = true;
   }
 
   private beginResearchCanvasPan(pointer: Phaser.Input.Pointer, event: { stopPropagation(): void }): void {
     if (!pointer.leftButtonDown()) return;
     event.stopPropagation();
+    this.input.stopPropagation();
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-    this.researchCanvasDrag = { pointerId: pointer.id, lastX: logicalPointer.x, lastY: logicalPointer.y };
+    this.researchCanvasDrag = { pointerId: pointer.id, downTime: pointer.downTime, lastX: logicalPointer.x, lastY: logicalPointer.y };
     this.render(true);
   }
 
   private handleResearchCanvasPointerMove(pointer: Phaser.Input.Pointer): void {
+    if (this.workspaceMotion.activeMode !== null) return;
     const drag = this.researchCanvasDrag;
-    if (drag === null || pointer.id !== drag.pointerId || !pointer.primaryDown || !this.workspaceOpen || this.tab !== 'research') return;
+    if (drag === null || pointer.id !== drag.pointerId) return;
+    if (pointer.downTime !== drag.downTime) {
+      this.researchCanvasDrag = null;
+      return;
+    }
+    this.input.stopPropagation();
+    if (!pointer.primaryDown || !this.workspaceOpen || this.tab !== 'research') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     const delta = { x: logicalPointer.x - drag.lastX, y: logicalPointer.y - drag.lastY };
-    this.researchCanvasDrag = { pointerId: drag.pointerId, lastX: logicalPointer.x, lastY: logicalPointer.y };
+    this.researchCanvasDrag = { ...drag, lastX: logicalPointer.x, lastY: logicalPointer.y };
     if (delta.x === 0 && delta.y === 0) return;
     const viewport = this.getResearchTreeViewport();
     const nextPan = moveResearchCanvasPan(this.researchPan, delta, this.researchCanvasContentSize, viewport);
@@ -2506,37 +4064,8 @@ export class UIScene extends Phaser.Scene {
     this.render(true);
   }
 
-  private handleResearchWorkforcePointerMove(pointer: Phaser.Input.Pointer): void {
-    if (this.endingActive || this.pauseMenu !== 'closed') return;
-    const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-    const currentPresentation = createResearchWorkforceMetricPresentation({
-      totalResearchPower: 0,
-      researcherCount: 0,
-      hiringCapacity: 0,
-      interaction: this.researchWorkforceMetricState,
-    });
-    const targets = getResearchWorkforceMetricPointerTargets(logicalPointer, {
-      base: RESEARCH_WORKFORCE_BASE_BOUNDS,
-      popover: RESEARCHER_POPOVER_BOUNDS,
-    }, currentPresentation.researcherPopover.visible);
-    if (
-      targets.baseHovered === this.researchWorkforceMetricState.baseHovered
-      && targets.researcherPopoverHovered === this.researchWorkforceMetricState.researcherPopoverHovered
-    ) return;
-    let next = updateResearchWorkforceMetricState(this.researchWorkforceMetricState, {
-      type: targets.baseHovered ? 'hover-enter' : 'hover-leave',
-      target: 'base',
-    });
-    next = updateResearchWorkforceMetricState(next, {
-      type: targets.researcherPopoverHovered ? 'hover-enter' : 'hover-leave',
-      target: 'researcher-popover',
-    });
-    this.researchWorkforceMetricState = next;
-    this.render();
-  }
-
   private handleModelStatusPointerMove(pointer: Phaser.Input.Pointer): void {
-    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    if (this.workspaceMotion.activeMode !== null || this.endingActive || this.pauseMenu !== 'closed') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     const targets = getModelStatusPointerTargets(logicalPointer, {
       base: STATUS_BAR_MODEL_BASE_BOUNDS,
@@ -2551,7 +4080,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   private handleCashStatusPointerMove(pointer: Phaser.Input.Pointer): void {
-    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    if (this.workspaceMotion.activeMode !== null || this.endingActive || this.pauseMenu !== 'closed') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     const targets = getCashStatusPointerTargets(logicalPointer, {
       base: STATUS_BAR_CASH_BASE_BOUNDS,
@@ -2574,7 +4103,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   private handleCustomerStatusPointerMove(pointer: Phaser.Input.Pointer): void {
-    if (this.endingActive || this.pauseMenu !== 'closed') return;
+    if (this.workspaceMotion.activeMode !== null || this.endingActive || this.pauseMenu !== 'closed') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     const targets = getCustomerStatusPointerTargets(logicalPointer, {
       base: STATUS_BAR_CUSTOMER_BASE_BOUNDS,
@@ -2596,18 +4125,34 @@ export class UIScene extends Phaser.Scene {
     this.render();
   }
 
-  private handleResearchCanvasPointerUp(pointer: Phaser.Input.Pointer): void {
-    if (this.researchCanvasDrag?.pointerId !== pointer.id) return;
+  private releaseResearchCanvasPointer(pointer: Phaser.Input.Pointer): boolean {
+    if (this.researchCanvasDrag?.pointerId !== pointer.id) return false;
+    if (this.researchCanvasDrag.downTime !== pointer.downTime) {
+      this.researchCanvasDrag = null;
+      return false;
+    }
+    this.input.stopPropagation();
     this.researchCanvasDrag = null;
-    this.render(true);
+    return true;
+  }
+
+  private cancelResearchCanvasPointer(claim: PointerPressClaim): boolean {
+    if (
+      this.researchCanvasDrag?.pointerId !== claim.id
+      || this.researchCanvasDrag.downTime !== claim.downTime
+    ) return false;
+    this.researchCanvasDrag = null;
+    return true;
   }
 
   private beginModelCanvasPan(pointer: Phaser.Input.Pointer, event: { stopPropagation(): void }): void {
     if (!pointer.leftButtonDown()) return;
     event.stopPropagation();
+    this.input.stopPropagation();
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     this.modelCanvasDrag = {
       pointerId: pointer.id,
+      downTime: pointer.downTime,
       startX: logicalPointer.x,
       startY: logicalPointer.y,
       lastX: logicalPointer.x,
@@ -2620,22 +4165,34 @@ export class UIScene extends Phaser.Scene {
   private beginModelConnectionDrag(nodeId: string, pointer: Phaser.Input.Pointer, event: { stopPropagation(): void }): void {
     if (!pointer.leftButtonDown()) return;
     event.stopPropagation();
+    this.input.stopPropagation();
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-    this.modelConnectionDrag = { pointerId: pointer.id, nodeId, currentX: logicalPointer.x, currentY: logicalPointer.y };
+    this.modelConnectionDrag = { pointerId: pointer.id, downTime: pointer.downTime, nodeId, currentX: logicalPointer.x, currentY: logicalPointer.y };
     this.render(true);
   }
 
   private handleModelCanvasPointerMove(pointer: Phaser.Input.Pointer): void {
+    if (this.workspaceMotion.activeMode !== null) return;
+    const connectionOwnsPointer = this.modelConnectionDrag?.pointerId === pointer.id
+      && this.modelConnectionDrag.downTime === pointer.downTime;
+    const canvasOwnsPointer = this.modelCanvasDrag?.pointerId === pointer.id
+      && this.modelCanvasDrag.downTime === pointer.downTime;
+    if (!connectionOwnsPointer && !canvasOwnsPointer) {
+      if (this.modelConnectionDrag?.pointerId === pointer.id) this.modelConnectionDrag = null;
+      if (this.modelCanvasDrag?.pointerId === pointer.id) this.modelCanvasDrag = null;
+      return;
+    }
+    this.input.stopPropagation();
     if (!this.workspaceOpen || this.tab !== 'model') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-    if (this.modelConnectionDrag?.pointerId === pointer.id && pointer.primaryDown) {
+    if (connectionOwnsPointer && this.modelConnectionDrag !== null && pointer.primaryDown) {
       if (logicalPointer.x === this.modelConnectionDrag.currentX && logicalPointer.y === this.modelConnectionDrag.currentY) return;
       this.modelConnectionDrag = { ...this.modelConnectionDrag, currentX: logicalPointer.x, currentY: logicalPointer.y };
       this.render(true);
       return;
     }
     const drag = this.modelCanvasDrag;
-    if (drag === null || pointer.id !== drag.pointerId || !pointer.primaryDown || this.modelCanvasViewport === null) return;
+    if (!canvasOwnsPointer || drag === null || !pointer.primaryDown || this.modelCanvasViewport === null) return;
     if (!drag.moved && isModelGraphCanvasClick(
       { x: drag.startX, y: drag.startY },
       logicalPointer,
@@ -2647,22 +4204,33 @@ export class UIScene extends Phaser.Scene {
     this.render(true);
   }
 
-  private handleModelCanvasPointerUp(pointer: Phaser.Input.Pointer): void {
+  private releaseModelCanvasPointer(pointer: Phaser.Input.Pointer): boolean {
     let changed = false;
-    if (this.modelConnectionDrag?.pointerId === pointer.id) {
+    const connectionOwnsPointer = this.modelConnectionDrag?.pointerId === pointer.id
+      && this.modelConnectionDrag.downTime === pointer.downTime;
+    const canvasOwnsPointer = this.modelCanvasDrag?.pointerId === pointer.id
+      && this.modelCanvasDrag.downTime === pointer.downTime;
+    if (!connectionOwnsPointer && this.modelConnectionDrag?.pointerId === pointer.id) this.modelConnectionDrag = null;
+    if (!canvasOwnsPointer && this.modelCanvasDrag?.pointerId === pointer.id) this.modelCanvasDrag = null;
+    if (!connectionOwnsPointer && !canvasOwnsPointer) return false;
+    this.input.stopPropagation();
+    if (connectionOwnsPointer && this.modelConnectionDrag !== null) {
       const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
       const view = this.runtime.getDisplayModel();
-      const node = view.model.editing.subBlocks.find((candidate) => candidate.nodeId === this.modelConnectionDrag?.nodeId);
-      const target = node === undefined ? undefined : this.modelPortHitTargets.find((candidate) => {
+      const nodeId = this.modelConnectionDrag.nodeId;
+      const node = requireModelGraphProjectionReference(
+        view.model.editing.subBlocks.find((candidate) => candidate.nodeId === nodeId),
+        `drag source sub-block '${nodeId}'`,
+      );
+      const target = this.modelPortHitTargets.find((candidate) => {
         const distance = Phaser.Math.Distance.Between(logicalPointer.x, logicalPointer.y, candidate.x, candidate.y);
         return distance <= 18 && candidate.compatibleBlockIds.includes(node.blockId);
       });
-      const nodeId = this.modelConnectionDrag.nodeId;
       this.modelConnectionDrag = null;
       if (target !== undefined) this.runtime.dispatch({ type: 'model/connect-sub-block', nodeId, mainSlotId: target.mainSlotId, portId: target.portId });
       changed = true;
     }
-    if (this.modelCanvasDrag?.pointerId === pointer.id) {
+    if (canvasOwnsPointer && this.modelCanvasDrag !== null) {
       const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
       const drag = this.modelCanvasDrag;
       const canvasClick = !drag.moved && isModelGraphCanvasClick(
@@ -2681,14 +4249,31 @@ export class UIScene extends Phaser.Scene {
       this.modelCanvasDrag = null;
       changed = true;
     }
-    if (changed) this.render(true);
+    return changed;
+  }
+
+  private cancelModelCanvasPointer(claim: PointerPressClaim): boolean {
+    let changed = false;
+    if (
+      this.modelConnectionDrag?.pointerId === claim.id
+      && this.modelConnectionDrag.downTime === claim.downTime
+    ) {
+      this.modelConnectionDrag = null;
+      changed = true;
+    }
+    if (
+      this.modelCanvasDrag?.pointerId === claim.id
+      && this.modelCanvasDrag.downTime === claim.downTime
+    ) {
+      this.modelCanvasDrag = null;
+      changed = true;
+    }
+    return changed;
   }
 
   private getResearchTreeViewport() {
-    const workspace = getCompactWorkspaceBounds(
-      getWorkspaceLayoutForMenu(getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT), 'research').workspace,
-    );
-    const inspectorWidth = RESEARCH_INSPECTOR_WIDTH;
+    const workspace = getWorkspaceLayoutForMenu(getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT), 'research').workspace;
+    const inspectorWidth = getCompactWorkspaceContentLayout(workspace.width).research.inspectorWidth;
     const treeTop = workspace.y + 64;
     const treeWidth = workspace.width - inspectorWidth;
     const treeHeight = workspace.bottom - treeTop;
@@ -2701,13 +4286,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   private renderResearchWorkspace(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
-    const workspace = getCompactWorkspaceBounds(
-      getWorkspaceLayoutForMenu(getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT), 'research').workspace,
-    );
-    const backdrop = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, WORKSPACE_BACKDROP_ALPHA)
-      .setInteractive({ useHandCursor: false });
-    backdrop.on('pointerup', () => { this.workspaceOpen = false; this.render(); });
-    root.add(backdrop);
+    const workspace = getWorkspaceLayoutForMenu(getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT), 'research').workspace;
     root.add(new OverlaySurface(this, workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 'workspace'));
     root.add(this.add.rectangle(workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 0x000000, 0.001).setInteractive());
 
@@ -2721,13 +4300,13 @@ export class UIScene extends Phaser.Scene {
     root.add(iconTile);
     root.add(createUiIcon(this, 'flask', workspace.x + 41, workspace.y + 36, 24, 0xffffff));
     root.add(this.add.text(workspace.x + 78, workspace.y + 22, RESEARCH_WORKSPACE_HEADER.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '21px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '21px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(new WorkspaceActionButton(this, workspace.right - 28, workspace.y + 32, {
-      label: '×', width: 36, height: 36, tone: 'ghost', onClick: () => { this.workspaceOpen = false; this.render(); },
+      label: '×', width: 36, height: 36, tone: 'ghost', onClick: () => this.requestWorkspaceClose(),
     }));
 
-    const inspectorWidth = RESEARCH_INSPECTOR_WIDTH;
+    const inspectorWidth = getCompactWorkspaceContentLayout(workspace.width).research.inspectorWidth;
     const treeLeft = workspace.x;
     const treeTop = headerBottom;
     const treeWidth = workspace.width - inspectorWidth;
@@ -2759,10 +4338,14 @@ export class UIScene extends Phaser.Scene {
       ?? tree.find((item) => item.status === 'available')
       ?? tree[0];
     if (selected === undefined) return;
+    if (this.researchInspectorContentId !== selected.id) {
+      this.researchInspectorContentId = selected.id;
+      this.researchInspectorScroll = 0;
+    }
     this.selectedResearchId = selected.id;
     const canvas = this.getResearchTreeViewport();
     const layout = createResearchTreeLayout(tree, { width: canvas.width, height: canvas.height });
-    this.ensureResearchCanvasPan(layout, canvas);
+    this.ensureResearchCanvasPan(layout, canvas, view.tutorialDefinition.basicResearchId);
     const canvasTarget = this.add.rectangle(
       canvas.x + canvas.width / 2,
       canvas.y + canvas.height / 2,
@@ -2785,7 +4368,7 @@ export class UIScene extends Phaser.Scene {
       right: canvas.x + canvas.width,
       top: canvas.y,
       bottom: canvas.y + canvas.height,
-    });
+    }, 0, true);
     const treeGraphics = this.add.graphics();
     const relatedIds = new Set(layout.connections.filter((line) => line.fromId === selected.id || line.toId === selected.id).flatMap((line) => [line.fromId, line.toId]));
     const drawVerticalConnection = (x: number, fromY: number, toY: number): void => {
@@ -2809,7 +4392,12 @@ export class UIScene extends Phaser.Scene {
     }
     for (const connection of layout.connections) {
       const emphasized = relatedIds.has(connection.fromId) && relatedIds.has(connection.toId);
-      treeGraphics.lineStyle(emphasized ? 2 : 1.3, emphasized ? UI_THEME.color.primary600 : UI_THEME.color.line, emphasized ? 0.78 : 0.56);
+      const sideConnection = connection.pathKind === 'side';
+      treeGraphics.lineStyle(
+        emphasized ? 2 : sideConnection ? 1 : 1.3,
+        emphasized ? UI_THEME.color.primary600 : UI_THEME.color.line,
+        emphasized ? 0.78 : sideConnection ? 0.32 : 0.56,
+      );
       const fromX = canvas.x + connection.fromX * this.researchZoom - this.researchPan.x;
       const fromY = canvas.y + connection.fromY * this.researchZoom - this.researchPan.y;
       const toX = canvas.x + connection.toX * this.researchZoom - this.researchPan.x;
@@ -2864,24 +4452,39 @@ export class UIScene extends Phaser.Scene {
       availableResearchPower: view.research.availableResearchPower,
       researchInProgress: view.research.progress !== null,
     });
+    const detailsLayout = getResearchInspectorDetailsLayout(height);
+    const detailsViewport = {
+      x: left,
+      y: top + detailsLayout.detailsTopOffset,
+      width,
+      height: detailsLayout.detailsHeight,
+    };
+    this.researchInspectorBounds = { x: left, y: top, width, height };
+    this.researchInspectorViewport = detailsViewport;
+    const detailsRoot = this.add.container(0, 0);
+    root.add(detailsRoot);
     const icon = this.add.graphics();
     icon.fillStyle(UI_THEME.color.primary600, 1).fillRoundedRect(left + 20, top + 18, 52, 52, 14);
     icon.lineStyle(1, UI_THEME.color.primary700, 1).strokeRoundedRect(left + 20, top + 18, 52, 52, 14);
-    root.add(icon);
-    root.add(createUiIcon(this, selected.id === 'singularity' ? 'research-power' : 'flask', left + 46, top + 44, 26, 0xffffff));
-    root.add(this.add.text(left + 84, top + 18, inspector.statusLabel, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+    detailsRoot.add(icon);
+    detailsRoot.add(createUiIcon(this, isEndingResearchNode(selected) ? 'research-power' : 'flask', left + 46, top + 44, 26, 0xffffff));
+    detailsRoot.add(this.add.text(left + 84, top + 18, inspector.statusLabel, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
     }));
-    root.add(this.add.text(left + 84, top + 36, inspector.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '18px', color: UI_THEME.text.strong, fontStyle: 'bold', wordWrap: { width: width - 105 },
-    }));
-    root.add(this.add.text(left + 20, top + 82, inspector.description, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 3, wordWrap: { width: width - 40 },
-    }));
-    let cursor = top + 132;
+    const title = this.add.text(left + 84, top + 36, inspector.title, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '18px', color: UI_THEME.text.strong, fontStyle: 'bold', wordWrap: { width: width - 105 }, maxLines: 2,
+    });
+    detailsRoot.add(title);
+    const description = this.add.text(left + 20, top + 82, inspector.description, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 3, wordWrap: { width: width - 40 },
+    });
+    const inspectorFlow = getResearchInspectorFlowLayout(title.height, description.height);
+    description.setY(top + inspectorFlow.descriptionTopOffset);
+    detailsRoot.add(description);
+    let cursor = top + inspectorFlow.dividerTopOffset;
     const line = this.add.graphics();
     line.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(left + 20, cursor, left + width - 20, cursor);
-    root.add(line);
+    detailsRoot.add(line);
     cursor += 14;
     const requirementRows = [
       [GAME_TEXT.research.cost, inspector.costLabel],
@@ -2889,46 +4492,83 @@ export class UIScene extends Phaser.Scene {
       [GAME_TEXT.research.completionTime, inspector.estimatedTimeLabel],
     ] as const;
     for (const [label, value] of requirementRows) {
-      root.add(this.add.text(left + 20, cursor, label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted }));
-      root.add(this.add.text(left + width - 20, cursor, value, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.strong, fontStyle: 'bold' }).setOrigin(1, 0));
+      detailsRoot.add(this.add.text(left + 20, cursor, label, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted }));
+      detailsRoot.add(this.add.text(left + width - 20, cursor, value, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.strong, fontStyle: 'bold' }).setOrigin(1, 0));
       cursor += 19;
     }
     cursor += 5;
-    root.add(this.add.text(left + 20, cursor, GAME_TEXT.research.prerequisite, { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    detailsRoot.add(this.add.text(left + 20, cursor, GAME_TEXT.research.prerequisite, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
     cursor += 18;
     const prerequisites = inspector.prerequisites.length === 0 ? [{ id: '', label: GAME_TEXT.research.noPrerequisite, completed: true }] : inspector.prerequisites;
-    for (const item of prerequisites.slice(0, 3)) {
-      root.add(this.add.text(left + 22, cursor, `${item.completed ? '✓' : '○'} ${item.label}`, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: item.completed ? UI_THEME.text.primary : UI_THEME.text.muted }));
+    for (const item of prerequisites) {
+      detailsRoot.add(this.add.text(left + 22, cursor, `${item.completed ? '✓' : '○'} ${item.label}`, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: item.completed ? UI_THEME.text.primary : UI_THEME.text.muted }));
       cursor += 16;
     }
     if (inspector.showRewardSection) {
       cursor += 5;
-      root.add(this.add.text(left + 20, cursor, GAME_TEXT.research.effect, { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+      detailsRoot.add(this.add.text(left + 20, cursor, GAME_TEXT.research.effect, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
       cursor += 18;
       const rewards = inspector.rewardPresentations.length === 0
         ? [{ title: GAME_TEXT.research.noReward, statChanges: [] }]
         : inspector.rewardPresentations;
-      for (const reward of rewards.slice(0, 3)) {
+      for (const reward of rewards) {
         const title = this.add.text(left + 22, cursor, `• ${reward.title}`, {
-          fontFamily: 'system-ui, sans-serif', fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.body, wordWrap: { width: width - 44 },
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.body, wordWrap: { width: width - 44 },
         });
-        root.add(title);
+        detailsRoot.add(title);
         cursor += title.height + 2;
         if (reward.statChanges.length > 0) {
           const directStats = reward.statChanges.map(({ label, value }) => `${label} ${value}`).join('  ·  ');
           const stats = this.add.text(left + 32, cursor, directStats, {
-            fontFamily: 'system-ui, sans-serif', fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.primary, fontStyle: 'bold', wordWrap: { width: width - 54 },
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: `${RESEARCH_EFFECT_FONT_SIZE}px`, color: UI_THEME.text.primary, fontStyle: 'bold', wordWrap: { width: width - 54 },
           });
-          root.add(stats);
+          detailsRoot.add(stats);
           cursor += stats.height + 4;
         } else {
           cursor += 4;
         }
       }
     }
+    const detailsContentHeight = cursor - top + detailsLayout.detailsBottomPadding;
+    this.researchInspectorScrollLimit = getResearchInspectorScrollLimit(
+      cursor - top,
+      detailsLayout.detailsHeight,
+    );
+    this.researchInspectorScroll = Phaser.Math.Clamp(
+      this.researchInspectorScroll,
+      0,
+      this.researchInspectorScrollLimit,
+    );
+    detailsRoot.setY(-this.researchInspectorScroll);
+    this.clipContainerToViewport(detailsRoot, {
+      left: detailsViewport.x,
+      right: detailsViewport.x + detailsViewport.width,
+      top: detailsViewport.y,
+      bottom: detailsViewport.y + detailsViewport.height,
+    }, 0, true);
+    const scrollIndicator = getManagementScrollIndicator(detailsContentHeight, this.researchInspectorScroll, {
+      top: detailsViewport.y,
+      bottom: detailsViewport.y + detailsViewport.height,
+      height: detailsViewport.height,
+    });
+    if (scrollIndicator !== null) {
+      const scrollBar = this.add.graphics();
+      const scrollX = left + width - 7;
+      scrollBar.fillStyle(UI_THEME.color.surface300, 0.78).fillRoundedRect(scrollX - 2, scrollIndicator.trackTop, 4, scrollIndicator.trackHeight, 2);
+      scrollBar.fillStyle(UI_THEME.color.primary600, 0.88).fillRoundedRect(scrollX - 3, scrollIndicator.thumbTop, 6, scrollIndicator.thumbHeight, 3);
+      root.add(scrollBar);
+    }
+    const footerLine = this.add.graphics();
+    footerLine.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(
+      left,
+      top + detailsLayout.footerTopOffset,
+      left + width,
+      top + detailsLayout.footerTopOffset,
+    );
+    root.add(footerLine);
     if (view.research.progress?.researchId === selected.id) {
       const progressRatio = Phaser.Math.Clamp(view.research.progress.progress / view.research.progress.requiredResearchPoints, 0, 1);
-      const progressY = top + height - 75;
+      const progressY = top + detailsLayout.progressBarTopOffset;
       this.registerTutorialTarget('research:progress', root, {
         x: left + 20,
         y: progressY - 19,
@@ -2939,14 +4579,19 @@ export class UIScene extends Phaser.Scene {
       progressBar.fillStyle(UI_THEME.color.surface300, 1).fillRoundedRect(left + 20, progressY, width - 40, 7, 4);
       progressBar.fillStyle(UI_THEME.color.accentCyan, 1).fillRoundedRect(left + 20, progressY, (width - 40) * progressRatio, 7, 4);
       root.add(progressBar);
-      root.add(this.add.text(left + 20, progressY - 17, GAME_TEXT.research.progress(Math.floor(progressRatio * 100)), { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold' }));
+      root.add(this.add.text(left + 20, top + detailsLayout.progressLabelTopOffset, GAME_TEXT.research.progress(Math.floor(progressRatio * 100)), { fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold' }));
     }
-    const actionBounds = { x: left + 20, y: top + height - 50, width: width - 40, height: 40 };
+    const actionBounds = {
+      x: left + 20,
+      y: top + detailsLayout.actionTopOffset,
+      width: width - 40,
+      height: detailsLayout.actionHeight,
+    };
     this.registerTutorialTarget('research:start', root, actionBounds);
-    root.add(new WorkspaceActionButton(this, left + width / 2, top + height - 30, {
+    root.add(new WorkspaceActionButton(this, left + width / 2, top + detailsLayout.actionCenterOffset, {
       label: inspector.actionLabel,
       width: width - 40,
-      height: 40,
+      height: detailsLayout.actionHeight,
       enabled: inspector.canStart,
       onClick: () => this.runtime.dispatch({ type: 'research/start', researchId: selected.id }),
     }));
@@ -2956,9 +4601,6 @@ export class UIScene extends Phaser.Scene {
     const menu = getPrimaryMenuForManagementTab(this.tab);
     const workspaceLayout = this.getActiveWorkspaceLayout();
     const { workspace, viewport } = workspaceLayout;
-    const backdrop = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, WORKSPACE_BACKDROP_ALPHA).setInteractive();
-    backdrop.on('pointerup', () => { this.workspaceOpen = false; this.render(); });
-    root.add(backdrop);
     root.add(new OverlaySurface(this, workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 'workspace'));
     root.add(this.add.rectangle(workspace.x + workspace.width / 2, workspace.y + workspace.height / 2, workspace.width, workspace.height, 0x000000, 0.001).setInteractive());
     if (menu === 'research') return;
@@ -2990,7 +4632,7 @@ export class UIScene extends Phaser.Scene {
       0xffffff,
     ));
     root.add(this.add.text(workspace.x + headerLayout.titleLeftInset, workspace.y + headerLayout.titleTopInset, meta.title, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: `${headerLayout.titleFontSize}px`,
       color: UI_THEME.text.strong,
       fontStyle: 'bold',
@@ -3000,7 +4642,7 @@ export class UIScene extends Phaser.Scene {
       width: headerLayout.closeButtonSize,
       height: headerLayout.closeButtonSize,
       tone: 'ghost',
-      onClick: () => { this.workspaceOpen = false; this.render(); },
+      onClick: () => this.requestWorkspaceClose(),
     }));
     const surfaces = this.add.graphics();
     const bodySurface = getWorkspaceBodySurfaceGeometry(workspace, headerLayout.headerHeight, UI_THEME.radius.panel);
@@ -3023,20 +4665,18 @@ export class UIScene extends Phaser.Scene {
     }
     root.add(surfaces);
     if (headerLayout.showContextBand) {
-      this.renderSystemContextBand(root, view, menu, workspace.x + 24, workspace.y + 100, workspace.width - 48);
+      this.renderFinanceContextBand(root, view, workspace.x + 24, workspace.y + 100, workspace.width - 48);
     }
     const content = this.add.container(innerLayout.contentContainerX, 0);
     this.managementContent = content;
     root.add(content);
-    this.clipContainerToViewport(content, this.getWorkspaceViewportRectangle());
+    this.clipContainerToViewport(content, this.getWorkspaceViewportRectangle(), 0, true);
     const contentY = viewport.contentStart - this.managementScroll;
     switch (this.tab) {
       case 'overview': this.overview(content, view, contentY); break;
       case 'facility': this.facility(content, view, contentY, workspace.width); break;
-      case 'staff': this.staff(content, view, contentY, workspace.width); break;
       case 'model': this.model(content, view, contentY, workspace.width); break;
       case 'campaign': this.campaign(content, view, contentY, workspace.width); break;
-      case 'contracts': this.contracts(content, view, contentY); break;
       case 'loans': this.loans(content, view, contentY); break;
     }
     const scrollIndicator = getManagementScrollIndicator(this.managementContentHeight(view), this.managementScroll, viewport);
@@ -3049,46 +4689,25 @@ export class UIScene extends Phaser.Scene {
     }
   }
 
-  private renderSystemContextBand(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, menu: Exclude<ReturnType<typeof getPrimaryMenuForManagementTab>, 'research'>, left: number, centerY: number, width: number): void {
-    if (menu === 'finance') {
-      const metricAreaWidth = 288;
-      const tabGap = 8;
-      const tabAreaWidth = width - metricAreaWidth;
-      const tabWidth = (tabAreaWidth - tabGap * (FINANCE_WORKSPACE_TABS.length - 1)) / FINANCE_WORKSPACE_TABS.length;
-      FINANCE_WORKSPACE_TABS.forEach((item, index) => {
-        root.add(new WorkspaceActionButton(this, left + tabWidth / 2 + index * (tabWidth + tabGap), centerY, {
-          label: item.label,
-          width: tabWidth,
-          height: 34,
-          tone: this.tab === item.tab ? 'primary' : 'ghost',
-          onClick: () => this.selectFinanceWorkspaceTab(item.tab),
-        }));
-      });
-      this.workspaceMetric(root, left + width - 216, centerY, GAME_TEXT.workspace.currentCash, `${view.cash.toLocaleString()} C`, 128);
-      this.workspaceMetric(root, left + width - 72, centerY, GAME_TEXT.workspace.nextUpkeep, `${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C`, 128);
-      return;
-    }
-    if (menu === 'staff') {
-      const rerollAction = getWorkforceRerollAction(view.elapsedGameHours, view.workforce.nextRerollAtElapsedGameHours);
-      this.workspaceMetric(root, left + 80, centerY, GAME_TEXT.workspace.totalResearchPower, `${view.workforce.totalResearchPower} RP`, 146);
-      this.workspaceMetric(root, left + 244, centerY, GAME_TEXT.workspace.hiringStatus, `${view.workforce.researchers.length} / ${view.workforce.hiringCapacity}`, 146);
-      root.add(new WorkspaceActionButton(this, left + width - 104, centerY, {
-        ...rerollAction,
-        width: 190,
-        height: 42,
-        tone: 'ghost',
-        onClick: () => this.runtime.dispatch({ type: 'workforce/reroll' }),
+  private renderFinanceContextBand(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, left: number, centerY: number, width: number): void {
+    const metricAreaWidth = 288;
+    const tabGap = 8;
+    const tabAreaWidth = width - metricAreaWidth;
+    const tabWidth = (tabAreaWidth - tabGap * (FINANCE_WORKSPACE_TABS.length - 1)) / FINANCE_WORKSPACE_TABS.length;
+    FINANCE_WORKSPACE_TABS.forEach((item, index) => {
+      root.add(new WorkspaceActionButton(this, left + tabWidth / 2 + index * (tabWidth + tabGap), centerY, {
+        label: item.label,
+        width: tabWidth,
+        height: 34,
+        tone: this.tab === item.tab ? 'primary' : 'ghost',
+        onClick: () => this.selectFinanceWorkspaceTab(item.tab),
       }));
-      return;
-    }
-    const activeFacility = view.facilities.find((facility) => facility.id === this.activeFacilityId);
-    this.workspaceMetric(root, left + 60, centerY, GAME_TEXT.workspace.currentFacility, activeFacility?.label ?? GAME_TEXT.common.none, 110);
-    this.workspaceMetric(root, left + 190, centerY, GAME_TEXT.workspace.ownedEquipment, `${view.inventory.length}개`, 110);
-    this.workspaceMetric(root, left + 320, centerY, GAME_TEXT.workspace.selectedObject, this.selectedObjectLabel, 110);
-    view.facilities.slice(0, 4).forEach((facility, index) => root.add(new WorkspaceActionButton(this, left + width - 350 + index * 86, centerY, { label: facility.label, width: 80, height: 34, tone: facility.id === this.activeFacilityId ? 'primary' : 'ghost', onClick: () => this.selectFacility(facility.id) })));
+    });
+    this.workspaceMetric(root, left + width - 216, centerY, GAME_TEXT.workspace.currentCash, `${view.cash.toLocaleString()} C`, 128);
+    this.workspaceMetric(root, left + width - 72, centerY, GAME_TEXT.workspace.nextUpkeep, `${view.economy.nextMonthlyUpkeep.amount.total.toLocaleString()} C`, 128);
   }
 
-  private selectFinanceWorkspaceTab(tab: Extract<ManagementTab, 'overview' | 'campaign' | 'contracts' | 'loans'>): void {
+  private selectFinanceWorkspaceTab(tab: Extract<ManagementTab, 'overview' | 'campaign' | 'loans'>): void {
     this.tab = tab;
     this.managementScroll = 0;
     const tutorialCommand = getPromotionTutorialCommandForTabEntry(tab, this.runtime.getDisplayModel().promotionTutorial);
@@ -3109,23 +4728,29 @@ export class UIScene extends Phaser.Scene {
 
   private overview(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
     const activeResearch = view.research.progress?.researchLabel ?? GAME_TEXT.workspace.noActiveResearch;
-    const activeCampaign = view.campaign.templates.find((item) => item.id === view.campaign.active?.campaignId)?.label ?? GAME_TEXT.workspace.noActivePromotion;
-    const activeContract = view.contracts.templates.find((item) => item.id === view.contracts.active?.contractId)?.label ?? GAME_TEXT.workspace.noActiveContract;
+    const activeCampaignTemplate = requireActiveCampaignTemplate(view.campaign.active, view.campaign.templates);
+    const activeCampaign = activeCampaignTemplate === undefined
+      ? GAME_TEXT.workspace.noActivePromotion
+      : activeCampaignTemplate.label;
     const finance = createFinanceHistoryPresentation(view.financeHistory);
     const layout = getCompactWorkspaceContentLayout(this.getActiveWorkspaceLayout().workspace.width);
     const chart = layout.overviewChart;
     const status = layout.overviewStatus;
-    if (this.workspaceItemIntersectsViewport(y, 226)) {
-      this.workspaceCard(root, chart.left, y, chart.width, 226);
-      this.workspaceCard(root, status.left, y, status.width, 226);
-      this.workspaceText(root, chart.left + 20, y + 16, GAME_TEXT.workspace.dailyFinanceChange, 14, UI_THEME.text.strong, chart.width - 40, 22, true);
-      this.workspaceText(root, chart.left + 20, y + 39, GAME_TEXT.workspace.financeLegend, 10, UI_THEME.text.muted, chart.width - 40, 18);
-      this.renderFinanceHistoryChart(root, finance, chart.left + 20, y + 66, chart.width - 40, 124);
-      this.workspaceText(root, status.left + 20, y + 16, GAME_TEXT.workspace.financeStatus, 13, UI_THEME.text.primary, status.width - 40, 22, true);
-      this.workspaceText(root, status.left + 20, y + 46, GAME_TEXT.workspace.financeSummary(view.cash.toLocaleString(), finance.averageAbsoluteDailyChange.toLocaleString(undefined, { maximumFractionDigits: 1 }), finance.largestAbsoluteDailyChange.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.total.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()), 10, UI_THEME.text.body, status.width - 40, 108);
-      this.workspaceText(root, status.left + 20, y + 166, GAME_TEXT.workspace.operatingSummary(Math.floor(view.customers.customerCount).toLocaleString(), view.customers.revenuePerDay.toFixed(1), activeResearch, activeCampaign, activeContract, view.economy.activeLoans.length), 9, UI_THEME.text.muted, status.width - 40, 50);
+    const chartTop = y + chart.topOffset;
+    if (this.workspaceItemIntersectsViewport(chartTop, chart.height)) {
+      this.workspaceCard(root, chart.left, chartTop, chart.width, chart.height);
+      this.workspaceText(root, chart.left + 20, chartTop + 16, GAME_TEXT.workspace.dailyFinanceChange, 14, UI_THEME.text.strong, chart.width - 40, 22, true);
+      this.workspaceText(root, chart.left + 20, chartTop + 39, GAME_TEXT.workspace.financeLegend, 10, UI_THEME.text.muted, chart.width - 40, 18);
+      this.renderFinanceHistoryChart(root, finance, chart.left + 20, chartTop + 66, chart.width - 40, 124);
     }
-    const riskTop = y + 246;
+    const statusTop = y + status.topOffset;
+    if (this.workspaceItemIntersectsViewport(statusTop, status.height)) {
+      this.workspaceCard(root, status.left, statusTop, status.width, status.height);
+      this.workspaceText(root, status.left + 20, statusTop + 16, GAME_TEXT.workspace.financeStatus, 13, UI_THEME.text.primary, status.width - 40, 22, true);
+      this.workspaceText(root, status.left + 20, statusTop + status.summaryTopOffset, GAME_TEXT.workspace.financeSummary(view.cash.toLocaleString(), finance.averageAbsoluteDailyChange.toLocaleString(undefined, { maximumFractionDigits: 1 }), finance.largestAbsoluteDailyChange.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.total.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.facilityRent.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.serverElectricity.toLocaleString(), view.economy.nextMonthlyUpkeep.amount.researcherSalaries.toLocaleString()), 10, UI_THEME.text.body, status.width - 40, status.summaryHeight);
+      this.workspaceText(root, status.left + 20, statusTop + status.operatingTopOffset, GAME_TEXT.workspace.operatingSummary(Math.floor(view.customers.customerCount).toLocaleString(), view.customers.revenuePerDay.toFixed(1), activeResearch, activeCampaign, view.economy.activeLoans.length), 9, UI_THEME.text.muted, status.width - 40, status.operatingHeight);
+    }
+    const riskTop = y + layout.riskTopOffset;
     if (this.workspaceItemIntersectsViewport(riskTop, 124)) {
       this.workspaceCard(root, layout.contentLeft, riskTop, layout.contentWidth, 124, view.loanMaturityRisks.length > 0 || view.cash < view.economy.nextMonthlyUpkeep.amount.total ? 'warning' : 'normal');
       this.workspaceText(root, layout.contentLeft + 20, riskTop + 18, GAME_TEXT.workspace.financeRiskAlert, 13, view.loanMaturityRisks.length > 0 ? UI_THEME.text.danger : UI_THEME.text.primary, layout.contentWidth - 40, 22, true);
@@ -3133,17 +4758,18 @@ export class UIScene extends Phaser.Scene {
       const upkeepRisk = view.cash < view.economy.nextMonthlyUpkeep.amount.total ? GAME_TEXT.workspace.upkeepShortfall((view.economy.nextMonthlyUpkeep.amount.total - view.cash).toLocaleString()) : GAME_TEXT.workspace.upkeepPayable;
       this.workspaceText(root, layout.contentLeft + 20, riskTop + 50, risks === '' ? upkeepRisk : `${upkeepRisk}\n${risks}`, 12, risks === '' ? UI_THEME.text.body : UI_THEME.text.danger, layout.contentWidth - 40, 62);
     }
-    this.workspaceText(root, layout.contentLeft, y + 390, GAME_TEXT.workspace.dailyCashFlow, 14, UI_THEME.text.strong, 500, 24, true);
+    this.workspaceText(root, layout.contentLeft, y + layout.cashFlowTitleTopOffset, GAME_TEXT.workspace.dailyCashFlow, 14, UI_THEME.text.strong, layout.contentWidth, 24, true);
+    const historyFields = getFinanceHistoryRowLayout(layout.contentLeft, layout.contentWidth);
     finance.rows.forEach((row, index) => {
-      const top = y + 420 + index * 54;
+      const top = y + layout.cashFlowRowsTopOffset + index * layout.cashFlowRowPitch;
       if (!this.workspaceItemIntersectsViewport(top, 42)) return;
       const left = layout.contentLeft;
       this.workspaceCard(root, left, top, layout.contentWidth, 42);
-      this.workspaceText(root, left + 18, top + 12, row.dateLabel, 11, UI_THEME.text.strong, 120, 18, true);
-      this.workspaceText(root, left + 166, top + 12, GAME_TEXT.workspace.income(row.incomeLabel), 9, UI_THEME.text.primary, 120, 18, true);
-      this.workspaceText(root, left + 298, top + 12, GAME_TEXT.workspace.expense(row.expenseLabel), 9, UI_THEME.text.danger, 120, 18, true);
-      this.workspaceText(root, left + 430, top + 12, GAME_TEXT.workspace.netChange(row.netChangeLabel), 9, row.netChangeLabel.startsWith('-') ? UI_THEME.text.danger : UI_THEME.text.primary, 130, 18, true);
-      this.workspaceText(root, left + 574, top + 12, GAME_TEXT.workspace.closingBalance(row.closingBalanceLabel), 9, UI_THEME.text.strong, 160, 18, true);
+      this.workspaceText(root, historyFields[0]!.left, top + 12, row.dateLabel, 11, UI_THEME.text.strong, historyFields[0]!.width, 18, true);
+      this.workspaceText(root, historyFields[1]!.left, top + 12, GAME_TEXT.workspace.income(row.incomeLabel), 9, UI_THEME.text.primary, historyFields[1]!.width, 18, true);
+      this.workspaceText(root, historyFields[2]!.left, top + 12, GAME_TEXT.workspace.expense(row.expenseLabel), 9, UI_THEME.text.danger, historyFields[2]!.width, 18, true);
+      this.workspaceText(root, historyFields[3]!.left, top + 12, GAME_TEXT.workspace.netChange(row.netChangeLabel), 9, row.netChangeLabel.startsWith('-') ? UI_THEME.text.danger : UI_THEME.text.primary, historyFields[3]!.width, 18, true);
+      this.workspaceText(root, historyFields[4]!.left, top + 12, GAME_TEXT.workspace.closingBalance(row.closingBalanceLabel), 9, UI_THEME.text.strong, historyFields[4]!.width, 18, true);
     });
   }
 
@@ -3192,102 +4818,31 @@ export class UIScene extends Phaser.Scene {
       const point = chart.points[index];
       if (point === undefined) continue;
       const x = plotLeft + (plotRight - plotLeft) * point.xRatio;
-      root.add(this.add.text(x, top + height - 17, point.dateLabel, { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted }).setOrigin(0.5, 0));
+      root.add(this.add.text(x, top + height - 17, point.dateLabel, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted }).setOrigin(0.5, 0));
     }
-    root.add(this.add.text(left + width - 10, top + 7, `${chart.maximumValue.toLocaleString()} C`, { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.primary }).setOrigin(1, 0));
-    root.add(this.add.text(left + width - 10, top + height - 39, `${chart.minimumValue.toLocaleString()} C`, { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted }).setOrigin(1, 0));
+    root.add(this.add.text(left + width - 10, top + 7, `${chart.maximumValue.toLocaleString()} C`, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.primary }).setOrigin(1, 0));
+    root.add(this.add.text(left + width - 10, top + height - 39, `${chart.minimumValue.toLocaleString()} C`, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted }).setOrigin(1, 0));
   }
 
   private facility(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number, workspaceWidth: number): void {
-    const releasable = view.facilities.filter((facility) => facility.releasable);
-    const grid = getSystemWorkspaceContentGrid(workspaceWidth, 3);
+    const columnCount = getResponsiveWorkspaceColumnCount(
+      workspaceWidth,
+      3,
+      FACILITY_WORKSPACE_MIN_COLUMN_WIDTH,
+    );
+    const grid = getSystemWorkspaceContentGrid(workspaceWidth, columnCount);
     const previewPackages = this.uiAssetPreviewPackages();
     const assetResolution = this.runtimeAssetResolution();
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: view.facilityTemplates.length,
-      releasableFacilityCount: releasable.length,
-      hasSelectedItem: this.selectedItem !== null,
       purchasableItemCount: view.purchasableItems.length,
+      columnCount,
     });
-    this.workspaceText(root, 56, y + layout.facilityTitle, GAME_TEXT.workspace.facilityPortfolio, 14, UI_THEME.text.strong, 500, 24, true);
-    view.facilityTemplates.forEach((template, index) => {
-      const column = grid.columns[index % 3]!;
-      const left = column.left;
-      const top = y + layout.facilityCardsTop + Math.floor(index / 3) * 92;
-      if (!this.workspaceItemIntersectsViewport(top, 76)) return;
-      this.workspaceCard(root, left, top, column.width, 76);
-      const preview = createFacilityCardPreview(previewPackages, template.id, assetResolution, { x: left + 8, y: top + 8, width: 76, height: 60 });
-      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 8, width: 76, height: 60 });
-      const textLeft = preview === null ? left + 16 : left + 96;
-      const leaseLines = createFacilityLeaseLines(template.monthlyRent, template.contractCost);
-      this.workspaceText(root, textLeft, top + 9, template.label, 12, UI_THEME.text.strong, preview === null ? 184 : 134, 20, true);
-      this.workspaceText(root, textLeft, top + 31, leaseLines.join('\n'), 9, UI_THEME.text.muted, preview === null ? 210 : 134, 36);
-      const action = getFacilityTemplateAction(template.id, view.facilities, this.activeFacilityId);
-      this.workspaceButton(root, left + column.width - 74, top + 38, action.label, () => {
-        if (action.kind === 'contract') {
-          const facilityId = `${template.id}-${this.nextGeneratedId++}`;
-          contractFacilityAndSelect(
-            this.runtime,
-            template.id,
-            facilityId,
-            (id) => this.selectFacility(id),
-            () => {
-              this.workspaceOpen = false;
-              this.render();
-            },
-          );
-        }
-        else this.selectFacility(action.facilityId);
-      }, 'ghost', 116, 30, action.enabled);
-    });
-    if (layout.operatingTitle !== null && layout.operatingCardsTop !== null) {
-      this.workspaceText(root, 56, y + layout.operatingTitle, GAME_TEXT.workspace.operatingFacilities, 14, UI_THEME.text.strong, 500, 24, true);
-      releasable.forEach((facility, index) => {
-        const column = grid.columns[index % 3]!;
-        const left = column.left;
-        const top = y + layout.operatingCardsTop! + Math.floor(index / 3) * 76;
-        if (!this.workspaceItemIntersectsViewport(top, 60)) return;
-        this.workspaceCard(root, left, top, column.width, 60);
-        const preview = createFacilityCardPreview(previewPackages, facility.definitionId, assetResolution, { x: left + 7, y: top + 7, width: 46, height: 46 });
-        this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 46, height: 46 });
-        this.workspaceText(root, preview === null ? left + 16 : left + 66, top + 20, facility.label, 12, UI_THEME.text.strong, preview === null ? 130 : 116, 20, true);
-        this.workspaceButton(root, left + column.width - 140, top + 30, GAME_TEXT.common.view, () => this.selectFacility(facility.id), 'ghost', 80, 28);
-        this.workspaceButton(root, left + column.width - 50, top + 30, GAME_TEXT.workspace.release, () => this.runtime.dispatch({ type: 'facility/release', facilityId: facility.id }), 'danger', 80, 28);
-      });
-    }
-    if (this.selectedItem !== null && layout.selectedCardTop !== null) {
-      const selectedTop = y + layout.selectedCardTop;
-      if (this.workspaceItemIntersectsViewport(selectedTop, 58)) {
-        this.workspaceCard(root, 56, selectedTop, grid.contentWidth, 58, 'selected');
-        const selectedEquipment = view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === this.selectedItem?.itemId);
-        const managementActions = selectedEquipment === undefined
-          ? null
-          : createEquipmentManagementActions(selectedEquipment);
-        const preview = selectedEquipment === undefined ? null : createEquipmentCardPreview(
-          previewPackages,
-          selectedEquipment.visualKey,
-          assetResolution,
-          { x: 64, y: selectedTop + 7, width: 46, height: 44 },
-          selectedEquipment.workforceEffect?.type === 'research-seat' ? 'research-seat-empty' : 'auto',
-        );
-        this.workspaceAssetPreview(root, preview, { x: 64, y: selectedTop + 7, width: 46, height: 44 });
-        const statusSuffix = managementActions?.statusLabel === null || managementActions?.statusLabel === undefined
-          ? ''
-          : ` · ${managementActions.statusLabel}`;
-        this.workspaceText(root, preview === null ? 74 : 122, selectedTop + 19, GAME_TEXT.workspace.selectedEquipment(this.selectedItem.label, statusSuffix), 12, UI_THEME.text.strong, grid.contentWidth - 250, 20, true);
-        if (managementActions?.showMove === true) {
-          this.workspaceButton(root, 56 + grid.contentWidth - 136, selectedTop + 29, GAME_TEXT.common.move, () => this.selectMove(this.selectedItem!.itemId), 'primary', 86, 30);
-        }
-        if (managementActions?.showSell === true) {
-          this.workspaceButton(root, 56 + grid.contentWidth - 44, selectedTop + 29, GAME_TEXT.workspace.sell, () => this.runtime.dispatch({ type: 'facility/sell-placed-item', itemId: this.selectedItem!.itemId }), 'danger', 86, 30);
-        }
-      }
-    }
     this.workspaceText(root, 56, y + layout.purchaseTitle, GAME_TEXT.workspace.equipmentPurchase, 14, UI_THEME.text.strong, 500, 24, true);
     view.purchasableItems.forEach((item, index) => {
-      const column = grid.columns[index % 3]!;
+      const column = grid.columns[index % columnCount]!;
       const left = column.left;
-      const top = y + layout.purchaseCardsTop + Math.floor(index / 3) * 82;
+      const top = y + layout.purchaseCardsTop + Math.floor(index / columnCount) * 82;
       if (!this.workspaceItemIntersectsViewport(top, 66)) return;
       this.workspaceCard(root, left, top, column.width, 66);
       const preview = createEquipmentCardPreview(
@@ -3299,10 +4854,21 @@ export class UIScene extends Phaser.Scene {
       );
       this.workspaceAssetPreview(root, preview, { x: left + 7, y: top + 7, width: 54, height: 52 });
       const textLeft = preview === null ? left + 16 : left + 72;
-      this.workspaceText(root, textLeft, top + 13, item.label, 12, UI_THEME.text.strong, preview === null ? 180 : 156, 20, true);
-      this.workspaceText(root, textLeft, top + 38, `${item.cost.toLocaleString()} C · ${this.inventoryKindLabel(item.kind)}`, 10, UI_THEME.text.muted, preview === null ? 190 : 156, 18);
+      const textWidth = Math.max(120, left + column.width - 134 - textLeft);
+      this.workspaceText(root, textLeft, top + 13, item.label, 12, UI_THEME.text.strong, textWidth, 20, true);
+      this.workspaceText(root, textLeft, top + 38, `${item.cost.toLocaleString()} C · ${this.inventoryKindLabel(item.kind)}`, 10, UI_THEME.text.muted, textWidth, 18);
       this.workspaceButton(root, left + column.width - 62, top + 33, GAME_TEXT.common.purchase, () => {
-        const itemId = `${item.definitionId}-${this.nextGeneratedId++}`;
+        const latestView = this.runtime.getDisplayModel();
+        const generatedItemId = createFurniturePlacementItemId({
+          definitionId: item.definitionId,
+          startSequence: this.nextGeneratedId,
+          usedItemIds: [
+            ...latestView.inventory.map((inventoryItem) => inventoryItem.id),
+            ...latestView.facilities.flatMap((facility) => facility.placedItems.map((placedItem) => placedItem.itemId)),
+          ],
+        });
+        this.nextGeneratedId = generatedItemId.nextSequence;
+        const itemId = generatedItemId.itemId;
         if (item.kind === 'server') this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: item.definitionId, itemId });
         else {
           const tutorial = this.runtime.getDisplayModel();
@@ -3315,14 +4881,36 @@ export class UIScene extends Phaser.Scene {
         }
       }, 'ghost', 104, 30, true, `facility:purchase:${item.definitionId}`);
     });
+    this.workspaceText(root, 56, y + layout.facilityTitle, GAME_TEXT.workspace.availableFacilities, 14, UI_THEME.text.strong, 500, 24, true);
+    view.facilityTemplates.forEach((template, index) => {
+      const column = grid.columns[index % columnCount]!;
+      const left = column.left;
+      const top = y + layout.facilityCardsTop + Math.floor(index / columnCount) * 92;
+      if (!this.workspaceItemIntersectsViewport(top, 76)) return;
+      this.workspaceCard(root, left, top, column.width, 76);
+      const preview = createFacilityCardPreview(previewPackages, template.id, assetResolution, { x: left + 8, y: top + 8, width: 76, height: 60 });
+      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 8, width: 76, height: 60 });
+      const textLeft = preview === null ? left + 16 : left + 96;
+      const leaseLines = createFacilityLeaseLines(template.monthlyRent, template.contractCost);
+      const textWidth = Math.max(120, left + column.width - 148 - textLeft);
+      this.workspaceText(root, textLeft, top + 9, template.label, 12, UI_THEME.text.strong, textWidth, 20, true);
+      this.workspaceText(root, textLeft, top + 31, leaseLines.join('\n'), 9, UI_THEME.text.muted, textWidth, 36);
+      this.workspaceButton(root, left + column.width - 74, top + 38, GAME_TEXT.workspace.contractFacility, () => {
+        const facilityId = `${template.id}-${this.nextGeneratedId++}`;
+        contractFacilityAndSelect(
+          this.runtime,
+          template.id,
+          facilityId,
+          (id) => this.selectFacility(id),
+          () => this.requestWorkspaceClose(),
+        );
+      }, 'ghost', 116, 30);
+    });
   }
 
   private renderServerRackManagementPopup(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
     const rackItemId = this.serverRackPopupItemId;
     if (rackItemId === null) return;
-    const rackEquipment = view.facilities
-      .flatMap((facility) => facility.placedItems)
-      .find((item) => item.itemId === rackItemId && item.kind === 'server-rack');
     const presentation = createServerRackManagementPresentation({
       rackItemId,
       racks: view.server.racks,
@@ -3330,258 +4918,789 @@ export class UIScene extends Phaser.Scene {
       inventory: view.inventory,
       serverTemplates: view.server.serverTemplates,
     });
-    if (rackEquipment === undefined || presentation === null) {
+    if (presentation === null) {
       this.closeServerRackPopup(false);
       return;
     }
+    const rackEquipment = requireServerRackCrossProjection(presentation.rack, view.facilities).equipment;
 
-    const centerX = GAME_WIDTH / 2;
-    const panelTop = 55;
-    const panelWidth = 800;
-    const panelHeight = 610;
-    const panelLeft = centerX - panelWidth / 2;
-    const contentLeft = panelLeft + 30;
-    const contentWidth = panelWidth - 60;
-    const close = (): void => this.closeServerRackPopup(true);
-    const switchTab = (tab: 'installed' | 'owned' | 'purchase'): void => {
-      this.serverRackPopupTab = tab;
-      this.serverRackPopupPage = 0;
+    if (this.selectedInstalledServerItemId !== null
+      && !presentation.installedServers.some((server) => server.serverItemId === this.selectedInstalledServerItemId)) {
+      this.selectedInstalledServerItemId = null;
+    }
+    let movingServer = this.movingServerItemId === null
+      ? null
+      : presentation.installedServers.find((server) => server.serverItemId === this.movingServerItemId) ?? null;
+    if (this.movingServerItemId !== null && movingServer === null) {
       this.movingServerItemId = null;
-      this.render();
-    };
+      this.serverRackMoveTargetRackItemId = null;
+      this.serverRackPopupScroll = 0;
+    }
 
-    const backdrop = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.56).setInteractive();
+    const templateById = new Map(view.server.serverTemplates.map((template) => [template.definitionId, template]));
+    let displayedRack = presentation.rack;
+    if (movingServer !== null && this.serverRackMoveTargetRackItemId !== null) {
+      const target = view.server.racks.find((rack) => rack.itemId === this.serverRackMoveTargetRackItemId);
+      if (target === undefined || target.itemId === rackItemId) {
+        this.serverRackMoveTargetRackItemId = null;
+      } else {
+        displayedRack = target;
+      }
+    }
+    const displayedInstalledServers: ServerRackInstalledDisplay[] = view.server.installed
+      .filter((server) => server.rackItemId === displayedRack.itemId)
+      .map((server) => {
+        const template = templateById.get(server.definitionId);
+        if (template === undefined) throw new Error(`Unknown server definition '${server.definitionId}'.`);
+        return {
+          ...server,
+          ...template,
+          endU: server.startU + template.requiredU - 1,
+          availableStartUs: [],
+        };
+      });
+    const installedRanges = displayedInstalledServers.map((server) => ({
+      serverItemId: server.serverItemId,
+      startU: server.startU,
+      requiredU: server.requiredU,
+    }));
+    const rackLayout = createServerRackFrontLayout({
+      totalU: displayedRack.totalU,
+      bounds: SERVER_RACK_POPUP_LAYOUT.rackViewport,
+      installedServers: installedRanges,
+    });
+
+    const panel = SERVER_RACK_POPUP_LAYOUT.panel;
+    const chrome = createServerRackPopupChromePresentation({
+      title: GAME_TEXT.workspace.serverInstallationTitle,
+      selectedServerItemId: this.selectedInstalledServerItemId,
+      movingServerItemId: this.movingServerItemId,
+    });
+    const panelCenterX = panel.x + panel.width / 2;
+    const close = (): void => this.closeServerRackPopup(true);
+    const backdrop = this.add.rectangle(
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2,
+      GAME_WIDTH,
+      GAME_HEIGHT,
+      0x07111c,
+      0.7,
+    ).setInteractive();
     backdrop.on('pointerup', close);
     root.add(backdrop);
-    root.add(new OverlaySurface(this, centerX, panelTop + panelHeight / 2, panelWidth, panelHeight, 'workspace'));
-    root.add(this.add.text(contentLeft, panelTop + 23, GAME_TEXT.workspace.serverInstallationTitle, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    root.add(new OverlaySurface(this, panelCenterX, panel.y + panel.height / 2, panel.width, panel.height, 'workspace'));
+
+    root.add(this.add.text(panel.x + 28, panel.y + 20, chrome.title, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '20px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
-    root.add(this.add.text(contentLeft, panelTop + 55, `${rackEquipment.label} · ${GAME_TEXT.workspace.serverRackCapacity(presentation.rack.usedU, presentation.rack.totalU)}`, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
-    }));
-    root.add(new WorkspaceActionButton(this, panelLeft + panelWidth - 28, panelTop + 28, {
+    root.add(new WorkspaceActionButton(this, panel.x + panel.width - 28, panel.y + 28, {
       label: '×', width: 36, height: 36, tone: 'ghost', onClick: close,
     }));
-    let rackActionX = panelLeft + panelWidth - 68;
-    if (rackEquipment.canSell) {
-      root.add(new WorkspaceActionButton(this, rackActionX, panelTop + 72, {
-        label: GAME_TEXT.workspace.sell, width: 72, height: 28, tone: 'danger',
-        onClick: () => {
-          const result = this.runtime.dispatch({ type: 'facility/sell-placed-item', itemId: rackItemId });
-          if (result.accepted) close();
-        },
-      }));
-      rackActionX -= 80;
-    }
-    if (rackEquipment.canMove) {
-      root.add(new WorkspaceActionButton(this, rackActionX, panelTop + 72, {
-        label: GAME_TEXT.common.move, width: 72, height: 28, tone: 'ghost',
-        onClick: () => {
-          this.closeServerRackPopup(false);
-          this.selectMove(rackItemId);
-        },
-      }));
-    }
 
-    const tabs = [
-      { id: 'installed' as const, label: GAME_TEXT.workspace.serverPopupInstalledTab },
-      { id: 'owned' as const, label: GAME_TEXT.workspace.serverPopupOwnedTab },
-      { id: 'purchase' as const, label: GAME_TEXT.workspace.serverPopupPurchaseTab },
-    ];
-    tabs.forEach((tab, index) => root.add(new WorkspaceActionButton(this, contentLeft + 68 + index * 144, panelTop + 112, {
-      label: tab.label,
-      width: 128,
-      height: 34,
-      tone: this.serverRackPopupTab === tab.id ? 'primary' : 'ghost',
-      onClick: () => switchTab(tab.id),
-    })));
-
-    const templateById = Object.fromEntries(view.server.serverTemplates.map((template) => [template.definitionId, template]));
-    const pageSize = 5;
-    const moveDestinations = this.movingServerItemId === null
-      ? []
-      : presentation.moveDestinationsByServerItemId[this.movingServerItemId] ?? [];
-    const itemCount = this.serverRackPopupTab === 'installed'
-      ? presentation.installedServers.length
-      : this.serverRackPopupTab === 'owned'
-        ? presentation.ownedServers.length
-        : this.serverRackPopupTab === 'purchase'
-          ? presentation.purchaseOptions.length
-          : moveDestinations.length;
-    const maximumPage = Math.max(0, Math.ceil(itemCount / pageSize) - 1);
-    this.serverRackPopupPage = Math.min(this.serverRackPopupPage, maximumPage);
-    const pageStart = this.serverRackPopupPage * pageSize;
-    const cardTop = panelTop + 154;
-
-    if (this.serverRackPopupTab === 'move') {
-      root.add(this.add.text(contentLeft, cardTop, GAME_TEXT.workspace.serverPopupMoveTitle, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
-      }));
-      const destinations = moveDestinations.slice(pageStart, pageStart + pageSize);
-      if (destinations.length === 0) root.add(this.add.text(contentLeft + 4, cardTop + 44, GAME_TEXT.workspace.noServerMoveDestinations, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
-      }));
-      destinations.forEach((destination, index) => {
-        const top = cardTop + 32 + index * 70;
-        this.renderServerPopupCard(root, contentLeft, top, contentWidth);
-        const destinationEquipment = view.facilities.flatMap((facility) => facility.placedItems).find((item) => item.itemId === destination.itemId);
-        const destinationFacility = view.facilities.find((facility) => facility.id === destination.facilityId);
-        root.add(this.add.text(contentLeft + 18, top + 11, destinationEquipment?.label ?? GAME_TEXT.workspace.serverRackFallback, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
-        }));
-        root.add(this.add.text(contentLeft + 18, top + 35, `${destinationFacility?.label ?? GAME_TEXT.workspace.facilityFallback} · ${GAME_TEXT.workspace.serverRackCapacity(destination.usedU, destination.totalU)}`, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
-        }));
-        root.add(new WorkspaceActionButton(this, contentLeft + contentWidth - 55, top + 30, {
-          label: destination.enabled ? GAME_TEXT.common.select : GAME_TEXT.workspace.insufficientRackCapacity,
-          width: 100,
-          height: 32,
-          tone: destination.enabled ? 'primary' : 'ghost',
-          enabled: destination.enabled,
+    if (movingServer === null) {
+      let rackActionX = panel.x + panel.width - 70;
+      if (rackEquipment.canSell) {
+        root.add(new WorkspaceActionButton(this, rackActionX, panel.y + 70, {
+          label: GAME_TEXT.workspace.sell, width: 72, height: 28, tone: 'danger',
           onClick: () => {
-            if (this.movingServerItemId === null) return;
-            const result = this.runtime.dispatch({ type: 'server/move', serverItemId: this.movingServerItemId, rackItemId: destination.itemId });
-            if (result.accepted) {
-              this.serverRackPopupTab = 'installed';
-              this.serverRackPopupPage = 0;
-              this.movingServerItemId = null;
-              this.render();
-            }
+            const result = this.runtime.dispatch({ type: 'facility/sell-placed-item', itemId: rackItemId });
+            if (result.accepted) close();
           },
         }));
-      });
-    } else if (this.serverRackPopupTab === 'installed') {
-      const servers = presentation.installedServers.slice(pageStart, pageStart + pageSize);
-      if (servers.length === 0) root.add(this.add.text(contentLeft + 4, cardTop + 34, GAME_TEXT.workspace.noInstalledServersInRack, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
-      }));
-      servers.forEach((server, index) => {
-        const top = cardTop + index * 70;
-        const template = templateById[server.definitionId];
-        this.renderServerPopupCard(root, contentLeft, top, contentWidth);
-        this.renderServerPopupCardCopy(root, contentLeft, top, template?.label ?? GAME_TEXT.workspace.installedServerFallback, template);
-        const sellX = contentLeft + contentWidth - 43;
-        const moveX = sellX - 80;
-        const removeX = moveX - 80;
-        root.add(new WorkspaceActionButton(this, removeX, top + 30, {
-          label: GAME_TEXT.common.remove, width: 72, height: 30, tone: 'ghost',
-          onClick: () => this.runtime.dispatch({ type: 'server/remove', serverItemId: server.serverItemId }),
-        }));
-        root.add(new WorkspaceActionButton(this, moveX, top + 30, {
-          label: GAME_TEXT.common.move, width: 72, height: 30, tone: 'ghost',
+        rackActionX -= 80;
+      }
+      if (rackEquipment.canMove) {
+        root.add(new WorkspaceActionButton(this, rackActionX, panel.y + 70, {
+          label: GAME_TEXT.common.move, width: 72, height: 28, tone: 'ghost',
           onClick: () => {
-            this.movingServerItemId = server.serverItemId;
-            this.serverRackPopupTab = 'move';
-            this.serverRackPopupPage = 0;
-            this.render();
+            this.closeServerRackPopup(false);
+            this.selectMove(rackItemId);
           },
         }));
-        root.add(new WorkspaceActionButton(this, sellX, top + 30, {
-          label: GAME_TEXT.workspace.sell, width: 72, height: 30, tone: 'danger',
-          onClick: () => this.runtime.dispatch({ type: 'server/sell', serverItemId: server.serverItemId }),
-        }));
-      });
-    } else if (this.serverRackPopupTab === 'owned') {
-      const servers = presentation.ownedServers.slice(pageStart, pageStart + pageSize);
-      if (servers.length === 0) root.add(this.add.text(contentLeft + 4, cardTop + 34, GAME_TEXT.workspace.noOwnedServers, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
-      }));
-      servers.forEach((server, index) => {
-        const top = cardTop + index * 70;
-        const template = templateById[server.definitionId];
-        const canInstall = template !== undefined && template.requiredU <= presentation.rack.remainingU;
-        this.renderServerPopupCard(root, contentLeft, top, contentWidth);
-        this.renderServerPopupCardCopy(root, contentLeft, top, server.label, template);
-        const installX = contentLeft + contentWidth - 43;
-        const sellX = installX - 88;
-        if (server.definitionId === view.tutorialDefinition.serverDefinitionId) this.registerTutorialTarget(`server:install:${server.definitionId}`, root, {
-          x: installX - 38, y: top + 14, width: 76, height: 32,
-        });
-        root.add(new WorkspaceActionButton(this, sellX, top + 30, {
-          label: GAME_TEXT.workspace.sell, width: 76, height: 30, tone: 'danger',
-          onClick: () => this.runtime.dispatch({ type: 'server/sell', serverItemId: server.id }),
-        }));
-        root.add(new WorkspaceActionButton(this, installX, top + 30, {
-          label: canInstall ? GAME_TEXT.common.install : GAME_TEXT.workspace.insufficientRackCapacity,
-          width: 76,
-          height: 30,
-          tone: canInstall ? 'primary' : 'ghost',
-          enabled: canInstall,
-          onClick: () => {
-            const tutorialInstall = view.tutorial.status === 'active' && view.tutorial.step === 'install-server';
-            const result = this.runtime.dispatch({ type: 'server/install', serverItemId: server.id, rackItemId });
-            if (result.accepted && tutorialInstall) close();
-          },
-        }));
-      });
+      }
     } else {
-      presentation.purchaseOptions.slice(pageStart, pageStart + pageSize).forEach((server, index) => {
-        const top = cardTop + index * 70;
-        this.renderServerPopupCard(root, contentLeft, top, contentWidth);
-        this.renderServerPopupCardCopy(root, contentLeft, top, server.label, server);
-        const actionX = contentLeft + contentWidth - 48;
-        if (server.definitionId === view.tutorialDefinition.serverDefinitionId) this.registerTutorialTarget(`server:purchase:${server.definitionId}`, root, {
-          x: actionX - 43, y: top + 14, width: 86, height: 32,
+      root.add(new WorkspaceActionButton(this, panel.x + panel.width - 92, panel.y + 70, {
+        label: GAME_TEXT.common.cancel, width: 112, height: 28, tone: 'ghost',
+        onClick: () => {
+          this.movingServerItemId = null;
+          this.serverRackMoveTargetRackItemId = null;
+          this.serverRackPopupScroll = 0;
+          this.render();
+        },
+      }));
+    }
+
+    const divider = this.add.graphics();
+    divider.lineStyle(1, UI_THEME.color.surface300, 1);
+    divider.lineBetween(
+      SERVER_RACK_POPUP_LAYOUT.dividerX,
+      SERVER_RACK_POPUP_LAYOUT.bodyTop,
+      SERVER_RACK_POPUP_LAYOUT.dividerX,
+      SERVER_RACK_POPUP_LAYOUT.dividerBottom,
+    );
+    root.add(divider);
+
+    const displayedRackProjection = requireServerRackCrossProjection(displayedRack, view.facilities);
+    root.add(this.add.text(SERVER_RACK_POPUP_LAYOUT.rackViewport.x, SERVER_RACK_POPUP_LAYOUT.bodyTop + 2,
+      movingServer === null
+        ? `${rackEquipment.label} · ${displayedRack.totalU}U`
+        : `${displayedRackProjection.facility.label} / ${displayedRackProjection.equipment.label} · ${displayedRack.totalU}U`, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      }));
+    this.renderServerRackFront(root, rackLayout, displayedInstalledServers, movingServer === null ? this.selectedInstalledServerItemId : null);
+
+    if (movingServer === null) {
+      for (const serverLayout of rackLayout.servers) {
+        const server = requireServerRackProjectionReference(
+          presentation.installedServers.find((candidate) => candidate.serverItemId === serverLayout.serverItemId),
+          `installed server '${serverLayout.serverItemId}' for rack front layout`,
+        );
+        for (const fragment of serverLayout.fragments) {
+          const target = this.add.rectangle(
+            fragment.x + fragment.width / 2,
+            fragment.y + fragment.height / 2,
+            fragment.width,
+            fragment.height,
+            0x000000,
+            0.001,
+          ).setInteractive({ cursor: 'grab' });
+          let dragged = false;
+          target.on('pointerdown', () => { dragged = false; });
+          target.on('dragstart', () => { dragged = true; });
+          target.on('pointerup', () => {
+            if (dragged) return;
+            this.selectedInstalledServerItemId = server.serverItemId;
+            this.render();
+          });
+          this.bindServerRackDrag(root, target, {
+            label: server.label,
+            requiredU: server.requiredU,
+            rackLayout,
+            installedRanges,
+            ignoreServerItemId: server.serverItemId,
+            currentStartU: server.startU,
+            onDrop: (startU) => {
+              const previousSelection = this.selectedInstalledServerItemId;
+              this.selectedInstalledServerItemId = server.serverItemId;
+              const result = this.runtime.dispatch({
+                type: 'server/move',
+                serverItemId: server.serverItemId,
+                rackItemId,
+                startU,
+              });
+              if (!result.accepted) this.selectedInstalledServerItemId = previousSelection;
+            },
+          });
+          root.add(target);
+        }
+      }
+      if (chrome.inspectorVisible) this.renderServerRackInspector(root, presentation);
+      const listLayout = this.prepareServerRackMainRightListLayout(view, presentation);
+      this.renderServerRackInventoryAndPurchaseList(root, view, presentation, listLayout);
+    } else {
+      this.renderServerRackMoveInspector(
+        root,
+        movingServer,
+        displayedRack,
+        rackLayout,
+        installedRanges,
+        requireServerRackProjectionReference(
+          presentation.moveDestinationsByServerItemId[movingServer.serverItemId],
+          `move destinations for installed server '${movingServer.serverItemId}'`,
+        ).length > 0,
+      );
+      const listLayout = this.createServerRackPopupRightListLayout(view, this.serverRackPopupScroll);
+      if (listLayout !== null) {
+        this.serverRackPopupScroll = listLayout.offset;
+        this.renderServerRackMoveDestinationList(root, view, presentation, movingServer, listLayout);
+      }
+    }
+  }
+
+  private createServerRackPopupRightListLayout(
+    view: OfficeGameDisplayModel,
+    requestedScrollOffset: number,
+  ): ServerRackRightListLayout | null {
+    const rackItemId = this.serverRackPopupItemId;
+    if (rackItemId === null) return null;
+    const presentation = createServerRackManagementPresentation({
+      rackItemId,
+      racks: view.server.racks,
+      installed: view.server.installed,
+      inventory: view.inventory,
+      serverTemplates: view.server.serverTemplates,
+    });
+    if (presentation === null) return null;
+    const movingServer = this.movingServerItemId === null
+      ? null
+      : presentation.installedServers.find((server) => server.serverItemId === this.movingServerItemId) ?? null;
+    const entries = movingServer === null
+      ? presentation.rightListEntries.map((entry) => ({ key: entry.key, kind: entry.kind }))
+      : [
+          { key: 'move:section', kind: 'section-header' as const },
+          ...requireServerRackProjectionReference(
+            presentation.moveDestinationsByServerItemId[movingServer.serverItemId],
+            `move destinations for installed server '${movingServer.serverItemId}'`,
+          ).map((rack) => ({
+            key: `move:${rack.itemId}`,
+            kind: 'purchase-option' as const,
+          })),
+        ];
+    return createServerRackRightListLayout({
+      viewport: SERVER_RACK_POPUP_LAYOUT.rightListViewport,
+      entries,
+      requestedScrollOffset,
+    });
+  }
+
+  private prepareServerRackMainRightListLayout(
+    view: OfficeGameDisplayModel,
+    presentation: ServerRackManagementView,
+  ): ServerRackRightListLayout {
+    const createLayout = (requestedScrollOffset: number): ServerRackRightListLayout => createServerRackRightListLayout({
+      viewport: SERVER_RACK_POPUP_LAYOUT.rightListViewport,
+      entries: presentation.rightListEntries.map((entry) => ({ key: entry.key, kind: entry.kind })),
+      requestedScrollOffset,
+    });
+    let layout = createLayout(this.serverRackPopupScroll);
+    if (this.pendingServerPurchaseAnchor !== null) {
+      const pending = this.pendingServerPurchaseAnchor;
+      const preserved = getServerRackListScrollOffsetPreservingPurchaseAnchor(
+        pending.previousLayout,
+        layout,
+        pending.definitionId,
+      );
+      layout = createLayout(preserved);
+      this.pendingServerPurchaseAnchor = null;
+    }
+
+    if (view.tutorial.status === 'active'
+      && (view.tutorial.step === 'purchase-server' || view.tutorial.step === 'install-server')) {
+      const tutorialDefinitionId = view.tutorialDefinition.serverDefinitionId;
+      const targetKey = view.tutorial.step === 'purchase-server'
+        ? `purchase:${tutorialDefinitionId}`
+        : presentation.rightListEntries.find((entry) => entry.kind === 'owned-server'
+          && entry.server.definitionId === tutorialDefinitionId)?.key;
+      const target = targetKey === undefined ? undefined : layout.items.find((item) => item.key === targetKey);
+      const fullyVisible = target?.visibleBounds !== null
+        && target?.visibleBounds !== undefined
+        && target.visibleBounds.height >= target.height - 0.5;
+      if (target !== undefined && !fullyVisible) layout = createLayout(Math.max(0, target.contentY - 36));
+    }
+    this.serverRackPopupScroll = layout.offset;
+    return layout;
+  }
+
+  private renderServerRackFront(
+    root: Phaser.GameObjects.Container,
+    layout: ServerRackFrontLayout,
+    installedServers: readonly ServerRackInstalledDisplay[],
+    selectedServerItemId: string | null,
+  ): void {
+    const graphics = this.add.graphics();
+    graphics.fillStyle(UI_THEME.color.chrome900, 1).fillRoundedRect(
+      layout.rackBounds.x - 8,
+      layout.rackBounds.y - 8,
+      layout.rackBounds.width + 16,
+      layout.rackBounds.height + 16,
+      8,
+    );
+    for (const column of layout.columns) {
+      graphics.fillStyle(0x0c1825, 1).fillRect(column.x, column.y, column.width, column.height);
+      graphics.lineStyle(2, UI_THEME.color.chromeBorder, 1).strokeRect(column.x, column.y, column.width, column.height);
+    }
+    for (const slot of layout.slots) {
+      graphics.fillStyle(SERVER_RACK_DROP_COLORS.emptySlot, 1).fillRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(0.5, slot.height - 2));
+      graphics.lineStyle(1, SERVER_RACK_DROP_COLORS.slotLine, 0.82).strokeRect(slot.x, slot.y, slot.width, slot.height);
+    }
+    for (const serverLayout of layout.servers) {
+      const selected = serverLayout.serverItemId === selectedServerItemId;
+      for (const fragment of serverLayout.fragments) {
+        graphics.fillStyle(selected ? SERVER_RACK_DROP_COLORS.selected : SERVER_RACK_DROP_COLORS.installed, selected ? 0.96 : 0.88)
+          .fillRoundedRect(fragment.x + 2, fragment.y + 2, fragment.width - 4, Math.max(1, fragment.height - 4), 3);
+        graphics.lineStyle(1, selected ? 0xffffff : UI_THEME.color.accentCyan, selected ? 0.9 : 0.55)
+          .strokeRoundedRect(fragment.x + 2, fragment.y + 2, fragment.width - 4, Math.max(1, fragment.height - 4), 3);
+        if (fragment.height >= 8) {
+          graphics.fillStyle(0x8ff6d2, 0.95).fillCircle(fragment.x + fragment.width - 8, fragment.y + 7, 2);
+        }
+      }
+    }
+    root.add(graphics);
+
+    const labelEvery = layout.slotHeight >= 12 ? 1 : layout.slotHeight >= 7 ? 5 : 10;
+    for (const slot of layout.slots) {
+      const column = layout.columns[slot.columnIndex];
+      const showLabel = slot.u === 1
+        || slot.u === layout.totalU
+        || slot.u === column?.startU
+        || slot.u === column?.endU
+        || slot.u % labelEvery === 0;
+      if (!showLabel) continue;
+      root.add(this.add.text(slot.x + 4, slot.y + slot.height / 2, `U${slot.u}`, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: `${layout.slotHeight >= 10 ? 7 : 6}px`,
+        color: UI_THEME.text.mutedDark,
+      }).setOrigin(0, 0.5));
+    }
+    for (const serverLayout of layout.servers) {
+      const server = requireServerRackProjectionReference(
+        installedServers.find((candidate) => candidate.serverItemId === serverLayout.serverItemId),
+        `installed server '${serverLayout.serverItemId}' for rack front layout`,
+      );
+      for (const fragment of serverLayout.fragments) {
+        if (fragment.height < 14 || fragment.width < 42) continue;
+        root.add(this.add.text(fragment.x + fragment.width / 2, fragment.y + fragment.height / 2,
+          fragment.height >= 28 ? `${server.label}\n${server.requiredU}U` : `${server.requiredU}U`, {
+            fontFamily: UI_THEME.typography.fontFamily,
+            fontSize: `${fragment.height >= 28 ? 8 : 7}px`,
+            color: '#FFFFFF',
+            fontStyle: 'bold',
+            align: 'center',
+          }).setOrigin(0.5));
+      }
+    }
+  }
+
+  private bindServerRackDrag(
+    root: Phaser.GameObjects.Container,
+    target: Phaser.GameObjects.Rectangle,
+    input: {
+      readonly label: string;
+      readonly requiredU: number;
+      readonly rackLayout: ServerRackFrontLayout;
+      readonly installedRanges: readonly ServerRackInstalledRange[];
+      readonly ignoreServerItemId?: string;
+      readonly currentStartU?: number;
+      readonly onDrop: (startU: number) => void;
+    },
+  ): void {
+    this.input.setDraggable(target);
+    let ghost: Phaser.GameObjects.Container | null = null;
+    let candidateGraphics: Phaser.GameObjects.Graphics | null = null;
+    let dropCandidate: ReturnType<typeof getServerRackDropCandidate> = null;
+    const cleanup = (): void => {
+      ghost?.destroy(true);
+      candidateGraphics?.destroy();
+      ghost = null;
+      candidateGraphics = null;
+    };
+    target.on('dragstart', (pointer: Phaser.Input.Pointer) => {
+      const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+      const ghostBackground = this.add.graphics()
+        .fillStyle(UI_THEME.color.chrome900, 0.96)
+        .fillRoundedRect(-76, -22, 152, 44, 9)
+        .lineStyle(1, UI_THEME.color.accentCyan, 0.9)
+        .strokeRoundedRect(-76, -22, 152, 44, 9);
+      ghost = this.add.container(logicalPointer.x, logicalPointer.y, [
+        ghostBackground,
+        this.add.text(0, -6, input.label, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.onDark, fontStyle: 'bold',
+        }).setOrigin(0.5),
+        this.add.text(0, 10, `${input.requiredU}U`, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.mutedDark,
+        }).setOrigin(0.5),
+      ]).setDepth(90).setAlpha(0.96);
+      candidateGraphics = this.add.graphics().setDepth(89);
+      root.add([candidateGraphics, ghost]);
+    });
+    target.on('drag', (pointer: Phaser.Input.Pointer) => {
+      const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+      ghost?.setPosition(logicalPointer.x, logicalPointer.y);
+      dropCandidate = getServerRackDropCandidate({
+        layout: input.rackLayout,
+        point: logicalPointer,
+        requiredU: input.requiredU,
+        installedServers: input.installedRanges,
+        ...(input.ignoreServerItemId === undefined ? {} : { ignoreServerItemId: input.ignoreServerItemId }),
+        ...(input.currentStartU === undefined ? {} : { currentStartU: input.currentStartU }),
+      });
+      candidateGraphics?.clear();
+      if (dropCandidate === null || candidateGraphics === null) return;
+      const color = dropCandidate.valid ? SERVER_RACK_DROP_COLORS.valid : SERVER_RACK_DROP_COLORS.invalid;
+      const occupiedSlots = input.rackLayout.slots.filter((slot) => (
+        slot.u >= dropCandidate!.startU && slot.u <= dropCandidate!.endU
+      ));
+      for (const slot of occupiedSlots) {
+        candidateGraphics.fillStyle(color, 0.28).fillRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(1, slot.height - 2));
+        candidateGraphics.lineStyle(2, color, 0.95).strokeRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(1, slot.height - 2));
+      }
+    });
+    target.on('dragend', () => {
+      const acceptedCandidate = dropCandidate?.valid === true ? dropCandidate : null;
+      cleanup();
+      if (acceptedCandidate !== null) input.onDrop(acceptedCandidate.startU);
+      this.render(true);
+    });
+  }
+
+  private renderServerRackInspector(
+    root: Phaser.GameObjects.Container,
+    presentation: ServerRackManagementView,
+  ): void {
+    const selected = this.selectedInstalledServerItemId === null
+      ? null
+      : presentation.installedServers.find((server) => server.serverItemId === this.selectedInstalledServerItemId) ?? null;
+    if (selected === null) return;
+    const bounds = SERVER_RACK_POPUP_LAYOUT.inspector;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 12);
+    graphics.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 12);
+    root.add(graphics);
+
+    const previewBounds = { x: bounds.x + 12, y: bounds.y + 13, width: 76, height: 72 };
+    this.workspaceAssetPreview(root, createServerCardPreview(
+      this.uiAssetPreviewPackages(), selected.visualKey, this.runtimeAssetResolution(), previewBounds,
+    ), previewBounds);
+    root.add(this.add.text(bounds.x + 104, bounds.y + 18, selected.label, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(bounds.x + 104, bounds.y + 44, GAME_TEXT.workspace.serverOccupiedRange(selected.startU, selected.endU), {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.primary,
+    }));
+    root.add(this.add.text(bounds.x + 104, bounds.y + 67,
+      GAME_TEXT.workspace.serverOperatingDetails(selected.requiredU, selected.capacityPerDay.toLocaleString(), selected.monthlyElectricity.toLocaleString()), {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted,
+      }));
+    const actionY = bounds.y + bounds.height - 23;
+    root.add(new WorkspaceActionButton(this, bounds.x + bounds.width - 238, actionY, {
+      label: GAME_TEXT.common.remove, width: 72, height: 30, tone: 'ghost',
+      onClick: () => this.runtime.dispatch({ type: 'server/remove', serverItemId: selected.serverItemId }),
+    }));
+    root.add(new WorkspaceActionButton(this, bounds.x + bounds.width - 156, actionY, {
+      label: GAME_TEXT.common.move, width: 72, height: 30, tone: 'ghost',
+      onClick: () => {
+        this.movingServerItemId = selected.serverItemId;
+        this.serverRackMoveTargetRackItemId = null;
+        this.pendingServerPurchaseAnchor = null;
+        this.serverRackPopupScroll = 0;
+        this.render();
+      },
+    }));
+    root.add(new WorkspaceActionButton(this, bounds.x + bounds.width - 74, actionY, {
+      label: GAME_TEXT.workspace.sell, width: 72, height: 30, tone: 'danger',
+      onClick: () => this.runtime.dispatch({ type: 'server/sell', serverItemId: selected.serverItemId }),
+    }));
+  }
+
+  private renderServerRackMoveInspector(
+    root: Phaser.GameObjects.Container,
+    movingServer: ServerRackInstalledDisplay,
+    displayedRack: ServerRackManagementView['rack'],
+    rackLayout: ServerRackFrontLayout,
+    installedRanges: readonly ServerRackInstalledRange[],
+    hasMoveDestinations: boolean,
+  ): void {
+    const bounds = SERVER_RACK_POPUP_LAYOUT.inspector;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 12);
+    graphics.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 12);
+    root.add(graphics);
+    const previewBounds = { x: bounds.x + 12, y: bounds.y + 14, width: 72, height: 68 };
+    this.workspaceAssetPreview(root, createServerCardPreview(
+      this.uiAssetPreviewPackages(), movingServer.visualKey, this.runtimeAssetResolution(), previewBounds,
+    ), previewBounds);
+    root.add(this.add.text(bounds.x + 100, bounds.y + 18, movingServer.label, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    }));
+    root.add(this.add.text(bounds.x + 100, bounds.y + 43, `${movingServer.requiredU}U · ${GAME_TEXT.workspace.serverPopupMoveTitle}`, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
+    }));
+    const targetSelected = displayedRack.itemId === this.serverRackMoveTargetRackItemId;
+    root.add(this.add.text(bounds.x + 100, bounds.y + 68,
+      targetSelected
+        ? GAME_TEXT.workspace.serverMoveDropHint
+        : hasMoveDestinations
+          ? GAME_TEXT.workspace.serverMoveSelectHint
+          : GAME_TEXT.workspace.noServerMoveDestinations, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: targetSelected ? UI_THEME.text.primary : UI_THEME.text.muted,
+      }));
+    if (!targetSelected) return;
+
+    const chip = { x: bounds.x + bounds.width - 94, y: bounds.y + bounds.height - 31, width: 164, height: 38 };
+    const chipGraphics = this.add.graphics();
+    chipGraphics.fillStyle(UI_THEME.color.primary600, 1).fillRoundedRect(
+      chip.x - chip.width / 2, chip.y - chip.height / 2, chip.width, chip.height, 9,
+    );
+    chipGraphics.lineStyle(1, UI_THEME.color.primary700, 1).strokeRoundedRect(
+      chip.x - chip.width / 2, chip.y - chip.height / 2, chip.width, chip.height, 9,
+    );
+    root.add(chipGraphics);
+    root.add(this.add.text(chip.x, chip.y, `${GAME_TEXT.common.move} · ${movingServer.requiredU}U`, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: '#FFFFFF', fontStyle: 'bold',
+    }).setOrigin(0.5));
+    const target = this.add.rectangle(chip.x, chip.y, chip.width, chip.height, 0x000000, 0.001)
+      .setInteractive({ cursor: 'grab' });
+    this.bindServerRackDrag(root, target, {
+      label: movingServer.label,
+      requiredU: movingServer.requiredU,
+      rackLayout,
+      installedRanges,
+      onDrop: (startU) => {
+        const targetRackItemId = this.serverRackMoveTargetRackItemId;
+        if (targetRackItemId === null) return;
+        const result = this.runtime.dispatch({
+          type: 'server/move',
+          serverItemId: movingServer.serverItemId,
+          rackItemId: targetRackItemId,
+          startU,
         });
-        root.add(new WorkspaceActionButton(this, actionX, top + 30, {
-          label: `${server.cost.toLocaleString()} C`, width: 86, height: 32, tone: 'primary',
-          enabled: view.cash >= server.cost,
+        if (result.accepted) {
+          this.selectedInstalledServerItemId = null;
+          this.movingServerItemId = null;
+          this.serverRackMoveTargetRackItemId = null;
+          this.serverRackPopupScroll = 0;
+        }
+      },
+    });
+    root.add(target);
+  }
+
+  private renderServerRackInventoryAndPurchaseList(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+    presentation: ServerRackManagementView,
+    listLayout: ServerRackRightListLayout,
+  ): void {
+    const viewport = listLayout.viewport;
+    const listBackground = this.add.graphics();
+    listBackground.fillStyle(UI_THEME.color.surface200, 0.45).fillRoundedRect(viewport.x - 8, viewport.y - 8, viewport.width + 16, viewport.height + 16, 12);
+    root.add(listBackground);
+    const listRoot = this.add.container(0, 0);
+    root.add(listRoot);
+    this.clipContainerToViewport(listRoot, {
+      left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height,
+    }, 8);
+    const entryByKey: ReadonlyMap<string, ServerRackManagementView['rightListEntries'][number]> = new Map(
+      presentation.rightListEntries.map((entry) => [entry.key, entry]),
+    );
+    for (const item of listLayout.items) {
+      if (item.visibleBounds === null) continue;
+      const entry = requireServerRackProjectionReference(
+        entryByKey.get(item.key),
+        `right-list entry '${item.key}'`,
+      );
+      if (entry.kind === 'section-header') {
+        const label = entry.section === 'owned'
+          ? GAME_TEXT.workspace.serverPopupOwnedSection
+          : GAME_TEXT.workspace.serverPopupPurchaseSection;
+        listRoot.add(this.add.text(item.x + 4, item.y + 3, label, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+        }));
+        if (entry.section === 'owned' && presentation.ownedServers.length === 0) {
+          listRoot.add(this.add.text(item.x + 100, item.y + 5, GAME_TEXT.workspace.noOwnedServers, {
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
+          }));
+        }
+        continue;
+      }
+
+      this.renderServerPopupCard(listRoot, item.x, item.y, item.width);
+      const server = entry.server;
+      const previewBounds = { x: item.x + 7, y: item.y + 6, width: 52, height: 48 };
+      this.workspaceAssetPreview(listRoot, createServerCardPreview(
+        this.uiAssetPreviewPackages(), server.visualKey, this.runtimeAssetResolution(), previewBounds,
+      ), previewBounds);
+      listRoot.add(this.add.text(item.x + 70, item.y + 9, server.label, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      }));
+      listRoot.add(this.add.text(item.x + 70, item.y + 32,
+        GAME_TEXT.workspace.serverOperatingDetails(server.requiredU, server.capacityPerDay.toLocaleString(), server.monthlyElectricity.toLocaleString()), {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '8.5px', color: UI_THEME.text.muted,
+      }));
+
+      if (entry.kind === 'owned-server') {
+        const ownedServer = entry.server;
+        const sellX = item.x + item.width - 38;
+        listRoot.add(new WorkspaceActionButton(this, sellX, item.y + item.height / 2, {
+          label: GAME_TEXT.workspace.sell,
+          width: 62,
+          height: 30,
+          tone: 'danger',
+          inputClip: { left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height },
+          onClick: () => this.runtime.dispatch({ type: 'server/sell', serverItemId: ownedServer.id }),
+        }));
+        const dragWidth = item.width - 82;
+        const dragCenter = { x: item.x + dragWidth / 2, y: item.y + item.height / 2 };
+        const clipped = getClippedLocalRectangle({ ...dragCenter, width: dragWidth, height: item.height }, {
+          left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height,
+        });
+        if (clipped !== null && ownedServer.canInstall) {
+          const target = this.add.rectangle(
+            dragCenter.x + clipped.x,
+            dragCenter.y + clipped.y,
+            clipped.width,
+            clipped.height,
+            0x000000,
+            0.001,
+          ).setInteractive({ cursor: 'grab' });
+          if (ownedServer.definitionId === view.tutorialDefinition.serverDefinitionId) {
+            this.registerTutorialTarget(`server:install:${ownedServer.definitionId}`, root, {
+              x: dragCenter.x + clipped.x - clipped.width / 2,
+              y: dragCenter.y + clipped.y - clipped.height / 2,
+              width: clipped.width,
+              height: clipped.height,
+            });
+          }
+          this.bindServerRackDrag(root, target, {
+            label: ownedServer.label,
+            requiredU: ownedServer.requiredU,
+            rackLayout: createServerRackFrontLayout({
+              totalU: presentation.rack.totalU,
+              bounds: SERVER_RACK_POPUP_LAYOUT.rackViewport,
+              installedServers: presentation.installedServers.map((installed) => ({
+                serverItemId: installed.serverItemId,
+                startU: installed.startU,
+                requiredU: installed.requiredU,
+              })),
+            }),
+            installedRanges: presentation.installedServers.map((installed) => ({
+              serverItemId: installed.serverItemId,
+              startU: installed.startU,
+              requiredU: installed.requiredU,
+            })),
+            onDrop: (startU) => {
+              const tutorialInstall = view.tutorial.status === 'active' && view.tutorial.step === 'install-server';
+              const result = this.runtime.dispatch({
+                type: 'server/install', serverItemId: ownedServer.id, rackItemId: presentation.rack.itemId, startU,
+              });
+              if (result.accepted && tutorialInstall) this.closeServerRackPopup(false);
+            },
+          });
+          listRoot.add(target);
+        } else if (!ownedServer.canInstall) {
+          listRoot.add(this.add.text(item.x + item.width - 150, item.y + 22, GAME_TEXT.workspace.insufficientRackCapacity, {
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.danger, fontStyle: 'bold',
+          }));
+        }
+      } else {
+        const purchaseServer = entry.server;
+        const actionX = item.x + item.width - 50;
+        if (purchaseServer.definitionId === view.tutorialDefinition.serverDefinitionId) {
+          this.registerTutorialTarget(`server:purchase:${purchaseServer.definitionId}`, root, {
+            x: actionX - 45, y: item.y + 14, width: 90, height: 32,
+          });
+        }
+        listRoot.add(new WorkspaceActionButton(this, actionX, item.y + item.height / 2, {
+          label: `${purchaseServer.cost.toLocaleString()} C`,
+          width: 90,
+          height: 32,
+          tone: 'primary',
+          enabled: view.cash >= purchaseServer.cost,
+          inputClip: { left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height },
           onClick: () => {
-            const result = this.runtime.dispatch({ type: 'facility/purchase-item', definitionId: server.definitionId, itemId: `${server.definitionId}-${this.nextGeneratedId++}` });
-            if (result.accepted) {
-              this.serverRackPopupTab = 'owned';
-              this.serverRackPopupPage = 0;
+            this.pendingServerPurchaseAnchor = { definitionId: purchaseServer.definitionId, previousLayout: listLayout };
+            const result = this.runtime.dispatch({
+              type: 'facility/purchase-item',
+              definitionId: purchaseServer.definitionId,
+              itemId: `${purchaseServer.definitionId}-${this.nextGeneratedId++}`,
+            });
+            if (!result.accepted) {
+              this.pendingServerPurchaseAnchor = null;
+              this.render();
+            } else if (this.pendingServerPurchaseAnchor !== null) {
               this.render();
             }
           },
         }));
-      });
+      }
     }
-
-    if (maximumPage > 0) {
-      const pageY = panelTop + panelHeight - 25;
-      root.add(new WorkspaceActionButton(this, centerX - 88, pageY, {
-        label: GAME_TEXT.common.previous, width: 92, height: 30, tone: 'ghost', enabled: this.serverRackPopupPage > 0,
-        onClick: () => { this.serverRackPopupPage -= 1; this.render(); },
-      }));
-      root.add(this.add.text(centerX, pageY, `${this.serverRackPopupPage + 1} / ${maximumPage + 1}`, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.muted,
-      }).setOrigin(0.5));
-      root.add(new WorkspaceActionButton(this, centerX + 88, pageY, {
-        label: GAME_TEXT.common.next, width: 92, height: 30, tone: 'ghost', enabled: this.serverRackPopupPage < maximumPage,
-        onClick: () => { this.serverRackPopupPage += 1; this.render(); },
-      }));
-    }
+    this.renderServerRackScrollbar(root, listLayout);
   }
 
-  private renderServerPopupCard(root: Phaser.GameObjects.Container, left: number, top: number, width: number): void {
-    const card = this.add.graphics();
-    card.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(left, top, width, 60, 10);
-    card.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(left, top, width, 60, 10);
-    root.add(card);
+  private renderServerRackMoveDestinationList(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+    presentation: ServerRackManagementView,
+    movingServer: ServerRackInstalledDisplay,
+    listLayout: ServerRackRightListLayout,
+  ): void {
+    const viewport = listLayout.viewport;
+    const background = this.add.graphics();
+    background.fillStyle(UI_THEME.color.surface200, 0.45).fillRoundedRect(viewport.x - 8, viewport.y - 8, viewport.width + 16, viewport.height + 16, 12);
+    root.add(background);
+    const listRoot = this.add.container(0, 0);
+    root.add(listRoot);
+    this.clipContainerToViewport(listRoot, {
+      left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height,
+    }, 8);
+    const destinations = requireServerRackProjectionReference(
+      presentation.moveDestinationsByServerItemId[movingServer.serverItemId],
+      `move destinations for installed server '${movingServer.serverItemId}'`,
+    );
+    for (const item of listLayout.items) {
+      if (item.visibleBounds === null) continue;
+      if (item.key === 'move:section') {
+        listRoot.add(this.add.text(item.x + 4, item.y + 3, GAME_TEXT.workspace.serverPopupMoveTitle, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+        }));
+        if (destinations.length === 0) listRoot.add(this.add.text(item.x + 172, item.y + 5, GAME_TEXT.workspace.noServerMoveDestinations, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
+        }));
+        continue;
+      }
+      const destination = requireServerRackProjectionReference(
+        destinations.find((rack) => item.key === `move:${rack.itemId}`),
+        `move destination '${item.key}'`,
+      );
+      const selected = destination.itemId === this.serverRackMoveTargetRackItemId;
+      this.renderServerPopupCard(listRoot, item.x, item.y, item.width, selected);
+      const rackProjection = requireServerRackCrossProjection(destination, view.facilities);
+      listRoot.add(this.add.text(item.x + 16, item.y + 9, rackProjection.equipment.label, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      }));
+      const starts = formatAvailableServerRackStartUs(destination.availableStartUs);
+      listRoot.add(this.add.text(item.x + 16, item.y + 32,
+        `${rackProjection.facility.label} · ${GAME_TEXT.workspace.serverRackCapacity(destination.usedU, destination.totalU)} · ${starts || GAME_TEXT.workspace.insufficientRackCapacity}`, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '8.5px', color: UI_THEME.text.muted,
+        }));
+      listRoot.add(new WorkspaceActionButton(this, item.x + item.width - 48, item.y + item.height / 2, {
+        label: selected ? GAME_TEXT.workspace.serverMoveSelected : GAME_TEXT.common.select,
+        width: 86,
+        height: 32,
+        tone: selected ? 'primary' : 'ghost',
+        enabled: destination.enabled,
+        inputClip: { left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height },
+        onClick: () => {
+          this.serverRackMoveTargetRackItemId = destination.itemId;
+          this.render();
+        },
+      }));
+    }
+    this.renderServerRackScrollbar(root, listLayout);
   }
 
-  private renderServerPopupCardCopy(
+  private renderServerRackScrollbar(root: Phaser.GameObjects.Container, layout: ServerRackRightListLayout): void {
+    if (layout.track === null || layout.thumb === null) return;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(UI_THEME.color.surface300, 0.75).fillRoundedRect(
+      layout.track.x, layout.track.y, layout.track.width, layout.track.height, 2,
+    );
+    graphics.fillStyle(UI_THEME.color.primary600, 0.95).fillRoundedRect(
+      layout.thumb.x, layout.thumb.y, layout.thumb.width, layout.thumb.height, 2,
+    );
+    root.add(graphics);
+  }
+
+  private renderServerPopupCard(
     root: Phaser.GameObjects.Container,
     left: number,
     top: number,
-    label: string,
-    template: { readonly requiredU: number; readonly capacityPerDay: number; readonly monthlyElectricity: number } | undefined,
+    width: number,
+    selected = false,
   ): void {
-    root.add(this.add.text(left + 18, top + 9, label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
-    }));
-    if (template !== undefined) root.add(this.add.text(left + 18, top + 34, `${template.requiredU}U · +${template.capacityPerDay.toLocaleString()}/일 · 전력 ${template.monthlyElectricity.toLocaleString()} C/월`, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
-    }));
+    const card = this.add.graphics();
+    card.fillStyle(selected ? UI_THEME.color.primarySoft : UI_THEME.color.surface100, 0.98).fillRoundedRect(left, top, width, 60, 10);
+    card.lineStyle(1, selected ? UI_THEME.color.primary600 : UI_THEME.color.surface300, 1).strokeRoundedRect(left, top, width, 60, 10);
+    root.add(card);
   }
 
   private closeServerRackPopup(render: boolean): void {
     this.serverRackPopupItemId = null;
-    this.serverRackPopupTab = 'installed';
-    this.serverRackPopupPage = 0;
+    this.serverRackPopupScroll = 0;
+    this.selectedInstalledServerItemId = null;
     this.movingServerItemId = null;
+    this.serverRackMoveTargetRackItemId = null;
+    this.pendingServerPurchaseAnchor = null;
     if (render) this.render();
   }
 
@@ -3593,21 +5712,26 @@ export class UIScene extends Phaser.Scene {
       .find((item) => item.itemId === seatItemId && item.workforceEffect?.type === 'research-seat');
     if (seat === undefined) {
       this.researcherSeatPopupItemId = null;
-      this.researcherSeatPopupPage = 0;
+      this.researcherSeatPopupFailure = null;
       return;
     }
 
-    const presentation = createResearcherSeatAssignmentPresentation(seatItemId, view.workforce.researchers);
+    const presentation = createResearchDeskManagementPresentation(
+      seatItemId,
+      view.workforce.researchers,
+      view.workforce.candidates,
+    );
+    const layout = createResearchDeskManagementLayout(presentation.mode, presentation.candidates.length);
     const centerX = GAME_WIDTH / 2;
-    const panelTop = 70;
     const panelWidth = 680;
-    const panelHeight = 580;
+    const panelHeight = layout.panelHeight;
+    const panelTop = (GAME_HEIGHT - panelHeight) / 2;
     const panelLeft = centerX - panelWidth / 2;
     const contentLeft = panelLeft + 30;
     const contentWidth = panelWidth - 60;
     const close = (): void => {
       this.researcherSeatPopupItemId = null;
-      this.researcherSeatPopupPage = 0;
+      this.researcherSeatPopupFailure = null;
       this.render();
     };
 
@@ -3616,204 +5740,164 @@ export class UIScene extends Phaser.Scene {
     backdrop.on('pointerup', close);
     root.add(backdrop);
     root.add(new OverlaySurface(this, centerX, panelTop + panelHeight / 2, panelWidth, panelHeight, 'workspace'));
-    root.add(this.add.text(contentLeft, panelTop + 25, GAME_TEXT.workspace.researcherSeatAssignmentTitle, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '20px', color: UI_THEME.text.strong, fontStyle: 'bold',
-    }));
-    root.add(this.add.text(contentLeft, panelTop + 57, seat.label, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
+    root.add(this.add.text(contentLeft, panelTop + layout.titleY, GAME_TEXT.workspace.researchDeskManagementTitle, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '20px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(new WorkspaceActionButton(this, panelLeft + panelWidth - 28, panelTop + 28, {
       label: '×', width: 36, height: 36, tone: 'ghost', onClick: close,
     }));
 
-    root.add(this.add.text(contentLeft, panelTop + 91, GAME_TEXT.workspace.currentSeatOccupant, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
-    }));
-    const occupantTop = panelTop + 116;
-    const occupantCard = this.add.graphics();
-    occupantCard.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(contentLeft, occupantTop, contentWidth, 78, 12);
-    occupantCard.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(contentLeft, occupantTop, contentWidth, 78, 12);
-    root.add(occupantCard);
-    if (presentation.occupant === null) {
-      root.add(this.add.text(contentLeft + 18, occupantTop + 28, GAME_TEXT.workspace.noSeatOccupant, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
-      }));
-    } else {
+    if (presentation.occupant !== null && layout.currentResearcher !== null) {
       const occupant = presentation.occupant;
+      const occupantTop = panelTop + layout.currentResearcher.card.top;
+      root.add(this.add.text(contentLeft, panelTop + layout.currentResearcher.headingY, GAME_TEXT.workspace.currentResearcher, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      }));
+      const occupantCard = this.add.graphics();
+      occupantCard.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(
+        contentLeft,
+        occupantTop,
+        contentWidth,
+        layout.currentResearcher.card.height,
+        12,
+      );
+      occupantCard.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(
+        contentLeft,
+        occupantTop,
+        contentWidth,
+        layout.currentResearcher.card.height,
+        12,
+      );
+      root.add(occupantCard);
       const previewBounds = { x: contentLeft + 9, y: occupantTop + 8, width: 62, height: 62 } as const;
       const preview = createCharacterCardPreview(
         this.uiAssetPreviewPackages(),
         this.runtimeAssetResolution(),
         'researcher-assigned',
-        occupant.appearanceProfileId ?? occupant.id,
+        occupant.appearanceProfileId,
         previewBounds,
       );
       this.workspaceAssetPreview(root, preview, previewBounds);
-      root.add(this.add.text(contentLeft + 84, occupantTop + 14, occupant.displayName ?? GAME_TEXT.workspace.researcher('—'), {
-        fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      root.add(this.add.text(contentLeft + 84, occupantTop + 14, occupant.displayName, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
       }));
       root.add(this.add.text(contentLeft + 84, occupantTop + 40, GAME_TEXT.workspace.researcherDetails(
         occupant.rank,
         occupant.researchPower,
         occupant.monthlySalary.toLocaleString(),
-        true,
       ), {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted,
       }));
       root.add(new WorkspaceActionButton(this, contentLeft + contentWidth - 55, occupantTop + 39, {
-        label: GAME_TEXT.workspace.unassignSeat,
+        label: GAME_TEXT.workspace.dismiss,
         width: 94,
         height: 32,
         tone: 'danger',
         onClick: () => {
-          const result = this.runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: occupant.id });
+          const result = this.runtime.dispatch({ type: 'workforce/dismiss-at-seat', researcherId: occupant.id, seatItemId });
           if (result.accepted) close();
         },
       }));
     }
 
-    root.add(this.add.text(contentLeft, panelTop + 218, GAME_TEXT.workspace.unassignedResearchers, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+    if (layout.recruitment === null) return;
+    root.add(this.add.text(contentLeft, panelTop + layout.recruitment.headingY, GAME_TEXT.workspace.recruitmentCandidates, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
-    const pageSize = 4;
-    const maximumPage = Math.max(0, Math.ceil(presentation.candidates.length / pageSize) - 1);
-    this.researcherSeatPopupPage = Math.min(this.researcherSeatPopupPage, maximumPage);
-    const pageCandidates = presentation.candidates.slice(
-      this.researcherSeatPopupPage * pageSize,
-      (this.researcherSeatPopupPage + 1) * pageSize,
-    );
-    if (pageCandidates.length === 0) {
-      root.add(this.add.text(contentLeft + 4, panelTop + 258, GAME_TEXT.workspace.noUnassignedResearchers, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.muted,
+    const rerollAction = getWorkforceRerollAction(view.elapsedGameHours, view.workforce.nextRerollAtElapsedGameHours);
+    root.add(new WorkspaceActionButton(this, contentLeft + 92, panelTop + layout.recruitment.rerollButton.centerY, {
+      ...rerollAction,
+      width: 184,
+      height: layout.recruitment.rerollButton.height,
+      onClick: () => {
+        this.researcherSeatPopupFailure = null;
+        this.runtime.dispatch({ type: 'workforce/reroll' });
+      },
+    }));
+    if (this.researcherSeatPopupFailure !== null) {
+      root.add(this.add.text(contentLeft + 204, panelTop + layout.recruitment.failureMessageY, this.researcherSeatPopupFailure, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '11px',
+        color: UI_THEME.text.danger,
+        fontStyle: 'bold',
+        wordWrap: { width: contentWidth - 204 },
+      }).setOrigin(0, 0.5));
+    }
+    if (presentation.candidates.length === 0) {
+      root.add(this.add.text(contentLeft + 4, panelTop + layout.recruitment.rerollButton.centerY + 28, GAME_TEXT.workspace.noCandidates, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.muted,
       }));
     }
-    pageCandidates.forEach((researcher, index) => {
-      const cardTop = panelTop + 250 + index * 66;
+    presentation.candidates.forEach((candidate, index) => {
+      const cardLayout = layout.recruitment?.candidateCards[index];
+      if (cardLayout === undefined) return;
+      const cardTop = panelTop + cardLayout.top;
       const card = this.add.graphics();
-      card.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(contentLeft, cardTop, contentWidth, 58, 10);
-      card.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(contentLeft, cardTop, contentWidth, 58, 10);
+      card.fillStyle(UI_THEME.color.surface100, 0.98).fillRoundedRect(contentLeft, cardTop, contentWidth, cardLayout.height, 10);
+      card.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(contentLeft, cardTop, contentWidth, cardLayout.height, 10);
       root.add(card);
-      const previewBounds = { x: contentLeft + 7, y: cardTop + 5, width: 48, height: 48 } as const;
+      const candidatePreviewSize = Math.min(60, cardLayout.height - 16);
+      const previewBounds = { x: contentLeft + 8, y: cardTop + 8, width: candidatePreviewSize, height: candidatePreviewSize } as const;
       const preview = createCharacterCardPreview(
         this.uiAssetPreviewPackages(),
         this.runtimeAssetResolution(),
-        'researcher-unassigned',
-        researcher.appearanceProfileId ?? researcher.id,
+        'candidate',
+        candidate.appearanceProfileId,
         previewBounds,
       );
       this.workspaceAssetPreview(root, preview, previewBounds);
-      root.add(this.add.text(contentLeft + 68, cardTop + 8, researcher.displayName ?? GAME_TEXT.workspace.researcher('—'), {
-        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      const candidateTextLeft = contentLeft + candidatePreviewSize + 22;
+      root.add(this.add.text(candidateTextLeft, cardTop + 8, candidate.displayName, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
       }));
-      root.add(this.add.text(contentLeft + 68, cardTop + 31, GAME_TEXT.workspace.researcherDetails(
-        researcher.rank,
-        researcher.researchPower,
-        researcher.monthlySalary.toLocaleString(),
-        false,
-      ).split('\n')[0]!, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.muted,
+      root.add(this.add.text(candidateTextLeft, cardTop + 29, GAME_TEXT.workspace.candidateDetails(
+        candidate.rank,
+        candidate.researchPower,
+        candidate.monthlySalary.toLocaleString(),
+      ), {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.muted, lineSpacing: 3,
       }));
       const actionX = contentLeft + contentWidth - 51;
-      const actionLabel = presentation.occupant === null ? GAME_TEXT.workspace.assignSeat : GAME_TEXT.workspace.replaceSeat;
-      if (researcher.rank === view.tutorialDefinition.researcherRank) {
-        this.registerTutorialTarget('workforce:assign', root, {
+      if (candidate.rank === view.tutorialDefinition.researcherRank) {
+        this.registerTutorialTarget('workforce:hire', root, {
           x: actionX - 43,
-          y: cardTop + 13,
+          y: cardTop + cardLayout.height / 2 - 16,
           width: 86,
           height: 32,
         });
       }
-      root.add(new WorkspaceActionButton(this, actionX, cardTop + 29, {
-        label: actionLabel,
+      root.add(new WorkspaceActionButton(this, actionX, cardTop + cardLayout.height / 2, {
+        label: GAME_TEXT.workspace.hire,
         width: 86,
         height: 32,
         tone: 'primary',
         onClick: () => {
-          const result = this.runtime.dispatch({ type: 'workforce/assign-seat', researcherId: researcher.id, seatItemId });
-          if (result.accepted) close();
+          const generatedResearcherId = getNextAvailableResearcherId(
+            this.nextGeneratedId,
+            view.workforce.researchers.map((researcher) => researcher.id),
+          );
+          this.nextGeneratedId = generatedResearcherId.nextSequence;
+          const result = this.runtime.dispatch({
+            type: 'workforce/hire-at-seat',
+            candidateId: candidate.id,
+            researcherId: generatedResearcherId.id,
+            seatItemId,
+          });
+          if (result.accepted) {
+            close();
+            return;
+          }
+          this.researcherSeatPopupFailure = getResearcherHireFailureMessage(result.reason);
+          this.render();
         },
       }));
-    });
-
-    if (maximumPage > 0) {
-      const pageY = panelTop + panelHeight - 28;
-      root.add(new WorkspaceActionButton(this, centerX - 88, pageY, {
-        label: GAME_TEXT.common.previous,
-        width: 92,
-        height: 30,
-        tone: 'ghost',
-        enabled: this.researcherSeatPopupPage > 0,
-        onClick: () => { this.researcherSeatPopupPage -= 1; this.render(); },
-      }));
-      root.add(this.add.text(centerX, pageY, `${this.researcherSeatPopupPage + 1} / ${maximumPage + 1}`, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.muted,
-      }).setOrigin(0.5));
-      root.add(new WorkspaceActionButton(this, centerX + 88, pageY, {
-        label: GAME_TEXT.common.next,
-        width: 92,
-        height: 30,
-        tone: 'ghost',
-        enabled: this.researcherSeatPopupPage < maximumPage,
-        onClick: () => { this.researcherSeatPopupPage += 1; this.render(); },
-      }));
-    }
-  }
-
-  private staff(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number, workspaceWidth: number): void {
-    const layout = createStaffWorkspaceLayout({
-      candidateCount: view.workforce.candidates.length,
-      researcherCount: view.workforce.researchers.length,
-    });
-    const candidateGrid = getSystemWorkspaceContentGrid(workspaceWidth, layout.candidateColumnCount, layout.candidateColumnGap);
-    const researcherGrid = getSystemWorkspaceContentGrid(workspaceWidth, 1);
-    const previewPackages = this.uiAssetPreviewPackages();
-    const assetResolution = this.runtimeAssetResolution();
-    this.workspaceText(root, 56, y, '모집 후보', 14, UI_THEME.text.strong, 500, 24, true);
-    if (view.workforce.candidates.length === 0) this.workspaceText(root, 56, y + layout.candidateCardsTop + 12, '현재 모집 후보가 없습니다. 후보 다시 찾기를 이용하세요.', 12, UI_THEME.text.muted, 700, 24);
-    view.workforce.candidates.forEach((candidate, index) => {
-      const column = candidateGrid.columns[index % layout.candidateColumnCount]!;
-      const left = column.left;
-      const top = y + layout.candidateCardsTop + Math.floor(index / layout.candidateColumnCount) * layout.candidateRowPitch;
-      if (!this.workspaceItemIntersectsViewport(top, layout.candidateCardHeight)) return;
-      this.workspaceCard(root, left, top, column.width, layout.candidateCardHeight);
-      const previewBounds = { x: left + 8, y: top + 10, width: 64, height: 68 } as const;
-      const preview = createCharacterCardPreview(previewPackages, assetResolution, 'candidate', candidate.appearanceProfileId, previewBounds);
-      this.workspaceAssetPreview(root, preview, previewBounds);
-      const textLeft = preview === null ? left + 16 : left + 82;
-      this.workspaceText(root, textLeft, top + 12, candidate.displayName, 12, UI_THEME.text.strong, column.width - (textLeft - left) - 104, 20, true);
-      this.workspaceText(root, textLeft, top + 40, createRecruitmentCandidateStatLines(candidate).join('\n'), 10, UI_THEME.text.muted, column.width - (textLeft - left) - 12, 36);
-      this.workspaceButton(root, left + column.width - 48, top + 25, '채용', () => this.runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: `researcher-${this.nextGeneratedId++}` }), 'primary', 78, 28, view.workforce.researchers.length < view.workforce.hiringCapacity, candidate.rank === view.tutorialDefinition.researcherRank ? 'workforce:hire' : undefined);
-    });
-    this.workspaceText(root, 56, y + layout.researcherTitle, '현재 연구원', 14, UI_THEME.text.strong, 500, 24, true);
-    if (view.workforce.researchers.length === 0) this.workspaceText(root, 56, y + layout.researcherCardsTop + 12, '아직 고용한 연구원이 없습니다.', 12, UI_THEME.text.muted, 700, 24);
-    sortResearchersForStaffWorkspace(view.workforce.researchers).forEach((researcher, index) => {
-      const column = researcherGrid.columns[0]!;
-      const left = column.left;
-      const top = y + layout.researcherCardsTop + index * layout.researcherRowPitch;
-      if (!this.workspaceItemIntersectsViewport(top, 82)) return;
-      const selected = researcher.id === this.selectedResearcherId;
-      this.workspaceCard(root, left, top, column.width, 82, selected ? 'selected' : 'normal');
-      const preview = createCharacterCardPreview(previewPackages, assetResolution, researcher.assignment === null ? 'researcher-unassigned' : 'researcher-assigned', researcher.appearanceProfileId ?? researcher.id, { x: left + 8, y: top + 7, width: 70, height: 68 });
-      this.workspaceAssetPreview(root, preview, { x: left + 8, y: top + 7, width: 70, height: 68 });
-      const textLeft = preview === null ? left + 16 : left + 90;
-      const actions = getStaffResearcherActionLayout(left, column.width);
-      const firstActionLeft = researcher.assignment === null
-        ? actions.dismiss.centerX - actions.dismiss.width / 2
-        : actions.move.centerX - actions.move.width / 2;
-      const researcherTextWidth = firstActionLeft - textLeft - 12;
-      this.workspaceText(root, textLeft, top + 13, researcher.displayName ?? `연구원 ${String(index + 1).padStart(2, '0')}`, 12, UI_THEME.text.strong, researcherTextWidth, 20, true);
-      this.workspaceText(root, textLeft, top + 38, GAME_TEXT.workspace.researcherDetails(researcher.rank, researcher.researchPower, researcher.monthlySalary.toLocaleString(), researcher.assignment !== null), 10, UI_THEME.text.muted, researcherTextWidth, 38);
-      if (researcher.assignment !== null) {
-        this.workspaceButton(root, actions.move.centerX, top + 41, GAME_TEXT.common.move, () => this.focusResearcherInOffice(researcher.id), 'ghost', actions.move.width, 30);
-      }
-      this.workspaceButton(root, actions.dismiss.centerX, top + 41, '해고', () => this.runtime.dispatch({ type: 'workforce/dismiss', researcherId: researcher.id }), 'danger', actions.dismiss.width, 30);
     });
   }
 
   private model(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number, workspaceWidth: number): void {
     const viewport = this.getActiveWorkspaceLayout().viewport;
     const bounds = { x: 56, y, width: workspaceWidth - 36, height: Math.max(260, viewport.bottom - y) };
-    const layout = createModelGraphWorkspaceLayout(bounds);
+    const layout = createModelGraphWorkspaceLayout(bounds, view.model.editing.slots);
     const rootOffsetX = root.x;
     const canvasClip = getModelGraphCanvasClip(layout.canvas, rootOffsetX);
     this.modelCanvasViewport = {
@@ -3848,7 +5932,7 @@ export class UIScene extends Phaser.Scene {
 
     const clippedCanvas = this.add.container(0, 0);
     root.add(clippedCanvas);
-    this.clipContainerToViewport(clippedCanvas, canvasClip, canvasClip.radius);
+    this.clipContainerToViewport(clippedCanvas, canvasClip, canvasClip.radius, true);
 
     const grid = this.add.graphics();
     grid.lineStyle(1, 0x1a2230, 0.72);
@@ -3875,9 +5959,14 @@ export class UIScene extends Phaser.Scene {
       ]),
     );
     view.model.editing.ports.forEach((port) => {
-      const mainLayout = mainLayoutsBySlot.get(port.mainSlotId as typeof layout.mainNodes[number]['slotId']);
-      const worldPort = mainLayout?.ports.find((candidate) => candidate.side === port.side);
-      if (worldPort === undefined) return;
+      const mainLayout = requireModelGraphProjectionReference(
+        mainLayoutsBySlot.get(port.mainSlotId as typeof layout.mainNodes[number]['slotId']),
+        `main slot layout '${port.mainSlotId}' for port '${port.id}'`,
+      );
+      const worldPort = requireModelGraphProjectionReference(
+        mainLayout.ports.find((candidate) => candidate.side === port.side),
+        `layout side '${port.side}' for port '${port.id}'`,
+      );
       const screen = modelGraphPointToScreen(worldPort, this.modelPan, layout.canvas);
       portScreenById.set(port.id, screen);
       this.modelPortHitTargets = [...this.modelPortHitTargets, {
@@ -3908,33 +5997,61 @@ export class UIScene extends Phaser.Scene {
       connectionGraphics.clear();
       view.model.editing.connections.forEach((connection) => {
         if (connection.kind === 'main') {
-          const fromLayout = mainLayoutsBySlot.get(connection.fromId as typeof layout.mainNodes[number]['slotId']);
-          const toLayout = mainLayoutsBySlot.get(connection.toId as typeof layout.mainNodes[number]['slotId']);
-          const from = mainScreenBySlot.get(connection.fromId);
-          const to = mainScreenBySlot.get(connection.toId);
-          if (fromLayout !== undefined && toLayout !== undefined && from !== undefined && to !== undefined) drawCable(from.x + fromLayout.width / 2, from.y, to.x - toLayout.width / 2, to.y, 0x48b9df, 0.86, 4);
+          const fromLayout = requireModelGraphProjectionReference(
+            mainLayoutsBySlot.get(connection.fromId as typeof layout.mainNodes[number]['slotId']),
+            `main connection source layout '${connection.fromId}'`,
+          );
+          const toLayout = requireModelGraphProjectionReference(
+            mainLayoutsBySlot.get(connection.toId as typeof layout.mainNodes[number]['slotId']),
+            `main connection target layout '${connection.toId}'`,
+          );
+          const from = requireModelGraphProjectionReference(
+            mainScreenBySlot.get(connection.fromId),
+            `main connection source screen '${connection.fromId}'`,
+          );
+          const to = requireModelGraphProjectionReference(
+            mainScreenBySlot.get(connection.toId),
+            `main connection target screen '${connection.toId}'`,
+          );
+          drawCable(from.x + fromLayout.width / 2, from.y, to.x - toLayout.width / 2, to.y, 0x48b9df, 0.86, 4);
           return;
         }
-        const from = subBlockScreenByNodeId.get(connection.fromId);
-        const target = portScreenById.get(connection.toId);
-        if (from === undefined || target === undefined) return;
+        const from = requireModelGraphProjectionReference(
+          subBlockScreenByNodeId.get(connection.fromId),
+          `sub-block connection source '${connection.fromId}'`,
+        );
+        const target = requireModelGraphProjectionReference(
+          portScreenById.get(connection.toId),
+          `sub-block connection target port '${connection.toId}'`,
+        );
         drawCable(from.x + MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, from.y, target.x, target.y, 0xa88cff, 0.86, 3);
       });
       if (this.modelConnectionDrag !== null) {
-        const from = subBlockScreenByNodeId.get(this.modelConnectionDrag.nodeId);
-        if (from !== undefined) {
-          drawCable(from.x + MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, from.y, this.modelConnectionDrag.currentX - rootOffsetX, this.modelConnectionDrag.currentY, 0xf4c768, 0.95, 3);
-        }
+        const from = requireModelGraphProjectionReference(
+          subBlockScreenByNodeId.get(this.modelConnectionDrag.nodeId),
+          `drag source sub-block '${this.modelConnectionDrag.nodeId}'`,
+        );
+        drawCable(from.x + MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, from.y, this.modelConnectionDrag.currentX - rootOffsetX, this.modelConnectionDrag.currentY, 0xf4c768, 0.95, 3);
       }
     };
     redrawConnections();
     graph.add(connectionGraphics);
 
     layout.mainNodes.forEach((nodeLayout) => {
-      const slot = view.model.editing.slots.find((candidate) => candidate.id === nodeLayout.slotId);
-      if (slot === undefined) return;
-      const block = slot.blockId === null ? undefined : view.model.availableBlocks.find((candidate) => candidate.id === slot.blockId);
-      const screen = mainScreenBySlot.get(nodeLayout.slotId)!;
+      const slot = requireModelGraphProjectionReference(
+        view.model.editing.slots.find((candidate) => candidate.id === nodeLayout.slotId),
+        `main slot '${nodeLayout.slotId}'`,
+      );
+      const block = slot.blockId === null
+        ? undefined
+        : requireModelGraphProjectionReference(
+            view.model.availableBlocks.find((candidate) => candidate.id === slot.blockId),
+            `installed main block '${slot.blockId}' in slot '${slot.id}'`,
+          );
+      const screen = requireModelGraphProjectionReference(
+        mainScreenBySlot.get(nodeLayout.slotId),
+        `main slot screen '${nodeLayout.slotId}'`,
+      );
       this.registerTutorialTarget(`model:slot:${nodeLayout.slotId}`, root, {
         x: screen.x - nodeLayout.width / 2,
         y: screen.y - nodeLayout.height / 2,
@@ -3943,7 +6060,10 @@ export class UIScene extends Phaser.Scene {
       });
       const left = screen.x - nodeLayout.width / 2;
       const top = screen.y - nodeLayout.height / 2;
-      const accent = nodeLayout.slotId === 'input-representation' ? 0x1fb6a6 : nodeLayout.slotId === 'core-architecture' ? 0x7957d5 : 0x258bc7;
+      const accent = getModelBlockGraphVisualPresentation({
+        kind: 'main',
+        mainSlot: slot,
+      }).accentColor;
       const shape = this.add.graphics();
       shape.fillStyle(0x000000, 0.42).fillRoundedRect(left + 5, top + 7, nodeLayout.width, nodeLayout.height, 16);
       if (block === undefined) {
@@ -3956,27 +6076,68 @@ export class UIScene extends Phaser.Scene {
         shape.lineStyle(2, accent, 0.95).strokeRoundedRect(left, top, nodeLayout.width, nodeLayout.height, 16);
       }
       graph.add(shape);
-      graph.add(this.add.text(left + 14, top + 10, slot.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: block === undefined ? '#708096' : '#eef8ff', fontStyle: 'bold' }));
-      graph.add(this.add.text(left + 14, top + (block === undefined ? 43 : 47), block?.label ?? '+  블록 자리 선택', { fontFamily: 'system-ui, sans-serif', fontSize: block === undefined ? '12px' : nodeLayout.slotId === 'core-architecture' ? '15px' : '13px', color: block === undefined ? '#8392a8' : '#ffffff', fontStyle: 'bold', wordWrap: { width: nodeLayout.width - 28 } }));
-      if (block !== undefined) graph.add(this.add.text(left + 14, top + nodeLayout.height - 31, `품 ${block.stats.quality}  환 ${block.stats.hallucinationRate}  속 ${block.stats.generationSpeed}  문 ${block.stats.contextWindow}`, { fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: '#93a3b8' }));
+      const contentLayout = createModelGraphMainNodeContentLayout(nodeLayout, block !== undefined);
+      graph.add(this.add.text(
+        left + contentLayout.title.x,
+        top + contentLayout.title.y,
+        slot.label,
+        {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: `${contentLayout.title.fontSize}px`,
+          color: block === undefined ? '#708096' : '#eef8ff',
+          fontStyle: 'bold',
+          fixedWidth: contentLayout.title.width,
+          fixedHeight: contentLayout.title.height,
+          maxLines: contentLayout.title.maxLines,
+        },
+      ));
+      graph.add(this.add.text(
+        left + contentLayout.body.x,
+        top + contentLayout.body.y,
+        block?.label ?? GAME_TEXT.workspace.emptyModelSlot,
+        {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: `${contentLayout.body.fontSize}px`,
+          color: block === undefined ? '#8392a8' : '#ffffff',
+          fontStyle: 'bold',
+          fixedWidth: contentLayout.body.width,
+          fixedHeight: contentLayout.body.height,
+          maxLines: contentLayout.body.maxLines,
+          lineSpacing: contentLayout.body.lineSpacing,
+          wordWrap: { width: contentLayout.body.width, useAdvancedWrap: true },
+        },
+      ));
+      if (block !== undefined) {
+        createModelGraphMainNodeStatLines(block.stats).forEach((line, index) => {
+          const statLayout = contentLayout.stats[index];
+          if (statLayout === undefined) return;
+          graph.add(this.add.text(
+            left + statLayout.x,
+            top + statLayout.y,
+            line,
+            {
+              fontFamily: UI_THEME.typography.fontFamily,
+              fontSize: `${statLayout.fontSize}px`,
+              color: '#93a3b8',
+              fixedWidth: statLayout.width,
+              fixedHeight: statLayout.height,
+              maxLines: statLayout.maxLines,
+            },
+          ));
+        });
+      }
 
       const selectionTarget = this.add.rectangle(screen.x, screen.y, nodeLayout.width, nodeLayout.height, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
-      selectionTarget.on('pointerup', (pointer: Phaser.Input.Pointer, _x: number, _y: number, event: { stopPropagation(): void }) => {
-        event.stopPropagation();
-        if (this.modelConnectionDrag !== null) {
-          this.handleModelCanvasPointerUp(pointer);
-          return;
-        }
+      bindPointerClaimedAction(selectionTarget, () => {
         this.selectedModelMainSlotId = slot.id;
         this.modelLibraryScroll = 0;
         this.render();
       });
       graph.add(selectionTarget);
       if (block !== undefined) {
-        graph.add(this.add.text(left + nodeLayout.width - 20, top + 8, '×', { fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5, 0));
+        graph.add(this.add.text(left + nodeLayout.width - 20, top + 8, '×', { fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5, 0));
         const removeTarget = this.add.rectangle(left + nodeLayout.width - 18, top + 17, 26, 26, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
-        removeTarget.on('pointerup', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: { stopPropagation(): void }) => {
-          event.stopPropagation();
+        bindPointerClaimedAction(removeTarget, () => {
           this.runtime.dispatch({ type: 'model/remove-block', slotId: slot.id });
         });
         graph.add(removeTarget);
@@ -3985,29 +6146,67 @@ export class UIScene extends Phaser.Scene {
 
     const portGraphics = this.add.graphics();
     view.model.editing.ports.forEach((port) => {
-      const screen = portScreenById.get(port.id);
-      if (screen === undefined) return;
-      const dragNode = this.modelConnectionDrag === null ? undefined : view.model.editing.subBlocks.find((candidate) => candidate.nodeId === this.modelConnectionDrag?.nodeId);
+      const screen = requireModelGraphProjectionReference(
+        portScreenById.get(port.id),
+        `port screen '${port.id}'`,
+      );
+      const dragNode = this.modelConnectionDrag === null
+        ? undefined
+        : requireModelGraphProjectionReference(
+            view.model.editing.subBlocks.find((candidate) => candidate.nodeId === this.modelConnectionDrag?.nodeId),
+            `drag source sub-block '${this.modelConnectionDrag.nodeId}'`,
+          );
       const compatible = dragNode !== undefined && port.compatibleBlockIds.includes(dragNode.blockId);
-      portGraphics.fillStyle(port.connectedNodeId === null ? 0x101722 : 0x9a7eea, 1).fillCircle(screen.x, screen.y, 9);
-      portGraphics.lineStyle(compatible ? 4 : 2, compatible ? 0xf4c768 : 0xd4e2ef, compatible ? 1 : 0.88).strokeCircle(screen.x, screen.y, compatible ? 13 : 9);
+      portGraphics.fillStyle(port.connectedNodeId === null ? 0x101722 : 0x9a7eea, 1).fillCircle(screen.x, screen.y, MODEL_GRAPH_PORT_RADIUS);
+      portGraphics.lineStyle(compatible ? MODEL_GRAPH_PORT_COMPATIBLE_STROKE_WIDTH : 2, compatible ? 0xf4c768 : 0xd4e2ef, compatible ? 1 : 0.88).strokeCircle(
+        screen.x,
+        screen.y,
+        compatible ? MODEL_GRAPH_PORT_COMPATIBLE_RADIUS : MODEL_GRAPH_PORT_RADIUS,
+      );
     });
     graph.add(portGraphics);
 
     view.model.editing.subBlocks.forEach((node) => {
-      const block = view.model.availableBlocks.find((candidate) => candidate.id === node.blockId);
-      if (block === undefined) return;
-      const screen = subBlockScreenByNodeId.get(node.nodeId)!;
+      const block = requireModelGraphProjectionReference(
+        view.model.availableBlocks.find((candidate) => candidate.id === node.blockId),
+        `sub-block definition '${node.blockId}' for node '${node.nodeId}'`,
+      );
+      const screen = requireModelGraphProjectionReference(
+        subBlockScreenByNodeId.get(node.nodeId),
+        `sub-block screen '${node.nodeId}'`,
+      );
       const nodeRoot = this.add.container(screen.x, screen.y);
+      const contentLayout = createModelGraphSubBlockContentLayout();
+      const nodeLeft = -MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2;
+      const nodeTop = -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2;
       const shape = this.add.graphics();
-      const accent = block.kind === 'auxiliary' ? 0x1fbf98 : 0x8e6de6;
+      const accent = getModelBlockGraphVisualPresentation(block).accentColor;
       shape.fillStyle(0x000000, 0.4).fillRoundedRect(-MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 + 4, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 6, MODEL_GRAPH_SUB_BLOCK_SIZE.width, MODEL_GRAPH_SUB_BLOCK_SIZE.height, 14);
       shape.fillStyle(0x121a24, 1).fillRoundedRect(-MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2, MODEL_GRAPH_SUB_BLOCK_SIZE.width, MODEL_GRAPH_SUB_BLOCK_SIZE.height, 14);
       shape.fillStyle(accent, 0.94).fillRoundedRect(-MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2, MODEL_GRAPH_SUB_BLOCK_SIZE.width, 25, { tl: 14, tr: 14, bl: 0, br: 0 });
       shape.lineStyle(1.5, accent, 0.95).strokeRoundedRect(-MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2, MODEL_GRAPH_SUB_BLOCK_SIZE.width, MODEL_GRAPH_SUB_BLOCK_SIZE.height, 14);
       nodeRoot.add(shape);
-      nodeRoot.add(this.add.text(-MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 + 11, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 6, block.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: '#ffffff', fontStyle: 'bold' }));
-      nodeRoot.add(this.add.text(-MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 + 11, -3, `품 ${block.stats.quality} · 환 ${block.stats.hallucinationRate} · 속 ${block.stats.generationSpeed}\n문 ${block.stats.contextWindow}`, { fontFamily: 'system-ui, sans-serif', fontSize: '8px', color: '#a8b8c9', lineSpacing: 2 }));
+      nodeRoot.add(this.add.text(nodeLeft + contentLayout.title.x, nodeTop + contentLayout.title.y, block.label, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: `${contentLayout.title.fontSize}px`,
+        color: '#ffffff',
+        fontStyle: 'bold',
+        fixedWidth: contentLayout.title.width,
+        fixedHeight: contentLayout.title.height,
+        maxLines: contentLayout.title.maxLines,
+      }));
+      createModelGraphMainNodeStatLines(block.stats).forEach((line, index) => {
+        const statLayout = contentLayout.stats[index];
+        if (statLayout === undefined) return;
+        nodeRoot.add(this.add.text(nodeLeft + statLayout.x, nodeTop + statLayout.y, line, {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: `${statLayout.fontSize}px`,
+          color: '#a8b8c9',
+          fixedWidth: statLayout.width,
+          fixedHeight: statLayout.height,
+          maxLines: statLayout.maxLines,
+        }));
+      });
       const dragTarget = this.add.rectangle(0, 7, MODEL_GRAPH_SUB_BLOCK_SIZE.width - 20, MODEL_GRAPH_SUB_BLOCK_SIZE.height - 20, 0x000000, 0.001).setInteractive({ cursor: 'move' });
       this.input.setDraggable(dragTarget);
       let dragOffset = { x: 0, y: 0 };
@@ -4035,10 +6234,9 @@ export class UIScene extends Phaser.Scene {
         });
       });
       nodeRoot.add(dragTarget);
-      nodeRoot.add(this.add.text(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 - 17, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 5, '×', { fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5, 0));
+      nodeRoot.add(this.add.text(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 - 17, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 5, '×', { fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5, 0));
       const removeTarget = this.add.rectangle(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 - 15, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 14, 24, 24, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
-      removeTarget.on('pointerup', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: { stopPropagation(): void }) => {
-        event.stopPropagation();
+      bindPointerClaimedAction(removeTarget, () => {
         this.runtime.dispatch({ type: 'model/remove-sub-block', nodeId: node.nodeId });
       });
       nodeRoot.add(removeTarget);
@@ -4052,7 +6250,15 @@ export class UIScene extends Phaser.Scene {
       graph.add(nodeRoot);
     });
 
-    graph.add(this.add.text(layout.canvas.x + 14, layout.canvas.y + 12, '빈 공간 클릭: 서브 블록 보관함  ·  드래그: 캔버스 이동  ·  포트 드래그: 연결', { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: '#718197' }));
+    const canvasHint = getModelGraphCanvasHint(layout.canvas.width, layout.canvas.height);
+    if (canvasHint !== null) {
+      graph.add(this.add.text(layout.canvas.x + 14, getModelGraphCanvasHintTop(layout.canvas), canvasHint, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: '9px',
+        color: '#718197',
+        wordWrap: { width: layout.canvas.width - 28 },
+      }));
+    }
     const canvasBorder = this.add.graphics();
     canvasBorder.lineStyle(1, 0x263347, 1).strokeRoundedRect(
       layout.canvas.x + 0.5,
@@ -4062,7 +6268,7 @@ export class UIScene extends Phaser.Scene {
       MODEL_GRAPH_CANVAS_RADIUS,
     );
     root.add(canvasBorder);
-    this.renderModelBlockLibrary(root, view, layout.library, layout.canvas);
+    this.renderModelBlockLibrary(root, view, layout.library, layout.canvas, layout.mainNodes);
     this.renderModelStatusBar(root, view, layout.statusBar);
   }
 
@@ -4095,33 +6301,33 @@ export class UIScene extends Phaser.Scene {
       ['contextWindow', GAME_TEXT.research.contextWindow, performance.contextWindow, view.model.apply.performanceDelta.contextWindow],
       ['serverBurden', GAME_TEXT.research.serverBurden, performance.serverBurden, view.model.apply.performanceDelta.serverBurden],
     ] as const;
-    const metricWidth = 96;
-    metrics.forEach(([stat, label, value, delta], index) => this.modelWorkspaceMetric(
-      root,
-      statusBar.x + 52 + index * metricWidth,
-      statusBar.y + statusBar.height / 2,
-      stat,
-      label,
-      value,
-      delta,
-      metricWidth - 8,
-      view.model.apply.hasChanges,
-      statusBar,
-    ));
-    const applyButtonX = statusBar.x + statusBar.width - 94;
-    const applyButtonY = statusBar.y + statusBar.height / 2;
-    const applyButtonWidth = 170;
-    const applyButtonHeight = 34;
-    this.registerTutorialTarget('model:apply', root, {
-      x: applyButtonX - applyButtonWidth / 2,
-      y: applyButtonY - applyButtonHeight / 2,
-      width: applyButtonWidth,
-      height: applyButtonHeight,
+    const statusLayout = createModelStatusBarLayout(statusBar, metrics.length);
+    metrics.forEach(([stat, label, value, delta], index) => {
+      const metric = statusLayout.metrics[index]!;
+      this.modelWorkspaceMetric(
+        root,
+        metric.centerX,
+        statusBar.y + statusBar.height / 2,
+        stat,
+        label,
+        value,
+        delta,
+        Math.max(36, metric.width - 8),
+        view.model.apply.hasChanges,
+        statusBar,
+      );
     });
-    root.add(new WorkspaceActionButton(this, applyButtonX, applyButtonY, {
+    const applyButton = statusLayout.applyButton;
+    this.registerTutorialTarget('model:apply', root, {
+      x: applyButton.left,
+      y: applyButton.centerY - applyButton.height / 2,
+      width: applyButton.width,
+      height: applyButton.height,
+    });
+    root.add(new WorkspaceActionButton(this, applyButton.centerX, applyButton.centerY, {
       label: GAME_TEXT.workspace.applyToService,
-      width: applyButtonWidth,
-      height: applyButtonHeight,
+      width: applyButton.width,
+      height: applyButton.height,
       enabled: view.model.apply.canApply,
       onClick: () => {
         this.clearModelApplyAlert();
@@ -4131,16 +6337,16 @@ export class UIScene extends Phaser.Scene {
     if (!view.model.apply.canApply && view.model.apply.disabledReason !== null) {
       const disabledReason = view.model.apply.disabledReason;
       const disabledTarget = this.add.rectangle(
-        applyButtonX,
-        applyButtonY,
-        applyButtonWidth,
-        applyButtonHeight,
+        applyButton.centerX,
+        applyButton.centerY,
+        applyButton.width,
+        applyButton.height,
         0x000000,
         0.001,
       ).setInteractive({ cursor: 'not-allowed' });
       disabledTarget.on('pointerup', () => this.showModelApplyDisabledAlert(
         disabledReason,
-        root.x + applyButtonX,
+        root.x + applyButton.centerX,
         statusBar.y,
       ));
       root.add(disabledTarget);
@@ -4161,12 +6367,12 @@ export class UIScene extends Phaser.Scene {
   ): void {
     const left = centerX - width / 2;
     root.add(this.add.text(left, centerY - 14, label, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '9px',
       color: UI_THEME.text.muted,
     }));
     const valueText = this.add.text(left, centerY + 2, String(value), {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '12px',
       color: UI_THEME.text.strong,
       fontStyle: 'bold',
@@ -4192,7 +6398,7 @@ export class UIScene extends Phaser.Scene {
         ? UI_THEME.text.danger
         : UI_THEME.text.muted;
     root.add(this.add.text(left + valueText.width + 5, centerY + 3, `(${deltaPresentation.text})`, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '9px',
       color: deltaColor,
       fontStyle: 'bold',
@@ -4213,85 +6419,126 @@ export class UIScene extends Phaser.Scene {
     surface.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(layout.x, layout.y, layout.width, layout.height, 10);
     tooltip.add(surface);
     tooltip.add(this.add.text(layout.x + 12, layout.y + 9, presentation.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     tooltip.add(this.add.text(layout.x + layout.width - 12, layout.y + 10, presentation.direction, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.positive, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.positive, fontStyle: 'bold',
     }).setOrigin(1, 0));
     tooltip.add(this.add.text(layout.x + 12, layout.y + 32, presentation.description, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.body,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.body,
       wordWrap: { width: layout.width - 24 },
     }));
     root.add(tooltip);
     return tooltip;
   }
 
-  private renderModelBlockLibrary(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, library: ModelGraphRectangle, canvas: ModelGraphRectangle): void {
+  private renderModelBlockLibrary(
+    root: Phaser.GameObjects.Container,
+    view: OfficeGameDisplayModel,
+    library: ModelGraphRectangle,
+    canvas: ModelGraphRectangle,
+    mainNodes: readonly ModelGraphMainNodeLayout[],
+  ): void {
     const rootOffsetX = root.x;
     const surface = this.add.graphics();
     surface.fillStyle(0x101722, 0.98).fillRoundedRect(library.x, library.y, library.width, library.height, 14);
     surface.lineStyle(1, 0x2b3a50, 1).strokeRoundedRect(library.x, library.y, library.width, library.height, 14);
     root.add(surface);
-    const selectedSlot = this.selectedModelMainSlotId === null ? undefined : view.model.editing.slots.find((slot) => slot.id === this.selectedModelMainSlotId);
+    const selectedSlot = this.selectedModelMainSlotId === null
+      ? undefined
+      : requireModelGraphProjectionReference(
+          view.model.editing.slots.find((slot) => slot.id === this.selectedModelMainSlotId),
+          `selected main slot '${this.selectedModelMainSlotId}'`,
+        );
     const blocks = selectedSlot === undefined
       ? filterSubBlocksForLibrary(view.model.availableBlocks)
       : filterMainBlocksForSlot(view.model.availableBlocks, selectedSlot.id);
-    root.add(this.add.text(library.x + 14, library.y + 13, selectedSlot === undefined ? '서브 블록 보관함' : `${selectedSlot.label} 선택`, { fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: '#f4f8fb', fontStyle: 'bold' }));
-    const subtitle = getModelGraphLibrarySubtitle(selectedSlot !== undefined);
-    if (subtitle !== null) root.add(this.add.text(library.x + 14, library.y + 35, subtitle, { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: '#8292a8' }));
+    this.modelLibraryScroll = getModelGraphLibraryScrollAfterWheel(
+      this.modelLibraryScroll,
+      0,
+      library,
+      blocks.length,
+    );
+    root.add(this.add.text(library.x + 14, library.y + 13, selectedSlot === undefined ? MODEL_GRAPH_LIBRARY_TITLE : GAME_TEXT.workspace.selectedModelSlot(selectedSlot.label), { fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: '#f4f8fb', fontStyle: 'bold' }));
     if (selectedSlot !== undefined) {
-      root.add(this.add.text(library.x + library.width - 17, library.y + 12, '×', { fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#c9d6e2', fontStyle: 'bold' }).setOrigin(0.5, 0));
+      root.add(this.add.text(library.x + library.width - 17, library.y + 12, '×', { fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: '#c9d6e2', fontStyle: 'bold' }).setOrigin(0.5, 0));
       const closeTarget = this.add.rectangle(library.x + library.width - 17, library.y + 21, 28, 28, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
       closeTarget.on('pointerup', () => { this.selectedModelMainSlotId = null; this.modelLibraryScroll = 0; this.render(); });
       root.add(closeTarget);
     }
-    if (blocks.length === 0) {
-      root.add(this.add.text(library.x + 14, library.y + 82, '연구를 완료하면\n블록이 표시됩니다.', { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: '#8292a8', lineSpacing: 5 }));
-      return;
-    }
+    if (blocks.length === 0) return;
     const libraryClip = getModelGraphLibraryClip(library, rootOffsetX);
     const libraryCards = this.add.container(0, 0);
     root.add(libraryCards);
-    this.clipContainerToViewport(libraryCards, libraryClip);
+    this.clipContainerToViewport(libraryCards, libraryClip, 0, true);
     blocks.forEach((block, index) => {
-      const centerY = library.y + 88 + index * 62 - this.modelLibraryScroll;
-      const cardWidth = library.width - 20;
-      const cardCenter = { x: library.x + library.width / 2, y: centerY };
+      const cardWidth = MODEL_GRAPH_LIBRARY_CARD_WIDTH;
+      const cardHeight = MODEL_GRAPH_LIBRARY_CARD_HEIGHT;
+      const contentLayout = createModelGraphLibraryCardContentLayout();
+      const cardCenter = getModelGraphLibraryCardCenter(library, index, this.modelLibraryScroll);
       const hitArea = getModelGraphLibraryCardHitArea(cardCenter, cardWidth, libraryClip, rootOffsetX);
       if (hitArea === null) return;
       const card = this.add.container(cardCenter.x, cardCenter.y);
       const cardShape = this.add.graphics();
-      const accent = block.kind === 'main' ? 0x4b9ec8 : block.kind === 'auxiliary' ? 0x1fbf98 : 0x8e6de6;
-      cardShape.fillStyle(0x182230, 1).fillRoundedRect(-cardWidth / 2, -26, cardWidth, 52, 10);
-      cardShape.lineStyle(1, accent, 0.82).strokeRoundedRect(-cardWidth / 2, -26, cardWidth, 52, 10);
-      cardShape.fillStyle(accent, 0.9).fillRoundedRect(-cardWidth / 2, -26, 5, 52, { tl: 10, tr: 0, bl: 10, br: 0 });
+      const accent = getModelBlockGraphVisualPresentation(block).accentColor;
+      cardShape.fillStyle(0x182230, 1).fillRoundedRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 10);
+      cardShape.lineStyle(1, accent, 0.82).strokeRoundedRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 10);
+      cardShape.fillStyle(accent, 0.9).fillRoundedRect(-cardWidth / 2, -cardHeight / 2, 5, cardHeight, { tl: 10, tr: 0, bl: 10, br: 0 });
       card.add(cardShape);
-      card.add(this.add.text(-cardWidth / 2 + 13, -17, block.label, { fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: '#edf5fb', fontStyle: 'bold' }));
-      card.add(this.add.text(-cardWidth / 2 + 13, 3, `품 ${block.stats.quality} · 환 ${block.stats.hallucinationRate} · 속 ${block.stats.generationSpeed} · 문 ${block.stats.contextWindow}`, { fontFamily: 'system-ui, sans-serif', fontSize: '7.5px', color: '#91a2b7' }));
-      const target = this.add.rectangle(hitArea.x, hitArea.y, hitArea.width, hitArea.height, 0x000000, 0.001).setInteractive({ cursor: block.kind === 'main' ? 'pointer' : 'grab' });
+      card.add(this.add.text(-cardWidth / 2 + contentLayout.title.x, -cardHeight / 2 + contentLayout.title.y, block.label, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: `${contentLayout.title.fontSize}px`,
+        color: '#edf5fb',
+        fontStyle: 'bold',
+        fixedWidth: contentLayout.title.width,
+        fixedHeight: contentLayout.title.height,
+        maxLines: contentLayout.title.maxLines,
+      }));
+      createModelGraphMainNodeStatLines(block.stats).forEach((line, statIndex) => {
+        const statLayout = contentLayout.stats[statIndex];
+        if (statLayout === undefined) return;
+        card.add(this.add.text(-cardWidth / 2 + statLayout.x, -cardHeight / 2 + statLayout.y, line, {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: `${statLayout.fontSize}px`,
+          color: '#91a2b7',
+          fixedWidth: statLayout.width,
+          fixedHeight: statLayout.height,
+          maxLines: statLayout.maxLines,
+        }));
+      });
+      const target = this.add.rectangle(hitArea.x, hitArea.y, hitArea.width, hitArea.height, 0x000000, 0.001).setInteractive({ cursor: 'grab' });
       this.registerTutorialTarget(`model:block:${block.id}`, root, {
         x: cardCenter.x - cardWidth / 2,
-        y: cardCenter.y - 26,
+        y: cardCenter.y - cardHeight / 2,
         width: cardWidth,
-        height: 52,
+        height: cardHeight,
       });
       card.add(target);
-      if (block.kind === 'main' && selectedSlot !== undefined) {
-        target.on('pointerup', () => this.runtime.dispatch({ type: 'model/place-block', blockId: block.id, slotId: selectedSlot.id }));
-      } else if (block.kind !== 'main') {
-        this.input.setDraggable(target);
-        target.on('dragstart', () => {
-          libraryCards.remove(card);
-          root.add(card);
-          card.setAlpha(0.9);
-        });
-        target.on('drag', (pointer: Phaser.Input.Pointer) => {
-          const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-          card.setPosition(logicalPointer.x - rootOffsetX, logicalPointer.y);
-        });
-        target.on('dragend', (pointer: Phaser.Input.Pointer) => {
-          const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-          const absoluteCanvas = { ...canvas, x: canvas.x + rootOffsetX };
+      this.input.setDraggable(target);
+      target.on('dragstart', () => {
+        libraryCards.remove(card);
+        root.add(card);
+        card.setAlpha(0.9);
+      });
+      target.on('drag', (pointer: Phaser.Input.Pointer) => {
+        const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+        card.setPosition(logicalPointer.x - rootOffsetX, logicalPointer.y);
+      });
+      target.on('dragend', (pointer: Phaser.Input.Pointer) => {
+        const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+        const absoluteCanvas = { ...canvas, x: canvas.x + rootOffsetX };
+        if (block.kind === 'main') {
+          const selectedSlotId = selectedSlot?.id ?? null;
+          if (selectedSlotId !== null && isModelGraphMainBlockDropOnSelectedSlot(
+            logicalPointer,
+            selectedSlotId,
+            mainNodes,
+            this.modelPan,
+            absoluteCanvas,
+          )) {
+            this.runtime.dispatch({ type: 'model/place-block', blockId: block.id, slotId: selectedSlotId });
+          }
+        } else {
           if (isPointInsideModelGraphRectangle(logicalPointer, absoluteCanvas)) {
             const existingIds = new Set(view.model.editing.subBlocks.map((node) => node.nodeId));
             let nodeId = `model-sub-${this.nextGeneratedId++}`;
@@ -4307,88 +6554,49 @@ export class UIScene extends Phaser.Scene {
               },
             });
           }
-          this.render(true);
-        });
-      }
+        }
+        this.render(true);
+      });
       libraryCards.add(card);
     });
   }
 
   private campaign(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number, workspaceWidth: number): void {
-    let cursor = y;
-    const grid = getSystemWorkspaceContentGrid(workspaceWidth, 2);
-    const active = view.campaign.templates.find((item) => item.id === view.campaign.active?.campaignId);
+    const workspaceLayout = createCampaignWorkspaceLayout(workspaceWidth, view.campaign.templates.length);
+    const grid = getSystemWorkspaceContentGrid(workspaceWidth, workspaceLayout.columnCount);
+    const active = requireActiveCampaignTemplate(view.campaign.active, view.campaign.templates);
     this.registerTutorialTarget('campaign:active', root, { x: 56, y, width: grid.contentWidth, height: 62 });
-    if (this.workspaceItemIntersectsViewport(cursor, 62)) {
-      this.workspaceCard(root, 56, cursor, grid.contentWidth, 62, active === undefined ? 'normal' : 'selected');
-      this.workspaceText(root, 74, cursor + 12, GAME_TEXT.workspace.activePromotion, 10, UI_THEME.text.muted, 160, 18);
-      this.workspaceText(root, 74, cursor + 33, active?.label ?? GAME_TEXT.workspace.noPromotionInProgress, 13, UI_THEME.text.strong, 380, 22, true);
-      this.workspaceText(root, 500, cursor + 22, `현재 유입 보너스 +${view.campaign.bonus}`, 12, UI_THEME.text.primary, 240, 22, true);
-      this.workspaceButton(root, 56 + grid.contentWidth - 66, cursor + 31, GAME_TEXT.workspace.cancelPromotion, () => this.runtime.dispatch({ type: 'campaign/cancel' }), 'danger', 132, 32, active !== undefined);
+    if (this.workspaceItemIntersectsViewport(y, workspaceLayout.activeCardHeight)) {
+      const summaryLayout = getCampaignActiveSummaryLayout(56, grid.contentWidth);
+      this.workspaceCard(root, 56, y, grid.contentWidth, workspaceLayout.activeCardHeight, active === undefined ? 'normal' : 'selected');
+      this.workspaceText(root, summaryLayout.summary.left, y + 12, GAME_TEXT.workspace.activePromotion, 10, UI_THEME.text.muted, summaryLayout.summary.width, 18);
+      this.workspaceText(root, summaryLayout.summary.left, y + 33, active === undefined ? GAME_TEXT.workspace.noPromotionInProgress : active.label, 13, UI_THEME.text.strong, summaryLayout.summary.width, 22, true);
+      this.workspaceText(root, summaryLayout.bonus.left, y + 22, GAME_TEXT.workspace.currentInflowBonus(view.campaign.bonus), 12, UI_THEME.text.primary, summaryLayout.bonus.width, 22, true);
+      this.workspaceButton(root, summaryLayout.action.centerX, y + 31, GAME_TEXT.workspace.cancelPromotion, () => this.runtime.dispatch({ type: 'campaign/cancel' }), 'danger', summaryLayout.action.width, 32, active !== undefined);
     }
-    cursor += 80;
-    this.workspaceText(root, 56, cursor, GAME_TEXT.workspace.promotionCatalog, 14, UI_THEME.text.strong, 500, 24, true);
-    cursor += 30;
-    const catalogRows = Math.ceil(view.campaign.templates.length / 2);
+    const catalogTitleTop = y + workspaceLayout.catalogTitleTopOffset;
+    const cardsTop = y + workspaceLayout.cardsTopOffset;
+    this.workspaceText(root, 56, catalogTitleTop, GAME_TEXT.workspace.promotionCatalog, 14, UI_THEME.text.strong, grid.contentWidth, 24, true);
     this.registerTutorialTarget('campaign:catalog', root, {
       x: 56,
-      y: cursor - 30,
+      y: catalogTitleTop,
       width: grid.contentWidth,
-      height: 30 + catalogRows * 106,
+      height: workspaceLayout.contentHeight - workspaceLayout.catalogTitleTopOffset,
     });
     view.campaign.templates.forEach((campaign, index) => {
-      const column = grid.columns[index % 2]!;
+      const column = grid.columns[index % workspaceLayout.columnCount]!;
       const left = column.left;
-      const top = cursor + Math.floor(index / 2) * 106;
+      const top = cardsTop + Math.floor(index / workspaceLayout.columnCount) * workspaceLayout.rowPitch;
       if (!this.workspaceItemIntersectsViewport(top, 90)) return;
       this.workspaceCard(root, left, top, column.width, 90, campaign.id === active?.id ? 'selected' : 'normal');
-      this.workspaceText(root, left + 16, top + 12, campaign.label, 12, UI_THEME.text.strong, 200, 20, true);
+      const detailsWidth = Math.max(120, column.width - 148);
+      this.workspaceText(root, left + 16, top + 12, campaign.label, 12, UI_THEME.text.strong, detailsWidth, 20, true);
       this.workspaceText(root, left + 16, top + 38, GAME_TEXT.workspace.promotionDetails(
-        campaign.durationGameHours / 24,
+        campaign.durationGameHours / GAME_HOURS_PER_DAY,
         campaign.promotionBonus,
         campaign.dailyCost.toLocaleString('en-US', { maximumFractionDigits: 2 }),
-      ), 10, UI_THEME.text.muted, 190, 38);
-      this.workspaceButton(root, left + column.width - 58, top + 45, campaign.id === active?.id ? '진행 중' : '시작', () => this.runtime.dispatch({ type: 'campaign/start', campaignId: campaign.id }), campaign.id === active?.id ? 'ghost' : 'primary', 96, 30, active === undefined);
-    });
-  }
-
-  private contracts(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel, y: number): void {
-    let cursor = y;
-    const layout = getCompactWorkspaceContentLayout(this.getActiveWorkspaceLayout().workspace.width);
-    const active = view.contracts.templates.find((item) => item.id === view.contracts.active?.contractId);
-    this.registerTutorialTarget('contracts:active', root, {
-      x: layout.contentLeft,
-      y: cursor,
-      width: layout.contentWidth,
-      height: 62,
-    });
-    if (this.workspaceItemIntersectsViewport(cursor, 62)) {
-      const left = layout.contentLeft;
-      this.workspaceCard(root, left, cursor, layout.contentWidth, 62, active === undefined ? 'normal' : 'selected');
-      this.workspaceText(root, left + 18, cursor + 12, '활성 기업 계약', 10, UI_THEME.text.muted, 160, 18);
-      this.workspaceText(root, left + 18, cursor + 33, active?.label ?? '진행 중인 기업 계약 없음', 13, UI_THEME.text.strong, 360, 22, true);
-      if (active !== undefined) this.workspaceText(root, left + 420, cursor + 22, `성공 보상 ${active.successCashReward.toLocaleString()} C · 신뢰 +${active.successTrustBonus}`, 11, UI_THEME.text.primary, 370, 20, true);
-    }
-    cursor += 80;
-    this.workspaceText(root, layout.contentLeft, cursor, '계약 보드', 14, UI_THEME.text.strong, 500, 24, true);
-    cursor += 30;
-    this.registerTutorialTarget('contracts:board', root, {
-      x: layout.contentLeft,
-      y: cursor - 30,
-      width: layout.contentWidth,
-      height: 30 + view.contracts.boardIds.length * 132,
-    });
-    view.contracts.boardIds.forEach((id, index) => {
-      const contract = view.contracts.templates.find((candidate) => candidate.id === id);
-      if (contract === undefined) return;
-      const left = layout.contentLeft;
-      const top = cursor + index * 132;
-      if (!this.workspaceItemIntersectsViewport(top, 116)) return;
-      this.workspaceCard(root, left, top, layout.contentWidth, 116);
-      this.workspaceText(root, left + 16, top + 12, contract.label, 12, UI_THEME.text.strong, 310, 20, true);
-      const resource = contract.resource.kind === 'server-capacity' ? `서버 용량 ${contract.resource.amount}/일` : `연구력 ${contract.resource.amount} RP`;
-      this.workspaceText(root, left + 16, top + 38, `${contract.durationGameHours}시간 · ${resource} · 신뢰 ${contract.minimumTrust}\n모델: 품질 ${contract.minimumModel.quality} / 환각 ≤${contract.minimumModel.maximumHallucinationRate} / 속도 ${contract.minimumModel.generationSpeed} / 문맥 ${contract.minimumModel.contextWindow}\n보상 ${contract.successCashReward.toLocaleString()} C · 신뢰 +${contract.successTrustBonus}`, 10, UI_THEME.text.muted, layout.contentWidth - 160, 58);
-      this.workspaceButton(root, left + layout.contentWidth - 68, top + 58, '수주', () => this.runtime.dispatch({ type: 'contract/start', contractId: contract.id }), 'primary', 104, 32, active === undefined);
+      ), 10, UI_THEME.text.muted, detailsWidth, 38);
+      this.workspaceButton(root, left + column.width - 58, top + 45, campaign.id === active?.id ? GAME_TEXT.workspace.inProgress : GAME_TEXT.workspace.start, () => this.runtime.dispatch({ type: 'campaign/start', campaignId: campaign.id }), campaign.id === active?.id ? 'ghost' : 'primary', 96, 30, active === undefined);
     });
   }
 
@@ -4432,33 +6640,32 @@ export class UIScene extends Phaser.Scene {
   private renderConfirmation(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
     const researchConfirmation = view.pendingConfirmation?.type === 'research/start' ? view.research.confirmation : null;
     const width = researchConfirmation === null ? 520 : 600;
-    const height = researchConfirmation === null ? 280 : 380;
+    const researchRewardRowCount = researchConfirmation === null || researchConfirmation.hideRewardsInUi === true
+      ? 0
+      : Math.max(1, researchConfirmation.rewardPresentations.length);
+    const height = researchConfirmation === null
+      ? 280
+      : getResearchConfirmationPanelHeight(researchRewardRowCount);
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;
     root.add(this.add.rectangle(centerX, centerY, GAME_WIDTH, GAME_HEIGHT, UI_THEME.color.chrome950, 0.32).setInteractive());
     root.add(new OverlaySurface(this, centerX, centerY, width, height, 'workspace'));
-    const contractRisk = view.pendingBreaksCompanyContract;
-    const confirmationHeader = getActionConfirmationHeader(contractRisk, researchConfirmation?.researchLabel);
-    const confirmationLayout = createActionConfirmationLayout(centerX, centerY, width, height, contractRisk);
+    const confirmationHeader = getActionConfirmationHeader(researchConfirmation?.researchLabel);
+    const confirmationLayout = createActionConfirmationLayout(centerX, centerY, width, height);
     const iconTile = this.add.graphics();
-    iconTile.fillStyle(contractRisk ? UI_THEME.color.danger : UI_THEME.color.primary600, 1).fillRoundedRect(centerX - width / 2 + 24, centerY - height / 2 + 22, 48, 48, 12);
+    iconTile.fillStyle(UI_THEME.color.primary600, 1).fillRoundedRect(centerX - width / 2 + 24, centerY - height / 2 + 22, 48, 48, 12);
     root.add(iconTile);
-    root.add(createUiIcon(this, contractRisk ? 'electricity' : 'research-power', centerX - width / 2 + 48, centerY - height / 2 + 46, 24, 0xffffff));
+    root.add(createUiIcon(this, 'research-power', centerX - width / 2 + 48, centerY - height / 2 + 46, 24, 0xffffff));
     root.add(this.add.text(centerX - width / 2 + 86, centerY - height / 2 + 22, confirmationHeader.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '18px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '18px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
-    if ('warning' in confirmationHeader) {
-      root.add(this.add.text(centerX - width / 2 + 86, centerY - height / 2 + 48, confirmationHeader.warning, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.danger,
-      }));
-    }
-    const dividerY = centerY - height / 2 + (contractRisk ? 86 : 66);
+    const dividerY = confirmationLayout.divider.y;
     const divider = this.add.graphics();
     divider.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(confirmationLayout.divider.startX, dividerY, confirmationLayout.divider.endX, dividerY);
     root.add(divider);
     if (researchConfirmation === null) {
       root.add(this.add.text(centerX - width / 2 + 28, dividerY + 18, view.confirmationDetails.join('\n'), {
-        fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 5, wordWrap: { width: width - 56 },
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body, lineSpacing: 5, wordWrap: { width: width - 56 },
       }));
     } else {
       const contentLeft = centerX - width / 2 + 28;
@@ -4466,9 +6673,9 @@ export class UIScene extends Phaser.Scene {
       const metricGap = 8;
       const metricWidth = (contentWidth - metricGap * 2) / 3;
       const metrics = [
-        { label: '연구 비용', value: `${researchConfirmation.cost.toLocaleString()} C` },
-        { label: '연구 요구량', value: `${researchConfirmation.requiredResearchPoints.toLocaleString()} RP` },
-        { label: '완료 시간', value: researchConfirmation.estimatedGameHours === null ? '예상 —' : `예상 ${researchConfirmation.estimatedGameHours.toLocaleString()}시간` },
+        { label: GAME_TEXT.research.cost, value: `${researchConfirmation.cost.toLocaleString()} C` },
+        { label: GAME_TEXT.research.requirement, value: `${researchConfirmation.requiredResearchPoints.toLocaleString()} RP` },
+        { label: GAME_TEXT.research.completionTime, value: GAME_TEXT.research.estimatedShort(researchConfirmation.estimatedGameHours) },
       ] as const;
       metrics.forEach((metric, index) => {
         const x = contentLeft + index * (metricWidth + metricGap);
@@ -4477,29 +6684,29 @@ export class UIScene extends Phaser.Scene {
         card.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(x, dividerY + 14, metricWidth, 52, 9);
         root.add(card);
         root.add(this.add.text(x + 12, dividerY + 22, metric.label, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
         }));
         root.add(this.add.text(x + 12, dividerY + 39, metric.value, {
-          fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '13px', color: UI_THEME.text.strong, fontStyle: 'bold',
         }));
       });
       if (researchConfirmation.hideRewardsInUi !== true) {
         const effectsTop = dividerY + 80;
-        root.add(this.add.text(contentLeft, effectsTop, '연구 효과', {
-          fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
+        root.add(this.add.text(contentLeft, effectsTop, GAME_TEXT.research.effect, {
+          fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold',
         }));
         const rewards = researchConfirmation.rewardPresentations.length === 0
           ? [{ title: GAME_TEXT.research.noReward, statChanges: [] }]
           : researchConfirmation.rewardPresentations;
-        rewards.slice(0, 3).forEach((reward, index) => {
+        rewards.forEach((reward, index) => {
           const rowTop = effectsTop + 23 + index * 45;
           root.add(this.add.text(contentLeft + 2, rowTop, `• ${reward.title}`, {
-            fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.body,
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.body,
           }));
           if (reward.statChanges.length === 0) return;
           const statsLabel = reward.statChanges.map(({ label, value }) => `${label} ${value}`).join('  ·  ');
           const statsText = this.add.text(contentLeft + 16, rowTop + 18, statsLabel, {
-            fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.primary, fontStyle: 'bold',
           });
           const statsBackground = this.add.graphics();
           statsBackground.fillStyle(UI_THEME.color.primarySoft, 1).fillRoundedRect(
@@ -4521,26 +6728,30 @@ export class UIScene extends Phaser.Scene {
       height: 40,
     });
     root.add(new WorkspaceActionButton(this, centerX - 112, centerY + height / 2 - 34, {
-      label: '확인', width: 200, height: 40, tone: contractRisk ? 'danger' : 'primary', onClick: () => { this.runtime.confirmPending(); },
+      label: GAME_TEXT.common.confirm, width: 200, height: 40, tone: 'primary', onClick: () => { this.runtime.confirmPending(); },
     }));
     root.add(new WorkspaceActionButton(this, centerX + 112, centerY + height / 2 - 34, {
-      label: '취소', width: 200, height: 40, tone: 'ghost', onClick: () => { this.runtime.cancelPending(); },
+      label: GAME_TEXT.common.cancel, width: 200, height: 40, tone: 'ghost', onClick: () => { this.runtime.cancelPending(); },
     }));
   }
 
   private renderCustomerSocialFeed(root: Phaser.GameObjects.Container): void {
     const view = this.runtime.getDisplayModel();
+    const posts = createCustomerSocialFeedHistory({
+      publicDemandEvents: view.demandEvents.history,
+      dateTime: view.dateTime,
+      serviceModelPerformance: view.model.service?.performance ?? null,
+      customers: view.customers,
+      customerServerDemandPerDay: view.server.generalCustomerDemandPerDay,
+      availableServerCapacityPerDay: view.server.availableToGeneralCustomersPerDay,
+    }, INITIAL_GAME_CONTENT.customerSocialReviewCatalog);
+    if (this.customerSocialFeedState === 'open') {
+      posts.forEach((post) => this.readCustomerSocialPostKeys.add(getCustomerSocialFeedPostReadKey(post)));
+    }
     const presentation = createCustomerSocialFeedPresentation(
       GAME_WIDTH,
       GAME_HEIGHT,
-      createCustomerSocialFeedHistory({
-        publicDemandEvents: view.demandEvents.history,
-        dateTime: view.dateTime,
-        serviceModelPerformance: view.model.service?.performance ?? null,
-        customers: view.customers,
-        customerServerDemandPerDay: view.server.generalCustomerDemandPerDay,
-        availableServerCapacityPerDay: view.server.availableToGeneralCustomersPerDay,
-      }),
+      posts,
       this.customerSocialFeedScrollOffset,
     );
     if (this.customerSocialFeedState === 'open') {
@@ -4553,10 +6764,13 @@ export class UIScene extends Phaser.Scene {
         onScrollOffsetChange: (offset) => {
           this.customerSocialFeedScrollOffset = offset;
         },
+        onPointerRelease: (pointer) => this.queueRuntimeHudBoundaryPointerRelease(pointer),
       }));
     }
     root.add(new CustomerSocialFeedLauncher(this, presentation.launcher, {
       open: this.customerSocialFeedState === 'open',
+      hasUnread: this.customerSocialFeedState === 'closed'
+        && hasUnreadCustomerSocialFeedPosts(posts, this.readCustomerSocialPostKeys),
       onClick: () => {
         this.customerSocialFeedState = getNextCustomerSocialFeedState(this.customerSocialFeedState, 'toggle');
         if (this.customerSocialFeedState === 'open') this.customerSocialFeedScrollOffset = 0;
@@ -4569,6 +6783,8 @@ export class UIScene extends Phaser.Scene {
     pointer: Phaser.Input.Pointer,
     currentlyOver: readonly Phaser.GameObjects.GameObject[],
   ): void {
+    if (this.workspaceMotion.activeMode !== null) return;
+    if (this.modelBlockUnlockPresentation !== null) return;
     if (this.customerSocialFeedState !== 'open') return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     const presentation = createCustomerSocialFeedPresentation(GAME_WIDTH, GAME_HEIGHT);
@@ -4588,7 +6804,7 @@ export class UIScene extends Phaser.Scene {
     presentation: CustomerSocialActivityFeedbackPresentation,
   ): void {
     const effect = new CustomerSocialActivityFeedback(this, presentation)
-      .setScale(0.76)
+      .setScale(CUSTOMER_SOCIAL_ACTIVITY_ANIMATION.entry.startScale)
       .setAlpha(presentation.startAlpha);
     this.customerSocialActivityEffects.add(effect);
     this.applyRootTextQuality(effect);
@@ -4597,8 +6813,8 @@ export class UIScene extends Phaser.Scene {
       targets: effect,
       scaleX: 1,
       scaleY: 1,
-      duration: 160,
-      ease: 'Back.easeOut',
+      duration: CUSTOMER_SOCIAL_ACTIVITY_ANIMATION.entry.durationMs,
+      ease: CUSTOMER_SOCIAL_ACTIVITY_ANIMATION.entry.ease,
     });
     this.tweens.add({
       targets: effect,
@@ -4652,22 +6868,32 @@ export class UIScene extends Phaser.Scene {
     const centerX = 176;
     const panelTop = 38;
     const panelWidth = 320;
-    const panelHeight = 532;
+    const panelHeight = 626;
     root.add(new OverlaySurface(this, centerX, panelTop + panelHeight / 2, panelWidth, panelHeight, 'workspace'));
     root.add(this.add.text(34, 58, GAME_TEXT.workspace.cheat.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '17px', color: UI_THEME.text.strong, fontStyle: 'bold',
     }));
     root.add(this.add.text(34, 90, GAME_TEXT.workspace.cheat.currentCash(view.cash.toLocaleString()), {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.body,
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.body,
     }));
     root.add(this.add.text(34, 118, GAME_TEXT.workspace.cheat.addCash, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.primary, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.primary, fontStyle: 'bold',
     }));
-    this.button(root, 101, 151, '+1,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 1_000 }), 'accent', 124, 30);
-    this.button(root, 247, 151, '+10,000 C', () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: 10_000 }), 'accent', 144, 30);
+    DEVELOPER_CHEAT_CASH_PRESETS.forEach((preset) => {
+      this.button(
+        root,
+        preset.x,
+        151,
+        preset.label,
+        () => this.runtime.dispatch({ type: 'cheat/add-cash', amount: preset.amount }),
+        'accent',
+        preset.width,
+        30,
+      );
+    });
 
     root.add(this.add.text(34, 184, GAME_TEXT.workspace.cheat.currentTimeSpeed(view.speed), {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.primary, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.primary, fontStyle: 'bold',
     }));
     DEVELOPER_CHEAT_TIME_SPEEDS.forEach((speed, index) => {
       this.button(
@@ -4683,28 +6909,32 @@ export class UIScene extends Phaser.Scene {
     });
 
     root.add(this.add.text(34, 250, GAME_TEXT.workspace.cheat.progression, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.primary, fontStyle: 'bold',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.primary, fontStyle: 'bold',
     }));
     this.button(root, centerX, 283, GAME_TEXT.workspace.cheat.completeResearch, () => this.runtime.dispatch({ type: 'cheat/complete-active-research' }), 'accent', 276, 30, view.research.progress !== null);
     this.button(root, centerX, 321, GAME_TEXT.workspace.cheat.unlockAllResearch, () => this.runtime.dispatch({ type: 'cheat/unlock-all-research' }), 'accent', 276, 30);
     this.button(root, centerX, 359, GAME_TEXT.workspace.cheat.activateEnding, () => this.runtime.dispatch({ type: 'cheat/activate-ending' }), 'danger', 276, 30);
+    this.button(root, centerX, 397, GAME_TEXT.workspace.cheat.triggerBankruptcy, () => {
+      this.cheatPanelOpen = false;
+      this.runtime.dispatch({ type: 'cheat/trigger-bankruptcy' });
+    }, 'danger', 276, 30);
 
-    root.add(this.add.text(34, 394, '데이터', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.danger, fontStyle: 'bold',
+    root.add(this.add.text(34, 434, GAME_TEXT.workspace.cheat.data, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.danger, fontStyle: 'bold',
     }));
     const resetLabel = this.developerFullResetState === 'failed'
       ? DEVELOPER_FULL_RESET_COPY.retry
       : DEVELOPER_FULL_RESET_COPY.action;
-    this.button(root, centerX, 428, resetLabel, () => {
+    this.button(root, centerX, 468, resetLabel, () => {
       this.developerFullResetState = getNextDeveloperFullResetState(this.developerFullResetState, 'request');
       this.render();
     }, 'danger', 276, 32, this.developerFullResetState !== 'resetting');
     if (this.developerFullResetState === 'failed') {
-      root.add(this.add.text(centerX, 459, DEVELOPER_FULL_RESET_COPY.failed, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '10px', color: UI_THEME.text.danger, align: 'center',
+      root.add(this.add.text(centerX, 503, DEVELOPER_FULL_RESET_COPY.failed, {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '10px', color: UI_THEME.text.danger, align: 'center',
       }).setOrigin(0.5));
     }
-    this.button(root, centerX, 526, GAME_TEXT.common.close, () => {
+    this.button(root, centerX, 620, GAME_TEXT.common.close, () => {
       this.cheatPanelOpen = false;
       this.developerFullResetState = 'idle';
       this.render();
@@ -4723,10 +6953,10 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, centerX, centerY, 580, 310, 'workspace'));
     root.add(createUiIcon(this, 'electricity', centerX, centerY - 94, 28, UI_THEME.color.danger));
     root.add(this.add.text(centerX, centerY - 52, DEVELOPER_FULL_RESET_COPY.confirmationTitle, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '22px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '22px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
     root.add(this.add.text(centerX, centerY + 4, resetting ? DEVELOPER_FULL_RESET_COPY.resetting : DEVELOPER_FULL_RESET_COPY.warning, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.danger, align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.danger, align: 'center',
       wordWrap: { width: 500 },
     }).setOrigin(0.5));
     root.add(new WorkspaceActionButton(this, centerX - 122, centerY + 96, {
@@ -4767,7 +6997,13 @@ export class UIScene extends Phaser.Scene {
 
   private handleEscape(event: KeyboardEvent): void {
     if (!shouldHandleEscapeShortcut(event)) return;
+    if (this.modelBlockUnlockPresentation !== null) {
+      this.clearModelBlockUnlockPopup();
+      event.stopPropagation();
+      return;
+    }
     const display = this.runtime.getDisplayModel();
+    if (display.status === 'bankruptcy-pending' || display.status === 'bankrupt') return;
     if (this.workspaceOpen && (
       (this.tab === 'campaign' && display.promotionTutorial.status === 'active')
       || isFinanceTabTutorialActive(this.tab, display.financeTabTutorials)
@@ -4776,16 +7012,12 @@ export class UIScene extends Phaser.Scene {
     if (tutorial.status === 'active' && !isTutorialPassiveWaitStep(tutorial.step)) return;
     if (this.researcherSeatPopupItemId !== null && display.pendingConfirmation === null && this.pauseMenu === 'closed') {
       this.researcherSeatPopupItemId = null;
-      this.researcherSeatPopupPage = 0;
+      this.researcherSeatPopupFailure = null;
       this.render();
       return;
     }
     if (this.serverRackPopupItemId !== null && display.pendingConfirmation === null && this.pauseMenu === 'closed') {
-      this.serverRackPopupItemId = null;
-      this.serverRackPopupTab = 'installed';
-      this.serverRackPopupPage = 0;
-      this.movingServerItemId = null;
-      this.render();
+      this.closeServerRackPopup(true);
       return;
     }
     if (this.developerFullResetState === 'confirming') {
@@ -4823,8 +7055,7 @@ export class UIScene extends Phaser.Scene {
         this.runtime.cancelPending();
         return;
       case 'close-workspace':
-        this.workspaceOpen = false;
-        this.render();
+        this.requestWorkspaceClose();
         return;
       case 'open-pause-menu':
         this.openPauseMenu();
@@ -4867,25 +7098,25 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, centerX, centerY, width, height, 'workspace'));
     root.add(createUiIcon(this, 'pause', centerX, centerY - 100, 26, UI_THEME.color.primary600));
     root.add(this.add.text(centerX, centerY - 66, PAUSE_MENU_HEADER.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '24px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '24px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
 
     const info = this.add.graphics();
     info.fillStyle(UI_THEME.color.surface200, 1).fillRoundedRect(centerX - 180, centerY - 35, 360, 68, UI_THEME.radius.control);
     info.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(centerX - 180, centerY - 35, 360, 68, UI_THEME.radius.control);
     root.add(info);
-    root.add(this.add.text(centerX, centerY - 19, '조작 설정', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: UI_THEME.text.primary, fontStyle: 'bold', align: 'center',
+    root.add(this.add.text(centerX, centerY - 19, GAME_TEXT.workspace.pause.controls, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.primary, fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
-    root.add(this.add.text(centerX, centerY + 6, 'ESC  닫기   ·   SPACE  시간 정지/재개   ·   R  배치 회전', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.body, align: 'center',
+    root.add(this.add.text(centerX, centerY + 6, GAME_TEXT.workspace.pause.shortcutHint, {
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.body, align: 'center',
     }).setOrigin(0.5));
 
     root.add(new WorkspaceActionButton(this, centerX, centerY + 72, {
-      label: '게임 계속하기', width: PAUSE_MENU_LAYOUT.button.width, height: PAUSE_MENU_LAYOUT.button.height, onClick: () => this.closePauseMenu(),
+      label: GAME_TEXT.workspace.pause.continueGame, width: PAUSE_MENU_LAYOUT.button.width, height: PAUSE_MENU_LAYOUT.button.height, onClick: () => this.closePauseMenu(),
     }));
     root.add(new WorkspaceActionButton(this, centerX, centerY + 72 + PAUSE_MENU_LAYOUT.button.gap, {
-      label: '메인 메뉴로 가기', width: PAUSE_MENU_LAYOUT.button.width, height: PAUSE_MENU_LAYOUT.button.height, tone: 'danger',
+      label: GAME_TEXT.workspace.pause.leaveForMainMenu, width: PAUSE_MENU_LAYOUT.button.width, height: PAUSE_MENU_LAYOUT.button.height, tone: 'danger',
       onClick: () => { this.pauseMenu = 'main-menu-confirmation'; this.render(); },
     }));
   }
@@ -4897,16 +7128,16 @@ export class UIScene extends Phaser.Scene {
     root.add(new OverlaySurface(this, centerX, centerY, width, height, 'workspace'));
     root.add(createUiIcon(this, 'electricity', centerX, centerY - 91, 28, UI_THEME.color.danger));
     root.add(this.add.text(centerX, centerY - 53, MAIN_MENU_EXIT_CONFIRMATION.title, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '22px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '22px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
     }).setOrigin(0.5));
     root.add(this.add.text(centerX, centerY + 2, MAIN_MENU_EXIT_CONFIRMATION.warning, {
-      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: UI_THEME.text.danger, align: 'center', wordWrap: { width: width - 72 },
+      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: UI_THEME.text.danger, align: 'center', wordWrap: { width: width - 72 },
     }).setOrigin(0.5));
     root.add(new WorkspaceActionButton(this, centerX - 112, centerY + 91, {
-      label: '메인 메뉴로 이동', width: 200, height: 42, tone: 'danger', onClick: () => this.leaveForMainMenu(),
+      label: GAME_TEXT.workspace.pause.confirmLeaveForMainMenu, width: 200, height: 42, tone: 'danger', onClick: () => this.leaveForMainMenu(),
     }));
     root.add(new WorkspaceActionButton(this, centerX + 112, centerY + 91, {
-      label: '취소', width: 200, height: 42, tone: 'ghost', onClick: () => { this.pauseMenu = 'open'; this.render(); },
+      label: GAME_TEXT.common.cancel, width: 200, height: 42, tone: 'ghost', onClick: () => { this.pauseMenu = 'open'; this.render(); },
     }));
   }
 
@@ -4921,49 +7152,50 @@ export class UIScene extends Phaser.Scene {
 
   private getActiveWorkspaceLayout() {
     const menu = getPrimaryMenuForManagementTab(this.tab);
-    const layout = getWorkspaceLayoutForMenu(
+    return getWorkspaceLayoutForMenu(
       getOverlayChromeLayout(GAME_WIDTH, GAME_HEIGHT),
       menu,
     );
-    return isBottomDockMenu(menu) || menu === 'model'
-      ? layout
-      : { ...layout, workspace: getCompactWorkspaceBounds(layout.workspace) };
   }
 
   private selectFacility(id: string): void {
     if (id === this.activeFacilityId) return;
     this.facilityTransition?.start(id);
   }
-  private focusResearcherInOffice(researcherId: string): void {
-    const view = this.runtime.getDisplayModel();
-    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
-    navigateToResearcherOffice({
-      facilities: view.facilities,
-      researchers: view.workforce.researchers,
-      researcherId,
-      activeFacilityId: this.activeFacilityId,
-      closeWorkspace: () => {
-        this.workspaceOpen = false;
-        this.selectedResearcherId = researcherId;
-        this.render();
-      },
-      focusOffice: (target) => office.events.emit(OFFICE_FOCUS_RESEARCHER_EVENT, target),
-      selectFacility: (facilityId) => { this.facilityTransition?.start(facilityId); },
+  private selectPurchasePlacement(definitionId: string, itemId: string): void {
+    const itemKind = this.runtime.getDisplayModel().purchasableItems
+      .find((item) => item.definitionId === definitionId)?.kind;
+    this.furniturePlacementWorkspaceRestore = createFurniturePlacementWorkspaceRestore({
+      workspaceOpen: this.workspaceOpen,
+      tab: this.tab,
+      managementScroll: this.managementScroll,
+      itemKind,
+      mode: 'purchase',
+      itemId,
+    });
+    this.requestWorkspaceClose(() => {
+      this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'purchase', definitionId, itemId });
     });
   }
-  private selectPurchasePlacement(definitionId: string, itemId: string): void {
-    this.workspaceOpen = false;
-    this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'purchase', definitionId, itemId });
-    this.render();
-  }
   private selectMove(itemId: string): void {
-    this.workspaceOpen = false;
-    this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'move', itemId });
-    this.render();
+    const itemKind = this.runtime.getDisplayModel().facilities
+      .flatMap((facility) => facility.placedItems)
+      .find((item) => item.itemId === itemId)?.kind;
+    this.furniturePlacementWorkspaceRestore = createFurniturePlacementWorkspaceRestore({
+      workspaceOpen: this.workspaceOpen,
+      tab: this.tab,
+      managementScroll: this.managementScroll,
+      itemKind,
+      mode: 'move',
+      itemId,
+    });
+    this.requestWorkspaceClose(() => {
+      this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'move', itemId });
+    });
   }
   private workspaceMetric(root: Phaser.GameObjects.Container, centerX: number, centerY: number, label: string, value: string, width: number): void {
-    root.add(this.add.text(centerX - width / 2, centerY - 14, label, { fontFamily: 'system-ui, sans-serif', fontSize: '9px', color: UI_THEME.text.muted }));
-    root.add(this.add.text(centerX - width / 2, centerY + 2, value, { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
+    root.add(this.add.text(centerX - width / 2, centerY - 14, label, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.muted }));
+    root.add(this.add.text(centerX - width / 2, centerY + 2, value, { fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.strong, fontStyle: 'bold' }));
   }
   private workspaceItemIntersectsViewport(top: number, height: number): boolean {
     const viewport = this.getActiveWorkspaceLayout().viewport;
@@ -4990,7 +7222,7 @@ export class UIScene extends Phaser.Scene {
   }
   private workspaceText(root: Phaser.GameObjects.Container, x: number, y: number, value: string, size: number, color: string, width: number, height: number, bold = false): void {
     if (!this.workspaceItemIntersectsViewport(y, height)) return;
-    root.add(this.add.text(x, y, value, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal', lineSpacing: 3, wordWrap: { width } }));
+    root.add(this.add.text(x, y, value, { fontFamily: UI_THEME.typography.fontFamily, fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal', lineSpacing: 3, wordWrap: { width } }));
   }
   private workspaceButton(root: Phaser.GameObjects.Container, x: number, y: number, label: string, onClick: () => void, tone: 'primary' | 'ghost' | 'danger', width: number, height: number, enabled = true, tutorialTarget?: TutorialTargetKey): void {
     if (!doesManagementControlIntersectViewport(y, height, this.getActiveWorkspaceLayout().viewport)) return;
@@ -5011,7 +7243,13 @@ export class UIScene extends Phaser.Scene {
     }));
   }
   private inventoryKindLabel(kind: string): string {
-    return kind === 'furniture' ? '사무 가구' : kind === 'server-rack' ? '서버 랙' : kind === 'server' ? '서버 장비' : '장비';
+    return kind === 'furniture'
+      ? GAME_TEXT.workspace.itemKinds.furniture
+      : kind === 'server-rack'
+        ? GAME_TEXT.workspace.itemKinds.serverRack
+        : kind === 'server'
+          ? GAME_TEXT.workspace.itemKinds.server
+          : GAME_TEXT.workspace.itemKinds.fallback;
   }
   private uiAssetPreviewPackages(): UiAssetPreviewPackages {
     return {
@@ -5030,7 +7268,18 @@ export class UIScene extends Phaser.Scene {
   private applyRootTextQuality(root: Phaser.GameObjects.Container): void {
     applyTextRenderQuality(root, getSceneRenderQuality(this));
   }
-  private button(root: Phaser.GameObjects.Container, x: number, y: number, label: string, onClick: () => void, tone: 'normal' | 'accent' | 'danger', width = 100, height = 28, enabled = true): void {
+  private button(
+    root: Phaser.GameObjects.Container,
+    x: number,
+    y: number,
+    label: string,
+    onClick: () => void,
+    tone: 'normal' | 'accent' | 'danger',
+    width = 100,
+    height = 28,
+    enabled = true,
+    interactive = true,
+  ): void {
     const isContentButton = root === this.managementContent;
     if (isContentButton && !doesManagementControlIntersectViewport(y, height, this.getActiveWorkspaceLayout().viewport)) return;
     root.add(new Button(this, x, y, {
@@ -5041,6 +7290,7 @@ export class UIScene extends Phaser.Scene {
       width,
       height,
       enabled,
+      interactive,
       inputClip: isContentButton ? this.getManagementContentInputClip() : undefined,
     }));
   }
@@ -5062,7 +7312,12 @@ export class UIScene extends Phaser.Scene {
       right: viewport.right - contentOffsetX,
     };
   }
-  private clipContainerToViewport(container: Phaser.GameObjects.Container, viewport: ViewportRectangle, radius = 0): void {
+  private clipContainerToViewport(
+    container: Phaser.GameObjects.Container,
+    viewport: ViewportRectangle,
+    radius = 0,
+    followWorkspaceMotion = false,
+  ): void {
     const maskShape = radius > 0
       ? this.add.graphics()
         .fillStyle(0xffffff, 1)
@@ -5085,24 +7340,65 @@ export class UIScene extends Phaser.Scene {
     container.enableFilters();
     const mask = container.filters!.external.addMask(maskShape, false, this.cameras.main);
     mask.autoUpdate = false;
+    if (followWorkspaceMotion) {
+      this.workspaceMotionFollowers.push({
+        base: { x: maskShape.x, y: maskShape.y },
+        setPosition: (x, y) => { maskShape.setPosition(x, y); },
+        invalidate: () => { mask.needsUpdate = true; },
+      });
+    }
   }
   private managementContentHeight(view: OfficeGameDisplayModel): number {
+    const workspaceWidth = this.getActiveWorkspaceLayout().workspace.width;
     switch (this.tab) {
       case 'facility': return createFacilityWorkspaceLayout({
         facilityTemplateCount: view.facilityTemplates.length,
-        releasableFacilityCount: view.facilities.filter((item) => item.releasable).length,
-        hasSelectedItem: this.selectedItem !== null,
         purchasableItemCount: view.purchasableItems.length,
+        columnCount: getResponsiveWorkspaceColumnCount(
+          workspaceWidth,
+          3,
+          FACILITY_WORKSPACE_MIN_COLUMN_WIDTH,
+        ),
       }).contentHeight;
-      case 'staff': return createStaffWorkspaceLayout({ candidateCount: view.workforce.candidates.length, researcherCount: view.workforce.researchers.length }).contentHeight;
       case 'model': return this.getActiveWorkspaceLayout().viewport.height;
-      case 'campaign': return 140 + Math.ceil(view.campaign.templates.length / 2) * 106;
-      case 'contracts': return 140 + view.contracts.boardIds.length * 132;
+      case 'campaign': return createCampaignWorkspaceLayout(workspaceWidth, view.campaign.templates.length).contentHeight;
       case 'loans': return getLoanWorkspaceContentHeight(view.economy.loanTemplates.length);
-      case 'overview': return 436 + Math.max(1, view.financeHistory.length) * 54;
+      case 'overview': return getOverviewWorkspaceContentHeight(view.financeHistory.length);
       default: return 328;
     }
   }
+}
+
+function requireActiveCampaignTemplate<T extends { readonly id: string }>(
+  active: { readonly campaignId: string } | null,
+  templates: readonly T[],
+): T | undefined {
+  if (active === null) return undefined;
+  const template = templates.find((candidate) => candidate.id === active.campaignId);
+  if (template === undefined) {
+    throw new Error(`Active campaign references unknown template '${active.campaignId}'.`);
+  }
+  return template;
+}
+
+function requireModelGraphProjectionReference<T>(
+  value: T | null | undefined,
+  referenceLabel: string,
+): T {
+  if (value === undefined || value === null) {
+    throw new Error(`Model graph projection is missing ${referenceLabel}.`);
+  }
+  return value;
+}
+
+function requireServerRackProjectionReference<T>(
+  value: T | null | undefined,
+  referenceLabel: string,
+): T {
+  if (value === undefined || value === null) {
+    throw new Error(`Server rack projection is missing ${referenceLabel}.`);
+  }
+  return value;
 }
 
 function formatCustomerDemandAxisValue(value: number): string {

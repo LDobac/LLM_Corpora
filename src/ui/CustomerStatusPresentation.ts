@@ -148,8 +148,8 @@ export function createCustomerStatusPresentation(
         revenue: `매출 ${formatNumber(input.display.revenuePerDay, 1)} C/일`,
         trust: `신뢰도 ${formatNumber(input.display.trust, 1)}`,
         overload: input.display.overloadStage === 'normal'
-          ? '과부하 정상'
-          : `과부하 ${formatNumber(input.display.overloadConsecutiveGameHours, 1)}시간`,
+          ? `과부하 ${input.display.overloadStageLabel}`
+          : `과부하 ${input.display.overloadStageLabel} · ${formatNumber(input.display.overloadConsecutiveGameHours, 1)}시간`,
       },
     },
   };

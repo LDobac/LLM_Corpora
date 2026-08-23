@@ -4,17 +4,25 @@ import {
   parseCharacterThumbnailPackage,
   resolveCharacterThumbnail,
 } from '../game/assets/CharacterThumbnailPackage';
+import { INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG } from '../game/content/InitialGameContent';
+import { createCustomerSocialReviewCatalog } from '../game/domain/CustomerSocialReviews';
 import {
   CUSTOMER_SOCIAL_FEED_HISTORY_LIMIT,
   CUSTOMER_SOCIAL_LAUNCHER_MARGIN,
   capCustomerSocialFeedHistory,
   createCustomerSocialControlsVisibility,
-  createCustomerSocialFeedHistory,
+  createCustomerSocialFeedHistory as createCustomerSocialFeedHistoryWithCatalog,
   createCustomerSocialFeedPresentation,
+  getCustomerSocialFeedPostReadKey,
   getCustomerSocialFeedScrollOffsetAfterWheel,
   getNextCustomerSocialFeedState,
+  hasUnreadCustomerSocialFeedPosts,
   shouldCloseCustomerSocialFeedFromEmptyPointer,
 } from './CustomerSocialFeedPresentation';
+
+const createCustomerSocialFeedHistory = (
+  input: Parameters<typeof createCustomerSocialFeedHistoryWithCatalog>[0],
+) => createCustomerSocialFeedHistoryWithCatalog(input, INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG);
 
 const REVIEW_POSTED_AT = {
   year: 2026,
@@ -25,12 +33,11 @@ const REVIEW_POSTED_AT = {
 };
 
 describe('customer social feed presentation', () => {
-  it('uses a long icon-only SNS bar at the bottom-right boundary', () => {
+  it('uses a circular SNS launcher at the bottom-right boundary', () => {
     const presentation = createCustomerSocialFeedPresentation(1280, 720);
 
-    expect(presentation.launcher.width).toBeGreaterThan(presentation.launcher.height * 4);
-    expect(presentation.launcher.iconOffsetX).toBe(-92);
-    expect(presentation.launcher.chevronOffsetX).toBe(96);
+    expect(presentation.launcher.width).toBe(56);
+    expect(presentation.launcher.height).toBe(presentation.launcher.width);
     expect(presentation.launcher.x + presentation.launcher.width / 2).toBe(1280 - CUSTOMER_SOCIAL_LAUNCHER_MARGIN);
     expect(presentation.launcher.y + presentation.launcher.height / 2).toBe(720 - CUSTOMER_SOCIAL_LAUNCHER_MARGIN);
     expect(presentation.panel.x + presentation.panel.width).toBe(1280 - CUSTOMER_SOCIAL_LAUNCHER_MARGIN);
@@ -69,6 +76,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 6000,
         trust: 80,
         overloadStage: 'normal',
+        overloadStageLabel: '정상',
         overloadConsecutiveGameHours: 0,
       },
       customerServerDemandPerDay: 50,
@@ -113,6 +121,69 @@ describe('customer social feed presentation', () => {
     });
   });
 
+  it('projects review identities, thresholds, and copy only from the supplied content catalog', () => {
+    const reviewCatalog = createCustomerSocialReviewCatalog({
+      ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
+      reviews: {
+        ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.reviews,
+        answer: {
+          id: 'custom-answer',
+          author: {
+            displayName: '맞춤 고객',
+            handle: '@custom',
+            appearanceProfileId: 'researcher-seo-yuna',
+          },
+        },
+      },
+      thresholds: {
+        ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.thresholds,
+        quality: { positive: 100, negative: 99 },
+      },
+      copy: {
+        ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy,
+        answer: {
+          ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.answer,
+          lowQuality: '카탈로그에서 바꾼 답변 후기',
+        },
+      },
+    });
+    const history = createCustomerSocialFeedHistoryWithCatalog({
+      publicDemandEvents: [],
+      dateTime: REVIEW_POSTED_AT,
+      serviceModelPerformance: {
+        quality: 8,
+        hallucinationRate: 0,
+        generationSpeed: 1,
+        contextWindow: 2,
+        serverBurden: 1,
+      },
+      customers: {
+        basePromotion: 1,
+        wordOfMouthPromotion: 0,
+        campaignPromotionBonus: 0,
+        promotion: 1,
+        customerCount: 1,
+        demandRequestsPerDay: 1,
+        processedRequestsPerDay: 1,
+        unprocessedRequestsPerDay: 0,
+        revenuePerDay: 1,
+        trust: 50,
+        overloadStage: 'normal',
+        overloadStageLabel: '정상',
+        overloadConsecutiveGameHours: 0,
+      },
+      customerServerDemandPerDay: 1,
+      availableServerCapacityPerDay: 10,
+    }, reviewCatalog);
+
+    expect(history[0]).toMatchObject({
+      id: 'custom-answer',
+      displayName: '맞춤 고객',
+      handle: '@custom',
+      body: '카탈로그에서 바꾼 답변 후기',
+    });
+  });
+
   it('turns a degraded current game state into critical customer reviews without exposing numbers', () => {
     const history = createCustomerSocialFeedHistory({
       publicDemandEvents: [],
@@ -136,6 +207,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 1500,
         trust: 30,
         overloadStage: 'response-delay',
+        overloadStageLabel: '응답 지연',
         overloadConsecutiveGameHours: 25,
       },
       customerServerDemandPerDay: 125,
@@ -166,6 +238,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 0,
         trust: 50,
         overloadStage: 'normal',
+        overloadStageLabel: '정상',
         overloadConsecutiveGameHours: 0,
       },
       customerServerDemandPerDay: 0,
@@ -207,6 +280,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 600,
         trust: 80,
         overloadStage: 'normal',
+        overloadStageLabel: '정상',
         overloadConsecutiveGameHours: 0,
       },
       customerServerDemandPerDay: 20,
@@ -254,6 +328,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 0,
         trust: 50,
         overloadStage: 'normal',
+        overloadStageLabel: '정상',
         overloadConsecutiveGameHours: 0,
       },
       customerServerDemandPerDay: 0,
@@ -262,6 +337,7 @@ describe('customer social feed presentation', () => {
 
     expect(history[0]).toEqual({
       id: 'public-demand-event-1',
+      kind: 'public-demand-event',
       displayName: '트렌드 데스크',
       handle: '@trend_desk',
       body: 'API 요청이 빠르게 늘고 있습니다.',
@@ -269,6 +345,51 @@ describe('customer social feed presentation', () => {
       appearanceProfileId: 'researcher-seo-yuna',
     });
     expect(history).toHaveLength(1);
+  });
+
+  it('marks public-event cards for blue emphasis without changing customer-review cards', () => {
+    const posts = [
+      {
+        id: 'event-1',
+        kind: 'public-demand-event' as const,
+        displayName: '트렌드 데스크',
+        handle: '@trend_desk',
+        body: '요청이 빠르게 늘고 있습니다.',
+        relativeTime: '1월 4일 09:00',
+        appearanceProfileId: 'researcher-seo-yuna',
+      },
+      {
+        id: 'review-1',
+        kind: 'customer-review' as const,
+        displayName: '서윤아',
+        handle: '@yuna_notes',
+        body: '서비스 후기입니다.',
+        relativeTime: '1월 4일 09:00',
+        appearanceProfileId: 'researcher-seo-yuna',
+      },
+    ];
+
+    const presentation = createCustomerSocialFeedPresentation(1280, 720, posts);
+
+    expect(presentation.cards.map((card) => card.tone)).toEqual(['event', 'default']);
+  });
+
+  it('reports unread posts from stable identity and body while ignoring time-only refreshes', () => {
+    const post = {
+      id: 'event-1',
+      kind: 'public-demand-event' as const,
+      displayName: '트렌드 데스크',
+      handle: '@trend_desk',
+      body: '요청이 늘었습니다.',
+      relativeTime: '1월 4일 09:00',
+      appearanceProfileId: 'researcher-seo-yuna',
+    };
+    const readKeys = new Set([getCustomerSocialFeedPostReadKey(post)]);
+
+    expect(hasUnreadCustomerSocialFeedPosts([post], readKeys)).toBe(false);
+    expect(hasUnreadCustomerSocialFeedPosts([{ ...post, relativeTime: '1월 4일 10:00' }], readKeys)).toBe(false);
+    expect(hasUnreadCustomerSocialFeedPosts([{ ...post, body: '요청이 더 크게 늘었습니다.' }], readKeys)).toBe(true);
+    expect(hasUnreadCustomerSocialFeedPosts([{ ...post, id: 'event-2' }], readKeys)).toBe(true);
   });
 
   it('keeps all three current customer reviews visible when event history reaches its display limit', () => {
@@ -307,6 +428,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 0,
         trust: 50,
         overloadStage: 'normal',
+        overloadStageLabel: '정상',
         overloadConsecutiveGameHours: 0,
       },
       customerServerDemandPerDay: 10,
@@ -345,6 +467,7 @@ describe('customer social feed presentation', () => {
         revenuePerDay: 0,
         trust: 50,
         overloadStage: 'normal',
+        overloadStageLabel: '정상',
         overloadConsecutiveGameHours: 0,
       },
       customerServerDemandPerDay: 10,
@@ -372,6 +495,7 @@ describe('customer social feed presentation', () => {
   it('clips a fourth card to the feed viewport and exposes bounded wheel scrolling', () => {
     const posts = Array.from({ length: 4 }, (_, index) => ({
       id: `post-${index}`,
+      kind: 'customer-review' as const,
       displayName: '테스트 고객',
       handle: '@customer',
       body: '서비스 사용 후기입니다.',
@@ -397,6 +521,7 @@ describe('customer social feed presentation', () => {
   it('keeps only the newest thirty SNS history entries', () => {
     const history = Array.from({ length: 35 }, (_, index) => ({
       id: `history-${index}`,
+      kind: 'customer-review' as const,
       displayName: '테스트',
       handle: '@test',
       body: '테스트 게시물',

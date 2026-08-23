@@ -28,7 +28,7 @@ describe('visual production package', () => {
       'visual-production-r01 manifest',
     )).resolves.toBeUndefined();
     const parsed = parseVisualProductionPackage(JSON.parse(productionManifestRaw) as unknown);
-    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(13);
+    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(12);
     expect(createVisualProductionPreloadPlan(parsed, '2x').spriteSheets[0]?.endFrame).toBe(95);
   });
 
@@ -56,15 +56,16 @@ describe('visual production package', () => {
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(13);
+    expect(oneX.images).toHaveLength(12);
     expect(oneX.spriteSheets).toHaveLength(1);
-    expect(twoX.images).toHaveLength(13);
+    expect(twoX.images).toHaveLength(12);
     expect(twoX.spriteSheets).toHaveLength(1);
     expect(oneX.images.every((asset) => asset.displayScale === 1)).toBe(true);
     expect(twoX.images.every((asset) => asset.displayScale === 0.5)).toBe(true);
     expect(twoX.spriteSheets[0]).toMatchObject({ frameWidth: 256, frameHeight: 256, endFrame: 95, displayScale: 0.5 });
-    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(14);
+    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(13);
     expect(oneX.images.every((asset) => !asset.key.includes('/facility/') && !asset.key.includes('-shell'))).toBe(true);
+    expect(oneX.images.some((asset) => asset.key.includes('/personal-pc-station::'))).toBe(false);
     expect([...oneX.images, ...oneX.spriteSheets].some((asset) => asset.url.includes('master'))).toBe(false);
   });
 

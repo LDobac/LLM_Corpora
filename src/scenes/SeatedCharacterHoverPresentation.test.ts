@@ -58,7 +58,7 @@ describe('seated character hover presentation', () => {
       viewport: { width: 1280, height: 720 },
     });
 
-    expect(presentation.displayName).toBe('창업자');
+    expect(presentation.displayName).toBe('강도현');
     expect(presentation.roleLabel).toBe('');
     expect(presentation.statLines).toEqual(['연구력 1 RP']);
   });

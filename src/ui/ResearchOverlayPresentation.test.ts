@@ -4,15 +4,21 @@ import { createResearchState, getResearchTreeDisplay } from '../game/domain/Rese
 import { createResearchTreeRewardLabels } from '../game/runtime/ResearchRewardPresentation';
 import {
   RESEARCH_CANVAS_ZOOM,
+  RESEARCH_PRESENTATION_TAXONOMY,
   RESEARCH_WORKSPACE_HEADER,
   createResearchDescription,
   createResearchInspectorPresentation,
   createResearchNodeVisualEmphasis,
   createResearchTreeLayout,
+  getRequiredResearchIds,
+  getResearchConfirmationPanelHeight,
   getResearchCanvasZoomAfterWheel,
   getCenteredResearchCanvasPan,
   getResearchCanvasPanLimits,
+  isEndingResearchNode,
+  isResearchNodeConcealed,
   moveResearchCanvasPan,
+  resolveResearchCanvasViewPan,
   zoomResearchCanvasAtPoint,
   type ResearchOverlayNode,
 } from './ResearchOverlayPresentation';
@@ -25,6 +31,7 @@ const node = (input: Partial<ResearchOverlayNode> & Pick<ResearchOverlayNode, 'i
   prerequisiteIds: [],
   rewards: [],
   rewardLabels: [],
+  rewardPresentations: [],
   unlocksMainBlock: false,
   phase: 'foundation',
   branch: 'common',
@@ -38,6 +45,12 @@ describe('research overlay presentation', () => {
     expect('description' in RESEARCH_WORKSPACE_HEADER).toBe(false);
   });
 
+  it('expands research confirmation panels instead of truncating reward rows', () => {
+    expect(getResearchConfirmationPanelHeight(0)).toBe(380);
+    expect(getResearchConfirmationPanelHeight(3)).toBe(380);
+    expect(getResearchConfirmationPanelHeight(5)).toBe(470);
+  });
+
   it('builds durable player-facing research copy from content, phase, and branch data', () => {
     expect(createResearchDescription(node({ id: 'foundation-common', label: '연구 프로토콜', phase: 'foundation', branch: 'common' }))).toBe(
       "‘연구 프로토콜’ 연구는 핵심 인프라와 모델 기반을 다져 이후 성장 경로를 엽니다. 회사 전체가 공유하는 기반 역량을 강화합니다.",
@@ -45,7 +58,60 @@ describe('research overlay presentation', () => {
     expect(createResearchDescription(node({ id: 'maturity-trust', label: '검증 자동화', phase: 'maturity', branch: 'trust' }))).toBe(
       "‘검증 자동화’ 연구는 축적한 기술을 정교하게 결합해 고도화된 성능을 만듭니다. 정확성과 신뢰도를 높여 지속 가능한 서비스를 만듭니다.",
     );
-    expect(createResearchDescription(node({ id: 'custom', label: '새 연구', phase: 'custom-phase', branch: 'custom-branch' }))).not.toContain('교체');
+  });
+
+  it('centralizes phase copy and branch lane ordering in a validated presentation taxonomy', () => {
+    expect(RESEARCH_PRESENTATION_TAXONOMY.phases.foundation).toMatchObject({
+      order: 1,
+      label: '기반',
+      description: '핵심 인프라와 모델 기반을 다져 이후 성장 경로를 엽니다.',
+    });
+    expect(Object.entries(RESEARCH_PRESENTATION_TAXONOMY.branches)
+      .filter(([, presentation]) => presentation.layoutRole === 'lane')
+      .sort((left, right) => left[1].order - right[1].order)
+      .map(([branch]) => branch)).toEqual(['efficiency', 'trust', 'scale']);
+  });
+
+  it('rejects missing or unknown phase and branch taxonomy instead of generating fallback copy', () => {
+    expect(() => createResearchDescription(node({
+      id: 'custom-phase', label: '새 연구', phase: 'custom-phase', branch: 'common',
+    }))).toThrow("Unknown research phase 'custom-phase'.");
+    expect(() => createResearchDescription(node({
+      id: 'custom-branch', label: '새 연구', phase: 'foundation', branch: 'custom-branch',
+    }))).toThrow("Unknown research branch 'custom-branch'.");
+  });
+
+  it('identifies ending research from its semantic completion effect instead of its content id', () => {
+    const completed = node({ id: 'completed-path', label: '완료 경로', status: 'completed' });
+    const ending = node({
+      id: 'final-frontier',
+      label: '마지막 연구',
+      phase: 'maturity',
+      branch: 'convergence',
+      prerequisiteIds: [completed.id],
+      completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+    });
+
+    expect(isEndingResearchNode(ending)).toBe(true);
+    expect(isEndingResearchNode(node({ id: 'singularity', label: '이름만 같은 일반 연구' }))).toBe(false);
+    expect(isResearchNodeConcealed(ending, [completed, ending])).toBe(false);
+    expect([...getRequiredResearchIds([completed, ending])]).toEqual([ending.id, completed.id]);
+  });
+
+  it('fails fast when a required path or connection references a missing prerequisite', () => {
+    const ending = node({
+      id: 'final-frontier',
+      label: '마지막 연구',
+      phase: 'singularity',
+      branch: 'singularity',
+      prerequisiteIds: ['missing-prerequisite'],
+      completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+    });
+    const expectedMessage = "Missing research prerequisite 'missing-prerequisite' referenced by 'final-frontier'.";
+
+    expect(() => isResearchNodeConcealed(ending, [ending])).toThrow(expectedMessage);
+    expect(() => getRequiredResearchIds([ending])).toThrow(expectedMessage);
+    expect(() => createResearchTreeLayout([ending], { width: 760, height: 240 })).toThrow(expectedMessage);
   });
 
   it('lays the common trunk into three stable semantic lanes using prerequisite depth', () => {
@@ -107,12 +173,22 @@ describe('research overlay presentation', () => {
       node({ id: 'gateway', label: '주력 효율 모델', branch: 'efficiency', prerequisiteIds: ['start'], unlocksMainBlock: true }),
       node({ id: 'side', label: '효율 보조 노드', branch: 'efficiency', prerequisiteIds: ['start'] }),
       node({ id: 'next', label: '다음 주력 연구', branch: 'efficiency', prerequisiteIds: ['gateway'], unlocksMainBlock: true }),
+      node({
+        id: 'singularity',
+        label: '특이점',
+        phase: 'singularity',
+        branch: 'singularity',
+        prerequisiteIds: ['next'],
+        completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+      }),
     ];
     const layout = createResearchTreeLayout(nodes, { width: 760, height: 240 });
     const byId = new Map(layout.nodes.map((item) => [item.id, item]));
 
     expect(byId.get('gateway')!.x).toBe(byId.get('next')!.x);
     expect(Math.abs(byId.get('gateway')!.x - byId.get('side')!.x)).toBeGreaterThanOrEqual(204);
+    expect(byId.get('gateway')!.pathKind).toBe('required');
+    expect(byId.get('side')!.pathKind).toBe('side');
   });
 
   it('produces identical coordinates when node and prerequisite input order changes', () => {
@@ -122,7 +198,14 @@ describe('research overlay presentation', () => {
       node({ id: 't', label: '신뢰', branch: 'trust', prerequisiteIds: ['root'] }),
       node({ id: 's', label: '확장', branch: 'scale', prerequisiteIds: ['root'] }),
       node({ id: 'cross', label: '융합', branch: 'cross', prerequisiteIds: ['s', 'e', 't'] }),
-      node({ id: 'singularity', label: '특이점', phase: 'singularity', branch: 'singularity', prerequisiteIds: ['s', 'cross', 'e'] }),
+      node({
+        id: 'singularity',
+        label: '특이점',
+        phase: 'singularity',
+        branch: 'singularity',
+        prerequisiteIds: ['s', 'cross', 'e'],
+        completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+      }),
     ];
     const shuffled = [...nodes].reverse().map((item) => ({ ...item, prerequisiteIds: [...item.prerequisiteIds].reverse() }));
     const positions = (items: readonly ResearchOverlayNode[]) => Object.fromEntries(
@@ -132,18 +215,25 @@ describe('research overlay presentation', () => {
     expect(positions(shuffled)).toEqual(positions(nodes));
   });
 
-  it('keeps the full 35-node catalog legible as three vertical lanes with optional cross-links', () => {
+  it('keeps the full 63-node catalog legible across fifteen levels with a required spine and thirty side studies', () => {
     const tree = createResearchTreeRewardLabels(
       getResearchTreeDisplay(createResearchState(), INITIAL_RESEARCH_CATALOG),
       INITIAL_MODEL_BLOCK_CATALOG,
     );
     const layout = createResearchTreeLayout(tree, { width: 866, height: 480 });
     const byId = new Map(layout.nodes.map((item) => [item.id, item]));
-    const efficiency = byId.get('compact-inference')!;
+    const efficiency = byId.get('compact-representation')!;
     const trust = byId.get('curated-training-data')!;
-    const scale = byId.get('transformer-scaling')!;
+    const scale = byId.get('long-context')!;
 
-    expect(layout.nodes).toHaveLength(35);
+    expect(layout.nodes).toHaveLength(63);
+    expect(layout.nodes.filter((item) => item.pathKind === 'required')).toHaveLength(33);
+    expect(layout.nodes.filter((item) => item.pathKind === 'side')).toHaveLength(30);
+    expect(new Set(layout.nodes.map((item) => item.y)).size).toBe(15);
+    expect(Array.from(new Set(layout.nodes.map((item) => item.y))).sort((left, right) => left - right).map((y) => (
+      layout.nodes.filter((item) => item.y === y).length
+    ))).toEqual([1, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1]);
+    expect(layout.contentHeight).toBe(1_704);
     expect(efficiency.unlocksMainBlock).toBe(true);
     expect(trust.unlocksMainBlock).toBe(true);
     expect(scale.unlocksMainBlock).toBe(true);
@@ -152,7 +242,7 @@ describe('research overlay presentation', () => {
     expect(efficiency.x).toBeLessThan(trust.x);
     expect(trust.x).toBeLessThan(scale.x);
     for (const branch of ['efficiency', 'trust', 'scale'] as const) {
-      expect(new Set(layout.nodes.filter((item) => item.branch === branch).map((item) => item.x)).size).toBe(1);
+      expect(new Set(layout.nodes.filter((item) => item.branch === branch && item.pathKind === 'required').map((item) => item.x)).size).toBe(1);
     }
     const rows = new Map<number, typeof layout.nodes[number][]>();
     for (const item of layout.nodes) rows.set(item.y, [...(rows.get(item.y) ?? []), item]);
@@ -165,25 +255,69 @@ describe('research overlay presentation', () => {
       expect(cross.x, cross.id).toBeGreaterThan(Math.min(...parentXs));
       expect(cross.x, cross.id).toBeLessThan(Math.max(...parentXs));
     }
+    for (const side of layout.nodes.filter((item) => item.pathKind === 'side' && ['efficiency', 'trust', 'scale'].includes(item.branch ?? ''))) {
+      const requiredInLane = layout.nodes.find((item) => item.y === side.y && item.branch === side.branch && item.pathKind === 'required');
+      if (requiredInLane !== undefined) expect(Math.abs(requiredInLane.x - side.x)).toBeGreaterThanOrEqual(204);
+    }
     expect(layout.connections.every((connection) => connection.fromY < connection.toY)).toBe(true);
-    expect(byId.get('singularity')!.x).toBe(byId.get('tutorial-basic')!.x);
+    const commonRequiredSpine = [
+      'tutorial-basic',
+      'data-foundations',
+      'serving-foundations',
+      'evaluation-foundations',
+      'scaling-foundations',
+      'singularity',
+    ].map((id) => byId.get(id)!.x);
+    expect(new Set(commonRequiredSpine).size).toBe(1);
+    expect(layout.connections.find((item) => (
+      item.fromId === 'tutorial-basic' && item.toId === 'data-foundations'
+    ))?.pathKind).toBe('required');
+    expect(layout.connections.find((item) => (
+      item.fromId === 'tutorial-basic' && item.toId === 'starter-core-refinement'
+    ))?.pathKind).toBe('side');
     const leftEdge = Math.min(...layout.nodes.map((item) => item.x - item.width / 2));
     const rightEdge = Math.max(...layout.nodes.map((item) => item.x + item.width / 2));
     expect(leftEdge).toBeGreaterThanOrEqual(132);
     expect(layout.contentWidth - rightEdge).toBeGreaterThanOrEqual(132);
-    const openingPan = getCenteredResearchCanvasPan(
+    const openingViewport = { width: 360, height: 480 };
+    const overviewPan = getCenteredResearchCanvasPan(
       {
-        width: layout.contentWidth * RESEARCH_CANVAS_ZOOM.default,
-        height: layout.contentHeight * RESEARCH_CANVAS_ZOOM.default,
+        width: layout.contentWidth * RESEARCH_CANVAS_ZOOM.min,
+        height: layout.contentHeight * RESEARCH_CANVAS_ZOOM.min,
       },
-      { width: 866, height: 480 },
+      openingViewport,
     );
-    for (const gateway of [efficiency, trust, scale]) {
-      const screenX = gateway.x * RESEARCH_CANVAS_ZOOM.default - openingPan.x;
-      const halfWidth = gateway.width * RESEARCH_CANVAS_ZOOM.default / 2;
-      expect(screenX - halfWidth).toBeGreaterThanOrEqual(0);
-      expect(screenX + halfWidth).toBeLessThanOrEqual(866);
+    expect(RESEARCH_CANVAS_ZOOM).toMatchObject({ default: 0.6, min: 0.2 });
+    expect(RESEARCH_CANVAS_ZOOM.default).toBeGreaterThan(RESEARCH_CANVAS_ZOOM.min);
+    for (const item of layout.nodes) {
+      const left = (item.x - item.width / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.x;
+      const right = (item.x + item.width / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.x;
+      const top = (item.y - item.height / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.y;
+      const bottom = (item.y + item.height / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.y;
+      expect(left, `${item.id} left`).toBeGreaterThanOrEqual(0);
+      expect(right, `${item.id} right`).toBeLessThanOrEqual(openingViewport.width);
+      expect(top, `${item.id} top`).toBeGreaterThanOrEqual(0);
+      expect(bottom, `${item.id} bottom`).toBeLessThanOrEqual(openingViewport.height);
     }
+    expect(getResearchCanvasPanLimits({
+      width: layout.contentWidth * RESEARCH_CANVAS_ZOOM.min,
+      height: layout.contentHeight * RESEARCH_CANVAS_ZOOM.min,
+    }, openingViewport)).toEqual({ x: 0, y: 0 });
+
+    const openingPan = resolveResearchCanvasViewPan(
+      null,
+      byId.get('tutorial-basic'),
+      RESEARCH_CANVAS_ZOOM.default,
+      { width: layout.contentWidth, height: layout.contentHeight },
+      openingViewport,
+    );
+    const basic = byId.get('tutorial-basic')!;
+    expect((basic.x - basic.width / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.x).toBeGreaterThanOrEqual(0);
+    expect((basic.x + basic.width / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.x).toBeLessThanOrEqual(openingViewport.width);
+    expect((basic.y - basic.height / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.y).toBeGreaterThanOrEqual(0);
+    expect((basic.y + basic.height / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.y).toBeLessThanOrEqual(openingViewport.height);
+    expect((byId.get('singularity')!.y + byId.get('singularity')!.height / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.y)
+      .toBeGreaterThan(openingViewport.height);
   });
 
   it('aligns the singularity node to the opening research node x axis', () => {
@@ -199,6 +333,7 @@ describe('research overlay presentation', () => {
         phase: 'singularity',
         branch: 'singularity',
         prerequisiteIds: ['left-result', 'right-result'],
+        completionEffect: { type: 'start-game-ending', ending: 'singularity' },
       }),
     ];
     const layout = createResearchTreeLayout(nodes, { width: 760, height: 240 });
@@ -207,20 +342,26 @@ describe('research overlay presentation', () => {
     expect(byId.get('singularity')!.x).toBe(byId.get('start')!.x);
   });
 
-  it('marks main-block gateways while keeping cross nodes visually subordinate to status', () => {
-    expect(createResearchNodeVisualEmphasis(node({
+  it('marks main-block gateways while keeping every side node visually subordinate to required research', () => {
+    expect(createResearchNodeVisualEmphasis({ ...node({
       id: 'gateway',
       label: '주력 모델',
       branch: 'efficiency',
       unlocksMainBlock: true,
       status: 'available',
-    }))).toEqual({ mainGateway: true, subdued: false, bodyAlpha: 0.96, borderAlpha: 1, contentAlpha: 1 });
-    expect(createResearchNodeVisualEmphasis(node({
-      id: 'cross',
+    }), pathKind: 'required' })).toEqual({ mainGateway: true, subdued: false, bodyAlpha: 0.96, borderAlpha: 1, contentAlpha: 1 });
+    expect(createResearchNodeVisualEmphasis({ ...node({
+      id: 'side',
       label: '사이드 융합',
+      branch: 'efficiency',
+      status: 'available',
+    }), pathKind: 'side' })).toEqual({ mainGateway: false, subdued: true, bodyAlpha: 0.82, borderAlpha: 0.68, contentAlpha: 0.78 });
+    expect(createResearchNodeVisualEmphasis({ ...node({
+      id: 'required-cross',
+      label: '필수 융합',
       branch: 'cross',
       status: 'available',
-    }))).toEqual({ mainGateway: false, subdued: true, bodyAlpha: 0.82, borderAlpha: 0.68, contentAlpha: 0.78 });
+    }), pathKind: 'required' }).subdued).toBe(false);
   });
 
   it('centers the opening view and clamps mouse-drag panning on both axes', () => {
@@ -233,10 +374,21 @@ describe('research overlay presentation', () => {
     expect(moveResearchCanvasPan({ x: 440, y: 560 }, { x: -100, y: -100 }, content, viewport)).toEqual({ x: 440, y: 560 });
   });
 
+  it('restores the last research canvas pan and only focuses the basic research when no view history exists', () => {
+    const layoutSize = { width: 1_620, height: 1_704 };
+    const viewport = { width: 360, height: 480 };
+    const basicResearch = { x: 810, y: 68 };
+    const lastPan = { x: 312, y: 420 };
+
+    expect(resolveResearchCanvasViewPan(lastPan, basicResearch, 0.6, layoutSize, viewport)).toEqual(lastPan);
+    expect(resolveResearchCanvasViewPan(null, basicResearch, 0.6, layoutSize, viewport)).toEqual({ x: 306, y: 0 });
+  });
+
   it('uses the mouse wheel for bounded zoom while preserving the content point under the pointer', () => {
     expect(getResearchCanvasZoomAfterWheel(1, -120)).toBe(1.1);
     expect(getResearchCanvasZoomAfterWheel(1, 120)).toBe(0.9);
-    expect(getResearchCanvasZoomAfterWheel(0.6, 120)).toBe(0.6);
+    expect(getResearchCanvasZoomAfterWheel(0.3, 120)).toBe(0.2);
+    expect(getResearchCanvasZoomAfterWheel(0.2, 120)).toBe(0.2);
     expect(getResearchCanvasZoomAfterWheel(1.4, -120)).toBe(1.4);
     expect(getResearchCanvasZoomAfterWheel(1, 0)).toBe(1);
     expect(zoomResearchCanvasAtPoint(
@@ -249,7 +401,7 @@ describe('research overlay presentation', () => {
     )).toEqual({ x: 160, y: 116 });
   });
 
-  it('shows locked-node costs, prerequisites, rewards, and a specific disabled reason', () => {
+  it('rejects an inspector tree that omits a referenced prerequisite', () => {
     const prerequisite = node({ id: 'start', label: '기초 연구', status: 'completed' });
     const selected = node({
       id: 'advanced',
@@ -262,24 +414,28 @@ describe('research overlay presentation', () => {
       rewardLabels: ['서버 용량 +10%'],
     });
 
-    expect(createResearchInspectorPresentation(selected, [prerequisite, selected], {
+    expect(() => createResearchInspectorPresentation(selected, [prerequisite, selected], {
       cash: 1_000,
       availableResearchPower: 3,
       researchInProgress: false,
-    })).toMatchObject({
-      statusLabel: '잠김',
-      costLabel: '600 C',
-      requirementLabel: '30 RP',
-      estimatedTimeLabel: '예상 10시간',
-      canStart: false,
-      actionLabel: '선행 연구 필요',
-      prerequisites: [
-        { id: 'start', label: '기초 연구', completed: true },
-        { id: 'missing', label: 'missing', completed: false },
-      ],
-      rewards: ['서버 용량 +10%'],
-      description: "‘고급 연구’ 연구는 핵심 인프라와 모델 기반을 다져 이후 성장 경로를 엽니다. 회사 전체가 공유하는 기반 역량을 강화합니다.",
-    });
+    })).toThrow("Missing research prerequisite 'missing' referenced by 'advanced'.");
+  });
+
+  it('rejects missing structured reward presentations instead of rebuilding label-only rows', () => {
+    const malformed = node({
+      id: 'missing-structured-rewards',
+      label: '구조화 보상 누락',
+      status: 'available',
+      rewards: [{ type: 'increase-research-power', amount: 2 }],
+      rewardLabels: ['연구력 +2'],
+      rewardPresentations: undefined,
+    } as unknown as Partial<ResearchOverlayNode> & Pick<ResearchOverlayNode, 'id' | 'label'>);
+
+    expect(() => createResearchInspectorPresentation(malformed, [malformed], {
+      cash: 1_000,
+      availableResearchPower: 3,
+      researchInProgress: false,
+    })).toThrow("Missing reward presentations for research 'missing-structured-rewards'.");
   });
 
   it('conceals only the singularity node and its inspector details until every prerequisite is completed', () => {
@@ -293,6 +449,7 @@ describe('research overlay presentation', () => {
       phase: 'singularity',
       branch: 'singularity',
       status: 'locked',
+      completionEffect: { type: 'start-game-ending', ending: 'singularity' },
       cost: 80_000,
       requiredResearchPoints: 10_000,
       prerequisiteIds: [completed.id, incomplete.id],

@@ -1,3 +1,5 @@
+import { FOUNDER_PERSON_ID } from '../game/domain/Workforce';
+
 export interface OfficeVisualTile {
   readonly x: number;
   readonly y: number;
@@ -11,6 +13,7 @@ export interface OfficeVisualFootprint {
 export interface OfficeVisualPlacedItem {
   readonly itemId: string;
   readonly visualKey: string;
+  readonly workforceEffect?: { readonly type: 'research-seat' | 'research-bonus' };
   readonly fixtureRole?: 'founder-workstation';
   readonly origin: OfficeVisualTile;
   readonly footprint: OfficeVisualFootprint;
@@ -36,7 +39,7 @@ export interface AmbientOfficeProjection {
 
 export interface FounderWorkstationActorProjection {
   readonly workstationItemId: string;
-  readonly actorId: 'founder';
+  readonly actorId: typeof FOUNDER_PERSON_ID;
   readonly kind: 'founder';
   readonly stationOrigin: OfficeVisualTile;
   readonly orientation: ResearchSeatVisualOrientation;
@@ -69,7 +72,9 @@ export interface ServerModuleProjection {
   readonly rackItemId: string;
   readonly visualKey: string;
   readonly rackOrigin: OfficeVisualTile;
-  readonly slotIndex: number;
+  readonly startU: number;
+  readonly requiredU: number;
+  readonly totalU: number;
   readonly offsetX: number;
   readonly offsetY: number;
 }
@@ -129,11 +134,13 @@ export const FIRST_PASS_RESEARCH_SEAT_ACTOR_CONFIG = {
   },
 } as const;
 
-const SERVER_MODULES_PER_COLUMN = 10;
-const SERVER_MODULE_FRONT_OFFSET_X = 4;
-const SERVER_MODULE_FRONT_OFFSET_Y = -55;
-const SERVER_MODULE_COLUMN_GAP = 14;
-const SERVER_MODULE_ROW_GAP = 7;
+/** Logical 1x geometry of the visible server-rack front. */
+export const SERVER_RACK_FRONT_PROJECTION_CONFIG = {
+  centerOffsetX1x: 4,
+  topEdgeOffsetY1x: -60,
+  bottomEdgeOffsetY1x: 12,
+  moduleNativeWorldScale1x: 3 / 16,
+} as const;
 
 /**
  * Chooses a projection-only object origin without changing facility state. Every
@@ -185,7 +192,7 @@ export function createFounderWorkstationActorProjection(input: {
   if (workstation === undefined) return null;
   return {
     workstationItemId: workstation.itemId,
-    actorId: 'founder',
+    actorId: FOUNDER_PERSON_ID,
     kind: 'founder',
     stationOrigin: workstation.origin,
     orientation: workstation.orientation,
@@ -254,6 +261,7 @@ export function createAssignedResearchSeatActorProjections(input: {
   readonly placedItems: readonly {
     readonly itemId: string;
     readonly visualKey: string;
+    readonly workforceEffect?: { readonly type: 'research-seat' | 'research-bonus' };
     readonly origin: OfficeVisualTile;
     readonly orientation: ResearchSeatVisualOrientation;
   }[];
@@ -262,7 +270,7 @@ export function createAssignedResearchSeatActorProjections(input: {
     readonly assignment: { readonly seatItemId: string } | null;
   }[];
 }): readonly AssignedResearchSeatActorProjection[] {
-  const researchSeats = input.placedItems.filter((item) => item.visualKey === 'research-seat');
+  const researchSeats = input.placedItems.filter(isResearchSeatItem);
   const localSeatIds = new Set(researchSeats.map((seat) => seat.itemId));
   const researcherBySeatId = new Map<string, string>();
   for (const researcher of input.researchers) {
@@ -287,6 +295,12 @@ export function createAssignedResearchSeatActorProjections(input: {
       state: FIRST_PASS_RESEARCH_SEAT_ACTOR_CONFIG.state,
     }];
   });
+}
+
+export function isResearchSeatItem(item: {
+  readonly workforceEffect?: { readonly type: 'research-seat' | 'research-bonus' };
+}): boolean {
+  return item.workforceEffect?.type === 'research-seat';
 }
 
 export function createResearchSeatActorPresentation(
@@ -361,42 +375,73 @@ export function createProductionPlaceableProjection(
 /** Maps domain-installed servers to small rack-front visual indicators only. */
 export function createServerModuleProjections(input: {
   readonly placedItems: readonly OfficeVisualPlacedItem[];
-  readonly rackItemIds: readonly string[];
+  readonly racks: readonly {
+    readonly itemId: string;
+    readonly totalU: number;
+  }[];
+  readonly serverTemplates: readonly {
+    readonly definitionId: string;
+    readonly visualKey: string;
+    readonly requiredU: number;
+  }[];
   readonly installedServers: readonly {
     readonly serverItemId: string;
     readonly rackItemId: string;
     readonly definitionId: string;
+    readonly startU: number;
   }[];
 }): readonly ServerModuleProjection[] {
-  const racks = new Map(
+  const rackDisplaysByItemId = new Map(input.racks.map((rack) => [rack.itemId, rack] as const));
+  const rackItemsByItemId = new Map(
     input.placedItems
-      .filter((item) => input.rackItemIds.includes(item.itemId))
+      .filter((item) => rackDisplaysByItemId.has(item.itemId))
       .map((item) => [item.itemId, item] as const),
   );
-  const byRack = new Map<string, typeof input.installedServers[number][]>();
-  for (const installed of input.installedServers) {
-    if (!racks.has(installed.rackItemId)) continue;
-    const items = byRack.get(installed.rackItemId) ?? [];
-    items.push(installed);
-    byRack.set(installed.rackItemId, items);
-  }
+  const serverTemplatesByDefinitionId = new Map(
+    input.serverTemplates.map((definition) => [definition.definitionId, definition] as const),
+  );
+  const installedServers = input.installedServers
+    .filter((server) => rackItemsByItemId.has(server.rackItemId))
+    .slice()
+    .sort((left, right) => (
+      compareStableId(left.rackItemId, right.rackItemId)
+      || left.startU - right.startU
+      || compareStableId(left.serverItemId, right.serverItemId)
+    ));
 
   const projections: ServerModuleProjection[] = [];
-  for (const rackItemId of [...byRack.keys()].sort(compareStableId)) {
-    const rack = racks.get(rackItemId)!;
-    const servers = byRack.get(rackItemId)!.slice().sort((left, right) => compareStableId(left.serverItemId, right.serverItemId));
-    servers.forEach((server, slotIndex) => {
-      const column = Math.floor(slotIndex / SERVER_MODULES_PER_COLUMN);
-      const row = slotIndex % SERVER_MODULES_PER_COLUMN;
-      projections.push({
-        serverItemId: server.serverItemId,
-        rackItemId,
-        visualKey: server.definitionId,
-        rackOrigin: rack.origin,
-        slotIndex,
-        offsetX: SERVER_MODULE_FRONT_OFFSET_X + column * SERVER_MODULE_COLUMN_GAP,
-        offsetY: SERVER_MODULE_FRONT_OFFSET_Y + row * SERVER_MODULE_ROW_GAP,
-      });
+  for (const server of installedServers) {
+    const rackItem = rackItemsByItemId.get(server.rackItemId)!;
+    const rackDisplay = rackDisplaysByItemId.get(server.rackItemId)!;
+    const serverTemplate = serverTemplatesByDefinitionId.get(server.definitionId);
+    if (serverTemplate === undefined) {
+      throw new Error(`Installed server '${server.serverItemId}' has no display definition.`);
+    }
+    const occupiedEndU = server.startU + serverTemplate.requiredU - 1;
+    if (
+      !Number.isInteger(server.startU)
+      || !Number.isInteger(serverTemplate.requiredU)
+      || !Number.isInteger(rackDisplay.totalU)
+      || server.startU < 1
+      || serverTemplate.requiredU < 1
+      || occupiedEndU > rackDisplay.totalU
+    ) {
+      throw new Error(`Installed server '${server.serverItemId}' has an invalid rack U range.`);
+    }
+    const occupiedCenterFromBottomU = (server.startU - 1) + serverTemplate.requiredU / 2;
+    const rackFrontHeight = SERVER_RACK_FRONT_PROJECTION_CONFIG.bottomEdgeOffsetY1x
+      - SERVER_RACK_FRONT_PROJECTION_CONFIG.topEdgeOffsetY1x;
+    projections.push({
+      serverItemId: server.serverItemId,
+      rackItemId: server.rackItemId,
+      visualKey: serverTemplate.visualKey,
+      rackOrigin: rackItem.origin,
+      startU: server.startU,
+      requiredU: serverTemplate.requiredU,
+      totalU: rackDisplay.totalU,
+      offsetX: SERVER_RACK_FRONT_PROJECTION_CONFIG.centerOffsetX1x,
+      offsetY: SERVER_RACK_FRONT_PROJECTION_CONFIG.bottomEdgeOffsetY1x
+        - (occupiedCenterFromBottomU / rackDisplay.totalU) * rackFrontHeight,
     });
   }
   return projections;

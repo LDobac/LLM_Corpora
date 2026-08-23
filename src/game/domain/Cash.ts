@@ -1,4 +1,4 @@
-import type { GameDate } from './GameTime';
+import { getGameDateOrdinal, type GameDate } from './GameTime';
 import { getContentCost, type CostCatalog } from './CostCatalog';
 
 export enum CashChangeReason {
@@ -134,7 +134,7 @@ export function getDailyCashSummaries(cash: CashState, currentDate: GameDate): r
   const openingCash = cash.current - cash.history.reduce((total, entry) => total + entry.amount, 0);
   let runningBalance = openingCash;
   return [...grouped.values()]
-    .sort((left, right) => dateOrder(left.date) - dateOrder(right.date))
+    .sort((left, right) => getGameDateOrdinal(left.date) - getGameDateOrdinal(right.date))
     .map((group) => {
       const income = group.entries.reduce((total, entry) => total + Math.max(0, entry.amount), 0);
       const expense = group.entries.reduce((total, entry) => total + Math.max(0, -entry.amount), 0);
@@ -251,8 +251,4 @@ function isSameDate(left: GameDate, right: GameDate): boolean {
 
 function dateKey(date: GameDate): string {
   return `${date.year}-${date.month}-${date.day}`;
-}
-
-function dateOrder(date: GameDate): number {
-  return date.year * 10_000 + date.month * 100 + date.day;
 }

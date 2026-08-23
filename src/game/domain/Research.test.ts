@@ -7,6 +7,7 @@ import {
   createResearchCatalog,
   createResearchState,
   getResearchTreeDisplay,
+  getResearchEndingDefinition,
   getResearchProgressDisplay,
   getResearchStartConfirmationDisplay,
   startResearch,
@@ -29,6 +30,25 @@ const catalog = createResearchCatalog([
 ], costs);
 
 describe('research', () => {
+  it('rejects persisted research references that are outside the research catalog rewards', () => {
+    const base = createResearchState();
+
+    expect(() => getResearchTreeDisplay({
+      ...base,
+      completedResearchIds: ['missing-research'],
+    }, catalog)).toThrow("Unknown completed research 'missing-research'.");
+
+    expect(() => getResearchTreeDisplay({
+      ...base,
+      unlockedContentIds: ['block/missing'],
+    }, catalog)).toThrow("Unknown unlocked research content 'block/missing'.");
+
+    expect(() => getResearchTreeDisplay({
+      ...base,
+      enhancementsByContentId: { 'block/input-starter': ['missing-enhancement'] },
+    }, catalog)).toThrow("Unknown research enhancement 'block/input-starter:missing-enhancement'.");
+  });
+
   it('starts with zero company-wide permanent bonuses', () => {
     expect(createResearchState().permanentBonuses).toEqual({
       serverCapacityPerDayFlat: 0,
@@ -39,22 +59,23 @@ describe('research', () => {
 
   it('rejects cyclic research prerequisites so every data-defined tree is reachable', () => {
     expect(() => createResearchCatalog([
-      { id: 'first', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['second'], rewards: [] },
-      { id: 'second', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['first'], rewards: [] },
+      { id: 'first', label: '첫 연구', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['second'], rewards: [] },
+      { id: 'second', label: '둘째 연구', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: ['first'], rewards: [] },
     ], costs)).toThrow("Cyclic research prerequisites");
   });
 
-  it('rejects blank optional presentation metadata while allowing legacy id fallback', () => {
+  it('requires a nonblank player-facing label and rejects blank optional presentation metadata', () => {
     const definition = (metadata: { readonly label?: string; readonly phase?: string; readonly branch?: string; readonly description?: string }) => [{
-      id: 'metadata', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [], ...metadata,
+      id: 'metadata', label: '메타데이터 연구', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [], ...metadata,
     }];
 
+    expect(() => createResearchCatalog(definition({ label: undefined }) as Parameters<typeof createResearchCatalog>[0], costs)).toThrow("Invalid research label 'metadata'");
     expect(() => createResearchCatalog(definition({ label: ' ' }), costs)).toThrow("Invalid research label 'metadata'");
     expect(() => createResearchCatalog(definition({ phase: '' }), costs)).toThrow("Invalid research phase 'metadata'");
     expect(() => createResearchCatalog(definition({ branch: '' }), costs)).toThrow("Invalid research branch 'metadata'");
     expect(() => createResearchCatalog(definition({ description: ' ' }), costs)).toThrow("Invalid research description 'metadata'");
     expect(getResearchTreeDisplay(createResearchState(), createResearchCatalog(definition({}), costs))[0]).toMatchObject({
-      id: 'metadata', label: 'metadata',
+      id: 'metadata', label: '메타데이터 연구',
     });
   });
 
@@ -78,6 +99,38 @@ describe('research', () => {
       researchId: 'special',
       hideRewardsInUi: true,
     });
+  });
+
+  it('selects the game-ending research through a semantic completion effect instead of an id', () => {
+    const endingCatalog = createResearchCatalog([{
+      id: 'final-frontier',
+      label: '최후의 개척지',
+      costContentId: 'research/basic',
+      requiredResearchPoints: 1,
+      prerequisiteIds: [],
+      rewards: [],
+      completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+    }], costs);
+
+    expect(getResearchEndingDefinition(endingCatalog, 'singularity')?.id).toBe('final-frontier');
+    expect(getResearchTreeDisplay(createResearchState(), endingCatalog)[0]).toMatchObject({
+      completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+    });
+  });
+
+  it('rejects ambiguous duplicate completion effects for the same game ending', () => {
+    expect(() => createResearchCatalog([
+      {
+        id: 'ending-a', label: '엔딩 A', costContentId: 'research/basic', requiredResearchPoints: 1,
+        prerequisiteIds: [], rewards: [],
+        completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+      },
+      {
+        id: 'ending-b', label: '엔딩 B', costContentId: 'research/basic', requiredResearchPoints: 1,
+        prerequisiteIds: [], rewards: [],
+        completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+      },
+    ], costs)).toThrow("Duplicate research completion effect 'singularity'");
   });
 
   it('shows every fixed tree node, including locked nodes and their data-defined rewards', () => {
@@ -162,6 +215,7 @@ describe('research', () => {
     const permanentCatalog = createResearchCatalog([
       {
         id: 'operations',
+        label: '운영 연구',
         costContentId: 'research/basic',
         requiredResearchPoints: 1,
         prerequisiteIds: [],
@@ -173,6 +227,7 @@ describe('research', () => {
       },
       {
         id: 'operations-2',
+        label: '운영 연구 2',
         costContentId: 'research/basic',
         requiredResearchPoints: 1,
         prerequisiteIds: ['operations'],
@@ -209,7 +264,7 @@ describe('research', () => {
 
   it('rejects non-positive, non-finite, and duplicate permanent reward entries', () => {
     const definition = (rewards: Parameters<typeof createResearchCatalog>[0][number]['rewards']) => [{
-      id: 'invalid', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards,
+      id: 'invalid', label: '잘못된 연구', costContentId: 'research/basic', requiredResearchPoints: 1, prerequisiteIds: [], rewards,
     }];
 
     expect(() => createResearchCatalog(definition([{ type: 'increase-server-capacity', mode: 'flat', amount: 0 }]), costs)).toThrow("Invalid research reward 'invalid'");

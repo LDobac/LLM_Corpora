@@ -6,7 +6,7 @@ import { executeGameTimeCommand, getCurrentGameDateTime } from './GameTime';
 import { getCurrentDemandMultiplier } from './DemandEvents';
 import { getServiceModelPerformance } from './ModelGraph';
 import { getCompanyServerCapacityPerDay } from './ServerOperations';
-import type { ResearcherRank } from './Workforce';
+import { isResearcherRank, type ResearcherRank } from './Workforce';
 
 export interface TutorialDefinition {
   readonly startDelayMilliseconds: number;
@@ -35,7 +35,6 @@ export type TutorialStep =
   | 'start-research-seat-placement'
   | 'place-research-seat'
   | 'hire-researcher'
-  | 'assign-researcher'
   | 'open-office-overview'
   | 'finish-office-explanation';
 
@@ -77,7 +76,7 @@ export function createTutorialDefinition(input: TutorialDefinition): TutorialDef
     slotIds.add(placement.slotId);
   }
   if (input.starterModelPlacements.length === 0) throw new Error('Tutorial model placements are required.');
-  if (!Number.isInteger(input.researcherRank) || input.researcherRank < 1 || input.researcherRank > 5) {
+  if (!isResearcherRank(input.researcherRank)) {
     throw new Error('Invalid tutorial researcher rank.');
   }
   return Object.freeze({
@@ -163,16 +162,11 @@ export function canDispatchDuringTutorial(
       && command.definitionId === definition.researchSeatDefinitionId;
   }
   if (step === 'hire-researcher') {
-    return command.type === 'workforce/hire'
+    return command.type === 'workforce/hire-at-seat'
+      && isPlacedResearchSeat(state, command.seatItemId, definition)
       && state.workforce.recruitment.candidates.some((candidate) => (
         candidate.id === command.candidateId && candidate.rank === definition.researcherRank
       ));
-  }
-  if (step === 'assign-researcher') {
-    const researcher = state.workforce.researchers.find((item) => item.id === command.researcherId);
-    return command.type === 'workforce/assign-seat'
-      && researcher?.rank === definition.researcherRank
-      && isPlacedResearchSeat(state, command.seatItemId, definition);
   }
   if (step === 'open-office-overview') return command.type === 'tutorial/open-office-overview';
   return command.type === 'tutorial/finish';
@@ -201,7 +195,7 @@ export function advanceTutorialAfterAcceptedCommand(
       break;
     case 'wait-basic-research':
       if (nextState.research.completedResearchIds.includes(definition.basicResearchId)) {
-        state = withStep(state, 'place-starter-model', true);
+        state = withStep(state, 'place-starter-model', false);
       }
       break;
     case 'place-starter-model':
@@ -245,11 +239,6 @@ export function advanceTutorialAfterAcceptedCommand(
       }
       break;
     case 'hire-researcher':
-      if (hasHiredTutorialResearcher(nextState, definition)) {
-        state = withStep(state, getNextStepAfterResearchSeat(nextState, definition), true);
-      }
-      break;
-    case 'assign-researcher':
       if (hasAssignedTutorialResearcher(nextState, definition)) state = withStep(state, 'open-office-overview', true);
       break;
     case 'open-office-overview':
@@ -314,7 +303,12 @@ export function hasReachedServerPressure(
     serviceModel,
     getCurrentDemandMultiplier(state.demandEvents, content.demandEventCatalog, dateTime.hour),
   );
-  const capacity = getCompanyServerCapacityPerDay(state.servers, content.serverCatalog, state.research.permanentBonuses);
+  const capacity = getCompanyServerCapacityPerDay(
+    state.facilities,
+    state.servers,
+    content.serverCatalog,
+    state.research.permanentBonuses,
+  );
   const reserved = getCompanyContractReservation(state.companyContracts, content.companyContractCatalog).serverCapacityPerDay;
   const available = Math.max(0, capacity - reserved);
   return available > 0 && demand / available >= definition.serverPressureThresholdRatio;
@@ -340,10 +334,6 @@ function hasPlacedResearchSeat(state: GameState, definition: TutorialDefinition)
   )));
 }
 
-function hasHiredTutorialResearcher(state: GameState, definition: TutorialDefinition): boolean {
-  return state.workforce.researchers.some((researcher) => researcher.rank === definition.researcherRank);
-}
-
 function hasAssignedTutorialResearcher(state: GameState, definition: TutorialDefinition): boolean {
   return state.workforce.researchers.some((researcher) => (
     researcher.rank === definition.researcherRank
@@ -360,6 +350,5 @@ function getNextStepAfterInstalledServer(state: GameState, definition: TutorialD
 
 function getNextStepAfterResearchSeat(state: GameState, definition: TutorialDefinition): TutorialStep {
   if (hasAssignedTutorialResearcher(state, definition)) return 'open-office-overview';
-  if (hasHiredTutorialResearcher(state, definition)) return 'assign-researcher';
   return 'hire-researcher';
 }

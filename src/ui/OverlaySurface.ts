@@ -11,6 +11,8 @@ export class OverlaySurface extends Phaser.GameObjects.Container {
     width: number,
     height: number,
     tone: OverlaySurfaceTone = 'chrome',
+    interactive = true,
+    onPointerRelease?: (pointer: Phaser.Input.Pointer) => void,
   ) {
     super(scene, x, y);
     scene.add.existing(this);
@@ -28,14 +30,20 @@ export class OverlaySurface extends Phaser.GameObjects.Container {
     background.lineStyle(1, presentation.border, presentation.borderAlpha);
     background.strokeRoundedRect(left, top, width, height, radius);
 
-    const inputBoundary = scene.add.rectangle(0, 0, width, height, 0x000000, 0.001).setInteractive();
-    const blockWorldInput = (...args: unknown[]) => {
-      const event = args[args.length - 1] as StoppableInputEvent | undefined;
-      if (event?.stopPropagation !== undefined) stopPanelInputPropagation(event);
-    };
-    inputBoundary.on('pointerdown', blockWorldInput);
-    inputBoundary.on('pointerup', blockWorldInput);
-    inputBoundary.on('pointermove', blockWorldInput);
-    this.add([background, inputBoundary]);
+    this.add(background);
+    if (interactive) {
+      const inputBoundary = scene.add.rectangle(0, 0, width, height, 0x000000, 0.001).setInteractive();
+      const blockWorldInput = (...args: unknown[]) => {
+        const event = args[args.length - 1] as StoppableInputEvent | undefined;
+        if (event?.stopPropagation !== undefined) stopPanelInputPropagation(event);
+      };
+      inputBoundary.on('pointerdown', blockWorldInput);
+      inputBoundary.on('pointerup', (pointer: Phaser.Input.Pointer, ...args: unknown[]) => {
+        onPointerRelease?.(pointer);
+        blockWorldInput(pointer, ...args);
+      });
+      inputBoundary.on('pointermove', blockWorldInput);
+      this.add(inputBoundary);
+    }
   }
 }

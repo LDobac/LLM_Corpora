@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  advanceDemandEventsOneHour,
+  advanceDemandEvents,
+  BASE_DEMAND_MULTIPLIER,
   createDemandEventCatalog,
   createDemandEventState,
   getCurrentDemandMultiplier,
@@ -56,20 +57,22 @@ describe('demand events', () => {
 
     expect(getCurrentDemandMultiplier(state, catalog, 0)).toBe(0.6);
     expect(getCurrentDemandMultiplier(state, catalog, 5)).toBe(0.6);
-    expect(getCurrentDemandMultiplier(state, catalog, 6)).toBe(1);
+    expect(getCurrentDemandMultiplier(state, catalog, 6)).toBe(BASE_DEMAND_MULTIPLIER);
     expect(getCurrentDemandMultiplier(state, catalog, 9)).toBe(1.35);
     expect(getCurrentDemandMultiplier(state, catalog, 17)).toBe(1.35);
-    expect(getCurrentDemandMultiplier(state, catalog, 18)).toBe(1);
+    expect(getCurrentDemandMultiplier(state, catalog, 18)).toBe(BASE_DEMAND_MULTIPLIER);
   });
 
   it('starts a public event and its multiplier on the same service-hour tick', () => {
     const initial = createDemandEventState(catalog);
-    const first = advanceDemandEventsOneHour(initial, catalog, {
+    const first = advanceDemandEvents(initial, catalog, {
       serviceActive: true,
+      elapsedGameHours: 1,
       dateTime: at(3, 1),
     });
-    const started = advanceDemandEventsOneHour(first.state, catalog, {
+    const started = advanceDemandEvents(first.state, catalog, {
       serviceActive: true,
+      elapsedGameHours: 1,
       dateTime: at(3, 2),
     });
 
@@ -88,18 +91,18 @@ describe('demand events', () => {
 
   it('expires an event after its configured hours and waits the cooldown before the next definition', () => {
     let state = createDemandEventState(catalog);
-    state = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 1) }).state;
-    state = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 2) }).state;
-    state = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 3) }).state;
+    state = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 1) }).state;
+    state = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 2) }).state;
+    state = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 3) }).state;
     expect(state.activePublicEvent?.remainingGameHours).toBe(1);
 
-    state = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 4) }).state;
+    state = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 4) }).state;
     expect(state.activePublicEvent).toBeNull();
     expect(state.remainingGameHoursUntilNextPublicEvent).toBe(3);
 
-    state = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 5) }).state;
-    state = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 6) }).state;
-    const next = advanceDemandEventsOneHour(state, catalog, { serviceActive: true, dateTime: at(3, 7) });
+    state = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 5) }).state;
+    state = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 6) }).state;
+    const next = advanceDemandEvents(state, catalog, { serviceActive: true, elapsedGameHours: 1, dateTime: at(3, 7) });
 
     expect(next.state.activePublicEvent?.definitionId).toBe('drop');
     expect(next.events).toHaveLength(1);
@@ -107,8 +110,9 @@ describe('demand events', () => {
 
   it('does not count down public events before a service model exists', () => {
     const initial = createDemandEventState(catalog);
-    const result = advanceDemandEventsOneHour(initial, catalog, {
+    const result = advanceDemandEvents(initial, catalog, {
       serviceActive: false,
+      elapsedGameHours: 1,
       dateTime: at(3, 1),
     });
 
@@ -121,8 +125,9 @@ describe('demand events', () => {
       initialPublicEventDelayGameHours: 1,
       publicEvents: [{ ...catalog.publicEvents[0]!, durationGameHours: 2 }],
     });
-    const started = advanceDemandEventsOneHour(createDemandEventState(oneHourCatalog), oneHourCatalog, {
+    const started = advanceDemandEvents(createDemandEventState(oneHourCatalog), oneHourCatalog, {
       serviceActive: true,
+      elapsedGameHours: 1,
       dateTime: { year: 2026, month: 1, day: 31, weekday: 'saturday', hour: 23 },
     });
 
@@ -133,6 +138,26 @@ describe('demand events', () => {
       weekday: 'sunday',
       hour: 1,
     });
+  });
+
+  it('produces the same schedule when multiple game hours arrive in one simulation tick', () => {
+    const batched = advanceDemandEvents(createDemandEventState(catalog), catalog, {
+      serviceActive: true,
+      elapsedGameHours: 2,
+      dateTime: at(3, 2),
+    });
+    const first = advanceDemandEvents(createDemandEventState(catalog), catalog, {
+      serviceActive: true,
+      elapsedGameHours: 1,
+      dateTime: at(3, 1),
+    });
+    const sequential = advanceDemandEvents(first.state, catalog, {
+      serviceActive: true,
+      elapsedGameHours: 1,
+      dateTime: at(3, 2),
+    });
+
+    expect(batched).toEqual(sequential);
   });
 
   it('rejects overlapping daily bands and invalid public demand multipliers', () => {

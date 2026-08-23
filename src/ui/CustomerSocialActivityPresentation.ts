@@ -20,6 +20,11 @@ export interface CustomerSocialActivityFeedbackPresentation {
 }
 
 export const CUSTOMER_SOCIAL_ACTIVITY_ANIMATION = {
+  entry: {
+    startScale: 0.76,
+    durationMs: 160,
+    ease: 'Back.easeOut',
+  },
   riseDistance: 20,
   durationMs: 900,
   swayDistance: 3,

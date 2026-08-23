@@ -15,7 +15,7 @@ import { createWorkforceState, type WorkforceState } from './Workforce';
 import type { TutorialState } from './Tutorial';
 import { createDemandEventState, type DemandEventState } from './DemandEvents';
 
-export type GameStatus = 'active' | 'ending' | 'completed' | 'bankrupt';
+export type GameStatus = 'active' | 'bankruptcy-pending' | 'ending' | 'completed' | 'bankrupt';
 export type GameEndReason = 'singularity' | 'bankruptcy';
 
 export interface PersonState {

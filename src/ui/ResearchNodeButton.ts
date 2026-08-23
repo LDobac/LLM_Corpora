@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import {
   RESEARCH_CANVAS_ZOOM,
   createResearchNodeVisualEmphasis,
+  isEndingResearchNode,
   type ResearchNodeLayout,
 } from './ResearchOverlayPresentation';
 import { UI_THEME } from './UiTheme';
 import type { LocalRectangle } from './ViewportClipping';
+import { bindPointerClaimedAction } from './PointerClaimedAction';
 
 export class ResearchNodeButton extends Phaser.GameObjects.Container {
   constructor(
@@ -19,7 +21,7 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
   ) {
     super(scene, node.x, node.y);
     scene.add.existing(this);
-    const singularity = node.id === 'singularity' || node.phase === 'singularity';
+    const singularity = isEndingResearchNode(node);
     const emphasis = createResearchNodeVisualEmphasis(node);
     const palette = singularity
       ? { fill: UI_THEME.color.chrome900, border: UI_THEME.color.chromeBorder, text: UI_THEME.text.onDark, symbol: UI_THEME.color.accentCyan }
@@ -73,7 +75,7 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
 
     symbol.setAlpha(emphasis.contentAlpha);
     const label = scene.add.text(-node.width / 2 + 23, 0, node.label, {
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '11px',
       color: palette.text,
       fontStyle: selected ? 'bold' : 'normal',
@@ -84,7 +86,10 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
       .setResolution(textResolution * RESEARCH_CANVAS_ZOOM.max)
       .setAlpha(emphasis.contentAlpha);
     const hitTarget = scene.add.rectangle(inputArea.x, inputArea.y, inputArea.width, inputArea.height, 0x000000, 0.001);
-    if (interactive) hitTarget.setInteractive({ useHandCursor: true }).on('pointerup', onClick);
+    if (interactive) {
+      hitTarget.setInteractive({ useHandCursor: true });
+      bindPointerClaimedAction(hitTarget, onClick);
+    }
     this.add([background, symbol, label, hitTarget]);
   }
 }

@@ -70,6 +70,13 @@ const VIEW_ROLES: Readonly<Record<MonitorMetaViewId, string>> = {
   'room-wide': 'bright-starter-home-workstation-reveal',
 };
 
+const MONITOR_META_PRELOAD_FRAMES: readonly (readonly [MonitorMetaViewId, MonitorMetaState])[] = [
+  ['monitor-close', 'live'],
+  ['monitor-mid', 'live'],
+  ['room-wide', 'live'],
+  ['room-wide', 'black'],
+];
+
 const HOME_OFFICE_REQUIRED_CUES = [
   'starter-personal-pc-desk-form',
   'side-desktop-tower',
@@ -127,7 +134,7 @@ export function parseMonitorMetaPackage(value: unknown): MonitorMetaPackage {
 }
 
 export function createMonitorMetaPreloadPlan(runtimePackage: MonitorMetaPackage, resolution: RuntimeAssetResolution): MonitorMetaPreloadPlan {
-  const images = MONITOR_META_VIEW_IDS.flatMap((viewId) => MONITOR_META_STATES.map((state) => {
+  const images = MONITOR_META_PRELOAD_FRAMES.map(([viewId, state]) => {
     const representation = runtimePackage.viewsById[viewId].representations
       .find((candidate) => candidate.state === state && candidate.resolution === resolution);
     if (representation === undefined) throw new Error(`Missing ${viewId} ${state} ${resolution} monitor representation.`);
@@ -142,7 +149,7 @@ export function createMonitorMetaPreloadPlan(runtimePackage: MonitorMetaPackage,
       dimensions: representation.dimensions,
       displayScale: representation.displayScale,
     };
-  }));
+  });
   const titleRoom = images.find((image) => image.viewId === 'monitor-close' && image.state === 'live');
   if (titleRoom === undefined) throw new Error('Monitor meta preload plan is missing the title-room image.');
   return { images, titleRoom };

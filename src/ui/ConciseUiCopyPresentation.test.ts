@@ -17,21 +17,13 @@ describe('concise UI copy presentation', () => {
     expect(getCalendarOverlayHeader('2026년 1월')).toEqual({ title: '2026년 1월' });
   });
 
-  it('omits generic confirmation guidance but retains consequential contract risk', () => {
-    expect(getActionConfirmationHeader(false)).toEqual({ title: '행동 확인' });
-    expect(getActionConfirmationHeader(true)).toEqual({
-      title: '위험한 변경 확인',
-      warning: '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.',
-    });
+  it('uses a concise generic header for action confirmation', () => {
+    expect(getActionConfirmationHeader()).toEqual({ title: '행동 확인' });
   });
 
   it('uses the selected research title for a research confirmation', () => {
-    expect(getActionConfirmationHeader(false, '기초 언어 모델 연구')).toEqual({
+    expect(getActionConfirmationHeader('기초 언어 모델 연구')).toEqual({
       title: '기초 언어 모델 연구',
-    });
-    expect(getActionConfirmationHeader(true, '기초 언어 모델 연구')).toEqual({
-      title: '기초 언어 모델 연구',
-      warning: '계약 조건을 깨면 활성 기업 계약이 즉시 실패합니다.',
     });
   });
 

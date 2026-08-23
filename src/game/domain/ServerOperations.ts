@@ -1,7 +1,6 @@
 import type { CashState } from './Cash';
 import {
   purchaseInventoryItem,
-  releaseFacility,
   removePlacedInventoryItem,
   sellInventoryItem,
   type FacilityCatalog,
@@ -35,6 +34,8 @@ export interface InstalledServerState {
   readonly serverItemId: string;
   readonly definitionId: string;
   readonly rackItemId: string;
+  /** 1-based first occupied rack unit. */
+  readonly startU: number;
 }
 
 export interface ServerOperationsState {
@@ -77,11 +78,6 @@ export type ServerSaleResult =
       readonly operations: ServerOperationsState;
     };
 
-export type ReleaseFacilityWithServersResult =
-  | { readonly status: 'success'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
-  | { readonly status: 'rejected'; readonly reason: string; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
-  | { readonly status: 'confirmation-required'; readonly facilities: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState };
-
 export function createServerCatalog(input: {
   readonly personalPcCapacityPerDay: number;
   readonly racks: readonly ServerRackDefinition[];
@@ -116,27 +112,107 @@ export function createServerOperationsState(): ServerOperationsState {
   return { installedServers: [] };
 }
 
+/**
+ * Validates the persisted relationship between installed servers, placed racks,
+ * and the catalogs that define their physical rack-unit intervals.
+ */
+export function assertValidServerOperationsState(
+  facilities: FacilityManagementState,
+  operations: ServerOperationsState,
+  catalog: ServerCatalog,
+): void {
+  const seenServerItemIds = new Set<string>();
+  const occupiedIntervalsByRack = new Map<string, Array<{
+    readonly serverItemId: string;
+    readonly startU: number;
+    readonly endU: number;
+  }>>();
+
+  for (const installed of operations.installedServers) {
+    if (seenServerItemIds.has(installed.serverItemId)) {
+      throw new Error(`Duplicate installed server item '${installed.serverItemId}'.`);
+    }
+    seenServerItemIds.add(installed.serverItemId);
+    if (facilities.inventory.some((item) => item.id === installed.serverItemId)) {
+      throw new Error(`Installed server item '${installed.serverItemId}' is also present in inventory.`);
+    }
+
+    const serverDefinition = getInstalledServerDefinition(catalog, installed.definitionId);
+    const serverEquipmentDefinition = catalog.facilityCatalog.inventoryItemsById[installed.definitionId];
+    if (serverEquipmentDefinition?.kind !== 'server') {
+      throw new Error(`Installed server '${installed.serverItemId}' is not catalogued server equipment.`);
+    }
+    if (!Number.isInteger(serverDefinition.requiredU) || serverDefinition.requiredU <= 0) {
+      throw new Error(`Invalid installed server '${installed.serverItemId}' required U.`);
+    }
+
+    const rackMatches = facilities.facilities.flatMap((facility) =>
+      facility.placedItems.filter((item) => item.itemId === installed.rackItemId));
+    if (rackMatches.length === 0) {
+      throw new Error(`Unknown installed server rack '${installed.rackItemId}'.`);
+    }
+    if (rackMatches.length > 1) {
+      throw new Error(`Duplicate placed server rack item '${installed.rackItemId}'.`);
+    }
+    const rack = rackMatches[0]!;
+    const rackEquipmentDefinition = catalog.facilityCatalog.inventoryItemsById[rack.definitionId];
+    const rackDefinition = catalog.racksByDefinitionId[rack.definitionId];
+    if (rackEquipmentDefinition?.kind !== 'server-rack' || rackDefinition === undefined) {
+      throw new Error(`Placed item '${installed.rackItemId}' is not a catalogued server rack.`);
+    }
+    if (!Number.isInteger(rackDefinition.totalU) || rackDefinition.totalU <= 0) {
+      throw new Error(`Invalid installed server rack '${installed.rackItemId}' total U.`);
+    }
+
+    const endU = installed.startU + serverDefinition.requiredU - 1;
+    if (!Number.isInteger(installed.startU) || installed.startU < 1 || endU > rackDefinition.totalU) {
+      throw new Error(`Invalid installed server '${installed.serverItemId}' U interval.`);
+    }
+    const occupiedIntervals = occupiedIntervalsByRack.get(installed.rackItemId) ?? [];
+    const overlap = occupiedIntervals.find((interval) =>
+      installed.startU <= interval.endU && interval.startU <= endU);
+    if (overlap !== undefined) {
+      throw new Error(`Installed servers '${overlap.serverItemId}' and '${installed.serverItemId}' overlap rack U.`);
+    }
+    occupiedIntervals.push({ serverItemId: installed.serverItemId, startU: installed.startU, endU });
+    occupiedIntervalsByRack.set(installed.rackItemId, occupiedIntervals);
+  }
+}
+
 export function installServerInRack(
   facilities: FacilityManagementState,
   operations: ServerOperationsState,
   catalog: ServerCatalog,
-  command: { readonly serverItemId: string; readonly rackItemId: string },
+  command: { readonly serverItemId: string; readonly rackItemId: string; readonly startU: number },
 ): ServerOperationResult {
+  assertValidServerOperationsState(facilities, operations, catalog);
   const serverItem = facilities.inventory.find((item) => item.id === command.serverItemId);
   const rack = findPlacedItem(facilities, command.rackItemId);
-  const server = serverItem === undefined ? undefined : catalog.serversByDefinitionId[serverItem.definitionId];
-  const rackDefinition = rack === undefined ? undefined : catalog.racksByDefinitionId[rack.definitionId];
+  const server = serverItem === undefined ? undefined : getLooseServerDefinition(catalog, serverItem);
+  const rackDefinition = rack === undefined ? undefined : getCommandRackDefinition(catalog, rack);
   if (serverItem === undefined || server === undefined) return reject(facilities, operations, 'server-not-in-inventory');
   if (rack === undefined || rackDefinition === undefined) return reject(facilities, operations, 'rack-not-placed');
   if (operations.installedServers.some((item) => item.serverItemId === serverItem.id)) return reject(facilities, operations, 'server-already-installed');
-  const usedU = operations.installedServers
-    .filter((item) => item.rackItemId === command.rackItemId)
-    .reduce((total, item) => total + (catalog.serversByDefinitionId[item.definitionId]?.requiredU ?? 0), 0);
-  if (rackDefinition.totalU - usedU < server.requiredU) return reject(facilities, operations, 'insufficient-rack-u');
+  const placementRejection = getRackPlacementRejection(
+    operations,
+    catalog,
+    rack.itemId,
+    rackDefinition.totalU,
+    server.requiredU,
+    command.startU,
+  );
+  if (placementRejection !== null) return reject(facilities, operations, placementRejection);
   return {
     status: 'success',
     facilities: { ...facilities, inventory: facilities.inventory.filter((item) => item.id !== serverItem.id) },
-    operations: { installedServers: [...operations.installedServers, { serverItemId: serverItem.id, definitionId: serverItem.definitionId, rackItemId: rack.itemId }] },
+    operations: {
+      installedServers: [...operations.installedServers, {
+        serverItemId: serverItem.id,
+        definitionId: serverItem.definitionId,
+        rackItemId: rack.itemId,
+        startU: command.startU,
+      }],
+    },
   };
 }
 
@@ -146,6 +222,7 @@ export function removeServerFromRack(
   catalog: ServerCatalog,
   command: { readonly serverItemId: string },
 ): ServerOperationResult {
+  assertValidServerOperationsState(facilities, operations, catalog);
   const installed = operations.installedServers.find((item) => item.serverItemId === command.serverItemId);
   if (installed === undefined || catalog.serversByDefinitionId[installed.definitionId] === undefined) return reject(facilities, operations, 'server-not-installed');
   return {
@@ -160,23 +237,32 @@ export function moveServerBetweenRacks(
   facilities: FacilityManagementState,
   operations: ServerOperationsState,
   catalog: ServerCatalog,
-  command: { readonly serverItemId: string; readonly rackItemId: string },
+  command: { readonly serverItemId: string; readonly rackItemId: string; readonly startU: number },
 ): ServerOperationResult {
+  assertValidServerOperationsState(facilities, operations, catalog);
   const installed = operations.installedServers.find((item) => item.serverItemId === command.serverItemId);
   const server = installed === undefined ? undefined : catalog.serversByDefinitionId[installed.definitionId];
   if (installed === undefined || server === undefined) return reject(facilities, operations, 'server-not-installed');
-  if (installed.rackItemId === command.rackItemId) return reject(facilities, operations, 'same-server-rack');
   const rack = findPlacedItem(facilities, command.rackItemId);
-  if (rack === undefined || catalog.racksByDefinitionId[rack.definitionId] === undefined) return reject(facilities, operations, 'rack-not-placed');
-  if (getRackCapacity(facilities, operations, catalog, command.rackItemId).remainingU < server.requiredU) {
-    return reject(facilities, operations, 'insufficient-rack-u');
-  }
+  const rackDefinition = rack === undefined ? undefined : getCommandRackDefinition(catalog, rack);
+  if (rack === undefined || rackDefinition === undefined) return reject(facilities, operations, 'rack-not-placed');
+  if (installed.rackItemId === rack.itemId && installed.startU === command.startU) return reject(facilities, operations, 'same-server-slot');
+  const placementRejection = getRackPlacementRejection(
+    operations,
+    catalog,
+    rack.itemId,
+    rackDefinition.totalU,
+    server.requiredU,
+    command.startU,
+    installed.serverItemId,
+  );
+  if (placementRejection !== null) return reject(facilities, operations, placementRejection);
   return {
     status: 'success',
     facilities,
     operations: {
       installedServers: operations.installedServers.map((item) => item.serverItemId === installed.serverItemId
-        ? { ...item, rackItemId: rack.itemId }
+        ? { ...item, rackItemId: rack.itemId, startU: command.startU }
         : item),
     },
   };
@@ -192,6 +278,7 @@ export function sellServer(
   command: { readonly serverItemId: string; readonly date: GameDate },
 ): ServerSaleResult {
   const rejectSale = (reason: string): ServerSaleResult => ({ status: 'rejected', reason, facilities, cash, operations });
+  assertValidServerOperationsState(facilities, operations, serverCatalog);
   if (facilityCatalog !== serverCatalog.facilityCatalog) return rejectSale('facility-catalog-mismatch');
 
   const loose = facilities.inventory.find((item) => item.id === command.serverItemId);
@@ -215,19 +302,32 @@ export function sellServer(
 }
 
 export function getCompanyServerCapacityPerDay(
+  facilities: FacilityManagementState,
   operations: ServerOperationsState,
   catalog: ServerCatalog,
   bonuses: Pick<ResearchPermanentBonuses, 'serverCapacityPerDayFlat' | 'serverCapacityPercent'> = { serverCapacityPerDayFlat: 0, serverCapacityPercent: 0 },
 ): number {
+  assertValidServerOperationsState(facilities, operations, catalog);
   validateNonNegative(bonuses.serverCapacityPerDayFlat, 'server capacity flat bonus');
   validateNonNegative(bonuses.serverCapacityPercent, 'server capacity percentage bonus');
   const hardwareCapacity = catalog.personalPcCapacityPerDay
-    + operations.installedServers.reduce((total, item) => total + (catalog.serversByDefinitionId[item.definitionId]?.capacityPerDay ?? 0), 0);
+    + operations.installedServers.reduce(
+      (total, item) => total + getInstalledServerDefinition(catalog, item.definitionId).capacityPerDay,
+      0,
+    );
   return hardwareCapacity * (1 + bonuses.serverCapacityPercent / 100) + bonuses.serverCapacityPerDayFlat;
 }
 
-export function getInstalledServerMonthlyElectricity(operations: ServerOperationsState, catalog: ServerCatalog): number {
-  return operations.installedServers.reduce((total, item) => total + (catalog.serversByDefinitionId[item.definitionId]?.monthlyElectricity ?? 0), 0);
+export function getInstalledServerMonthlyElectricity(
+  facilities: FacilityManagementState,
+  operations: ServerOperationsState,
+  catalog: ServerCatalog,
+): number {
+  assertValidServerOperationsState(facilities, operations, catalog);
+  return operations.installedServers.reduce(
+    (total, item) => total + getInstalledServerDefinition(catalog, item.definitionId).monthlyElectricity,
+    0,
+  );
 }
 
 /** Reports the U capacity of a specific placed rack for the placement display. */
@@ -237,17 +337,19 @@ export function getRackCapacity(
   catalog: ServerCatalog,
   rackItemId: string,
 ): { readonly totalU: number; readonly usedU: number; readonly remainingU: number } {
+  assertValidServerOperationsState(facilities, operations, catalog);
   const rack = findPlacedItem(facilities, rackItemId);
   const rackDefinition = rack === undefined ? undefined : catalog.racksByDefinitionId[rack.definitionId];
   if (rackDefinition === undefined) throw new Error(`Unknown placed server rack '${rackItemId}'.`);
   const usedU = operations.installedServers
     .filter((item) => item.rackItemId === rackItemId)
-    .reduce((total, item) => total + (catalog.serversByDefinitionId[item.definitionId]?.requiredU ?? 0), 0);
+    .reduce((total, item) => total + getInstalledServerDefinition(catalog, item.definitionId).requiredU, 0);
   return { totalU: rackDefinition.totalU, usedU, remainingU: rackDefinition.totalU - usedU };
 }
 
 /** Keeps contracted demand distinct from the capacity available to general customers. */
 export function getServerCapacityBreakdown(
+  facilities: FacilityManagementState,
   operations: ServerOperationsState,
   catalog: ServerCatalog,
   reservedForContracts: number,
@@ -261,7 +363,7 @@ export function getServerCapacityBreakdown(
   if (!Number.isFinite(reservedForContracts) || reservedForContracts < 0) {
     throw new Error('Reserved contract capacity must be a non-negative finite number.');
   }
-  const total = getCompanyServerCapacityPerDay(operations, catalog, bonuses);
+  const total = getCompanyServerCapacityPerDay(facilities, operations, catalog, bonuses);
   return {
     total,
     reservedForContracts,
@@ -317,37 +419,16 @@ export function purchaseServerRack(
     : { status: 'rejected', reason: result.reason, facilities: result.state, cash: result.cash };
 }
 
-/** Releases a facility atomically: installed servers return to inventory before its racks disappear. */
-export function releaseFacilityWithServers(
-  facilities: FacilityManagementState,
-  operations: ServerOperationsState,
-  workforce: WorkforceState,
-  facilityCatalog: FacilityCatalog,
-  command: { readonly facilityId: string; readonly confirmed: boolean },
-): ReleaseFacilityWithServersResult {
-  const released = releaseFacility(facilities, operations, workforce, facilityCatalog, command);
-  if (released.status === 'confirmation-required') {
-    return { status: 'confirmation-required', facilities, operations, workforce };
-  }
-  if ('reason' in released) {
-    return { status: 'rejected', reason: released.reason, facilities, operations, workforce };
-  }
-  return {
-    status: 'success',
-    facilities: released.state,
-    operations: released.operations,
-    workforce: released.workforce,
-  };
-}
-
 /** Prevents orphaned installed servers by requiring them to be removed before their rack. */
 export function removeServerRack(
   facilities: FacilityManagementState,
   operations: ServerOperationsState,
   workforce: WorkforceState,
+  serverCatalog: ServerCatalog,
   command: { readonly facilityId: string; readonly itemId: string },
 ): ServerRackRemovalResult {
-  const result = removePlacedInventoryItem(facilities, operations, workforce, command);
+  assertValidServerOperationsState(facilities, operations, serverCatalog);
+  const result = removePlacedInventoryItem(facilities, operations, workforce, serverCatalog.facilityCatalog, command);
   if (result.status === 'success') {
     return { status: 'success', facilities: result.state, operations: result.operations, workforce: result.workforce };
   }
@@ -380,6 +461,67 @@ function validatePositive(value: number, label: string): void {
 
 function validatePositiveInteger(value: number, label: string): void {
   if (!Number.isInteger(value) || value <= 0) throw new Error(`Invalid ${label}.`);
+}
+
+function getRackPlacementRejection(
+  operations: ServerOperationsState,
+  catalog: ServerCatalog,
+  rackItemId: string,
+  rackTotalU: number,
+  requiredU: number,
+  startU: number,
+  ignoredServerItemId?: string,
+): 'invalid-rack-u-range' | 'rack-u-overlap' | null {
+  const endU = startU + requiredU - 1;
+  if (!Number.isInteger(startU) || startU < 1 || endU > rackTotalU) return 'invalid-rack-u-range';
+
+  const overlapsExistingServer = operations.installedServers.some((installed) => {
+    if (installed.rackItemId !== rackItemId || installed.serverItemId === ignoredServerItemId) return false;
+    const installedRequiredU = getInstalledServerDefinition(catalog, installed.definitionId).requiredU;
+    const installedEndU = installed.startU + installedRequiredU - 1;
+    return startU <= installedEndU && installed.startU <= endU;
+  });
+  return overlapsExistingServer ? 'rack-u-overlap' : null;
+}
+
+function getInstalledServerDefinition(catalog: ServerCatalog, definitionId: string): ServerDefinition {
+  const definition = catalog.serversByDefinitionId[definitionId];
+  if (definition === undefined) throw new Error(`Unknown installed server definition '${definitionId}'.`);
+  return definition;
+}
+
+function getLooseServerDefinition(
+  catalog: ServerCatalog,
+  item: { readonly id: string; readonly definitionId: string },
+): ServerDefinition | undefined {
+  const equipmentDefinition = catalog.facilityCatalog.inventoryItemsById[item.definitionId];
+  if (equipmentDefinition === undefined) {
+    throw new Error(`Unknown inventory item definition '${item.definitionId}' for inventory item '${item.id}'.`);
+  }
+  if (equipmentDefinition.kind !== 'server') return undefined;
+
+  const serverDefinition = catalog.serversByDefinitionId[item.definitionId];
+  if (serverDefinition === undefined) {
+    throw new Error(`Unknown server definition '${item.definitionId}' for inventory item '${item.id}'.`);
+  }
+  return serverDefinition;
+}
+
+function getCommandRackDefinition(
+  catalog: ServerCatalog,
+  item: { readonly itemId: string; readonly definitionId: string },
+): ServerRackDefinition | undefined {
+  const equipmentDefinition = catalog.facilityCatalog.inventoryItemsById[item.definitionId];
+  if (equipmentDefinition === undefined) {
+    throw new Error(`Unknown inventory item definition '${item.definitionId}' for placed item '${item.itemId}'.`);
+  }
+  if (equipmentDefinition.kind !== 'server-rack') return undefined;
+
+  const rackDefinition = catalog.racksByDefinitionId[item.definitionId];
+  if (rackDefinition === undefined) {
+    throw new Error(`Unknown server rack definition '${item.definitionId}' for placed item '${item.itemId}'.`);
+  }
+  return rackDefinition;
 }
 
 function reject(facilities: FacilityManagementState, operations: ServerOperationsState, reason: string): ServerOperationResult {

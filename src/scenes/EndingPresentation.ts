@@ -10,7 +10,7 @@ import { RESEARCH_COMPLETION_NOTIFICATION_TIMING } from '../ui/ResearchCompletio
 
 export const ENDING_PRESENTATION_TIMING = {
   uiExitDurationMs: 700,
-  peopleStartDelayMs: 2_500,
+  peopleStartDelayMs: RESEARCH_COMPLETION_NOTIFICATION_TIMING.singularityDurationMs / 2,
   targetDurationMs: 700,
   targetStaggerMs: 700,
   peopleGoneHoldDurationMs: 3_000,
@@ -19,6 +19,13 @@ export const ENDING_PRESENTATION_TIMING = {
   roomRevealDurationMs: 10_500,
   powerOffHoldDurationMs: 2_000,
   titleStaticFadeInDurationMs: 4_000,
+} as const;
+
+export const ENDING_TARGET_VANISH_PRESENTATION = {
+  offset: { x: 26, y: -12 },
+  scale: { x: 0.14, y: 1.18 },
+  alpha: 0,
+  ease: 'Back.easeIn',
 } as const;
 
 export type EndingTargetKind =
@@ -58,6 +65,20 @@ export interface EndingPersonSequencePresentation {
   readonly targets: readonly EndingPersonTargetCue[];
   readonly completionAtMs: number;
   readonly durationMs: number;
+}
+
+export interface EndingTargetTransform {
+  readonly x: number;
+  readonly y: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+}
+
+export interface EndingTargetVanishTweenPresentation extends EndingTargetTransform {
+  readonly alpha: number;
+  readonly delay: number;
+  readonly duration: number;
+  readonly ease: string;
 }
 
 export interface EndingTimelinePhase {
@@ -240,6 +261,33 @@ export function createEndingPersonSequencePresentation(
   });
   const completionAtMs = targets.at(-1)?.endMs ?? startMs;
   return { targets, completionAtMs, durationMs: completionAtMs - startMs };
+}
+
+/** Resolves a required projection before any ending tweens are scheduled. */
+export function requireEndingTargetObjects<T>(
+  registry: ReadonlyMap<string, { readonly objects: readonly T[] }>,
+  cueId: string,
+): readonly T[] {
+  const registered = registry.get(cueId);
+  if (registered === undefined) throw new Error(`Missing ending target '${cueId}'.`);
+  return registered.objects;
+}
+
+/** Projects a cue and the object's current transform through the authored vanish treatment. */
+export function createEndingTargetVanishTweenPresentation(
+  cue: EndingTargetCue,
+  transform: EndingTargetTransform,
+): EndingTargetVanishTweenPresentation {
+  return {
+    x: transform.x + ENDING_TARGET_VANISH_PRESENTATION.offset.x,
+    y: transform.y + ENDING_TARGET_VANISH_PRESENTATION.offset.y,
+    scaleX: transform.scaleX * ENDING_TARGET_VANISH_PRESENTATION.scale.x,
+    scaleY: transform.scaleY * ENDING_TARGET_VANISH_PRESENTATION.scale.y,
+    alpha: ENDING_TARGET_VANISH_PRESENTATION.alpha,
+    delay: cue.startMs,
+    duration: cue.durationMs,
+    ease: ENDING_TARGET_VANISH_PRESENTATION.ease,
+  };
 }
 
 /** Resolves the authored camera-path bitmaps required at each ending phase. */

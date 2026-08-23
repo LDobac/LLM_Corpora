@@ -15,6 +15,7 @@ import {
   INITIAL_MODEL_OPERATIONS_CATALOG,
   INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   INITIAL_RESEARCH_CATALOG,
+  INITIAL_RESEARCH_STANDARD_POWER_BY_DEPTH,
   INITIAL_SERVER_CATALOG,
   INITIAL_GAME_SETUP,
   INITIAL_TUTORIAL_DEFINITION,
@@ -76,8 +77,9 @@ describe('initial game content', () => {
     const servers = Object.values(INITIAL_SERVER_CATALOG.serversByDefinitionId);
 
     expect(facilities).toHaveLength(6);
-    expect(facilities.find((facility) => facility.id === 'home')).toMatchObject({ releasable: false, monthlyRent: 0 });
-    expect(facilities.filter((facility) => facility.releasable)).toHaveLength(5);
+    expect(facilities.find((facility) => facility.id === 'home')).toMatchObject({ monthlyRent: 0 });
+    expect(facilities.find((facility) => facility.id === 'home')).not.toHaveProperty('contractCostContentId');
+    expect(facilities.filter((facility) => facility.contractCostContentId !== undefined)).toHaveLength(5);
     expect(facilities.every((facility) => facility.floorTiles.length > 0
       && typeof facility.label === 'string'
       && facility.label.trim() !== '')).toBe(true);
@@ -156,15 +158,16 @@ describe('initial game content', () => {
   it('keeps all five researcher grades and their costs as workforce data', () => {
     const ranks = Object.values(INITIAL_WORKFORCE_CATALOG.ranksByRank);
 
+    expect(INITIAL_WORKFORCE_CATALOG.candidateCount).toBe(5);
     expect(ranks.map((definition) => definition.rank)).toEqual([1, 2, 3, 4, 5]);
     expect(ranks.every((definition) => definition.researchPower > 0
       && definition.monthlySalary.min > 0
       && definition.monthlySalary.max >= definition.monthlySalary.min
       && INITIAL_WORKFORCE_CATALOG.costs.amountsByContentId[definition.hiringCostContentId] !== undefined)).toBe(true);
     expect(createWorkforceState(INITIAL_WORKFORCE_CATALOG, () => 0.999999).recruitment.candidates
-      .map((candidate) => candidate.rank)).toEqual([5, 5, 5]);
+      .map((candidate) => candidate.rank)).toEqual([5, 5, 5, 5, 5]);
     expect(createWorkforceState(INITIAL_WORKFORCE_CATALOG, () => 0.999999, [INITIAL_TUTORIAL_DEFINITION.researcherRank]).recruitment.candidates
-      .map((candidate) => candidate.rank)).toEqual([1, 5, 5]);
+      .map((candidate) => candidate.rank)).toEqual([1, 5, 5, 5, 5]);
   });
 
   it('keeps the approved research seat identity and a rotation-invariant 2 by 2 logical footprint', () => {
@@ -232,26 +235,49 @@ describe('initial game content', () => {
     );
   });
 
-  it('keeps thirty-two editable main, auxiliary, and socket block definitions', () => {
+  it('keeps eighteen editable blocks as twelve main choices and six unified sub blocks', () => {
     const blocks = Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById);
     const mainBlocks = blocks.filter((block) => block.kind === 'main');
+    const auxiliaryBlocks = blocks.filter((block) => block.kind === 'auxiliary');
+    const socketBlocks = blocks.filter((block) => block.kind === 'socket-enhancement');
 
-    expect(blocks).toHaveLength(32);
-    expect(new Set(blocks.map((block) => block.id)).size).toBe(32);
+    expect(blocks).toHaveLength(18);
+    expect(new Set(blocks.map((block) => block.id)).size).toBe(18);
     expect(new Set(blocks.map((block) => block.kind))).toEqual(new Set(['main', 'auxiliary', 'socket-enhancement']));
     expect(INITIAL_MODEL_BLOCK_CATALOG.mainSlotIds).toEqual(['input-representation', 'core-architecture', 'output-generation']);
+    expect(mainBlocks).toHaveLength(12);
+    expect(auxiliaryBlocks).toHaveLength(2);
+    expect(socketBlocks).toHaveLength(4);
+    expect(INITIAL_MODEL_BLOCK_CATALOG.blocksById['compact-embedding']).toMatchObject({
+      kind: 'main',
+      compatibleSlotIds: ['input-representation'],
+    });
+    expect([
+      'kv-cache',
+      'int8-quantization',
+      'retrieval-grounding',
+      'constitutional-guardrails',
+      'context-extension',
+      'multimodal-adapter',
+    ].every((id) => INITIAL_MODEL_BLOCK_CATALOG.blocksById[id]?.kind !== 'main')).toBe(true);
     expect(mainBlocks.every((block) => block.sockets?.length === 2)).toBe(true);
     expect(blocks.every((block) => block.label.trim() !== ''
       && block.contentId.trim() !== ''
       && block.visualKey.trim() !== ''
+      && 'roleDescription' in block
+      && typeof block.roleDescription === 'string'
+      && block.roleDescription.trim() !== ''
+      && 'technicalDescription' in block
+      && typeof block.technicalDescription === 'string'
+      && block.technicalDescription.trim() !== ''
       && Object.values(block.stats).every(Number.isFinite))).toBe(true);
   });
 
-  it('keeps thirty-five labeled research nodes with data-defined tree metadata', () => {
+  it('keeps sixty-three labeled research nodes with data-defined tree metadata', () => {
     const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
 
-    expect(definitions).toHaveLength(35);
-    expect(new Set(definitions.map((definition) => definition.id)).size).toBe(35);
+    expect(definitions).toHaveLength(63);
+    expect(new Set(definitions.map((definition) => definition.id)).size).toBe(63);
     expect(definitions.every((definition) => typeof definition.label === 'string'
       && definition.label.trim() !== ''
       && typeof definition.phase === 'string'
@@ -269,7 +295,7 @@ describe('initial game content', () => {
     expect(definitions.filter((definition) => definition.hideRewardsInUi).map((definition) => definition.id)).toEqual(['singularity']);
   });
 
-  it('organizes the research graph into an eleven-level common trunk, three main lanes, and five optional cross nodes', () => {
+  it('organizes the research graph into fifteen levels with thirty-three required and thirty side studies', () => {
     const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
     const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
     const depths = new Map<string, number>();
@@ -286,19 +312,10 @@ describe('initial game content', () => {
       definitions.filter((definition) => depths.get(definition.id) === depth).length
     ));
 
-    expect(levelCounts).toEqual([1, 4, 3, 3, 3, 3, 4, 4, 4, 5, 1]);
+    expect(levelCounts).toEqual([1, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1]);
     expect(Math.max(...levelCounts)).toBe(5);
     expect(definitions.filter((definition) => definition.prerequisiteIds.length === 0).map((definition) => definition.id)).toEqual(['tutorial-basic']);
     expect(depths.get('singularity')).toBe(levelCounts.length - 1);
-    const nonIncreasingConnections = definitions.flatMap((definition) => definition.prerequisiteIds.flatMap((id) => {
-      const prerequisite = byId[id]!;
-      const prerequisiteCost = INITIAL_COST_CATALOG.amountsByContentId[prerequisite.costContentId]!;
-      const definitionCost = INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!;
-      return prerequisite.requiredResearchPoints < definition.requiredResearchPoints && prerequisiteCost < definitionCost
-        ? []
-        : [`${id}->${definition.id}`];
-    }));
-    expect(nonIncreasingConnections).toEqual([]);
     const requiredForSingularity = new Set<string>();
     const includePrerequisites = (id: string): void => {
       if (requiredForSingularity.has(id)) return;
@@ -306,25 +323,46 @@ describe('initial game content', () => {
       byId[id]?.prerequisiteIds.forEach(includePrerequisites);
     };
     includePrerequisites('singularity');
-    expect(requiredForSingularity.size).toBe(30);
+    expect(requiredForSingularity.size).toBe(33);
     expect(definitions.filter((definition) => !requiredForSingularity.has(definition.id)).map((definition) => definition.id).sort()).toEqual([
-      'aligned-agents',
-      'efficient-retrieval',
-      'scalable-context',
-      'sparse-alignment',
-      'verified-inference',
+      'attention-sharding',
+      'burst-capacity-planning',
+      'candidate-reranking',
+      'compact-token-packing',
+      'compute-scaling-policy',
+      'curated-data-deduplication',
+      'deliberation-budgeting',
+      'edge-capacity-reserve',
+      'hardware-virtualization',
+      'kernel-fusion',
+      'modality-alignment',
+      'open-research-network',
+      'paged-kv-memory',
+      'policy-critique-loop',
+      'positional-interpolation',
+      'preference-regularization',
+      'quantization-calibration',
+      'research-automation',
+      'retrieval-reranking',
+      'sliding-window-attention',
+      'speculative-draft-policy',
+      'starter-core-mastery',
+      'starter-core-optimization',
+      'starter-core-refinement',
+      'starter-input-mastery',
+      'starter-input-optimization',
+      'starter-input-refinement',
+      'starter-output-mastery',
+      'starter-output-optimization',
+      'starter-output-refinement',
     ]);
-    expect(byId['production-mastery']).toMatchObject({ branch: 'efficiency', prerequisiteIds: ['elastic-inference'] });
-    expect(byId['alignment-mastery']).toMatchObject({ branch: 'trust', prerequisiteIds: ['trustworthy-service'] });
-    expect(byId['intelligence-mastery']).toMatchObject({ branch: 'scale', prerequisiteIds: ['frontier-intelligence'] });
-    expect(byId['scalable-context']?.prerequisiteIds).toEqual(['distributed-serving', 'long-context']);
-    expect(byId['efficient-retrieval']?.prerequisiteIds).toEqual(['response-cache', 'retrieval-grounding']);
-    expect(byId['verified-inference']?.prerequisiteIds).toEqual(['batched-inference', 'human-feedback-alignment', 'efficient-retrieval']);
-    expect(byId['sparse-alignment']?.prerequisiteIds).toEqual(['constitutional-alignment', 'mixture-of-experts', 'verified-inference']);
-    expect(byId['aligned-agents']?.prerequisiteIds).toEqual(['trustworthy-service', 'autonomous-reasoning']);
+    expect(byId['production-mastery']).toMatchObject({ branch: 'efficiency', prerequisiteIds: ['efficient-infrastructure'] });
+    expect(byId['alignment-mastery']).toMatchObject({ branch: 'trust', prerequisiteIds: ['trust-research-network'] });
+    expect(byId['intelligence-mastery']).toMatchObject({ branch: 'scale', prerequisiteIds: ['frontier-infrastructure'] });
+    expect(byId.singularity?.prerequisiteIds).toEqual(['production-mastery', 'alignment-mastery', 'intelligence-mastery']);
   });
 
-  it('keeps the approved research point cadence and reduced cash-cost ladder', () => {
+  it('keeps the required path at 99.75 minutes and the thirty side studies at 75 minutes for standard teams', () => {
     const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
     const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
     const depths = new Map<string, number>();
@@ -337,64 +375,59 @@ describe('initial game content', () => {
       return depth;
     };
     definitions.forEach((definition) => getDepth(definition.id));
-    const researchPointsByDepth = Array.from({ length: 11 }, (_, depth) => (
-      definitions.filter((definition) => depths.get(definition.id) === depth)
-        .map((definition) => definition.requiredResearchPoints)
-        .sort((left, right) => left - right)
-    ));
-    expect(researchPointsByDepth).toEqual([
-      [24],
-      [384, 432, 480, 528],
-      [720, 720, 720],
-      [1_320, 1_320, 1_320],
-      [2_016, 2_016, 2_016],
-      [2_880, 2_880, 2_880],
-      [4_056, 4_056, 4_056, 4_056],
-      [5_376, 5_376, 5_376, 5_376],
-      [7_680, 7_680, 7_680, 7_680],
-      [10_368, 10_368, 10_368, 10_368, 10_368],
-      [14_400],
-    ]);
-    expect(Object.fromEntries(definitions.map((definition) => [
-      definition.id,
-      INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId],
-    ]))).toEqual({
-      'tutorial-basic': 100,
-      'data-foundations': 600,
-      'serving-foundations': 700,
-      'evaluation-foundations': 800,
-      'scaling-foundations': 900,
-      'compact-inference': 1_100,
-      'curated-training-data': 1_300,
-      'transformer-scaling': 1_500,
-      'quantized-serving': 1_800,
-      'systematic-evaluation': 2_000,
-      'long-context': 2_200,
-      'response-cache': 2_600,
-      'instruction-tuning': 2_900,
-      'dense-scaling': 3_300,
-      'distributed-serving': 4_200,
-      'human-feedback-alignment': 4_800,
-      'mixture-of-experts': 5_500,
-      'batched-inference': 6_000,
-      'retrieval-grounding': 6_500,
-      'multimodal-reasoning': 7_000,
-      'scalable-context': 7_500,
-      'speculative-decoding': 8_000,
-      'constitutional-alignment': 8_500,
-      'autonomous-reasoning': 9_000,
-      'efficient-retrieval': 9_500,
-      'elastic-inference': 12_000,
-      'trustworthy-service': 13_000,
-      'frontier-intelligence': 15_000,
-      'verified-inference': 16_000,
-      'production-mastery': 25_000,
-      'alignment-mastery': 27_000,
-      'intelligence-mastery': 32_000,
-      'sparse-alignment': 20_000,
-      'aligned-agents': 22_000,
-      'singularity': 60_000,
-    });
+    const requiredForSingularity = new Set<string>();
+    const includePrerequisites = (id: string): void => {
+      if (requiredForSingularity.has(id)) return;
+      requiredForSingularity.add(id);
+      byId[id]?.prerequisiteIds.forEach(includePrerequisites);
+    };
+    includePrerequisites('singularity');
+    const minutesFor = (definition: typeof definitions[number]): number => (
+      definition.requiredResearchPoints / (INITIAL_RESEARCH_STANDARD_POWER_BY_DEPTH[depths.get(definition.id)!]! * 48)
+    );
+    const sumMinutes = (included: readonly typeof definitions[number][]) => included.reduce(
+      (total, definition) => total + minutesFor(definition),
+      0,
+    );
+    const required = definitions.filter((definition) => requiredForSingularity.has(definition.id));
+    const side = definitions.filter((definition) => !requiredForSingularity.has(definition.id));
+    const unlockStudies = definitions.filter((definition) => definition.rewards.some((reward) => reward.type === 'unlock-content'));
+
+    expect(INITIAL_RESEARCH_STANDARD_POWER_BY_DEPTH).toEqual([1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 20, 23, 26, 30]);
+    expect(sumMinutes(required)).toBe(99.75);
+    expect(sumMinutes(side)).toBe(75);
+    expect(unlockStudies).toHaveLength(16);
+    expect(unlockStudies.filter((definition) => definition.id !== 'tutorial-basic').every((definition) => {
+      const minutes = minutesFor(definition);
+      return minutes >= 3.5 && minutes <= 5;
+    })).toBe(true);
+    expect(side.every((definition) => minutesFor(definition) === 2.5)).toBe(true);
+    expect(required.reduce((total, definition) => total + INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!, 0)).toBe(265_300);
+    expect(side.reduce((total, definition) => total + INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!, 0)).toBe(75_000);
+  });
+
+  it('unlocks all eighteen blocks on the required path and keeps side studies focused on upgrades', () => {
+    const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
+    const requiredForSingularity = new Set<string>();
+    const includePrerequisites = (id: string): void => {
+      if (requiredForSingularity.has(id)) return;
+      requiredForSingularity.add(id);
+      INITIAL_RESEARCH_CATALOG.definitionsById[id]?.prerequisiteIds.forEach(includePrerequisites);
+    };
+    includePrerequisites('singularity');
+    const required = definitions.filter((definition) => requiredForSingularity.has(definition.id));
+    const side = definitions.filter((definition) => !requiredForSingularity.has(definition.id));
+    const unlockedContentIds = required.flatMap((definition) => definition.rewards.flatMap((reward) => (
+      reward.type === 'unlock-content' ? [reward.contentId] : []
+    )));
+
+    expect(unlockedContentIds.sort()).toEqual(Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById).map((block) => block.contentId).sort());
+    expect(new Set(unlockedContentIds).size).toBe(18);
+    expect(side.filter((definition) => definition.rewards.some((reward) => reward.type === 'enhance-content'))).toHaveLength(24);
+    expect(side.filter((definition) => definition.rewards.some((reward) => (
+      reward.type === 'increase-server-capacity' || reward.type === 'increase-research-power'
+    )))).toHaveLength(6);
+    expect(side.every((definition) => definition.rewards.every((reward) => reward.type !== 'unlock-content'))).toBe(true);
   });
 
   it('rewards completing data foundations with permanent company research power', () => {
@@ -424,10 +457,18 @@ describe('initial game content', () => {
     );
 
     expect(sumServerBonuses(definitions.filter((definition) => requiredForSingularity.has(definition.id)))).toEqual({
-      flat: 35,
-      percent: 80,
+      flat: 25,
+      percent: 60,
     });
     expect(sumServerBonuses(definitions)).toEqual({ flat: 50, percent: 100 });
+    const sumResearchPower = (included: readonly typeof definitions[number][]) => included.reduce(
+      (total, definition) => total + definition.rewards.reduce((next, reward) => (
+        reward.type === 'increase-research-power' ? next + reward.amount : next
+      ), 0),
+      0,
+    );
+    expect(sumResearchPower(definitions.filter((definition) => requiredForSingularity.has(definition.id)))).toBe(4);
+    expect(sumResearchPower(definitions)).toBe(10);
   });
 
   it('completes the one-game-day tutorial research and unlocks exactly the three starter blocks', () => {

@@ -93,6 +93,7 @@ describe('customer status presentation', () => {
         revenuePerDay: 36_000.25,
         trust: 57.25,
         overloadStage: 'response-delay',
+        overloadStageLabel: '응답 지연',
         overloadConsecutiveGameHours: 24.25,
       }),
       serverDemandPerDay: 0,
@@ -118,8 +119,23 @@ describe('customer status presentation', () => {
     expect(presentation.details.summary).toEqual({
       revenue: '매출 36,000.3 C/일',
       trust: '신뢰도 57.3',
-      overload: '과부하 24.3시간',
+      overload: '과부하 응답 지연 · 24.3시간',
     });
+  });
+
+  it('uses the catalog-projected overload label instead of mapping stage ids in UI code', () => {
+    const presentation = createCustomerStatusPresentation({
+      display: customerDisplay({
+        overloadStage: 'future-stage',
+        overloadStageLabel: '맞춤 부하 경고',
+        overloadConsecutiveGameHours: 3,
+      }),
+      serverDemandPerDay: 0,
+      availableServerCapacityPerDay: 15,
+      interaction: createCustomerStatusInteractionState(),
+    });
+
+    expect(presentation.details.summary.overload).toBe('과부하 맞춤 부하 경고 · 3시간');
   });
 
   it('keeps details visible while moving between the base and details or explicitly expanding them', () => {
@@ -177,6 +193,7 @@ function customerDisplay(overrides: Partial<GeneralCustomerDisplay> = {}): Gener
     revenuePerDay: 0,
     trust: 50,
     overloadStage: 'normal',
+    overloadStageLabel: '정상',
     overloadConsecutiveGameHours: 0,
     ...overrides,
   };

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GAME_TEXT } from '../game/content/GameText';
 import { resolveAssetResolution, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { SaveSlotId } from '../game/domain/SaveSlots';
@@ -47,7 +48,6 @@ const MENU_BUTTON_WIDTH = 320;
 const CONTENT_CENTER_X = GAME_WIDTH / 2;
 const CONTENT_LEFT_X = 240;
 const CONTENT_RIGHT_X = 1_040;
-const FONT_FAMILY = 'system-ui, sans-serif';
 const TITLE_FADE_COVER_DEPTH = 10_000;
 
 export class MainMenuScene extends Phaser.Scene {
@@ -291,28 +291,28 @@ export class MainMenuScene extends Phaser.Scene {
 
   private renderMonitorHeader(root: Phaser.GameObjects.Container): void {
     root.add(this.add.text(CONTENT_LEFT_X, 137, getMainMenuProjectName(), {
-      fontFamily: FONT_FAMILY,
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '42px',
       color: '#d9f5fb',
       fontStyle: 'bold',
       letterSpacing: 4,
     }));
     root.add(this.add.text(CONTENT_LEFT_X + 2, 191, 'OMNISCIENT COMPANY SIMULATION', {
-      fontFamily: FONT_FAMILY,
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '10px',
       color: '#77a9b7',
       fontStyle: 'bold',
       letterSpacing: 2.2,
     }));
     root.add(this.add.text(CONTENT_RIGHT_X, 151, 'OBSERVER LINK  /  ONLINE', {
-      fontFamily: FONT_FAMILY,
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '10px',
       color: '#58cce9',
       fontStyle: 'bold',
       letterSpacing: 1.5,
     }).setOrigin(1, 0));
     root.add(this.add.text(CONTENT_RIGHT_X, 174, 'SIMULATION HOST · LOCAL', {
-      fontFamily: FONT_FAMILY,
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '9px',
       color: '#648491',
       letterSpacing: 1.1,
@@ -376,7 +376,7 @@ export class MainMenuScene extends Phaser.Scene {
   ): void {
     root.add(this.text(CONTENT_LEFT_X, 253, header.kicker, 10, UI_THEME.text.accent).setOrigin(0, 0));
     root.add(this.add.text(CONTENT_LEFT_X, 272, header.title, {
-      fontFamily: FONT_FAMILY,
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '24px',
       color: '#d9f5fb',
       fontStyle: 'bold',
@@ -417,16 +417,16 @@ export class MainMenuScene extends Phaser.Scene {
 
   private renderMain(root: Phaser.GameObjects.Container): void {
     this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.main);
-    this.button(root, CONTENT_CENTER_X, 374, '게임 시작', () => { void this.menu.openSaveSlots(); }, 'accent');
-    this.button(root, CONTENT_CENTER_X, 429, '옵션 설정', () => this.menu.openOptions(), 'normal');
-    this.button(root, CONTENT_CENTER_X, 484, '크레딧', () => this.menu.openCredits(), 'normal');
-    root.add(this.text(CONTENT_CENTER_X, 558, 'LOCAL SIMULATION READY  ·  SELECT AN OPERATION', 10, '#6f8e99').setOrigin(0.5));
+    this.button(root, CONTENT_CENTER_X, 374, GAME_TEXT.mainMenu.startGame, () => { void this.menu.openSaveSlots(); }, 'accent');
+    this.button(root, CONTENT_CENTER_X, 429, GAME_TEXT.mainMenu.options, () => this.menu.openOptions(), 'normal');
+    this.button(root, CONTENT_CENTER_X, 484, GAME_TEXT.mainMenu.credits, () => this.menu.openCredits(), 'normal');
+    root.add(this.text(CONTENT_CENTER_X, 558, GAME_TEXT.mainMenu.ready, 10, '#6f8e99').setOrigin(0.5));
   }
 
   private renderSlots(root: Phaser.GameObjects.Container, view: MainMenuDisplayModel): void {
     this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.slots);
     if (view.busy && view.slots.length === 0) {
-      root.add(this.text(CONTENT_CENTER_X, 425, '세이브 파일을 불러오는 중...', 14, UI_THEME.text.mutedDark).setOrigin(0.5));
+      root.add(this.text(CONTENT_CENTER_X, 425, GAME_TEXT.mainMenu.loadingSlots, 14, UI_THEME.text.mutedDark).setOrigin(0.5));
     } else {
       view.slots.forEach((slot, index) => {
         const selectable = isSaveSlotSelectable(slot) && !view.busy;
@@ -437,13 +437,13 @@ export class MainMenuScene extends Phaser.Scene {
           const layout = getSaveSlotDeleteLayout(deletion.confirming);
           this.button(root, layout.deleteButton.centerX, y, deletion.label, () => this.handleDeleteSlot(slot.id, deletion.confirming), 'danger', deletion.enabled, layout.deleteButton.width);
           if (layout.cancelButton !== null) {
-            this.button(root, layout.cancelButton.centerX, y, '취소', () => this.menu.cancelDeleteSaveSlot(slot.id), 'normal', deletion.enabled, layout.cancelButton.width);
+            this.button(root, layout.cancelButton.centerX, y, GAME_TEXT.common.cancel, () => this.menu.cancelDeleteSaveSlot(slot.id), 'normal', deletion.enabled, layout.cancelButton.width);
           }
         }
       });
     }
     if (view.message !== null) root.add(this.text(CONTENT_CENTER_X, 522, view.message, 12, UI_THEME.text.danger).setOrigin(0.5));
-    this.button(root, CONTENT_CENTER_X, 562, '뒤로가기', () => this.menu.backToMain(), 'normal', !view.busy, 176);
+    this.button(root, CONTENT_CENTER_X, 562, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', !view.busy, 176);
   }
 
   private renderOptions(root: Phaser.GameObjects.Container): void {
@@ -454,16 +454,16 @@ export class MainMenuScene extends Phaser.Scene {
       const x = 500 + index * 280;
       this.renderQualityCard(root, x, 371, option.active);
       this.button(root, x, 386, option.label, () => this.applyAssetResolution(option.resolution), option.active ? 'accent' : 'normal', !option.active, 238);
-      root.add(this.text(x, 418, option.active ? '현재 사용 중' : '선택하여 다시 적재', 10, option.active ? UI_THEME.text.accent : UI_THEME.text.mutedDark).setOrigin(0.5));
+      root.add(this.text(x, 418, option.active ? GAME_TEXT.mainMenu.activeSlot : GAME_TEXT.mainMenu.reloadSlot, 10, option.active ? UI_THEME.text.accent : UI_THEME.text.mutedDark).setOrigin(0.5));
     });
 
     this.renderDivider(root, 447);
-    this.renderControlHint(root, 360, 478, '휠', '카메라 줌');
-    this.renderControlHint(root, 560, 478, '중클릭', '화면 이동');
-    this.renderControlHint(root, 760, 478, 'R', '배치 회전');
-    this.renderControlHint(root, 960, 478, 'ESC', '패널 닫기');
-    root.add(this.text(CONTENT_CENTER_X, 520, '품질 변경 시 백버퍼를 전환하고 런타임 에셋을 다시 적재합니다.', 10, UI_THEME.text.mutedDark).setOrigin(0.5));
-    this.button(root, CONTENT_CENTER_X, 562, '뒤로가기', () => this.menu.backToMain(), 'normal', true, 176);
+    this.renderControlHint(root, 360, 478, GAME_TEXT.mainMenu.controlInputs.zoom, GAME_TEXT.mainMenu.controlHints.zoom);
+    this.renderControlHint(root, 560, 478, GAME_TEXT.mainMenu.controlInputs.pan, GAME_TEXT.mainMenu.controlHints.pan);
+    this.renderControlHint(root, 760, 478, 'R', GAME_TEXT.mainMenu.controlHints.rotate);
+    this.renderControlHint(root, 960, 478, 'ESC', GAME_TEXT.mainMenu.controlHints.closePanel);
+    root.add(this.text(CONTENT_CENTER_X, 520, GAME_TEXT.mainMenu.qualityReloadNotice, 10, UI_THEME.text.mutedDark).setOrigin(0.5));
+    this.button(root, CONTENT_CENTER_X, 562, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
   }
 
   private renderCredits(root: Phaser.GameObjects.Container): void {
@@ -480,7 +480,7 @@ export class MainMenuScene extends Phaser.Scene {
       root.add(this.text(CONTENT_LEFT_X + 14, y, credit.label, 9, UI_THEME.text.mutedDark).setOrigin(0, 0.5));
       root.add(this.text(CONTENT_RIGHT_X - 14, y, credit.value, 11, UI_THEME.text.onDark).setOrigin(1, 0.5));
     });
-    this.button(root, CONTENT_CENTER_X, 566, '뒤로가기', () => this.menu.backToMain(), 'normal', true, 176);
+    this.button(root, CONTENT_CENTER_X, 566, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
   }
 
   private applyAssetResolution(resolution: RuntimeAssetResolution): void {
@@ -596,6 +596,6 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private text(x: number, y: number, value: string, size: number, color: string): Phaser.GameObjects.Text {
-    return this.add.text(x, y, value, { fontFamily: FONT_FAMILY, fontSize: `${size}px`, color, align: 'center' });
+    return this.add.text(x, y, value, { fontFamily: UI_THEME.typography.fontFamily, fontSize: `${size}px`, color, align: 'center' });
   }
 }

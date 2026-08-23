@@ -8,6 +8,7 @@ import {
   createPromotionCampaignState,
   getCampaignPromotionBonus,
   getPromotionCampaignDailyCost,
+  NO_ACTIVE_CAMPAIGN_PROMOTION_BONUS,
   PROMOTION_CAMPAIGN_DURATION_GAME_HOURS,
   startPromotionCampaign,
 } from './PromotionCampaign';
@@ -23,6 +24,11 @@ const catalog = createPromotionCampaignCatalog([
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('promotion campaigns', () => {
+  it('uses the named no-campaign promotion bonus when inactive', () => {
+    expect(getCampaignPromotionBonus(createPromotionCampaignState(), catalog))
+      .toBe(NO_ACTIVE_CAMPAIGN_PROMOTION_BONUS);
+  });
+
   it('rejects duplicate, unpriced, non-weekly, and non-positive-bonus campaign definitions', () => {
     expect(() => createPromotionCampaignCatalog([
       { id: 'duplicate', label: 'A', costContentId: 'campaign/local-launch', durationGameHours: PROMOTION_CAMPAIGN_DURATION_GAME_HOURS, promotionBonus: 1 },

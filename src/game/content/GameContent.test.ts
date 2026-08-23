@@ -7,17 +7,18 @@ import {
 } from './InitialGameContent';
 
 describe('createGameContent', () => {
-  it('accepts a data-defined starting facility instead of requiring the home id', () => {
-    const facilityCatalog = {
-      ...INITIAL_GAME_CONTENT.facilityCatalog,
-      facilitiesById: {
-        ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById,
-        'starter-office': {
-          ...INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById['starter-office']!,
-          releasable: false,
-        },
+  it('requires setup and workforce to share the canonical founder person id', () => {
+    expect(() => createGameContent({
+      ...INITIAL_GAME_CONTENT,
+      setup: {
+        ...INITIAL_GAME_CONTENT.setup,
+        founder: { ...INITIAL_GAME_CONTENT.setup.founder, id: 'alternate-founder' },
       },
-    };
+    } as unknown as typeof INITIAL_GAME_CONTENT)).toThrow('Invalid founder definition.');
+  });
+
+  it('accepts a data-defined starting facility instead of requiring the home id', () => {
+    const facilityCatalog = INITIAL_GAME_CONTENT.facilityCatalog;
     const content = createGameContent({
       ...INITIAL_GAME_CONTENT,
       facilityCatalog,
@@ -58,7 +59,7 @@ describe('createGameContent', () => {
     })).toThrow("Missing selector icon for facility 'home'");
   });
 
-  it('rejects invalid starter fixture references, placement, overlap, and fixed fixtures in releasable facilities', () => {
+  it('rejects invalid starter fixture references, placement, overlap, and items outside the starting facility', () => {
     const baseItem = INITIAL_GAME_CONTENT.setup.startingPlacedItems[0]!;
 
     expect(() => createGameContent({
@@ -96,11 +97,9 @@ describe('createGameContent', () => {
       ...INITIAL_GAME_CONTENT,
       setup: {
         ...INITIAL_GAME_CONTENT.setup,
-        startingFacilityDefinitionId: 'starter-office',
-        startingEquipment: INITIAL_GAME_CONTENT.setup.startingEquipment.map((item) => ({ ...item, facilityId: 'starter-office' })),
         startingPlacedItems: [{ ...baseItem, facilityId: 'starter-office' }],
       },
-    })).toThrow("Fixed starting item 'home-personal-pc-desk' requires a non-releasable facility");
+    })).toThrow("Starting placed item 'home-personal-pc-desk' is outside the starting facility");
   });
 
   it('requires one fixed o000 founder workstation in the starting layout', () => {
@@ -122,8 +121,10 @@ describe('createGameContent', () => {
 
   it('rejects a research unlock that points at an unknown model block', () => {
     const researchCatalog = createResearchCatalog([
+      ...Object.values(INITIAL_GAME_CONTENT.researchCatalog.definitionsById),
       {
         id: 'broken-unlock',
+        label: '잘못된 해금 연구',
         costContentId: 'research/tutorial-basic',
         requiredResearchPoints: 1,
         prerequisiteIds: [],
@@ -155,6 +156,30 @@ describe('createGameContent', () => {
     })).toThrow("Missing label for facility 'home'");
   });
 
+  it('requires exactly one singularity ending completion effect in assembled game content', () => {
+    const definitions = Object.values(INITIAL_GAME_CONTENT.researchCatalog.definitionsById);
+    const withoutEnding = createResearchCatalog(definitions.map((definition) => (
+      definition.completionEffect === undefined
+        ? definition
+        : { ...definition, completionEffect: undefined }
+    )), INITIAL_COST_CATALOG);
+    const ending = definitions.find((definition) => definition.completionEffect?.ending === 'singularity')!;
+    const withDuplicateEnding = {
+      ...INITIAL_GAME_CONTENT.researchCatalog,
+      definitionsById: {
+        ...INITIAL_GAME_CONTENT.researchCatalog.definitionsById,
+        'duplicate-ending': { ...ending, id: 'duplicate-ending', label: '중복 엔딩 연구' },
+      },
+    };
+
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: withoutEnding })).toThrow(
+      "Game content must define exactly one 'singularity' research completion effect.",
+    );
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: withDuplicateEnding })).toThrow(
+      "Game content must define exactly one 'singularity' research completion effect.",
+    );
+  });
+
   it('requires a background gradient for every production facility', () => {
     const facilities = {
       ...INITIAL_GAME_CONTENT.facilityCatalog,
@@ -176,8 +201,10 @@ describe('createGameContent', () => {
 
   it('rejects a research enhancement that is absent from its model block data', () => {
     const researchCatalog = createResearchCatalog([
+      ...Object.values(INITIAL_GAME_CONTENT.researchCatalog.definitionsById),
       {
         id: 'broken-enhancement',
+        label: '잘못된 강화 연구',
         costContentId: 'research/tutorial-basic',
         requiredResearchPoints: 1,
         prerequisiteIds: [],
@@ -194,9 +221,61 @@ describe('createGameContent', () => {
     );
   });
 
+  it('rejects duplicate model unlock and enhancement rewards across the research graph', () => {
+    const definitions = Object.values(INITIAL_GAME_CONTENT.researchCatalog.definitionsById);
+    const duplicateUnlock = createResearchCatalog(definitions.map((definition) => (
+      definition.id === 'data-foundations'
+        ? { ...definition, rewards: [...definition.rewards, { type: 'unlock-content' as const, contentId: 'model-block/starter-input' }] }
+        : definition
+    )), INITIAL_COST_CATALOG);
+    const duplicateEnhancement = createResearchCatalog(definitions.map((definition) => (
+      definition.id === 'data-foundations'
+        ? {
+          ...definition,
+          rewards: [...definition.rewards, {
+            type: 'enhance-content' as const,
+            contentId: 'model-block/starter-input',
+            enhancementId: 'starter-input-refinement',
+          }],
+        }
+        : definition
+    )), INITIAL_COST_CATALOG);
+
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: duplicateUnlock })).toThrow(
+      "Duplicate model unlock reward 'model-block/starter-input'",
+    );
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: duplicateEnhancement })).toThrow(
+      "Duplicate model enhancement reward 'model-block/starter-input:starter-input-refinement'",
+    );
+  });
+
+  it('rejects model blocks and declared enhancements that cannot be reached through research', () => {
+    const definitions = Object.values(INITIAL_GAME_CONTENT.researchCatalog.definitionsById);
+    const missingUnlock = createResearchCatalog(definitions.map((definition) => (
+      definition.id === 'compact-representation' ? { ...definition, rewards: [] } : definition
+    )), INITIAL_COST_CATALOG);
+    const orphanEnhancement = createResearchCatalog(definitions.map((definition) => (
+      definition.id === 'starter-input-refinement' ? { ...definition, rewards: [] } : definition
+    )), INITIAL_COST_CATALOG);
+    const enhancementBeforeUnlock = createResearchCatalog(definitions.map((definition) => (
+      definition.id === 'starter-input-refinement' ? { ...definition, prerequisiteIds: [] } : definition
+    )), INITIAL_COST_CATALOG);
+
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: missingUnlock })).toThrow(
+      "Missing model unlock reward 'model-block/compact-embedding'",
+    );
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: orphanEnhancement })).toThrow(
+      "Missing model enhancement reward 'model-block/starter-input:starter-input-refinement'",
+    );
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, researchCatalog: enhancementBeforeUnlock })).toThrow(
+      "Model enhancement precedes unlock 'model-block/starter-input:starter-input-refinement'",
+    );
+  });
+
   it('accepts company-wide permanent rewards without treating them as model references', () => {
-    const researchCatalog = createResearchCatalog([INITIAL_GAME_CONTENT.researchCatalog.definitionsById['tutorial-basic']!, {
+    const researchCatalog = createResearchCatalog([...Object.values(INITIAL_GAME_CONTENT.researchCatalog.definitionsById), {
       id: 'company-upgrade',
+      label: '회사 업그레이드',
       costContentId: 'research/tutorial-basic',
       requiredResearchPoints: 1,
       prerequisiteIds: [],
@@ -221,6 +300,26 @@ describe('createGameContent', () => {
 
     expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, demandEventCatalog })).toThrow(
       `Unknown demand event appearance '${first.id}:missing-profile'`,
+    );
+  });
+
+  it('rejects a customer review author whose appearance is absent from workforce content', () => {
+    const customerSocialReviewCatalog = {
+      ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog,
+      reviews: {
+        ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.reviews,
+        answer: {
+          ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.reviews.answer,
+          author: {
+            ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.reviews.answer.author,
+            appearanceProfileId: 'missing-profile',
+          },
+        },
+      },
+    };
+
+    expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, customerSocialReviewCatalog })).toThrow(
+      "Unknown customer social review appearance 'answer:missing-profile'",
     );
   });
 });

@@ -56,12 +56,17 @@ describe('monitor meta runtime package', () => {
     });
   });
 
-  it('selects all live/black views for one resolution and keeps the title-room identity exact', () => {
+  it('preloads only title and ending frames for one resolution and keeps the title-room identity exact', () => {
     const runtimePackage = parseMonitorMetaPackage(JSON.parse(manifestRaw) as unknown);
     const plan = createMonitorMetaPreloadPlan(runtimePackage, '2x');
     const titleAsset = getMonitorRoomAsset('2x');
 
-    expect(plan.images).toHaveLength(6);
+    expect(plan.images.map(({ viewId, state }) => `${viewId}/${state}`)).toEqual([
+      'monitor-close/live',
+      'monitor-mid/live',
+      'room-wide/live',
+      'room-wide/black',
+    ]);
     expect(plan.images.every((image) => image.resolution === '2x' && image.displayScale === 0.5)).toBe(true);
     expect(plan.titleRoom).toMatchObject({
       key: titleAsset.textureKey,

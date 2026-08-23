@@ -1,10 +1,11 @@
 import { attemptCashExpense, CashChangeReason, type CashState } from './Cash';
 import type { CostCatalog } from './CostCatalog';
-import type { GameDate } from './GameTime';
+import { GAME_HOURS_PER_DAY, type GameDate } from './GameTime';
 
 export const PROMOTION_CAMPAIGN_DURATION_DAYS = 7;
-export const PROMOTION_CAMPAIGN_BILLING_INTERVAL_GAME_HOURS = 24;
+export const PROMOTION_CAMPAIGN_BILLING_INTERVAL_GAME_HOURS = GAME_HOURS_PER_DAY;
 export const PROMOTION_CAMPAIGN_DURATION_GAME_HOURS = PROMOTION_CAMPAIGN_DURATION_DAYS * PROMOTION_CAMPAIGN_BILLING_INTERVAL_GAME_HOURS;
+export const NO_ACTIVE_CAMPAIGN_PROMOTION_BONUS = 0;
 
 export interface PromotionCampaignDefinition {
   readonly id: string;
@@ -123,7 +124,9 @@ export function cancelPromotionCampaign(state: PromotionCampaignState): CancelPr
 }
 
 export function getCampaignPromotionBonus(state: PromotionCampaignState, catalog: PromotionCampaignCatalog): number {
-  return state.activeCampaign === null ? 0 : getActiveDefinition(state, catalog).promotionBonus;
+  return state.activeCampaign === null
+    ? NO_ACTIVE_CAMPAIGN_PROMOTION_BONUS
+    : getActiveDefinition(state, catalog).promotionBonus;
 }
 
 function getActiveDefinition(state: PromotionCampaignState, catalog: PromotionCampaignCatalog): PromotionCampaignDefinition {

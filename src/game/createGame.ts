@@ -20,6 +20,7 @@ export function createGame(parent: string, options: CreateGameOptions = {}): Pha
     width: renderQuality.backbufferWidth,
     height: renderQuality.backbufferHeight,
     backgroundColor: '#17212b',
+    disableContextMenu: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,

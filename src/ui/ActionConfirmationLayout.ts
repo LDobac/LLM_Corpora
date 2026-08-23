@@ -18,7 +18,6 @@ export function createActionConfirmationLayout(
   centerY: number,
   width: number,
   height: number,
-  contractRisk: boolean,
 ): ActionConfirmationLayout {
   const left = centerX - width / 2;
   const top = centerY - height / 2;
@@ -38,7 +37,7 @@ export function createActionConfirmationLayout(
     divider: {
       startX: titleX,
       endX: left + width - 24,
-      y: top + (contractRisk ? 86 : 66),
+      y: top + 66,
     },
   };
 }

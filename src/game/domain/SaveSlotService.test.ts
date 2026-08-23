@@ -94,6 +94,29 @@ describe('save slots', () => {
     });
   });
 
+  it('reloads a pending bankruptcy so the player can make the recovery decision', async () => {
+    const pending = {
+      ...createInitialGameState(),
+      status: 'bankruptcy-pending' as const,
+      economy: {
+        ...createInitialGameState().economy,
+        bankruptcy: {
+          reason: 'monthly-upkeep' as const,
+          date: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const },
+          amountDue: 2_500,
+        },
+      },
+    };
+    const repository = new InMemorySaveRepository();
+    await repository.saveSlot('slot-1', pending, 1000);
+
+    expect(await loadGameFromSlot(repository, 'slot-1')).toEqual({
+      ok: true,
+      state: pending,
+      lastSavedAt: 1000,
+    });
+  });
+
   it('reloads an ending only for its presentation flow but never resumes completed or bankrupt slots', async () => {
     const repository = new InMemorySaveRepository();
     await repository.saveSlot('slot-1', { ...createInitialGameState(), status: 'ending', endReason: 'singularity' }, 1000);

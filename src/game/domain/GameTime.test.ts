@@ -1,16 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addGameDays,
+  addGameHours,
   advanceGameTime,
   createInitialGameTime,
+  DEFAULT_RUNNING_GAME_SPEED,
   executeGameTimeCommand,
+  GAME_HOURS_PER_DAY,
+  GAME_HOURS_PER_SIMULATION_TICK,
   getCurrentGameDateTime,
+  getGameDateOrdinal,
+  getGameDateTimeOrdinalHours,
+  getGameWeekday,
   getNextMonthlyUpkeepDate,
+  isFirstFriday,
   isLeapYear,
 } from './GameTime';
 
 describe('game time commands', () => {
   it('starts at one-times speed and remembers each selected running speed while paused', () => {
     const time = createInitialGameTime();
+
+    expect(DEFAULT_RUNNING_GAME_SPEED).toBe(1);
 
     expect(executeGameTimeCommand(time, { type: 'time/pause' })).toEqual({
       speed: 0,
@@ -84,7 +95,7 @@ describe('advanceGameTime', () => {
     expect(result.time).toEqual({
       speed: 1,
       lastRunningSpeed: 1,
-      elapsedGameHours: 24,
+      elapsedGameHours: GAME_HOURS_PER_DAY,
       elapsedGameHourProgressNanoseconds: 0,
     });
     expect(getCurrentGameDateTime(result.time)).toEqual({
@@ -94,7 +105,12 @@ describe('advanceGameTime', () => {
       hour: 0,
       weekday: 'sunday',
     });
-    expect(result.events.filter((event) => event.type === 'simulation-tick')).toHaveLength(24);
+    expect(result.events.filter((event) => event.type === 'simulation-tick')).toHaveLength(
+      GAME_HOURS_PER_DAY / GAME_HOURS_PER_SIMULATION_TICK,
+    );
+    expect(result.events.find((event) => event.type === 'simulation-tick')).toMatchObject({
+      elapsedGameHours: GAME_HOURS_PER_SIMULATION_TICK,
+    });
     expect(result.events).toContainEqual({
       type: 'day-passed',
       date: { year: 2026, month: 1, day: 4, weekday: 'sunday' },
@@ -202,10 +218,45 @@ describe('advanceGameTime', () => {
 });
 
 describe('fixed game calendar', () => {
+  it('shares date arithmetic and first-Friday classification across domain systems', () => {
+    const januaryEnd = { year: 2028, month: 1, day: 31, weekday: 'monday' } as const;
+
+    expect(addGameDays(januaryEnd, 1)).toEqual({
+      year: 2028,
+      month: 2,
+      day: 1,
+      weekday: 'tuesday',
+    });
+    expect(addGameDays({ year: 2028, month: 3, day: 1, weekday: 'wednesday' }, -1)).toEqual({
+      year: 2028,
+      month: 2,
+      day: 29,
+      weekday: 'tuesday',
+    });
+    expect(addGameHours({ ...januaryEnd, hour: 23 }, 2)).toEqual({
+      year: 2028,
+      month: 2,
+      day: 1,
+      weekday: 'tuesday',
+      hour: 1,
+    });
+    expect(isFirstFriday({ year: 2026, month: 2, day: 6, weekday: 'friday' })).toBe(true);
+    expect(isFirstFriday({ year: 2026, month: 2, day: 13, weekday: 'friday' })).toBe(false);
+  });
+
   it('uses Gregorian leap-year rules without the browser date or timezone', () => {
     expect(isLeapYear(2024)).toBe(true);
     expect(isLeapYear(2100)).toBe(false);
     expect(isLeapYear(2000)).toBe(true);
+  });
+
+  it('provides one shared Gregorian ordering and weekday rule for calendar projections', () => {
+    expect(getGameWeekday(2026, 1, 3)).toBe('saturday');
+    expect(getGameWeekday(2028, 2, 29)).toBe('tuesday');
+    expect(getGameDateOrdinal({ year: 2026, month: 2, day: 1 }))
+      .toBe(getGameDateOrdinal({ year: 2026, month: 1, day: 31 }) + 1);
+    expect(getGameDateTimeOrdinalHours({ year: 2026, month: 2, day: 1, hour: 0 }))
+      .toBe(getGameDateTimeOrdinalHours({ year: 2026, month: 1, day: 31, hour: 23 }) + 1);
   });
 
   it('transitions through real month, leap-year, and century-year boundaries', () => {
@@ -213,7 +264,7 @@ describe('fixed game calendar', () => {
       getCurrentGameDateTime({
         speed: 0,
         lastRunningSpeed: 1,
-        elapsedGameHours: 28 * 24,
+        elapsedGameHours: 28 * GAME_HOURS_PER_DAY,
         elapsedGameHourProgressNanoseconds: 0,
       }),
     ).toMatchObject({
@@ -226,7 +277,7 @@ describe('fixed game calendar', () => {
       getCurrentGameDateTime({
         speed: 0,
         lastRunningSpeed: 1,
-        elapsedGameHours: 29 * 24,
+        elapsedGameHours: 29 * GAME_HOURS_PER_DAY,
         elapsedGameHourProgressNanoseconds: 0,
       }),
     ).toMatchObject({
@@ -239,7 +290,7 @@ describe('fixed game calendar', () => {
       getCurrentGameDateTime({
         speed: 0,
         lastRunningSpeed: 1,
-        elapsedGameHours: 787 * 24,
+        elapsedGameHours: 787 * GAME_HOURS_PER_DAY,
         elapsedGameHourProgressNanoseconds: 0,
       }),
     ).toMatchObject({
@@ -252,7 +303,7 @@ describe('fixed game calendar', () => {
       getCurrentGameDateTime({
         speed: 0,
         lastRunningSpeed: 1,
-        elapsedGameHours: 788 * 24,
+        elapsedGameHours: 788 * GAME_HOURS_PER_DAY,
         elapsedGameHourProgressNanoseconds: 0,
       }),
     ).toMatchObject({
@@ -265,7 +316,7 @@ describe('fixed game calendar', () => {
       getCurrentGameDateTime({
         speed: 0,
         lastRunningSpeed: 1,
-        elapsedGameHours: 27_084 * 24,
+        elapsedGameHours: 27_084 * GAME_HOURS_PER_DAY,
         elapsedGameHourProgressNanoseconds: 0,
       }),
     ).toMatchObject({
@@ -278,7 +329,7 @@ describe('fixed game calendar', () => {
       getCurrentGameDateTime({
         speed: 0,
         lastRunningSpeed: 1,
-        elapsedGameHours: 27_085 * 24,
+        elapsedGameHours: 27_085 * GAME_HOURS_PER_DAY,
         elapsedGameHourProgressNanoseconds: 0,
       }),
     ).toMatchObject({

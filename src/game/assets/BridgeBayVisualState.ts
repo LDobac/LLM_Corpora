@@ -11,7 +11,11 @@ export interface BridgeBaySeatAssignmentProjection {
 }
 
 export function createBridgeBaySeatAssignmentProjections(
-  placedItems: readonly { readonly itemId: string; readonly visualKey: string }[],
+  placedItems: readonly {
+    readonly itemId: string;
+    readonly visualKey: string;
+    readonly workforceEffect?: { readonly type: 'research-seat' | 'research-bonus' };
+  }[],
   researchers: readonly { readonly id: string; readonly assignment: { readonly seatItemId: string } | null }[],
 ): readonly BridgeBaySeatAssignmentProjection[] {
   const researcherBySeatId = new Map<string, string>();
@@ -23,7 +27,7 @@ export function createBridgeBaySeatAssignmentProjections(
     researcherBySeatId.set(researcher.assignment.seatItemId, researcher.id);
   }
   return placedItems
-    .filter((item) => item.visualKey === 'research-seat')
+    .filter((item) => item.workforceEffect?.type === 'research-seat')
     .map((item) => ({
       seatItemId: item.itemId,
       assignedResearcherId: researcherBySeatId.get(item.itemId) ?? null,

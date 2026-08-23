@@ -1,19 +1,20 @@
 const BOTTOM_REVEAL_PADDING = 16;
-const EMPTY_STATE_MESSAGE_HEIGHT = 24;
-const STAFF_CANDIDATE_COLUMN_COUNT = 3;
-const STAFF_CANDIDATE_COLUMN_GAP = 16;
-const STAFF_CANDIDATE_CARD_HEIGHT = 88;
-const STAFF_CANDIDATE_ROW_PITCH = 104;
-const STAFF_RESEARCHER_ROW_PITCH = 98;
-const STAFF_RESEARCHER_ACTION_GAP = 8;
-const STAFF_RESEARCHER_ACTION_RIGHT_INSET = 10;
-const STAFF_RESEARCHER_MOVE_ACTION_WIDTH = 72;
-const STAFF_RESEARCHER_DISMISS_ACTION_WIDTH = 72;
 
 export const MANAGEMENT_CONTENT_ORIGIN_X = 56;
 export const SYSTEM_WORKSPACE_CONTENT_INSET = 18;
-export const BOTTOM_WORKSPACE_HEADER_HEIGHT = 40;
 export const DEFAULT_SYSTEM_WORKSPACE_HEADER_HEIGHT = 64;
+export const SYSTEM_WORKSPACE_COLUMN_GAP = 16;
+export const FACILITY_WORKSPACE_MIN_COLUMN_WIDTH = 360;
+export const CAMPAIGN_WORKSPACE_MIN_COLUMN_WIDTH = 320;
+
+const CAMPAIGN_WORKSPACE_LAYOUT = {
+  maximumColumns: 2,
+  activeCardHeight: 62,
+  catalogTitleTopOffset: 80,
+  cardsTopOffset: 110,
+  rowPitch: 106,
+  cardHeight: 90,
+} as const;
 
 const DEFAULT_SYSTEM_WORKSPACE_HEADER_LAYOUT = {
   headerHeight: DEFAULT_SYSTEM_WORKSPACE_HEADER_HEIGHT,
@@ -34,23 +35,8 @@ const MODEL_SYSTEM_WORKSPACE_HEADER_LAYOUT = {
   showContextBand: false,
 } as const;
 
-const BOTTOM_SYSTEM_WORKSPACE_HEADER_LAYOUT = {
-  headerHeight: BOTTOM_WORKSPACE_HEADER_HEIGHT,
-  iconTileTopInset: 8,
-  iconTileSize: 23,
-  iconTileRadius: 6,
-  iconSize: 12,
-  titleLeftInset: 53,
-  titleTopInset: 13,
-  titleFontSize: 10.5,
-  closeCenterTopInset: 20,
-  closeButtonSize: 28,
-  showContextBand: false,
-} as const;
-
 export function getSystemWorkspaceHeaderLayout(menu: string) {
-  if (menu === 'facility') return BOTTOM_SYSTEM_WORKSPACE_HEADER_LAYOUT;
-  if (menu === 'model') return MODEL_SYSTEM_WORKSPACE_HEADER_LAYOUT;
+  if (menu === 'model' || menu === 'facility') return MODEL_SYSTEM_WORKSPACE_HEADER_LAYOUT;
   return DEFAULT_SYSTEM_WORKSPACE_HEADER_LAYOUT;
 }
 
@@ -74,7 +60,7 @@ export function getSystemWorkspaceInnerLayout(workspace: SystemWorkspaceHorizont
 export function getSystemWorkspaceContentGrid(
   workspaceWidth: number,
   columnCount: number,
-  columnGap = 32,
+  columnGap = SYSTEM_WORKSPACE_COLUMN_GAP,
 ) {
   const contentWidth = workspaceWidth - SYSTEM_WORKSPACE_CONTENT_INSET * 2;
   const columnWidth = (contentWidth - columnGap * (columnCount - 1)) / columnCount;
@@ -87,89 +73,86 @@ export function getSystemWorkspaceContentGrid(
   } as const;
 }
 
+export function getResponsiveWorkspaceColumnCount(
+  workspaceWidth: number,
+  maximumColumns: number,
+  minimumColumnWidth: number,
+  columnGap = SYSTEM_WORKSPACE_COLUMN_GAP,
+): number {
+  const contentWidth = workspaceWidth - SYSTEM_WORKSPACE_CONTENT_INSET * 2;
+  const fittingColumns = Math.floor((contentWidth + columnGap) / (minimumColumnWidth + columnGap));
+  return Math.max(1, Math.min(maximumColumns, fittingColumns));
+}
+
+export function createCampaignWorkspaceLayout(workspaceWidth: number, itemCount: number) {
+  const columnCount = getResponsiveWorkspaceColumnCount(
+    workspaceWidth,
+    CAMPAIGN_WORKSPACE_LAYOUT.maximumColumns,
+    CAMPAIGN_WORKSPACE_MIN_COLUMN_WIDTH,
+  );
+  const rowCount = rows(itemCount, columnCount);
+  const cardsBottom = rowCount === 0
+    ? CAMPAIGN_WORKSPACE_LAYOUT.cardsTopOffset
+    : CAMPAIGN_WORKSPACE_LAYOUT.cardsTopOffset
+      + (rowCount - 1) * CAMPAIGN_WORKSPACE_LAYOUT.rowPitch
+      + CAMPAIGN_WORKSPACE_LAYOUT.cardHeight;
+  return {
+    ...CAMPAIGN_WORKSPACE_LAYOUT,
+    columnCount,
+    rowCount,
+    contentHeight: cardsBottom + BOTTOM_REVEAL_PADDING,
+  } as const;
+}
+
+export function getCampaignActiveSummaryLayout(cardLeft: number, cardWidth: number) {
+  const actionWidth = 132;
+  const actionRight = cardLeft + cardWidth - 10;
+  const actionLeft = actionRight - actionWidth;
+  const bonusWidth = 148;
+  const bonusRight = actionLeft - 14;
+  const bonusLeft = bonusRight - bonusWidth;
+  const summaryLeft = cardLeft + 18;
+  return {
+    summary: { left: summaryLeft, width: bonusLeft - summaryLeft },
+    bonus: { left: bonusLeft, width: bonusWidth },
+    action: {
+      left: actionLeft,
+      right: actionRight,
+      centerX: actionLeft + actionWidth / 2,
+      width: actionWidth,
+    },
+  } as const;
+}
+
 export interface FacilityWorkspaceLayoutInput {
   readonly facilityTemplateCount: number;
-  readonly releasableFacilityCount: number;
-  readonly hasSelectedItem: boolean;
   readonly purchasableItemCount: number;
+  readonly columnCount: number;
 }
 
 export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInput) {
   let cursor = 0;
-  const facilityTitle = cursor;
-  cursor += 30;
-  const facilityCardsTop = cursor;
-  cursor += rows(input.facilityTemplateCount, 3) * 92 + 12;
-
-  const operatingTitle = input.releasableFacilityCount > 0 ? cursor : null;
-  const operatingCardsTop = input.releasableFacilityCount > 0 ? cursor + 30 : null;
-  if (operatingCardsTop !== null) cursor = operatingCardsTop + rows(input.releasableFacilityCount, 3) * 76 + 12;
-
-  const selectedCardTop = input.hasSelectedItem ? cursor : null;
-  if (selectedCardTop !== null) cursor += 74;
-
   const purchaseTitle = cursor;
   cursor += 30;
   const purchaseCardsTop = cursor;
-  const purchaseBottom = input.purchasableItemCount > 0
-    ? purchaseCardsTop + (rows(input.purchasableItemCount, 3) - 1) * 82 + 66
-    : purchaseCardsTop;
+  const purchaseRowCount = rows(input.purchasableItemCount, input.columnCount);
+  cursor = purchaseCardsTop
+    + (purchaseRowCount > 0 ? (purchaseRowCount - 1) * 82 + 66 : 0)
+    + 12;
+
+  const facilityTitle = cursor;
+  cursor += 30;
+  const facilityCardsTop = cursor;
+  const facilityRowCount = rows(input.facilityTemplateCount, input.columnCount);
+  const facilityBottom = facilityCardsTop
+    + (facilityRowCount > 0 ? (facilityRowCount - 1) * 92 + 76 : 0);
 
   return {
     facilityTitle,
     facilityCardsTop,
-    operatingTitle,
-    operatingCardsTop,
-    selectedCardTop,
     purchaseTitle,
     purchaseCardsTop,
-    contentHeight: purchaseBottom + BOTTOM_REVEAL_PADDING,
-  } as const;
-}
-
-export interface StaffWorkspaceLayoutInput {
-  readonly candidateCount: number;
-  readonly researcherCount: number;
-}
-
-export function createStaffWorkspaceLayout(input: StaffWorkspaceLayoutInput) {
-  const candidateRows = Math.max(1, rows(input.candidateCount, STAFF_CANDIDATE_COLUMN_COUNT));
-  const candidateCardsTop = 30;
-  const researcherTitle = candidateCardsTop + candidateRows * STAFF_CANDIDATE_ROW_PITCH + 14;
-  const researcherCardsTop = researcherTitle + 30;
-  const researcherBottom = input.researcherCount > 0
-    ? researcherCardsTop + (input.researcherCount - 1) * STAFF_RESEARCHER_ROW_PITCH + 82
-    : researcherCardsTop + 12 + EMPTY_STATE_MESSAGE_HEIGHT;
-
-  return {
-    candidateColumnCount: STAFF_CANDIDATE_COLUMN_COUNT,
-    candidateColumnGap: STAFF_CANDIDATE_COLUMN_GAP,
-    candidateRows,
-    candidateCardsTop,
-    candidateCardHeight: STAFF_CANDIDATE_CARD_HEIGHT,
-    candidateRowPitch: STAFF_CANDIDATE_ROW_PITCH,
-    researcherTitle,
-    researcherCardsTop,
-    researcherRowPitch: STAFF_RESEARCHER_ROW_PITCH,
-    contentHeight: researcherBottom + BOTTOM_REVEAL_PADDING,
-  } as const;
-}
-
-export function getStaffResearcherActionLayout(cardLeft: number, cardWidth: number) {
-  const cardRight = cardLeft + cardWidth;
-  const dismissRight = cardRight - STAFF_RESEARCHER_ACTION_RIGHT_INSET;
-  const dismissLeft = dismissRight - STAFF_RESEARCHER_DISMISS_ACTION_WIDTH;
-  const moveRight = dismissLeft - STAFF_RESEARCHER_ACTION_GAP;
-
-  return {
-    move: {
-      centerX: moveRight - STAFF_RESEARCHER_MOVE_ACTION_WIDTH / 2,
-      width: STAFF_RESEARCHER_MOVE_ACTION_WIDTH,
-    },
-    dismiss: {
-      centerX: dismissRight - STAFF_RESEARCHER_DISMISS_ACTION_WIDTH / 2,
-      width: STAFF_RESEARCHER_DISMISS_ACTION_WIDTH,
-    },
+    contentHeight: facilityBottom + BOTTOM_REVEAL_PADDING,
   } as const;
 }
 

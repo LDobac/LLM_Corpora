@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** Finance-tab tutorial progress makes prior development player settings incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v27';
+/** The 18-block and 63-research catalogs make prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v31';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

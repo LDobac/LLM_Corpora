@@ -4,6 +4,9 @@ import { getModelOperatingMetrics, type ModelOperationsCatalog } from './ModelOp
 export type ModelSlotKind = 'main';
 export type ModelBlockKind = 'main' | 'auxiliary' | 'socket-enhancement';
 
+export const MODEL_MAIN_SLOT_COUNT = 3;
+export const MODEL_MAIN_BLOCK_SOCKET_SIDES = ['top', 'bottom'] as const;
+
 export interface ModelBlockStats {
   readonly quality: number;
   readonly hallucinationRate: number;
@@ -21,6 +24,15 @@ export interface ModelSlotDefinition {
   readonly id: string;
   readonly kind: ModelSlotKind;
   readonly label: string;
+  readonly presentation: {
+    /** Stable ordering for graph flow, independent of the slot id or declaration order. */
+    readonly displayOrder: number;
+    readonly accentColor: number;
+    readonly node: ModelCanvasPosition & {
+      readonly width: number;
+      readonly height: number;
+    };
+  };
 }
 
 /** The two definitions on a main block are rendered as its top and bottom sub-block ports. */
@@ -34,6 +46,10 @@ export interface ModelBlockDefinition {
   readonly id: string;
   readonly contentId: string;
   readonly label: string;
+  /** Short player-facing explanation of the block's gameplay role and tradeoffs. */
+  readonly roleDescription: string;
+  /** Plain-language explanation of the real technical concept represented by the block. */
+  readonly technicalDescription: string;
   readonly visualKey: string;
   readonly kind: ModelBlockKind;
   /** Main blocks name their fixed slot; auxiliary blocks name compatible main slots. */
@@ -89,10 +105,7 @@ export interface ModelGraphState {
   readonly service: ModelConfiguration | null;
 }
 
-export interface ModelMainSlotDisplay {
-  readonly id: string;
-  readonly kind: 'main';
-  readonly label: string;
+export interface ModelMainSlotDisplay extends ModelSlotDefinition {
   readonly blockId: string | null;
   readonly compatibleBlockIds: readonly string[];
 }
@@ -123,14 +136,18 @@ export interface ModelConfigurationDisplay {
   readonly performance: ModelPerformanceDisplay;
 }
 
+export interface ModelAvailableBlockDisplay extends ModelBlockDefinition {
+  readonly isInstalled: boolean;
+  readonly placementPreview: ModelBlockPlacementPreview | null;
+  /** Main blocks receive their sole compatible slot; non-main blocks receive null. */
+  readonly mainSlot: ModelSlotDefinition | null;
+}
+
 export interface ModelGraphDisplay {
   readonly editing: ModelConfigurationDisplay;
   readonly service: ModelConfigurationDisplay | null;
   readonly apply: ModelApplyDisplay;
-  readonly availableBlocks: readonly (ModelBlockDefinition & {
-    readonly isInstalled: boolean;
-    readonly placementPreview: ModelBlockPlacementPreview | null;
-  })[];
+  readonly availableBlocks: readonly ModelAvailableBlockDisplay[];
 }
 
 export type ModelApplyDisabledReason = 'model-graph-incomplete' | 'model-unchanged';
@@ -158,12 +175,25 @@ export function createModelBlockCatalog(input: {
   readonly blocks: readonly ModelBlockDefinition[];
 }): ModelBlockCatalog {
   const slotsById: Record<string, ModelSlotDefinition> = {};
+  const slotDisplayOrders = new Set<number>();
   for (const slot of input.slots) {
     if (slot.id.trim() === '' || slot.label.trim() === '' || slot.kind !== 'main' || slotsById[slot.id] !== undefined) throw new Error(`Invalid or duplicate model slot '${slot.id}'.`);
-    slotsById[slot.id] = Object.freeze({ ...slot });
+    if (!isValidModelSlotPresentation(slot.presentation) || slotDisplayOrders.has(slot.presentation.displayOrder)) {
+      throw new Error(`Invalid model slot presentation '${slot.id}'.`);
+    }
+    slotsById[slot.id] = Object.freeze({
+      ...slot,
+      presentation: Object.freeze({
+        ...slot.presentation,
+        node: Object.freeze({ ...slot.presentation.node }),
+      }),
+    });
+    slotDisplayOrders.add(slot.presentation.displayOrder);
   }
-  const mainSlotIds = Object.keys(slotsById);
-  if (mainSlotIds.length !== 3) throw new Error('A model graph requires exactly three main slots.');
+  const mainSlotIds = Object.values(slotsById)
+    .sort((left, right) => left.presentation.displayOrder - right.presentation.displayOrder)
+    .map((slot) => slot.id);
+  if (mainSlotIds.length !== MODEL_MAIN_SLOT_COUNT) throw new Error('A model graph requires exactly three main slots.');
 
   const blocksById: Record<string, ModelBlockDefinition> = {};
   const contentIds = new Set<string>();
@@ -171,14 +201,17 @@ export function createModelBlockCatalog(input: {
   const declaredMainBlockIds = new Set(input.blocks.filter((block) => block.kind === 'main').map((block) => block.id));
   for (const block of input.blocks) {
     if (block.id.trim() === '' || block.contentId.trim() === '' || block.label.trim() === '' || block.visualKey.trim() === '' || blocksById[block.id] !== undefined || contentIds.has(block.contentId)) throw new Error(`Invalid or duplicate model block '${block.id}'.`);
+    if (block.roleDescription.trim() === '' || block.technicalDescription.trim() === '') throw new Error(`Invalid model block descriptions '${block.id}'.`);
     const validCompatibleSlots = block.kind === 'socket-enhancement'
       ? block.compatibleSlotIds.length === 0
-      : block.compatibleSlotIds.length > 0 && block.compatibleSlotIds.every((slotId) => slotsById[slotId]?.kind === 'main');
+      : block.compatibleSlotIds.length > 0
+        && (block.kind !== 'main' || block.compatibleSlotIds.length === 1)
+        && block.compatibleSlotIds.every((slotId) => slotsById[slotId]?.kind === 'main');
     if (!validCompatibleSlots) throw new Error(`Invalid model block compatibility '${block.id}'.`);
     if (block.compatibleParentBlockIds?.some((id) => id === block.id || !declaredBlockIds.has(id) || !declaredMainBlockIds.has(id))) throw new Error(`Invalid model block parent compatibility '${block.id}'.`);
     validateStats(block);
     const sockets = block.sockets ?? [];
-    if (block.kind === 'main' && sockets.length !== 2) throw new Error(`A main model block requires exactly two sockets '${block.id}'.`);
+    if (block.kind === 'main' && sockets.length !== MODEL_MAIN_BLOCK_SOCKET_SIDES.length) throw new Error(`A main model block requires exactly two sockets '${block.id}'.`);
     if (block.kind !== 'main' && sockets.length > 0) throw new Error(`Only main model blocks can own sockets '${block.id}'.`);
     if (new Set(sockets.map((socket) => socket.id)).size !== sockets.length || sockets.some((socket) => socket.id.trim() === '' || socket.label.trim() === '' || socket.compatibleEnhancementBlockIds.length === 0 || socket.compatibleEnhancementBlockIds.some((id) => input.blocks.find((item) => item.id === id)?.kind !== 'socket-enhancement'))) throw new Error(`Invalid model socket '${block.id}'.`);
     blocksById[block.id] = Object.freeze({
@@ -198,7 +231,112 @@ export function createModelGraphState(): ModelGraphState {
   return { editing: emptyConfiguration(), service: null };
 }
 
+/** Rejects malformed persisted graph references before commands or presentation can hide them. */
+export function assertValidModelGraphState(state: ModelGraphState, catalog: ModelBlockCatalog): void {
+  assertValidModelConfiguration(state.editing, catalog);
+  if (state.service !== null) assertValidModelConfiguration(state.service, catalog);
+}
+
+function assertValidModelConfiguration(
+  configuration: ModelConfiguration,
+  catalog: ModelBlockCatalog,
+): void {
+  const installedSlotIds = new Set<string>();
+  const installedBlockIds = new Set<string>();
+  for (const installation of configuration.installations) {
+    const slot = catalog.slotsById[installation.slotId];
+    const block = catalog.blocksById[installation.blockId];
+    if (slot === undefined
+      || block === undefined
+      || block.kind !== 'main'
+      || !block.compatibleSlotIds.includes(slot.id)
+      || installedSlotIds.has(slot.id)
+      || installedBlockIds.has(block.id)) {
+      throw new Error(`Invalid model installation '${installation.slotId}:${installation.blockId}'.`);
+    }
+    installedSlotIds.add(slot.id);
+    installedBlockIds.add(block.id);
+  }
+
+  const nodesById = new Map<string, ModelSubBlockNode>();
+  for (const node of configuration.subBlocks) {
+    const block = catalog.blocksById[node.blockId];
+    if (node.nodeId.trim() === ''
+      || block === undefined
+      || block.kind === 'main'
+      || !isFinitePosition(node.position)
+      || nodesById.has(node.nodeId)
+      || installedBlockIds.has(node.blockId)) {
+      throw new Error(`Invalid model sub-block '${node.nodeId}:${node.blockId}'.`);
+    }
+    nodesById.set(node.nodeId, node);
+    installedBlockIds.add(node.blockId);
+  }
+
+  const connectedNodeIds = new Set<string>();
+  const occupiedPorts = new Set<string>();
+  for (const connection of configuration.subConnections) {
+    const node = nodesById.get(connection.nodeId);
+    const subBlock = node === undefined ? undefined : catalog.blocksById[node.blockId];
+    const mainInstallation = configuration.installations.find((item) => item.slotId === connection.mainSlotId);
+    const mainBlock = mainInstallation === undefined ? undefined : catalog.blocksById[mainInstallation.blockId];
+    const socket = mainBlock?.sockets?.find((candidate) => candidate.id === connection.portId);
+    const portKey = `${connection.mainSlotId}:${connection.portId}`;
+    if (node === undefined
+      || subBlock === undefined
+      || mainBlock === undefined
+      || socket === undefined
+      || connectedNodeIds.has(connection.nodeId)
+      || occupiedPorts.has(portKey)
+      || !isSubBlockCompatibleWithPort(subBlock, mainBlock, connection.mainSlotId, socket)) {
+      throw new Error(`Invalid model sub-block connection '${connection.nodeId}:${connection.mainSlotId}:${connection.portId}'.`);
+    }
+    connectedNodeIds.add(connection.nodeId);
+    occupiedPorts.add(portKey);
+  }
+
+  const blocksByContentId = new Map(
+    Object.values(catalog.blocksById).map((block) => [block.contentId, block]),
+  );
+  for (const [contentId, enhancementIds] of Object.entries(configuration.enhancementSnapshotByContentId)) {
+    const block = blocksByContentId.get(contentId);
+    const invalidEnhancementId = enhancementIds.find((enhancementId) => (
+      block?.enhancementStatsById?.[enhancementId] === undefined
+    ));
+    if (block === undefined
+      || new Set(enhancementIds).size !== enhancementIds.length
+      || invalidEnhancementId !== undefined) {
+      throw new Error(`Invalid model enhancement snapshot '${contentId}:${invalidEnhancementId ?? ''}'.`);
+    }
+  }
+}
+
+function isValidModelSlotPresentation(presentation: ModelSlotDefinition['presentation']): boolean {
+  return Number.isInteger(presentation.displayOrder)
+    && presentation.displayOrder >= 0
+    && Number.isInteger(presentation.accentColor)
+    && presentation.accentColor >= 0
+    && presentation.accentColor <= 0xffffff
+    && Number.isFinite(presentation.node.x)
+    && Number.isFinite(presentation.node.y)
+    && Number.isFinite(presentation.node.width)
+    && presentation.node.width > 0
+    && Number.isFinite(presentation.node.height)
+    && presentation.node.height > 0;
+}
+
+function getCompatibleMainSlot(
+  block: ModelBlockDefinition,
+  catalog: ModelBlockCatalog,
+): ModelSlotDefinition | null {
+  if (block.kind !== 'main') return null;
+  const slot = catalog.slotsById[block.compatibleSlotIds[0]!];
+  if (slot === undefined) throw new Error(`Missing compatible model slot '${block.id}'.`);
+  return slot;
+}
+
 export function getModelGraphDisplay(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, modelOperations: ModelOperationsCatalog): ModelGraphDisplay {
+  assertValidModelGraphState(state, catalog);
   const editing = toConfigurationDisplay(state.editing, catalog, research.enhancementsByContentId, modelOperations);
   const service = state.service === null
     ? null
@@ -209,6 +347,7 @@ export function getModelGraphDisplay(state: ModelGraphState, research: ResearchS
       ...block,
       isInstalled: isBlockInstalled(state.editing, block.id),
       placementPreview: createModelBlockPlacementPreview(state.editing, editing, catalog, research.enhancementsByContentId, modelOperations, block),
+      mainSlot: getCompatibleMainSlot(block, catalog),
     }));
   return {
     editing,
@@ -237,6 +376,7 @@ function createModelBlockPlacementPreview(
 
 /** The only model performance that customer simulation may consume. */
 export function getServiceModelPerformance(state: ModelGraphState, catalog: ModelBlockCatalog): ModelBlockStats | null {
+  assertValidModelGraphState(state, catalog);
   return state.service === null ? null : getConfigurationPerformance(state.service, catalog, state.service.enhancementSnapshotByContentId);
 }
 
@@ -262,6 +402,7 @@ export function getMaximumResearchModelPerformance(catalog: ModelBlockCatalog, r
 }
 
 export function placeModelBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly blockId: string; readonly slotId: string }): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   const block = catalog.blocksById[command.blockId];
   const slot = catalog.slotsById[command.slotId];
   if (block === undefined || slot === undefined) return reject(state, 'unknown-model-block-or-slot');
@@ -275,6 +416,7 @@ export function placeModelBlock(state: ModelGraphState, research: ResearchState,
 }
 
 export function addModelSubBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly blockId: string; readonly position: ModelCanvasPosition }): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   const block = catalog.blocksById[command.blockId];
   if (block === undefined) return reject(state, 'unknown-model-block');
   if (!research.unlockedContentIds.includes(block.contentId)) return reject(state, 'model-block-not-unlocked');
@@ -291,7 +433,8 @@ export function addModelSubBlock(state: ModelGraphState, research: ResearchState
   };
 }
 
-export function moveModelSubBlock(state: ModelGraphState, command: { readonly nodeId: string; readonly position: ModelCanvasPosition }): ModelGraphResult {
+export function moveModelSubBlock(state: ModelGraphState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly position: ModelCanvasPosition }): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   if (!isFinitePosition(command.position)) return reject(state, 'invalid-model-node-position');
   if (!state.editing.subBlocks.some((node) => node.nodeId === command.nodeId)) return reject(state, 'unknown-model-node');
   return {
@@ -307,6 +450,7 @@ export function moveModelSubBlock(state: ModelGraphState, command: { readonly no
 }
 
 export function connectModelSubBlock(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog, command: { readonly nodeId: string; readonly mainSlotId: string; readonly portId: string }): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   const node = state.editing.subBlocks.find((candidate) => candidate.nodeId === command.nodeId);
   const subBlock = node === undefined ? undefined : catalog.blocksById[node.blockId];
   const mainBlock = getInstalledMainBlock(state.editing, catalog, command.mainSlotId);
@@ -326,6 +470,7 @@ export function connectModelSubBlock(state: ModelGraphState, research: ResearchS
 }
 
 export function removeModelBlock(state: ModelGraphState, catalog: ModelBlockCatalog, command: { readonly slotId: string }): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   if (catalog.slotsById[command.slotId] === undefined) return reject(state, 'unknown-model-slot');
   if (!state.editing.installations.some((installation) => installation.slotId === command.slotId)) return reject(state, 'model-slot-empty');
   return {
@@ -341,7 +486,8 @@ export function removeModelBlock(state: ModelGraphState, catalog: ModelBlockCata
   };
 }
 
-export function removeModelSubBlock(state: ModelGraphState, command: { readonly nodeId: string }): ModelGraphResult {
+export function removeModelSubBlock(state: ModelGraphState, catalog: ModelBlockCatalog, command: { readonly nodeId: string }): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   if (!state.editing.subBlocks.some((node) => node.nodeId === command.nodeId)) return reject(state, 'unknown-model-node');
   return {
     status: 'success',
@@ -357,6 +503,7 @@ export function removeModelSubBlock(state: ModelGraphState, command: { readonly 
 }
 
 export function applyEditingModel(state: ModelGraphState, research: ResearchState, catalog: ModelBlockCatalog): ModelGraphResult {
+  assertValidModelGraphState(state, catalog);
   if (!catalog.mainSlotIds.every((slotId) => state.editing.installations.some((installation) => installation.slotId === slotId))) return reject(state, 'model-graph-incomplete');
   const editingPerformance = getConfigurationPerformance(state.editing, catalog, research.enhancementsByContentId);
   const servicePerformance = state.service === null
@@ -386,10 +533,10 @@ function createModelApplyDisplay(
 }
 
 function toConfigurationDisplay(configuration: ModelConfiguration, catalog: ModelBlockCatalog, enhancements: Readonly<Record<string, readonly string[]>>, modelOperations: ModelOperationsCatalog): ModelConfigurationDisplay {
-  const slots = Object.values(catalog.slotsById).map<ModelMainSlotDisplay>((slot) => ({
-    ...slot,
-    blockId: configuration.installations.find((installation) => installation.slotId === slot.id)?.blockId ?? null,
-    compatibleBlockIds: Object.values(catalog.blocksById).filter((block) => block.kind === 'main' && block.compatibleSlotIds.includes(slot.id)).map((block) => block.id),
+  const slots = catalog.mainSlotIds.map<ModelMainSlotDisplay>((slotId) => ({
+    ...catalog.slotsById[slotId]!,
+    blockId: configuration.installations.find((installation) => installation.slotId === slotId)?.blockId ?? null,
+    compatibleBlockIds: Object.values(catalog.blocksById).filter((block) => block.kind === 'main' && block.compatibleSlotIds.includes(slotId)).map((block) => block.id),
   }));
   const ports: ModelSubBlockPortDisplay[] = [];
   for (const mainSlotId of catalog.mainSlotIds) {
@@ -401,7 +548,7 @@ function toConfigurationDisplay(configuration: ModelConfiguration, catalog: Mode
         portId: socket.id,
         mainSlotId,
         label: socket.label,
-        side: index === 0 ? 'top' : 'bottom',
+        side: MODEL_MAIN_BLOCK_SOCKET_SIDES[index]!,
         connectedNodeId: connection?.nodeId ?? null,
         compatibleBlockIds: Object.values(catalog.blocksById).filter((block) => isSubBlockCompatibleWithPort(block, mainBlock, mainSlotId, socket)).map((block) => block.id),
       });
@@ -540,7 +687,13 @@ function getMaximumUniqueSubBlockContribution(
 }
 
 function getEnhancedBlockStats(block: ModelBlockDefinition, enhancements: Readonly<Record<string, readonly string[]>>): ModelBlockStats {
-  return (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>((values, enhancementId) => addStats(values, block.enhancementStatsById?.[enhancementId] ?? zeroStats()), block.stats);
+  return (enhancements[block.contentId] ?? []).reduce<ModelBlockStats>((values, enhancementId) => {
+    const enhancementStats = block.enhancementStatsById?.[enhancementId];
+    if (enhancementStats === undefined) {
+      throw new Error(`Unknown model enhancement '${block.contentId}:${enhancementId}'.`);
+    }
+    return addStats(values, enhancementStats);
+  }, block.stats);
 }
 
 function getInstalledMainBlock(configuration: ModelConfiguration, catalog: ModelBlockCatalog, slotId: string): ModelBlockDefinition | undefined {

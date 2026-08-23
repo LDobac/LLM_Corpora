@@ -2,8 +2,8 @@ import {
   CashChangeReason,
   type DailyCashSummary,
 } from '../game/domain/Cash';
+import type { MonthlyScheduledPayment } from '../game/domain/Economy';
 import type { GameDate } from '../game/domain/GameTime';
-import type { MonthlyUpkeep } from '../game/domain/Economy';
 
 export interface CashStatusInteractionState {
   readonly baseHovered: boolean;
@@ -32,9 +32,10 @@ export interface CashStatusPresentationInput {
   readonly cash: number;
   readonly currentDate: GameDate;
   readonly financeHistory: readonly DailyCashSummary[];
-  readonly nextMonthlyUpkeep: {
+  readonly nextScheduledPayment: {
     readonly date: GameDate;
-    readonly amount: MonthlyUpkeep;
+    readonly daysUntilDue: number;
+    readonly amount: MonthlyScheduledPayment;
   };
   readonly interaction: CashStatusInteractionState;
 }
@@ -53,7 +54,7 @@ const CASH_REASON_LABELS: Readonly<Record<CashChangeReason, string>> = {
   [CashChangeReason.Campaign]: '홍보',
   [CashChangeReason.FacilityContract]: '시설 계약',
   [CashChangeReason.EquipmentSale]: '장비 판매',
-  [CashChangeReason.ContractReward]: '기업 계약 보상',
+  [CashChangeReason.ContractReward]: '기타 수입',
   [CashChangeReason.MonthlyUpkeep]: '정기 유지비',
   [CashChangeReason.LoanDisbursement]: '대출 실행',
   [CashChangeReason.LoanInterest]: '대출 이자',
@@ -111,7 +112,7 @@ export function createCashStatusPresentation(input: CashStatusPresentationInput)
   const income = current?.income ?? 0;
   const expense = current?.expense ?? 0;
   const netChange = current?.netChange ?? 0;
-  const upkeep = input.nextMonthlyUpkeep;
+  const upkeep = input.nextScheduledPayment;
 
   return {
     workspace: 'overview' as const,
@@ -136,6 +137,7 @@ export function createCashStatusPresentation(input: CashStatusPresentationInput)
         { id: 'facility-rent' as const, label: '시설 월세', value: `${formatAmount(upkeep.amount.facilityRent)} C` },
         { id: 'server-electricity' as const, label: '서버 전력비', value: `${formatAmount(upkeep.amount.serverElectricity)} C` },
         { id: 'researcher-salaries' as const, label: '연구원 급여', value: `${formatAmount(upkeep.amount.researcherSalaries)} C` },
+        { id: 'loan-interest' as const, label: '대출 이자', value: `${formatAmount(upkeep.amount.loanInterest)} C` },
       ],
     },
   } as const;

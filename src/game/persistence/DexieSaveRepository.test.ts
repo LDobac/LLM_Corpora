@@ -13,7 +13,18 @@ import { advanceResearch, createResearchCatalog, createResearchState, startResea
 import { applyEditingModel, placeModelBlock, removeModelBlock } from '../domain/ModelGraph';
 import { startPromotionCampaign } from '../domain/PromotionCampaign';
 import { takeLoan } from '../domain/Economy';
-import { INITIAL_LOAN_CATALOG, INITIAL_MODEL_BLOCK_CATALOG, INITIAL_PROMOTION_CAMPAIGN_CATALOG, INITIAL_RESEARCH_CATALOG } from '../content/InitialGameContent';
+import { startDeveloperBankruptcyCrisis } from '../domain/Bankruptcy';
+import {
+  INITIAL_COMPANY_CONTRACT_CATALOG,
+  INITIAL_DEMAND_EVENT_CATALOG,
+  INITIAL_GENERAL_CUSTOMER_CATALOG,
+  INITIAL_LOAN_CATALOG,
+  INITIAL_MODEL_BLOCK_CATALOG,
+  INITIAL_MODEL_OPERATIONS_CATALOG,
+  INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+  INITIAL_RESEARCH_CATALOG,
+  INITIAL_WORKFORCE_CATALOG,
+} from '../content/InitialGameContent';
 import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
 
 afterEach(async () => {
@@ -43,9 +54,108 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v24');
   await Dexie.delete('office-tycoon-v25');
   await Dexie.delete('office-tycoon-v26');
+  await Dexie.delete('office-tycoon-v27');
+  await Dexie.delete('office-tycoon-v28');
+  await Dexie.delete('office-tycoon-v29');
+  await Dexie.delete('office-tycoon-v30');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts empty instead of loading v30 saves with removed research and model block ids', async () => {
+    const legacy = new Dexie('office-tycoon-v30');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          research: {
+            ...current.research,
+            completedResearchIds: ['response-cache'],
+            unlockedContentIds: ['model-block/semantic-cache'],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v29 saves with execution-day interest schedules', async () => {
+    const legacy = new Dexie('office-tycoon-v29');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          economy: {
+            ...current.economy,
+            activeLoans: [{
+              productId: 'small',
+              principal: 2_000,
+              billingDay: 3,
+              earliestRepaymentDate: { year: 2026, month: 2, day: 3, weekday: 'tuesday' },
+              nextInterestDate: { year: 2026, month: 2, day: 3, weekday: 'tuesday' },
+              maturityDate: { year: 2027, month: 1, day: 3, weekday: 'sunday' },
+            }],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('starts empty instead of loading v28 saves without a serializable bankruptcy decision state', async () => {
+    const legacy = new Dexie('office-tycoon-v28');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
+  it('round-trips the complete pending bankruptcy decision state', async () => {
+    const crisis = startDeveloperBankruptcyCrisis(createInitialGameState());
+    if (crisis.status !== 'success') throw new Error(`test setup failed: ${crisis.reason}`);
+    const repository = new DexieSaveRepository();
+
+    await repository.saveSlot('slot-1', crisis.state, 1_234);
+
+    expect(await repository.loadSlot('slot-1')).toEqual({ state: crisis.state, lastSavedAt: 1_234 });
+  });
+
+  it('starts empty instead of loading v27 installed servers without exact U positions', async () => {
+    const legacy = new Dexie('office-tycoon-v27');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          servers: {
+            installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'home-compact-rack' }],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts empty instead of loading v26 player settings without finance-tab tutorial progress', async () => {
     const legacy = new Dexie('office-tycoon-v26');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -58,7 +168,7 @@ describe('DexieSaveRepository', () => {
       settings: { tutorialCompleted: true, promotionTutorial: { status: 'completed' } },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -72,7 +182,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -84,7 +194,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -96,7 +206,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -111,7 +221,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -139,7 +249,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -148,7 +258,7 @@ describe('DexieSaveRepository', () => {
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -164,7 +274,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v27');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -396,15 +506,15 @@ describe('DexieSaveRepository', () => {
             id: 'home',
             definitionId: 'home',
             placedItems: [
-              { itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const },
+              { itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
             ],
           },
           {
             id: 'office-1',
             definitionId: 'office',
             placedItems: [
-              { itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 1, y: 1 }, orientation: 'o000' as const },
-              { itemId: 'seat-office', definitionId: 'research-seat', origin: { x: 2, y: 1 }, orientation: 'o090' as const },
+              { itemId: 'rack-office', definitionId: 'server-rack', origin: { x: 1, y: 1 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+              { itemId: 'seat-office', definitionId: 'research-seat', origin: { x: 2, y: 1 }, orientation: 'o090' as const, placementPolicy: 'player-managed' as const },
             ],
           },
         ],
@@ -421,12 +531,12 @@ describe('DexieSaveRepository', () => {
     });
   });
 
-  it('round-trips installed server identifiers independently from facility projections', async () => {
+  it('round-trips installed server identifiers and exact U positions independently from facility projections', async () => {
     const repository = new DexieSaveRepository();
     const state = {
       ...createInitialGameState(),
       servers: {
-        installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-home' }],
+        installedServers: [{ serverItemId: 'server-1', definitionId: 'beginner-server', rackItemId: 'rack-home', startU: 5 }],
       },
     };
 
@@ -442,20 +552,32 @@ describe('DexieSaveRepository', () => {
       { contentId: 'research/second', amount: 50 },
     ]);
     const researchCatalog = createResearchCatalog([
-      { id: 'first', costContentId: 'research/first', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [
+      { id: 'first', label: 'First', costContentId: 'research/first', requiredResearchPoints: 1, prerequisiteIds: [], rewards: [
         { type: 'unlock-content', contentId: 'block/input-starter' },
         { type: 'increase-server-capacity', mode: 'flat', amount: 5 },
         { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
         { type: 'increase-research-power', amount: 2 },
       ] },
-      { id: 'second', costContentId: 'research/second', requiredResearchPoints: 10, prerequisiteIds: ['first'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] },
+      { id: 'second', label: 'Second', costContentId: 'research/second', requiredResearchPoints: 10, prerequisiteIds: ['first'], rewards: [{ type: 'enhance-content', contentId: 'block/input-starter', enhancementId: 'input-v2' }] },
     ], costs);
     const facilityCatalog = createFacilityCatalog({
-      facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
       inventoryItems: [],
     }, costs);
     const serverCatalog = createServerCatalog({ personalPcCapacityPerDay: 15, racks: [], servers: [] }, facilityCatalog);
-    const simulationCatalogs = { researchCatalog, facilityCatalog, serverCatalog, loanCatalog: INITIAL_LOAN_CATALOG };
+    const simulationCatalogs = {
+      researchCatalog,
+      facilityCatalog,
+      workforceCatalog: INITIAL_WORKFORCE_CATALOG,
+      serverCatalog,
+      loanCatalog: INITIAL_LOAN_CATALOG,
+      customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      demandEventCatalog: INITIAL_DEMAND_EVENT_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+      modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG,
+      promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
+      companyContractCatalog: INITIAL_COMPANY_CONTRACT_CATALOG,
+    };
     const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
     const first = startResearch(createResearchState(), createCashState(100), researchCatalog, { researchId: 'first', date, confirmed: true });
     if (first.status !== 'success') throw new Error('test setup failed');
@@ -524,7 +646,7 @@ describe('DexieSaveRepository', () => {
       ...createInitialGameState(),
       workforce: {
         ...createInitialGameState().workforce,
-        researchers: [{ id: 'researcher-1', rank: 2 as const, researchPower: 2, monthlySalary: 500, assignment: { seatItemId: 'seat-1' } }],
+        researchers: [{ id: 'researcher-1', displayName: '서윤아', appearanceProfileId: 'researcher-seo-yuna', rank: 2 as const, researchPower: 2, monthlySalary: 500, assignment: { seatItemId: 'seat-1' } }],
       },
     };
 
@@ -635,6 +757,19 @@ describe('DexieSaveRepository', () => {
 
     await repository.saveSlot('slot-1', state, 1000);
 
-    expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { cash: borrowed.cash, economy: borrowed.state } });
+    expect(await repository.loadSlot('slot-1')).toMatchObject({
+      state: {
+        cash: borrowed.cash,
+        economy: {
+          ...borrowed.state,
+          activeLoans: [{
+            productId: 'small',
+            interestAccrualStartDate: date,
+            nextInterestDate: { year: 2026, month: 2, day: 6, weekday: 'friday' },
+          }],
+        },
+      },
+    });
+    expect('billingDay' in borrowed.state.activeLoans[0]!).toBe(false);
   });
 });

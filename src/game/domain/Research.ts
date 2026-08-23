@@ -8,6 +8,11 @@ export type ResearchReward =
   | { readonly type: 'increase-server-capacity'; readonly mode: 'flat' | 'percent'; readonly amount: number }
   | { readonly type: 'increase-research-power'; readonly amount: number };
 
+export type ResearchCompletionEffect = {
+  readonly type: 'start-game-ending';
+  readonly ending: 'singularity';
+};
+
 export interface ResearchPermanentBonuses {
   /** Added after applying the percentage bonus to total hardware capacity. */
   readonly serverCapacityPerDayFlat: number;
@@ -19,8 +24,8 @@ export interface ResearchPermanentBonuses {
 
 export interface ResearchDefinition {
   readonly id: string;
-  /** Player-facing name. Older fixtures fall back to id until content supplies one. */
-  readonly label?: string;
+  /** Required player-facing name; technical ids are never projected as UI copy. */
+  readonly label: string;
   /** Optional player-facing description. UI-generated copy is used when omitted. */
   readonly description?: string;
   /** Special content may suppress its reward section without teaching UI about content ids. */
@@ -29,6 +34,8 @@ export interface ResearchDefinition {
   readonly phase?: string;
   /** Optional content-layout metadata preserved for branch grouping. */
   readonly branch?: string;
+  /** Semantic effect applied by the simulation after this research completes. */
+  readonly completionEffect?: ResearchCompletionEffect;
   readonly costContentId: string;
   readonly requiredResearchPoints: number;
   readonly prerequisiteIds: readonly string[];
@@ -60,6 +67,7 @@ export interface ResearchTreeDisplayItem {
   readonly hideRewardsInUi?: boolean;
   readonly phase?: string;
   readonly branch?: string;
+  readonly completionEffect?: ResearchCompletionEffect;
   readonly status: 'completed' | 'active' | 'available' | 'locked';
   readonly costContentId: string;
   readonly cost: number;
@@ -85,18 +93,31 @@ export type ImmediateResearchCompletionResult =
 
 export function createResearchCatalog(definitions: readonly ResearchDefinition[], costs: CostCatalog): ResearchCatalog {
   const definitionsById: Record<string, ResearchDefinition> = {};
+  const completionEndings = new Set<ResearchCompletionEffect['ending']>();
   for (const definition of definitions) {
     if (definition.id.trim() === '' || definitionsById[definition.id] !== undefined) throw new Error(`Invalid or duplicate research '${definition.id}'.`);
-    if (definition.label !== undefined && definition.label.trim() === '') throw new Error(`Invalid research label '${definition.id}'.`);
+    if (typeof definition.label !== 'string' || definition.label.trim() === '') throw new Error(`Invalid research label '${definition.id}'.`);
     if (definition.description !== undefined && definition.description.trim() === '') throw new Error(`Invalid research description '${definition.id}'.`);
     if (definition.phase !== undefined && definition.phase.trim() === '') throw new Error(`Invalid research phase '${definition.id}'.`);
     if (definition.branch !== undefined && definition.branch.trim() === '') throw new Error(`Invalid research branch '${definition.id}'.`);
+    if (definition.completionEffect !== undefined) {
+      if (definition.completionEffect.type !== 'start-game-ending' || definition.completionEffect.ending !== 'singularity') {
+        throw new Error(`Invalid research completion effect '${definition.id}'.`);
+      }
+      if (completionEndings.has(definition.completionEffect.ending)) {
+        throw new Error(`Duplicate research completion effect '${definition.completionEffect.ending}'.`);
+      }
+      completionEndings.add(definition.completionEffect.ending);
+    }
     if (!Number.isFinite(definition.requiredResearchPoints) || definition.requiredResearchPoints <= 0) throw new Error(`Invalid research requirement '${definition.id}'.`);
     if (costs.amountsByContentId[definition.costContentId] === undefined) throw new Error(`Missing research cost '${definition.id}'.`);
     if (new Set(definition.prerequisiteIds).size !== definition.prerequisiteIds.length || definition.prerequisiteIds.includes(definition.id)) throw new Error(`Invalid research prerequisites '${definition.id}'.`);
     validateRewards(definition);
     definitionsById[definition.id] = Object.freeze({
       ...definition,
+      ...(definition.completionEffect === undefined
+        ? {}
+        : { completionEffect: Object.freeze({ ...definition.completionEffect }) }),
       prerequisiteIds: Object.freeze([...definition.prerequisiteIds]),
       rewards: Object.freeze(definition.rewards.map((reward) => Object.freeze({ ...reward }))),
     });
@@ -118,14 +139,64 @@ export function createResearchState(): ResearchState {
   };
 }
 
+/** Rejects persisted research references that cannot be resolved by the active content catalog. */
+export function assertValidResearchState(state: ResearchState, catalog: ResearchCatalog): void {
+  const completedResearchIds = new Set<string>();
+  for (const researchId of state.completedResearchIds) {
+    if (catalog.definitionsById[researchId] === undefined) throw new Error(`Unknown completed research '${researchId}'.`);
+    if (completedResearchIds.has(researchId)) throw new Error(`Duplicate completed research '${researchId}'.`);
+    completedResearchIds.add(researchId);
+  }
+
+  const unlockableContentIds = new Set<string>();
+  const enhancementsByContentId = new Map<string, Set<string>>();
+  for (const definition of Object.values(catalog.definitionsById)) {
+    for (const reward of definition.rewards) {
+      if (reward.type === 'unlock-content') unlockableContentIds.add(reward.contentId);
+      if (reward.type === 'enhance-content') {
+        const enhancementIds = enhancementsByContentId.get(reward.contentId) ?? new Set<string>();
+        enhancementIds.add(reward.enhancementId);
+        enhancementsByContentId.set(reward.contentId, enhancementIds);
+      }
+    }
+  }
+
+  const unlockedContentIds = new Set<string>();
+  for (const contentId of state.unlockedContentIds) {
+    if (!unlockableContentIds.has(contentId)) throw new Error(`Unknown unlocked research content '${contentId}'.`);
+    if (unlockedContentIds.has(contentId)) throw new Error(`Duplicate unlocked research content '${contentId}'.`);
+    unlockedContentIds.add(contentId);
+  }
+
+  for (const [contentId, enhancementIds] of Object.entries(state.enhancementsByContentId)) {
+    const validEnhancementIds = enhancementsByContentId.get(contentId);
+    const seenEnhancementIds = new Set<string>();
+    for (const enhancementId of enhancementIds) {
+      if (validEnhancementIds?.has(enhancementId) !== true) {
+        throw new Error(`Unknown research enhancement '${contentId}:${enhancementId}'.`);
+      }
+      if (seenEnhancementIds.has(enhancementId)) {
+        throw new Error(`Duplicate research enhancement '${contentId}:${enhancementId}'.`);
+      }
+      seenEnhancementIds.add(enhancementId);
+    }
+  }
+
+  if (state.activeResearch !== null && catalog.definitionsById[state.activeResearch.researchId] === undefined) {
+    throw new Error(`Unknown active research '${state.activeResearch.researchId}'.`);
+  }
+}
+
 export function getResearchTreeDisplay(state: ResearchState, catalog: ResearchCatalog): readonly ResearchTreeDisplayItem[] {
+  assertValidResearchState(state, catalog);
   return Object.values(catalog.definitionsById).map((definition) => ({
     id: definition.id,
-    label: definition.label ?? definition.id,
+    label: definition.label,
     ...(definition.description === undefined ? {} : { description: definition.description }),
     ...(definition.hideRewardsInUi === true ? { hideRewardsInUi: true } : {}),
     ...(definition.phase === undefined ? {} : { phase: definition.phase }),
     ...(definition.branch === undefined ? {} : { branch: definition.branch }),
+    ...(definition.completionEffect === undefined ? {} : { completionEffect: definition.completionEffect }),
     status: state.completedResearchIds.includes(definition.id)
       ? 'completed'
       : state.activeResearch?.researchId === definition.id
@@ -139,12 +210,23 @@ export function getResearchTreeDisplay(state: ResearchState, catalog: ResearchCa
   }));
 }
 
+export function getResearchEndingDefinition(
+  catalog: ResearchCatalog,
+  ending: ResearchCompletionEffect['ending'],
+): ResearchDefinition | null {
+  return Object.values(catalog.definitionsById).find(
+    (definition) => definition.completionEffect?.type === 'start-game-ending'
+      && definition.completionEffect.ending === ending,
+  ) ?? null;
+}
+
 export function startResearch(
   state: ResearchState,
   cash: CashState,
   catalog: ResearchCatalog,
   command: { readonly researchId: string; readonly date: GameDate; readonly confirmed?: boolean },
 ): ResearchStartResult {
+  assertValidResearchState(state, catalog);
   const definition = catalog.definitionsById[command.researchId];
   if (definition === undefined) return reject(state, cash, 'unknown-research');
   if (state.activeResearch !== null) return reject(state, cash, 'research-already-active');
@@ -164,12 +246,13 @@ export function getResearchStartConfirmationDisplay(
   totalResearchPower: number,
   reservedForContracts: number,
 ): ResearchStartConfirmationDisplay | null {
+  assertValidResearchState(state, catalog);
   const definition = catalog.definitionsById[researchId];
   if (definition === undefined || state.activeResearch !== null || state.completedResearchIds.includes(researchId) || !hasPrerequisites(state, definition)) return null;
   const availableResearchPower = getAvailableResearchPower(totalResearchPower, reservedForContracts);
   return {
     researchId: definition.id,
-    researchLabel: definition.label ?? definition.id,
+    researchLabel: definition.label,
     ...(definition.hideRewardsInUi === true ? { hideRewardsInUi: true } : {}),
     cost: catalog.costs.amountsByContentId[definition.costContentId]!,
     requiredResearchPoints: definition.requiredResearchPoints,
@@ -185,6 +268,7 @@ export function advanceResearch(
   catalog: ResearchCatalog,
   input: { readonly elapsedGameHours: number; readonly totalResearchPower: number; readonly reservedForContracts: number },
 ): ResearchState {
+  assertValidResearchState(state, catalog);
   if (state.activeResearch === null || !Number.isFinite(input.elapsedGameHours) || input.elapsedGameHours <= 0) return state;
   const definition = catalog.definitionsById[state.activeResearch.researchId];
   if (definition === undefined) throw new Error(`Unknown active research '${state.activeResearch.researchId}'.`);
@@ -200,6 +284,7 @@ export function completeActiveResearchImmediately(
   state: ResearchState,
   catalog: ResearchCatalog,
 ): ImmediateResearchCompletionResult {
+  assertValidResearchState(state, catalog);
   if (state.activeResearch === null) return { status: 'rejected', reason: 'no-active-research', state };
   return completeResearchImmediately(state, catalog, state.activeResearch.researchId);
 }
@@ -210,6 +295,7 @@ export function completeResearchImmediately(
   catalog: ResearchCatalog,
   researchId: string,
 ): ImmediateResearchCompletionResult {
+  assertValidResearchState(state, catalog);
   const definition = catalog.definitionsById[researchId];
   if (definition === undefined) return { status: 'rejected', reason: 'unknown-research', state };
   if (state.completedResearchIds.includes(researchId)) {
@@ -232,6 +318,7 @@ export function completeAllResearchExceptImmediately(
   catalog: ResearchCatalog,
   excludedResearchIds: readonly string[],
 ): ResearchState {
+  assertValidResearchState(state, catalog);
   const excluded = new Set(excludedResearchIds);
   const excludedActiveResearch = state.activeResearch !== null && excluded.has(state.activeResearch.researchId)
     ? state.activeResearch
@@ -255,13 +342,14 @@ export function getResearchProgressDisplay(
   totalResearchPower: number,
   reservedForContracts: number,
 ): { readonly researchId: string; readonly researchLabel: string; readonly progress: number; readonly requiredResearchPoints: number; readonly availableResearchPower: number; readonly estimatedRemainingGameHours: number | null } | null {
+  assertValidResearchState(state, catalog);
   if (state.activeResearch === null) return null;
   const definition = catalog.definitionsById[state.activeResearch.researchId];
   if (definition === undefined) throw new Error(`Unknown active research '${state.activeResearch.researchId}'.`);
   const availableResearchPower = getAvailableResearchPower(totalResearchPower, reservedForContracts);
   return {
     researchId: definition.id,
-    researchLabel: definition.label ?? definition.id,
+    researchLabel: definition.label,
     progress: state.activeResearch.progress,
     requiredResearchPoints: definition.requiredResearchPoints,
     availableResearchPower,

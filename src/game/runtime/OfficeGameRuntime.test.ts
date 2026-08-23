@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { takeLoan } from '../domain/Economy';
-import { createInitialGameState } from '../domain/GameState';
+import { createInitialGameState, type GameState } from '../domain/GameState';
 import {
   INITIAL_GAME_CONTENT,
   INITIAL_FACILITY_CATALOG,
@@ -10,10 +10,14 @@ import {
   INITIAL_RESEARCH_CATALOG,
   INITIAL_SERVER_CATALOG,
 } from '../content/InitialGameContent';
-import { createOfficeGameRuntime } from './OfficeGameRuntime';
+import { createOfficeGameRuntime, type OfficeGameCommand } from './OfficeGameRuntime';
 import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 
 describe('createOfficeGameRuntime', () => {
+  it('does not expose a facility release runtime command', () => {
+    expectTypeOf<Extract<OfficeGameCommand, { type: 'facility/release' }>>().toEqualTypeOf<never>();
+  });
+
   it('persists player-wide promotion tutorial progress independently from game state', async () => {
     const savedSettings: unknown[] = [];
     const runtime = createOfficeGameRuntime({
@@ -43,7 +47,6 @@ describe('createOfficeGameRuntime', () => {
     });
 
     expect(runtime.getDisplayModel().financeTabTutorials).toEqual({
-      companyContracts: { status: 'pending' },
       loans: { status: 'pending' },
     });
     expect(runtime.dispatchFinanceTabTutorial({
@@ -60,7 +63,6 @@ describe('createOfficeGameRuntime', () => {
     })).toEqual({ accepted: true });
 
     expect(runtime.getDisplayModel().financeTabTutorials).toEqual({
-      companyContracts: { status: 'active', step: 'requirements' },
       loans: { status: 'active', step: 'monthly-interest' },
     });
     await vi.waitFor(() => expect(savedSettings).toHaveLength(3));
@@ -70,6 +72,14 @@ describe('createOfficeGameRuntime', () => {
         loans: { status: 'active', step: 'monthly-interest' },
       },
     });
+  });
+
+  it('keeps dormant company-contract state out of the player display model', () => {
+    const displayModel = createOfficeGameRuntime().getDisplayModel();
+
+    expect(displayModel).not.toHaveProperty('contracts');
+    expect(displayModel).not.toHaveProperty('pendingBreaksCompanyContract');
+    expect(displayModel.financeTabTutorials).not.toHaveProperty('companyContracts');
   });
 
   it('applies main-slot and occupied-port model replacements without creating a pending confirmation', () => {
@@ -140,7 +150,7 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'wait-basic-research' });
     expect(runtime.dispatch({ type: 'loan/take', productId: 'small' })).toEqual({ accepted: true });
     runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 });
-    expect(runtime.getDisplayModel()).toMatchObject({ speed: 0, tutorial: { step: 'place-starter-model' } });
+    expect(runtime.getDisplayModel()).toMatchObject({ speed: 1, tutorial: { step: 'place-starter-model' } });
 
     for (const placement of tutorial.starterModelPlacements) {
       expect(runtime.dispatch({ type: 'model/place-block', ...placement })).toEqual({ accepted: true });
@@ -159,7 +169,7 @@ describe('createOfficeGameRuntime', () => {
 
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: tutorial.serverDefinitionId, itemId: 'tutorial-server' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'install-server' });
-    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'tutorial-server', rackItemId: 'home-compact-rack' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'tutorial-server', rackItemId: 'home-compact-rack', startU: 1 })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'start-research-seat-placement' });
 
     runtime.dispatch({ type: 'tutorial/start-research-seat-placement' });
@@ -175,10 +185,9 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'hire-researcher' });
 
     const candidate = runtime.getDisplayModel().workforce.candidates.find((item) => item.rank === tutorial.researcherRank)!;
-    expect(runtime.dispatch({ type: 'workforce/hire', candidateId: candidate.id, researcherId: 'tutorial-researcher' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'workforce/hire-at-seat', candidateId: candidate.id, researcherId: 'tutorial-researcher', seatItemId: 'tutorial-seat' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().workforce.candidates).toHaveLength(INITIAL_GAME_CONTENT.workforceCatalog.candidateCount);
     expect(runtime.getDisplayModel().workforce.candidates).not.toContainEqual(expect.objectContaining({ id: candidate.id }));
-    expect(runtime.dispatch({ type: 'workforce/assign-seat', researcherId: 'tutorial-researcher', seatItemId: 'tutorial-seat' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'open-office-overview' });
 
     expect(runtime.dispatch({ type: 'tutorial/open-office-overview' })).toEqual({ accepted: true });
@@ -200,7 +209,7 @@ describe('createOfficeGameRuntime', () => {
       type: 'facility/purchase-item', definitionId: tutorial.serverDefinitionId, itemId: 'early-tutorial-server',
     })).toEqual({ accepted: true });
     expect(runtime.dispatch({
-      type: 'server/install', serverItemId: 'early-tutorial-server', rackItemId: 'home-compact-rack',
+      type: 'server/install', serverItemId: 'early-tutorial-server', rackItemId: 'home-compact-rack', startU: 1,
     })).toEqual({ accepted: true });
     expect(runtime.dispatch({ type: 'cheat/complete-active-research' })).toEqual({ accepted: true });
     for (const placement of tutorial.starterModelPlacements) {
@@ -267,8 +276,9 @@ describe('createOfficeGameRuntime', () => {
     expect(tutorial.rewardLabels.join(' ')).not.toContain('model-block/');
     const productionMastery = runtime.getDisplayModel().research.tree.find((item) => item.id === 'production-mastery')!;
     expect(productionMastery.rewardLabels).toEqual(expect.arrayContaining([
-      '경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2)',
-      '고속 디코더 · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +2)',
+      '압축 토큰 임베딩 · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +1)',
+      '경량 Transformer · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +1)',
+      '고속 디코더 · 프로덕션 시스템 수렴 강화 (품질 +1 · 생성 속도 +1)',
     ]));
   });
 
@@ -320,6 +330,7 @@ describe('createOfficeGameRuntime', () => {
       revenuePerDay: 45,
       trust: 47,
       overloadStage: 'response-delay',
+      overloadStageLabel: '응답 지연',
       overloadConsecutiveGameHours: 30,
     });
     expect(display.customers).not.toHaveProperty('history');
@@ -468,11 +479,13 @@ describe('createOfficeGameRuntime', () => {
       })]),
       serverTemplates: expect.arrayContaining([expect.objectContaining({
         ...efficientServer,
+        visualKey: INITIAL_FACILITY_CATALOG.inventoryItemsById['efficient-server']!.visualKey,
         cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId['equipment/efficient-server'],
       })]),
     });
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'efficient-server', itemId: 'server-1' })).toEqual({ accepted: true });
-    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'server-1', rackItemId: 'home-compact-rack' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'server-1', rackItemId: 'home-compact-rack', startU: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().server.installed).toContainEqual(expect.objectContaining({ serverItemId: 'server-1', startU: 1 }));
     expect(runtime.getDisplayModel().server.totalCapacityPerDay).toBe(35);
   });
 
@@ -502,9 +515,9 @@ describe('createOfficeGameRuntime', () => {
     });
 
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'efficient-server', itemId: 'server-1' })).toEqual({ accepted: true });
-    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'server-1', rackItemId: 'home-compact-rack' })).toEqual({ accepted: true });
-    expect(runtime.dispatch({ type: 'server/move', serverItemId: 'server-1', rackItemId: 'second-rack' })).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().server.installed).toContainEqual(expect.objectContaining({ serverItemId: 'server-1', rackItemId: 'second-rack' }));
+    expect(runtime.dispatch({ type: 'server/install', serverItemId: 'server-1', rackItemId: 'home-compact-rack', startU: 1 })).toEqual({ accepted: true });
+    expect(runtime.dispatch({ type: 'server/move', serverItemId: 'server-1', rackItemId: 'second-rack', startU: 3 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().server.installed).toContainEqual(expect.objectContaining({ serverItemId: 'server-1', rackItemId: 'second-rack', startU: 3 }));
 
     const cashBeforeSale = runtime.getDisplayModel().cash;
     expect(runtime.dispatch({ type: 'server/sell', serverItemId: 'server-1' })).toEqual({ accepted: true });
@@ -518,6 +531,39 @@ describe('createOfficeGameRuntime', () => {
 
     expect(runtime.getDisplayModel().purchasableItems.some((item) => item.kind === 'server')).toBe(false);
     expect(runtime.getDisplayModel().purchasableItems.some((item) => item.kind === 'server-rack')).toBe(true);
+  });
+
+  it('fails fast when loose inventory references an unregistered item definition', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        facilities: {
+          ...initial.facilities,
+          inventory: [{ id: 'unknown-item', definitionId: 'missing-inventory-definition' }],
+        },
+      },
+      random: () => 0,
+    });
+
+    expect(() => runtime.getDisplayModel())
+      .toThrow("Unknown inventory item definition 'missing-inventory-definition'.");
+  });
+
+  it('excludes registered non-server items from the server inventory projection', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        facilities: {
+          ...initial.facilities,
+          inventory: [{ id: 'known-non-server', definitionId: 'research-seat' }],
+        },
+      },
+      random: () => 0,
+    });
+
+    expect(runtime.getDisplayModel().inventory).toEqual([]);
   });
 
   it('supports moving and directly selling placed equipment without recovery inventory', () => {
@@ -553,50 +599,81 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().facilities.find((facility) => facility.id === 'office-1')?.placedItems).toEqual(expect.arrayContaining([expect.objectContaining({ itemId: 'seat-1' })]));
   });
 
-  it('allows a seated researcher to be explicitly unassigned through the UI boundary', () => {
-    const runtime = createOfficeGameRuntime({ initialState: {
-      ...createInitialGameState(),
-      workforce: { ...createInitialGameState().workforce, researchers: [{ id: 'researcher-1', rank: 1, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'seat-1' } }] },
-      facilities: { facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' }] }], inventory: [] },
-    }, random: () => 0 });
-
-    expect(runtime.dispatch({ type: 'workforce/unassign-seat', researcherId: 'researcher-1' })).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().workforce.researchers[0]?.assignment).toBeNull();
-  });
-
-  it('atomically replaces an occupied seat through the UI command boundary', () => {
+  it('keeps the researcher assigned when an occupied desk moves and blocks selling that desk', () => {
     const initial = createInitialGameState();
     const runtime = createOfficeGameRuntime({ initialState: {
       ...initial,
       workforce: {
         ...initial.workforce,
-        researchers: [
-          { id: 'seated', rank: 1, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'seat-1' } },
-          { id: 'replacement', rank: 2, researchPower: 3, monthlySalary: 640, assignment: null },
-        ],
+        researchers: [{ id: 'seated', displayName: '테스트 연구원', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'seat-1' } }],
       },
       facilities: {
-        facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 0, y: 0 }, orientation: 'o000' }] }],
+        facilities: [{ id: 'home', definitionId: 'home', placedItems: [{
+          itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 3, y: 0 }, orientation: 'o000', placementPolicy: 'player-managed',
+        }] }],
         inventory: [],
       },
     }, random: () => 0 });
 
-    expect(runtime.dispatch({ type: 'workforce/assign-seat', researcherId: 'replacement', seatItemId: 'seat-1' })).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().workforce.researchers).toEqual([
-      expect.objectContaining({ id: 'seated', assignment: null }),
-      expect.objectContaining({ id: 'replacement', assignment: { seatItemId: 'seat-1' } }),
-    ]);
+    expect(runtime.dispatch({ type: 'facility/move-item', facilityId: 'home', itemId: 'seat-1', origin: { x: 2, y: 1 } })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().workforce.researchers[0]?.assignment).toEqual({ seatItemId: 'seat-1' });
+    expect(runtime.dispatch({ type: 'facility/sell-placed-item', itemId: 'seat-1' })).toEqual({ accepted: false, reason: 'research-seat-occupied' });
   });
 
-  it('includes maturity-day interest when projecting a bankruptcy risk', () => {
+  it('replaces an occupied desk researcher immediately without opening confirmation', () => {
     const initial = createInitialGameState();
-    const smallLoan = INITIAL_LOAN_CATALOG.productsById.small;
-    const borrowed = takeLoan(initial.economy, createCashState(50), INITIAL_LOAN_CATALOG, { productId: 'small', date: { year: 2026, month: 1, day: 3, weekday: 'saturday' } });
-    const runtime = createOfficeGameRuntime({ initialState: { ...initial, cash: createCashState(2_050), economy: borrowed.state }, random: () => 0 });
-    const requiredCash = smallLoan.principal * (1 + smallLoan.monthlyInterestRate);
+    const seat = {
+      itemId: 'seat-1', definitionId: 'research-seat', origin: { x: 3, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const,
+    };
+    const occupiedState = {
+      ...initial,
+      workforce: {
+        ...initial.workforce,
+        researchers: [{ id: 'seated', displayName: '테스트 연구원', appearanceProfileId: 'researcher-seo-yuna', rank: 1 as const, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'seat-1' } }],
+      },
+      facilities: {
+        ...initial.facilities,
+        facilities: initial.facilities.facilities.map((facility) => facility.id === 'home'
+          ? { ...facility, placedItems: [...facility.placedItems, seat] }
+          : facility),
+      },
+    };
+    const candidate = occupiedState.workforce.recruitment.candidates[0]!;
+    const runtime = createOfficeGameRuntime({ initialState: occupiedState, random: () => 0 });
+
+    expect(runtime.dispatch({
+      type: 'workforce/hire-at-seat',
+      candidateId: candidate.id,
+      researcherId: 'replacement',
+      seatItemId: 'seat-1',
+    })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      pendingConfirmation: null,
+      workforce: {
+        researchers: [expect.objectContaining({ id: 'replacement', assignment: { seatItemId: 'seat-1' } })],
+        candidates: expect.not.arrayContaining([expect.objectContaining({ id: candidate.id })]),
+      },
+    });
+
+    const blockedRuntime = createOfficeGameRuntime({ initialState: { ...occupiedState, cash: createCashState(0) }, random: () => 0 });
+    expect(blockedRuntime.dispatch({
+      type: 'workforce/hire-at-seat',
+      candidateId: candidate.id,
+      researcherId: 'blocked-replacement',
+      seatItemId: 'seat-1',
+    })).toEqual({ accepted: false, reason: 'insufficient-cash' });
+    expect(blockedRuntime.getDisplayModel().workforce.researchers)
+      .toEqual([expect.objectContaining({ id: 'seated', assignment: { seatItemId: 'seat-1' } })]);
+  });
+
+  it('prorates the final maturity-cycle interest when projecting a bankruptcy risk', () => {
+    const initial = createInitialGameState();
+    const borrowed = takeLoan(initial.economy, createCashState(50), INITIAL_LOAN_CATALOG, { productId: 'small', date: { year: 2026, month: 1, day: 4, weekday: 'sunday' } });
+    const runtime = createOfficeGameRuntime({ initialState: { ...initial, cash: createCashState(3_000), economy: borrowed.state }, random: () => 0 });
+    const requiredCash = 3_001.7;
 
     expect(runtime.getDisplayModel().loanMaturityRisks).toEqual(expect.arrayContaining([
-      expect.objectContaining({ requiredCash, shortfall: requiredCash - 2_050 }),
+      expect.objectContaining({ requiredCash, shortfall: 1.7 }),
     ]));
   });
 
@@ -610,12 +687,64 @@ describe('createOfficeGameRuntime', () => {
       ...initial,
       cash: createCashState(2_200),
       facilities: { ...initial.facilities, facilities: [...initial.facilities.facilities, { id: 'office-1', definitionId: 'starter-office', placedItems: [] }] },
-      economy: { ...initial.economy, activeLoans: [{ productId: 'small', principal: activePrincipal, billingDay: 6, earliestRepaymentDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, nextInterestDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, maturityDate: { year: 2026, month: 2, day: 6, weekday: 'friday' } }] },
+      economy: { ...initial.economy, activeLoans: [{ productId: 'small', principal: activePrincipal, interestAccrualStartDate: { year: 2026, month: 1, day: 2, weekday: 'friday' }, earliestRepaymentDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, nextInterestDate: { year: 2026, month: 2, day: 6, weekday: 'friday' }, maturityDate: { year: 2026, month: 2, day: 6, weekday: 'friday' } }] },
     }, random: () => 0 });
 
     expect(runtime.getDisplayModel().loanMaturityRisks).toEqual(expect.arrayContaining([
       expect.objectContaining({ requiredCash, shortfall: requiredCash - 2_200 }),
     ]));
+  });
+
+  it('fails fast instead of treating a placed item without an explicit placement policy as player-managed', () => {
+    const initial = createInitialGameState();
+    const home = initial.facilities.facilities.find((facility) => facility.id === 'home')!;
+    const malformedState = {
+      ...initial,
+      facilities: {
+        ...initial.facilities,
+        facilities: initial.facilities.facilities.map((facility) => facility.id === home.id
+          ? {
+              ...facility,
+              placedItems: [...facility.placedItems, {
+                itemId: 'missing-policy-seat',
+                definitionId: 'research-seat',
+                origin: { x: 4, y: 3 },
+                orientation: 'o000' as const,
+              }],
+            }
+          : facility),
+      },
+    };
+
+    const runtime = createOfficeGameRuntime({ initialState: malformedState as GameState, random: () => 0 });
+
+    expect(() => runtime.getDisplayModel()).toThrow("Invalid placement policy for placed item 'missing-policy-seat'.");
+  });
+
+  it('includes another active loan interest charged before a same-day first-Friday maturity', () => {
+    const initial = createInitialGameState();
+    const firstFriday = { year: 2026, month: 2, day: 6, weekday: 'friday' as const };
+    const accrualStart = { year: 2026, month: 1, day: 2, weekday: 'friday' as const };
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        cash: createCashState(102),
+        economy: {
+          ...initial.economy,
+          activeLoans: [
+            { productId: 'small', principal: 100, interestAccrualStartDate: accrualStart, earliestRepaymentDate: accrualStart, nextInterestDate: firstFriday, maturityDate: firstFriday },
+            { productId: 'medium', principal: 100, interestAccrualStartDate: accrualStart, earliestRepaymentDate: accrualStart, nextInterestDate: firstFriday, maturityDate: { year: 2026, month: 3, day: 6, weekday: 'friday' } },
+          ],
+        },
+      },
+      random: () => 0,
+    });
+
+    expect(runtime.getDisplayModel().loanMaturityRisks).toEqual(expect.arrayContaining([{
+      date: { ...firstFriday, hour: 0 },
+      requiredCash: 105,
+      shortfall: 3,
+    }]));
   });
 
   it('only accepts and projects the add-cash cheat for a development runtime', () => {
@@ -627,6 +756,54 @@ describe('createOfficeGameRuntime', () => {
     expect(developmentRuntime.getDisplayModel().developmentCheatsEnabled).toBe(true);
     expect(developmentRuntime.dispatch({ type: 'cheat/add-cash', amount: 1_000 })).toEqual({ accepted: true });
     expect(developmentRuntime.getDisplayModel().cash).toBe(2_500);
+  });
+
+  it('routes the development bankruptcy cheat through the recoverable bankruptcy decision', () => {
+    const productionRuntime = createOfficeGameRuntime({ random: () => 0 });
+    const developmentRuntime = createOfficeGameRuntime({
+      initialState: {
+        ...createInitialGameState(),
+        time: { ...createInitialGameState().time, speed: 3 },
+      },
+      random: () => 0,
+      developmentCheatsEnabled: true,
+    });
+
+    expect(productionRuntime.dispatch({ type: 'cheat/trigger-bankruptcy' }))
+      .toEqual({ accepted: false, reason: 'development-cheats-disabled' });
+    expect(developmentRuntime.dispatch({ type: 'cheat/trigger-bankruptcy' })).toEqual({ accepted: true });
+    expect(developmentRuntime.getDisplayModel()).toMatchObject({
+      status: 'bankruptcy-pending',
+      speed: 0,
+      bankruptcyRecoveryLoanProductIds: ['small', 'medium', 'large'],
+      economy: {
+        bankruptcy: {
+          reason: 'developer-cheat',
+          amountDue: 0,
+        },
+      },
+    });
+  });
+
+  it('blocks company commands while bankruptcy is pending and resumes only through an eligible real loan', () => {
+    const runtime = createOfficeGameRuntime({ random: () => 0, developmentCheatsEnabled: true });
+    expect(runtime.dispatch({ type: 'cheat/trigger-bankruptcy' })).toEqual({ accepted: true });
+
+    expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: 'beginner-server', itemId: 'blocked' }))
+      .toEqual({ accepted: false, reason: 'game-over' });
+    expect(runtime.dispatch({ type: 'bankruptcy/recover-with-loan', productId: 'small' }))
+      .toEqual({ accepted: true });
+
+    expect(runtime.getDisplayModel()).toMatchObject({
+      status: 'active',
+      speed: 0,
+      cash: 4_500,
+      bankruptcyRecoveryLoanProductIds: [],
+      economy: {
+        bankruptcy: null,
+        activeLoans: [expect.objectContaining({ productId: 'small', principal: 3_000 })],
+      },
+    });
   });
 
   it.each([10, 20, 30] as const)(
@@ -839,27 +1016,36 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().facilities).not.toBe(initialProjection);
   });
 
-  it('keeps a facility release unchanged until the UI confirms its warning', () => {
-    const runtime = createOfficeGameRuntime({ initialState: { ...createInitialGameState(), cash: createCashState(5_000) }, random: () => 0 });
+  it('projects only unowned contractable facilities and removes a contracted office from the catalog permanently', () => {
+    const runtime = createOfficeGameRuntime({ initialState: { ...createInitialGameState(), cash: createCashState(20_000) }, random: () => 0 });
 
-    expect(runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: 'starter-office', facilityId: 'office-1' })).toEqual({ accepted: true });
-    expect(runtime.dispatch({ type: 'facility/release', facilityId: 'office-1' })).toEqual({ accepted: false, reason: 'confirmation-required' });
-    runtime.cancelPending();
-    expect(runtime.getDisplayModel().facilities).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'office-1' })]));
-    expect(runtime.dispatch({ type: 'facility/release', facilityId: 'office-1' })).toEqual({ accepted: false, reason: 'confirmation-required' });
-    expect(runtime.confirmPending()).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().facilities).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'office-1' })]));
-  });
+    const stateWithoutOwnedFacilities = createInitialGameState();
+    const runtimeWithoutOwnedFacilities = createOfficeGameRuntime({
+      initialState: {
+        ...stateWithoutOwnedFacilities,
+        facilities: { ...stateWithoutOwnedFacilities.facilities, facilities: [] },
+      },
+      random: () => 0,
+    });
 
-  it('projects facility definition identity through contract and confirmed release', () => {
-    const runtime = createOfficeGameRuntime({ initialState: { ...createInitialGameState(), cash: createCashState(5_000) }, random: () => 0 });
+    expect(runtime.getDisplayModel().facilityTemplates.map((template) => template.id)).toEqual([
+      'starter-office',
+      'expansion-office',
+      'data-center',
+      'ocean-facility',
+      'space-facility',
+    ]);
+    expect(runtimeWithoutOwnedFacilities.getDisplayModel().facilityTemplates.map((template) => template.id)).not.toContain('home');
 
-    expect(runtime.getDisplayModel().facilities).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'home', definitionId: 'home' })]));
     expect(runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: 'starter-office', facilityId: 'office-owned' })).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().facilities).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'office-owned', definitionId: 'starter-office' })]));
-    expect(runtime.dispatch({ type: 'facility/release', facilityId: 'office-owned' })).toEqual({ accepted: false, reason: 'confirmation-required' });
-    expect(runtime.confirmPending()).toEqual({ accepted: true });
-    expect(runtime.getDisplayModel().facilities).not.toEqual(expect.arrayContaining([expect.objectContaining({ definitionId: 'starter-office' })]));
+    expect(runtime.getDisplayModel().facilityTemplates.map((template) => template.id)).not.toContain('starter-office');
+    expect(runtime.getDisplayModel().facilities).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'office-owned', definitionId: 'starter-office' }),
+    ]));
+    expect(runtime.dispatch({ type: 'facility/contract', facilityDefinitionId: 'starter-office', facilityId: 'office-duplicate' })).toEqual({
+      accepted: false,
+      reason: 'facility-already-contracted',
+    });
   });
 
   it('keeps the model graph intact when the UI cancels an active campaign', () => {
@@ -871,16 +1057,31 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().model.editing.slots).toHaveLength(3);
   });
 
-  it('requires UI confirmation before dismissing a researcher', () => {
+  it('requires a matching occupied research desk and UI confirmation before dismissing a researcher', () => {
+    const initial = createInitialGameState();
     const runtime = createOfficeGameRuntime({ initialState: {
-      ...createInitialGameState(),
+      ...initial,
+      facilities: {
+        ...initial.facilities,
+        facilities: initial.facilities.facilities.map((facility) => facility.id === 'home' ? {
+          ...facility,
+          placedItems: [...facility.placedItems, {
+            itemId: 'dismiss-seat',
+            definitionId: 'research-seat',
+            origin: { x: 1, y: 1 },
+            orientation: 'o000' as const,
+            placementPolicy: 'player-managed' as const,
+          }],
+        } : facility),
+      },
       workforce: {
-        ...createInitialGameState().workforce,
-        researchers: [{ id: 'researcher-1', rank: 1, researchPower: 1, monthlySalary: 320, assignment: null }],
+        ...initial.workforce,
+        researchers: [{ id: 'researcher-1', displayName: '테스트 연구원', appearanceProfileId: 'researcher-seo-yuna', rank: 1, researchPower: 1, monthlySalary: 320, assignment: { seatItemId: 'dismiss-seat' } }],
       },
     }, random: () => 0 });
 
-    expect(runtime.dispatch({ type: 'workforce/dismiss', researcherId: 'researcher-1' })).toEqual({ accepted: false, reason: 'confirmation-required' });
+    expect(runtime.dispatch({ type: 'workforce/dismiss-at-seat', researcherId: 'researcher-1', seatItemId: 'wrong-seat' })).toEqual({ accepted: false, reason: 'invalid-research-seat' });
+    expect(runtime.dispatch({ type: 'workforce/dismiss-at-seat', researcherId: 'researcher-1', seatItemId: 'dismiss-seat' })).toEqual({ accepted: false, reason: 'confirmation-required' });
     expect(runtime.getDisplayModel().workforce.researchers).toHaveLength(1);
     expect(runtime.confirmPending()).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().workforce.researchers).toHaveLength(0);
@@ -949,6 +1150,58 @@ describe('createOfficeGameRuntime', () => {
     releaseSave();
     await expect(completion).resolves.toEqual({ accepted: true });
     expect(settled).toBe(true);
+  });
+
+  it('finalizes a pending bankruptcy and resolves only after the bankrupt snapshot is durable', async () => {
+    let releaseSave!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const savedStatuses: string[] = [];
+    const runtime = createOfficeGameRuntime({
+      random: () => 0,
+      developmentCheatsEnabled: true,
+      endStatePersistence: {
+        save: async (state) => {
+          savedStatuses.push(state.status);
+          await saveGate;
+        },
+      },
+    });
+    expect(runtime.dispatch({ type: 'cheat/trigger-bankruptcy' })).toEqual({ accepted: true });
+
+    let settled = false;
+    const finalization = runtime.finalizeBankruptcyAndPersist().then((result) => {
+      settled = true;
+      return result;
+    });
+    await Promise.resolve();
+
+    expect(runtime.getDisplayModel()).toMatchObject({ status: 'bankrupt' });
+    expect(savedStatuses).toEqual(['bankrupt']);
+    expect(settled).toBe(false);
+
+    releaseSave();
+    await expect(finalization).resolves.toEqual({ accepted: true });
+    expect(settled).toBe(true);
+  });
+
+  it('retries a failed bankrupt-state save without trying to finalize the state twice', async () => {
+    let attempts = 0;
+    const runtime = createOfficeGameRuntime({
+      random: () => 0,
+      developmentCheatsEnabled: true,
+      endStatePersistence: {
+        save: async () => {
+          attempts += 1;
+          if (attempts === 1) throw new Error('storage unavailable');
+        },
+      },
+    });
+    expect(runtime.dispatch({ type: 'cheat/trigger-bankruptcy' })).toEqual({ accepted: true });
+
+    await expect(runtime.finalizeBankruptcyAndPersist()).rejects.toThrow('storage unavailable');
+    expect(runtime.getDisplayModel().status).toBe('bankrupt');
+    await expect(runtime.finalizeBankruptcyAndPersist()).resolves.toEqual({ accepted: true });
+    expect(attempts).toBe(2);
   });
 
   it('surfaces end-state persistence failures instead of reporting a durable completion', async () => {

@@ -1,7 +1,5 @@
 import type { GameState } from './GameState';
 
-export const SINGULARITY_RESEARCH_ID = 'singularity';
-
 export type CompleteGameEndingResult =
   | { readonly status: 'success'; readonly state: GameState }
   | { readonly status: 'rejected'; readonly reason: 'ending-not-active'; readonly state: GameState };

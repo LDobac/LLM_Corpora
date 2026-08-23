@@ -1,4 +1,5 @@
 import type { DomainDependencies } from '../domain/DomainDependencies';
+import { GAME_TEXT } from '../content/GameText';
 import type { GameState } from '../domain/GameState';
 import {
   createNewGameInSlot,
@@ -78,7 +79,7 @@ export function createMainMenuRuntime(
       update({ ...view, busy: true, message: null, confirmingDeleteSlotId: null });
       const slot = view.slots.find((candidate) => candidate.id === slotId);
       if (slot === undefined) {
-        update({ ...view, busy: false, message: '세이브 슬롯을 다시 불러와 주세요.' });
+        update({ ...view, busy: false, message: GAME_TEXT.mainMenu.messages.reloadSlots });
         return { ok: false, reason: 'slot-unavailable' };
       }
 
@@ -97,21 +98,21 @@ export function createMainMenuRuntime(
         update({ ...view, busy: false });
         return { ok: true, slotId, state: loaded.state };
       }
-      update({ ...view, busy: false, message: loaded.reason === 'game-over' ? '종료된 게임은 계속할 수 없습니다.' : '비어 있는 슬롯입니다.' });
+      update({ ...view, busy: false, message: loaded.reason === 'game-over' ? GAME_TEXT.mainMenu.messages.completedGameUnavailable : GAME_TEXT.mainMenu.messages.emptySlot });
       return { ok: false, reason: loaded.reason === 'game-over' ? 'game-over' : 'slot-unavailable' };
     },
     requestDeleteSaveSlot(slotId) {
       if (view.busy) return { ok: false, reason: 'busy' };
       const slot = view.slots.find((candidate) => candidate.id === slotId);
       if (slot === undefined || slot.status === 'empty') {
-        update({ ...view, confirmingDeleteSlotId: null, message: '삭제할 세이브 파일이 없습니다.' });
+        update({ ...view, confirmingDeleteSlotId: null, message: GAME_TEXT.mainMenu.messages.noSaveToDelete });
         return { ok: false, reason: 'slot-unavailable' };
       }
       const number = slotId.slice('slot-'.length);
       update({
         ...view,
         confirmingDeleteSlotId: slotId,
-        message: `세이브 파일 ${number}의 삭제를 같은 버튼으로 한 번 더 확인해 주세요.`,
+        message: GAME_TEXT.mainMenu.messages.confirmDelete(number),
       });
       return { ok: true };
     },
@@ -120,7 +121,7 @@ export function createMainMenuRuntime(
       if (view.confirmingDeleteSlotId !== slotId) return { ok: false, reason: 'confirmation-required' };
       const slot = view.slots.find((candidate) => candidate.id === slotId);
       if (slot === undefined || slot.status === 'empty') {
-        update({ ...view, confirmingDeleteSlotId: null, message: '삭제할 세이브 파일이 없습니다.' });
+        update({ ...view, confirmingDeleteSlotId: null, message: GAME_TEXT.mainMenu.messages.noSaveToDelete });
         return { ok: false, reason: 'slot-unavailable' };
       }
 
@@ -128,23 +129,23 @@ export function createMainMenuRuntime(
       try {
         const deleted = await deleteGameFromSlot(repository, slotId);
         if (!deleted.ok) {
-          update({ ...view, busy: false, confirmingDeleteSlotId: null, message: '삭제할 세이브 파일이 없습니다.' });
+          update({ ...view, busy: false, confirmingDeleteSlotId: null, message: GAME_TEXT.mainMenu.messages.noSaveToDelete });
           return { ok: false, reason: 'slot-unavailable' };
         }
       } catch {
-        update({ ...view, busy: false, confirmingDeleteSlotId: slotId, message: '삭제하지 못했습니다. 같은 슬롯에서 다시 시도해 주세요.' });
+        update({ ...view, busy: false, confirmingDeleteSlotId: slotId, message: GAME_TEXT.mainMenu.messages.deleteFailed });
         return { ok: false, reason: 'delete-failed' };
       }
 
       const number = slotId.slice('slot-'.length);
       try {
-        await refreshSlots(`세이브 파일 ${number}를 삭제했습니다.`);
+        await refreshSlots(GAME_TEXT.mainMenu.messages.deleted(number));
       } catch {
         update({
           ...view,
           busy: false,
           slots: view.slots.map((candidate) => candidate.id === slotId ? { id: slotId, status: 'empty' as const } : candidate),
-          message: `세이브 파일 ${number}는 삭제됐지만 슬롯 목록을 새로 불러오지 못했습니다. 슬롯 화면을 다시 열어 주세요.`,
+          message: GAME_TEXT.mainMenu.messages.deletedRefreshFailed(number),
           confirmingDeleteSlotId: null,
         });
       }

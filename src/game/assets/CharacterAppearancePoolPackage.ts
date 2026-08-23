@@ -87,6 +87,17 @@ export function createCharacterAppearancePoolPreloadPlan(
   };
 }
 
+export function createCharacterAppearanceRolePreloadPlan(
+  runtimePackage: CharacterAppearancePoolPackage,
+  role: CharacterAppearanceProfile['role'],
+  resolution: RuntimeAssetResolution,
+): { readonly images: readonly CharacterAppearancePreloadImage[] } {
+  return createCharacterAppearancePoolPreloadPlan({
+    ...runtimePackage,
+    profiles: runtimePackage.profiles.filter((profile) => profile.role === role),
+  }, resolution);
+}
+
 export function resolveCharacterAppearanceSitWorkClip(
   runtimePackage: CharacterAppearancePoolPackage,
   profileId: string,

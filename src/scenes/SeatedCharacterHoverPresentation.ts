@@ -1,3 +1,5 @@
+import { GAME_TEXT } from '../game/content/GameText';
+
 export const SEATED_CHARACTER_HOVER_EVENT = 'seated-character-hover';
 export const SEATED_CHARACTER_HOVER_CLEAR_EVENT = 'seated-character-hover-clear';
 
@@ -53,14 +55,14 @@ export function createSeatedCharacterHoverPresentation(input: {
     width: layout.panelWidth,
     height: layout.panelHeight,
   };
-  const roleLabel = input.source.kind === 'founder' ? '' : `연구원 · 랭크 ${input.source.rank}`;
+  const roleLabel = input.source.kind === 'founder' ? '' : GAME_TEXT.staff.researcherRole(input.source.rank);
   const statLines = input.source.kind === 'founder'
-    ? [`연구력 ${input.source.researchPower} RP`]
-    : [`연구력 ${input.source.researchPower} RP`, `월 급여 ${input.source.monthlySalary.toLocaleString('ko-KR')} C`];
+    ? [GAME_TEXT.staff.researchPower(input.source.researchPower)]
+    : [GAME_TEXT.staff.researchPower(input.source.researchPower), GAME_TEXT.staff.monthlySalary(input.source.monthlySalary)];
   return {
     panel,
     thumbnailTextureKey: input.thumbnailTextureKey,
-    displayName: input.source.kind === 'founder' ? '창업자' : input.source.displayName,
+    displayName: input.source.displayName,
     roleLabel,
     statLines,
   };

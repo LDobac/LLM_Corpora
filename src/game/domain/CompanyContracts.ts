@@ -2,6 +2,8 @@ import { CashChangeReason, recordCashIncome, type CashState } from './Cash';
 import type { GameDate } from './GameTime';
 import type { ModelBlockStats } from './ModelGraph';
 
+export const MINIMUM_COMPANY_CONTRACT_CANDIDATE_COUNT = 2;
+
 export type CompanyContractResource =
   | { readonly kind: 'server-capacity'; readonly amount: number }
   | { readonly kind: 'research-power'; readonly amount: number };
@@ -60,7 +62,7 @@ export type CompanyContractGuardedActionResult<T> =
 
 /** Data-only contract templates. Each definition can reserve exactly one company resource. */
 export function createCompanyContractCatalog(input: { readonly candidateCount: number; readonly refreshIntervalGameHours: number; readonly contracts: readonly CompanyContractDefinition[] }): CompanyContractCatalog {
-  if (!Number.isInteger(input.candidateCount) || input.candidateCount < 2 || !Number.isInteger(input.refreshIntervalGameHours) || input.refreshIntervalGameHours <= 0 || input.contracts.length < input.candidateCount) throw new Error('Invalid company contract board configuration.');
+  if (!Number.isInteger(input.candidateCount) || input.candidateCount < MINIMUM_COMPANY_CONTRACT_CANDIDATE_COUNT || !Number.isInteger(input.refreshIntervalGameHours) || input.refreshIntervalGameHours <= 0 || input.contracts.length < input.candidateCount) throw new Error('Invalid company contract board configuration.');
   const contractsById: Record<string, CompanyContractDefinition> = {};
   for (const contract of input.contracts) {
     const m = contract.minimumModel;

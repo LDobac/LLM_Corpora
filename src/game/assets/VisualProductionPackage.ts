@@ -22,6 +22,12 @@ export const REQUIRED_PLACEABLE_VISUAL_KEYS = [
   'personal-pc-station',
 ] as const;
 
+const PRELOADED_PLACEABLE_VISUAL_KEYS = [
+  'basic-rack',
+  'expansion-rack',
+  'high-density-rack',
+] as const satisfies readonly (typeof REQUIRED_PLACEABLE_VISUAL_KEYS[number])[];
+
 export const REQUIRED_SERVER_VISUAL_KEYS = [
   'efficient-server',
   'basic-server',
@@ -248,7 +254,7 @@ export function createVisualProductionPreloadPlan(
   resolution: RuntimeAssetResolution,
 ): VisualProductionPreloadPlan {
   const images = [
-    ...Object.values(runtimePackage.placeablesByVisualKey),
+    ...PRELOADED_PLACEABLE_VISUAL_KEYS.map((visualKey) => runtimePackage.placeablesByVisualKey[visualKey]),
     ...Object.values(runtimePackage.serverAssetsByVisualKey),
   ].map((asset) => preloadAsset(resolveRepresentation(asset.representations, resolution)));
   const characterRepresentation = resolveRepresentation(runtimePackage.character.representations, resolution);

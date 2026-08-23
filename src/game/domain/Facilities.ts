@@ -2,7 +2,7 @@ import { CashChangeReason, attemptContentExpense, recordCashIncome, type CashSta
 import { getContentCost, type CostCatalog } from './CostCatalog';
 import type { GameDate } from './GameTime';
 import type { ServerOperationsState } from './ServerOperations';
-import { unassignResearchersFromSeatItems, type WorkforceState } from './Workforce';
+import type { WorkforceState } from './Workforce';
 
 export interface TileCoordinate {
   readonly x: number;
@@ -31,6 +31,9 @@ export type FacilitySelectorIconId =
   | 'ocean-research'
   | 'space-compute';
 
+/** Optional facility-authored ambient presentation capability. */
+export type FacilityAmbientEffect = 'window-morning-light';
+
 export interface FacilityDefinition {
   readonly id: string;
   /** UI label. Legacy/test fixtures may omit it and display the stable id. */
@@ -40,7 +43,8 @@ export interface FacilityDefinition {
   readonly selectorIcon?: FacilitySelectorIconId;
   /** Production content requires this; lightweight rule-test fixtures may omit it. */
   readonly backgroundGradient?: FacilityBackgroundGradient;
-  readonly releasable: boolean;
+  /** Scene effects are selected by this semantic capability, never by facility ids or visual keys. */
+  readonly ambientEffect?: FacilityAmbientEffect;
   readonly monthlyRent: number;
   readonly floorTiles: readonly TileCoordinate[];
   readonly contractCostContentId?: string;
@@ -87,6 +91,11 @@ export interface InventoryItemDefinition {
   readonly fixtureRole?: FixtureRole;
 }
 
+export type PlaceableInventoryItemDefinition = InventoryItemDefinition & {
+  readonly footprint: TileFootprint;
+  readonly render: InventoryItemRenderDefinition;
+};
+
 export interface FacilityCatalogInput {
   readonly facilities: readonly FacilityDefinition[];
   readonly inventoryItems: readonly InventoryItemDefinition[];
@@ -108,8 +117,7 @@ export interface PlacedInventoryItemState {
   readonly definitionId: string;
   readonly origin: TileCoordinate;
   readonly orientation: FurnitureOrientation;
-  /** Missing values in development saves are treated as player-managed. */
-  readonly placementPolicy?: PlacementPolicy;
+  readonly placementPolicy: PlacementPolicy;
 }
 
 export interface FacilityState {
@@ -169,13 +177,11 @@ export type FacilityCashCommandResult =
 
 export type FacilityCommandResult =
   | { readonly status: 'success'; readonly state: FacilityManagementState }
-  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState }
-  | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState };
+  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState };
 
 export type FacilityServerCommandResult =
   | { readonly status: 'success'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
-  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
-  | { readonly status: 'confirmation-required'; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState };
+  | { readonly status: 'rejected'; readonly reason: string; readonly state: FacilityManagementState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState };
 
 export type FacilityEquipmentSaleResult =
   | { readonly status: 'success'; readonly state: FacilityManagementState; readonly cash: CashState; readonly operations: ServerOperationsState; readonly workforce: WorkforceState }
@@ -184,6 +190,7 @@ export type FacilityEquipmentSaleResult =
 export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
   for (const definition of input.facilities) {
     if (definition.label?.trim() === '' || definition.visualKey.trim() === '') throw new Error(`Invalid facility presentation '${definition.id}'.`);
+    if (definition.ambientEffect !== undefined && definition.ambientEffect !== 'window-morning-light') throw new Error(`Invalid facility ambient effect '${definition.id}'.`);
     if (definition.backgroundGradient !== undefined) validateBackgroundGradient(definition.backgroundGradient, definition.id);
     if (!Number.isFinite(definition.monthlyRent) || definition.monthlyRent < 0) {
       throw new Error(`Invalid monthly rent for facility '${definition.id}'.`);
@@ -334,6 +341,18 @@ export function purchaseInventoryItem(
   };
 }
 
+/** Narrows a catalog entry for render projections and rejects incomplete content instead of inventing defaults. */
+export function getPlaceableInventoryItemDefinition(
+  catalog: FacilityCatalog,
+  definitionId: string,
+): PlaceableInventoryItemDefinition {
+  const definition = catalog.inventoryItemsById[definitionId];
+  if (definition === undefined) throw new Error(`Unknown inventory item definition '${definitionId}'.`);
+  if (definition.footprint === undefined) throw new Error(`Inventory item '${definitionId}' is not placeable.`);
+  if (definition.render === undefined) throw new Error(`Missing render data for placeable item '${definitionId}'.`);
+  return definition as PlaceableInventoryItemDefinition;
+}
+
 /** Atomically creates and pays for furniture or a rack after its final placement is valid. */
 export function purchaseAndPlaceEquipment(
   state: FacilityManagementState,
@@ -344,12 +363,12 @@ export function purchaseAndPlaceEquipment(
 ): FacilityCashCommandResult {
   const definition = catalog.inventoryItemsById[command.definitionId];
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
-  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
   if (costs !== catalog.costs) return rejectCashCommand(state, cash, 'cost-catalog-mismatch');
   if (definition === undefined || definition.purchaseCostContentId === undefined) return rejectCashCommand(state, cash, 'unknown-purchasable-item');
   if (definition.kind === 'server' || definition.footprint === undefined) return rejectCashCommand(state, cash, 'item-not-placeable-equipment');
   if (hasInventoryItem(state, command.itemId)) return rejectCashCommand(state, cash, 'inventory-item-id-already-used');
-  if (facility === undefined || facilityDefinition === undefined) return rejectCashCommand(state, cash, 'unknown-facility');
+  if (facility === undefined) return rejectCashCommand(state, cash, 'unknown-facility');
+  const facilityDefinition = getFacilityDefinitionForState(catalog, facility);
 
   const orientation = command.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
   if (orientation !== DEFAULT_FURNITURE_ORIENTATION && !isRotatableEquipmentKind(definition.kind)) return rejectCashCommand(state, cash, 'item-not-rotatable');
@@ -395,12 +414,12 @@ export function placeInventoryItem(
     return rejectCommand(state, 'item-not-in-inventory');
   }
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
-  const definition = catalog.inventoryItemsById[item.definitionId];
-  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
-  if (facility === undefined || facilityDefinition === undefined) {
+  if (facility === undefined) {
     return rejectCommand(state, 'unknown-facility');
   }
-  if (definition?.footprint === undefined) {
+  const facilityDefinition = getFacilityDefinitionForState(catalog, facility);
+  const definition = getRequiredInventoryItemDefinition(catalog, item, `inventory item '${item.id}'`);
+  if (definition.footprint === undefined) {
     return rejectCommand(state, 'item-not-placeable');
   }
   const orientation = command.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
@@ -439,12 +458,12 @@ export function movePlacedInventoryItem(
   const targetFacility = state.facilities.find((candidate) => candidate.id === command.facilityId);
   const sourceFacility = state.facilities.find((candidate) => candidate.placedItems.some((item) => item.itemId === command.itemId));
   const placedItem = sourceFacility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
-  const definition =
-    placedItem === undefined ? undefined : catalog.inventoryItemsById[placedItem.definitionId];
-  const facilityDefinition = targetFacility === undefined ? undefined : catalog.facilitiesById[targetFacility.definitionId];
-  if (targetFacility === undefined || sourceFacility === undefined || placedItem === undefined || definition?.footprint === undefined || facilityDefinition === undefined) {
+  if (targetFacility === undefined || sourceFacility === undefined || placedItem === undefined) {
     return rejectCommand(state, 'unknown-placed-item');
   }
+  getFacilityDefinitionForState(catalog, sourceFacility);
+  const definition = getPlacedInventoryItemDefinition(catalog, placedItem);
+  const facilityDefinition = getFacilityDefinitionForState(catalog, targetFacility);
   if (placedItem.placementPolicy === 'fixed') {
     return rejectCommand(state, 'fixed-item-cannot-be-moved');
   }
@@ -501,31 +520,28 @@ export function getValidFacilityPlacementOrigins(
   command: Omit<PlaceInventoryItemCommand, 'origin'>,
 ): readonly TileCoordinate[] {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
-  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
-  if (facility === undefined || facilityDefinition === undefined) return [];
+  if (facility === undefined) return [];
 
   const inventoryItem = state.inventory.find((candidate) => candidate.id === command.itemId);
-  const placedItem = inventoryItem === undefined
-    ? state.facilities.flatMap((candidate) => candidate.placedItems).find((candidate) => candidate.itemId === command.itemId)
+  const sourceFacility = inventoryItem === undefined
+    ? state.facilities.find((candidate) => candidate.placedItems.some((item) => item.itemId === command.itemId))
     : undefined;
-  const itemDefinition = catalog.inventoryItemsById[(inventoryItem ?? placedItem)?.definitionId ?? ''];
-  if (itemDefinition?.footprint === undefined || placedItem?.placementPolicy === 'fixed') return [];
+  const placedItem = sourceFacility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
+  if (inventoryItem === undefined && placedItem === undefined) return [];
+
+  const facilityDefinition = getFacilityDefinitionForState(catalog, facility);
+  if (sourceFacility !== undefined) getFacilityDefinitionForState(catalog, sourceFacility);
+  const itemDefinition = inventoryItem === undefined
+    ? getPlacedInventoryItemDefinition(catalog, placedItem!)
+    : getRequiredInventoryItemDefinition(catalog, inventoryItem, `inventory item '${inventoryItem.id}'`);
+  if (itemDefinition.footprint === undefined || placedItem?.placementPolicy === 'fixed') return [];
 
   const orientation = command.orientation ?? placedItem?.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
   if (inventoryItem !== undefined && orientation !== DEFAULT_FURNITURE_ORIENTATION && !isRotatableEquipmentKind(itemDefinition.kind)) return [];
 
   const footprint = getOrientedFootprint(itemDefinition.footprint, orientation);
   const allowedTiles = new Set(facilityDefinition.floorTiles.map(tileKey));
-  const occupied = new Set(
-    facility.placedItems.flatMap((placed) => {
-      if (placed.itemId === placedItem?.itemId) return [];
-      const definition = catalog.inventoryItemsById[placed.definitionId];
-      return definition?.footprint === undefined ? [] : occupiedTiles(
-        getOrientedFootprint(definition.footprint, placed.orientation ?? DEFAULT_FURNITURE_ORIENTATION),
-        placed.origin,
-      ).map(tileKey);
-    }),
-  );
+  const occupied = new Set(getOccupiedTileKeys(facility, catalog, placedItem?.itemId));
 
   return facilityDefinition.floorTiles.filter((origin) => occupiedTiles(footprint, origin).every(
     (tile) => allowedTiles.has(tileKey(tile)) && !occupied.has(tileKey(tile)),
@@ -539,20 +555,14 @@ export function getValidFacilityPlacementOriginsForDefinition(
   command: { readonly facilityId: string; readonly definitionId: string; readonly orientation?: FurnitureOrientation },
 ): readonly TileCoordinate[] {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
-  const facilityDefinition = facility === undefined ? undefined : catalog.facilitiesById[facility.definitionId];
   const itemDefinition = catalog.inventoryItemsById[command.definitionId];
-  if (facility === undefined || facilityDefinition === undefined || itemDefinition?.footprint === undefined || itemDefinition.kind === 'server') return [];
+  if (facility === undefined || itemDefinition?.footprint === undefined || itemDefinition.kind === 'server') return [];
+  const facilityDefinition = getFacilityDefinitionForState(catalog, facility);
   const orientation = command.orientation ?? DEFAULT_FURNITURE_ORIENTATION;
   if (orientation !== DEFAULT_FURNITURE_ORIENTATION && !isRotatableEquipmentKind(itemDefinition.kind)) return [];
   const footprint = getOrientedFootprint(itemDefinition.footprint, orientation);
   const allowedTiles = new Set(facilityDefinition.floorTiles.map(tileKey));
-  const occupied = new Set(facility.placedItems.flatMap((placed) => {
-    const definition = catalog.inventoryItemsById[placed.definitionId];
-    return definition?.footprint === undefined ? [] : occupiedTiles(
-      getOrientedFootprint(definition.footprint, placed.orientation ?? DEFAULT_FURNITURE_ORIENTATION),
-      placed.origin,
-    ).map(tileKey);
-  }));
+  const occupied = new Set(getOccupiedTileKeys(facility, catalog));
   return facilityDefinition.floorTiles.filter((origin) => occupiedTiles(footprint, origin).every(
     (tile) => allowedTiles.has(tileKey(tile)) && !occupied.has(tileKey(tile)),
   ));
@@ -562,6 +572,7 @@ export function removePlacedInventoryItem(
   state: FacilityManagementState,
   operations: ServerOperationsState,
   workforce: WorkforceState,
+  catalog: FacilityCatalog,
   command: { readonly facilityId: string; readonly itemId: string },
 ): FacilityServerCommandResult {
   const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
@@ -569,11 +580,16 @@ export function removePlacedInventoryItem(
   if (facility === undefined || placedItem === undefined) {
     return rejectServerCommand(state, operations, workforce, 'unknown-placed-item');
   }
+  getFacilityDefinitionForState(catalog, facility);
+  getPlacedInventoryItemDefinition(catalog, placedItem);
   if (placedItem.placementPolicy === 'fixed') {
     return rejectServerCommand(state, operations, workforce, 'fixed-item-cannot-be-removed');
   }
   if (operations.installedServers.some((server) => server.rackItemId === command.itemId)) {
     return rejectServerCommand(state, operations, workforce, 'rack-has-installed-servers');
+  }
+  if (workforce.researchers.some((researcher) => researcher.assignment?.seatItemId === placedItem.itemId)) {
+    return rejectServerCommand(state, operations, workforce, 'research-seat-occupied');
   }
 
   return {
@@ -593,38 +609,6 @@ export function removePlacedInventoryItem(
       ],
     },
     operations,
-    workforce: unassignResearchersFromSeatItems(workforce, [placedItem.itemId]),
-  };
-}
-
-export function releaseFacility(
-  state: FacilityManagementState,
-  operations: ServerOperationsState,
-  workforce: WorkforceState,
-  catalog: FacilityCatalog,
-  command: { readonly facilityId: string; readonly confirmed: boolean },
-): FacilityServerCommandResult {
-  const facility = state.facilities.find((candidate) => candidate.id === command.facilityId);
-  if (facility === undefined) {
-    return rejectServerCommand(state, operations, workforce, 'unknown-facility');
-  }
-  if (catalog.facilitiesById[facility.definitionId]?.releasable !== true) {
-    return rejectServerCommand(state, operations, workforce, 'starting-facility-cannot-be-released');
-  }
-  if (facility.placedItems.length > 0) {
-    return rejectServerCommand(state, operations, workforce, 'facility-has-placed-equipment');
-  }
-  if (!command.confirmed) {
-    return { status: 'confirmation-required', state, operations, workforce };
-  }
-
-  return {
-    status: 'success',
-    state: {
-      facilities: state.facilities.filter((candidate) => candidate.id !== facility.id),
-      inventory: state.inventory,
-    },
-    operations,
     workforce,
   };
 }
@@ -636,8 +620,11 @@ export function sellInventoryItem(
   command: { readonly itemId: string; readonly date: GameDate },
 ): FacilityCashCommandResult {
   const item = state.inventory.find((candidate) => candidate.id === command.itemId);
-  const definition = item === undefined ? undefined : catalog.inventoryItemsById[item.definitionId];
-  if (item === undefined || definition?.resaleValue === undefined) {
+  if (item === undefined) {
+    return rejectCashCommand(state, cash, 'item-not-sellable');
+  }
+  const definition = getRequiredInventoryItemDefinition(catalog, item, `inventory item '${item.id}'`);
+  if (definition.resaleValue === undefined) {
     return rejectCashCommand(state, cash, 'item-not-sellable');
   }
 
@@ -664,11 +651,14 @@ export function sellPlacedEquipment(
 ): FacilityEquipmentSaleResult {
   const facility = state.facilities.find((candidate) => candidate.placedItems.some((item) => item.itemId === command.itemId));
   const item = facility?.placedItems.find((candidate) => candidate.itemId === command.itemId);
-  const definition = item === undefined ? undefined : catalog.inventoryItemsById[item.definitionId];
   const reject = (reason: string): FacilityEquipmentSaleResult => ({ status: 'rejected', reason, state, cash, operations, workforce });
-  if (facility === undefined || item === undefined || definition === undefined || definition.kind === 'server' || definition.resaleValue === undefined) return reject('item-not-sellable');
+  if (facility === undefined || item === undefined) return reject('item-not-sellable');
+  getFacilityDefinitionForState(catalog, facility);
+  const definition = getPlacedInventoryItemDefinition(catalog, item);
+  if (definition.kind === 'server' || definition.resaleValue === undefined) return reject('item-not-sellable');
   if (item.placementPolicy === 'fixed') return reject('fixed-item-cannot-be-sold');
   if (operations.installedServers.some((server) => server.rackItemId === item.itemId)) return reject('rack-has-installed-servers');
+  if (workforce.researchers.some((researcher) => researcher.assignment?.seatItemId === item.itemId)) return reject('research-seat-occupied');
 
   return {
     status: 'success',
@@ -685,7 +675,7 @@ export function sellPlacedEquipment(
       contentId: definition.id,
     }),
     operations,
-    workforce: unassignResearchersFromSeatItems(workforce, [item.itemId]),
+    workforce,
   };
 }
 
@@ -717,19 +707,74 @@ function canOccupy(
 ): boolean {
   const requestedTiles = occupiedTiles(footprint, origin);
   const allowedTiles = new Set(definition.floorTiles.map(tileKey));
+  const occupied = new Set(getOccupiedTileKeys(facility, catalog));
   if (requestedTiles.some((tile) => !allowedTiles.has(tileKey(tile)))) {
     return false;
   }
-  const occupied = new Set(
-    facility.placedItems.flatMap((placed) => {
-      const item = catalog.inventoryItemsById[placed.definitionId];
-      return item?.footprint === undefined ? [] : occupiedTiles(
-        getOrientedFootprint(item.footprint, placed.orientation ?? DEFAULT_FURNITURE_ORIENTATION),
-        placed.origin,
-      ).map(tileKey);
-    }),
-  );
   return requestedTiles.every((tile) => !occupied.has(tileKey(tile)));
+}
+
+type PlacedInventoryItemDefinition = InventoryItemDefinition & {
+  readonly footprint: TileFootprint;
+};
+
+function getFacilityDefinitionForState(
+  catalog: FacilityCatalog,
+  facility: FacilityState,
+): FacilityDefinition {
+  const definition = catalog.facilitiesById[facility.definitionId];
+  if (definition === undefined) {
+    throw new Error(`Unknown facility definition '${facility.definitionId}' for facility '${facility.id}'.`);
+  }
+  return definition;
+}
+
+function assertValidPlacedInventoryItemState(item: PlacedInventoryItemState): void {
+  if (item.placementPolicy !== 'fixed' && item.placementPolicy !== 'player-managed') {
+    throw new Error(`Invalid placement policy for placed item '${item.itemId}'.`);
+  }
+  if (item.orientation !== 'o000' && item.orientation !== 'o090') {
+    throw new Error(`Invalid orientation for placed item '${item.itemId}'.`);
+  }
+}
+
+function getPlacedInventoryItemDefinition(
+  catalog: FacilityCatalog,
+  item: PlacedInventoryItemState,
+): PlacedInventoryItemDefinition {
+  assertValidPlacedInventoryItemState(item);
+  const definition = getRequiredInventoryItemDefinition(catalog, item, `placed item '${item.itemId}'`);
+  if (definition.footprint === undefined) {
+    throw new Error(`Non-placeable inventory item definition '${item.definitionId}' for placed item '${item.itemId}'.`);
+  }
+  return definition as PlacedInventoryItemDefinition;
+}
+
+function getRequiredInventoryItemDefinition(
+  catalog: FacilityCatalog,
+  item: { readonly definitionId: string },
+  referenceLabel: string,
+): InventoryItemDefinition {
+  const definition = catalog.inventoryItemsById[item.definitionId];
+  if (definition === undefined) {
+    throw new Error(`Unknown inventory item definition '${item.definitionId}' for ${referenceLabel}.`);
+  }
+  return definition;
+}
+
+function getOccupiedTileKeys(
+  facility: FacilityState,
+  catalog: FacilityCatalog,
+  excludedItemId?: string,
+): readonly string[] {
+  return facility.placedItems.flatMap((placed) => {
+    if (placed.itemId === excludedItemId) return [];
+    const definition = getPlacedInventoryItemDefinition(catalog, placed);
+    return occupiedTiles(
+      getOrientedFootprint(definition.footprint, placed.orientation),
+      placed.origin,
+    ).map(tileKey);
+  });
 }
 
 function occupiedTiles(footprint: TileFootprint, origin: TileCoordinate): TileCoordinate[] {

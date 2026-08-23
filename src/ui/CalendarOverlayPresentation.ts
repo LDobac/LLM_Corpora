@@ -1,5 +1,14 @@
-import type { LoanProductId } from '../game/domain/Economy';
-import { isLeapYear, type GameDate, type GameDateTime } from '../game/domain/GameTime';
+import { isLoanProductId, LOAN_PRODUCT_IDS, type LoanProductId } from '../game/domain/Economy';
+import {
+  GAME_HOURS_PER_DAY,
+  GAME_MONTHS_PER_YEAR,
+  getGameDateOrdinal,
+  getGameDateTimeOrdinalHours,
+  getGameDaysInMonth,
+  getGameWeekday,
+  type GameDate,
+  type GameDateTime,
+} from '../game/domain/GameTime';
 import { CashChangeReason } from '../game/domain/Cash';
 import { GAME_TEXT } from '../game/content/GameText';
 
@@ -53,6 +62,10 @@ export interface CalendarMonth {
   readonly month: number;
 }
 
+export type CalendarLoanProductsById = Readonly<Record<LoanProductId, {
+  readonly label: string;
+}>>;
+
 export interface CalendarOverlayInput {
   readonly currentDate: GameDate | GameDateTime;
   readonly displayedMonth?: CalendarMonth;
@@ -60,7 +73,7 @@ export interface CalendarOverlayInput {
     readonly nextMonthlyUpkeep: { readonly date: GameDate };
     readonly activeLoans: readonly {
       readonly productId: LoanProductId;
-      readonly billingDay?: number;
+      readonly interestAccrualStartDate: GameDate;
       readonly nextInterestDate: GameDate;
       readonly maturityDate: GameDate;
     }[];
@@ -72,10 +85,7 @@ export interface CalendarOverlayInput {
       readonly contentId?: string;
     }[];
   }[];
-  readonly loanProductsById?: Readonly<Partial<Record<LoanProductId, {
-    readonly label: string;
-    readonly termMonths?: number;
-  }>>>;
+  readonly loanProductsById: CalendarLoanProductsById;
   readonly publicDemandEvents?: readonly {
     readonly occurrenceId: string;
     readonly definitionId: string;
@@ -92,24 +102,39 @@ export function toggleCalendarOverlay(open: boolean): boolean {
 export function moveCalendarMonth(month: CalendarMonth, offset: number): CalendarMonth {
   validateCalendarMonth(month);
   if (!Number.isInteger(offset)) throw new Error('Calendar month offset must be an integer.');
-  const zeroBasedMonth = month.year * 12 + month.month - 1 + offset;
+  const zeroBasedMonth = month.year * GAME_MONTHS_PER_YEAR + month.month - 1 + offset;
   return {
-    year: Math.floor(zeroBasedMonth / 12),
-    month: positiveModulo(zeroBasedMonth, 12) + 1,
+    year: Math.floor(zeroBasedMonth / GAME_MONTHS_PER_YEAR),
+    month: positiveModulo(zeroBasedMonth, GAME_MONTHS_PER_YEAR) + 1,
   };
+}
+
+export function createCalendarLoanProductsById(
+  products: readonly { readonly id: string; readonly label: string }[],
+): CalendarLoanProductsById {
+  const result: Partial<Record<LoanProductId, { readonly label: string }>> = {};
+  for (const product of products) {
+    if (!isLoanProductId(product.id)) throw new Error(`Calendar received unknown loan product '${product.id}'.`);
+    if (result[product.id] !== undefined) throw new Error(`Calendar received duplicate loan product '${product.id}'.`);
+    result[product.id] = Object.freeze({ label: product.label });
+  }
+  validateLoanProductsById(result as CalendarLoanProductsById);
+  return Object.freeze(result as CalendarLoanProductsById);
 }
 
 /** Builds a compact viewed month without exposing mutable domain state. */
 export function createCalendarOverlayPresentation(input: CalendarOverlayInput): CalendarOverlayPresentation {
+  validateLoanProductsById(input.loanProductsById);
+  validateLoanReferences(input);
   const { day } = input.currentDate;
   const { year, month } = input.displayedMonth ?? input.currentDate;
   validateCalendarMonth({ year, month });
-  const monthLength = getDaysInMonth(year, month);
-  if (!Number.isInteger(day) || day < 1 || day > getDaysInMonth(input.currentDate.year, input.currentDate.month)) {
+  const monthLength = getGameDaysInMonth(year, month);
+  if (!Number.isInteger(day) || day < 1 || day > getGameDaysInMonth(input.currentDate.year, input.currentDate.month)) {
     throw new Error('Current game date is outside its calendar month.');
   }
 
-  const firstDayWeekdayIndex = weekdayIndexForDate(year, month, 1);
+  const firstDayWeekdayIndex = WEEKDAY_INDEX[getGameWeekday(year, month, 1)];
   const eventsByDay = collectDisplayedMonthEvents(input, year, month);
   const cells: (CalendarDayPresentation | null)[] = Array.from(
     { length: CALENDAR_WEEK_COUNT * DAYS_PER_WEEK },
@@ -152,31 +177,24 @@ function collectDisplayedMonthEvents(
     });
   }
 
-  collectClosedLoanScheduleEvents(input, year, month, eventsByDay);
+  collectLoanScheduleHistoryEvents(input, year, month, eventsByDay);
   collectHistoricalEvents(input, year, month, eventsByDay);
   collectPublicDemandEvents(input, year, month, eventsByDay);
 
   for (const loan of input.economy.activeLoans) {
-    const product = input.loanProductsById?.[loan.productId];
-    const billingDay = loan.billingDay ?? loan.nextInterestDate.day;
-    const termMonths = product?.termMonths;
-    const firstInterestMonthIndex = termMonths === undefined
-      ? toMonthIndex(loan.nextInterestDate)
-      : toMonthIndex(loan.maturityDate) - termMonths + 1;
-    if (
-      displayedMonthIndex >= firstInterestMonthIndex &&
-      displayedMonthIndex <= toMonthIndex(loan.maturityDate)
-    ) {
-      addUniqueEvent(eventsByDay, Math.min(billingDay, getDaysInMonth(year, month)), {
-        kind: 'loan-interest',
-        label: loanEventLabel(input, loan.productId, '이자일'),
-        loanProductId: loan.productId,
-      });
-    }
+    addScheduledLoanInterestEvent(
+      input,
+      loan.productId,
+      loan.interestAccrualStartDate,
+      loan.maturityDate,
+      year,
+      month,
+      eventsByDay,
+    );
     if (!isInMonth(loan.maturityDate, year, month)) continue;
     addUniqueEvent(eventsByDay, loan.maturityDate.day, {
       kind: 'loan-maturity',
-      label: loanEventLabel(input, loan.productId, '상환일'),
+      label: loanEventLabel(input, loan.productId, 'loan-maturity'),
       loanProductId: loan.productId,
     });
   }
@@ -189,13 +207,13 @@ function collectPublicDemandEvents(
   month: number,
   eventsByDay: Map<number, CalendarEventPresentation[]>,
 ): void {
-  const monthLength = getDaysInMonth(year, month);
+  const monthLength = getGameDaysInMonth(year, month);
   for (const event of input.publicDemandEvents ?? []) {
     const eventStart = dateTimeOrder(event.startedAt);
     const eventEnd = dateTimeOrder(event.endsAt);
     for (let day = 1; day <= monthLength; day += 1) {
       const dayStart = dateTimeOrder({ year, month, day, hour: 0 });
-      const dayEnd = dayStart + 24;
+      const dayEnd = dayStart + GAME_HOURS_PER_DAY;
       if (eventStart >= dayEnd || eventEnd <= dayStart) continue;
       addUniqueEvent(eventsByDay, day, {
         kind: 'public-demand-event',
@@ -206,40 +224,61 @@ function collectPublicDemandEvents(
   }
 }
 
-function collectClosedLoanScheduleEvents(
+function collectLoanScheduleHistoryEvents(
   input: CalendarOverlayInput,
   year: number,
   month: number,
   eventsByDay: Map<number, CalendarEventPresentation[]>,
 ): void {
-  const displayedMonthIndex = toMonthIndex({ year, month });
   const openedByProduct = new Map<LoanProductId, GameDate>();
   const history = [...(input.financeHistory ?? [])].sort((left, right) => dateOrder(left.date) - dateOrder(right.date));
   for (const summary of history) {
     for (const entry of summary.entries) {
-      const productId = toLoanProductId(entry.contentId);
-      if (productId === null) continue;
+      if (entry.reason !== CashChangeReason.LoanDisbursement && entry.reason !== CashChangeReason.LoanRepayment) continue;
+      const productId = requireLoanProductId(entry.contentId, `Loan ledger entry '${entry.reason}'`);
       if (entry.reason === CashChangeReason.LoanDisbursement) {
         openedByProduct.set(productId, summary.date);
         continue;
       }
-      if (entry.reason !== CashChangeReason.LoanRepayment) continue;
       const openedDate = openedByProduct.get(productId);
       openedByProduct.delete(productId);
-      if (openedDate === undefined) continue;
-      const interestDay = Math.min(openedDate.day, getDaysInMonth(year, month));
-      const firstInterestMonthIndex = toMonthIndex(openedDate) + 1;
-      const repaymentMonthIndex = toMonthIndex(summary.date);
-      const occursBeforeRepayment = displayedMonthIndex < repaymentMonthIndex
-        || displayedMonthIndex === repaymentMonthIndex && interestDay <= summary.date.day;
-      if (displayedMonthIndex < firstInterestMonthIndex || !occursBeforeRepayment) continue;
-      addUniqueEvent(eventsByDay, interestDay, {
-        kind: 'loan-interest',
-        label: loanEventLabel(input, productId, '이자일'),
-        loanProductId: productId,
-      });
+      if (openedDate === undefined) throw new Error(`Loan repayment '${productId}' has no matching disbursement.`);
+      addScheduledLoanInterestEvent(input, productId, openedDate, summary.date, year, month, eventsByDay);
     }
   }
+
+  for (const [productId, openedDate] of openedByProduct) {
+    const activeLoan = input.economy.activeLoans.find((loan) => loan.productId === productId);
+    if (activeLoan === undefined) throw new Error(`Loan disbursement '${productId}' has no repayment or active loan.`);
+    addScheduledLoanInterestEvent(
+      input,
+      productId,
+      openedDate,
+      activeLoan.maturityDate,
+      year,
+      month,
+      eventsByDay,
+    );
+  }
+}
+
+function addScheduledLoanInterestEvent(
+  input: CalendarOverlayInput,
+  productId: LoanProductId,
+  accrualStartDate: GameDate,
+  scheduleEndDate: GameDate,
+  year: number,
+  month: number,
+  eventsByDay: Map<number, CalendarEventPresentation[]>,
+): void {
+  const interestDay = firstFridayDay(year, month);
+  const scheduledDate = { year, month, day: interestDay };
+  if (!isAfter(scheduledDate, accrualStartDate) || isAfter(scheduledDate, scheduleEndDate)) return;
+  addUniqueEvent(eventsByDay, interestDay, {
+    kind: 'loan-interest',
+    label: loanEventLabel(input, productId, 'loan-interest'),
+    loanProductId: productId,
+  });
 }
 
 function collectHistoricalEvents(
@@ -258,19 +297,19 @@ function collectHistoricalEvents(
         });
         continue;
       }
-      const productId = toLoanProductId(entry.contentId);
-      if (productId === null) continue;
+      if (entry.reason !== CashChangeReason.LoanInterest && entry.reason !== CashChangeReason.LoanRepayment) continue;
+      const productId = requireLoanProductId(entry.contentId, `Loan ledger entry '${entry.reason}'`);
       if (entry.reason === CashChangeReason.LoanInterest) {
         addUniqueEvent(eventsByDay, day.date.day, {
           kind: 'loan-interest',
-          label: loanEventLabel(input, productId, '이자일'),
+          label: loanEventLabel(input, productId, 'loan-interest'),
           loanProductId: productId,
         });
       }
       if (entry.reason === CashChangeReason.LoanRepayment) {
         addUniqueEvent(eventsByDay, day.date.day, {
           kind: 'loan-maturity',
-          label: loanEventLabel(input, productId, '상환일'),
+          label: loanEventLabel(input, productId, 'loan-maturity'),
           loanProductId: productId,
         });
       }
@@ -298,69 +337,82 @@ function eventKey(event: CalendarEventPresentation): string {
 function loanEventLabel(
   input: CalendarOverlayInput,
   productId: LoanProductId,
-  suffix: '이자일' | '상환일',
+  kind: Extract<CalendarEventKind, 'loan-interest' | 'loan-maturity'>,
 ): string {
-  const productLabel = input.loanProductsById?.[productId]?.label.trim();
-  return GAME_TEXT.calendar.loanEvent(productLabel, suffix);
+  const product = input.loanProductsById[productId];
+  if (product === undefined || product.label.trim() === '') {
+    throw new Error(`Calendar loan product '${productId}' requires a nonblank label.`);
+  }
+  return kind === 'loan-interest'
+    ? GAME_TEXT.calendar.loanInterestEvent(product.label)
+    : GAME_TEXT.calendar.loanMaturityEvent(product.label);
 }
 
 function isInMonth(date: GameDate, year: number, month: number): boolean {
   return date.year === year && date.month === month;
 }
 
-function toLoanProductId(value: string | undefined): LoanProductId | null {
-  return value === 'small' || value === 'medium' || value === 'large' ? value : null;
+function validateLoanProductsById(products: CalendarLoanProductsById | undefined): void {
+  for (const productId of LOAN_PRODUCT_IDS) {
+    const label = products?.[productId]?.label;
+    if (typeof label !== 'string' || label.trim() === '') {
+      throw new Error(`Calendar loan product '${productId}' requires a nonblank label.`);
+    }
+  }
+}
+
+function validateLoanReferences(input: CalendarOverlayInput): void {
+  for (const loan of input.economy.activeLoans) {
+    requireLoanProductId(loan.productId, 'Active loan');
+  }
+  for (const day of input.financeHistory ?? []) {
+    for (const entry of day.entries) {
+      if (!isLoanLedgerReason(entry.reason)) continue;
+      requireLoanProductId(entry.contentId, `Loan ledger entry '${entry.reason}'`);
+    }
+  }
+}
+
+function isLoanLedgerReason(reason: CashChangeReason): boolean {
+  return reason === CashChangeReason.LoanDisbursement
+    || reason === CashChangeReason.LoanInterest
+    || reason === CashChangeReason.LoanRepayment;
+}
+
+function requireLoanProductId(value: unknown, referenceLabel: string): LoanProductId {
+  if (!isLoanProductId(value)) {
+    throw new Error(`${referenceLabel} references unknown product '${String(value)}'.`);
+  }
+  return value;
 }
 
 function firstFridayDay(year: number, month: number): number {
-  return positiveModulo(WEEKDAY_INDEX.friday - weekdayIndexForDate(year, month, 1), DAYS_PER_WEEK) + 1;
-}
-
-function weekdayIndexForDate(year: number, month: number, day: number): number {
-  const previousYear = year - 1;
-  const daysBeforeYear = previousYear * 365
-    + Math.floor(previousYear / 4)
-    - Math.floor(previousYear / 100)
-    + Math.floor(previousYear / 400);
-  let daysBeforeMonth = 0;
-  for (let priorMonth = 1; priorMonth < month; priorMonth += 1) {
-    daysBeforeMonth += getDaysInMonth(year, priorMonth);
-  }
-  return positiveModulo(daysBeforeYear + daysBeforeMonth + day, DAYS_PER_WEEK);
+  return positiveModulo(WEEKDAY_INDEX.friday - WEEKDAY_INDEX[getGameWeekday(year, month, 1)], DAYS_PER_WEEK) + 1;
 }
 
 function toMonthIndex(month: Pick<GameDate, 'year' | 'month'>): number {
-  return month.year * 12 + month.month - 1;
+  return month.year * GAME_MONTHS_PER_YEAR + month.month - 1;
 }
 
-function dateOrder(date: GameDate): number {
-  return toMonthIndex(date) * 32 + date.day;
+function dateOrder(date: Pick<GameDate, 'year' | 'month' | 'day'>): number {
+  return getGameDateOrdinal(date);
+}
+
+function isAfter(
+  left: Pick<GameDate, 'year' | 'month' | 'day'>,
+  right: Pick<GameDate, 'year' | 'month' | 'day'>,
+): boolean {
+  return dateOrder(left) > dateOrder(right);
 }
 
 function dateTimeOrder(date: Pick<GameDateTime, 'year' | 'month' | 'day' | 'hour'>): number {
-  const previousYear = date.year - 1;
-  let days = previousYear * 365
-    + Math.floor(previousYear / 4)
-    - Math.floor(previousYear / 100)
-    + Math.floor(previousYear / 400);
-  for (let priorMonth = 1; priorMonth < date.month; priorMonth += 1) {
-    days += getDaysInMonth(date.year, priorMonth);
-  }
-  return (days + date.day - 1) * 24 + date.hour;
+  return getGameDateTimeOrdinalHours(date);
 }
 
 function validateCalendarMonth(month: CalendarMonth): void {
-  if (!Number.isInteger(month.year) || !Number.isInteger(month.month) || month.month < 1 || month.month > 12) {
+  if (!Number.isInteger(month.year) || !Number.isInteger(month.month) || month.month < 1 || month.month > GAME_MONTHS_PER_YEAR) {
     throw new Error('Calendar has an invalid viewed month.');
   }
-}
-
-function getDaysInMonth(year: number, month: number): number {
-  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
-    throw new Error('Current game date has an invalid calendar month.');
-  }
-  if (month === 2) return isLeapYear(year) ? 29 : 28;
-  return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
 function positiveModulo(value: number, modulus: number): number {

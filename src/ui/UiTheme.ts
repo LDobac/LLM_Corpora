@@ -1,5 +1,8 @@
 /** Confirmed overlay UI tokens. Keep names and values synchronized with the design-language document. */
 export const UI_THEME = {
+  typography: {
+    fontFamily: 'system-ui, sans-serif',
+  },
   color: {
     chrome950: 0x0b1522,
     chrome900: 0x101c2b,

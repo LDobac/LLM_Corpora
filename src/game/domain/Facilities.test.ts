@@ -5,31 +5,34 @@ import {
   contractFacility,
   createFacilityCatalog,
   createFacilityManagementState,
+  getPlaceableInventoryItemDefinition,
   getValidFacilityPlacementOrigins,
+  getValidFacilityPlacementOriginsForDefinition,
   getOrientedFootprint,
   movePlacedInventoryItem,
   purchaseAndPlaceEquipment,
   removePlacedInventoryItem,
   placeInventoryItem,
   purchaseInventoryItem,
-  releaseFacility,
   sellInventoryItem,
   sellPlacedEquipment,
+  type FacilityManagementState,
 } from './Facilities';
 import { createServerOperationsState } from './ServerOperations';
 import { createInitialGameState } from './GameState';
+import * as facilityDomain from './Facilities';
 
 const DATE = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 const costs = createCostCatalog([
   { contentId: 'facility/office', amount: 500 },
   { contentId: 'equipment/server-rack', amount: 400 },
+  { contentId: 'equipment/research-seat', amount: 200 },
 ]);
 const catalog = createFacilityCatalog({
   facilities: [
     {
       id: 'home',
       visualKey: 'home',
-      releasable: false,
       monthlyRent: 0,
       floorTiles: [
         { x: 0, y: 0 },
@@ -40,7 +43,6 @@ const catalog = createFacilityCatalog({
     {
       id: 'office',
       visualKey: 'office',
-      releasable: true,
       contractCostContentId: 'facility/office',
       monthlyRent: 100,
       floorTiles: [{ x: 0, y: 0 }],
@@ -63,11 +65,46 @@ const catalog = createFacilityCatalog({
       resaleValue: 200,
       footprint: { width: 2, height: 1 },
     },
+    {
+      id: 'research-seat',
+      kind: 'furniture',
+      visualKey: 'research-seat',
+      purchaseCostContentId: 'equipment/research-seat',
+      resaleValue: 100,
+      footprint: { width: 1, height: 1 },
+      workforceEffect: { type: 'research-seat' },
+    },
     { id: 'personal-pc', kind: 'server', visualKey: 'personal-pc' },
   ],
 }, costs);
 
+it('does not expose a facility release domain command', () => {
+  expect(facilityDomain).not.toHaveProperty('releaseFacility');
+});
+
 describe('facility management', () => {
+  it('requires explicit footprint and render data at the placeable projection boundary', () => {
+    const lightweightCatalog = createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      inventoryItems: [
+        { id: 'valid-desk', kind: 'furniture', visualKey: 'valid', footprint: { width: 1, height: 1 }, render: { color: 0x123456, height: 12 } },
+        { id: 'missing-render', kind: 'furniture', visualKey: 'missing-render', footprint: { width: 1, height: 1 } },
+        { id: 'not-placeable', kind: 'server', visualKey: 'server' },
+      ],
+    }, createCostCatalog([]));
+
+    expect(getPlaceableInventoryItemDefinition(lightweightCatalog, 'valid-desk')).toMatchObject({
+      footprint: { width: 1, height: 1 },
+      render: { color: 0x123456, height: 12 },
+    });
+    expect(() => getPlaceableInventoryItemDefinition(lightweightCatalog, 'missing-render'))
+      .toThrow("Missing render data for placeable item 'missing-render'.");
+    expect(() => getPlaceableInventoryItemDefinition(lightweightCatalog, 'not-placeable'))
+      .toThrow("Inventory item 'not-placeable' is not placeable.");
+    expect(() => getPlaceableInventoryItemDefinition(lightweightCatalog, 'missing-definition'))
+      .toThrow("Unknown inventory item definition 'missing-definition'.");
+  });
+
   it('charges for furniture or a rack only when its valid placement is confirmed', () => {
     const state = createFacilityManagementState('home');
     const cash = createCashState(1_500);
@@ -152,6 +189,48 @@ describe('facility management', () => {
       workforce,
     });
   });
+
+  it('blocks removing or selling an occupied research desk while preserving workforce and cash', () => {
+    const initialWorkforce = createInitialGameState(undefined, () => 0).workforce;
+    const workforce = {
+      ...initialWorkforce,
+      researchers: [{
+        id: 'researcher-1',
+        displayName: '테스트 연구원',
+        appearanceProfileId: 'researcher-seo-yuna',
+        rank: 1 as const,
+        researchPower: 1,
+        monthlySalary: 100,
+        assignment: { seatItemId: 'seat-1' },
+      }],
+    };
+    const state = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'seat-1',
+          definitionId: 'research-seat',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+    const cash = createCashState(1_000);
+
+    expect(removePlacedInventoryItem(state, createServerOperationsState(), workforce, catalog, {
+      facilityId: 'home', itemId: 'seat-1',
+    })).toEqual(expect.objectContaining({
+      status: 'rejected', reason: 'research-seat-occupied', state, workforce,
+    }));
+    expect(sellPlacedEquipment(state, cash, createServerOperationsState(), workforce, catalog, {
+      itemId: 'seat-1', date: DATE,
+    })).toEqual(expect.objectContaining({
+      status: 'rejected', reason: 'research-seat-occupied', state, cash, workforce,
+    }));
+  });
   it('derives all valid placement origins in one domain query without changing placement rules', () => {
     const state = {
       facilities: [{
@@ -179,10 +258,199 @@ describe('facility management', () => {
     })).toEqual(expect.arrayContaining([{ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 0 }]));
   });
 
+  it('fails fast when persisted placed state omits its placement policy', () => {
+    const malformedState = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000',
+        }],
+      }],
+      inventory: [],
+    } as unknown as FacilityManagementState;
+    const workforce = createInitialGameState(undefined, () => 0).workforce;
+
+    expect(() => movePlacedInventoryItem(malformedState, catalog, {
+      itemId: 'rack-1', facilityId: 'home', origin: { x: 1, y: 0 },
+    })).toThrow("Invalid placement policy for placed item 'rack-1'.");
+    expect(() => removePlacedInventoryItem(
+      malformedState,
+      createServerOperationsState(),
+      workforce,
+      catalog,
+      { facilityId: 'home', itemId: 'rack-1' },
+    )).toThrow("Invalid placement policy for placed item 'rack-1'.");
+    expect(() => sellPlacedEquipment(
+      malformedState,
+      createCashState(1_000),
+      createServerOperationsState(),
+      workforce,
+      catalog,
+      { itemId: 'rack-1', date: DATE },
+    )).toThrow("Invalid placement policy for placed item 'rack-1'.");
+    expect(() => getValidFacilityPlacementOrigins(malformedState, catalog, {
+      facilityId: 'home', itemId: 'rack-1',
+    })).toThrow("Invalid placement policy for placed item 'rack-1'.");
+  });
+
+  it('fails fast when occupied placed state references an unknown or non-placeable definition', () => {
+    const unknownDefinitionState: FacilityManagementState = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'ghost-1',
+          definitionId: 'missing-definition',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000',
+          placementPolicy: 'player-managed',
+        }],
+      }],
+      inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
+    };
+    const nonPlaceableDefinitionState: FacilityManagementState = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'pc-1',
+          definitionId: 'personal-pc',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000',
+          placementPolicy: 'fixed',
+        }],
+      }],
+      inventory: [{ id: 'rack-1', definitionId: 'server-rack' }],
+    };
+
+    const expectUnknownPlacedDefinition = (operation: () => unknown): void => {
+      expect(operation).toThrow("Unknown inventory item definition 'missing-definition' for placed item 'ghost-1'.");
+    };
+    expectUnknownPlacedDefinition(() => getValidFacilityPlacementOrigins(unknownDefinitionState, catalog, {
+      facilityId: 'home', itemId: 'rack-1',
+    }));
+    expectUnknownPlacedDefinition(() => getValidFacilityPlacementOriginsForDefinition(unknownDefinitionState, catalog, {
+      facilityId: 'home', definitionId: 'server-rack',
+    }));
+    expectUnknownPlacedDefinition(() => placeInventoryItem(unknownDefinitionState, catalog, {
+      itemId: 'rack-1', facilityId: 'home', origin: { x: 9, y: 9 },
+    }));
+
+    expect(() => getValidFacilityPlacementOriginsForDefinition(nonPlaceableDefinitionState, catalog, {
+      facilityId: 'home', definitionId: 'server-rack',
+    })).toThrow("Non-placeable inventory item definition 'personal-pc' for placed item 'pc-1'.");
+  });
+
+  it('fails fast when a persisted inventory item references an unknown definition', () => {
+    const malformedState: FacilityManagementState = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+      inventory: [{ id: 'orphan-1', definitionId: 'missing-definition' }],
+    };
+    const expectedMessage = "Unknown inventory item definition 'missing-definition' for inventory item 'orphan-1'.";
+
+    expect(() => placeInventoryItem(malformedState, catalog, {
+      itemId: 'orphan-1', facilityId: 'home', origin: { x: 0, y: 0 },
+    })).toThrow(expectedMessage);
+    expect(() => getValidFacilityPlacementOrigins(malformedState, catalog, {
+      facilityId: 'home', itemId: 'orphan-1',
+    })).toThrow(expectedMessage);
+    expect(() => sellInventoryItem(malformedState, createCashState(1_000), catalog, {
+      itemId: 'orphan-1', date: DATE,
+    })).toThrow(expectedMessage);
+  });
+
+  it('keeps a known non-placeable inventory item as a normal rejected command', () => {
+    const state: FacilityManagementState = {
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }],
+      inventory: [{ id: 'pc-1', definitionId: 'personal-pc' }],
+    };
+
+    expect(placeInventoryItem(state, catalog, {
+      itemId: 'pc-1', facilityId: 'home', origin: { x: 0, y: 0 },
+    })).toEqual({ status: 'rejected', reason: 'item-not-placeable', state });
+    expect(getValidFacilityPlacementOrigins(state, catalog, {
+      facilityId: 'home', itemId: 'pc-1',
+    })).toEqual([]);
+  });
+
+  it('fails fast when remove, move, or sale reaches a corrupted persisted facility state', () => {
+    const workforce = createInitialGameState(undefined, () => 0).workforce;
+    const operations = createServerOperationsState();
+    const missingItemDefinitionState: FacilityManagementState = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'orphan-1',
+          definitionId: 'missing-definition',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000',
+          placementPolicy: 'player-managed',
+        }],
+      }],
+      inventory: [],
+    };
+    const missingFacilityDefinitionState: FacilityManagementState = {
+      facilities: [{
+        id: 'orphan-facility',
+        definitionId: 'missing-facility',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000',
+          placementPolicy: 'player-managed',
+        }],
+      }],
+      inventory: [],
+    };
+
+    expect(() => removePlacedInventoryItem(
+      missingItemDefinitionState,
+      operations,
+      workforce,
+      catalog,
+      { facilityId: 'home', itemId: 'orphan-1' },
+    )).toThrow("Unknown inventory item definition 'missing-definition' for placed item 'orphan-1'.");
+    const expectedFacilityMessage = "Unknown facility definition 'missing-facility' for facility 'orphan-facility'.";
+    expect(() => movePlacedInventoryItem(missingFacilityDefinitionState, catalog, {
+      itemId: 'rack-1', facilityId: 'orphan-facility', origin: { x: 0, y: 0 },
+    })).toThrow(expectedFacilityMessage);
+    expect(() => sellPlacedEquipment(
+      missingFacilityDefinitionState,
+      createCashState(1_000),
+      operations,
+      workforce,
+      catalog,
+      { itemId: 'rack-1', date: DATE },
+    )).toThrow(expectedFacilityMessage);
+  });
+
+  it('keeps simple unknown command targets as rejected results', () => {
+    const state = createFacilityManagementState('home');
+    const operations = createServerOperationsState();
+    const workforce = createInitialGameState(undefined, () => 0).workforce;
+    const cash = createCashState(1_000);
+
+    expect(movePlacedInventoryItem(state, catalog, {
+      itemId: 'missing-item', facilityId: 'home', origin: { x: 0, y: 0 },
+    })).toEqual({ status: 'rejected', reason: 'unknown-placed-item', state });
+    expect(removePlacedInventoryItem(state, operations, workforce, catalog, {
+      facilityId: 'home', itemId: 'missing-item',
+    })).toEqual({ status: 'rejected', reason: 'unknown-placed-item', state, operations, workforce });
+    expect(sellPlacedEquipment(state, cash, operations, workforce, catalog, {
+      itemId: 'missing-item', date: DATE,
+    })).toEqual({ status: 'rejected', reason: 'item-not-sellable', state, cash, operations, workforce });
+  });
+
   it('rotates every furniture footprint between o000 and o090 and persists the selected orientation', () => {
     const rotationCatalog = createFacilityCatalog({
       facilities: [{
-        id: 'strip', visualKey: 'strip', releasable: false, monthlyRent: 0,
+        id: 'strip', visualKey: 'strip', monthlyRent: 0,
         floorTiles: [{ x: 0, y: 0 }, { x: 0, y: 1 }],
       }],
       inventoryItems: [{ id: 'desk', kind: 'furniture', visualKey: 'desk', footprint: { width: 2, height: 1 } }],
@@ -259,26 +527,6 @@ describe('facility management', () => {
     ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'facility-already-contracted' }));
   });
 
-  it('allows a released facility type to be contracted again and never releases home', () => {
-    const contracted = contractFacility(createFacilityManagementState('home'), createCashState(1_500), costs, catalog, {
-      facilityId: 'office',
-      facilityDefinitionId: 'office',
-      date: DATE,
-    });
-    const released = releaseFacility(contracted.state, createServerOperationsState(), createInitialGameState().workforce, catalog, { facilityId: 'office', confirmed: true });
-
-    expect(releaseFacility(released.state, released.operations, released.workforce, catalog, { facilityId: 'home', confirmed: true })).toEqual(
-      expect.objectContaining({ status: 'rejected', reason: 'starting-facility-cannot-be-released' }),
-    );
-    expect(
-      contractFacility(released.state, contracted.cash, costs, catalog, {
-        facilityId: 'office-again',
-        facilityDefinitionId: 'office',
-        date: DATE,
-      }),
-    ).toEqual(expect.objectContaining({ status: 'success' }));
-  });
-
   it('rejects invalid facility and item definitions at the catalog boundary', () => {
     expect(() =>
       createFacilityCatalog(
@@ -286,7 +534,6 @@ describe('facility management', () => {
           facilities: [{
             id: 'broken-gradient',
             visualKey: 'broken-gradient',
-            releasable: false,
             monthlyRent: 0,
             floorTiles: [{ x: 0, y: 0 }],
             backgroundGradient: {
@@ -304,7 +551,7 @@ describe('facility management', () => {
     expect(() =>
       createFacilityCatalog(
         {
-          facilities: [{ id: 'broken', visualKey: 'broken', releasable: true, monthlyRent: -1, floorTiles: [] }],
+          facilities: [{ id: 'broken', visualKey: 'broken', monthlyRent: -1, floorTiles: [] }],
           inventoryItems: [],
         },
         costs,
@@ -313,7 +560,7 @@ describe('facility management', () => {
     expect(() =>
       createFacilityCatalog(
         {
-          facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+          facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
           inventoryItems: [{ id: 'broken-rack', kind: 'server-rack', visualKey: 'rack', footprint: { width: 0, height: 1 } }],
         },
         costs,
@@ -322,7 +569,7 @@ describe('facility management', () => {
     expect(() =>
       createFacilityCatalog(
         {
-          facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+          facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
           inventoryItems: [
             { id: 'bad-sale', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', resaleValue: 0 },
           ],
@@ -334,7 +581,7 @@ describe('facility management', () => {
       expect(() =>
         createFacilityCatalog(
           {
-            facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+            facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
             inventoryItems: [{ id: 'bad-sale', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', resaleValue }],
           },
           costs,
@@ -342,7 +589,7 @@ describe('facility management', () => {
       ).toThrow('Invalid resale value');
     }
     expect(() => createFacilityCatalog({
-      facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
       inventoryItems: [{ id: 'bad-workstation', kind: 'server', visualKey: 'server', fixtureRole: 'founder-workstation' }],
     }, costs)).toThrow("Invalid fixture role for item 'bad-workstation'");
   });
@@ -359,7 +606,7 @@ describe('facility management', () => {
     const workforceEffect = { type: 'research-bonus' as const, distance: 'manhattan' as const, rangeTiles: 1, researchPowerBonus: 1 };
     const mutableCatalog = createFacilityCatalog(
       {
-        facilities: [{ id: 'home', visualKey: 'home', releasable: false, monthlyRent: 0, floorTiles: [floorTile], backgroundGradient }],
+        facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [floorTile], backgroundGradient }],
         inventoryItems: [
           { id: 'rack', kind: 'server-rack', visualKey: 'rack', footprint },
           { id: 'bonus', kind: 'furniture', visualKey: 'bonus', footprint, workforceEffect },
@@ -424,7 +671,7 @@ describe('facility management', () => {
       facilityId: 'home',
       origin: { x: 1, y: 0 },
     });
-    const removed = removePlacedInventoryItem(moved.state, createServerOperationsState(), createInitialGameState().workforce, {
+    const removed = removePlacedInventoryItem(moved.state, createServerOperationsState(), createInitialGameState().workforce, catalog, {
       itemId: 'rack-1',
       facilityId: 'home',
     });
@@ -458,7 +705,7 @@ describe('facility management', () => {
     expect(movePlacedInventoryItem(fixedState, catalog, {
       itemId: 'fixed-rack', facilityId: 'home', origin: { x: 1, y: 0 },
     })).toEqual({ status: 'rejected', reason: 'fixed-item-cannot-be-moved', state: fixedState });
-    expect(removePlacedInventoryItem(fixedState, createServerOperationsState(), workforce, {
+    expect(removePlacedInventoryItem(fixedState, createServerOperationsState(), workforce, catalog, {
       itemId: 'fixed-rack', facilityId: 'home',
     })).toEqual(expect.objectContaining({ status: 'rejected', reason: 'fixed-item-cannot-be-removed', state: fixedState }));
 
@@ -514,7 +761,7 @@ describe('facility management', () => {
   it('keeps facilities independent, rejects out-of-bounds placement, and serializes their placement state', () => {
     const state = {
       facilities: [
-        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] },
+        { id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-home', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] },
         { id: 'office-1', definitionId: 'office', placedItems: [] },
       ],
       inventory: [{ id: 'rack-office', definitionId: 'server-rack' }],
@@ -554,28 +801,6 @@ describe('facility management', () => {
     ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'invalid-placement' }));
   });
 
-  it('rejects releasing a facility until placed equipment has been moved or sold', () => {
-    const workforce = createInitialGameState(undefined, () => 0).workforce;
-    const state = {
-      facilities: [
-        { id: 'home', definitionId: 'home', placedItems: [] },
-        {
-          id: 'office-1',
-          definitionId: 'office',
-          placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }],
-        },
-      ],
-      inventory: [],
-    };
-
-    expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: false })).toEqual(
-      expect.objectContaining({ status: 'rejected', reason: 'facility-has-placed-equipment', state }),
-    );
-    expect(releaseFacility(state, createServerOperationsState(), workforce, catalog, { facilityId: 'office-1', confirmed: true })).toEqual(
-      expect.objectContaining({ status: 'rejected', reason: 'facility-has-placed-equipment', state }),
-    );
-  });
-
   it('sells only inventory equipment at its data-defined resale value', () => {
     const result = sellInventoryItem(
       {
@@ -610,7 +835,7 @@ describe('facility management', () => {
 
   it('rejects selling installed equipment until it has been returned to inventory', () => {
     const state = {
-      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const }] }],
+      facilities: [{ id: 'home', definitionId: 'home', placedItems: [{ itemId: 'rack-1', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] }],
       inventory: [],
     };
 

@@ -131,8 +131,8 @@ describe('office visual projection', () => {
   it('projects each domain-assigned researcher exactly once at a research seat', () => {
     const actors = createAssignedResearchSeatActorProjections({
       placedItems: [
-        { itemId: 'seat-o000', visualKey: 'research-seat', origin: { x: 1, y: 2 }, orientation: 'o000' },
-        { itemId: 'seat-o090', visualKey: 'research-seat', origin: { x: 4, y: 2 }, orientation: 'o090' },
+        { itemId: 'seat-o000', visualKey: 'bridge-bay-a', workforceEffect: { type: 'research-seat' }, origin: { x: 1, y: 2 }, orientation: 'o000' },
+        { itemId: 'seat-o090', visualKey: 'bridge-bay-b', workforceEffect: { type: 'research-seat' }, origin: { x: 4, y: 2 }, orientation: 'o090' },
         { itemId: 'sofa-1', visualKey: 'sofa', origin: { x: 0, y: 0 }, orientation: 'o000' },
       ],
       researchers: [
@@ -181,7 +181,7 @@ describe('office visual projection', () => {
 
   it('rejects duplicate domain assignments instead of rendering two actors at one seat', () => {
     expect(() => createAssignedResearchSeatActorProjections({
-      placedItems: [{ itemId: 'seat-1', visualKey: 'research-seat', origin: { x: 1, y: 1 }, orientation: 'o000' }],
+      placedItems: [{ itemId: 'seat-1', visualKey: 'bridge-bay', workforceEffect: { type: 'research-seat' }, origin: { x: 1, y: 1 }, orientation: 'o000' }],
       researchers: [
         { id: 'researcher-a', assignment: { seatItemId: 'seat-1' } },
         { id: 'researcher-b', assignment: { seatItemId: 'seat-1' } },
@@ -240,40 +240,46 @@ describe('office visual projection', () => {
     });
   });
 
-  it('projects installed server thumbnails into deterministic rack-front slots', () => {
+  it('projects installed servers at the midpoint of their actual 1-based U ranges', () => {
     const projections = createServerModuleProjections({
       placedItems: [
         { itemId: 'rack-b', visualKey: 'basic-rack', origin: { x: 2, y: 1 }, footprint: { width: 2, height: 1 } },
         { itemId: 'sofa-1', visualKey: 'sofa', origin: { x: 0, y: 0 }, footprint: { width: 2, height: 2 } },
       ],
-      rackItemIds: ['rack-b'],
+      racks: [{ itemId: 'rack-b', totalU: 12 }],
+      serverTemplates: [
+        { definitionId: 'efficient-server', visualKey: 'efficient-server-art', requiredU: 2 },
+        { definitionId: 'compute-server', visualKey: 'compute-server-art', requiredU: 4 },
+      ],
       installedServers: [
-        { serverItemId: 'server-z', rackItemId: 'rack-b', definitionId: 'compute-server' },
-        { serverItemId: 'server-a', rackItemId: 'rack-b', definitionId: 'efficient-server' },
-        { serverItemId: 'orphan', rackItemId: 'rack-missing', definitionId: 'basic-server' },
+        { serverItemId: 'server-a-top', rackItemId: 'rack-b', definitionId: 'compute-server', startU: 9 },
+        { serverItemId: 'server-z-bottom', rackItemId: 'rack-b', definitionId: 'efficient-server', startU: 1 },
+        { serverItemId: 'orphan', rackItemId: 'rack-missing', definitionId: 'efficient-server', startU: 1 },
       ],
     });
 
     expect(projections).toEqual([
-      expect.objectContaining({ serverItemId: 'server-a', rackItemId: 'rack-b', visualKey: 'efficient-server', slotIndex: 0 }),
-      expect.objectContaining({ serverItemId: 'server-z', rackItemId: 'rack-b', visualKey: 'compute-server', slotIndex: 1 }),
+      expect.objectContaining({
+        serverItemId: 'server-z-bottom', rackItemId: 'rack-b', visualKey: 'efficient-server-art',
+        startU: 1, requiredU: 2, totalU: 12, offsetY: 6,
+      }),
+      expect.objectContaining({
+        serverItemId: 'server-a-top', rackItemId: 'rack-b', visualKey: 'compute-server-art',
+        startU: 9, requiredU: 4, totalU: 12, offsetY: -48,
+      }),
     ]);
-    expect(projections[0]!.offsetY).toBeLessThan(projections[1]!.offsetY);
+    expect(projections[1]!.offsetY).toBeLessThan(projections[0]!.offsetY);
   });
 
-  it('keeps the maximum thirty small servers inside a three-column rack-front grid', () => {
-    const projections = createServerModuleProjections({
-      placedItems: [{ itemId: 'rack-hd', visualKey: 'high-density-rack', origin: { x: 2, y: 1 }, footprint: { width: 2, height: 2 } }],
-      rackItemIds: ['rack-hd'],
-      installedServers: Array.from({ length: 30 }, (_, index) => ({
-        serverItemId: `server-${String(index).padStart(2, '0')}`,
-        rackItemId: 'rack-hd',
-        definitionId: 'efficient-server',
-      })),
-    });
+  it('normalizes the same occupied U range against each rack totalU instead of a fixed row count', () => {
+    const project = (totalU: number) => createServerModuleProjections({
+      placedItems: [{ itemId: 'rack', visualKey: 'rack', origin: { x: 2, y: 1 }, footprint: { width: 2, height: 2 } }],
+      racks: [{ itemId: 'rack', totalU }],
+      serverTemplates: [{ definitionId: 'efficient-server', visualKey: 'efficient-server-art', requiredU: 2 }],
+      installedServers: [{ serverItemId: 'server', rackItemId: 'rack', definitionId: 'efficient-server', startU: 1 }],
+    })[0]!;
 
-    expect(projections).toHaveLength(30);
-    expect(new Set(projections.map((projection) => projection.offsetX)).size).toBe(3);
-    expect(new Set(projections.map((projection) => projection.offsetY)).size).toBe(10);
+    expect(project(6).offsetY).toBe(0);
+    expect(project(12).offsetY).toBe(6);
   });
 });

@@ -11,7 +11,7 @@ const products: readonly LoanProductDefinition[] = [
 const waitingLoan: ActiveLoan & { readonly repaymentAvailable: boolean } = {
   productId: 'small',
   principal: 3_000,
-  billingDay: 6,
+  interestAccrualStartDate: { year: 2026, month: 2, day: 6, weekday: 'friday' },
   earliestRepaymentDate: { year: 2026, month: 3, day: 6, weekday: 'friday' },
   nextInterestDate: { year: 2026, month: 3, day: 6, weekday: 'friday' },
   maturityDate: { year: 2026, month: 8, day: 6, weekday: 'thursday' },

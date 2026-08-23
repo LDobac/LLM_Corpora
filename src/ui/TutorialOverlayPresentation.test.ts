@@ -17,19 +17,25 @@ describe('tutorial overlay presentation', () => {
     expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: 'research/start', selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('confirmation:confirm');
   });
 
-  it('routes each starter model placement through its slot and block card', () => {
+  it('keeps the starter model card and its fixed destination slot actionable during drag-and-drop', () => {
     const state = { status: 'active', step: 'place-starter-model', resumeOnExit: true } as const;
     const nextModelPlacement = { slotId: 'core-architecture', blockId: 'starter-core' };
 
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement })?.targetKey).toBe('model:slot:core-architecture');
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: 'core-architecture', nextModelPlacement })?.targetKey).toBe('model:block:starter-core');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement })).toMatchObject({
+      targetKey: 'model:slot:core-architecture',
+      interactionTargetKeys: ['model:slot:core-architecture'],
+    });
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'model', pendingConfirmationType: null, selectedModelMainSlotId: 'core-architecture', nextModelPlacement })).toMatchObject({
+      targetKey: 'model:block:starter-core',
+      interactionTargetKeys: ['model:block:starter-core', 'model:slot:core-architecture'],
+    });
   });
 
-  it('routes researcher assignment through the placed seat and its dedicated popup', () => {
-    const state = { status: 'active', step: 'assign-researcher', resumeOnExit: true } as const;
+  it('routes researcher hiring through the placed empty desk and its dedicated popup', () => {
+    const state = { status: 'active', step: 'hire-researcher', resumeOnExit: true } as const;
 
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'staff', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: false })?.targetKey).toBe('world:research-seat');
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'staff', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: true })?.targetKey).toBe('workforce:assign');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'facility', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: false })?.targetKey).toBe('world:research-seat');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'facility', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: true })?.targetKey).toBe('workforce:hire');
   });
 
   it.each(['purchase-server', 'install-server'] as const)(
@@ -60,6 +66,20 @@ describe('tutorial overlay presentation', () => {
       })?.targetKey).toBe(`server:${targetPrefix}:beginner-server`);
     },
   );
+
+  it('rejects a missing content id when an active step needs a content-specific target', () => {
+    const state = { status: 'active', step: 'purchase-server', resumeOnExit: true } as const;
+
+    expect(() => createTutorialOverlayPresentation({
+      state,
+      workspaceOpen: false,
+      tab: 'facility',
+      pendingConfirmationType: null,
+      selectedModelMainSlotId: null,
+      nextModelPlacement: null,
+      serverRackPopupOpen: true,
+    })).toThrow("Missing tutorial content id 'serverDefinitionId'.");
+  });
 
   it('keeps time controls actionable while explaining the research progress bar', () => {
     const state = { status: 'active', step: 'resume-basic-research', resumeOnExit: true } as const;

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/config';
+import { UI_THEME } from '../ui/UiTheme';
 import { resolveAssetResolution, resolveRuntimeAssetFailure, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { assertSha256, assertTextSha256 } from '../game/assets/RuntimeAssetIntegrity';
 import {
@@ -61,7 +62,7 @@ import {
   CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256,
   CHARACTER_APPEARANCE_POOL_MANIFEST_URL,
   CHARACTER_APPEARANCE_POOL_REGISTRY_KEY,
-  createCharacterAppearancePoolPreloadPlan,
+  createCharacterAppearanceRolePreloadPlan,
   parseCharacterAppearancePoolPackage,
   type CharacterAppearancePoolPackage,
   type CharacterAppearancePreloadImage,
@@ -306,21 +307,21 @@ export class BootScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(BOOT_LOADING_BACKGROUND_COLOR);
     const title = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.titleY, 'LLM CORPORA', {
       color: '#d9f5fb',
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '34px',
       fontStyle: 'bold',
       letterSpacing: 5,
     }).setOrigin(0.5);
     const subtitle = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.titleY + 38, 'SIMULATION STARTUP', {
       color: '#648491',
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '10px',
       fontStyle: 'bold',
       letterSpacing: 2.4,
     }).setOrigin(0.5);
     this.loadingStatusText = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.statusY, '', {
       color: '#9fc5d1',
-      fontFamily: 'system-ui, sans-serif',
+      fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '13px',
     }).setOrigin(0.5);
     this.loadingPercentageText = this.add.text(
@@ -556,8 +557,11 @@ export class BootScene extends Phaser.Scene {
   private queueCharacterAppearanceAssets(manifestText: string): void {
     try {
       this.characterAppearancePool = parseCharacterAppearancePoolPackage(JSON.parse(manifestText) as unknown);
-      const fullPlan = createCharacterAppearancePoolPreloadPlan(this.characterAppearancePool, this.resolution);
-      this.characterAppearancePlan = { images: fullPlan.images.filter(({ profileId }) => profileId === 'founder-kang-dohyeon') };
+      this.characterAppearancePlan = createCharacterAppearanceRolePreloadPlan(
+        this.characterAppearancePool,
+        'founder',
+        this.resolution,
+      );
       for (const image of this.characterAppearancePlan.images) {
         this.load.image(image.key, image.url);
         this.load.binary(image.binaryKey, image.url);
@@ -693,7 +697,8 @@ export class BootScene extends Phaser.Scene {
     const manifestText = this.requiredText(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
     await assertTextSha256(manifestText, CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256, CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
     const runtimePackage = this.characterAppearancePool ?? parseCharacterAppearancePoolPackage(JSON.parse(manifestText) as unknown);
-    const plan = this.characterAppearancePlan ?? { images: createCharacterAppearancePoolPreloadPlan(runtimePackage, this.resolution).images.filter(({ profileId }) => profileId === 'founder-kang-dohyeon') };
+    const plan = this.characterAppearancePlan
+      ?? createCharacterAppearanceRolePreloadPlan(runtimePackage, 'founder', this.resolution);
     await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
     for (const image of plan.images) {
       const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;

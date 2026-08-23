@@ -6,7 +6,7 @@ export interface ResearchTreeDisplayItemWithRewards extends ResearchTreeDisplayI
   /** Fully player-facing reward copy. UI must not format catalog identifiers itself. */
   readonly rewardLabels: readonly string[];
   /** Structured copy lets Phaser emphasize direct model stat changes without parsing text. */
-  readonly rewardPresentations?: readonly ResearchRewardPresentation[];
+  readonly rewardPresentations: readonly ResearchRewardPresentation[];
   /** Derived from the rewarded catalog entry so UI emphasis never depends on research ids. */
   readonly unlocksMainBlock: boolean;
 }
@@ -48,16 +48,22 @@ export function createResearchRewardPresentation(
 
   const block = Object.values(modelCatalog.blocksById).find((item) => item.contentId === reward.contentId);
   if (block === undefined) {
-    return { title: reward.type === 'unlock-content' ? GAME_TEXT.research.newContentUnlock : GAME_TEXT.research.enhance(researchLabel), statChanges: [] };
+    if (reward.type === 'unlock-content') {
+      return { title: GAME_TEXT.research.newContentUnlock, statChanges: [] };
+    }
+    throw new Error(`Unknown enhanced model content '${reward.contentId}'.`);
   }
   if (reward.type === 'unlock-content') {
     return { title: GAME_TEXT.research.unlock(block.label), statChanges: createStatChanges(block.stats) };
   }
 
   const changes = block.enhancementStatsById?.[reward.enhancementId];
+  if (changes === undefined) {
+    throw new Error(`Unknown model enhancement '${block.contentId}:${reward.enhancementId}'.`);
+  }
   return {
     title: GAME_TEXT.research.blockEnhance(block.label, researchLabel),
-    statChanges: changes === undefined ? [] : createStatChanges(changes),
+    statChanges: createStatChanges(changes),
   };
 }
 

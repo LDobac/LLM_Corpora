@@ -23,11 +23,23 @@ export const FURNITURE_PLACEMENT_CONTROL_LAYOUT = Object.freeze({
 });
 
 export type FurniturePlacementAction = 'rotate' | 'cancel' | 'confirm';
+export type FurnitureContextAction = 'rotate' | 'sell' | 'move';
+
+export interface FurnitureContextActionPresentation {
+  readonly action: FurnitureContextAction;
+  readonly enabled: boolean;
+}
 
 export const FURNITURE_PLACEMENT_ACTION_COLORS: Readonly<Record<FurniturePlacementAction, number>> = Object.freeze({
   rotate: 0x3b82f6,
   cancel: 0xdc3545,
   confirm: 0x2f9f68,
+});
+
+export const FURNITURE_CONTEXT_ACTION_COLORS: Readonly<Record<FurnitureContextAction, number>> = Object.freeze({
+  rotate: FURNITURE_PLACEMENT_ACTION_COLORS.rotate,
+  sell: FURNITURE_PLACEMENT_ACTION_COLORS.cancel,
+  move: FURNITURE_PLACEMENT_ACTION_COLORS.confirm,
 });
 
 export function getFurniturePreviewVisibleTop(input: {
@@ -43,18 +55,33 @@ export function createFurniturePlacementControlLayout(input: {
   readonly furnitureTop: number;
   readonly worldToScreenScale: number;
   readonly actions: readonly FurniturePlacementAction[];
-}): {
-  readonly centerY: number;
-  readonly buttons: readonly {
-    readonly action: FurniturePlacementAction;
-    readonly icon: FurniturePlacementAction;
-    readonly iconColor: number;
-    readonly x: number;
-    readonly y: number;
-    readonly radius: number;
-    readonly backgroundColor: number;
-  }[];
-} {
+}) {
+  return createFurnitureControlLayout({
+    ...input,
+    actions: input.actions.map((action) => ({ action, enabled: true })),
+    colors: FURNITURE_PLACEMENT_ACTION_COLORS,
+  });
+}
+
+export function createFurnitureContextControlLayout(input: {
+  readonly centerX: number;
+  readonly furnitureTop: number;
+  readonly worldToScreenScale: number;
+  readonly actions: readonly FurnitureContextActionPresentation[];
+}) {
+  return createFurnitureControlLayout({
+    ...input,
+    colors: FURNITURE_CONTEXT_ACTION_COLORS,
+  });
+}
+
+function createFurnitureControlLayout<TAction extends string>(input: {
+  readonly centerX: number;
+  readonly furnitureTop: number;
+  readonly worldToScreenScale: number;
+  readonly actions: readonly { readonly action: TAction; readonly enabled: boolean }[];
+  readonly colors: Readonly<Record<TAction, number>>;
+}) {
   const radius = FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter / 2;
   const gapInWorldPixels = FURNITURE_PLACEMENT_CONTROL_LAYOUT.gapAboveFurniture / input.worldToScreenScale;
   const centerY = input.furnitureTop - gapInWorldPixels - radius;
@@ -62,15 +89,33 @@ export function createFurniturePlacementControlLayout(input: {
   const firstX = input.centerX - ((input.actions.length - 1) * pitch) / 2;
   return {
     centerY,
-    buttons: input.actions.map((action, index) => ({
+    buttons: input.actions.map(({ action, enabled }, index) => ({
       action,
+      enabled,
       icon: action,
-      iconColor: FURNITURE_PLACEMENT_ACTION_COLORS[action],
+      iconColor: input.colors[action],
       x: firstX + index * pitch,
       y: centerY,
       radius,
       backgroundColor: FURNITURE_PLACEMENT_CONTROL_LAYOUT.backgroundColor,
     })),
+  };
+}
+
+export function createFurnitureContextPresentation(input: {
+  readonly kind: InventoryItemKind;
+  readonly canMove: boolean;
+  readonly canSell: boolean;
+  readonly canRotate: boolean;
+  readonly sellBlocked: boolean;
+}): { readonly actions: readonly FurnitureContextActionPresentation[] } | null {
+  if (input.kind !== 'furniture' || !input.canMove) return null;
+  return {
+    actions: [
+      { action: 'rotate', enabled: input.canRotate },
+      { action: 'sell', enabled: input.canSell && !input.sellBlocked },
+      { action: 'move', enabled: input.canMove },
+    ],
   };
 }
 

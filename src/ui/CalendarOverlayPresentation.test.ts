@@ -5,6 +5,7 @@ import {
   createCalendarOverlayPresentation,
   moveCalendarMonth,
   toggleCalendarOverlay,
+  type CalendarOverlayInput,
 } from './CalendarOverlayPresentation';
 
 const date = (
@@ -13,6 +14,12 @@ const date = (
   day: number,
   weekday: GameDate['weekday'],
 ): GameDate => ({ year, month, day, weekday });
+
+const loanProductsById = {
+  small: { label: '소액 대출' },
+  medium: { label: '중액 대출' },
+  large: { label: '대액 대출' },
+} as const;
 
 describe('calendar overlay presentation', () => {
   it('toggles the compact overlay from the same calendar control', () => {
@@ -32,6 +39,7 @@ describe('calendar overlay presentation', () => {
         nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') },
         activeLoans: [],
       },
+      loanProductsById,
     });
 
     expect(presentation.titleLabel).toBe('2026년 1월');
@@ -52,6 +60,7 @@ describe('calendar overlay presentation', () => {
         nextMonthlyUpkeep: { date: date(2028, 3, 3, 'friday') },
         activeLoans: [],
       },
+      loanProductsById,
     });
     const ordinaryFebruary = createCalendarOverlayPresentation({
       currentDate: date(2027, 2, 1, 'monday'),
@@ -59,6 +68,7 @@ describe('calendar overlay presentation', () => {
         nextMonthlyUpkeep: { date: date(2027, 3, 5, 'friday') },
         activeLoans: [],
       },
+      loanProductsById,
     });
 
     expect(leapFebruary.weeks.flat().filter((cell) => cell !== null)).toHaveLength(29);
@@ -77,6 +87,7 @@ describe('calendar overlay presentation', () => {
         nextMonthlyUpkeep: { date: date(2026, 6, 5, 'friday') },
         activeLoans: [],
       },
+      loanProductsById,
     });
 
     expect(presentation.titleLabel).toBe('2026년 4월');
@@ -85,23 +96,30 @@ describe('calendar overlay presentation', () => {
     expect(presentation.weeks[0]?.[3]).toMatchObject({ day: 1 });
   });
 
-  it('shows fixed-cost and active-loan schedules in previous, current, and future viewed months', () => {
+  it('keeps past and future first-Friday schedules for an active loan even when past interest was capitalized', () => {
     const input = {
       currentDate: date(2026, 5, 20, 'wednesday'),
       economy: {
         nextMonthlyUpkeep: { date: date(2026, 6, 5, 'friday') },
         activeLoans: [{
           productId: 'small' as const,
-          billingDay: 31,
-          nextInterestDate: date(2026, 5, 31, 'sunday'),
+          interestAccrualStartDate: date(2026, 5, 1, 'friday'),
+          nextInterestDate: date(2026, 6, 5, 'friday'),
           maturityDate: date(2027, 1, 31, 'sunday'),
         }],
       },
-      financeHistory: [{
-        date: date(2026, 4, 3, 'friday'),
-        entries: [{ reason: CashChangeReason.MonthlyUpkeep }],
-      }],
+      financeHistory: [
+        {
+          date: date(2026, 1, 31, 'saturday'),
+          entries: [{ reason: CashChangeReason.LoanDisbursement, contentId: 'small' }],
+        },
+        {
+          date: date(2026, 4, 3, 'friday'),
+          entries: [{ reason: CashChangeReason.MonthlyUpkeep }],
+        },
+      ],
       loanProductsById: {
+        ...loanProductsById,
         small: { label: '소액 대출', termMonths: 12 },
       },
     } as const;
@@ -115,12 +133,12 @@ describe('calendar overlay presentation', () => {
       kind: 'monthly-upkeep',
       label: '고정비 납부일',
     });
-    expect(previous.weeks.flat().find((cell) => cell?.day === 30)?.events).toContainEqual({
+    expect(previous.weeks.flat().find((cell) => cell?.day === 3)?.events).toContainEqual({
       kind: 'loan-interest',
       label: '소액 대출 이자일',
       loanProductId: 'small',
     });
-    expect(current.weeks.flat().find((cell) => cell?.day === 31)?.events).toContainEqual({
+    expect(current.weeks.flat().find((cell) => cell?.day === 1)?.events).toContainEqual({
       kind: 'loan-interest',
       label: '소액 대출 이자일',
       loanProductId: 'small',
@@ -129,13 +147,16 @@ describe('calendar overlay presentation', () => {
       kind: 'monthly-upkeep',
       label: '고정비 납부일',
     });
-    expect(future.weeks.flat().find((cell) => cell?.day === 30)?.events).toContainEqual({
+    expect(future.weeks.flat().find((cell) => cell?.day === 5)?.events).toContainEqual({
       kind: 'loan-interest',
       label: '소액 대출 이자일',
       loanProductId: 'small',
     });
-    expect(maturity.weeks.flat().find((cell) => cell?.day === 31)?.events).toEqual([
+    expect(maturity.weeks.flat().find((cell) => cell?.day === 1)?.events).toEqual([
+      { kind: 'monthly-upkeep', label: '고정비 납부일' },
       { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
+    ]);
+    expect(maturity.weeks.flat().find((cell) => cell?.day === 31)?.events).toEqual([
       { kind: 'loan-maturity', label: '소액 대출 상환일', loanProductId: 'small' },
     ]);
   });
@@ -152,12 +173,14 @@ describe('calendar overlay presentation', () => {
       currentDate: date(2026, 1, 31, 'saturday'),
       displayedMonth: { year: 2026, month: 1 },
       economy: { nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') }, activeLoans: [] },
+      loanProductsById,
       publicDemandEvents,
     });
     const february = createCalendarOverlayPresentation({
       currentDate: date(2026, 1, 31, 'saturday'),
       displayedMonth: { year: 2026, month: 2 },
       economy: { nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') }, activeLoans: [] },
+      loanProductsById,
       publicDemandEvents,
     });
 
@@ -179,7 +202,7 @@ describe('calendar overlay presentation', () => {
     }));
   });
 
-  it('reconstructs past interest markers for a repaid loan even when unpaid interest left no cash entry', () => {
+  it('reconstructs first-Friday interest markers for a repaid loan even when unpaid interest left no cash entry', () => {
     const input = {
       currentDate: date(2026, 6, 1, 'monday'),
       displayedMonth: { year: 2026, month: 4 },
@@ -194,10 +217,13 @@ describe('calendar overlay presentation', () => {
         },
         {
           date: date(2026, 5, 31, 'sunday'),
-          entries: [{ reason: CashChangeReason.LoanRepayment, contentId: 'small' }],
+          entries: [
+            { reason: CashChangeReason.LoanInterest, contentId: 'small' },
+            { reason: CashChangeReason.LoanRepayment, contentId: 'small' },
+          ],
         },
       ],
-      loanProductsById: { small: { label: '소액 대출', termMonths: 12 } },
+      loanProductsById: { ...loanProductsById, small: { label: '소액 대출', termMonths: 12 } },
     } as const;
 
     const interestMonth = createCalendarOverlayPresentation(input);
@@ -206,11 +232,14 @@ describe('calendar overlay presentation', () => {
       displayedMonth: { year: 2026, month: 5 },
     });
 
-    expect(interestMonth.weeks.flat().find((cell) => cell?.day === 30)?.events).toContainEqual({
+    expect(interestMonth.weeks.flat().find((cell) => cell?.day === 3)?.events).toContainEqual({
       kind: 'loan-interest',
       label: '소액 대출 이자일',
       loanProductId: 'small',
     });
+    expect(repaymentMonth.weeks.flat().find((cell) => cell?.day === 1)?.events).toEqual([
+      { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
+    ]);
     expect(repaymentMonth.weeks.flat().find((cell) => cell?.day === 31)?.events).toEqual([
       { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
       { kind: 'loan-maturity', label: '소액 대출 상환일', loanProductId: 'small' },
@@ -218,25 +247,29 @@ describe('calendar overlay presentation', () => {
   });
 
   it('keeps every fixed-cost, interest, and maturity marker that shares a date', () => {
-    const sharedDate = date(2026, 1, 6, 'tuesday');
+    const sharedDate = date(2026, 2, 6, 'friday');
     const presentation = createCalendarOverlayPresentation({
       currentDate: date(2026, 1, 3, 'saturday'),
+      displayedMonth: { year: 2026, month: 2 },
       economy: {
         nextMonthlyUpkeep: { date: sharedDate },
         activeLoans: [
           {
             productId: 'small',
+            interestAccrualStartDate: date(2026, 1, 3, 'saturday'),
             nextInterestDate: sharedDate,
             maturityDate: sharedDate,
           },
           {
             productId: 'medium',
-            nextInterestDate: date(2026, 2, 6, 'friday'),
+            interestAccrualStartDate: sharedDate,
+            nextInterestDate: date(2026, 3, 6, 'friday'),
             maturityDate: date(2027, 1, 6, 'wednesday'),
           },
         ],
       },
       loanProductsById: {
+        ...loanProductsById,
         small: { label: '소액 대출' },
         medium: { label: '중액 대출' },
       },
@@ -251,22 +284,68 @@ describe('calendar overlay presentation', () => {
     expect(presentation.weeks.flat().filter((cell) => cell !== null && cell.events.length !== 0)).toHaveLength(1);
   });
 
-  it('falls back to generic Korean loan event labels when product copy is absent', () => {
-    const interestDate = date(2026, 1, 8, 'thursday');
-    const maturityDate = date(2026, 1, 9, 'friday');
-    const presentation = createCalendarOverlayPresentation({
+  it('requires a complete nonblank loan-product label map', () => {
+    const baseInput = {
+      currentDate: date(2026, 1, 1, 'thursday'),
+      economy: {
+        nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') },
+        activeLoans: [],
+      },
+    };
+
+    expect(() => createCalendarOverlayPresentation({
+      ...baseInput,
+      loanProductsById: { small: loanProductsById.small },
+    } as unknown as CalendarOverlayInput)).toThrow("Calendar loan product 'medium' requires a nonblank label.");
+    expect(() => createCalendarOverlayPresentation({
+      ...baseInput,
+      loanProductsById: { ...loanProductsById, large: { label: '   ' } },
+    })).toThrow("Calendar loan product 'large' requires a nonblank label.");
+  });
+
+  it('fails fast when a loan ledger entry references an unknown product', () => {
+    const input: CalendarOverlayInput = {
       currentDate: date(2026, 1, 3, 'saturday'),
       economy: {
         nextMonthlyUpkeep: { date: date(2026, 2, 6, 'friday') },
-        activeLoans: [{ productId: 'large', nextInterestDate: interestDate, maturityDate }],
+        activeLoans: [],
       },
-    });
+      financeHistory: [{
+        date: date(2026, 1, 3, 'saturday'),
+        entries: [{ reason: CashChangeReason.LoanDisbursement, contentId: 'missing-product' }],
+      }],
+      loanProductsById,
+    };
 
-    expect(presentation.weeks.flat().find((cell) => cell?.day === 8)?.events).toEqual([
-      { kind: 'loan-interest', label: '대출 이자일', loanProductId: 'large' },
-    ]);
-    expect(presentation.weeks.flat().find((cell) => cell?.day === 9)?.events).toEqual([
-      { kind: 'loan-maturity', label: '대출 상환일', loanProductId: 'large' },
-    ]);
+    expect(() => createCalendarOverlayPresentation(input)).toThrow(
+      "Loan ledger entry 'loan-disbursement' references unknown product 'missing-product'.",
+    );
+  });
+
+  it('fails fast when loan repayment history cannot be paired with its disbursement', () => {
+    const base: Omit<CalendarOverlayInput, 'financeHistory'> = {
+      currentDate: date(2026, 6, 1, 'monday'),
+      economy: {
+        nextMonthlyUpkeep: { date: date(2026, 6, 5, 'friday') },
+        activeLoans: [],
+      },
+      loanProductsById,
+    };
+
+    expect(() => createCalendarOverlayPresentation({
+      ...base,
+      financeHistory: [{
+        date: date(2026, 5, 31, 'sunday'),
+        entries: [{ reason: CashChangeReason.LoanRepayment, contentId: 'small' }],
+      }],
+    })).toThrow("Loan repayment 'small' has no matching disbursement.");
+
+    expect(() => createCalendarOverlayPresentation({
+      ...base,
+      financeHistory: [{
+        date: date(2026, 1, 31, 'saturday'),
+        entries: [{ reason: CashChangeReason.LoanDisbursement, contentId: 'small' }],
+      }],
+    })).toThrow("Loan disbursement 'small' has no repayment or active loan.");
   });
 });

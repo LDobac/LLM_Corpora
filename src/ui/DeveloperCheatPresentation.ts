@@ -4,6 +4,10 @@ export const DEVELOPER_CHEAT_BUTTON_WIDTH = 64;
 export const DEVELOPER_CHEAT_BUTTON_HEIGHT = 24;
 export const DEVELOPER_CHEAT_BUTTON_MARGIN = 20;
 export const DEVELOPER_CHEAT_TIME_SPEEDS = DEVELOPER_RUNNING_GAME_SPEEDS;
+export const DEVELOPER_CHEAT_CASH_PRESETS = [
+  { label: '+1,000 C', amount: 1_000, x: 101, width: 124 },
+  { label: '+10,000 C', amount: 10_000, x: 247, width: 144 },
+] as const;
 
 export type DeveloperFullResetState = 'idle' | 'confirming' | 'resetting' | 'failed';
 export type DeveloperFullResetEvent = 'request' | 'confirm' | 'cancel' | 'succeed' | 'fail';

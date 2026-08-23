@@ -1,131 +1,85 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createResearchWorkforceMetricPresentation,
-  createResearchWorkforceMetricState,
-  getResearchWorkforceMetricPointerTargets,
-  getResearchWorkforceMetricWorkspace,
-  updateResearchWorkforceMetricState,
-} from './ResearchWorkforceMetricPresentation';
+import { createResearchWorkforceMetricPresentation } from './ResearchWorkforceMetricPresentation';
 
-describe('combined research and workforce status metric', () => {
-  it('keeps research power in the former researcher slot and routes its base click to research', () => {
+describe('research status metric', () => {
+  it('shows only research power while no research is active', () => {
     const presentation = createResearchWorkforceMetricPresentation({
       totalResearchPower: 1_250,
-      researcherCount: 3,
-      hiringCapacity: 8,
-      interaction: createResearchWorkforceMetricState(),
+      activeResearch: null,
     });
 
-    expect(presentation.slot).toBe('researcher');
-    expect(presentation.base).toEqual({
-      id: 'research-power',
-      label: '연구력',
-      value: '1,250',
-      icon: 'research-power',
-      workspace: 'research',
-      accessibleLabel: '연구력 1,250, 연구 열기',
+    expect(presentation).toEqual({
+      slot: 'researcher',
+      base: {
+        id: 'research-power',
+        topLine: '연구력',
+        bottomLine: '1,250',
+        icon: 'research-power',
+        workspace: 'research',
+        accessibleLabel: '연구력 1,250, 연구 열기',
+      },
+      progress: null,
     });
-    expect(getResearchWorkforceMetricWorkspace('base')).toBe('research');
   });
 
-  it('reveals a clickable researcher popover while the base is hovered', () => {
-    const interaction = updateResearchWorkforceMetricState(
-      createResearchWorkforceMetricState(),
-      { type: 'hover-enter', target: 'base' },
-    );
+  it('orders research power above the active research title and progress', () => {
     const presentation = createResearchWorkforceMetricPresentation({
       totalResearchPower: 7,
-      researcherCount: 3,
-      hiringCapacity: 8,
-      interaction,
+      activeResearch: {
+        researchLabel: '기초 언어 모델 연구',
+        progress: 6,
+        requiredResearchPoints: 24,
+      },
     });
 
-    expect(presentation.researcherPopover).toEqual({
-      visible: true,
-      id: 'researcher',
-      label: '연구원',
-      value: '3 / 8',
-      icon: 'researcher',
-      workspace: 'staff',
-      accessibleLabel: '연구원 3 / 8, 연구원 관리 열기',
+    expect(presentation).toEqual({
+      slot: 'researcher',
+      base: {
+        id: 'research-power',
+        topLine: '연구력 7',
+        bottomLine: '기초 언어 모델 연구',
+        icon: 'research-power',
+        workspace: 'research',
+        accessibleLabel: '연구력 7, 기초 언어 모델 연구 25%, 연구 열기',
+      },
+      progress: {
+        ratio: 0.25,
+        percentLabel: '25%',
+      },
     });
-    expect(getResearchWorkforceMetricWorkspace('researcher-popover')).toBe('staff');
   });
 
-  it('tracks both hover surfaces so moving into the popover can keep it visible', () => {
-    let interaction = createResearchWorkforceMetricState();
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'hover-enter', target: 'base' });
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'hover-enter', target: 'researcher-popover' });
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'hover-leave', target: 'base' });
+  it('clamps progress to a safe display range', () => {
+    expect(createResearchWorkforceMetricPresentation({
+      totalResearchPower: 1,
+      activeResearch: {
+        researchLabel: '완료 직전 연구',
+        progress: 30,
+        requiredResearchPoints: 24,
+      },
+    }).progress).toEqual({ ratio: 1, percentLabel: '100%' });
 
     expect(createResearchWorkforceMetricPresentation({
-      totalResearchPower: 7,
-      researcherCount: 3,
-      hiringCapacity: 8,
-      interaction,
-    }).researcherPopover.visible).toBe(true);
-
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'hover-leave', target: 'researcher-popover' });
-    expect(createResearchWorkforceMetricPresentation({
-      totalResearchPower: 7,
-      researcherCount: 3,
-      hiringCapacity: 8,
-      interaction,
-    }).researcherPopover.visible).toBe(false);
+      totalResearchPower: 1,
+      activeResearch: {
+        researchLabel: '정지된 연구',
+        progress: Number.NaN,
+        requiredResearchPoints: 0,
+      },
+    }).progress).toEqual({ ratio: 0, percentLabel: '0%' });
   });
 
-  it('supports a focus or touch disclosure toggle without changing base-click routing', () => {
-    let interaction = updateResearchWorkforceMetricState(
-      createResearchWorkforceMetricState(),
-      { type: 'toggle-researcher-popover' },
-    );
-    expect(interaction.researcherPopoverExpanded).toBe(true);
-    expect(createResearchWorkforceMetricPresentation({
-      totalResearchPower: 7,
-      researcherCount: 0,
-      hiringCapacity: 0,
-      interaction,
-    }).researcherPopover.visible).toBe(true);
-    expect(getResearchWorkforceMetricWorkspace('base')).toBe('research');
+  it('does not display 100% before the active research reaches its requirement', () => {
+    const progress = createResearchWorkforceMetricPresentation({
+      totalResearchPower: 12,
+      activeResearch: {
+        researchLabel: '특이점',
+        progress: 14_370,
+        requiredResearchPoints: 14_400,
+      },
+    }).progress;
 
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'toggle-researcher-popover' });
-    expect(interaction.researcherPopoverExpanded).toBe(false);
-  });
-
-  it('dismisses an expanded popover and ignores stale hover-leave events', () => {
-    let interaction = updateResearchWorkforceMetricState(
-      createResearchWorkforceMetricState(),
-      { type: 'hover-enter', target: 'base' },
-    );
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'hover-leave', target: 'researcher-popover' });
-    expect(interaction.baseHovered).toBe(true);
-
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'toggle-researcher-popover' });
-    interaction = updateResearchWorkforceMetricState(interaction, { type: 'dismiss-researcher-popover' });
-    expect(interaction.researcherPopoverExpanded).toBe(false);
-  });
-
-  it('keeps the researcher popover hovered while the pointer crosses the visual gap', () => {
-    const bounds = {
-      base: { x: 904, y: 10, width: 132, height: 60 },
-      popover: { x: 896, y: 76, width: 158, height: 62 },
-    };
-
-    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 73 }, bounds, true)).toEqual({
-      baseHovered: false,
-      researcherPopoverHovered: true,
-    });
-    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 104 }, bounds, true)).toEqual({
-      baseHovered: false,
-      researcherPopoverHovered: true,
-    });
-    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 145 }, bounds, true)).toEqual({
-      baseHovered: false,
-      researcherPopoverHovered: false,
-    });
-    expect(getResearchWorkforceMetricPointerTargets({ x: 970, y: 73 }, bounds, false)).toEqual({
-      baseHovered: false,
-      researcherPopoverHovered: false,
-    });
+    expect(progress?.ratio).toBeLessThan(1);
+    expect(progress?.percentLabel).toBe('99%');
   });
 });

@@ -1,6 +1,7 @@
 import type { CompanyContractCatalog } from '../domain/CompanyContracts';
 import type { CostCatalog } from '../domain/CostCatalog';
 import type { GeneralCustomerCatalog } from '../domain/CustomerOperations';
+import type { CustomerSocialReviewCatalog } from '../domain/CustomerSocialReviews';
 import type { DemandEventCatalog } from '../domain/DemandEvents';
 import { getOrientedFootprint, isRotatableEquipmentKind, type FacilityCatalog, type FurnitureOrientation, type PlacementPolicy, type TileCoordinate } from '../domain/Facilities';
 import type { LoanCatalog } from '../domain/Economy';
@@ -9,13 +10,13 @@ import type { ModelOperationsCatalog } from '../domain/ModelOperations';
 import type { PromotionCampaignCatalog } from '../domain/PromotionCampaign';
 import type { ResearchCatalog } from '../domain/Research';
 import type { ServerCatalog } from '../domain/ServerOperations';
-import type { WorkforceCatalog } from '../domain/Workforce';
+import { FOUNDER_PERSON_ID, type WorkforceCatalog } from '../domain/Workforce';
 import type { TutorialDefinition } from '../domain/Tutorial';
 
 export interface InitialGameSetupDefinition {
   readonly startingCash: number;
   readonly startingFacilityDefinitionId: string;
-  readonly founder: { readonly id: string; readonly role: 'founder' };
+  readonly founder: { readonly id: typeof FOUNDER_PERSON_ID; readonly role: 'founder' };
   readonly startingEquipment: readonly {
     readonly id: string;
     readonly type: 'personal-pc';
@@ -36,6 +37,7 @@ export interface GameContent {
   readonly setup: InitialGameSetupDefinition;
   readonly costCatalog: CostCatalog;
   readonly customerCatalog: GeneralCustomerCatalog;
+  readonly customerSocialReviewCatalog: CustomerSocialReviewCatalog;
   readonly demandEventCatalog: DemandEventCatalog;
   readonly promotionCampaignCatalog: PromotionCampaignCatalog;
   readonly companyContractCatalog: CompanyContractCatalog;
@@ -58,9 +60,11 @@ export function createGameContent(input: GameContent): GameContent {
   validateSetup(input.setup, input.facilityCatalog);
   validateSharedCatalogs(input);
   validatePresentation(input.facilityCatalog);
+  validateResearchEnding(input.researchCatalog);
   validateResearchModelReferences(input.researchCatalog, input.modelBlockCatalog);
   validateTutorialReferences(input);
   validateDemandEventReferences(input);
+  validateCustomerSocialReviewReferences(input);
 
   return Object.freeze({
     ...input,
@@ -80,11 +84,30 @@ export function createGameContent(input: GameContent): GameContent {
   });
 }
 
+function validateResearchEnding(research: ResearchCatalog): void {
+  const singularityEndingCount = Object.values(research.definitionsById).filter(
+    (definition) => definition.completionEffect?.type === 'start-game-ending'
+      && definition.completionEffect.ending === 'singularity',
+  ).length;
+  if (singularityEndingCount !== 1) {
+    throw new Error("Game content must define exactly one 'singularity' research completion effect.");
+  }
+}
+
 function validateDemandEventReferences(content: GameContent): void {
   const appearanceProfileIds = new Set(content.workforceCatalog.researcherAppearanceProfiles.map((profile) => profile.id));
   for (const event of content.demandEventCatalog.publicEvents) {
     if (!appearanceProfileIds.has(event.socialPost.appearanceProfileId)) {
       throw new Error(`Unknown demand event appearance '${event.id}:${event.socialPost.appearanceProfileId}'.`);
+    }
+  }
+}
+
+function validateCustomerSocialReviewReferences(content: GameContent): void {
+  const appearanceProfileIds = new Set(content.workforceCatalog.researcherAppearanceProfiles.map((profile) => profile.id));
+  for (const [kind, review] of Object.entries(content.customerSocialReviewCatalog.reviews)) {
+    if (!appearanceProfileIds.has(review.author.appearanceProfileId)) {
+      throw new Error(`Unknown customer social review appearance '${kind}:${review.author.appearanceProfileId}'.`);
     }
   }
 }
@@ -138,7 +161,7 @@ function validateSetup(setup: InitialGameSetupDefinition, facilities: FacilityCa
   if (facilities.facilitiesById[setup.startingFacilityDefinitionId] === undefined) {
     throw new Error(`Unknown starting facility '${setup.startingFacilityDefinitionId}'.`);
   }
-  if (setup.founder.id.trim() === '') throw new Error('Invalid founder definition.');
+  if (setup.founder.id !== FOUNDER_PERSON_ID) throw new Error('Invalid founder definition.');
   const equipmentIds = new Set<string>();
   for (const equipment of setup.startingEquipment) {
     if (equipment.id.trim() === '' || equipmentIds.has(equipment.id)) throw new Error(`Invalid starting equipment '${equipment.id}'.`);
@@ -172,10 +195,6 @@ function validateStartingPlacedItems(setup: InitialGameSetupDefinition, faciliti
     if (item.orientation !== 'o000' && !isRotatableEquipmentKind(definition.kind)) {
       throw new Error(`Starting item '${item.itemId}' is not rotatable.`);
     }
-    if (item.placementPolicy === 'fixed' && facility.releasable) {
-      throw new Error(`Fixed starting item '${item.itemId}' requires a non-releasable facility.`);
-    }
-
     const footprint = getOrientedFootprint(definition.footprint, item.orientation);
     const itemTiles: string[] = [];
     for (let y = item.origin.y; y < item.origin.y + footprint.height; y += 1) {
@@ -221,15 +240,61 @@ function validateResearchModelReferences(research: ResearchCatalog, models: Mode
   const blocksByContentId = new Map<string, ModelBlockDefinition>(
     Object.values(models.blocksById).map((block) => [block.contentId, block]),
   );
+  const unlockResearchIdByContentId = new Map<string, string>();
+  const enhancementResearchIdByKey = new Map<string, string>();
   for (const definition of Object.values(research.definitionsById)) {
     for (const reward of definition.rewards) {
       if (reward.type !== 'unlock-content' && reward.type !== 'enhance-content') continue;
       const block = blocksByContentId.get(reward.contentId);
       if (block === undefined && (reward.type === 'enhance-content' || reward.contentId.startsWith('model-block/'))) throw new Error(`Unknown model content reward '${reward.contentId}'.`);
       if (block === undefined) continue;
-      if (reward.type === 'enhance-content' && block.enhancementStatsById?.[reward.enhancementId] === undefined) {
+      if (reward.type === 'unlock-content') {
+        if (unlockResearchIdByContentId.has(reward.contentId)) {
+          throw new Error(`Duplicate model unlock reward '${reward.contentId}'.`);
+        }
+        unlockResearchIdByContentId.set(reward.contentId, definition.id);
+        continue;
+      }
+      if (block.enhancementStatsById?.[reward.enhancementId] === undefined) {
         throw new Error(`Unknown model enhancement '${reward.contentId}:${reward.enhancementId}'.`);
       }
+      const enhancementKey = `${reward.contentId}:${reward.enhancementId}`;
+      if (enhancementResearchIdByKey.has(enhancementKey)) {
+        throw new Error(`Duplicate model enhancement reward '${enhancementKey}'.`);
+      }
+      enhancementResearchIdByKey.set(enhancementKey, definition.id);
+    }
+  }
+
+  for (const block of blocksByContentId.values()) {
+    if (!unlockResearchIdByContentId.has(block.contentId)) {
+      throw new Error(`Missing model unlock reward '${block.contentId}'.`);
+    }
+    for (const enhancementId of Object.keys(block.enhancementStatsById ?? {})) {
+      const enhancementKey = `${block.contentId}:${enhancementId}`;
+      if (!enhancementResearchIdByKey.has(enhancementKey)) {
+        throw new Error(`Missing model enhancement reward '${enhancementKey}'.`);
+      }
+    }
+  }
+
+  const ancestorIdsByResearchId = new Map<string, ReadonlySet<string>>();
+  const getAncestorIds = (researchId: string): ReadonlySet<string> => {
+    const cached = ancestorIdsByResearchId.get(researchId);
+    if (cached !== undefined) return cached;
+    const ancestors = new Set<string>();
+    for (const prerequisiteId of research.definitionsById[researchId]?.prerequisiteIds ?? []) {
+      ancestors.add(prerequisiteId);
+      for (const ancestorId of getAncestorIds(prerequisiteId)) ancestors.add(ancestorId);
+    }
+    ancestorIdsByResearchId.set(researchId, ancestors);
+    return ancestors;
+  };
+  for (const [enhancementKey, researchId] of enhancementResearchIdByKey) {
+    const contentId = enhancementKey.slice(0, enhancementKey.lastIndexOf(':'));
+    const unlockResearchId = unlockResearchIdByContentId.get(contentId)!;
+    if (!getAncestorIds(researchId).has(unlockResearchId)) {
+      throw new Error(`Model enhancement precedes unlock '${enhancementKey}'.`);
     }
   }
 }

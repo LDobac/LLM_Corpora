@@ -26,7 +26,7 @@ describe('cash status presentation', () => {
       .toEqual(createCashStatusInteractionState());
   });
 
-  it('groups current-day income and expense by player-facing reason and includes the next upkeep breakdown', () => {
+  it('groups current-day income and expense and includes loan interest in the next scheduled payment', () => {
     const currentDate = date(2026, 1, 4, 'sunday');
     const presentation = createCashStatusPresentation(input({
       currentDate,
@@ -43,9 +43,16 @@ describe('cash status presentation', () => {
           entry(currentDate, -25, CashChangeReason.Campaign),
         ]),
       ],
-      nextMonthlyUpkeep: {
+      nextScheduledPayment: {
         date: date(2026, 2, 6, 'friday'),
-        amount: { facilityRent: 100, serverElectricity: 60, researcherSalaries: 320, total: 480 },
+        daysUntilDue: 33,
+        amount: {
+          facilityRent: 100,
+          serverElectricity: 60,
+          researcherSalaries: 320,
+          loanInterest: 12.5,
+          total: 492.5,
+        },
       },
     }));
 
@@ -56,7 +63,7 @@ describe('cash status presentation', () => {
     });
     expect(presentation.incomeRows).toEqual([
       { reason: CashChangeReason.GeneralCustomerRevenue, label: '일반 고객 매출', value: '+1,200 C' },
-      { reason: CashChangeReason.ContractReward, label: '기업 계약 보상', value: '+300 C' },
+      { reason: CashChangeReason.ContractReward, label: '기타 수입', value: '+300 C' },
     ]);
     expect(presentation.expenseRows).toEqual([
       { reason: CashChangeReason.Research, label: '연구', value: '-100 C' },
@@ -65,11 +72,12 @@ describe('cash status presentation', () => {
     ]);
     expect(presentation.upkeep).toEqual({
       dateLabel: '2026.02.06',
-      total: '480 C',
+      total: '492.5 C',
       rows: [
         { id: 'facility-rent', label: '시설 월세', value: '100 C' },
         { id: 'server-electricity', label: '서버 전력비', value: '60 C' },
         { id: 'researcher-salaries', label: '연구원 급여', value: '320 C' },
+        { id: 'loan-interest', label: '대출 이자', value: '12.5 C' },
       ],
     });
   });
@@ -103,9 +111,16 @@ function input(overrides: Partial<Parameters<typeof createCashStatusPresentation
     cash: 1_500,
     currentDate: date(2026, 1, 4, 'sunday'),
     financeHistory: [summary(date(2026, 1, 4, 'sunday'), [])],
-    nextMonthlyUpkeep: {
+    nextScheduledPayment: {
       date: date(2026, 2, 6, 'friday'),
-      amount: { facilityRent: 0, serverElectricity: 0, researcherSalaries: 0, total: 0 },
+      daysUntilDue: 33,
+      amount: {
+        facilityRent: 0,
+        serverElectricity: 0,
+        researcherSalaries: 0,
+        loanInterest: 0,
+        total: 0,
+      },
     },
     interaction: createCashStatusInteractionState(),
     ...overrides,

@@ -1,10 +1,14 @@
 import type { IsoPoint } from './IsometricGeometry';
-
-const HOME_WINDOW_FRAMES = ['rear-window-y-left', 'rear-window-y-right'] as const;
+import type { FacilityAmbientEffect } from '../game/domain/Facilities';
 
 export const WINDOW_MORNING_LIGHT_CONFIG = {
   shaftColor: 0xffe6a3,
   dustColor: 0xfff4c7,
+  shaftPulse: {
+    alpha: 0.82,
+    durationMs: 3900,
+    ease: 'Sine.easeInOut',
+  },
   apertureOffsetFromLeftModule: { x: 4, y: -70 },
   shafts: [
     { start: [[0, 0], [12, 6]], end: [[-34, 113], [-54, 108]], alpha: 0.075 },
@@ -49,13 +53,15 @@ export interface WindowMorningLightPresentation {
 }
 
 export function createWindowMorningLightPresentation(input: {
-  readonly facilityVisualKey: string;
+  readonly ambientEffect?: FacilityAmbientEffect;
   readonly rearModules: readonly RearWindowModule[];
+  readonly windowFrames?: readonly [string, string];
 }): WindowMorningLightPresentation | null {
-  if (input.facilityVisualKey !== 'home') return null;
-  const windowModules = HOME_WINDOW_FRAMES.map((frame) => input.rearModules.find((module) => module.frame === frame));
-  if (windowModules.some((module) => module === undefined)) return null;
-  const leftWindow = windowModules[0]!;
+  if (input.ambientEffect !== 'window-morning-light' || input.windowFrames === undefined) return null;
+  const [leftWindowFrame, rightWindowFrame] = input.windowFrames;
+  const leftWindow = input.rearModules.find((module) => module.frame === leftWindowFrame);
+  const rightWindow = input.rearModules.find((module) => module.frame === rightWindowFrame);
+  if (leftWindow === undefined || rightWindow === undefined) return null;
   const aperture = {
     x: leftWindow.worldPosition.x + WINDOW_MORNING_LIGHT_CONFIG.apertureOffsetFromLeftModule.x,
     y: leftWindow.worldPosition.y + WINDOW_MORNING_LIGHT_CONFIG.apertureOffsetFromLeftModule.y,

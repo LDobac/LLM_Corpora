@@ -68,6 +68,7 @@ const MAIN_MENU_CREDITS: readonly MainMenuCredit[] = [
 const SLOT_STATUS_LABELS: Readonly<Record<SaveSlotDisplayModel['status'], string>> = {
   empty: '새 게임',
   active: '진행 중',
+  'bankruptcy-pending': '파산 대응 대기',
   ending: '엔딩 연출 중',
   completed: '완료됨',
   bankrupt: '파산',
