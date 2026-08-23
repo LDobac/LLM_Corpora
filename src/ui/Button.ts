@@ -9,6 +9,7 @@ import {
 import { bindPointerClaimedAction } from './PointerClaimedAction';
 import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
 import { UI_THEME } from './UiTheme';
+import { playUiSound, type UiSoundCue } from './UiSound';
 
 export interface ButtonConfig {
   readonly label: string;
@@ -21,6 +22,7 @@ export interface ButtonConfig {
   readonly surfaceVisible?: boolean;
   readonly inputClip?: ViewportRectangle;
   readonly interactive?: boolean;
+  readonly soundCue?: UiSoundCue | false;
 }
 
 export class Button extends Phaser.GameObjects.Container {
@@ -32,6 +34,7 @@ export class Button extends Phaser.GameObjects.Container {
     const height = config.height ?? 30;
     const tone = config.tone ?? 'normal';
     const appearance = config.appearance ?? 'dark';
+    const soundCue = config.soundCue ?? (tone === 'danger' ? 'caution' : 'activate');
     const surfaceVisible = config.surfaceVisible !== false;
     const idle = getButtonPresentation(tone, appearance, false);
     const idleAlpha = getButtonSurfaceAlpha(surfaceVisible, config.enabled !== false, false);
@@ -59,7 +62,11 @@ export class Button extends Phaser.GameObjects.Container {
       hitTarget.setInteractive({ useHandCursor: true });
       hitTarget.on('pointerover', () => draw(true));
       hitTarget.on('pointerout', () => draw(false));
-      bindPointerClaimedAction(hitTarget, () => config.onClick());
+      bindPointerClaimedAction(
+        hitTarget,
+        () => config.onClick(),
+        soundCue === false ? undefined : () => { playUiSound(scene, soundCue); },
+      );
     }
     this.add(hitTarget === null ? [background, label] : [background, label, hitTarget]);
     const logicalPointer = new Phaser.Math.Vector2();

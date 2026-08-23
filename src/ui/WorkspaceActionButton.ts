@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { bindPointerClaimedAction } from './PointerClaimedAction';
 import { UI_THEME } from './UiTheme';
 import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
+import { playUiSound, type UiSoundCue } from './UiSound';
 
 export class WorkspaceActionButton extends Phaser.GameObjects.Container {
   constructor(
@@ -20,6 +21,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       readonly inputClip?: ViewportRectangle;
       readonly labelFontSize?: number;
       readonly labelMaxWidth?: number;
+      readonly soundCue?: UiSoundCue | false;
     },
   ) {
     super(scene, x, y);
@@ -28,6 +30,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
     const height = options.height ?? 42;
     const enabled = options.enabled !== false;
     const tone = options.tone ?? 'primary';
+    const soundCue = options.soundCue ?? (tone === 'danger' ? 'caution' : tone === 'ghost' ? 'navigate' : 'activate');
     const background = scene.add.graphics();
     const draw = (hovered: boolean) => {
       background.clear();
@@ -56,7 +59,11 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       hitTarget.setInteractive({ useHandCursor: true });
       hitTarget.on('pointerover', () => draw(true));
       hitTarget.on('pointerout', () => draw(false));
-      bindPointerClaimedAction(hitTarget, () => options.onClick());
+      bindPointerClaimedAction(
+        hitTarget,
+        () => options.onClick(),
+        soundCue === false ? undefined : () => { playUiSound(scene, soundCue); },
+      );
     }
     const label = scene.add.text(0, options.subLabel === undefined ? 0 : -7, options.label, {
       fontFamily: UI_THEME.typography.fontFamily,

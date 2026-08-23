@@ -6,6 +6,7 @@ import {
 } from './OverlayUiPresentation';
 import { createUiIcon } from './UiIcon';
 import { bindPointerClaimedAction } from './PointerClaimedAction';
+import { playUiSound } from './UiSound';
 
 export class FacilitySelectorButton extends Phaser.GameObjects.Container {
   constructor(
@@ -38,7 +39,7 @@ export class FacilitySelectorButton extends Phaser.GameObjects.Container {
       .setInteractive({ useHandCursor: true });
     hitTarget.on('pointerover', () => draw(true));
     hitTarget.on('pointerout', () => draw(false));
-    bindPointerClaimedAction(hitTarget, onClick);
+    bindPointerClaimedAction(hitTarget, onClick, () => { playUiSound(scene, 'navigate'); });
 
     const presentation = getDockButtonPresentation(active, false);
     const content = getIconOnlyDockButtonContentLayout(diameter);

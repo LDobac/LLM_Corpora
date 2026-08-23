@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import licenseText from '../../../public/assets/runtime/audio/third-party/uisfx/v0.4.0/LICENSE-AUDIO?raw';
+import upstreamManifestText from '../../../public/assets/runtime/audio/third-party/uisfx/v0.4.0/upstream-manifest.json?raw';
+import { sha256Hex } from './RuntimeAssetIntegrity';
+import {
+  UI_SOUND_PACKAGE,
+  createUiSoundPreloadPlan,
+  type UiSoundDefinition,
+} from './UiSoundPackage';
+
+interface ReadFileSync {
+  (path: URL): Uint8Array<ArrayBuffer>;
+}
+
+const nodeRuntime = (globalThis as typeof globalThis & {
+  readonly process?: { readonly getBuiltinModule?: (name: string) => unknown };
+}).process;
+if (nodeRuntime?.getBuiltinModule === undefined) {
+  throw new Error('UI sound package tests require a Node.js Vitest environment.');
+}
+const { readFileSync } = nodeRuntime.getBuiltinModule('node:fs') as { readonly readFileSync: ReadFileSync };
+
+describe('UI sound package', () => {
+  it('maps stable game cues to one coherent UI SFX Minimal pack', () => {
+    expect(UI_SOUND_PACKAGE).toMatchObject({
+      library: 'UI SFX',
+      version: '0.4.0',
+      revision: 'c80bb9f',
+      pack: 'minimal',
+      license: 'CC0-1.0',
+    });
+    expect(UI_SOUND_PACKAGE.definitions.map(({ cue, semanticCue }) => [cue, semanticCue])).toEqual([
+      ['activate', 'press'],
+      ['navigate', 'select'],
+      ['caution', 'warning'],
+    ]);
+    expect(licenseText).toContain('CC0 1.0 Universal Public Domain Dedication');
+  });
+
+  it('provides unique cache keys with Ogg-first and MP3 fallback sources', () => {
+    const plan = createUiSoundPreloadPlan();
+
+    expect(new Set(plan.map(({ key }) => key)).size).toBe(plan.length);
+    for (const item of plan) {
+      expect(item.urls).toEqual([
+        expect.stringMatching(/\.ogg$/),
+        expect.stringMatching(/\.mp3$/),
+      ]);
+      expect(item.instances).toBeGreaterThan(1);
+    }
+  });
+
+  it('locks selected files and playback metadata to the upstream v0.4.0 manifest', async () => {
+    const upstream = JSON.parse(upstreamManifestText) as {
+      readonly version: string;
+      readonly license: { readonly audio: string };
+      readonly assets: readonly {
+        readonly pack: string;
+        readonly cue: string;
+        readonly loop: boolean;
+        readonly defaultVolume: number;
+        readonly files: Readonly<Record<'ogg' | 'mp3', { readonly path: string; readonly bytes: number }>>;
+      }[];
+    };
+    expect(upstream.version).toBe(UI_SOUND_PACKAGE.version);
+    expect(upstream.license.audio).toBe(UI_SOUND_PACKAGE.license);
+
+    for (const definition of UI_SOUND_PACKAGE.definitions) {
+      const source = upstream.assets.find(
+        ({ pack, cue }) => pack === UI_SOUND_PACKAGE.pack && cue === definition.semanticCue,
+      );
+      expect(source).toBeDefined();
+      expect(source).toMatchObject({ loop: false, defaultVolume: definition.volume });
+      await expectDefinitionFilesToMatch(definition, source!.files);
+    }
+  });
+});
+
+async function expectDefinitionFilesToMatch(
+  definition: UiSoundDefinition,
+  files: Readonly<Record<'ogg' | 'mp3', { readonly path: string; readonly bytes: number }>>,
+): Promise<void> {
+  for (const format of ['ogg', 'mp3'] as const) {
+    const publicUrl = definition.sources[format].url;
+    const bytes = readFileSync(new URL(`../../../public${publicUrl}`, import.meta.url));
+    expect(files[format].path).toBe(
+      `sounds/${UI_SOUND_PACKAGE.pack}/${definition.semanticCue}.${format}`,
+    );
+    expect(publicUrl.endsWith(`/${UI_SOUND_PACKAGE.pack}/${definition.semanticCue}.${format}`)).toBe(true);
+    expect(bytes.byteLength).toBe(files[format].bytes);
+    await expect(sha256Hex(bytes)).resolves.toBe(definition.sources[format].sha256);
+  }
+}

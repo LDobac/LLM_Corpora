@@ -11,6 +11,7 @@ import {
 import { createUiIcon } from './UiIcon';
 import { UI_THEME } from './UiTheme';
 import { bindPointerClaimedAction } from './PointerClaimedAction';
+import { playUiSound } from './UiSound';
 
 export class DockButton extends Phaser.GameObjects.Container {
   constructor(
@@ -66,7 +67,7 @@ export class DockButton extends Phaser.GameObjects.Container {
       ).setInteractive({ useHandCursor: true });
     hitTarget.on('pointerover', () => draw(true));
     hitTarget.on('pointerout', () => draw(false));
-    bindPointerClaimedAction(hitTarget, onClick);
+    bindPointerClaimedAction(hitTarget, onClick, () => { playUiSound(scene, 'navigate'); });
     const presentation = getDockButtonPresentation(active, false);
     if (variant === 'icon-only-circle') {
       const content = getIconOnlyDockButtonContentLayout(Math.min(width, height));

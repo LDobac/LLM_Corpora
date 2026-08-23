@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
+import { createUiSoundPreloadPlan } from '../game/assets/UiSoundPackage';
 import { resolveAssetResolution, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { SaveSlotId } from '../game/domain/SaveSlots';
@@ -78,6 +79,13 @@ export class MainMenuScene extends Phaser.Scene {
     this.titleFadeCover = undefined;
     this.titleStaticTimer = undefined;
     this.titleStaticSequence = undefined;
+  }
+
+  preload(): void {
+    for (const item of createUiSoundPreloadPlan()) {
+      if (this.cache.audio.exists(item.key)) continue;
+      this.load.audio(item.key, [...item.urls], { instances: item.instances });
+    }
   }
 
   create(): void {

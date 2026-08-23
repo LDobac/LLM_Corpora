@@ -139,8 +139,8 @@ describe('pointer release bridge integration', () => {
     expect(pointerClaimedActionSource).toContain('if (pointer.button === 0)');
     expect(pointerClaimedActionSource).toContain('pointer.wasCanceled');
     expect(pointerClaimedActionSource).toContain('claimedDownTime !== pointer.downTime');
-    expect(buttonSource).toContain('bindPointerClaimedAction(hitTarget');
-    expect(workspaceActionButtonSource).toContain('bindPointerClaimedAction(hitTarget');
+    expect(buttonSource).toMatch(/bindPointerClaimedAction\(\s*hitTarget/);
+    expect(workspaceActionButtonSource).toMatch(/bindPointerClaimedAction\(\s*hitTarget/);
     expect(runtimeHudActions).toContain('bindPointerClaimedAction(');
     expect(runtimeHudActions).not.toContain(".on('pointerup'");
   });

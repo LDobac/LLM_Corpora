@@ -13,6 +13,7 @@ export interface ClaimedActionTarget<TPointer extends ClaimedActionPointer> {
 export function bindPointerClaimedAction<TPointer extends ClaimedActionPointer>(
   target: ClaimedActionTarget<TPointer>,
   action: (pointer: TPointer) => void,
+  feedback?: (pointer: TPointer) => void,
 ): void {
   const claims = new Map<number, number>();
   target.on('pointerdown', (pointer) => {
@@ -24,6 +25,7 @@ export function bindPointerClaimedAction<TPointer extends ClaimedActionPointer>(
     const claimedDownTime = claims.get(pointer.id);
     claims.delete(pointer.id);
     if (pointer.wasCanceled || claimedDownTime !== pointer.downTime) return;
+    feedback?.(pointer);
     action(pointer);
   });
 }

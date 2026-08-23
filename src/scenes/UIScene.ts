@@ -122,6 +122,7 @@ import {
 } from '../ui/CustomerDemandChartPresentation';
 import { OverlaySurface } from '../ui/OverlaySurface';
 import { bindPointerClaimedAction } from '../ui/PointerClaimedAction';
+import { playUiSound } from '../ui/UiSound';
 import { createFinanceHistoryPresentation, type FinanceHistoryPresentation } from '../ui/FinanceHistoryPresentation';
 import {
   getCompactWorkspaceContentLayout,
@@ -3071,7 +3072,7 @@ export class UIScene extends Phaser.Scene {
           ? { year: currentDateTime.year, month: currentDateTime.month }
           : null;
         this.render();
-      });
+      }, () => { playUiSound(this, 'navigate'); });
       root.add(dateControl);
     }
 
@@ -3104,7 +3105,11 @@ export class UIScene extends Phaser.Scene {
         0x000000,
         0.001,
       ).setInteractive({ useHandCursor: true });
-      bindPointerClaimedAction(modelControl, () => this.openTopBarWorkspace('model'));
+      bindPointerClaimedAction(
+        modelControl,
+        () => this.openTopBarWorkspace('model'),
+        () => { playUiSound(this, 'navigate'); },
+      );
       root.add(modelControl);
     }
     if (interactive || isModelStatusDetailsVisible(this.modelStatusInteractionState)) {
@@ -3169,7 +3174,11 @@ export class UIScene extends Phaser.Scene {
         0x000000,
         0.001,
       ).setInteractive({ useHandCursor: true });
-      bindPointerClaimedAction(baseControl, () => this.openTopBarWorkspace(presentation.workspace));
+      bindPointerClaimedAction(
+        baseControl,
+        () => this.openTopBarWorkspace(presentation.workspace),
+        () => { playUiSound(this, 'navigate'); },
+      );
       root.add(baseControl);
     }
 
@@ -3234,7 +3243,11 @@ export class UIScene extends Phaser.Scene {
         0x000000,
         0.001,
       ).setInteractive({ useHandCursor: true });
-      bindPointerClaimedAction(detailsControl, () => this.openTopBarWorkspace(presentation.workspace));
+      bindPointerClaimedAction(
+        detailsControl,
+        () => this.openTopBarWorkspace(presentation.workspace),
+        () => { playUiSound(this, 'navigate'); },
+      );
       root.add(detailsControl);
       this.rememberRuntimeHudConditionalInputs('cash-details', root, firstDetailsChildIndex);
     }
@@ -3285,7 +3298,11 @@ export class UIScene extends Phaser.Scene {
         0x000000,
         0.001,
       ).setInteractive({ useHandCursor: true });
-      bindPointerClaimedAction(detailsControl, () => this.openTopBarWorkspace('model'));
+      bindPointerClaimedAction(
+        detailsControl,
+        () => this.openTopBarWorkspace('model'),
+        () => { playUiSound(this, 'navigate'); },
+      );
       root.add(detailsControl);
       this.rememberRuntimeHudConditionalInputs('model-details', root, firstDetailsChildIndex);
     }
@@ -3383,7 +3400,7 @@ export class UIScene extends Phaser.Scene {
           { type: 'toggle-details' },
         );
         this.render();
-      });
+      }, () => { playUiSound(this, 'navigate'); });
       root.add(baseControl);
     }
 
@@ -3656,7 +3673,11 @@ export class UIScene extends Phaser.Scene {
         0x000000,
         0.001,
       ).setInteractive({ useHandCursor: true });
-      bindPointerClaimedAction(baseControl, () => this.openTopBarWorkspace(presentation.base.workspace));
+      bindPointerClaimedAction(
+        baseControl,
+        () => this.openTopBarWorkspace(presentation.base.workspace),
+        () => { playUiSound(this, 'navigate'); },
+      );
       root.add(baseControl);
     }
   }
@@ -3821,7 +3842,10 @@ export class UIScene extends Phaser.Scene {
       UI_THEME.color.chrome950,
       WORKSPACE_BACKDROP_ALPHA,
     ).setInteractive({ useHandCursor: false });
-    backdrop.on('pointerup', () => this.requestWorkspaceClose());
+    backdrop.on('pointerup', () => {
+      playUiSound(this, 'navigate');
+      this.requestWorkspaceClose();
+    });
     root.add(backdrop);
   }
 
@@ -4986,7 +5010,10 @@ export class UIScene extends Phaser.Scene {
       0x07111c,
       0.7,
     ).setInteractive();
-    backdrop.on('pointerup', close);
+    backdrop.on('pointerup', () => {
+      playUiSound(this, 'navigate');
+      close();
+    });
     root.add(backdrop);
     root.add(new OverlaySurface(this, panelCenterX, panel.y + panel.height / 2, panel.width, panel.height, 'workspace'));
 
@@ -5069,6 +5096,7 @@ export class UIScene extends Phaser.Scene {
           target.on('dragstart', () => { dragged = true; });
           target.on('pointerup', () => {
             if (dragged) return;
+            playUiSound(this, 'navigate');
             this.selectedInstalledServerItemId = server.serverItemId;
             this.render();
           });
@@ -5737,7 +5765,10 @@ export class UIScene extends Phaser.Scene {
 
     const backdrop = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07111c, 0.56)
       .setInteractive();
-    backdrop.on('pointerup', close);
+    backdrop.on('pointerup', () => {
+      playUiSound(this, 'navigate');
+      close();
+    });
     root.add(backdrop);
     root.add(new OverlaySurface(this, centerX, panelTop + panelHeight / 2, panelWidth, panelHeight, 'workspace'));
     root.add(this.add.text(contentLeft, panelTop + layout.titleY, GAME_TEXT.workspace.researchDeskManagementTitle, {
@@ -6132,14 +6163,14 @@ export class UIScene extends Phaser.Scene {
         this.selectedModelMainSlotId = slot.id;
         this.modelLibraryScroll = 0;
         this.render();
-      });
+      }, () => { playUiSound(this, 'navigate'); });
       graph.add(selectionTarget);
       if (block !== undefined) {
         graph.add(this.add.text(left + nodeLayout.width - 20, top + 8, '×', { fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5, 0));
         const removeTarget = this.add.rectangle(left + nodeLayout.width - 18, top + 17, 26, 26, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
         bindPointerClaimedAction(removeTarget, () => {
           this.runtime.dispatch({ type: 'model/remove-block', slotId: slot.id });
-        });
+        }, () => { playUiSound(this, 'caution'); });
         graph.add(removeTarget);
       }
     });
@@ -6238,7 +6269,7 @@ export class UIScene extends Phaser.Scene {
       const removeTarget = this.add.rectangle(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2 - 15, -MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2 + 14, 24, 24, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
       bindPointerClaimedAction(removeTarget, () => {
         this.runtime.dispatch({ type: 'model/remove-sub-block', nodeId: node.nodeId });
-      });
+      }, () => { playUiSound(this, 'caution'); });
       nodeRoot.add(removeTarget);
       const connector = this.add.graphics();
       connector.fillStyle(accent, 1).fillCircle(MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2, 0, 8);
@@ -6344,11 +6375,14 @@ export class UIScene extends Phaser.Scene {
         0x000000,
         0.001,
       ).setInteractive({ cursor: 'not-allowed' });
-      disabledTarget.on('pointerup', () => this.showModelApplyDisabledAlert(
-        disabledReason,
-        root.x + applyButton.centerX,
-        statusBar.y,
-      ));
+      disabledTarget.on('pointerup', () => {
+        playUiSound(this, 'caution');
+        this.showModelApplyDisabledAlert(
+          disabledReason,
+          root.x + applyButton.centerX,
+          statusBar.y,
+        );
+      });
       root.add(disabledTarget);
     }
   }
@@ -6463,7 +6497,12 @@ export class UIScene extends Phaser.Scene {
     if (selectedSlot !== undefined) {
       root.add(this.add.text(library.x + library.width - 17, library.y + 12, '×', { fontFamily: UI_THEME.typography.fontFamily, fontSize: '15px', color: '#c9d6e2', fontStyle: 'bold' }).setOrigin(0.5, 0));
       const closeTarget = this.add.rectangle(library.x + library.width - 17, library.y + 21, 28, 28, 0x000000, 0.001).setInteractive({ cursor: 'pointer' });
-      closeTarget.on('pointerup', () => { this.selectedModelMainSlotId = null; this.modelLibraryScroll = 0; this.render(); });
+      closeTarget.on('pointerup', () => {
+        playUiSound(this, 'navigate');
+        this.selectedModelMainSlotId = null;
+        this.modelLibraryScroll = 0;
+        this.render();
+      });
       root.add(closeTarget);
     }
     if (blocks.length === 0) return;

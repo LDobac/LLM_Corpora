@@ -9,6 +9,7 @@ import {
 } from './CustomerSocialFeedPresentation';
 import { UI_THEME } from './UiTheme';
 import { bindPointerClaimedAction } from './PointerClaimedAction';
+import { playUiSound } from './UiSound';
 
 export class CustomerSocialActivityFeedback extends Phaser.GameObjects.Container {
   constructor(
@@ -79,7 +80,7 @@ export class CustomerSocialFeedLauncher extends Phaser.GameObjects.Container {
       .setInteractive({ useHandCursor: true });
     hitTarget.on('pointerover', () => drawBackground(true));
     hitTarget.on('pointerout', () => drawBackground(false));
-    bindPointerClaimedAction(hitTarget, options.onClick);
+    bindPointerClaimedAction(hitTarget, options.onClick, () => { playUiSound(scene, 'navigate'); });
     this.add([shadow, background, icon]);
     if (unreadBadge !== null) this.add(unreadBadge);
     this.add(hitTarget);

@@ -8,6 +8,7 @@ import {
 import { UI_THEME } from './UiTheme';
 import type { LocalRectangle } from './ViewportClipping';
 import { bindPointerClaimedAction } from './PointerClaimedAction';
+import { playUiSound } from './UiSound';
 
 export class ResearchNodeButton extends Phaser.GameObjects.Container {
   constructor(
@@ -88,7 +89,7 @@ export class ResearchNodeButton extends Phaser.GameObjects.Container {
     const hitTarget = scene.add.rectangle(inputArea.x, inputArea.y, inputArea.width, inputArea.height, 0x000000, 0.001);
     if (interactive) {
       hitTarget.setInteractive({ useHandCursor: true });
-      bindPointerClaimedAction(hitTarget, onClick);
+      bindPointerClaimedAction(hitTarget, onClick, () => { playUiSound(scene, 'navigate'); });
     }
     this.add([background, symbol, label, hitTarget]);
   }
