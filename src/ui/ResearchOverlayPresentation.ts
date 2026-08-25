@@ -17,9 +17,9 @@ export const RESEARCH_PRESENTATION_TAXONOMY = {
   },
   branches: {
     common: { order: 0, label: '공통', description: '회사 전체가 공유하는 기반 역량을 강화합니다.', layoutRole: 'trunk' },
-    efficiency: { order: 1, label: '효율', description: '같은 자원으로 더 높은 처리량과 연구 효율을 확보합니다.', layoutRole: 'lane', laneOffsetMultiplier: -1, sideNodeFirstDirection: 1 },
-    trust: { order: 2, label: '신뢰', description: '정확성과 신뢰도를 높여 지속 가능한 서비스를 만듭니다.', layoutRole: 'lane', laneOffsetMultiplier: 0, sideNodeFirstDirection: -1 },
-    scale: { order: 3, label: '확장', description: '시설과 연산 자원을 확장해 더 큰 수요에 대응합니다.', layoutRole: 'lane', laneOffsetMultiplier: 1, sideNodeFirstDirection: -1 },
+    efficiency: { order: 1, label: '효율', description: '같은 자원으로 더 높은 처리량과 연구 효율을 확보합니다.', layoutRole: 'lane', laneOffsetMultiplier: -1 },
+    trust: { order: 2, label: '신뢰', description: '정확성과 신뢰도를 높여 지속 가능한 서비스를 만듭니다.', layoutRole: 'lane', laneOffsetMultiplier: 0 },
+    scale: { order: 3, label: '확장', description: '시설과 연산 자원을 확장해 더 큰 수요에 대응합니다.', layoutRole: 'lane', laneOffsetMultiplier: 1 },
     cross: { order: 4, label: '융합', description: '서로 다른 연구 성과를 연결해 새로운 시너지를 만듭니다.', layoutRole: 'cross' },
     convergence: { order: 5, label: '수렴', description: '분기별 전문성을 하나의 고성능 체계로 수렴시킵니다.', layoutRole: 'convergence' },
     singularity: { order: 6, label: '특이점', description: '완성된 연구망을 특이점 단계의 단일 목표로 집중합니다.', layoutRole: 'ending' },
@@ -89,6 +89,7 @@ export const RESEARCH_CANVAS_ZOOM = Object.freeze({
   min: 0.2,
   max: 1.4,
   step: 0.1,
+  fitPrecision: 4,
 });
 
 const RESEARCH_CONFIRMATION_PANEL_LAYOUT = Object.freeze({
@@ -138,6 +139,52 @@ export interface ResearchNodeVisualEmphasis {
   readonly bodyAlpha: number;
   readonly borderAlpha: number;
   readonly contentAlpha: number;
+}
+
+export type ResearchNodeEffectKind = ResearchOverlayNode['rewardPresentations'][number]['kind'];
+
+export interface ResearchNodeEffectBadge {
+  readonly kind: ResearchNodeEffectKind;
+  readonly label: string;
+  readonly count: number;
+  readonly displayLabel: string;
+}
+
+const RESEARCH_NODE_EFFECT_KIND_ORDER: readonly ResearchNodeEffectKind[] = [
+  'unlock',
+  'enhancement',
+  'research-power',
+  'server-capacity',
+];
+
+export function createResearchNodeEffectBadges(
+  node: Pick<ResearchOverlayNode, 'hideRewardsInUi' | 'rewardPresentations'>,
+): readonly ResearchNodeEffectBadge[] {
+  if (node.hideRewardsInUi === true) return [];
+  const summaries = new Map<ResearchNodeEffectKind, { label: string; count: number }>();
+  for (const reward of node.rewardPresentations) {
+    if (!RESEARCH_NODE_EFFECT_KIND_ORDER.includes(reward.kind)) {
+      throw new Error(`Unknown research reward presentation kind '${String(reward.kind)}'.`);
+    }
+    const existing = summaries.get(reward.kind);
+    if (existing !== undefined && existing.label !== reward.kindLabel) {
+      throw new Error(`Inconsistent research reward label for '${reward.kind}'.`);
+    }
+    summaries.set(reward.kind, {
+      label: reward.kindLabel,
+      count: (existing?.count ?? 0) + 1,
+    });
+  }
+  return RESEARCH_NODE_EFFECT_KIND_ORDER.flatMap((kind) => {
+    const summary = summaries.get(kind);
+    if (summary === undefined) return [];
+    return [{
+      kind,
+      label: summary.label,
+      count: summary.count,
+      displayLabel: summary.count === 1 ? summary.label : `${summary.label} ×${summary.count}`,
+    }];
+  });
 }
 
 export function createResearchNodeVisualEmphasis(
@@ -228,12 +275,11 @@ export function createResearchTreeLayout(
     const candidate = candidates.find((x) => isAvailable(x, occupied));
     if (candidate !== undefined) return candidate;
 
-    for (let distance = 0; distance <= RESEARCH_LANE_PITCH * 8; distance += RESEARCH_COLUMN_PITCH) {
+    for (let distance = 0; ; distance += RESEARCH_COLUMN_PITCH) {
       const fallbackCandidates = distance === 0 ? [ideal] : [ideal - distance, ideal + distance];
       const fallback = fallbackCandidates.find((x) => isAvailable(x, occupied));
       if (fallback !== undefined) return fallback;
     }
-    return ideal;
   };
   const placeCenteredGroup = (
     items: readonly ResearchOverlayNode[],
@@ -246,11 +292,21 @@ export function createResearchTreeLayout(
       occupied.push(x);
     });
   };
-  const sideOffset = (index: number, lane: ResearchLaneBranch): number => {
-    if (index === 0) return 0;
-    const distance = Math.ceil(index / 2) * RESEARCH_COLUMN_PITCH;
-    const inwardDirection = RESEARCH_PRESENTATION_TAXONOMY.branches[lane].sideNodeFirstDirection;
-    return (index % 2 === 1 ? inwardDirection : -inwardDirection) * distance;
+  const placeOutwardFromLane = (
+    lane: ResearchLaneBranch,
+    occupied: readonly number[],
+    startingIndex: number,
+  ): number => {
+    for (let index = startingIndex; ; index += 1) {
+      const distance = (Math.floor(index / (lane === 'trust' ? 2 : 1)) + 1) * RESEARCH_COLUMN_PITCH;
+      const direction = lane === 'efficiency'
+        ? -1
+        : lane === 'scale'
+          ? 1
+          : index % 2 === 0 ? -1 : 1;
+      const candidate = RESEARCH_LANE_X[lane] + direction * distance;
+      if (isAvailable(candidate, occupied)) return candidate;
+    }
   };
 
   for (let depth = 0; depth <= maxDepth; depth += 1) {
@@ -259,11 +315,7 @@ export function createResearchTreeLayout(
     ));
     const occupied: number[] = [];
 
-    const commonNodes = row.filter((item) => (
-      requireResearchBranchPresentation(item.branch).layoutRole === 'trunk'
-    ));
-    placeCenteredGroup(commonNodes, occupied);
-
+    const laneNodesByBranch = new Map<ResearchLaneBranch, readonly ResearchOverlayNode[]>();
     for (const lane of RESEARCH_LANES) {
       const laneNodes = row
         .filter((item) => item.branch === lane)
@@ -272,11 +324,26 @@ export function createResearchTreeLayout(
           || Number(right.unlocksMainBlock) - Number(left.unlocksMainBlock)
           || left.id.localeCompare(right.id)
         ));
-      laneNodes.forEach((item, index) => {
-        const ideal = RESEARCH_LANE_X[lane] + sideOffset(index, lane);
-        const x = placeNear(ideal, occupied);
+      laneNodesByBranch.set(lane, laneNodes);
+      const requiredAnchor = laneNodes.find((item) => requiredResearchIds.has(item.id));
+      if (requiredAnchor === undefined) continue;
+      rawXById.set(requiredAnchor.id, RESEARCH_LANE_X[lane]);
+      occupied.push(RESEARCH_LANE_X[lane]);
+    }
+
+    const commonNodes = row.filter((item) => (
+      requireResearchBranchPresentation(item.branch).layoutRole === 'trunk'
+    ));
+    placeCenteredGroup(commonNodes, occupied);
+
+    for (const lane of RESEARCH_LANES) {
+      const laneNodes = laneNodesByBranch.get(lane) ?? [];
+      let outwardIndex = 0;
+      laneNodes.filter((item) => !rawXById.has(item.id)).forEach((item) => {
+        const x = placeOutwardFromLane(lane, occupied, outwardIndex);
         rawXById.set(item.id, x);
         occupied.push(x);
+        outwardIndex += 1;
       });
     }
 
@@ -366,6 +433,24 @@ export interface ResearchCanvasPan {
   readonly y: number;
 }
 
+export function getResearchCanvasFitZoom(
+  layout: ResearchCanvasSize,
+  viewport: ResearchCanvasSize,
+): number {
+  const dimensions = [layout.width, layout.height, viewport.width, viewport.height];
+  if (dimensions.some((dimension) => !Number.isFinite(dimension) || dimension <= 0)) {
+    throw new Error('Research canvas layout and viewport dimensions must be positive finite numbers.');
+  }
+  const fitZoom = Math.min(
+    RESEARCH_CANVAS_ZOOM.default,
+    viewport.width / layout.width,
+    viewport.height / layout.height,
+  );
+  const precisionMultiplier = 10 ** RESEARCH_CANVAS_ZOOM.fitPrecision;
+  const stableFitZoom = Math.floor(fitZoom * precisionMultiplier) / precisionMultiplier;
+  return stableFitZoom > 0 ? stableFitZoom : fitZoom;
+}
+
 export function getResearchCanvasPanLimits(content: ResearchCanvasSize, viewport: ResearchCanvasSize): ResearchCanvasPan {
   return {
     x: Math.max(0, content.width - viewport.width),
@@ -412,10 +497,18 @@ export function moveResearchCanvasPan(
   };
 }
 
-export function getResearchCanvasZoomAfterWheel(currentZoom: number, wheelDeltaY: number): number {
+export function getResearchCanvasZoomAfterWheel(
+  currentZoom: number,
+  wheelDeltaY: number,
+  minimumZoom: number = RESEARCH_CANVAS_ZOOM.min,
+): number {
   if (wheelDeltaY === 0) return currentZoom;
   const direction = wheelDeltaY < 0 ? 1 : -1;
-  const zoom = Math.min(RESEARCH_CANVAS_ZOOM.max, Math.max(RESEARCH_CANVAS_ZOOM.min, currentZoom + direction * RESEARCH_CANVAS_ZOOM.step));
+  const zoom = Math.min(
+    RESEARCH_CANVAS_ZOOM.max,
+    Math.max(minimumZoom, currentZoom + direction * RESEARCH_CANVAS_ZOOM.step),
+  );
+  if (zoom === minimumZoom) return minimumZoom;
   return Number(zoom.toFixed(2));
 }
 
@@ -449,6 +542,19 @@ export function createResearchInspectorPresentation(
   const concealed = isResearchNodeConcealed(node, tree);
   const showRewardSection = node.hideRewardsInUi !== true;
   const canStart = !concealed && node.status === 'available' && !input.researchInProgress && input.cash >= node.cost;
+  const disabledReason = canStart
+    ? null
+    : concealed || node.status === 'locked'
+      ? 'research-prerequisites-not-met'
+      : node.status === 'completed'
+        ? 'research-completed'
+        : node.status === 'active'
+          ? 'research-active'
+          : input.researchInProgress
+            ? 'research-in-progress'
+            : input.cash < node.cost
+              ? 'insufficient-cash'
+              : 'research-unavailable';
   const actionLabel = concealed
     ? '선행 연구 필요'
     : node.status === 'completed'
@@ -493,6 +599,7 @@ export function createResearchInspectorPresentation(
     showRewardSection,
     canStart,
     actionLabel,
+    disabledReason,
   } as const;
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { UI_THEME } from './UiTheme';
 import {
   MODEL_APPLY_ALERT_FADE_MS,
   MODEL_APPLY_ALERT_HOLD_MS,
@@ -15,13 +16,17 @@ import {
   MODEL_GRAPH_LIBRARY_GUIDE_TEXT,
   MODEL_GRAPH_LIBRARY_HEIGHT,
   MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING,
+  MODEL_GRAPH_LIBRARY_SCROLLBAR_HEIGHT,
+  MODEL_GRAPH_LIBRARY_SCROLLBAR_HIT_HEIGHT,
   MODEL_GRAPH_LIBRARY_TITLE,
   MODEL_GRAPH_MAIN_NODE_CANVAS_MARGIN,
   MODEL_GRAPH_PAN_OVERSCAN,
   MODEL_GRAPH_PORT_COMPATIBLE_RADIUS,
   MODEL_GRAPH_PORT_COMPATIBLE_STROKE_WIDTH,
+  MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS,
   MODEL_GRAPH_SUB_BLOCK_SIZE,
   MODEL_GRAPH_WORLD,
+  MODEL_STAT_TOOLTIP_STYLE,
   createModelGraphCableGeometry,
   createModelGraphLibraryCardContentLayout,
   createModelGraphMainNodeContentLayout,
@@ -31,6 +36,7 @@ import {
   createModelGraphWorkspaceLayout as createDataDefinedModelGraphWorkspaceLayout,
   createModelStatusBarLayout,
   createModelApplyAlertPresentation,
+  clampModelGraphSubBlockDragPosition,
   filterMainBlocksForSlot,
   filterSubBlocksForLibrary,
   getModelGraphCanvasClip,
@@ -40,9 +46,13 @@ import {
   getModelGraphLibraryCardHitArea,
   getModelGraphLibraryClip,
   getModelGraphLibraryMaximumScroll,
+  getModelGraphLibraryScrollIndicator,
+  getModelGraphLibraryScrollAfterTrackPress,
   getModelGraphLibrarySelectionAfterCanvasGesture,
   getModelGraphLibraryScrollAfterWheel,
+  getModelGraphLibraryWheelDelta,
   getModelGraphPanBounds,
+  getModelGraphSubBlockWorldPosition,
   getModelStatDeltaPresentation,
   getModelStatTooltipLayout,
   isModelGraphCanvasClick,
@@ -51,6 +61,25 @@ import {
   moveModelGraphPan,
   screenToModelGraphPoint,
 } from './ModelGraphWorkspacePresentation';
+
+function relativeLuminance(color: number | string): number {
+  const hex = typeof color === 'number'
+    ? color.toString(16).padStart(6, '0')
+    : color.replace('#', '');
+  const [red, green, blue] = [0, 2, 4]
+    .map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255)
+    .map((channel) => channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+}
+
+function contrastRatio(foreground: string, background: number): number {
+  const foregroundLuminance = relativeLuminance(foreground);
+  const backgroundLuminance = relativeLuminance(background);
+  return (Math.max(foregroundLuminance, backgroundLuminance) + 0.05)
+    / (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+}
 
 const TEST_MODEL_SLOTS = [
   {
@@ -249,6 +278,9 @@ describe('model graph workspace presentation', () => {
   });
 
   it('reserves two unclipped stat rows inside library cards and placed sub-blocks', () => {
+    expect({ width: MODEL_GRAPH_LIBRARY_CARD_WIDTH, height: MODEL_GRAPH_LIBRARY_CARD_HEIGHT })
+      .toEqual({ width: 180, height: 64 });
+
     const layouts = [
       { size: { width: MODEL_GRAPH_LIBRARY_CARD_WIDTH, height: MODEL_GRAPH_LIBRARY_CARD_HEIGHT }, content: createModelGraphLibraryCardContentLayout() },
       { size: MODEL_GRAPH_SUB_BLOCK_SIZE, content: createModelGraphSubBlockContentLayout() },
@@ -362,6 +394,13 @@ describe('model graph workspace presentation', () => {
     const clip = getModelGraphLibraryClip(layout.library, 34);
     const firstCenter = getModelGraphLibraryCardCenter(layout.library, 0, 0);
     const secondCenter = getModelGraphLibraryCardCenter(layout.library, 1, 0);
+    const fourthCenter = getModelGraphLibraryCardCenter(layout.library, 3, 0);
+    const fourthHitArea = getModelGraphLibraryCardHitArea(
+      fourthCenter,
+      MODEL_GRAPH_LIBRARY_CARD_WIDTH,
+      clip,
+      34,
+    );
     const partialCenter = {
       x: clip.right - 34 - 4,
       y: firstCenter.y,
@@ -376,6 +415,10 @@ describe('model graph workspace presentation', () => {
     expect(clip.bottom).toBeLessThan(layout.statusBar.y);
     expect(secondCenter.x - firstCenter.x).toBe(MODEL_GRAPH_LIBRARY_CARD_WIDTH + MODEL_GRAPH_LIBRARY_CARD_GAP);
     expect(firstCenter.y).toBe(secondCenter.y);
+    expect(fourthCenter.x - MODEL_GRAPH_LIBRARY_CARD_WIDTH / 2).toBeLessThan(clip.right - 34);
+    expect(fourthCenter.x + MODEL_GRAPH_LIBRARY_CARD_WIDTH / 2).toBeGreaterThan(clip.right - 34);
+    expect(fourthHitArea).not.toBeNull();
+    expect(fourthHitArea?.width).toBeLessThan(MODEL_GRAPH_LIBRARY_CARD_WIDTH);
     expect(getModelGraphLibraryCardHitArea(
       partialCenter,
       MODEL_GRAPH_LIBRARY_CARD_WIDTH,
@@ -399,6 +442,63 @@ describe('model graph workspace presentation', () => {
     expect(getModelGraphLibraryScrollAfterWheel(maximum, 1, library, 5)).toBe(maximum);
     expect(getModelGraphLibraryScrollAfterWheel(0, -1, library, 5)).toBe(0);
     expect(getModelGraphLibraryScrollAfterWheel(maximum + 100, 0, library, 5)).toBe(maximum);
+    expect(getModelGraphLibraryWheelDelta(24, 4)).toBe(24);
+    expect(getModelGraphLibraryWheelDelta(-24, 4)).toBe(-24);
+    expect(getModelGraphLibraryWheelDelta(4, 24)).toBe(24);
+  });
+
+  it('shows a horizontal scrollbar only for overflowing component cards and moves its thumb with wheel scroll', () => {
+    const library = createModelGraphWorkspaceLayout({ x: 56, y: 162, width: 604, height: 472 }).library;
+    const maximum = getModelGraphLibraryMaximumScroll(library, 4);
+    const start = getModelGraphLibraryScrollIndicator(library, 4, 0);
+    const middle = getModelGraphLibraryScrollIndicator(library, 4, maximum / 2);
+    const end = getModelGraphLibraryScrollIndicator(library, 4, maximum);
+
+    expect(getModelGraphLibraryScrollIndicator(library, 3, 0)).toBeNull();
+    expect(start).not.toBeNull();
+    expect(start?.track).toMatchObject({
+      x: library.x + MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING,
+      width: library.width - MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING * 2,
+      height: MODEL_GRAPH_LIBRARY_SCROLLBAR_HEIGHT,
+    });
+    expect(start?.thumb.x).toBe(start?.track.x);
+    expect(start?.canScrollBackward).toBe(false);
+    expect(start?.canScrollForward).toBe(true);
+    expect(middle?.canScrollBackward).toBe(true);
+    expect(middle?.canScrollForward).toBe(true);
+    expect(end).not.toBeNull();
+    expect(end!.thumb.x + end!.thumb.width).toBeCloseTo(end!.track.x + end!.track.width);
+    expect(end?.canScrollBackward).toBe(true);
+    expect(end?.canScrollForward).toBe(false);
+  });
+
+  it('pages the component row when the overflow track is pressed outside its thumb', () => {
+    const library = createModelGraphWorkspaceLayout({ x: 56, y: 162, width: 604, height: 472 }).library;
+    const currentScroll = MODEL_GRAPH_LIBRARY_CARD_WIDTH + MODEL_GRAPH_LIBRARY_CARD_GAP;
+    const indicator = getModelGraphLibraryScrollIndicator(library, 6, currentScroll)!;
+
+    expect(MODEL_GRAPH_LIBRARY_SCROLLBAR_HIT_HEIGHT).toBeGreaterThan(MODEL_GRAPH_LIBRARY_SCROLLBAR_HEIGHT);
+    expect(getModelGraphLibraryScrollAfterTrackPress(
+      currentScroll,
+      indicator.track.x,
+      indicator,
+      library,
+      6,
+    )).toBe(0);
+    expect(getModelGraphLibraryScrollAfterTrackPress(
+      currentScroll,
+      indicator.track.x + indicator.track.width,
+      indicator,
+      library,
+      6,
+    )).toBe(currentScroll + MODEL_GRAPH_LIBRARY_CARD_WIDTH + MODEL_GRAPH_LIBRARY_CARD_GAP);
+    expect(getModelGraphLibraryScrollAfterTrackPress(
+      currentScroll,
+      indicator.thumb.x + indicator.thumb.width / 2,
+      indicator,
+      library,
+      6,
+    )).toBe(currentScroll);
   });
 
   it('treats a stationary blank-canvas gesture as a click and movement beyond the threshold as a pan', () => {
@@ -443,6 +543,73 @@ describe('model graph workspace presentation', () => {
       layout.canvas,
     );
     expect(graphPoint).toEqual({ x: minimumPan.x + 120, y: minimumPan.y + 90 });
+  });
+
+  it('lets a dragged sub-block center reach every edge of the visible canvas', () => {
+    const canvas = createModelGraphWorkspaceLayout({ x: 56, y: 162, width: 604, height: 460 }).canvas;
+
+    expect(clampModelGraphSubBlockDragPosition(
+      { x: canvas.x - 400, y: canvas.y - 400 },
+      canvas,
+    )).toEqual({ x: canvas.x, y: canvas.y });
+    expect(clampModelGraphSubBlockDragPosition(
+      { x: canvas.x + canvas.width + 400, y: canvas.y + canvas.height + 400 },
+      canvas,
+    )).toEqual({ x: canvas.x + canvas.width, y: canvas.y + canvas.height });
+  });
+
+  it('keeps visible negative overscan coordinates when installing and moving a sub-block', () => {
+    const canvas = createModelGraphWorkspaceLayout({ x: 56, y: 162, width: 604, height: 460 }).canvas;
+
+    expect(getModelGraphSubBlockWorldPosition(
+      { x: canvas.x + 240, y: canvas.y },
+      { x: 0, y: -80 },
+      canvas,
+    )).toEqual({
+      x: 240,
+      y: -80,
+    });
+  });
+
+  it('keeps a full sub-block inside all four placement overscan edges', () => {
+    const canvas = createModelGraphWorkspaceLayout({ x: 56, y: 162, width: 604, height: 460 }).canvas;
+    const minimumPan = {
+      x: -MODEL_GRAPH_PAN_OVERSCAN.x,
+      y: -MODEL_GRAPH_PAN_OVERSCAN.y,
+    } as const;
+    const maximumPan = {
+      x: MODEL_GRAPH_WORLD.width - canvas.width + MODEL_GRAPH_PAN_OVERSCAN.x,
+      y: MODEL_GRAPH_WORLD.height - canvas.height + MODEL_GRAPH_PAN_OVERSCAN.y,
+    } as const;
+
+    expect(MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS).toEqual({
+      minimumX: -MODEL_GRAPH_PAN_OVERSCAN.x + MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2,
+      maximumX: MODEL_GRAPH_WORLD.width + MODEL_GRAPH_PAN_OVERSCAN.x - MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2,
+      minimumY: -MODEL_GRAPH_PAN_OVERSCAN.y + MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2,
+      maximumY: MODEL_GRAPH_WORLD.height + MODEL_GRAPH_PAN_OVERSCAN.y - MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2,
+    });
+    expect(getModelGraphSubBlockWorldPosition(
+      {
+        x: canvas.x + MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2,
+        y: canvas.y + MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2,
+      },
+      minimumPan,
+      canvas,
+    )).toEqual({
+      x: MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.minimumX,
+      y: MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.minimumY,
+    });
+    expect(getModelGraphSubBlockWorldPosition(
+      {
+        x: canvas.x + canvas.width - MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2,
+        y: canvas.y + canvas.height - MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2,
+      },
+      maximumPan,
+      canvas,
+    )).toEqual({
+      x: MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.maximumX,
+      y: MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.maximumY,
+    });
   });
 
   it('recomputes a connected cable from the live sub-block position while its main-port target stays fixed', () => {
@@ -551,5 +718,26 @@ describe('model graph workspace presentation', () => {
     expect(leftTooltip.x).toBeGreaterThanOrEqual(statusBar.x);
     expect(rightTooltip.x + rightTooltip.width).toBeLessThanOrEqual(statusBar.x + statusBar.width);
     expect(leftTooltip.y + leftTooltip.height).toBeLessThan(statusBar.y);
+  });
+
+  it('uses the bright popover palette and readable type sizes for every model-stat tooltip label', () => {
+    expect(MODEL_STAT_TOOLTIP_STYLE.surface).toEqual({
+      fillColor: UI_THEME.color.surface100,
+      fillAlpha: UI_THEME.alpha.workspace,
+      borderColor: UI_THEME.color.surface300,
+    });
+    expect(MODEL_STAT_TOOLTIP_STYLE.title.color).toBe(UI_THEME.text.strong);
+    expect(MODEL_STAT_TOOLTIP_STYLE.direction.color).toBe(UI_THEME.text.primary);
+    expect(MODEL_STAT_TOOLTIP_STYLE.description.color).toBe(UI_THEME.text.body);
+
+    const textStyles = [
+      MODEL_STAT_TOOLTIP_STYLE.title,
+      MODEL_STAT_TOOLTIP_STYLE.direction,
+      MODEL_STAT_TOOLTIP_STYLE.description,
+    ];
+    textStyles.forEach((style) => {
+      expect(style.fontSize).toBeGreaterThanOrEqual(11);
+      expect(contrastRatio(style.color, MODEL_STAT_TOOLTIP_STYLE.surface.fillColor)).toBeGreaterThanOrEqual(4.5);
+    });
   });
 });

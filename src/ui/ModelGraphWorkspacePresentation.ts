@@ -6,6 +6,14 @@ import type {
   ModelPerformanceDisplay,
   ModelSlotDefinition,
 } from '../game/domain/ModelGraph';
+import { UI_THEME } from './UiTheme';
+import {
+  ACTION_ALERT_EDGE_GAP,
+  ACTION_ALERT_SCREEN_MARGIN,
+  ACTION_ALERT_SIZE,
+  ACTION_ALERT_TIMING,
+  getActionAlertLayout,
+} from './ActionAlertPresentation';
 import { getClippedLocalRectangle, type LocalRectangle, type ViewportRectangle } from './ViewportClipping';
 
 export interface ModelGraphRectangle {
@@ -52,6 +60,13 @@ export interface ModelGraphBlockCardContentLayout {
   readonly stats: readonly [ModelGraphMainNodeTextLayout, ModelGraphMainNodeTextLayout];
 }
 
+export interface ModelGraphLibraryScrollIndicator {
+  readonly track: ModelGraphRectangle;
+  readonly thumb: ModelGraphRectangle;
+  readonly canScrollBackward: boolean;
+  readonly canScrollForward: boolean;
+}
+
 export const MODEL_GRAPH_WORLD = { width: 1_120, height: 660 } as const;
 export const MODEL_GRAPH_PAN_OVERSCAN = { x: 300, y: 180 } as const;
 export const MODEL_GRAPH_PANEL_GAP = 14;
@@ -87,12 +102,18 @@ export const MODEL_GRAPH_MAIN_NODE_CONTENT = {
   statsFontSize: 9,
   statsLineHeight: 14,
 } as const;
-export const MODEL_APPLY_ALERT_HOLD_MS = 1_000;
-export const MODEL_APPLY_ALERT_FADE_MS = 240;
-export const MODEL_APPLY_ALERT_SIZE = { width: 340, height: 48 } as const;
-export const MODEL_APPLY_ALERT_SCREEN_MARGIN = 12;
-export const MODEL_APPLY_ALERT_TOP_GAP = 10;
+export const MODEL_APPLY_ALERT_HOLD_MS = ACTION_ALERT_TIMING.holdMs;
+export const MODEL_APPLY_ALERT_FADE_MS = ACTION_ALERT_TIMING.fadeMs;
+export const MODEL_APPLY_ALERT_SIZE = ACTION_ALERT_SIZE;
+export const MODEL_APPLY_ALERT_SCREEN_MARGIN = ACTION_ALERT_SCREEN_MARGIN;
+export const MODEL_APPLY_ALERT_TOP_GAP = ACTION_ALERT_EDGE_GAP;
 export const MODEL_GRAPH_SUB_BLOCK_SIZE = { width: 180, height: 84 } as const;
+export const MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS = {
+  minimumX: -MODEL_GRAPH_PAN_OVERSCAN.x + MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2,
+  maximumX: MODEL_GRAPH_WORLD.width + MODEL_GRAPH_PAN_OVERSCAN.x - MODEL_GRAPH_SUB_BLOCK_SIZE.width / 2,
+  minimumY: -MODEL_GRAPH_PAN_OVERSCAN.y + MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2,
+  maximumY: MODEL_GRAPH_WORLD.height + MODEL_GRAPH_PAN_OVERSCAN.y - MODEL_GRAPH_SUB_BLOCK_SIZE.height / 2,
+} as const;
 export const MODEL_GRAPH_SUB_BLOCK_CONTENT = {
   horizontalInset: 11,
   titleTop: 7,
@@ -107,9 +128,13 @@ export const MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING = 10;
 export const MODEL_GRAPH_LIBRARY_CONTENT_TOP = 42;
 export const MODEL_GRAPH_LIBRARY_CONTENT_BOTTOM_PADDING = 10;
 export const MODEL_GRAPH_LIBRARY_CARD_HEIGHT = 64;
-export const MODEL_GRAPH_LIBRARY_CARD_WIDTH = 188;
+export const MODEL_GRAPH_LIBRARY_CARD_WIDTH = 180;
 export const MODEL_GRAPH_LIBRARY_CARD_GAP = 10;
 export const MODEL_GRAPH_LIBRARY_WHEEL_STEP = MODEL_GRAPH_LIBRARY_CARD_WIDTH + MODEL_GRAPH_LIBRARY_CARD_GAP;
+export const MODEL_GRAPH_LIBRARY_SCROLLBAR_HEIGHT = 4;
+export const MODEL_GRAPH_LIBRARY_SCROLLBAR_HIT_HEIGHT = 12;
+export const MODEL_GRAPH_LIBRARY_SCROLLBAR_BOTTOM_INSET = 4;
+export const MODEL_GRAPH_LIBRARY_SCROLLBAR_MINIMUM_THUMB_WIDTH = 48;
 export const MODEL_GRAPH_LIBRARY_CARD_CONTENT = {
   horizontalInset: 14,
   titleTop: 7,
@@ -119,8 +144,39 @@ export const MODEL_GRAPH_LIBRARY_CARD_CONTENT = {
   statsFontSize: 9,
   statsLineHeight: 14,
 } as const;
-export const MODEL_STAT_TOOLTIP_SIZE = { width: 250, height: 72 } as const;
+export const MODEL_STAT_TOOLTIP_SIZE = { width: 300, height: 96 } as const;
 export const MODEL_STAT_TOOLTIP_GAP = 8;
+export const MODEL_STAT_TOOLTIP_STYLE = {
+  horizontalPadding: 16,
+  cornerRadius: UI_THEME.radius.control,
+  shadow: {
+    offsetX: 2,
+    offsetY: 4,
+    color: UI_THEME.color.chrome950,
+    alpha: 0.22,
+  },
+  surface: {
+    fillColor: UI_THEME.color.surface100,
+    fillAlpha: UI_THEME.alpha.workspace,
+    borderColor: UI_THEME.color.surface300,
+  },
+  title: {
+    top: 11,
+    fontSize: 13,
+    color: UI_THEME.text.strong,
+  },
+  direction: {
+    top: 13,
+    fontSize: 11,
+    color: UI_THEME.text.primary,
+  },
+  description: {
+    top: 39,
+    fontSize: 13,
+    lineSpacing: 3,
+    color: UI_THEME.text.body,
+  },
+} as const;
 export const MODEL_STAT_DELTA_MAXIMUM_FRACTION_DIGITS = 2;
 export const MODEL_STATUS_BAR_LAYOUT = {
   leftInset: 12,
@@ -354,6 +410,66 @@ export function getModelGraphLibraryScrollAfterWheel(
   );
 }
 
+export function getModelGraphLibraryWheelDelta(deltaX: number, deltaY: number): number {
+  return Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+}
+
+export function getModelGraphLibraryScrollIndicator(
+  library: ModelGraphRectangle,
+  cardCount: number,
+  scroll: number,
+): ModelGraphLibraryScrollIndicator | null {
+  const maximumScroll = getModelGraphLibraryMaximumScroll(library, cardCount);
+  const visibleWidth = Math.max(0, library.width - MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING * 2);
+  if (maximumScroll <= 0 || visibleWidth <= 0) return null;
+
+  const track = {
+    x: library.x + MODEL_GRAPH_LIBRARY_HORIZONTAL_PADDING,
+    y: library.y
+      + library.height
+      - MODEL_GRAPH_LIBRARY_SCROLLBAR_BOTTOM_INSET
+      - MODEL_GRAPH_LIBRARY_SCROLLBAR_HEIGHT,
+    width: visibleWidth,
+    height: MODEL_GRAPH_LIBRARY_SCROLLBAR_HEIGHT,
+  } as const;
+  const contentWidth = visibleWidth + maximumScroll;
+  const thumbWidth = clamp(
+    track.width * visibleWidth / contentWidth,
+    MODEL_GRAPH_LIBRARY_SCROLLBAR_MINIMUM_THUMB_WIDTH,
+    track.width,
+  );
+  const clampedScroll = clamp(scroll, 0, maximumScroll);
+  const thumbTravel = track.width - thumbWidth;
+  const thumb = {
+    x: track.x + thumbTravel * clampedScroll / maximumScroll,
+    y: track.y,
+    width: thumbWidth,
+    height: track.height,
+  } as const;
+
+  return {
+    track,
+    thumb,
+    canScrollBackward: clampedScroll > 0,
+    canScrollForward: clampedScroll < maximumScroll,
+  };
+}
+
+export function getModelGraphLibraryScrollAfterTrackPress(
+  currentScroll: number,
+  pointerX: number,
+  indicator: ModelGraphLibraryScrollIndicator,
+  library: Pick<ModelGraphRectangle, 'width'>,
+  cardCount: number,
+): number {
+  const direction = pointerX < indicator.thumb.x
+    ? -1
+    : pointerX > indicator.thumb.x + indicator.thumb.width
+      ? 1
+      : 0;
+  return getModelGraphLibraryScrollAfterWheel(currentScroll, direction, library, cardCount);
+}
+
 export function isModelGraphCanvasClick(start: ModelGraphPoint, end: ModelGraphPoint): boolean {
   return Math.hypot(end.x - start.x, end.y - start.y) <= MODEL_GRAPH_DRAG_THRESHOLD;
 }
@@ -379,15 +495,7 @@ export function createModelApplyAlertPresentation(reason: ModelApplyDisabledReas
 }
 
 export function getModelApplyAlertLayout(anchorX: number, statusBarTop: number, screenWidth: number) {
-  return {
-    centerX: clamp(
-      anchorX,
-      MODEL_APPLY_ALERT_SCREEN_MARGIN + MODEL_APPLY_ALERT_SIZE.width / 2,
-      screenWidth - MODEL_APPLY_ALERT_SCREEN_MARGIN - MODEL_APPLY_ALERT_SIZE.width / 2,
-    ),
-    centerY: statusBarTop - MODEL_APPLY_ALERT_TOP_GAP - MODEL_APPLY_ALERT_SIZE.height / 2,
-    ...MODEL_APPLY_ALERT_SIZE,
-  } as const;
+  return getActionAlertLayout(anchorX, statusBarTop, screenWidth, 'above');
 }
 
 export function getModelStatDeltaPresentation(delta: number): {
@@ -511,6 +619,28 @@ export function modelGraphPointToScreen(
   return {
     x: canvas.x + point.x - pan.x,
     y: canvas.y + point.y - pan.y,
+  };
+}
+
+export function clampModelGraphSubBlockDragPosition(
+  position: ModelGraphPoint,
+  canvas: ModelGraphRectangle,
+): ModelGraphPoint {
+  return {
+    x: clamp(position.x, canvas.x, canvas.x + canvas.width),
+    y: clamp(position.y, canvas.y, canvas.y + canvas.height),
+  };
+}
+
+export function getModelGraphSubBlockWorldPosition(
+  screenPosition: ModelGraphPoint,
+  pan: ModelGraphPan,
+  canvas: Pick<ModelGraphRectangle, 'x' | 'y'>,
+): ModelGraphPoint {
+  const worldPosition = screenToModelGraphPoint(screenPosition, pan, canvas);
+  return {
+    x: clamp(worldPosition.x, MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.minimumX, MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.maximumX),
+    y: clamp(worldPosition.y, MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.minimumY, MODEL_GRAPH_SUB_BLOCK_PLACEMENT_BOUNDS.maximumY),
   };
 }
 

@@ -159,6 +159,62 @@ export interface ModelBlockUnlockModalLayout {
   };
 }
 
+export interface ModelBlockUnlockPreviewLayout {
+  readonly node: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly connectors: readonly {
+    readonly side: 'top' | 'bottom' | 'right';
+    readonly centerX: number;
+    readonly centerY: number;
+    readonly radius: number;
+  }[];
+  readonly title: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  } | null;
+  readonly stats: {
+    readonly left: number;
+    readonly top: number;
+    readonly bottom: number;
+    readonly width: number;
+    readonly height: number;
+    readonly fontSize: number;
+    readonly lineSpacing: number;
+  };
+  readonly installationRole: {
+    readonly centerX: number;
+    readonly centerY: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+const MODEL_BLOCK_UNLOCK_PREVIEW_GEOMETRY = {
+  nodeHorizontalInset: 20,
+  nodeTopOffset: 76,
+  mainNodeHeight: 146,
+  attachedNodeHeight: 120,
+  mainConnectorRadius: 7,
+  attachedConnectorRadius: 8,
+  contentHorizontalInset: 14,
+  mainTitleTopOffset: 49,
+  mainTitleHeight: 36,
+  mainStatsTopOffset: 94,
+  attachedStatsTopOffset: 52,
+  statsHeight: 34,
+  statsFontSize: 11,
+  statsLineSpacing: 4,
+  installationRoleBottomInset: 16,
+  installationRoleHeight: 28,
+} as const;
+
 const STAT_ENTRIES: readonly [ModelBlockStatKey, string][] = [
   ['quality', GAME_TEXT.research.quality],
   ['hallucinationRate', GAME_TEXT.research.hallucinationRate],
@@ -332,6 +388,77 @@ export function getModelBlockUnlockModalLayout(
         width: 104,
         height: 38,
       },
+    },
+  };
+}
+
+export function getModelBlockUnlockPreviewLayout(
+  bounds: ModelBlockUnlockModalLayout['preview'],
+  kind: ModelBlockKind,
+): ModelBlockUnlockPreviewLayout {
+  const geometry = MODEL_BLOCK_UNLOCK_PREVIEW_GEOMETRY;
+  const node = {
+    left: bounds.left + geometry.nodeHorizontalInset,
+    top: bounds.top + geometry.nodeTopOffset,
+    width: Math.max(0, bounds.width - geometry.nodeHorizontalInset * 2),
+    height: kind === 'main' ? geometry.mainNodeHeight : geometry.attachedNodeHeight,
+  } as const;
+  const contentLeft = node.left + geometry.contentHorizontalInset;
+  const contentWidth = Math.max(0, node.width - geometry.contentHorizontalInset * 2);
+  const installationRoleTop = bounds.top + bounds.height
+    - geometry.installationRoleBottomInset
+    - geometry.installationRoleHeight;
+
+  return {
+    node,
+    connectors: kind === 'main'
+      ? [
+          {
+            side: 'top',
+            centerX: node.left + node.width / 2,
+            centerY: node.top,
+            radius: geometry.mainConnectorRadius,
+          },
+          {
+            side: 'bottom',
+            centerX: node.left + node.width / 2,
+            centerY: node.top + node.height,
+            radius: geometry.mainConnectorRadius,
+          },
+        ]
+      : [{
+          side: 'right',
+          centerX: node.left + node.width,
+          centerY: node.top + node.height / 2,
+          radius: geometry.attachedConnectorRadius,
+        }],
+    title: kind === 'main'
+      ? {
+          left: contentLeft,
+          top: node.top + geometry.mainTitleTopOffset,
+          width: contentWidth,
+          height: geometry.mainTitleHeight,
+        }
+      : null,
+    stats: {
+      left: contentLeft,
+      top: node.top + (kind === 'main'
+        ? geometry.mainStatsTopOffset
+        : geometry.attachedStatsTopOffset),
+      bottom: node.top + (kind === 'main'
+        ? geometry.mainStatsTopOffset
+        : geometry.attachedStatsTopOffset) + geometry.statsHeight,
+      width: contentWidth,
+      height: geometry.statsHeight,
+      fontSize: geometry.statsFontSize,
+      lineSpacing: geometry.statsLineSpacing,
+    },
+    installationRole: {
+      centerX: bounds.left + bounds.width / 2,
+      centerY: installationRoleTop + geometry.installationRoleHeight / 2,
+      top: installationRoleTop,
+      width: Math.max(0, bounds.width - geometry.nodeHorizontalInset * 2),
+      height: geometry.installationRoleHeight,
     },
   };
 }

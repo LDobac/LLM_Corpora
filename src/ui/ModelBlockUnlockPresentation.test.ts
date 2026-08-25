@@ -7,6 +7,7 @@ import {
 import {
   getModelBlockKindPresentation,
   getModelBlockUnlockModalLayout,
+  getModelBlockUnlockPreviewLayout,
   resolveModelBlockUnlockPresentation,
   setModelBlockUnlockPresentationPage,
   type ModelBlockUnlockSource,
@@ -223,6 +224,32 @@ describe('model block unlock presentation', () => {
     expect(layout.preview).toEqual({ left: 292, top: 218, width: 276, height: 292 });
     expect(layout.details).toEqual({ left: 592, top: 218, width: 396, height: 292 });
     expect(layout.navigation.pageIndicator).toEqual({ centerX: 640, centerY: 562 });
+  });
+
+  it('reserves non-overlapping title, stat, connector, and installation regions in the block preview', () => {
+    const previewBounds = getModelBlockUnlockModalLayout(1_280, 720).preview;
+
+    for (const kind of ['main', 'auxiliary', 'socket-enhancement'] as const) {
+      const layout = getModelBlockUnlockPreviewLayout(previewBounds, kind);
+      const nodeBottom = layout.node.top + layout.node.height;
+      const statsBottom = layout.stats.bottom;
+
+      expect(nodeBottom - statsBottom).toBeGreaterThanOrEqual(14);
+
+      if (kind === 'main') {
+        const bottomConnector = layout.connectors.find((connector) => connector.side === 'bottom')!;
+        expect(bottomConnector.centerY - bottomConnector.radius - statsBottom).toBeGreaterThanOrEqual(7);
+        expect(
+          layout.installationRole.top - bottomConnector.centerY - bottomConnector.radius,
+        ).toBeGreaterThanOrEqual(7);
+      } else {
+        expect(layout.installationRole.top - nodeBottom).toBeGreaterThanOrEqual(15);
+      }
+
+      if (layout.title !== null) {
+        expect(layout.stats.top - (layout.title.top + layout.title.height)).toBeGreaterThanOrEqual(8);
+      }
+    }
   });
 
   it('contains no game-time control contract', () => {

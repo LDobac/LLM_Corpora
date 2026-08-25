@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { INITIAL_MODEL_BLOCK_CATALOG, INITIAL_RESEARCH_CATALOG } from '../game/content/InitialGameContent';
+import {
+  INITIAL_MODEL_BLOCK_CATALOG,
+  INITIAL_RESEARCH_CATALOG,
+  INITIAL_TUTORIAL_DEFINITION,
+} from '../game/content/InitialGameContent';
 import { createResearchState, getResearchTreeDisplay } from '../game/domain/Research';
 import { createResearchTreeRewardLabels } from '../game/runtime/ResearchRewardPresentation';
 import {
@@ -8,11 +12,13 @@ import {
   RESEARCH_WORKSPACE_HEADER,
   createResearchDescription,
   createResearchInspectorPresentation,
+  createResearchNodeEffectBadges,
   createResearchNodeVisualEmphasis,
   createResearchTreeLayout,
   getRequiredResearchIds,
   getResearchConfirmationPanelHeight,
   getResearchCanvasZoomAfterWheel,
+  getResearchCanvasFitZoom,
   getCenteredResearchCanvasPan,
   getResearchCanvasPanLimits,
   isEndingResearchNode,
@@ -191,6 +197,62 @@ describe('research overlay presentation', () => {
     expect(byId.get('side')!.pathKind).toBe('side');
   });
 
+  it('packs any number of same-depth side nodes outward from stable strategy anchors', () => {
+    const nodes = [
+      node({ id: 'start', label: '시작', phase: 'introduction', status: 'completed' }),
+      node({ id: 'efficiency-gateway', label: '효율 필수', branch: 'efficiency', prerequisiteIds: ['start'] }),
+      node({ id: 'trust-gateway', label: '신뢰 필수', branch: 'trust', prerequisiteIds: ['start'] }),
+      node({ id: 'scale-gateway', label: '확장 필수', branch: 'scale', prerequisiteIds: ['start'] }),
+      ...Array.from({ length: 4 }, (_, index) => node({
+        id: `efficiency-side-${index + 1}`,
+        label: `효율 사이드 ${index + 1}`,
+        branch: 'efficiency',
+        prerequisiteIds: ['start'],
+      })),
+      ...Array.from({ length: 4 }, (_, index) => node({
+        id: `trust-side-${index + 1}`,
+        label: `신뢰 사이드 ${index + 1}`,
+        branch: 'trust',
+        prerequisiteIds: ['start'],
+      })),
+      ...Array.from({ length: 4 }, (_, index) => node({
+        id: `scale-side-${index + 1}`,
+        label: `확장 사이드 ${index + 1}`,
+        branch: 'scale',
+        prerequisiteIds: ['start'],
+      })),
+      node({
+        id: 'singularity',
+        label: '특이점',
+        phase: 'singularity',
+        branch: 'singularity',
+        prerequisiteIds: ['efficiency-gateway', 'trust-gateway', 'scale-gateway'],
+        completionEffect: { type: 'start-game-ending', ending: 'singularity' },
+      }),
+    ];
+    const layout = createResearchTreeLayout(nodes, { width: 760, height: 240 });
+    const byId = new Map(layout.nodes.map((item) => [item.id, item]));
+    const strategyRow = layout.nodes.filter((item) => item.y === byId.get('efficiency-gateway')!.y);
+    const sorted = [...strategyRow].sort((left, right) => left.x - right.x);
+
+    expect(strategyRow).toHaveLength(15);
+    expect(sorted.slice(1).every((item, index) => item.x - sorted[index]!.x >= 204)).toBe(true);
+    expect(layout.nodes.filter((item) => item.id.startsWith('efficiency-side-')).every((item) => (
+      item.x < byId.get('efficiency-gateway')!.x
+    ))).toBe(true);
+    expect(layout.nodes.filter((item) => item.id.startsWith('scale-side-')).every((item) => (
+      item.x > byId.get('scale-gateway')!.x
+    ))).toBe(true);
+    const trustSideXs = layout.nodes
+      .filter((item) => item.id.startsWith('trust-side-'))
+      .map((item) => item.x);
+    expect(Math.min(...trustSideXs)).toBeLessThan(byId.get('trust-gateway')!.x);
+    expect(Math.max(...trustSideXs)).toBeGreaterThan(byId.get('trust-gateway')!.x);
+    expect(byId.get('efficiency-gateway')!.x).toBeLessThan(byId.get('trust-gateway')!.x);
+    expect(byId.get('trust-gateway')!.x).toBeLessThan(byId.get('scale-gateway')!.x);
+    expect(layout.contentWidth).toBeGreaterThan(2_500);
+  });
+
   it('produces identical coordinates when node and prerequisite input order changes', () => {
     const nodes = [
       node({ id: 'root', label: '시작', phase: 'introduction' }),
@@ -215,7 +277,7 @@ describe('research overlay presentation', () => {
     expect(positions(shuffled)).toEqual(positions(nodes));
   });
 
-  it('keeps the full 63-node catalog legible across fifteen levels with a required spine and thirty side studies', () => {
+  it('keeps the full 63-node catalog legible across fifteen levels with a required spine and thirty-six side studies', () => {
     const tree = createResearchTreeRewardLabels(
       getResearchTreeDisplay(createResearchState(), INITIAL_RESEARCH_CATALOG),
       INITIAL_MODEL_BLOCK_CATALOG,
@@ -227,12 +289,12 @@ describe('research overlay presentation', () => {
     const scale = byId.get('long-context')!;
 
     expect(layout.nodes).toHaveLength(63);
-    expect(layout.nodes.filter((item) => item.pathKind === 'required')).toHaveLength(33);
-    expect(layout.nodes.filter((item) => item.pathKind === 'side')).toHaveLength(30);
+    expect(layout.nodes.filter((item) => item.pathKind === 'required')).toHaveLength(27);
+    expect(layout.nodes.filter((item) => item.pathKind === 'side')).toHaveLength(36);
     expect(new Set(layout.nodes.map((item) => item.y)).size).toBe(15);
     expect(Array.from(new Set(layout.nodes.map((item) => item.y))).sort((left, right) => left - right).map((y) => (
       layout.nodes.filter((item) => item.y === y).length
-    ))).toEqual([1, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1]);
+    ))).toEqual([1, 4, 4, 4, 4, 5, 5, 4, 6, 6, 4, 5, 5, 5, 1]);
     expect(layout.contentHeight).toBe(1_704);
     expect(efficiency.unlocksMainBlock).toBe(true);
     expect(trust.unlocksMainBlock).toBe(true);
@@ -280,38 +342,46 @@ describe('research overlay presentation', () => {
     expect(leftEdge).toBeGreaterThanOrEqual(132);
     expect(layout.contentWidth - rightEdge).toBeGreaterThanOrEqual(132);
     const openingViewport = { width: 360, height: 480 };
+    const fitZoom = getResearchCanvasFitZoom(
+      { width: layout.contentWidth, height: layout.contentHeight },
+      openingViewport,
+    );
     const overviewPan = getCenteredResearchCanvasPan(
       {
-        width: layout.contentWidth * RESEARCH_CANVAS_ZOOM.min,
-        height: layout.contentHeight * RESEARCH_CANVAS_ZOOM.min,
+        width: layout.contentWidth * fitZoom,
+        height: layout.contentHeight * fitZoom,
       },
       openingViewport,
     );
     expect(RESEARCH_CANVAS_ZOOM).toMatchObject({ default: 0.6, min: 0.2 });
     expect(RESEARCH_CANVAS_ZOOM.default).toBeGreaterThan(RESEARCH_CANVAS_ZOOM.min);
+    expect(fitZoom).toBeLessThan(RESEARCH_CANVAS_ZOOM.min);
     for (const item of layout.nodes) {
-      const left = (item.x - item.width / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.x;
-      const right = (item.x + item.width / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.x;
-      const top = (item.y - item.height / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.y;
-      const bottom = (item.y + item.height / 2) * RESEARCH_CANVAS_ZOOM.min - overviewPan.y;
+      const left = (item.x - item.width / 2) * fitZoom - overviewPan.x;
+      const right = (item.x + item.width / 2) * fitZoom - overviewPan.x;
+      const top = (item.y - item.height / 2) * fitZoom - overviewPan.y;
+      const bottom = (item.y + item.height / 2) * fitZoom - overviewPan.y;
       expect(left, `${item.id} left`).toBeGreaterThanOrEqual(0);
       expect(right, `${item.id} right`).toBeLessThanOrEqual(openingViewport.width);
       expect(top, `${item.id} top`).toBeGreaterThanOrEqual(0);
       expect(bottom, `${item.id} bottom`).toBeLessThanOrEqual(openingViewport.height);
     }
     expect(getResearchCanvasPanLimits({
-      width: layout.contentWidth * RESEARCH_CANVAS_ZOOM.min,
-      height: layout.contentHeight * RESEARCH_CANVAS_ZOOM.min,
+      width: layout.contentWidth * fitZoom,
+      height: layout.contentHeight * fitZoom,
     }, openingViewport)).toEqual({ x: 0, y: 0 });
 
+    const basic = byId.get(INITIAL_TUTORIAL_DEFINITION.basicResearchId)!;
     const openingPan = resolveResearchCanvasViewPan(
       null,
-      byId.get('tutorial-basic'),
+      basic,
       RESEARCH_CANVAS_ZOOM.default,
       { width: layout.contentWidth, height: layout.contentHeight },
       openingViewport,
     );
-    const basic = byId.get('tutorial-basic')!;
+    expect(RESEARCH_CANVAS_ZOOM.default).toBe(0.6);
+    expect(basic.x * RESEARCH_CANVAS_ZOOM.default - openingPan.x).toBe(openingViewport.width / 2);
+    expect(openingPan.y).toBe(0);
     expect((basic.x - basic.width / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.x).toBeGreaterThanOrEqual(0);
     expect((basic.x + basic.width / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.x).toBeLessThanOrEqual(openingViewport.width);
     expect((basic.y - basic.height / 2) * RESEARCH_CANVAS_ZOOM.default - openingPan.y).toBeGreaterThanOrEqual(0);
@@ -364,6 +434,38 @@ describe('research overlay presentation', () => {
     }), pathKind: 'required' }).subdued).toBe(false);
   });
 
+  it('summarizes every research effect as stable unlock, enhancement, research, and server badges', () => {
+    const badges = createResearchNodeEffectBadges(node({
+      id: 'mixed-effects',
+      label: '복합 연구',
+      rewardPresentations: [
+        { kind: 'enhancement', kindLabel: '강화', title: '출력 강화', statChanges: [] },
+        { kind: 'server-capacity', kindLabel: '서버', title: '서버 용량 증가', statChanges: [] },
+        { kind: 'unlock', kindLabel: '해금', title: '새 블럭 해금', statChanges: [] },
+        { kind: 'enhancement', kindLabel: '강화', title: '입력 강화', statChanges: [] },
+        { kind: 'research-power', kindLabel: '연구력', title: '연구력 증가', statChanges: [] },
+      ],
+    }));
+
+    expect(badges).toEqual([
+      { kind: 'unlock', label: '해금', count: 1, displayLabel: '해금' },
+      { kind: 'enhancement', label: '강화', count: 2, displayLabel: '강화 ×2' },
+      { kind: 'research-power', label: '연구력', count: 1, displayLabel: '연구력' },
+      { kind: 'server-capacity', label: '서버', count: 1, displayLabel: '서버' },
+    ]);
+  });
+
+  it('does not expose effect badges for research whose rewards are hidden', () => {
+    expect(createResearchNodeEffectBadges(node({
+      id: 'hidden-ending',
+      label: '???',
+      hideRewardsInUi: true,
+      rewardPresentations: [
+        { kind: 'unlock', kindLabel: '해금', title: '숨겨진 보상', statChanges: [] },
+      ],
+    }))).toEqual([]);
+  });
+
   it('centers the opening view and clamps mouse-drag panning on both axes', () => {
     const content = { width: 1_200, height: 800 };
     const viewport = { width: 760, height: 240 };
@@ -399,6 +501,24 @@ describe('research overlay presentation', () => {
       { width: 1_200, height: 800 },
       { width: 760, height: 240 },
     )).toEqual({ x: 160, y: 116 });
+  });
+
+  it('derives the full-tree overview zoom from the current content boundary', () => {
+    const viewport = { width: 360, height: 480 };
+
+    expect(getResearchCanvasFitZoom({ width: 3_600, height: 1_704 }, viewport)).toBe(0.1);
+    expect(getResearchCanvasFitZoom({ width: 1_200, height: 800 }, viewport)).toBe(0.3);
+    expect(getResearchCanvasFitZoom({ width: 400, height: 400 }, viewport)).toBe(0.6);
+    const wideTreeFit = getResearchCanvasFitZoom({ width: 3_600, height: 1_704 }, viewport);
+    expect(getResearchCanvasZoomAfterWheel(wideTreeFit, 120, wideTreeFit)).toBe(wideTreeFit);
+    expect(getResearchCanvasZoomAfterWheel(wideTreeFit, -120, wideTreeFit)).toBe(0.2);
+    expect(getResearchCanvasZoomAfterWheel(0.1666, 120, 0.1666)).toBe(0.1666);
+    expect(() => getResearchCanvasFitZoom({ width: 0, height: 1_704 }, viewport)).toThrow(
+      'Research canvas layout and viewport dimensions must be positive finite numbers.',
+    );
+    expect(() => getResearchCanvasFitZoom({ width: 3_600, height: 1_704 }, { width: Number.NaN, height: 480 })).toThrow(
+      'Research canvas layout and viewport dimensions must be positive finite numbers.',
+    );
   });
 
   it('rejects an inspector tree that omits a referenced prerequisite', () => {
@@ -507,8 +627,16 @@ describe('research overlay presentation', () => {
       cash, availableResearchPower: 2, researchInProgress,
     });
 
-    expect(inspect(500, false)).toMatchObject({ canStart: true, actionLabel: '연구 시작' });
-    expect(inspect(499, false)).toMatchObject({ canStart: false, actionLabel: '자금 부족' });
-    expect(inspect(500, true)).toMatchObject({ canStart: false, actionLabel: '다른 연구 진행 중' });
+    expect(inspect(500, false)).toMatchObject({ canStart: true, actionLabel: '연구 시작', disabledReason: null });
+    expect(inspect(499, false)).toMatchObject({
+      canStart: false,
+      actionLabel: '자금 부족',
+      disabledReason: 'insufficient-cash',
+    });
+    expect(inspect(499, true)).toMatchObject({
+      canStart: false,
+      actionLabel: '다른 연구 진행 중',
+      disabledReason: 'research-in-progress',
+    });
   });
 });
