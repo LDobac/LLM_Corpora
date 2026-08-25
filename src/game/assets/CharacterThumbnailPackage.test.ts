@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import manifestRaw from '../../../public/assets/runtime/character/appearance-pool/r01/character-thumbnails-r01.manifest.json?raw';
-import appearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.manifest.json?raw';
+import appearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.manifest.json?raw';
+import researchSeatManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.research-seat-clips.json?raw';
 import {
   CHARACTER_THUMBNAIL_MANIFEST_SHA256,
   CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY,
@@ -43,7 +44,14 @@ describe('CharacterThumbnailPackage', () => {
 
   it('hash-locks the manifest and matches the appearance roster', async () => {
     const parsed = parseCharacterThumbnailPackage(JSON.parse(manifestRaw) as unknown);
-    const appearanceManifest = JSON.parse(appearanceManifestRaw) as { profiles: Array<{ id: string; displayName: string }> };
+    const appearanceManifest = JSON.parse(appearanceManifestRaw) as {
+      workstationAuthority: unknown;
+      profiles: Array<{ id: string; displayName: string; role: string }>;
+    };
+    const researchSeatManifest = JSON.parse(researchSeatManifestRaw) as {
+      workstationAuthority: unknown;
+      profiles: Array<{ profileId: string }>;
+    };
 
     await expect(assertTextSha256(
       manifestRaw,
@@ -53,5 +61,12 @@ describe('CharacterThumbnailPackage', () => {
     expect(parsed.thumbnails.map(({ profileId, displayName }) => ({ profileId, displayName }))).toEqual(
       appearanceManifest.profiles.map(({ id, displayName }) => ({ profileId: id, displayName })),
     );
+    expect(researchSeatManifest.profiles.map(({ profileId }) => profileId).sort()).toEqual(
+      appearanceManifest.profiles
+        .filter(({ role }) => role === 'researcher-appearance')
+        .map(({ id }) => id)
+        .sort(),
+    );
+    expect(researchSeatManifest.workstationAuthority).toEqual(appearanceManifest.workstationAuthority);
   });
 });
