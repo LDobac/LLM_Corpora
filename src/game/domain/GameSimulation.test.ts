@@ -284,7 +284,7 @@ describe('game simulation research command', () => {
       publicEvents: [{
         id: 'surge', label: '수요 폭증', durationGameHours: 2, demandMultiplier: 2,
         socialPost: {
-          displayName: '트렌드 데스크', handle: '@trend_desk', body: '요청이 늘고 있습니다.',
+          displayName: '트렌드 데스크', handle: '@trend_desk', bodyVariants: ['요청이 늘고 있습니다.'],
           appearanceProfileId: 'researcher-seo-yuna',
         },
       }],
@@ -328,7 +328,7 @@ describe('game simulation research command', () => {
     ]);
     expect(result.state.customerSocialReviews.history[2]).toMatchObject({
       postedAt: expect.objectContaining({ hour: 1 }),
-      socialPost: { body: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.service.overloaded },
+      socialPost: { body: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.service.overloaded[0] },
     });
 
     const batched = executeGameSimulationCommand(serving, {

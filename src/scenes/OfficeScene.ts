@@ -1179,6 +1179,7 @@ export class OfficeScene extends Phaser.Scene {
           ...this.createServerModuleImages(
             position,
             item.itemId,
+            item.visualKey,
             item.orientation,
             serverModuleProjections,
             layer.rackMount?.mountBays1x ?? [],
@@ -1250,6 +1251,7 @@ export class OfficeScene extends Phaser.Scene {
           ...this.createServerModuleImages(
             position,
             item.itemId,
+            item.visualKey,
             item.orientation,
             serverModuleProjections,
             layer.orientation.mountBays1x ?? [],
@@ -1606,6 +1608,7 @@ export class OfficeScene extends Phaser.Scene {
   private createServerModuleImages(
     rackPosition: IsoPoint,
     rackItemId: string,
+    rackVisualKey: string,
     rackOrientation: FurnitureOrientation,
     modules: readonly ServerModuleProjection[],
     mountBays1x: readonly RackMountBayManifestEntry[],
@@ -1628,8 +1631,20 @@ export class OfficeScene extends Phaser.Scene {
       if (module.rackOrientation !== rackOrientation) {
         throw new Error(`Installed server '${module.serverItemId}' orientation does not match its rack.`);
       }
+      const faceplateLayer = resolveServerRackFaceplateProjection(
+        visualProductionPackage,
+        {
+          serverVisualKey: module.visualKey,
+          rackVisualKey,
+          orientation: rackOrientation,
+          requiredU: module.requiredU,
+          installationBayCapacityU: module.installationBayCapacityU,
+          resolution: runtimeResolution,
+        },
+      );
       const presentation = createRackMountedServerPresentation({
         visualKey: module.visualKey,
+        rackVisualKey,
         orientation: rackOrientation,
         startU: module.startU,
         requiredU: module.requiredU,
@@ -1637,21 +1652,13 @@ export class OfficeScene extends Phaser.Scene {
         installationBayCapacityU: module.installationBayCapacityU,
         authoredMountCapacityU,
         mountBays1x,
+        faceplateProfile: faceplateLayer.profile,
       });
-      const faceplateLayer = resolveServerRackFaceplateProjection(
-        visualProductionPackage,
-        module.visualKey,
-        rackOrientation,
-        runtimeResolution,
-      );
       const faceplate = this.add.image(
-        rackPosition.x + presentation.center1x.x,
-        rackPosition.y + presentation.center1x.y,
+        rackPosition.x + presentation.imageTopLeft1x.x,
+        rackPosition.y + presentation.imageTopLeft1x.y,
         faceplateLayer.representation.textureKey,
-      ).setDisplaySize(
-        presentation.displaySize1x.width,
-        presentation.displaySize1x.height,
-      );
+      ).setOrigin(0, 0).setScale(faceplateLayer.displayScale);
       if (rackSelection !== undefined) {
         faceplate.setInteractive({
           pixelPerfect: true,

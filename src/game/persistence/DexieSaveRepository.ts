@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { SaveRepository } from './SaveRepository';
 
-/** Persisted customer SNS occurrence history makes prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v33';
+/** Demand-event SNS snapshots make prior development saves incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v34';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

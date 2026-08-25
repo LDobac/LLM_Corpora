@@ -7,6 +7,10 @@ import {
   type CustomerSocialReviewGenerationInput,
 } from './CustomerSocialReviews';
 
+function variants(base: string): readonly string[] {
+  return [`${base}-0`, `${base}-1`, `${base}-2`];
+}
+
 const validCatalog: CustomerSocialReviewCatalog = {
   historyLimit: 6,
   reviews: {
@@ -34,29 +38,29 @@ const validCatalog: CustomerSocialReviewCatalog = {
   },
   copy: {
     answer: {
-      highQualityAccurate: 'answer-high-accurate',
-      lowQualityHallucinating: 'answer-low-hallucinating',
-      hallucinationConcern: 'answer-hallucination',
-      lowQuality: 'answer-low',
-      highQuality: 'answer-high',
-      accurate: 'answer-accurate',
-      neutral: 'answer-neutral',
+      highQualityAccurate: variants('answer-high-accurate'),
+      lowQualityHallucinating: variants('answer-low-hallucinating'),
+      hallucinationConcern: variants('answer-hallucination'),
+      lowQuality: variants('answer-low'),
+      highQuality: variants('answer-high'),
+      accurate: variants('answer-accurate'),
+      neutral: variants('answer-neutral'),
     },
     conversation: {
-      fastLongContext: 'conversation-fast-long',
-      slowShortContext: 'conversation-slow-short',
-      slow: 'conversation-slow',
-      shortContext: 'conversation-short',
-      fast: 'conversation-fast',
-      longContext: 'conversation-long',
-      neutral: 'conversation-neutral',
+      fastLongContext: variants('conversation-fast-long'),
+      slowShortContext: variants('conversation-slow-short'),
+      slow: variants('conversation-slow'),
+      shortContext: variants('conversation-short'),
+      fast: variants('conversation-fast'),
+      longContext: variants('conversation-long'),
+      neutral: variants('conversation-neutral'),
     },
     service: {
-      overloaded: 'service-overloaded',
-      congested: 'service-congested',
-      trusted: 'service-trusted',
-      untrusted: 'service-untrusted',
-      neutral: 'service-neutral',
+      overloaded: variants('service-overloaded'),
+      congested: variants('service-congested'),
+      trusted: variants('service-trusted'),
+      untrusted: variants('service-untrusted'),
+      neutral: variants('service-neutral'),
     },
   },
 };
@@ -70,6 +74,8 @@ describe('customer social review catalog', () => {
     expect(Object.isFrozen(catalog.reviews.answer.author)).toBe(true);
     expect(Object.isFrozen(catalog.thresholds.quality)).toBe(true);
     expect(Object.isFrozen(catalog.copy.service)).toBe(true);
+    expect(Object.isFrozen(catalog.copy.answer.highQualityAccurate)).toBe(true);
+    expect(catalog.copy.answer.highQualityAccurate).not.toBe(validCatalog.copy.answer.highQualityAccurate);
   });
 
   it('rejects duplicate post ids, malformed authors, invalid threshold order, and missing copy', () => {
@@ -97,7 +103,15 @@ describe('customer social review catalog', () => {
     })).toThrow('Invalid customer social review thresholds');
     expect(() => createCustomerSocialReviewCatalog({
       ...validCatalog,
-      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: '' } },
+      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: [] } },
+    })).toThrow('Invalid customer social review copy');
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: ['valid', '  '] } },
+    })).toThrow('Invalid customer social review copy');
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: ['same', ' same '] } },
     })).toThrow('Invalid customer social review copy');
   });
 });
@@ -146,7 +160,7 @@ describe('customer social review history', () => {
         postedAt: reviewInput.postedAt,
         socialPost: {
           ...validCatalog.reviews.answer.author,
-          body: validCatalog.copy.answer.highQualityAccurate,
+          body: validCatalog.copy.answer.highQualityAccurate[0],
         },
       },
       {
@@ -157,7 +171,7 @@ describe('customer social review history', () => {
         postedAt: reviewInput.postedAt,
         socialPost: {
           ...validCatalog.reviews.conversation.author,
-          body: validCatalog.copy.conversation.fastLongContext,
+          body: validCatalog.copy.conversation.fastLongContext[0],
         },
       },
       {
@@ -168,7 +182,7 @@ describe('customer social review history', () => {
         postedAt: reviewInput.postedAt,
         socialPost: {
           ...validCatalog.reviews.service.author,
-          body: validCatalog.copy.service.trusted,
+          body: validCatalog.copy.service.trusted[0],
         },
       },
     ]);
@@ -186,14 +200,43 @@ describe('customer social review history', () => {
       },
       copy: {
         ...validCatalog.copy,
-        answer: { ...validCatalog.copy.answer, highQualityAccurate: '변경된 문구' },
+        answer: { ...validCatalog.copy.answer, highQualityAccurate: ['변경된 문구'] },
       },
     });
     expect(changedCatalog.reviews.answer.author.displayName).toBe('변경된 작성자');
     expect(result.history[0]?.socialPost).toEqual({
       ...validCatalog.reviews.answer.author,
-      body: validCatalog.copy.answer.highQualityAccurate,
+      body: validCatalog.copy.answer.highQualityAccurate[0],
     });
+  });
+
+  it('rotates copy variants once per review batch and wraps while preserving prior snapshots', () => {
+    let state = createCustomerSocialReviewState();
+    for (let hour = 1; hour <= 4; hour += 1) {
+      state = advanceCustomerSocialReviews(state, { ...validCatalog, historyLimit: 12 }, {
+        ...reviewInput,
+        postedAt: { ...reviewInput.postedAt, hour },
+      });
+    }
+
+    expect(state.history.filter(({ kind }) => kind === 'answer').map(({ socialPost }) => socialPost.body)).toEqual([
+      validCatalog.copy.answer.highQualityAccurate[0],
+      validCatalog.copy.answer.highQualityAccurate[1],
+      validCatalog.copy.answer.highQualityAccurate[2],
+      validCatalog.copy.answer.highQualityAccurate[0],
+    ]);
+    expect(state.history.filter(({ kind }) => kind === 'conversation').map(({ socialPost }) => socialPost.body)).toEqual([
+      validCatalog.copy.conversation.fastLongContext[0],
+      validCatalog.copy.conversation.fastLongContext[1],
+      validCatalog.copy.conversation.fastLongContext[2],
+      validCatalog.copy.conversation.fastLongContext[0],
+    ]);
+    expect(state.history.filter(({ kind }) => kind === 'service').map(({ socialPost }) => socialPost.body)).toEqual([
+      validCatalog.copy.service.trusted[0],
+      validCatalog.copy.service.trusted[1],
+      validCatalog.copy.service.trusted[2],
+      validCatalog.copy.service.trusted[0],
+    ]);
   });
 
   it('caps oldest occurrences while keeping sequences and ids monotonic', () => {

@@ -109,11 +109,11 @@ describe('OfficeScene rack placement visual integration', () => {
     expect(standaloneBranch).toContain('previewImages.push(tintPreview(this.add.image(');
   });
 
-  it('passes rack orientation to every installed-server image projection', () => {
-    const orientationAwareCalls = officeSceneSource.match(
-      /this\.createServerModuleImages\(\s*position,\s*item\.itemId,\s*item\.orientation,\s*serverModuleProjections,/g,
+  it('passes rack visual identity and orientation to every installed-server image projection', () => {
+    const rackProfileAwareCalls = officeSceneSource.match(
+      /this\.createServerModuleImages\(\s*position,\s*item\.itemId,\s*item\.visualKey,\s*item\.orientation,\s*serverModuleProjections,/g,
     ) ?? [];
 
-    expect(orientationAwareCalls).toHaveLength(2);
+    expect(rackProfileAwareCalls).toHaveLength(2);
   });
 });

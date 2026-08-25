@@ -146,30 +146,30 @@ export interface FacilityWorkspaceLayoutInput {
 
 export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInput) {
   let cursor = 0;
-  const purchaseTitle = cursor;
-  cursor += 30;
-  const purchaseCardsTop = cursor;
-  const purchaseRowCount = rows(input.purchasableItemCount, input.columnCount);
-  cursor = purchaseCardsTop
-    + (purchaseRowCount > 0 ? (purchaseRowCount - 1) * 82 + 66 : 0)
-    + 12;
-
   const facilityTitle = cursor;
   cursor += 30;
   const facilityCardsTop = cursor;
   const facilityRowCount = rows(input.facilityTemplateCount, input.columnCount);
-  const facilityBottom = facilityCardsTop
+  cursor = facilityCardsTop
     + (facilityRowCount > 0
       ? (facilityRowCount - 1) * FACILITY_CONTRACT_CARD_LAYOUT.rowPitch
         + FACILITY_CONTRACT_CARD_LAYOUT.cardHeight
-      : 0);
+      : 0)
+    + 12;
+
+  const purchaseTitle = cursor;
+  cursor += 30;
+  const purchaseCardsTop = cursor;
+  const purchaseRowCount = rows(input.purchasableItemCount, input.columnCount);
+  const purchaseBottom = purchaseCardsTop
+    + (purchaseRowCount > 0 ? (purchaseRowCount - 1) * 82 + 66 : 0);
 
   return {
     facilityTitle,
     facilityCardsTop,
     purchaseTitle,
     purchaseCardsTop,
-    contentHeight: facilityBottom + BOTTOM_REVEAL_PADDING,
+    contentHeight: purchaseBottom + BOTTOM_REVEAL_PADDING,
   } as const;
 }
 

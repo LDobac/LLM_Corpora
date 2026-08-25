@@ -550,6 +550,12 @@ describe('createOfficeGameRuntime', () => {
       definitionId: 'viral-work-trend',
       startedAt: { year: 2026, month: 1, day: 3, weekday: 'saturday' as const, hour: 9 },
       endsAt: { year: 2026, month: 1, day: 5, weekday: 'monday' as const, hour: 9 },
+      socialPost: {
+        displayName: '당시 트렌드 데스크',
+        handle: '@trend_snapshot',
+        body: '발생 시점에 저장된 수요 이벤트 본문',
+        appearanceProfileId: 'researcher-seo-yuna',
+      },
     };
     const runtime = createOfficeGameRuntime({
       initialState: {
@@ -587,7 +593,7 @@ describe('createOfficeGameRuntime', () => {
       occurrenceId: occurrence.occurrenceId,
       label: 'AI 업무 활용 열풍',
       demandMultiplier: 2,
-      socialPost: { handle: '@trend_desk' },
+      socialPost: occurrence.socialPost,
     });
   });
 

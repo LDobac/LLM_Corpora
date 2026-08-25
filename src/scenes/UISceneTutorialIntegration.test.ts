@@ -60,6 +60,18 @@ describe('UI scene tutorial integration', () => {
     expect(tutorialAlignment).toContain('this.selectedResearchId = view.tutorialDefinition.nextResearchId');
   });
 
+  it('opens the final office explanation at the top of the facility workspace', () => {
+    const primaryMenuToggle = sourceBetween(
+      'private togglePrimaryMenu(',
+      'private ensureResearchCanvasPan(',
+    );
+
+    expect(primaryMenuToggle).toContain("tutorial.step === 'open-office-overview' && menu === 'facility'");
+    expect(primaryMenuToggle).toContain("type: 'tutorial/open-office-overview'");
+    expect(primaryMenuToggle).toContain("this.tab = 'facility'");
+    expect(primaryMenuToggle).toContain('this.managementScroll = 0');
+  });
+
   it('uses the rendered starter rack bounds instead of treating the whole office as the rack', () => {
     const tutorialOverlay = sourceBetween(
       'private renderTutorialOverlay(',

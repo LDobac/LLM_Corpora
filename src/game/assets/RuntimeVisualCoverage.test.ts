@@ -123,6 +123,51 @@ describe('runtime visual coverage', () => {
     ))).toEqual([]);
   });
 
+  it('authors one native directional faceplate profile for every compatible server and rack pair', () => {
+    const inventory = INITIAL_GAME_CONTENT.facilityCatalog.inventoryItemsById;
+    const racks = Object.values(INITIAL_GAME_CONTENT.serverCatalog.racksByDefinitionId).map((rack) => ({
+      visualKey: inventory[rack.definitionId]!.visualKey,
+      installationBayCapacityU: rack.installationBayCapacityU ?? rack.totalU,
+    }));
+    const servers = Object.values(INITIAL_GAME_CONTENT.serverCatalog.serversByDefinitionId).map((server) => ({
+      visualKey: inventory[server.definitionId]!.visualKey,
+      requiredU: server.requiredU,
+    }));
+    const expected = servers.flatMap((server) => racks
+      .filter((rack) => server.requiredU <= rack.installationBayCapacityU)
+      .flatMap((rack) => (['o000', 'o090'] as const).map((orientation) => ({
+        serverVisualKey: server.visualKey,
+        rackVisualKey: rack.visualKey,
+        orientation,
+        authoredRequiredU: server.requiredU,
+        referenceBayCapacityU: rack.installationBayCapacityU,
+      }))));
+    const actual = Object.values(visualProductionPackage.serverAssetsByVisualKey).flatMap((asset) => (
+      asset.rackFaceplateProfiles.map((profile) => ({
+        serverVisualKey: asset.visualKey,
+        rackVisualKey: profile.rackVisualKey,
+        orientation: profile.orientation,
+        authoredRequiredU: profile.authoredRequiredU,
+        referenceBayCapacityU: profile.referenceBayCapacityU,
+      }))
+    ));
+
+    const byIdentity = (
+      left: { readonly serverVisualKey: string; readonly rackVisualKey: string; readonly orientation: string },
+      right: { readonly serverVisualKey: string; readonly rackVisualKey: string; readonly orientation: string },
+    ) => (
+      `${left.serverVisualKey}:${left.rackVisualKey}:${left.orientation}`
+        .localeCompare(`${right.serverVisualKey}:${right.rackVisualKey}:${right.orientation}`)
+    );
+    expect(expected).toHaveLength(58);
+    expect(actual).toHaveLength(expected.length);
+    expect([...actual].sort(byIdentity)).toEqual([...expected].sort(byIdentity));
+    expect(actual.filter((profile) => (
+      profile.serverVisualKey === 'basic-server'
+      && profile.rackVisualKey === 'compact-rack'
+    ))).toHaveLength(2);
+  });
+
   it('keeps seeded facility fixtures aligned with fixed-o000 standalone package footprints', () => {
     const seededFixtures = Object.values(INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById)
       .flatMap((facility) => (facility.fixedFixtures ?? []).map((fixture) => ({ facility, fixture })));

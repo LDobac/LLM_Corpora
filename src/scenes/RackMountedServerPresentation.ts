@@ -8,17 +8,35 @@ export interface RackMountBay1x {
   readonly height: number;
 }
 
+export interface RackFaceplatePlacementProfile1x {
+  readonly rackVisualKey: string;
+  readonly orientation: PlaceableOrientation;
+  readonly authoredRequiredU: number;
+  readonly referenceBayCapacityU: number;
+  readonly referenceBayIndex: number;
+  readonly referenceOccupiedBounds1x: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly imageOffsetFromOccupiedBounds1x: readonly [number, number];
+}
+
 export interface RackMountedServerPresentation {
   readonly visualKey: string;
+  readonly rackVisualKey: string;
   readonly orientation: PlaceableOrientation;
   readonly bayIndex: number;
   readonly center1x: { readonly x: number; readonly y: number };
   readonly displaySize1x: { readonly width: number; readonly height: number };
   readonly bounds1x: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly imageTopLeft1x: { readonly x: number; readonly y: number };
 }
 
 export function createRackMountedServerPresentation(input: {
   readonly visualKey: string;
+  readonly rackVisualKey: string;
   readonly orientation: PlaceableOrientation;
   readonly startU: number;
   readonly requiredU: number;
@@ -26,6 +44,7 @@ export function createRackMountedServerPresentation(input: {
   readonly installationBayCapacityU: number;
   readonly authoredMountCapacityU?: number;
   readonly mountBays1x: readonly RackMountBay1x[];
+  readonly faceplateProfile: RackFaceplatePlacementProfile1x;
 }): RackMountedServerPresentation {
   assertPositiveInteger(input.startU, 'startU');
   assertPositiveInteger(input.requiredU, 'requiredU');
@@ -54,6 +73,8 @@ export function createRackMountedServerPresentation(input: {
     }
   }
 
+  assertFaceplateProfileMatchesInstallation(input);
+
   const occupiedEndU = input.startU + input.requiredU - 1;
   if (occupiedEndU > input.totalU) throw new Error('Installed server exceeds the rack U range.');
   const bayIndex = Math.floor((input.startU - 1) / input.installationBayCapacityU);
@@ -61,18 +82,92 @@ export function createRackMountedServerPresentation(input: {
   if (bayIndex !== occupiedEndBayIndex) throw new Error('Installed server crosses a physical rack bay boundary.');
 
   const bay = input.mountBays1x[bayIndex]!;
+  const referenceBay = input.mountBays1x[input.faceplateProfile.referenceBayIndex]!;
+  if (Math.abs(bay.width - referenceBay.width) > RACK_PROFILE_ALIGNMENT_EPSILON_1X
+    || Math.abs(bay.height - referenceBay.height) > RACK_PROFILE_ALIGNMENT_EPSILON_1X) {
+    throw new Error('Rack faceplate target bay must be translation-equivalent to its reference bay without resizing.');
+  }
   const localStartU = (input.startU - 1) % input.installationBayCapacityU;
-  const height = (input.requiredU / input.installationBayCapacityU) * bay.height;
-  const bottomY = bay.y + bay.height - (localStartU / input.installationBayCapacityU) * bay.height;
-  const y = bottomY - height;
+  const bounds1x = createOccupiedBounds1x(
+    bay,
+    localStartU,
+    input.requiredU,
+    input.installationBayCapacityU,
+  );
   return {
     visualKey: input.visualKey,
+    rackVisualKey: input.rackVisualKey,
     orientation: input.orientation,
     bayIndex,
-    center1x: { x: bay.x + bay.width / 2, y: y + height / 2 },
-    displaySize1x: { width: bay.width, height },
-    bounds1x: { x: bay.x, y, width: bay.width, height },
+    center1x: {
+      x: bounds1x.x + bounds1x.width / 2,
+      y: bounds1x.y + bounds1x.height / 2,
+    },
+    displaySize1x: { width: bounds1x.width, height: bounds1x.height },
+    bounds1x,
+    imageTopLeft1x: {
+      x: bounds1x.x + input.faceplateProfile.imageOffsetFromOccupiedBounds1x[0],
+      y: bounds1x.y + input.faceplateProfile.imageOffsetFromOccupiedBounds1x[1],
+    },
   };
+}
+
+const RACK_PROFILE_ALIGNMENT_EPSILON_1X = 0.001;
+
+function assertFaceplateProfileMatchesInstallation(input: {
+  readonly rackVisualKey: string;
+  readonly orientation: PlaceableOrientation;
+  readonly requiredU: number;
+  readonly installationBayCapacityU: number;
+  readonly mountBays1x: readonly RackMountBay1x[];
+  readonly faceplateProfile: RackFaceplatePlacementProfile1x;
+}): void {
+  const profile = input.faceplateProfile;
+  if (profile.rackVisualKey !== input.rackVisualKey) {
+    throw new Error('Rack faceplate profile rackVisualKey does not match the installed rack.');
+  }
+  if (profile.orientation !== input.orientation) {
+    throw new Error('Rack faceplate profile orientation does not match the installed rack.');
+  }
+  if (profile.authoredRequiredU !== input.requiredU) {
+    throw new Error('Rack faceplate profile authored requiredU does not match the installed server.');
+  }
+  if (profile.referenceBayCapacityU !== input.installationBayCapacityU) {
+    throw new Error('Rack faceplate profile reference bay capacity does not match the installation bay capacity.');
+  }
+  if (!Number.isInteger(profile.referenceBayIndex)
+    || profile.referenceBayIndex < 0
+    || profile.referenceBayIndex >= input.mountBays1x.length) {
+    throw new Error('Rack faceplate profile reference bay index does not exist in the authored rack.');
+  }
+  for (const value of profile.imageOffsetFromOccupiedBounds1x) {
+    if (!Number.isFinite(value)) throw new Error('Rack faceplate profile image offset must be finite.');
+  }
+  const referenceBay = input.mountBays1x[profile.referenceBayIndex]!;
+  const expectedReferenceBounds = createOccupiedBounds1x(
+    referenceBay,
+    0,
+    profile.authoredRequiredU,
+    profile.referenceBayCapacityU,
+  );
+  const actualReferenceBounds = profile.referenceOccupiedBounds1x;
+  for (const key of ['x', 'y', 'width', 'height'] as const) {
+    if (!Number.isFinite(actualReferenceBounds[key])
+      || Math.abs(actualReferenceBounds[key] - expectedReferenceBounds[key]) > RACK_PROFILE_ALIGNMENT_EPSILON_1X) {
+      throw new Error('Rack faceplate profile reference occupied bounds do not match its authored mount bay.');
+    }
+  }
+}
+
+function createOccupiedBounds1x(
+  bay: RackMountBay1x,
+  localStartU: number,
+  requiredU: number,
+  installationBayCapacityU: number,
+): { readonly x: number; readonly y: number; readonly width: number; readonly height: number } {
+  const height = (requiredU / installationBayCapacityU) * bay.height;
+  const bottomY = bay.y + bay.height - (localStartU / installationBayCapacityU) * bay.height;
+  return { x: bay.x, y: bottomY - height, width: bay.width, height };
 }
 
 function assertPositiveInteger(value: number, label: string): void {

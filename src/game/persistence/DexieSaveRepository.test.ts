@@ -63,9 +63,39 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v30');
   await Dexie.delete('office-tycoon-v31');
   await Dexie.delete('office-tycoon-v32');
+  await Dexie.delete('office-tycoon-v33');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts empty instead of loading v33 demand-event posts without occurrence snapshots', async () => {
+    const legacy = new Dexie('office-tycoon-v33');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          demandEvents: {
+            activePublicEvent: null,
+            remainingGameHoursUntilNextPublicEvent: 0,
+            nextPublicEventSequence: 1,
+            history: [{
+              occurrenceId: 'public-demand-event-1',
+              definitionId: 'viral-work-trend',
+              startedAt: { year: 2026, month: 1, day: 4, weekday: 'sunday', hour: 9 },
+              endsAt: { year: 2026, month: 1, day: 6, weekday: 'tuesday', hour: 9 },
+            }],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts empty instead of loading v32 saves without accumulated customer SNS history', async () => {
     const legacy = new Dexie('office-tycoon-v32');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -75,7 +105,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: legacyState, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -100,7 +130,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -123,7 +153,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -152,7 +182,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -164,7 +194,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -195,7 +225,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -211,7 +241,7 @@ describe('DexieSaveRepository', () => {
       settings: { tutorialCompleted: true, promotionTutorial: { status: 'completed' } },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -225,7 +255,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -237,7 +267,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -249,7 +279,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -264,7 +294,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -292,7 +322,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -301,7 +331,7 @@ describe('DexieSaveRepository', () => {
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -317,7 +347,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v34');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -853,6 +883,12 @@ describe('DexieSaveRepository', () => {
       definitionId: 'viral-work-trend',
       startedAt: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const, hour: 9 },
       endsAt: { year: 2026, month: 1, day: 6, weekday: 'tuesday' as const, hour: 9 },
+      socialPost: {
+        displayName: '트렌드 데스크',
+        handle: '@trend_desk',
+        body: '저장 시점에 확정된 수요 이벤트 게시물입니다.',
+        appearanceProfileId: 'researcher-seo-yuna',
+      },
     };
     const state = {
       ...initial,

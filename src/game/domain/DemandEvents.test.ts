@@ -5,6 +5,7 @@ import {
   createDemandEventCatalog,
   createDemandEventState,
   getCurrentDemandMultiplier,
+  getPublicDemandEventHistoryDisplay,
 } from './DemandEvents';
 
 const catalog = createDemandEventCatalog({
@@ -24,7 +25,11 @@ const catalog = createDemandEventCatalog({
       socialPost: {
         displayName: '트렌드 데스크',
         handle: '@trend_desk',
-        body: '요청이 크게 늘고 있습니다.',
+        bodyVariants: [
+          '요청이 크게 늘고 있습니다.',
+          '새로운 관심사가 빠르게 번지고 있습니다.',
+          '관련 문의가 다시 급증하는 흐름입니다.',
+        ],
         appearanceProfileId: 'researcher-seo-yuna',
       },
     },
@@ -36,7 +41,7 @@ const catalog = createDemandEventCatalog({
       socialPost: {
         displayName: '시장 관측소',
         handle: '@market_watch',
-        body: '요청이 줄고 있습니다.',
+        bodyVariants: ['요청이 줄고 있습니다.'],
         appearanceProfileId: 'researcher-lee-doyun',
       },
     },
@@ -79,7 +84,16 @@ describe('demand events', () => {
     expect(first.events).toEqual([]);
     expect(started.events).toEqual([expect.objectContaining({
       type: 'public-demand-event-started',
-      occurrence: expect.objectContaining({ definitionId: 'surge', startedAt: at(3, 2) }),
+      occurrence: expect.objectContaining({
+        definitionId: 'surge',
+        startedAt: at(3, 2),
+        socialPost: {
+          displayName: '트렌드 데스크',
+          handle: '@trend_desk',
+          body: '요청이 크게 늘고 있습니다.',
+          appearanceProfileId: 'researcher-seo-yuna',
+        },
+      }),
     })]);
     expect(started.state.activePublicEvent).toMatchObject({
       definitionId: 'surge',
@@ -160,6 +174,96 @@ describe('demand events', () => {
     expect(batched).toEqual(sequential);
   });
 
+  it('rotates each definition through its own post variants and wraps deterministically', () => {
+    const rapidCatalog = createDemandEventCatalog({
+      ...catalog,
+      initialPublicEventDelayGameHours: 1,
+      publicEventCooldownGameHours: 1,
+      publicEvents: catalog.publicEvents.map((definition) => ({
+        ...definition,
+        durationGameHours: 1,
+      })),
+    });
+    const result = advanceDemandEvents(createDemandEventState(rapidCatalog), rapidCatalog, {
+      serviceActive: true,
+      elapsedGameHours: 13,
+      dateTime: at(3, 13),
+    });
+
+    expect(result.state.history
+      .filter((occurrence) => occurrence.definitionId === 'surge')
+      .map((occurrence) => occurrence.socialPost.body)).toEqual([
+      '요청이 크게 늘고 있습니다.',
+      '새로운 관심사가 빠르게 번지고 있습니다.',
+      '관련 문의가 다시 급증하는 흐름입니다.',
+      '요청이 크게 늘고 있습니다.',
+    ]);
+    expect(result.events.map((event) => event.occurrence)).toEqual(result.state.history);
+  });
+
+  it('keeps the emitted post snapshot while resolving current definition metadata for display', () => {
+    const started = advanceDemandEvents(createDemandEventState(catalog), catalog, {
+      serviceActive: true,
+      elapsedGameHours: 2,
+      dateTime: at(3, 2),
+    });
+    const editedCatalog = createDemandEventCatalog({
+      ...catalog,
+      publicEvents: catalog.publicEvents.map((definition) => definition.id === 'surge'
+        ? {
+            ...definition,
+            label: '편집된 수요 폭증',
+            demandMultiplier: 3,
+            socialPost: {
+              ...definition.socialPost,
+              displayName: '편집된 계정',
+              bodyVariants: ['나중에 편집된 본문'],
+            },
+          }
+        : definition),
+    });
+
+    expect(getPublicDemandEventHistoryDisplay(started.state, editedCatalog)).toEqual([
+      expect.objectContaining({
+        label: '편집된 수요 폭증',
+        demandMultiplier: 3,
+        socialPost: {
+          displayName: '트렌드 데스크',
+          handle: '@trend_desk',
+          body: '요청이 크게 늘고 있습니다.',
+          appearanceProfileId: 'researcher-seo-yuna',
+        },
+      }),
+    ]);
+  });
+
+  it('keeps batched and sequential schedules equal across post-variant rotations', () => {
+    const rapidCatalog = createDemandEventCatalog({
+      ...catalog,
+      initialPublicEventDelayGameHours: 1,
+      publicEventCooldownGameHours: 1,
+      publicEvents: catalog.publicEvents.map((definition) => ({ ...definition, durationGameHours: 1 })),
+    });
+    const batched = advanceDemandEvents(createDemandEventState(rapidCatalog), rapidCatalog, {
+      serviceActive: true,
+      elapsedGameHours: 13,
+      dateTime: at(3, 13),
+    });
+    let sequentialState = createDemandEventState(rapidCatalog);
+    const sequentialEvents = [];
+    for (let hour = 1; hour <= 13; hour += 1) {
+      const result = advanceDemandEvents(sequentialState, rapidCatalog, {
+        serviceActive: true,
+        elapsedGameHours: 1,
+        dateTime: at(3, hour),
+      });
+      sequentialState = result.state;
+      sequentialEvents.push(...result.events);
+    }
+
+    expect(batched).toEqual({ state: sequentialState, events: sequentialEvents });
+  });
+
   it('rejects overlapping daily bands and invalid public demand multipliers', () => {
     expect(() => createDemandEventCatalog({
       ...catalog,
@@ -172,5 +276,47 @@ describe('demand events', () => {
       ...catalog,
       publicEvents: [{ ...catalog.publicEvents[0]!, demandMultiplier: 1 }],
     })).toThrow('surge');
+  });
+
+  it('rejects empty, blank, and duplicate social-post variant pools', () => {
+    for (const bodyVariants of [[], ['정상 문구', '   '], ['중복 문구', '중복 문구']]) {
+      expect(() => createDemandEventCatalog({
+        ...catalog,
+        publicEvents: [{
+          ...catalog.publicEvents[0]!,
+          socialPost: { ...catalog.publicEvents[0]!.socialPost, bodyVariants },
+        }],
+      })).toThrow('surge');
+    }
+  });
+
+  it('rejects malformed social-post variant pools with the catalog validation error', () => {
+    for (const bodyVariants of [undefined, [42]] as const) {
+      expect(() => createDemandEventCatalog({
+        ...catalog,
+        publicEvents: [{
+          ...catalog.publicEvents[0]!,
+          socialPost: {
+            ...catalog.publicEvents[0]!.socialPost,
+            bodyVariants: bodyVariants as never,
+          },
+        }],
+      })).toThrow("Invalid public demand event 'surge'.");
+    }
+  });
+
+  it('copies and freezes a valid social-post variant pool while allowing one variant', () => {
+    const bodyVariants = ['단일 문구'];
+    const copiedCatalog = createDemandEventCatalog({
+      ...catalog,
+      publicEvents: [{
+        ...catalog.publicEvents[0]!,
+        socialPost: { ...catalog.publicEvents[0]!.socialPost, bodyVariants },
+      }],
+    });
+    bodyVariants[0] = '외부에서 변조된 문구';
+
+    expect(copiedCatalog.publicEvents[0]!.socialPost.bodyVariants).toEqual(['단일 문구']);
+    expect(Object.isFrozen(copiedCatalog.publicEvents[0]!.socialPost.bodyVariants)).toBe(true);
   });
 });

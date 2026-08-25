@@ -34,29 +34,29 @@ export interface CustomerSocialReviewCatalog {
   };
   readonly copy: {
     readonly answer: {
-      readonly highQualityAccurate: string;
-      readonly lowQualityHallucinating: string;
-      readonly hallucinationConcern: string;
-      readonly lowQuality: string;
-      readonly highQuality: string;
-      readonly accurate: string;
-      readonly neutral: string;
+      readonly highQualityAccurate: readonly string[];
+      readonly lowQualityHallucinating: readonly string[];
+      readonly hallucinationConcern: readonly string[];
+      readonly lowQuality: readonly string[];
+      readonly highQuality: readonly string[];
+      readonly accurate: readonly string[];
+      readonly neutral: readonly string[];
     };
     readonly conversation: {
-      readonly fastLongContext: string;
-      readonly slowShortContext: string;
-      readonly slow: string;
-      readonly shortContext: string;
-      readonly fast: string;
-      readonly longContext: string;
-      readonly neutral: string;
+      readonly fastLongContext: readonly string[];
+      readonly slowShortContext: readonly string[];
+      readonly slow: readonly string[];
+      readonly shortContext: readonly string[];
+      readonly fast: readonly string[];
+      readonly longContext: readonly string[];
+      readonly neutral: readonly string[];
     };
     readonly service: {
-      readonly overloaded: string;
-      readonly congested: string;
-      readonly trusted: string;
-      readonly untrusted: string;
-      readonly neutral: string;
+      readonly overloaded: readonly string[];
+      readonly congested: readonly string[];
+      readonly trusted: readonly string[];
+      readonly untrusted: readonly string[];
+      readonly neutral: readonly string[];
     };
   };
 }
@@ -129,9 +129,9 @@ export function createCustomerSocialReviewCatalog(
       trust: Object.freeze({ ...input.thresholds.trust }),
     }),
     copy: Object.freeze({
-      answer: Object.freeze({ ...input.copy.answer }),
-      conversation: Object.freeze({ ...input.copy.conversation }),
-      service: Object.freeze({ ...input.copy.service }),
+      answer: freezeCopyGroup(input.copy.answer),
+      conversation: freezeCopyGroup(input.copy.conversation),
+      service: freezeCopyGroup(input.copy.service),
     }),
   });
 }
@@ -153,10 +153,13 @@ export function advanceCustomerSocialReviews(
     return state;
   }
 
+  const batchOccurrenceCount = Math.floor(
+    state.nextOccurrenceSequence / CUSTOMER_SOCIAL_REVIEW_KINDS.length,
+  );
   const bodies: Readonly<Record<CustomerSocialReviewKind, string>> = {
-    answer: createAnswerReview(performance, catalog),
-    conversation: createConversationReview(performance, catalog),
-    service: createServiceReview(input, catalog),
+    answer: selectCopyVariant(createAnswerReview(performance, catalog), batchOccurrenceCount),
+    conversation: selectCopyVariant(createConversationReview(performance, catalog), batchOccurrenceCount),
+    service: selectCopyVariant(createServiceReview(input, catalog), batchOccurrenceCount),
   };
   const occurrences = CUSTOMER_SOCIAL_REVIEW_KINDS.map((kind, batchIndex) => {
     const sequence = state.nextOccurrenceSequence + batchIndex;
@@ -183,7 +186,7 @@ export function advanceCustomerSocialReviews(
 function createAnswerReview(
   performance: ModelBlockStats,
   catalog: CustomerSocialReviewCatalog,
-): string {
+): readonly string[] {
   const quality = performance.quality;
   const hallucination = performance.hallucinationRate;
   if (quality >= catalog.thresholds.quality.positive
@@ -212,7 +215,7 @@ function createAnswerReview(
 function createConversationReview(
   performance: ModelBlockStats,
   catalog: CustomerSocialReviewCatalog,
-): string {
+): readonly string[] {
   const speed = performance.generationSpeed;
   const context = performance.contextWindow;
   if (speed >= catalog.thresholds.generationSpeed.positive
@@ -241,7 +244,7 @@ function createConversationReview(
 function createServiceReview(
   input: CustomerSocialReviewGenerationInput,
   catalog: CustomerSocialReviewCatalog,
-): string {
+): readonly string[] {
   const demand = positiveFinite(input.customers.demandRequestsPerDay);
   const unprocessed = positiveFinite(input.customers.unprocessedRequestsPerDay);
   const unprocessedRatio = demand === 0 ? 0 : unprocessed / demand;
@@ -269,6 +272,13 @@ function createServiceReview(
 
 function positiveFinite(value: number): number {
   return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+function selectCopyVariant(
+  variants: readonly string[],
+  batchOccurrenceCount: number,
+): string {
+  return variants[batchOccurrenceCount % variants.length] as string;
 }
 
 function validateReviews(
@@ -321,14 +331,26 @@ function validateThresholds(
 }
 
 function validateCopy(copy: CustomerSocialReviewCatalog['copy']): void {
-  const values = [
+  const pools = [
     ...Object.values(copy.answer),
     ...Object.values(copy.conversation),
     ...Object.values(copy.service),
   ];
-  if (values.some((value) => !isNonEmptyText(value))) {
+  if (pools.some((pool) => !Array.isArray(pool)
+    || pool.length === 0
+    || pool.some((value) => !isNonEmptyText(value))
+    || new Set(pool.map((value) => value.trim())).size !== pool.length)) {
     throw new Error('Invalid customer social review copy.');
   }
+}
+
+function freezeCopyGroup<T extends object>(copy: T): T {
+  return Object.freeze(Object.fromEntries(
+    Object.entries(copy).map(([key, pool]) => [
+      key,
+      Object.freeze([...(pool as readonly string[])]),
+    ]),
+  )) as T;
 }
 
 function freezeReview(review: CustomerSocialReviewDefinition): CustomerSocialReviewDefinition {
@@ -338,6 +360,6 @@ function freezeReview(review: CustomerSocialReviewDefinition): CustomerSocialRev
   });
 }
 
-function isNonEmptyText(value: string): boolean {
-  return value.trim().length > 0;
+function isNonEmptyText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
 }

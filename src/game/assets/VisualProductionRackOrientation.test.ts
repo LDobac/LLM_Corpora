@@ -48,7 +48,7 @@ describe('visual-production rack orientations', () => {
       resolution: RuntimeAssetResolution,
     ) => { readonly orientation: { readonly orientation: 'o000' | 'o090' }; readonly representation: { readonly textureKey: string } };
 
-    expect(createVisualProductionPreloadPlan(runtimePackage, '1x').images).toHaveLength(39);
+    expect(createVisualProductionPreloadPlan(runtimePackage, '1x').images).toHaveLength(79);
     for (const visualKey of RACK_VISUAL_KEYS) {
       const o000 = resolveByOrientation(runtimePackage, visualKey, 'o000', '1x');
       const o090 = resolveByOrientation(runtimePackage, visualKey, 'o090', '1x');

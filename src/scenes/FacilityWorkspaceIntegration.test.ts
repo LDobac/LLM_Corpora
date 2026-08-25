@@ -23,12 +23,12 @@ describe('facility workspace integration', () => {
     expect(source).not.toContain('operatingFacilities');
   });
 
-  it('renders equipment purchases before contract candidates', () => {
+  it('renders contract candidates before equipment purchases', () => {
     const source = facilityWorkspaceSource();
 
-    expect(source.indexOf('GAME_TEXT.workspace.equipmentPurchase')).toBeGreaterThanOrEqual(0);
-    expect(source.indexOf('GAME_TEXT.workspace.availableFacilities')).toBeGreaterThan(
-      source.indexOf('GAME_TEXT.workspace.equipmentPurchase'),
+    expect(source.indexOf('GAME_TEXT.workspace.availableFacilities')).toBeGreaterThanOrEqual(0);
+    expect(source.indexOf('GAME_TEXT.workspace.equipmentPurchase')).toBeGreaterThan(
+      source.indexOf('GAME_TEXT.workspace.availableFacilities'),
     );
   });
 

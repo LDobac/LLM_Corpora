@@ -15,14 +15,33 @@ const validationPath = fileURLToPath(new URL(
   import.meta.url,
 ));
 
+const serverRequiredU = {
+  'efficient-server': 2,
+  'basic-server': 4,
+  'compute-server': 6,
+  'efficient-server-v2': 4,
+  'efficient-server-v3': 8,
+  'balanced-server-v2': 8,
+  'balanced-server-v3': 16,
+  'compute-server-v2': 12,
+  'compute-server-v3': 24,
+} as const;
+
+const rackCapacityU = {
+  'compact-rack': 6,
+  'basic-rack': 12,
+  'expansion-rack': 36,
+  'high-density-rack': 30,
+} as const;
+
 describe('generated visual-production manifest', () => {
   it('satisfies the strict runtime parser and produces complete preload plans', () => {
     const parsed = parseVisualProductionPackage(JSON.parse(readFileSync(manifestPath, 'utf8')));
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(39);
-    expect(twoX.images).toHaveLength(39);
+    expect(oneX.images).toHaveLength(79);
+    expect(twoX.images).toHaveLength(79);
     expect(oneX.spriteSheets).toHaveLength(1);
     expect(twoX.spriteSheets[0]).toMatchObject({
       frameWidth: 256,
@@ -171,14 +190,24 @@ describe('generated visual-production manifest', () => {
     }
   });
 
-  it('publishes two shallow transparent rack faceplates for every server visual key', () => {
+  it('publishes every capacity-compatible rack-native faceplate profile at native 1x and 2x scale', () => {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      schemaVersion: string;
       serverAssets: Array<{
         visualKey: string;
-        rackFaceplates?: Array<{
+        rackFaceplateProfiles?: Array<{
+          rackVisualKey: keyof typeof rackCapacityU;
+          mountProfileId: string;
+          authoredRequiredU: number;
+          referenceBayCapacityU: number;
+          referenceBayIndex: number;
           orientation: 'o000' | 'o090';
+          referenceOccupiedBounds1x: { x: number; y: number; width: number; height: number };
+          imageOffsetFromOccupiedBounds1x: [number, number];
           representations: Array<{
             resolution: '1x' | '2x';
+            pixelScale: 1 | 2;
+            textureKey: string;
             dimensions: [number, number];
             publicUrl: string;
           }>;
@@ -189,26 +218,196 @@ describe('generated visual-production manifest', () => {
       checks: {
         rackLayerAssetsComplete?: boolean;
         rackMountBayMetadataExact?: boolean;
-        serverRackFaceplatesComplete?: boolean;
-        serverRackFaceplatesHaveTransparentCorners?: boolean;
-        noCommonRackBackplateConcept?: boolean;
+        serverRackFaceplateProfilesComplete?: boolean;
+        serverRackFaceplatesNativeScaleExact?: boolean;
+        obsoleteGenericFaceplatesRemoved?: boolean;
       };
     };
 
+    expect(manifest.schemaVersion).toBe('1.1.0');
     expect(manifest.serverAssets).toHaveLength(9);
+    let profileCount = 0;
     for (const server of manifest.serverAssets) {
-      expect(server.rackFaceplates?.map((entry) => entry.orientation)).toEqual(['o000', 'o090']);
-      for (const faceplate of server.rackFaceplates ?? []) {
-        expect(faceplate.representations.map((entry) => entry.resolution)).toEqual(['1x', '2x']);
-        expect(faceplate.representations.map((entry) => entry.dimensions)).toEqual([[128, 64], [256, 128]]);
-        expect(faceplate.representations.every((entry) => entry.publicUrl.includes('_faceplate'))).toBe(true);
+      const requiredU = serverRequiredU[server.visualKey as keyof typeof serverRequiredU];
+      expect(requiredU).toBeDefined();
+      if (requiredU === undefined) {
+        throw new Error(`unknown server visual key ${server.visualKey}`);
+      }
+      const compatibleRacks = Object.entries(rackCapacityU)
+        .filter(([, capacityU]) => requiredU <= capacityU)
+        .map(([rackVisualKey]) => rackVisualKey);
+      const profiles = server.rackFaceplateProfiles ?? [];
+      profileCount += profiles.length;
+      expect(profiles.map((entry) => `${entry.rackVisualKey}:${entry.orientation}`)).toEqual(
+        compatibleRacks.flatMap((rackVisualKey) => [`${rackVisualKey}:o000`, `${rackVisualKey}:o090`]),
+      );
+      for (const profile of profiles) {
+        const capacityU = rackCapacityU[profile.rackVisualKey];
+        expect(profile.mountProfileId).toBe(`${profile.rackVisualKey}::bay-0::${capacityU}u`);
+        expect(profile.authoredRequiredU).toBe(requiredU);
+        expect(profile.referenceBayCapacityU).toBe(capacityU);
+        expect(profile.referenceBayIndex).toBe(0);
+        expect(Object.values(profile.referenceOccupiedBounds1x).every(Number.isFinite)).toBe(true);
+        expect(profile.referenceOccupiedBounds1x.width).toBeGreaterThan(0);
+        expect(profile.referenceOccupiedBounds1x.height).toBeGreaterThan(0);
+        expect(profile.imageOffsetFromOccupiedBounds1x).toHaveLength(2);
+        expect(profile.imageOffsetFromOccupiedBounds1x.every(Number.isFinite)).toBe(true);
+        expect(profile.representations.map((entry) => entry.resolution)).toEqual(['1x', '2x']);
+        expect(profile.representations.map((entry) => entry.pixelScale)).toEqual([1, 2]);
+        const [oneX, twoX] = profile.representations;
+        expect(twoX!.dimensions).toEqual([oneX!.dimensions[0] * 2, oneX!.dimensions[1] * 2]);
+        for (const representation of profile.representations) {
+          expect(representation.dimensions[0]).toBeGreaterThan(0);
+          expect(representation.dimensions[1]).toBeGreaterThan(0);
+          expect(representation.publicUrl).toContain(`_faceplate_${profile.rackVisualKey}_${profile.orientation}_`);
+          expect(representation.textureKey).toContain(
+            `server/${server.visualKey}/rack-faceplate-profile/${profile.rackVisualKey}`,
+          );
+        }
       }
     }
+    expect(profileCount).toBe(58);
     expect(validation.checks.rackLayerAssetsComplete).toBe(true);
     expect(validation.checks.rackMountBayMetadataExact).toBe(true);
-    expect(validation.checks.serverRackFaceplatesComplete).toBe(true);
-    expect(validation.checks.serverRackFaceplatesHaveTransparentCorners).toBe(true);
-    expect(validation.checks.noCommonRackBackplateConcept).toBe(true);
+    expect(validation.checks.serverRackFaceplateProfilesComplete).toBe(true);
+    expect(validation.checks.serverRackFaceplatesNativeScaleExact).toBe(true);
+    expect(validation.checks.obsoleteGenericFaceplatesRemoved).toBe(true);
+  });
+
+  it('records one coherent chassis and one localized source-backed status LED per rack profile', () => {
+    const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
+      checks: {
+        serverRackFaceplatesSingleChassis?: boolean;
+        serverRackFaceplatesStayWithinAuthoredU?: boolean;
+        serverRackFaceplatesHighDensityBayTranslationExact?: boolean;
+        serverRackFaceplatesRetainCyanIndicators?: boolean;
+        serverRackFaceplatesHaveLocalizedStatusLed?: boolean;
+      };
+      serverRackFaceplateProfiles?: Record<string, {
+        rackVisualKey: keyof typeof rackCapacityU;
+        authoredRequiredU: number;
+        referenceBayCapacityU: number;
+        pixelScale: 1 | 2;
+        dimensions: [number, number];
+        visibleBounds: { x: number; y: number; width: number; height: number };
+        referenceOccupiedBounds1x: { x: number; y: number; width: number; height: number };
+        imageOffsetFromOccupiedBounds1x: [number, number];
+        outerChassisShellCount: number;
+        mountEarCount: number;
+        controlClusterCount: number;
+        handleCount: number;
+        macroFieldCount: number;
+        cyanPixelCount: number;
+        strictLedPixelCount: number;
+        strictLedFractionOfVisiblePixels: number;
+        strictLedConnectedComponentCount: number;
+        largestStrictLedComponentPixels: number;
+        strictLedBounds: { x: number; y: number; width: number; height: number };
+        strictLedLocalized: boolean;
+        strictLedInControlRegion: boolean;
+        strictLedDensityWithinLimit: boolean;
+        strictLedUsesTinyAssetAbsoluteFallback: boolean;
+        strictLedSourceCorrespondence: boolean;
+        nativeScaleExact: boolean;
+        visiblePixelsWithinAuthoredU: boolean;
+        singleChassisExact: boolean;
+        cyanIndicatorsPresent: boolean;
+      }>;
+    };
+
+    expect(validation.checks.serverRackFaceplatesSingleChassis).toBe(true);
+    expect(validation.checks.serverRackFaceplatesStayWithinAuthoredU).toBe(true);
+    expect(validation.checks.serverRackFaceplatesHighDensityBayTranslationExact).toBe(true);
+    expect(validation.checks.serverRackFaceplatesRetainCyanIndicators).toBe(true);
+    expect(validation.checks.serverRackFaceplatesHaveLocalizedStatusLed).toBe(true);
+    expect(Object.keys(validation.serverRackFaceplateProfiles ?? {})).toHaveLength(116);
+    for (const record of Object.values(validation.serverRackFaceplateProfiles ?? {})) {
+      expect(record.authoredRequiredU).toBeLessThanOrEqual(record.referenceBayCapacityU);
+      expect(record.outerChassisShellCount).toBe(1);
+      expect(record.mountEarCount).toBe(2);
+      expect(record.controlClusterCount).toBe(1);
+      expect(record.handleCount).toBe(2);
+      expect(record.macroFieldCount).toBeGreaterThanOrEqual(1);
+      expect(record.macroFieldCount).toBeLessThanOrEqual(3);
+      expect(record.cyanPixelCount).toBe(record.strictLedPixelCount);
+      expect(record.strictLedPixelCount).toBeGreaterThanOrEqual(record.pixelScale ** 2);
+      expect(record.strictLedFractionOfVisiblePixels).toBeGreaterThan(0);
+      expect(record.strictLedConnectedComponentCount).toBeGreaterThanOrEqual(1);
+      expect(record.strictLedConnectedComponentCount).toBeLessThanOrEqual(2);
+      expect(record.largestStrictLedComponentPixels).toBeGreaterThanOrEqual(record.pixelScale ** 2);
+      expect(record.largestStrictLedComponentPixels).toBeLessThanOrEqual(record.strictLedPixelCount);
+      expect(Object.values(record.strictLedBounds).every(Number.isInteger)).toBe(true);
+      expect(record.strictLedBounds.width).toBeGreaterThan(0);
+      expect(record.strictLedBounds.height).toBeGreaterThan(0);
+      expect(record.strictLedBounds.width).toBeLessThanOrEqual(6 * record.pixelScale);
+      expect(record.strictLedBounds.height).toBeLessThanOrEqual(6 * record.pixelScale);
+      if (record.strictLedFractionOfVisiblePixels <= 0.03) {
+        expect(record.strictLedDensityWithinLimit).toBe(true);
+        expect(record.strictLedUsesTinyAssetAbsoluteFallback).toBe(false);
+      } else {
+        expect(record.strictLedDensityWithinLimit).toBe(false);
+        expect(record.strictLedUsesTinyAssetAbsoluteFallback).toBe(true);
+      }
+      if (record.strictLedUsesTinyAssetAbsoluteFallback) {
+        expect(record.strictLedConnectedComponentCount).toBe(1);
+        expect(record.strictLedPixelCount).toBeLessThanOrEqual(4 * record.pixelScale ** 2);
+        expect(record.strictLedBounds.width).toBeLessThanOrEqual(2 * record.pixelScale);
+        expect(record.strictLedBounds.height).toBeLessThanOrEqual(2 * record.pixelScale);
+      }
+      expect(record.strictLedLocalized).toBe(true);
+      expect(record.strictLedInControlRegion).toBe(true);
+      expect(record.strictLedSourceCorrespondence).toBe(true);
+      expect(record.nativeScaleExact).toBe(true);
+      expect(record.visiblePixelsWithinAuthoredU).toBe(true);
+      expect(record.singleChassisExact).toBe(true);
+      expect(record.cyanIndicatorsPresent).toBe(true);
+    }
+  });
+
+  it('keeps the compact basic server readable as midtone horizontal equipment at native 1x', () => {
+    const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
+      checks?: {
+        serverRackFaceplatesReadAsHorizontalEquipmentAtNative1x?: boolean;
+      };
+      source?: {
+        serverFaceplateNativeOneXReadabilityMethod?: string;
+      };
+      serverRackFaceplateProfiles?: Record<string, {
+        serverVisualKey: string;
+        rackVisualKey: string;
+        orientation: 'o000' | 'o090';
+        resolution: '1x' | '2x';
+        medianVisibleLuma?: number;
+        midtoneVisiblePixelFraction?: number;
+        deepShadowVisiblePixelFraction?: number;
+        horizontalEquipmentBandCount?: number;
+        strongHorizontalBoundaryCount?: number;
+        nativeOneXEquipmentReadable?: boolean;
+      }>;
+    };
+
+    expect(validation.source?.serverFaceplateNativeOneXReadabilityMethod).toBe(
+      'native-1x-midtone-horizontal-equipment-v1',
+    );
+    expect(
+      validation.checks?.serverRackFaceplatesReadAsHorizontalEquipmentAtNative1x,
+    ).toBe(true);
+    const compactBasicOneX = Object.values(
+      validation.serverRackFaceplateProfiles ?? {},
+    ).filter((record) => (
+      record.serverVisualKey === 'basic-server'
+      && record.rackVisualKey === 'compact-rack'
+      && record.resolution === '1x'
+    ));
+    expect(compactBasicOneX).toHaveLength(2);
+    for (const record of compactBasicOneX) {
+      expect(record.medianVisibleLuma).toBeGreaterThanOrEqual(32);
+      expect(record.midtoneVisiblePixelFraction).toBeGreaterThanOrEqual(0.50);
+      expect(record.deepShadowVisiblePixelFraction).toBeLessThanOrEqual(0.25);
+      expect(record.horizontalEquipmentBandCount).toBeGreaterThanOrEqual(2);
+      expect(record.strongHorizontalBoundaryCount).toBeGreaterThanOrEqual(2);
+      expect(record.nativeOneXEquipmentReadable).toBe(true);
+    }
   });
 
   it('records deterministic world-space assembly for the shared character mesh', () => {
@@ -221,13 +420,135 @@ describe('generated visual-production manifest', () => {
     );
   });
 
-  it('records staged PNG writes for repeatable Windows regeneration', () => {
+  it('records the exact raw RGBA8 sRGB faceplate color pipeline', () => {
     const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
-      source?: { pngWriteMethod?: string };
+      checks?: { serverRackFaceplateColorPipelineExact?: boolean };
+      serverRackFaceplateColorPipeline?: Record<string, {
+        normalization?: {
+          visibleRgbaByteExact?: boolean;
+          transparentRgbZeroed?: boolean;
+        };
+        downsample?: {
+          method?: string;
+          factor?: number;
+          semanticStrictLedCandidateBlocks?: number;
+          semanticStrictLedBlocks?: number;
+          semanticStrictLedMaxTargetPixels?: number;
+          semanticNeutralizedBlocks?: number;
+          semanticNonRetainedCandidateMethod?: string;
+          semanticNonRetainedLinearRedToGreenMin?: number;
+          uniformSrgbByteRoundTripExact?: boolean;
+          semanticSourcePredicate?: {
+            alphaMinExclusive?: number;
+            linearGreenMin?: number;
+            linearBlueMin?: number;
+            linearGreenMinusRedMin?: number;
+            linearBlueMinusRedMin?: number;
+            linearRedToGreenMaxInclusive?: number;
+          };
+        };
+        cropMethod?: string;
+      }>;
+      source?: {
+        pngWriteMethod?: string;
+        serverFaceplateDownsampleMethod?: string;
+        serverFaceplateNativeOneXReadabilityMethod?: string;
+        serverFaceplateNativeOneXReadabilityPolicy?: {
+          medianVisibleLumaMin?: number;
+          midtoneLumaMin?: number;
+          midtoneVisibleFractionMin?: number;
+          deepShadowLumaMax?: number;
+          deepShadowVisibleFractionMax?: number;
+          readableRowMinWidthFraction?: number;
+          horizontalBandProminenceLuma?: number;
+          horizontalBandMinRows?: number;
+          strongBoundaryDeltaLuma?: number;
+          horizontalBandCountMin?: number;
+          strongBoundaryCountMin?: number;
+        };
+        serverFaceplateStrictLedLocalizationPolicy?: {
+          maximumVisibleFraction?: number;
+          minimumPixelsPerPixelScaleSquared?: number;
+          maximumConnectedComponents?: number;
+          componentConnectivityRadiusPerPixelScale?: number;
+          minimumPixelsMaySpanNearbyComponents?: boolean;
+          maximumLogicalSpan?: number;
+          tinyAssetAbsoluteFallback?: {
+            maximumConnectedComponents?: number;
+            maximumPixelsPerPixelScaleSquared?: number;
+            maximumLogicalWidth?: number;
+            maximumLogicalHeight?: number;
+          };
+        };
+      };
     };
 
     expect(validation.source?.pngWriteMethod).toBe(
       'temporary-render-and-staged-replace-v1',
     );
+    expect(validation.source?.serverFaceplateDownsampleMethod).toBe(
+      'raw-rgba8-srgb-linear-premultiplied-box-with-semantic-cyan-preservation-v2',
+    );
+    expect(validation.source?.serverFaceplateNativeOneXReadabilityMethod).toBe(
+      'native-1x-midtone-horizontal-equipment-v1',
+    );
+    expect(validation.source?.serverFaceplateNativeOneXReadabilityPolicy).toEqual({
+      medianVisibleLumaMin: 32,
+      midtoneLumaMin: 30,
+      midtoneVisibleFractionMin: 0.5,
+      deepShadowLumaMax: 20,
+      deepShadowVisibleFractionMax: 0.25,
+      readableRowMinWidthFraction: 2 / 3,
+      horizontalBandProminenceLuma: 6,
+      horizontalBandMinRows: 2,
+      strongBoundaryDeltaLuma: 8,
+      horizontalBandCountMin: 2,
+      strongBoundaryCountMin: 2,
+    });
+    expect(validation.source?.serverFaceplateStrictLedLocalizationPolicy).toEqual({
+      maximumVisibleFraction: 0.03,
+      minimumPixelsPerPixelScaleSquared: 1,
+      maximumConnectedComponents: 2,
+      componentConnectivityRadiusPerPixelScale: 1,
+      minimumPixelsMaySpanNearbyComponents: true,
+      maximumLogicalSpan: 6,
+      tinyAssetAbsoluteFallback: {
+        maximumConnectedComponents: 1,
+        maximumPixelsPerPixelScaleSquared: 4,
+        maximumLogicalWidth: 2,
+        maximumLogicalHeight: 2,
+      },
+    });
+    expect(validation.checks?.serverRackFaceplateColorPipelineExact).toBe(true);
+    expect(Object.keys(validation.serverRackFaceplateColorPipeline ?? {})).toHaveLength(58);
+    for (const record of Object.values(validation.serverRackFaceplateColorPipeline ?? {})) {
+      expect(record.normalization?.visibleRgbaByteExact).toBe(true);
+      expect(record.normalization?.transparentRgbZeroed).toBe(true);
+      expect(record.cropMethod).toBe('raw-rgba8-byte-preserving-v1');
+      expect(record.downsample?.method).toBe(
+        'raw-rgba8-srgb-linear-premultiplied-box-with-semantic-cyan-preservation-v2',
+      );
+      expect(record.downsample?.factor).toBe(2);
+      expect(record.downsample?.semanticStrictLedBlocks ?? 0).toBeGreaterThanOrEqual(1);
+      expect(record.downsample?.semanticStrictLedBlocks ?? 3).toBeLessThanOrEqual(2);
+      expect(record.downsample?.semanticStrictLedMaxTargetPixels).toBe(2);
+      expect(record.downsample?.semanticStrictLedCandidateBlocks ?? 0).toBeGreaterThanOrEqual(
+        record.downsample?.semanticStrictLedBlocks ?? 1,
+      );
+      expect(record.downsample?.semanticNonRetainedCandidateMethod).toBe(
+        'linear-luma-preserving-chroma-neutralization-v1',
+      );
+      expect(record.downsample?.semanticNonRetainedLinearRedToGreenMin).toBe(0.5);
+      expect(record.downsample?.semanticNeutralizedBlocks ?? -1).toBeGreaterThanOrEqual(0);
+      expect(record.downsample?.uniformSrgbByteRoundTripExact).toBe(true);
+      expect(record.downsample?.semanticSourcePredicate).toEqual({
+        alphaMinExclusive: 0.05,
+        linearGreenMin: 0.12,
+        linearBlueMin: 0.18,
+        linearGreenMinusRedMin: 0.10,
+        linearBlueMinusRedMin: 0.16,
+        linearRedToGreenMaxInclusive: 0.45,
+      });
+    }
   });
 });

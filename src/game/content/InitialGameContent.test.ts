@@ -8,6 +8,7 @@ import characterAppearanceManifestRaw from '../../../public/assets/runtime/chara
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
   INITIAL_COST_CATALOG,
+  INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
   INITIAL_DEMAND_EVENT_CATALOG,
   INITIAL_FACILITY_BACKGROUND_GRADIENTS,
   INITIAL_FACILITY_CATALOG,
@@ -27,6 +28,20 @@ import {
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('initial game content', () => {
+  it('provides at least three distinct copy variants for every customer-review state', () => {
+    const variantPools = [
+      ...Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.answer),
+      ...Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.conversation),
+      ...Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.service),
+    ];
+
+    expect(variantPools.every((variants) => (
+      variants.length >= 3
+      && variants.every((body) => body.trim() !== '')
+      && new Set(variants).size === variants.length
+    ))).toBe(true);
+  });
+
   it('stores four direct model stats and keeps operating coefficients independently tunable', () => {
     expect(Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById).every((block) => (
       Object.keys(block.stats).sort().join(',') === 'contextWindow,generationSpeed,hallucinationRate,quality'
@@ -65,7 +80,9 @@ describe('initial game content', () => {
       event.label.trim() !== ''
       && event.durationGameHours > 0
       && event.socialPost.handle.startsWith('@')
-      && event.socialPost.body.trim() !== ''
+      && event.socialPost.bodyVariants.length >= 3
+      && event.socialPost.bodyVariants.every((body) => body.trim() !== '')
+      && new Set(event.socialPost.bodyVariants).size === event.socialPost.bodyVariants.length
       && event.socialPost.appearanceProfileId.startsWith('researcher-')
     ))).toBe(true);
   });

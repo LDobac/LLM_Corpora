@@ -16,12 +16,19 @@ export interface PublicDemandEventSocialPost {
   readonly appearanceProfileId: string;
 }
 
+export interface PublicDemandEventSocialPostDefinition {
+  readonly displayName: string;
+  readonly handle: string;
+  readonly bodyVariants: readonly string[];
+  readonly appearanceProfileId: string;
+}
+
 export interface PublicDemandEventDefinition {
   readonly id: string;
   readonly label: string;
   readonly durationGameHours: number;
   readonly demandMultiplier: number;
-  readonly socialPost: PublicDemandEventSocialPost;
+  readonly socialPost: PublicDemandEventSocialPostDefinition;
 }
 
 export interface DemandEventCatalog {
@@ -38,6 +45,7 @@ export interface PublicDemandEventOccurrence {
   readonly definitionId: string;
   readonly startedAt: GameDateTime;
   readonly endsAt: GameDateTime;
+  readonly socialPost: PublicDemandEventSocialPost;
 }
 
 export interface ActivePublicDemandEventState {
@@ -96,6 +104,10 @@ export function createDemandEventCatalog(input: Omit<DemandEventCatalog, 'public
   const publicEventsById: Record<string, PublicDemandEventDefinition> = {};
   const publicEvents = input.publicEvents.map((event) => {
     const post = event.socialPost;
+    const hasValidBodyVariants = Array.isArray(post.bodyVariants)
+      && post.bodyVariants.length > 0
+      && post.bodyVariants.every((body) => typeof body === 'string' && body.trim() !== '')
+      && new Set(post.bodyVariants.map((body) => body.trim())).size === post.bodyVariants.length;
     if (event.id.trim() === ''
       || publicEventsById[event.id] !== undefined
       || event.label.trim() === ''
@@ -104,11 +116,17 @@ export function createDemandEventCatalog(input: Omit<DemandEventCatalog, 'public
       || event.demandMultiplier === BASE_DEMAND_MULTIPLIER
       || post.displayName.trim() === ''
       || !post.handle.startsWith('@')
-      || post.body.trim() === ''
+      || !hasValidBodyVariants
       || post.appearanceProfileId.trim() === '') {
       throw new Error(`Invalid public demand event '${event.id}'.`);
     }
-    const frozen = Object.freeze({ ...event, socialPost: Object.freeze({ ...post }) });
+    const frozen = Object.freeze({
+      ...event,
+      socialPost: Object.freeze({
+        ...post,
+        bodyVariants: Object.freeze([...post.bodyVariants]),
+      }),
+    });
     publicEventsById[event.id] = frozen;
     return frozen;
   });
@@ -196,11 +214,22 @@ function advanceDemandEventsForHour(
   }
 
   const definition = catalog.publicEvents[state.nextPublicEventSequence % catalog.publicEvents.length]!;
+  const definitionRecurrenceSequence = Math.floor(state.nextPublicEventSequence / catalog.publicEvents.length);
+  const body = definition.socialPost.bodyVariants[
+    definitionRecurrenceSequence % definition.socialPost.bodyVariants.length
+  ]!;
+  const socialPost = Object.freeze({
+    displayName: definition.socialPost.displayName,
+    handle: definition.socialPost.handle,
+    body,
+    appearanceProfileId: definition.socialPost.appearanceProfileId,
+  });
   const occurrence: PublicDemandEventOccurrence = {
     occurrenceId: `public-demand-event-${state.nextPublicEventSequence + 1}`,
     definitionId: definition.id,
     startedAt: { ...dateTime },
     endsAt: addGameHours(dateTime, definition.durationGameHours),
+    socialPost,
   };
   const history = [...state.history, occurrence].slice(-catalog.historyLimit);
   return {
@@ -241,7 +270,7 @@ export function getPublicDemandEventHistoryDisplay(
       ...occurrence,
       label: definition.label,
       demandMultiplier: definition.demandMultiplier,
-      socialPost: definition.socialPost,
+      socialPost: occurrence.socialPost,
     };
   });
 }

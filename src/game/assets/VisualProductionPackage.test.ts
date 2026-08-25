@@ -30,7 +30,7 @@ describe('visual production package', () => {
       'visual-production-r01 manifest',
     )).resolves.toBeUndefined();
     const parsed = parseVisualProductionPackage(JSON.parse(productionManifestRaw) as unknown);
-    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(39);
+    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(79);
     expect(createVisualProductionPreloadPlan(parsed, '2x').spriteSheets[0]?.endFrame).toBe(95);
   });
 
@@ -96,13 +96,28 @@ describe('visual production package', () => {
     expect(parsed.placeablesByVisualKey['basic-rack']?.orientations.every((entry) => entry.mountBays1x?.length === 1)).toBe(true);
     expect(parsed.placeablesByVisualKey['high-density-rack']?.orientations.every((entry) => entry.mountBays1x?.length === 2)).toBe(true);
     expect(parsed.placeablesByVisualKey['personal-pc-station']?.orientations[0]).not.toHaveProperty('mountBays1x');
+    expect(Object.values(parsed.serverAssetsByVisualKey).flatMap((asset) => asset.rackFaceplateProfiles)).toHaveLength(58);
     expect(resolvePlaceableProjection(parsed, 'basic-rack', 'o090', '1x').orientation.orientation).toBe('o090');
     expect(resolvePlaceableRackForegroundProjection(parsed, 'basic-rack', 'o090', '2x')).toMatchObject({
       orientation: 'o090',
       displayScale: 0.5,
     });
-    expect(resolveServerRackFaceplateProjection(parsed, 'compute-server-v3', 'o090', '2x')).toMatchObject({
+    expect(resolveServerRackFaceplateProjection(parsed, {
+      serverVisualKey: 'compute-server-v3',
+      rackVisualKey: 'high-density-rack',
       orientation: 'o090',
+      requiredU: 24,
+      installationBayCapacityU: 30,
+      resolution: '2x',
+    })).toMatchObject({
+      profile: {
+        rackVisualKey: 'high-density-rack',
+        mountProfileId: 'high-density-rack::bay-0::30u',
+        authoredRequiredU: 24,
+        referenceBayCapacityU: 30,
+        referenceBayIndex: 0,
+        orientation: 'o090',
+      },
       displayScale: 0.5,
     });
     expect(resolvePlaceableProjection(parsed, 'personal-pc-station', 'o090', '1x').orientation.orientation).toBe('o000');
@@ -113,14 +128,14 @@ describe('visual production package', () => {
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(39);
+    expect(oneX.images).toHaveLength(79);
     expect(oneX.spriteSheets).toHaveLength(1);
-    expect(twoX.images).toHaveLength(39);
+    expect(twoX.images).toHaveLength(79);
     expect(twoX.spriteSheets).toHaveLength(1);
     expect(oneX.images.every((asset) => asset.displayScale === 1)).toBe(true);
     expect(twoX.images.every((asset) => asset.displayScale === 0.5)).toBe(true);
     expect(twoX.spriteSheets[0]).toMatchObject({ frameWidth: 256, frameHeight: 256, endFrame: 95, displayScale: 0.5 });
-    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(40);
+    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(80);
     expect(oneX.images.every((asset) => !asset.key.includes('/facility/') && !asset.key.includes('-shell'))).toBe(true);
     expect(oneX.images.some((asset) => asset.key.includes('/personal-pc-station::'))).toBe(false);
     expect([...oneX.images, ...oneX.spriteSheets].some((asset) => asset.url.includes('master'))).toBe(false);
@@ -146,6 +161,84 @@ describe('visual production package', () => {
         : asset),
     })).toThrow(/texture.*collision/i);
     expect(() => parseVisualProductionPackage({ ...manifest, surprise: true })).toThrow(/unknown field/i);
+  });
+
+  it('fails closed on the predecessor schema and resolves only an exact rack-native server profile', () => {
+    const manifest = makeManifest();
+    const parsed = parseVisualProductionPackage(manifest);
+
+    expect(() => parseVisualProductionPackage({ ...manifest, schemaVersion: '1.0.0' })).toThrow(/schemaVersion/i);
+    expect(resolveServerRackFaceplateProjection(parsed, {
+      serverVisualKey: 'basic-server',
+      rackVisualKey: 'compact-rack',
+      orientation: 'o000',
+      requiredU: 4,
+      installationBayCapacityU: 6,
+      resolution: '1x',
+    })).toMatchObject({
+      profile: {
+        rackVisualKey: 'compact-rack',
+        authoredRequiredU: 4,
+        referenceBayCapacityU: 6,
+        orientation: 'o000',
+      },
+      displayScale: 1,
+    });
+    expect(() => resolveServerRackFaceplateProjection(parsed, {
+      serverVisualKey: 'basic-server',
+      rackVisualKey: 'compact-rack',
+      orientation: 'o000',
+      requiredU: 2,
+      installationBayCapacityU: 6,
+      resolution: '1x',
+    })).toThrow(/requiredU|authored/i);
+    expect(() => resolveServerRackFaceplateProjection(parsed, {
+      serverVisualKey: 'basic-server',
+      rackVisualKey: 'compact-rack',
+      orientation: 'o000',
+      requiredU: 4,
+      installationBayCapacityU: 12,
+      resolution: '1x',
+    })).toThrow(/capacity/i);
+    expect(() => resolveServerRackFaceplateProjection(parsed, {
+      serverVisualKey: 'compute-server-v3',
+      rackVisualKey: 'compact-rack',
+      orientation: 'o000',
+      requiredU: 24,
+      installationBayCapacityU: 6,
+      resolution: '1x',
+    })).toThrow(/profile/i);
+  });
+
+  it('rejects duplicate, malformed, and unknown rack-profile metadata', () => {
+    const manifest = makeManifest();
+    const firstServer = manifest.serverAssets[0]!;
+    const firstProfile = firstServer.rackFaceplateProfiles[0]!;
+    const replaceFirstServer = (rackFaceplateProfiles: typeof firstServer.rackFaceplateProfiles) => ({
+      ...manifest,
+      serverAssets: manifest.serverAssets.map((asset, index) => index === 0
+        ? { ...asset, rackFaceplateProfiles }
+        : asset),
+    });
+
+    expect(() => parseVisualProductionPackage(replaceFirstServer([
+      ...firstServer.rackFaceplateProfiles,
+      firstProfile,
+    ]))).toThrow(/duplicate.*profile/i);
+    expect(() => parseVisualProductionPackage(replaceFirstServer(firstServer.rackFaceplateProfiles.slice(1)))).toThrow(/o000.*o090/i);
+    expect(() => parseVisualProductionPackage(replaceFirstServer(firstServer.rackFaceplateProfiles.slice(2)))).toThrow(/coverage.*missing.*compact-rack/i);
+    expect(() => parseVisualProductionPackage(replaceFirstServer(firstServer.rackFaceplateProfiles.map((profile, index) => index === 0
+      ? { ...profile, mountProfileId: 'wrong' }
+      : profile)))).toThrow(/mountProfileId/i);
+    expect(() => parseVisualProductionPackage(replaceFirstServer(firstServer.rackFaceplateProfiles.map((profile, index) => index === 0
+      ? { ...profile, imageOffsetFromOccupiedBounds1x: [Number.NaN, 0] }
+      : profile)))).toThrow(/imageOffset/i);
+    expect(() => parseVisualProductionPackage(replaceFirstServer(firstServer.rackFaceplateProfiles.map((profile, index) => index === 0
+      ? { ...profile, referenceOccupiedBounds1x: { ...profile.referenceOccupiedBounds1x, width: 0 } }
+      : profile)))).toThrow(/referenceOccupiedBounds.*positive/i);
+    expect(() => parseVisualProductionPackage(replaceFirstServer(firstServer.rackFaceplateProfiles.map((profile, index) => index === 0
+      ? { ...profile, surprise: true }
+      : profile)))).toThrow(/unknown field/i);
   });
 
   it('rejects a changed production authority, projection, baked shadow, or mismatched 2x dimensions', () => {
@@ -215,7 +308,7 @@ describe('visual production package', () => {
 
 function makeManifest(): VisualProductionManifest {
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     recordType: 'visual-production-package',
     packageRevision: 'visual-production-r01',
     status: 'first-pass-integrated',
@@ -280,15 +373,36 @@ function makeManifest(): VisualProductionManifest {
         orientations,
       };
     }),
-    serverAssets: REQUIRED_SERVER_VISUAL_KEYS.map((visualKey) => ({
-      visualKey,
-      stableAssetId: `server/${visualKey}`,
-      representations: representations(`server/${visualKey}`, [128, 64]),
-      rackFaceplates: (['o000', 'o090'] as const).map((orientation) => ({
-        orientation,
-        representations: representations(`server/${visualKey}/rack-faceplate`, [128, 64], orientation),
-      })),
-    })),
+    serverAssets: REQUIRED_SERVER_VISUAL_KEYS.map((visualKey) => {
+      const authoredRequiredU = SERVER_REQUIRED_U[visualKey];
+      return {
+        visualKey,
+        stableAssetId: `server/${visualKey}`,
+        representations: representations(`server/${visualKey}`, [128, 64]),
+        rackFaceplateProfiles: (Object.entries(RACK_PROFILE_CAPACITY_U) as readonly [keyof typeof RACK_PROFILE_CAPACITY_U, number][])
+          .filter(([, capacityU]) => authoredRequiredU <= capacityU)
+          .flatMap(([rackVisualKey, referenceBayCapacityU]) => (['o000', 'o090'] as const).map((orientation) => ({
+            rackVisualKey,
+            mountProfileId: `${rackVisualKey}::bay-0::${referenceBayCapacityU}u`,
+            authoredRequiredU,
+            referenceBayCapacityU,
+            referenceBayIndex: 0,
+            orientation,
+            referenceOccupiedBounds1x: {
+              x: -30,
+              y: -70 + 72 - (authoredRequiredU / referenceBayCapacityU) * 72,
+              width: 60,
+              height: (authoredRequiredU / referenceBayCapacityU) * 72,
+            },
+            imageOffsetFromOccupiedBounds1x: [-2, -3] as const,
+            representations: representations(
+              `server/${visualKey}/rack-faceplate-profile/${rackVisualKey}`,
+              [48, 32],
+              orientation,
+            ),
+          }))),
+      };
+    }),
     character: {
       stableAssetId: 'character/staff-c',
       framePixels1x: [128, 128],
@@ -300,6 +414,25 @@ function makeManifest(): VisualProductionManifest {
     },
   };
 }
+
+const SERVER_REQUIRED_U: Readonly<Record<typeof REQUIRED_SERVER_VISUAL_KEYS[number], number>> = {
+  'efficient-server': 2,
+  'basic-server': 4,
+  'compute-server': 6,
+  'efficient-server-v2': 4,
+  'efficient-server-v3': 8,
+  'balanced-server-v2': 8,
+  'balanced-server-v3': 16,
+  'compute-server-v2': 12,
+  'compute-server-v3': 24,
+};
+
+const RACK_PROFILE_CAPACITY_U = {
+  'compact-rack': 6,
+  'basic-rack': 12,
+  'expansion-rack': 36,
+  'high-density-rack': 30,
+} as const;
 
 function representations(
   stableAssetId: string,

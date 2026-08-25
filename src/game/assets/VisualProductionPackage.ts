@@ -3,7 +3,7 @@ import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 export const VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY = 'visual-production-package';
 export const VISUAL_PRODUCTION_MANIFEST_URL = '/assets/runtime/visual-production/r01/visual-production-r01.manifest.json';
 export const VISUAL_PRODUCTION_MANIFEST_CACHE_KEY = 'visual-production::r01::manifest';
-export const VISUAL_PRODUCTION_MANIFEST_SHA256 = 'CCA066B69A356BFFFFFA9F5589C95B7B5480ECA5519CEAAB6FC188703C91B665';
+export const VISUAL_PRODUCTION_MANIFEST_SHA256 = 'DBBD355BD13C29035F5CA5E3CED5B4BED99F635387D7EE1DF28B8DD4EEDE3F0A';
 export const CANONICAL_VISUAL_AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 
 export const REQUIRED_FACILITY_VISUAL_KEYS = [
@@ -44,11 +44,18 @@ export const CHARACTER_ANIMATION_DIRECTIONS = ['front', 'right', 'back', 'left']
 export const CHARACTER_ANIMATION_STATES = ['idle', 'walk', 'sit-idle', 'work'] as const;
 export const PLACEABLE_ORIENTATIONS = ['o000', 'o090'] as const;
 export const PLACEABLE_ROTATION_POLICIES = ['furniture-orientations', 'fixed-o000'] as const;
+export const RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS = [
+  'compact-rack',
+  'basic-rack',
+  'expansion-rack',
+  'high-density-rack',
+] as const;
 
 export type CharacterAnimationDirection = typeof CHARACTER_ANIMATION_DIRECTIONS[number];
 export type CharacterAnimationState = typeof CHARACTER_ANIMATION_STATES[number];
 export type PlaceableOrientation = typeof PLACEABLE_ORIENTATIONS[number];
 export type PlaceableRotationPolicy = typeof PLACEABLE_ROTATION_POLICIES[number];
+export type RackFaceplateProfileRackVisualKey = typeof RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS[number];
 export type PointTuple = readonly [number, number];
 
 export interface VisualProductionRepresentation {
@@ -112,8 +119,22 @@ export interface RackMountBayManifestEntry {
   readonly height: number;
 }
 
-export interface ServerRackFaceplateManifestEntry {
+export interface LogicalRectangle1x {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ServerRackFaceplateProfileManifestEntry {
+  readonly rackVisualKey: RackFaceplateProfileRackVisualKey;
+  readonly mountProfileId: string;
+  readonly authoredRequiredU: number;
+  readonly referenceBayCapacityU: number;
+  readonly referenceBayIndex: number;
   readonly orientation: PlaceableOrientation;
+  readonly referenceOccupiedBounds1x: LogicalRectangle1x;
+  readonly imageOffsetFromOccupiedBounds1x: PointTuple;
   readonly representations: readonly VisualProductionRepresentation[];
 }
 
@@ -121,7 +142,7 @@ export interface ServerAssetManifestEntry {
   readonly visualKey: string;
   readonly stableAssetId: string;
   readonly representations: readonly VisualProductionRepresentation[];
-  readonly rackFaceplates: readonly ServerRackFaceplateManifestEntry[];
+  readonly rackFaceplateProfiles: readonly ServerRackFaceplateProfileManifestEntry[];
 }
 
 export interface CharacterAnimationManifestEntry {
@@ -143,7 +164,7 @@ export interface CharacterManifestEntry {
 }
 
 export interface VisualProductionManifest {
-  readonly schemaVersion: '1.0.0';
+  readonly schemaVersion: '1.1.0';
   readonly recordType: 'visual-production-package';
   readonly packageRevision: 'visual-production-r01';
   readonly status: 'first-pass-integrated';
@@ -162,7 +183,7 @@ export interface VisualProductionManifest {
 }
 
 export interface VisualProductionPackage {
-  readonly schemaVersion: '1.0.0';
+  readonly schemaVersion: '1.1.0';
   readonly packageRevision: 'visual-production-r01';
   readonly status: 'first-pass-integrated';
   readonly authoritySha256: typeof CANONICAL_VISUAL_AUTHORITY_SHA256;
@@ -217,6 +238,21 @@ const EXPECTED_PLACEABLE_ROTATION_POLICIES: Readonly<Record<
   'personal-pc-station': 'fixed-o000',
 };
 
+const EXPECTED_RACK_FACEPLATE_PROFILE_RACKS_BY_SERVER_VISUAL_KEY: Readonly<Record<
+  typeof REQUIRED_SERVER_VISUAL_KEYS[number],
+  readonly RackFaceplateProfileRackVisualKey[]
+>> = {
+  'efficient-server': RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS,
+  'basic-server': RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS,
+  'compute-server': RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS,
+  'efficient-server-v2': RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS,
+  'efficient-server-v3': ['basic-rack', 'expansion-rack', 'high-density-rack'],
+  'balanced-server-v2': ['basic-rack', 'expansion-rack', 'high-density-rack'],
+  'balanced-server-v3': ['expansion-rack', 'high-density-rack'],
+  'compute-server-v2': ['basic-rack', 'expansion-rack', 'high-density-rack'],
+  'compute-server-v3': ['expansion-rack', 'high-density-rack'],
+};
+
 const SHA256 = /^[A-F0-9]{64}$/;
 const STABLE_ASSET_ID = /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+$/;
 const TEXTURE_KEY = /^llm\.visual::[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+::visual-production-r01::(?:(?:o000|o090)::)?(?:1x|2x)$/;
@@ -225,7 +261,7 @@ const PUBLIC_URL = /^\/assets\/runtime\/visual-production\/r01\/[a-z0-9/_\.-]+\.
 export function parseVisualProductionPackage(value: unknown): VisualProductionPackage {
   const root = object(value, 'visual production manifest');
   exactKeys(root, ['schemaVersion', 'recordType', 'packageRevision', 'status', 'authoritySha256', 'projection', 'facilityShells', 'placeables', 'serverAssets', 'character'], 'visual production manifest');
-  literal(root.schemaVersion, '1.0.0', 'schemaVersion');
+  literal(root.schemaVersion, '1.1.0', 'schemaVersion');
   literal(root.recordType, 'visual-production-package', 'recordType');
   literal(root.packageRevision, 'visual-production-r01', 'packageRevision');
   literal(root.status, 'first-pass-integrated', 'status');
@@ -255,7 +291,7 @@ export function parseVisualProductionPackage(value: unknown): VisualProductionPa
   const character = parseCharacter(root.character, textureKeys, publicUrls);
 
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     packageRevision: 'visual-production-r01',
     status: 'first-pass-integrated',
     authoritySha256: CANONICAL_VISUAL_AUTHORITY_SHA256,
@@ -283,8 +319,8 @@ export function createVisualProductionPreloadPlan(
     )),
     ...Object.values(runtimePackage.serverAssetsByVisualKey).flatMap((asset) => [
       preloadAsset(resolveRepresentation(asset.representations, resolution)),
-      ...asset.rackFaceplates.map((faceplate) => (
-        preloadAsset(resolveRepresentation(faceplate.representations, resolution))
+      ...asset.rackFaceplateProfiles.map((profile) => (
+        preloadAsset(resolveRepresentation(profile.representations, resolution))
       )),
     ]),
   ];
@@ -356,16 +392,34 @@ export function resolveServerAssetProjection(runtimePackage: VisualProductionPac
 
 export function resolveServerRackFaceplateProjection(
   runtimePackage: VisualProductionPackage,
-  visualKey: string,
-  orientation: PlaceableOrientation,
-  resolution: RuntimeAssetResolution,
+  input: {
+    readonly serverVisualKey: string;
+    readonly rackVisualKey: string;
+    readonly orientation: PlaceableOrientation;
+    readonly requiredU: number;
+    readonly installationBayCapacityU: number;
+    readonly resolution: RuntimeAssetResolution;
+  },
 ) {
-  const asset = runtimePackage.serverAssetsByVisualKey[visualKey];
-  if (asset === undefined) throw new Error(`No visual-production server asset for '${visualKey}'.`);
-  const faceplate = asset.rackFaceplates.find((candidate) => candidate.orientation === orientation);
-  if (faceplate === undefined) throw new Error(`Visual-production server asset '${visualKey}' is missing ${orientation} rack faceplate.`);
-  const representation = resolveRepresentation(faceplate.representations, resolution);
-  return { asset, orientation, representation, displayScale: 1 / representation.pixelScale };
+  const asset = runtimePackage.serverAssetsByVisualKey[input.serverVisualKey];
+  if (asset === undefined) throw new Error(`No visual-production server asset for '${input.serverVisualKey}'.`);
+  const directionalRackProfiles = asset.rackFaceplateProfiles.filter((candidate) => (
+    candidate.rackVisualKey === input.rackVisualKey
+    && candidate.orientation === input.orientation
+  ));
+  if (directionalRackProfiles.length === 0) {
+    throw new Error(`Visual-production server asset '${input.serverVisualKey}' has no ${input.orientation} rack-native profile for '${input.rackVisualKey}'.`);
+  }
+  const requiredUProfiles = directionalRackProfiles.filter((candidate) => candidate.authoredRequiredU === input.requiredU);
+  if (requiredUProfiles.length === 0) {
+    throw new Error(`Visual-production server asset '${input.serverVisualKey}' has no rack-native profile matching requiredU ${input.requiredU}.`);
+  }
+  const profile = requiredUProfiles.find((candidate) => candidate.referenceBayCapacityU === input.installationBayCapacityU);
+  if (profile === undefined) {
+    throw new Error(`Visual-production server asset '${input.serverVisualKey}' has no rack-native profile matching installation bay capacity ${input.installationBayCapacityU}U.`);
+  }
+  const representation = resolveRepresentation(profile.representations, input.resolution);
+  return { asset, profile, representation, displayScale: 1 / representation.pixelScale };
 }
 
 export function resolveCharacterProjection(runtimePackage: VisualProductionPackage, resolution: RuntimeAssetResolution) {
@@ -594,50 +648,114 @@ function parseServerAsset(
   publicUrls: Set<string>,
 ): ServerAssetManifestEntry {
   const record = object(value, `server asset '${expectedVisualKey}'`);
-  exactKeys(record, ['visualKey', 'stableAssetId', 'representations', 'rackFaceplates'], `server asset '${expectedVisualKey}'`);
+  exactKeys(record, ['visualKey', 'stableAssetId', 'representations', 'rackFaceplateProfiles'], `server asset '${expectedVisualKey}'`);
   literal(record.visualKey, expectedVisualKey, 'server asset visualKey');
   const stableAssetId = parseStableAssetId(record.stableAssetId, 'server asset stableAssetId');
   const representations = parseRepresentations(record.representations, stableAssetId, textureKeys, publicUrls);
   if (!sameTuple(requireOneXDimensions(representations), [128, 64])) throw new Error(`Server asset '${expectedVisualKey}' must use the 128x64 1x canvas.`);
-  const faceplateValues = array(record.rackFaceplates, `server asset '${expectedVisualKey}' rackFaceplates`);
-  if (faceplateValues.length !== PLACEABLE_ORIENTATIONS.length) {
-    throw new Error(`Server asset '${expectedVisualKey}' must provide o000 and o090 rack faceplates.`);
-  }
-  const rawByOrientation = new Map<string, unknown>();
-  for (const [index, value] of faceplateValues.entries()) {
-    const faceplateRecord = object(value, `server asset '${expectedVisualKey}' rackFaceplates[${index}]`);
-    const orientation = nonEmptyString(faceplateRecord.orientation, `server asset '${expectedVisualKey}' rackFaceplates[${index}].orientation`);
-    if (rawByOrientation.has(orientation)) throw new Error(`Duplicate server rack faceplate orientation '${orientation}'.`);
-    rawByOrientation.set(orientation, value);
-  }
-  for (const orientation of rawByOrientation.keys()) {
-    if (!PLACEABLE_ORIENTATIONS.includes(orientation as PlaceableOrientation)) {
-      throw new Error(`Server asset '${expectedVisualKey}' has unsupported rack faceplate orientation '${orientation}'.`);
+  const profileValues = array(record.rackFaceplateProfiles, `server asset '${expectedVisualKey}' rackFaceplateProfiles`);
+  if (profileValues.length === 0) throw new Error(`Server asset '${expectedVisualKey}' must provide rack-native faceplate profiles.`);
+  const profileKeys = new Set<string>();
+  const rackFaceplateProfiles = profileValues.map((value, index): ServerRackFaceplateProfileManifestEntry => {
+    const label = `server asset '${expectedVisualKey}' rackFaceplateProfiles[${index}]`;
+    const profileRecord = object(value, label);
+    exactKeys(profileRecord, [
+      'rackVisualKey',
+      'mountProfileId',
+      'authoredRequiredU',
+      'referenceBayCapacityU',
+      'referenceBayIndex',
+      'orientation',
+      'referenceOccupiedBounds1x',
+      'imageOffsetFromOccupiedBounds1x',
+      'representations',
+    ], label);
+    const rackVisualKey = oneOf(
+      profileRecord.rackVisualKey,
+      RACK_FACEPLATE_PROFILE_RACK_VISUAL_KEYS,
+      `${label}.rackVisualKey`,
+    );
+    const authoredRequiredU = integer(profileRecord.authoredRequiredU, `${label}.authoredRequiredU`);
+    const referenceBayCapacityU = integer(profileRecord.referenceBayCapacityU, `${label}.referenceBayCapacityU`);
+    const referenceBayIndex = integer(profileRecord.referenceBayIndex, `${label}.referenceBayIndex`);
+    if (authoredRequiredU <= 0) throw new Error(`${label}.authoredRequiredU must be a positive integer.`);
+    if (referenceBayCapacityU <= 0) throw new Error(`${label}.referenceBayCapacityU must be a positive integer.`);
+    if (authoredRequiredU > referenceBayCapacityU) throw new Error(`${label}.authoredRequiredU cannot exceed its reference bay capacity.`);
+    if (referenceBayIndex !== 0) throw new Error(`${label}.referenceBayIndex must be zero for visual-production-r01.`);
+    const mountProfileId = nonEmptyString(profileRecord.mountProfileId, `${label}.mountProfileId`);
+    const expectedMountProfileId = `${rackVisualKey}::bay-${referenceBayIndex}::${referenceBayCapacityU}u`;
+    if (mountProfileId !== expectedMountProfileId) {
+      throw new Error(`${label}.mountProfileId must be '${expectedMountProfileId}'.`);
     }
-  }
-  const rackFaceplates = PLACEABLE_ORIENTATIONS.map((orientation) => {
-    const faceplateValue = rawByOrientation.get(orientation);
-    if (faceplateValue === undefined) throw new Error(`Server asset '${expectedVisualKey}' is missing ${orientation} rack faceplate.`);
-    const faceplateRecord = object(faceplateValue, `server asset '${expectedVisualKey}' ${orientation} rack faceplate`);
-    exactKeys(faceplateRecord, ['orientation', 'representations'], `server asset '${expectedVisualKey}' ${orientation} rack faceplate`);
-    literal(faceplateRecord.orientation, orientation, `server asset '${expectedVisualKey}' rack faceplate orientation`);
-    const faceplateRepresentations = parseRepresentations(
-      faceplateRecord.representations,
-      `${stableAssetId}/rack-faceplate`,
+    const orientation = oneOf(profileRecord.orientation, PLACEABLE_ORIENTATIONS, `${label}.orientation`);
+    const profileKey = `${rackVisualKey}:${orientation}`;
+    if (profileKeys.has(profileKey)) throw new Error(`Duplicate rack faceplate profile '${profileKey}' for server asset '${expectedVisualKey}'.`);
+    profileKeys.add(profileKey);
+    const referenceOccupiedBounds1x = parseLogicalRectangle(
+      profileRecord.referenceOccupiedBounds1x,
+      `${label}.referenceOccupiedBounds1x`,
+    );
+    const imageOffsetFromOccupiedBounds1x = point(
+      profileRecord.imageOffsetFromOccupiedBounds1x,
+      `${label}.imageOffsetFromOccupiedBounds1x`,
+    );
+    const profileStableAssetId = `${stableAssetId}/rack-faceplate-profile/${rackVisualKey}`;
+    const profileRepresentations = parseRepresentations(
+      profileRecord.representations,
+      profileStableAssetId,
       textureKeys,
       publicUrls,
       orientation,
     );
-    if (!sameTuple(requireOneXDimensions(faceplateRepresentations), [128, 64])) {
-      throw new Error(`Server asset '${expectedVisualKey}' ${orientation} rack faceplate must use the 128x64 1x canvas.`);
-    }
-    return { orientation, representations: faceplateRepresentations };
+    return {
+      rackVisualKey,
+      mountProfileId,
+      authoredRequiredU,
+      referenceBayCapacityU,
+      referenceBayIndex,
+      orientation,
+      referenceOccupiedBounds1x,
+      imageOffsetFromOccupiedBounds1x,
+      representations: profileRepresentations,
+    };
   });
+  const authoredRequiredUValues = new Set(rackFaceplateProfiles.map((profile) => profile.authoredRequiredU));
+  if (authoredRequiredUValues.size !== 1) {
+    throw new Error(`Server asset '${expectedVisualKey}' rack faceplate profiles must agree on authoredRequiredU.`);
+  }
+  const profilesByRack = new Map<RackFaceplateProfileRackVisualKey, ServerRackFaceplateProfileManifestEntry[]>();
+  for (const profile of rackFaceplateProfiles) {
+    const profiles = profilesByRack.get(profile.rackVisualKey) ?? [];
+    profiles.push(profile);
+    profilesByRack.set(profile.rackVisualKey, profiles);
+  }
+  for (const [rackVisualKey, profiles] of profilesByRack) {
+    if (profiles.length !== PLACEABLE_ORIENTATIONS.length
+      || PLACEABLE_ORIENTATIONS.some((orientation) => !profiles.some((profile) => profile.orientation === orientation))) {
+      throw new Error(`Server asset '${expectedVisualKey}' rack profile '${rackVisualKey}' must provide o000 and o090.`);
+    }
+    if (new Set(profiles.map((profile) => profile.mountProfileId)).size !== 1
+      || new Set(profiles.map((profile) => profile.referenceBayCapacityU)).size !== 1
+      || new Set(profiles.map((profile) => profile.referenceBayIndex)).size !== 1) {
+      throw new Error(`Server asset '${expectedVisualKey}' rack profile '${rackVisualKey}' directions must share one mount profile and reference bay.`);
+    }
+  }
+  const expectedRackVisualKeys = EXPECTED_RACK_FACEPLATE_PROFILE_RACKS_BY_SERVER_VISUAL_KEY[expectedVisualKey];
+  const actualRackVisualKeys = new Set(profilesByRack.keys());
+  const missingRackVisualKeys = expectedRackVisualKeys.filter((rackVisualKey) => !actualRackVisualKeys.has(rackVisualKey));
+  const unexpectedRackVisualKeys = [...actualRackVisualKeys].filter((rackVisualKey) => !expectedRackVisualKeys.includes(rackVisualKey));
+  if (missingRackVisualKeys.length !== 0 || unexpectedRackVisualKeys.length !== 0) {
+    throw new Error([
+      `Server asset '${expectedVisualKey}' rack faceplate profile coverage is incomplete.`,
+      `Missing: ${missingRackVisualKeys.join(', ') || 'none'}.`,
+      `Unexpected: ${unexpectedRackVisualKeys.join(', ') || 'none'}.`,
+    ].join(' '));
+  }
   return {
     visualKey: expectedVisualKey,
     stableAssetId,
     representations,
-    rackFaceplates,
+    rackFaceplateProfiles,
   };
 }
 
@@ -801,6 +919,21 @@ function parseVisibleBounds(value: unknown, label: string): PlaceableOrientation
     throw new Error(`${label} must be a positive rectangle inside its canvas.`);
   }
   return bounds;
+}
+
+function parseLogicalRectangle(value: unknown, label: string): LogicalRectangle1x {
+  const record = object(value, label);
+  exactKeys(record, ['x', 'y', 'width', 'height'], label);
+  const rectangle = {
+    x: finiteNumber(record.x, `${label}.x`),
+    y: finiteNumber(record.y, `${label}.y`),
+    width: finiteNumber(record.width, `${label}.width`),
+    height: finiteNumber(record.height, `${label}.height`),
+  };
+  if (rectangle.width <= 0 || rectangle.height <= 0) {
+    throw new Error(`${label} width and height must be positive.`);
+  }
+  return rectangle;
 }
 
 function assertVisibleBoundsInsideCanvas(

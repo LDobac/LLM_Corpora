@@ -5631,6 +5631,42 @@ export class UIScene extends Phaser.Scene {
       purchasableItemCount: view.purchasableItems.length,
       columnCount,
     });
+    this.workspaceText(root, 56, y + layout.facilityTitle, GAME_TEXT.workspace.availableFacilities, 14, UI_THEME.text.strong, 500, 24, true);
+    view.facilityTemplates.forEach((template, index) => {
+      const column = grid.columns[index % columnCount]!;
+      const left = column.left;
+      const top = y + layout.facilityCardsTop
+        + Math.floor(index / columnCount) * FACILITY_CONTRACT_CARD_LAYOUT.rowPitch;
+      if (!this.workspaceItemIntersectsViewport(top, FACILITY_CONTRACT_CARD_LAYOUT.cardHeight)) return;
+      this.workspaceCard(root, left, top, column.width, FACILITY_CONTRACT_CARD_LAYOUT.cardHeight);
+      const previewBounds = {
+        x: left + FACILITY_CONTRACT_CARD_LAYOUT.previewLeftInset,
+        y: top + FACILITY_CONTRACT_CARD_LAYOUT.previewTopInset,
+        width: FACILITY_CONTRACT_CARD_LAYOUT.previewWidth,
+        height: FACILITY_CONTRACT_CARD_LAYOUT.previewHeight,
+      } as const;
+      const preview = createFacilityCardPreview(previewPackages, template, assetResolution, previewBounds);
+      this.workspaceAssetPreview(root, preview, previewBounds);
+      const textLeft = preview === null ? left + 16 : left + 96;
+      const leaseLines = createFacilityLeaseLines(
+        template.monthlyRent,
+        template.contractCost,
+        template.serverCapacityPercentBonus,
+      );
+      const textWidth = Math.max(120, left + column.width - 148 - textLeft);
+      this.workspaceText(root, textLeft, top + FACILITY_CONTRACT_CARD_LAYOUT.titleTopInset, template.label, 12, UI_THEME.text.strong, textWidth, 20, true);
+      this.workspaceText(root, textLeft, top + FACILITY_CONTRACT_CARD_LAYOUT.detailsTopInset, leaseLines.join('\n'), 9, UI_THEME.text.muted, textWidth, FACILITY_CONTRACT_CARD_LAYOUT.detailsHeight);
+      this.workspaceButton(root, left + column.width - 74, top + FACILITY_CONTRACT_CARD_LAYOUT.actionCenterTopInset, GAME_TEXT.workspace.contractFacility, () => {
+        const facilityId = `${template.id}-${this.nextGeneratedId++}`;
+        contractFacilityAndSelect(
+          this.runtime,
+          template.id,
+          facilityId,
+          (id) => this.selectFacility(id),
+          () => this.requestWorkspaceClose(),
+        );
+      }, 'ghost', 116, 30);
+    });
     this.workspaceText(root, 56, y + layout.purchaseTitle, GAME_TEXT.workspace.equipmentPurchase, 14, UI_THEME.text.strong, 500, 24, true);
     view.purchasableItems.forEach((item, index) => {
       const column = grid.columns[index % columnCount]!;
@@ -5685,42 +5721,6 @@ export class UIScene extends Phaser.Scene {
           this.selectPurchasePlacement(item.definitionId, itemId);
         }
       }, 'ghost', 104, 30, true, `facility:purchase:${item.definitionId}`);
-    });
-    this.workspaceText(root, 56, y + layout.facilityTitle, GAME_TEXT.workspace.availableFacilities, 14, UI_THEME.text.strong, 500, 24, true);
-    view.facilityTemplates.forEach((template, index) => {
-      const column = grid.columns[index % columnCount]!;
-      const left = column.left;
-      const top = y + layout.facilityCardsTop
-        + Math.floor(index / columnCount) * FACILITY_CONTRACT_CARD_LAYOUT.rowPitch;
-      if (!this.workspaceItemIntersectsViewport(top, FACILITY_CONTRACT_CARD_LAYOUT.cardHeight)) return;
-      this.workspaceCard(root, left, top, column.width, FACILITY_CONTRACT_CARD_LAYOUT.cardHeight);
-      const previewBounds = {
-        x: left + FACILITY_CONTRACT_CARD_LAYOUT.previewLeftInset,
-        y: top + FACILITY_CONTRACT_CARD_LAYOUT.previewTopInset,
-        width: FACILITY_CONTRACT_CARD_LAYOUT.previewWidth,
-        height: FACILITY_CONTRACT_CARD_LAYOUT.previewHeight,
-      } as const;
-      const preview = createFacilityCardPreview(previewPackages, template, assetResolution, previewBounds);
-      this.workspaceAssetPreview(root, preview, previewBounds);
-      const textLeft = preview === null ? left + 16 : left + 96;
-      const leaseLines = createFacilityLeaseLines(
-        template.monthlyRent,
-        template.contractCost,
-        template.serverCapacityPercentBonus,
-      );
-      const textWidth = Math.max(120, left + column.width - 148 - textLeft);
-      this.workspaceText(root, textLeft, top + FACILITY_CONTRACT_CARD_LAYOUT.titleTopInset, template.label, 12, UI_THEME.text.strong, textWidth, 20, true);
-      this.workspaceText(root, textLeft, top + FACILITY_CONTRACT_CARD_LAYOUT.detailsTopInset, leaseLines.join('\n'), 9, UI_THEME.text.muted, textWidth, FACILITY_CONTRACT_CARD_LAYOUT.detailsHeight);
-      this.workspaceButton(root, left + column.width - 74, top + FACILITY_CONTRACT_CARD_LAYOUT.actionCenterTopInset, GAME_TEXT.workspace.contractFacility, () => {
-        const facilityId = `${template.id}-${this.nextGeneratedId++}`;
-        contractFacilityAndSelect(
-          this.runtime,
-          template.id,
-          facilityId,
-          (id) => this.selectFacility(id),
-          () => this.requestWorkspaceClose(),
-        );
-      }, 'ghost', 116, 30);
     });
   }
 

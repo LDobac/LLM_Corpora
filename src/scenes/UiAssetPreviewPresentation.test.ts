@@ -255,9 +255,16 @@ function makePackage(): VisualProductionPackage {
     visualKey: 'basic-server',
     stableAssetId: 'server/basic-server',
     representations: representations('server-basic', [128, 64]),
-    rackFaceplates: (['o000', 'o090'] as const).map((orientation) => ({
+    rackFaceplateProfiles: (['o000', 'o090'] as const).map((orientation) => ({
+      rackVisualKey: 'basic-rack' as const,
+      mountProfileId: 'basic-rack::bay-0::12u',
+      authoredRequiredU: 4,
+      referenceBayCapacityU: 12,
+      referenceBayIndex: 0,
       orientation,
-      representations: representations(`server-basic-rack-${orientation}`, [128, 64]),
+      referenceOccupiedBounds1x: { x: -20, y: -12, width: 40, height: 24 },
+      imageOffsetFromOccupiedBounds1x: [-2, -2] as const,
+      representations: representations(`server-basic-rack-${orientation}`, [48, 32]),
     })),
   };
   const animations = [
@@ -265,7 +272,7 @@ function makePackage(): VisualProductionPackage {
     { direction: 'right' as const, state: 'work' as const, frames: [16, 17, 18, 19, 20, 21, 22, 23], fps: 8 as const, repeat: -1 as const },
   ];
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     packageRevision: 'visual-production-r01',
     status: 'first-pass-integrated',
     authoritySha256: '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928',

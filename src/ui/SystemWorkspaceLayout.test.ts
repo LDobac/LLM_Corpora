@@ -65,38 +65,34 @@ describe('system workspace content layout', () => {
     }
   });
 
-  it('puts contract candidates directly after equipment purchases without a selected-equipment row', () => {
+  it('puts contract candidates before equipment purchases without a selected-equipment row', () => {
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: 2,
       purchasableItemCount: 3,
       columnCount: 1,
     });
 
-    expect(layout.purchaseTitle).toBe(0);
-    expect(layout.purchaseCardsTop).toBe(30);
+    expect(layout.facilityTitle).toBe(0);
+    expect(layout.facilityCardsTop).toBe(30);
     expect(layout).not.toHaveProperty('selectedCardTop');
-    expect(layout.facilityTitle).toBe(layout.purchaseCardsTop + 2 * 82 + 66 + 12);
-    expect(layout.facilityCardsTop).toBe(layout.facilityTitle + 30);
+    expect(layout.purchaseTitle).toBe(
+      layout.facilityCardsTop + FACILITY_CONTRACT_CARD_LAYOUT.rowPitch + FACILITY_CONTRACT_CARD_LAYOUT.cardHeight + 12,
+    );
+    expect(layout.purchaseCardsTop).toBe(layout.purchaseTitle + 30);
   });
 
-  it('keeps the last contract action reachable in a dense facility workspace', () => {
+  it('keeps the last equipment purchase reachable in a dense facility workspace', () => {
     const columnCount = getResponsiveWorkspaceColumnCount(640, 3, FACILITY_WORKSPACE_MIN_COLUMN_WIDTH);
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: 6,
       purchasableItemCount: 12,
       columnCount,
     });
-    const lastRowTop = layout.facilityCardsTop
-      + (Math.ceil(6 / columnCount) - 1) * FACILITY_CONTRACT_CARD_LAYOUT.rowPitch;
-    const lastRowBottom = lastRowTop + FACILITY_CONTRACT_CARD_LAYOUT.cardHeight;
-    const lastDetailsBottom = lastRowTop
-      + FACILITY_CONTRACT_CARD_LAYOUT.detailsTopInset
-      + FACILITY_CONTRACT_CARD_LAYOUT.detailsHeight;
+    const lastRowTop = layout.purchaseCardsTop
+      + (Math.ceil(12 / columnCount) - 1) * 82;
+    const lastRowBottom = lastRowTop + 66;
 
     expect(bottomAtMaximumScroll(layout.contentHeight, lastRowBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
-    expect(bottomAtMaximumScroll(layout.contentHeight, lastDetailsBottom)).toBeLessThanOrEqual(
-      MANAGEMENT_VIEWPORT_BOTTOM - FACILITY_CONTRACT_CARD_LAYOUT.bottomInset,
-    );
   });
 
   it('contains a three-line contract detail block inside each facility card', () => {
@@ -108,7 +104,7 @@ describe('system workspace content layout', () => {
     expect(FACILITY_CONTRACT_CARD_LAYOUT.rowPitch - FACILITY_CONTRACT_CARD_LAYOUT.cardHeight).toBe(16);
   });
 
-  it('flows directly from equipment to contract candidates without management sections', () => {
+  it('flows directly from contract candidates to equipment without management sections', () => {
     const layout = createFacilityWorkspaceLayout({
       facilityTemplateCount: 2,
       purchasableItemCount: 1,
@@ -118,7 +114,9 @@ describe('system workspace content layout', () => {
     expect(layout).not.toHaveProperty('operatingTitle');
     expect(layout).not.toHaveProperty('operatingCardsTop');
     expect(layout).not.toHaveProperty('selectedCardTop');
-    expect(layout.facilityTitle).toBe(layout.purchaseCardsTop + 66 + 12);
+    expect(layout.purchaseTitle).toBe(
+      layout.facilityCardsTop + FACILITY_CONTRACT_CARD_LAYOUT.rowPitch + FACILITY_CONTRACT_CARD_LAYOUT.cardHeight + 12,
+    );
   });
 
   it('uses one readable card column for facility and promotion content at half-screen width', () => {

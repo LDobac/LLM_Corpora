@@ -8,12 +8,18 @@ common-look material/light family.  ImageGen is intentionally not involved.
 from __future__ import annotations
 
 import hashlib
+import binascii
 import json
 import math
 import os
+import statistics
+import struct
 import sys
+import tempfile
 import time
+import zlib
 from array import array
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -47,6 +53,7 @@ SOURCE_BASIS_1X = ((32, -16), (-32, -16))
 RUNTIME_BASIS_1X = ((32, 16), (-32, 16))
 CAMERA_DIRECTION = Vector((-1.0, -1.0, 0.816496580927726)).normalized()
 TILE_PIXEL_DENOMINATOR = 32.0 * math.sqrt(2.0)
+VERTICAL_PIXELS_PER_WORLD_1X = TILE_PIXEL_DENOMINATOR * math.cos(math.radians(30.0))
 CHARACTER_STANDING_HEIGHT_WORLD = 80.0 / ((128.0 / (128.0 / TILE_PIXEL_DENOMINATOR)) * math.cos(math.radians(30.0)))
 
 FACILITIES: tuple[dict[str, Any], ...] = (
@@ -72,18 +79,114 @@ RACK_BAY_COUNTS = {
     "high-density-rack": 2,
 }
 RACK_BODY_CANVAS_1X = (256, 205)
-SERVER_FACEPLATE_CANVAS_1X = (128, 64)
+SERVER_FACEPLATE_ALPHA_THRESHOLD = 0.05
+SERVER_FACEPLATE_CROP_ALPHA_THRESHOLD = 0.001
+SERVER_FACEPLATE_CROP_PADDING_1X = 1
+SERVER_FACEPLATE_STRUCTURE_ROLE = "server-faceplate-component"
+SERVER_FACEPLATE_STRICT_LED_GREEN_MIN = 0.12
+SERVER_FACEPLATE_STRICT_LED_BLUE_MIN = 0.18
+SERVER_FACEPLATE_STRICT_LED_GREEN_DELTA_MIN = 0.10
+SERVER_FACEPLATE_STRICT_LED_BLUE_DELTA_MIN = 0.16
+SERVER_FACEPLATE_STRICT_LED_SOURCE_RED_TO_GREEN_MAX = 0.45
+SERVER_FACEPLATE_STRICT_LED_RED_TO_GREEN_MAX = 0.20
+SERVER_FACEPLATE_STRICT_LED_MAX_VISIBLE_FRACTION = 0.03
+SERVER_FACEPLATE_STRICT_LED_MAX_LOGICAL_SPAN = 6
+SERVER_FACEPLATE_STRICT_LED_COMPONENT_RADIUS_PER_SCALE = 1
+SERVER_FACEPLATE_STRICT_LED_TINY_MAX_COMPONENTS = 1
+SERVER_FACEPLATE_STRICT_LED_TINY_MAX_PIXELS_PER_SCALE_SQUARED = 4
+SERVER_FACEPLATE_STRICT_LED_TINY_MAX_LOGICAL_WIDTH = 2
+SERVER_FACEPLATE_STRICT_LED_TINY_MAX_LOGICAL_HEIGHT = 2
+SERVER_FACEPLATE_SEMANTIC_LED_MAX_TARGET_PIXELS = 2
+SERVER_FACEPLATE_SEMANTIC_NEUTRAL_RED_TO_GREEN_MIN = 0.50
+SERVER_FACEPLATE_SEMANTIC_NEUTRALIZATION_METHOD = (
+    "linear-luma-preserving-chroma-neutralization-v1"
+)
+SERVER_FACEPLATE_DOWNSAMPLE_METHOD = (
+    "raw-rgba8-srgb-linear-premultiplied-box-with-semantic-cyan-preservation-v2"
+)
+SERVER_FACEPLATE_NATIVE_ONE_X_READABILITY_METHOD = (
+    "native-1x-midtone-horizontal-equipment-v1"
+)
+SERVER_FACEPLATE_READABLE_MEDIAN_LUMA_MIN = 32.0
+SERVER_FACEPLATE_MIDTONE_LUMA_MIN = 30.0
+SERVER_FACEPLATE_MIDTONE_VISIBLE_FRACTION_MIN = 0.50
+SERVER_FACEPLATE_DEEP_SHADOW_LUMA_MAX = 20.0
+SERVER_FACEPLATE_DEEP_SHADOW_VISIBLE_FRACTION_MAX = 0.25
+SERVER_FACEPLATE_READABLE_ROW_MIN_WIDTH_FRACTION = 2.0 / 3.0
+SERVER_FACEPLATE_HORIZONTAL_BAND_PROMINENCE_LUMA = 6.0
+SERVER_FACEPLATE_HORIZONTAL_BAND_MIN_ROWS = 2
+SERVER_FACEPLATE_STRONG_BOUNDARY_DELTA_LUMA = 8.0
+SERVER_FACEPLATE_HORIZONTAL_BAND_COUNT_MIN = 2
+SERVER_FACEPLATE_STRONG_BOUNDARY_COUNT_MIN = 2
+OBSOLETE_GENERIC_FACEPLATE_SUFFIXES = (
+    "faceplate_1x.png",
+    "faceplate_2x.png",
+    "faceplate_o090_1x.png",
+    "faceplate_o090_2x.png",
+)
+
+COMPACT_RACK_METADATA_PATHS = {
+    orientation: REPO_ROOT / "public" / "assets" / "runtime" / "equipment" / "compact-rack"
+    / "c3-b-r02p01" / f"equipment_compact-rack_{orientation}_c3-b-r02p01.metadata.json"
+    for orientation in PLACEABLE_ORIENTATIONS
+}
+
+# Rack profile geometry is the same geometry that defines each physical mount
+# bay.  Compact rack lives in its accepted layered package, so its world-space
+# cavity is reconstructed from that package's exact projected bay dimensions.
+RACK_PROFILES: dict[str, dict[str, Any]] = {
+    "compact-rack": {
+        "capacityU": 6,
+        "footprint": (1, 1),
+        "center": (0.0, 0.0),
+        "cavityWidth": 0.542,
+        "cavityDepth": 0.018,
+        "cavityBottom": 0.27,
+        "cavityHeight": 1.360,
+        "frontY": 0.30,
+    },
+    "basic-rack": {
+        "capacityU": 12,
+        "footprint": (2, 1),
+        "center": (0.0, 0.0),
+        "cavityWidth": 1.52,
+        "cavityDepth": 0.018,
+        "cavityBottom": 0.27,
+        "cavityHeight": 1.42,
+        "frontY": 0.36,
+    },
+    "expansion-rack": {
+        "capacityU": 36,
+        "footprint": (2, 2),
+        "center": (0.0, -0.28),
+        "cavityWidth": 1.56,
+        "cavityDepth": 0.018,
+        "cavityBottom": 0.27,
+        "cavityHeight": 1.52,
+        "frontY": 0.15,
+    },
+    "high-density-rack": {
+        "capacityU": 30,
+        "footprint": (2, 2),
+        "center": (-0.43, -0.30),
+        "cavityWidth": 0.60,
+        "cavityDepth": 0.018,
+        "cavityBottom": 0.27,
+        "cavityHeight": 1.66,
+        "frontY": 0.15,
+    },
+}
 
 SERVERS: tuple[dict[str, Any], ...] = (
-    {"visualKey": "efficient-server", "family": "efficient", "grade": 1},
-    {"visualKey": "basic-server", "family": "balanced", "grade": 1},
-    {"visualKey": "compute-server", "family": "compute", "grade": 1},
-    {"visualKey": "efficient-server-v2", "family": "efficient", "grade": 2},
-    {"visualKey": "efficient-server-v3", "family": "efficient", "grade": 3},
-    {"visualKey": "balanced-server-v2", "family": "balanced", "grade": 2},
-    {"visualKey": "balanced-server-v3", "family": "balanced", "grade": 3},
-    {"visualKey": "compute-server-v2", "family": "compute", "grade": 2},
-    {"visualKey": "compute-server-v3", "family": "compute", "grade": 3},
+    {"visualKey": "efficient-server", "family": "efficient", "grade": 1, "requiredU": 2},
+    {"visualKey": "basic-server", "family": "balanced", "grade": 1, "requiredU": 4},
+    {"visualKey": "compute-server", "family": "compute", "grade": 1, "requiredU": 6},
+    {"visualKey": "efficient-server-v2", "family": "efficient", "grade": 2, "requiredU": 4},
+    {"visualKey": "efficient-server-v3", "family": "efficient", "grade": 3, "requiredU": 8},
+    {"visualKey": "balanced-server-v2", "family": "balanced", "grade": 2, "requiredU": 8},
+    {"visualKey": "balanced-server-v3", "family": "balanced", "grade": 3, "requiredU": 16},
+    {"visualKey": "compute-server-v2", "family": "compute", "grade": 2, "requiredU": 12},
+    {"visualKey": "compute-server-v3", "family": "compute", "grade": 3, "requiredU": 24},
 )
 
 DIRECTIONS = (
@@ -206,6 +309,256 @@ def downsample_rgba(source_path: Path, target_path: Path, factor: int = 2) -> No
     bpy.data.images.remove(source)
 
 
+def server_faceplate_cyan_strength(
+    red: float,
+    green: float,
+    blue: float,
+    alpha: float,
+) -> float | None:
+    """Return a semantic status-light score for a sufficiently visible sample."""
+
+    if (
+        alpha <= SERVER_FACEPLATE_ALPHA_THRESHOLD
+        or green < SERVER_FACEPLATE_STRICT_LED_GREEN_MIN
+        or blue < SERVER_FACEPLATE_STRICT_LED_BLUE_MIN
+        or green - red < SERVER_FACEPLATE_STRICT_LED_GREEN_DELTA_MIN
+        or blue - red < SERVER_FACEPLATE_STRICT_LED_BLUE_DELTA_MIN
+        or red > green * SERVER_FACEPLATE_STRICT_LED_SOURCE_RED_TO_GREEN_MAX
+    ):
+        return None
+    return alpha * ((green - red) + (blue - red))
+
+
+def downsample_server_faceplate_rgba(
+    source_path: Path,
+    target_path: Path,
+    factor: int = 2,
+) -> dict[str, Any]:
+    """Downsample a native faceplate while retaining its one shared status light.
+
+    Alpha and ordinary color use the same premultiplied box filter as every
+    other production asset.  If a 2x sampling box contains a sufficiently
+    visible high-chroma cyan source sample, its strongest cyan chroma and the
+    block's maximum source alpha are retained.  The selected sample's red
+    channel is capped relative to its own green channel before canonical PNG
+    encoding so the encoded 1x texel remains cyan.  This semantic mip/detail
+    rule is derived entirely from rendered source pixels; it does not paint
+    synthetic pixels.
+    """
+
+    width, height, source_pixels = load_png_rgba8_bytes(source_path)
+    if factor != 2 or width % factor or height % factor:
+        raise RuntimeError(
+            f"Faceplate semantic downsample requires an even 2x source: {source_path} "
+            f"({width}x{height}, factor={factor})"
+        )
+    target_width, target_height = width // factor, height // factor
+    target_pixels = array("f", [0.0]) * (target_width * target_height * 4)
+    semantic_candidates: list[
+        tuple[float, int, int, int, float, float, float, float]
+    ] = []
+    for target_top_y in range(target_height):
+        for target_x in range(target_width):
+            alpha_sum = 0.0
+            maximum_alpha = 0.0
+            premultiplied = [0.0, 0.0, 0.0]
+            strongest_cyan: tuple[float, float, float, float] | None = None
+            for offset_y in range(factor):
+                source_top_y = target_top_y * factor + offset_y
+                for offset_x in range(factor):
+                    source_x = target_x * factor + offset_x
+                    index = (source_top_y * width + source_x) * 4
+                    red_byte, green_byte, blue_byte, alpha_byte = source_pixels[index:index + 4]
+                    red = srgb_byte_to_linear(red_byte)
+                    green = srgb_byte_to_linear(green_byte)
+                    blue = srgb_byte_to_linear(blue_byte)
+                    alpha = alpha_byte / 255.0
+                    alpha_sum += alpha
+                    maximum_alpha = max(maximum_alpha, alpha)
+                    premultiplied[0] += red * alpha
+                    premultiplied[1] += green * alpha
+                    premultiplied[2] += blue * alpha
+                    cyan_strength = server_faceplate_cyan_strength(red, green, blue, alpha)
+                    if cyan_strength is not None and (
+                        strongest_cyan is None or cyan_strength > strongest_cyan[0]
+                    ):
+                        strongest_cyan = (cyan_strength, red, green, blue)
+            target_y = target_height - 1 - target_top_y
+            output_index = (target_y * target_width + target_x) * 4
+            target_pixels[output_index + 3] = alpha_sum / (factor * factor)
+            if alpha_sum > 1e-8:
+                target_pixels[output_index] = premultiplied[0] / alpha_sum
+                target_pixels[output_index + 1] = premultiplied[1] / alpha_sum
+                target_pixels[output_index + 2] = premultiplied[2] / alpha_sum
+            if strongest_cyan is not None:
+                semantic_candidates.append(
+                    (
+                        strongest_cyan[0],
+                        target_x,
+                        target_top_y,
+                        output_index,
+                        maximum_alpha,
+                        strongest_cyan[1],
+                        strongest_cyan[2],
+                        strongest_cyan[3],
+                    )
+                )
+
+    # Preserve only the strongest connected one- or two-pixel target mark.  A
+    # larger physical source face gives every 2x rack camera enough real LED
+    # samples, while this mip rule prevents that source footprint from turning
+    # into a conspicuous cyan patch at gameplay-native 1x.
+    retained_candidates: list[
+        tuple[float, int, int, int, float, float, float, float]
+    ] = []
+    if semantic_candidates:
+        ordered_candidates = sorted(
+            semantic_candidates,
+            key=lambda candidate: candidate[0],
+            reverse=True,
+        )
+        retained_candidates.append(ordered_candidates[0])
+        seed_x = ordered_candidates[0][1]
+        seed_y = ordered_candidates[0][2]
+        adjacent_candidates = [
+            candidate
+            for candidate in ordered_candidates[1:]
+            if abs(candidate[1] - seed_x) <= 1
+            and abs(candidate[2] - seed_y) <= 1
+        ]
+        retained_candidates.extend(
+            adjacent_candidates[
+                : SERVER_FACEPLATE_SEMANTIC_LED_MAX_TARGET_PIXELS - 1
+            ]
+        )
+    retained_output_indices = {
+        candidate[3]
+        for candidate in retained_candidates
+    }
+    neutralized_blocks = 0
+    for candidate in semantic_candidates:
+        output_index = candidate[3]
+        if output_index in retained_output_indices:
+            continue
+        red = target_pixels[output_index]
+        green = target_pixels[output_index + 1]
+        blue = target_pixels[output_index + 2]
+        alpha = target_pixels[output_index + 3]
+        if server_faceplate_cyan_strength(red, green, blue, alpha) is None:
+            continue
+        # Interpolate toward the pixel's own linear-light luma until its
+        # red/green ratio is just outside the strict LED predicate.  Blending
+        # toward a same-luma gray preserves luminance and alpha exactly while
+        # preventing non-retained source-edge blocks from becoming extra LEDs.
+        luma = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        ratio = SERVER_FACEPLATE_SEMANTIC_NEUTRAL_RED_TO_GREEN_MIN
+        denominator = (luma - red) - ratio * (luma - green)
+        interpolation = (
+            (ratio * green - red) / denominator
+            if denominator > 1e-8
+            else 1.0
+        )
+        interpolation = min(1.0, max(0.0, interpolation))
+        target_pixels[output_index] = red + (luma - red) * interpolation
+        target_pixels[output_index + 1] = (
+            green + (luma - green) * interpolation
+        )
+        target_pixels[output_index + 2] = blue + (luma - blue) * interpolation
+        neutralized_blocks += 1
+
+    for (
+        _strength,
+        _target_x,
+        _target_top_y,
+        output_index,
+        maximum_alpha,
+        red,
+        green,
+        blue,
+    ) in retained_candidates:
+        target_pixels[output_index + 3] = maximum_alpha
+        target_pixels[output_index:output_index + 3] = array(
+            "f",
+            (
+                min(
+                    red,
+                    green * SERVER_FACEPLATE_STRICT_LED_RED_TO_GREEN_MAX,
+                ),
+                green,
+                blue,
+            ),
+        )
+    write_png_rgba8(target_path, target_width, target_height, target_pixels)
+    return {
+        "method": SERVER_FACEPLATE_DOWNSAMPLE_METHOD,
+        "factor": factor,
+        "semanticStrictLedCandidateBlocks": len(semantic_candidates),
+        "semanticStrictLedBlocks": len(retained_candidates),
+        "semanticStrictLedMaxTargetPixels": (
+            SERVER_FACEPLATE_SEMANTIC_LED_MAX_TARGET_PIXELS
+        ),
+        "semanticNeutralizedBlocks": neutralized_blocks,
+        "semanticNonRetainedCandidateMethod": (
+            SERVER_FACEPLATE_SEMANTIC_NEUTRALIZATION_METHOD
+        ),
+        "semanticNonRetainedLinearRedToGreenMin": (
+            SERVER_FACEPLATE_SEMANTIC_NEUTRAL_RED_TO_GREEN_MIN
+        ),
+        "uniformSrgbByteRoundTripExact": all(
+            linear_to_srgb_byte(srgb_byte_to_linear(value)) == value
+            for value in range(256)
+        ),
+        "semanticSourcePredicate": {
+            "alphaMinExclusive": SERVER_FACEPLATE_ALPHA_THRESHOLD,
+            "linearGreenMin": SERVER_FACEPLATE_STRICT_LED_GREEN_MIN,
+            "linearBlueMin": SERVER_FACEPLATE_STRICT_LED_BLUE_MIN,
+            "linearGreenMinusRedMin": SERVER_FACEPLATE_STRICT_LED_GREEN_DELTA_MIN,
+            "linearBlueMinusRedMin": SERVER_FACEPLATE_STRICT_LED_BLUE_DELTA_MIN,
+            "linearRedToGreenMaxInclusive": (
+                SERVER_FACEPLATE_STRICT_LED_SOURCE_RED_TO_GREEN_MAX
+            ),
+        },
+    }
+
+
+def crop_rgba_png(
+    source_path: Path,
+    target_path: Path,
+    rect_top_left: tuple[int, int, int, int],
+) -> None:
+    """Crop an RGBA PNG using the runtime top-left pixel convention."""
+
+    source = bpy.data.images.load(str(source_path), check_existing=False)
+    try:
+        source_width, source_height = source.size
+        source_pixels = array("f", [0.0]) * (source_width * source_height * 4)
+        source.pixels.foreach_get(source_pixels)
+    finally:
+        bpy.data.images.remove(source)
+    left, top, width, height = rect_top_left
+    if (
+        left < 0
+        or top < 0
+        or width <= 0
+        or height <= 0
+        or left + width > source_width
+        or top + height > source_height
+    ):
+        raise RuntimeError(
+            f"Invalid crop {rect_top_left} for {source_path} ({source_width}x{source_height})"
+        )
+    target_pixels = array("f", [0.0]) * (width * height * 4)
+    source_bottom = source_height - top - height
+    for target_y in range(height):
+        source_y = source_bottom + target_y
+        source_offset = (source_y * source_width + left) * 4
+        target_offset = target_y * width * 4
+        target_pixels[target_offset:target_offset + width * 4] = source_pixels[
+            source_offset:source_offset + width * 4
+        ]
+    write_png_rgba8(target_path, width, height, target_pixels)
+
+
 def srgb_hex_to_linear(value: str, alpha: float = 1.0) -> tuple[float, float, float, float]:
     channels = [int(value[index:index + 2], 16) / 255.0 for index in (1, 3, 5)]
     linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
@@ -311,10 +664,73 @@ def material_palette() -> dict[str, bpy.types.Material]:
         "graphite": make_material("R02C01_Molded_Graphite", "#0D141C", 0.62, 0.22),
         "blue": make_material("R02C01_Steel_Blue", "#28465D", 0.62, 0.24),
         "aluminum": make_material("R02C01_Anodized_Aluminum", "#6C8290", 0.50, 0.34, 0.18),
+        # Installed faceplates are judged at the native game scale.  A solid
+        # midtone blue-slate hierarchy keeps the chassis distinct from the
+        # empty blue cavity while the accepted foreground rails stay brighter.
+        "faceplate_shell": make_material(
+            "R01_Faceplate_Midtone_Blue_Slate",
+            "#5B6A72",
+            0.90,
+            0.06,
+        ),
+        "faceplate_recess": make_material(
+            "R01_Faceplate_Vent_Recess",
+            "#161B1E",
+            0.98,
+            0.02,
+        ),
+        "faceplate_rail": make_material(
+            "R01_Faceplate_Horizontal_Edge",
+            "#90999E",
+            0.82,
+            0.10,
+        ),
+        "faceplate_shelf": make_material(
+            "R01_Faceplate_Desaturated_Slate_Shelf",
+            "#6F7D84",
+            0.86,
+            0.08,
+        ),
+        "faceplate_tab": make_material(
+            "R01_Faceplate_Medium_Slate_Tab",
+            "#969FA4",
+            0.82,
+            0.10,
+        ),
+        "faceplate_screw": make_material(
+            "R01_Faceplate_Neutral_Screw",
+            "#A5ABAE",
+            0.78,
+            0.12,
+        ),
+        "faceplate_control": make_material(
+            "R01_Faceplate_Control_Strip",
+            "#7D898F",
+            0.88,
+            0.06,
+        ),
+        "faceplate_vent": make_material(
+            "R01_Faceplate_Vent_Slot",
+            "#20282D",
+            0.98,
+            0.02,
+        ),
         "concrete": make_material("R02C01_Concrete_Resin", "#69757D", 0.88, 0.18),
         "glass": make_material("R02C01_Frosted_Glass", "#2E4858", 0.68, 0.20),
         "cyan": make_material("R01_Status_Cyan", "#62D5E8", 0.46, 0.24, 0.0, 2.2),
         "cyan_dim": make_material("R01_Status_Cyan_Dim", "#2D8795", 0.58, 0.22, 0.0, 0.9),
+        # The installed faceplate indicator is rendered into very small native
+        # rack-profile PNGs.  A dedicated lower-red cyan keeps that one shared
+        # control light chromatically legible after AgX and 2x-to-1x filtering,
+        # without changing the common cyan used by thumbnails and equipment.
+        "faceplate_cyan": make_material(
+            "R01_Faceplate_Status_Cyan",
+            "#00B8D4",
+            0.42,
+            0.18,
+            0.0,
+            0.8,
+        ),
         "skin": make_material("Character_C_Skin", "#B78370", 0.78, 0.20),
         "hair": make_material("Character_C_Hair", "#192631", 0.82, 0.18),
         "jacket": make_material("Character_C_Jacket", "#314F63", 0.76, 0.22),
@@ -547,6 +963,69 @@ def render_pair(
     downsample_rgba(two_x, one_x, factor=2)
 
 
+def render_server_faceplate_profile_pair(
+    scene: bpy.types.Scene,
+    collection: bpy.types.Collection,
+    render_collections: list[bpy.types.Collection],
+    target: tuple[float, float, float],
+    one_x: Path,
+    two_x: Path,
+    preserve_status_mip: bool = True,
+) -> dict[str, Any]:
+    """Render a rack-projected profile and crop the 1x/2x pair identically.
+
+    The full common-camera canvas is only an authoring intermediate.  Runtime
+    receives a tight native image plus a logical 1x offset; no destination
+    stretch or nonuniform scale is involved.
+    """
+
+    hide_all(render_collections, collection)
+    configure_camera(scene, scene.camera, RACK_BODY_CANVAS_1X, target)
+    full_two_x = two_x.with_name(f".{two_x.stem}.{os.getpid()}.full{two_x.suffix}")
+    full_one_x = one_x.with_name(f".{one_x.stem}.{os.getpid()}.full{one_x.suffix}")
+    try:
+        scene.render.filepath = str(full_two_x)
+        bpy.ops.render.render(write_still=True)
+        normalization_record = normalize_faceplate_rgba8_png(full_two_x)
+        if preserve_status_mip:
+            downsample_record = downsample_server_faceplate_rgba(
+                full_two_x,
+                full_one_x,
+                factor=2,
+            )
+        else:
+            # Visual prototypes must expose the physical render as-is.  They
+            # deliberately bypass the package's semantic status-light mip so
+            # silhouette and detail size can be judged without pixel rescue.
+            downsample_record = downsample_faceplate_rgba8_srgb_linear(
+                full_two_x,
+                full_one_x,
+                factor=2,
+            )
+        visible = alpha_visible_bounds_1x(full_one_x, SERVER_FACEPLATE_CROP_ALPHA_THRESHOLD)
+        padding = SERVER_FACEPLATE_CROP_PADDING_1X
+        left = max(0, visible["x"] - padding)
+        top = max(0, visible["y"] - padding)
+        right = min(RACK_BODY_CANVAS_1X[0], visible["x"] + visible["width"] + padding)
+        bottom = min(RACK_BODY_CANVAS_1X[1], visible["y"] + visible["height"] + padding)
+        crop_1x = (left, top, right - left, bottom - top)
+        crop_2x = tuple(value * 2 for value in crop_1x)
+        crop_rgba8_png_bytes(full_one_x, one_x, crop_1x)
+        crop_rgba8_png_bytes(full_two_x, two_x, crop_2x)
+    finally:
+        full_one_x.unlink(missing_ok=True)
+        full_two_x.unlink(missing_ok=True)
+    return {
+        "cropRect1x": {"x": left, "y": top, "width": right - left, "height": bottom - top},
+        "dimensions1x": [right - left, bottom - top],
+        "colorPipeline": {
+            "normalization": normalization_record,
+            "downsample": downsample_record,
+            "cropMethod": "raw-rgba8-byte-preserving-v1",
+        },
+    }
+
+
 def representation(
     stable_asset_id: str,
     resolution: str,
@@ -581,9 +1060,15 @@ def rack_foreground_asset_paths(visual_key: str, orientation: str) -> tuple[Path
     return asset_paths("equipment", f"{visual_key}_foreground{orientation_segment}")
 
 
-def server_faceplate_asset_paths(visual_key: str, orientation: str) -> tuple[Path, Path]:
-    orientation_segment = "" if orientation == "o000" else f"_{orientation}"
-    return asset_paths("server", f"{visual_key}_faceplate{orientation_segment}")
+def server_faceplate_profile_asset_paths(
+    visual_key: str,
+    rack_visual_key: str,
+    orientation: str,
+) -> tuple[Path, Path]:
+    return asset_paths(
+        "server",
+        f"{visual_key}_faceplate_{rack_visual_key}_{orientation}",
+    )
 
 
 def build_facility(
@@ -1171,137 +1656,387 @@ def build_server(scene: bpy.types.Scene, definition: dict[str, Any], palette: di
     return collection
 
 
-def build_server_faceplate(
+def mark_server_faceplate_component(
+    obj: bpy.types.Object,
+    role: str,
+) -> bpy.types.Object:
+    obj[SERVER_FACEPLATE_STRUCTURE_ROLE] = role
+    return obj
+
+
+def compatible_rack_visual_keys(definition: dict[str, Any]) -> tuple[str, ...]:
+    return tuple(
+        rack_visual_key
+        for rack_visual_key, rack_profile in RACK_PROFILES.items()
+        if definition["requiredU"] <= rack_profile["capacityU"]
+    )
+
+
+def build_server_faceplate_profile(
     scene: bpy.types.Scene,
     definition: dict[str, Any],
+    rack_visual_key: str,
     palette: dict[str, bpy.types.Material],
 ) -> bpy.types.Collection:
-    """Build a shallow, perforated server front with transparent open regions."""
+    """Build one coherent server chassis at the rack profile's physical U size."""
 
     visual_key = definition["visualKey"]
     family = definition["family"]
     grade = definition["grade"]
-    collection = make_collection(scene, f"SERVER_FACEPLATE_{visual_key.upper().replace('-', '_')}")
-    root = bpy.data.objects.new(f"ServerFaceplate_{visual_key}_Root", None)
+    required_u = definition["requiredU"]
+    rack_profile = RACK_PROFILES[rack_visual_key]
+    capacity_u = rack_profile["capacityU"]
+    profile_token = f"{visual_key}_{rack_visual_key}".upper().replace("-", "_")
+    collection = make_collection(scene, f"SERVER_FACEPLATE_PROFILE_{profile_token}")
+    root = bpy.data.objects.new(f"ServerFaceplateProfile_{visual_key}_{rack_visual_key}_Root", None)
     collection.objects.link(root)
+    footprint = rack_profile["footprint"]
+    footprint_center = ((footprint[0] - 1) / 2.0, (footprint[1] - 1) / 2.0)
+    root.location = logical_grid_to_source_world((footprint_center[0], footprint_center[1], 0.0))
+    root.rotation_euler[2] = math.radians(90.0)
+    root.scale.x = -1.0
     root["visual_key"] = visual_key
-    root["stable_asset_id"] = f"server/{visual_key}/rack-faceplate"
+    root["rack_visual_key"] = rack_visual_key
+    root["stable_asset_id"] = f"server/{visual_key}/rack-faceplate-profile/{rack_visual_key}"
     root["rack_layer_role"] = "server-faceplate"
     root["orientation"] = "o000"
-    root.scale.x = -1.0
+    root["presentation"] = "rack-projected-tight-native-single-chassis"
+    root["authored_required_u"] = required_u
+    root["reference_bay_capacity_u"] = capacity_u
+    root["reference_bay_index"] = 0
+    root["mount_profile_id"] = f"{rack_visual_key}::bay-0::{capacity_u}u"
+    root["topology_contract"] = "one-shell-two-ears-one-control-two-handles-one-to-three-fields"
 
-    front_y = 0.055
-    full_width = 1.82
-    full_height = 0.34
-    rail_depth = 0.11
-    face_material = palette["blue"] if family == "efficient" else palette["steel"]
+    cx, _cy = rack_profile["center"]
+    cavity_width = rack_profile["cavityWidth"]
+    occupied_height = rack_profile["cavityHeight"] * required_u / capacity_u
+    authored_bottom = rack_profile["cavityBottom"]
+    authored_top = authored_bottom + occupied_height
+    maximum_front_depth = 0.024
+    # Keep the facade's projected width native to the bay after accounting for
+    # the slightly deeper mounting ears.  For U intervals tall enough to carry
+    # the fixed isometric planar span, also fit the projected height inside the
+    # runtime occupied rectangle without any image scaling.
+    facade_width = (
+        cavity_width
+        - (maximum_front_depth - rack_profile["cavityDepth"])
+        - 0.018
+    )
+    full_bay_height_1x = (
+        16.0 * (cavity_width + rack_profile["cavityDepth"])
+        + VERTICAL_PIXELS_PER_WORLD_1X * rack_profile["cavityHeight"]
+    )
+    target_occupied_height_1x = full_bay_height_1x * required_u / capacity_u
+    planar_height_1x = 16.0 * (facade_width + maximum_front_depth)
+    fitted_world_height = max(
+        0.025,
+        (target_occupied_height_1x - planar_height_1x - 1.0) / VERTICAL_PIXELS_PER_WORLD_1X,
+    )
+    chassis_height = min(occupied_height * 0.98, fitted_world_height)
+    center_z = authored_bottom + occupied_height / 2.0
+    front_y = rack_profile["frontY"] - 0.004
+    ear_width = max(0.018, min(0.040, facade_width * 0.045))
+    chassis_width = facade_width - ear_width * 1.55
 
-    # Thin perimeter rails and ears imply a physical 1U chassis without a
-    # canvas-filling opaque plate.
-    for rail_name, z in (("Top", full_height - 0.035), ("Bottom", 0.035)):
-        add_box(
-            collection,
-            f"{visual_key}_Faceplate{rail_name}Rail",
-            (0.0, front_y, z),
-            (full_width - 0.20, rail_depth, 0.052),
-            palette["aluminum"],
-            0.006,
-            root,
-        )
-    for side, x in (("Left", -full_width / 2.0 + 0.055), ("Right", full_width / 2.0 - 0.055)):
-        add_box(
-            collection,
-            f"{visual_key}_Faceplate{side}Ear",
-            (x, front_y, full_height / 2.0),
-            (0.11, rail_depth + 0.025, full_height - 0.025),
-            face_material,
-            0.008,
-            root,
-        )
-        for fastener_index, z in enumerate((0.09, full_height - 0.09)):
-            add_box(
-                collection,
-                f"{visual_key}_{side}Fastener_{fastener_index}",
-                (x, front_y + 0.075, z),
-                (0.026, 0.014, 0.026),
-                palette["cyan_dim"],
-                0.003,
-                root,
-            )
-
-    control_on_left = family != "compute"
-    control_x = -0.69 if control_on_left else 0.69
-    add_box(
+    # The authored 4U envelope remains physically occupied, but this nearly
+    # black, shallow backplate merges with the rack cavity instead of reading
+    # as a portrait-oriented door panel.
+    shell = add_box(
         collection,
-        f"{visual_key}_ControlIsland",
-        (control_x, front_y + 0.016, full_height / 2.0),
-        (0.22 + grade * 0.025, rail_depth, 0.20),
-        palette["graphite"],
-        0.007,
+        f"{visual_key}_{rack_visual_key}_OuterChassisShell",
+        (cx, front_y, center_z),
+        (chassis_width, 0.010, chassis_height),
+        palette["faceplate_shell"],
+        0.0,
         root,
     )
-    led_count = grade + (2 if family == "compute" else 1)
-    for led_index in range(led_count):
+    mark_server_faceplate_component(shell, "outer-chassis-shell")
+    chassis_edge_height = min(
+        max(0.016, chassis_height * 0.045),
+        chassis_height * 0.25,
+    )
+    for vertical, z in (
+        (
+            "Top",
+            center_z + chassis_height / 2.0 - chassis_edge_height / 2.0,
+        ),
+        (
+            "Bottom",
+            center_z - chassis_height / 2.0 + chassis_edge_height / 2.0,
+        ),
+    ):
         add_box(
             collection,
-            f"{visual_key}_FaceplateLED_{led_index}",
-            (control_x - 0.070 + led_index * 0.050, front_y + 0.084, 0.22),
-            (0.024, 0.012, 0.024),
-            palette["cyan"] if led_index == 0 else palette["cyan_dim"],
-            0.003,
+            f"{visual_key}_{rack_visual_key}_{vertical}ChassisBoundary",
+            (cx, front_y + 0.012, z),
+            (chassis_width * 0.97, 0.006, chassis_edge_height),
+            palette["faceplate_rail"],
+            min(0.002, chassis_edge_height * 0.08),
             root,
         )
 
-    # Vent blades are individually modelled so the faceplate retains alpha
-    # between them; family and grade alter density without changing the schema.
-    vent_min_x = -0.53 if control_on_left else -0.78
-    vent_max_x = 0.78 if control_on_left else 0.53
-    vent_columns = {"efficient": 7, "balanced": 9, "compute": 11}[family] + grade
-    vent_rows = 2 + (1 if grade >= 3 else 0)
-    vent_step_x = (vent_max_x - vent_min_x) / vent_columns
-    for row in range(vent_rows):
-        z = 0.105 + row * (0.13 / max(1, vent_rows - 1))
-        for column in range(vent_columns):
-            x = vent_min_x + (column + 0.5) * vent_step_x
+    for side, x in (
+        ("Left", cx - facade_width / 2.0 + ear_width / 2.0),
+        ("Right", cx + facade_width / 2.0 - ear_width / 2.0),
+    ):
+        ear = add_box(
+            collection,
+            f"{visual_key}_{rack_visual_key}_{side}MountEar",
+            (x, front_y, center_z),
+            (ear_width, 0.014, chassis_height * 0.96),
+            palette["faceplate_recess"],
+            0.001,
+            root,
+        )
+        mark_server_faceplate_component(ear, "mount-ear")
+        for vertical, z in (
+            ("Upper", center_z + chassis_height * 0.42),
+            ("Lower", center_z - chassis_height * 0.42),
+        ):
             add_box(
                 collection,
-                f"{visual_key}_FaceplateVent_{row}_{column}",
-                (x, front_y + 0.055, z),
-                (max(0.026, vent_step_x * 0.52), 0.018, 0.038),
-                palette["blue"] if (column + row + grade) % 5 == 0 else palette["steel"],
-                0.003,
+                f"{visual_key}_{rack_visual_key}_{side}{vertical}MountScrew",
+                (x, front_y + 0.010, z),
+                (0.010, 0.004, 0.010),
+                palette["faceplate_screw"],
+                0.001,
                 root,
             )
 
-    handle_x = 0.61 if control_on_left else -0.61
-    for z in (0.105, 0.235):
+    # Readable hardware is grouped into three broad horizontal functions within
+    # one continuous midtone chassis: upper vent, middle caddies, and lower
+    # controls.  Strong top/bottom edges keep the 1x result from reading as an
+    # empty recess while avoiding a bright vertical door-like perimeter.
+    shelf_width = chassis_width * 0.88
+    shelf_height = chassis_height * 0.23
+    shelf_z = center_z + chassis_height * 0.015
+    add_box(
+        collection,
+        f"{visual_key}_{rack_visual_key}_HorizontalEquipmentShelf",
+        (cx, front_y + 0.010, shelf_z),
+        (shelf_width, 0.018, shelf_height),
+        palette["faceplate_shelf"],
+        min(0.002, shelf_height * 0.025),
+        root,
+    )
+    shelf_lip_height = max(0.010, min(shelf_height * 0.08, 0.014))
+    for vertical, z in (
+        ("Top", shelf_z + shelf_height / 2.0 - shelf_lip_height / 2.0),
+        ("Bottom", shelf_z - shelf_height / 2.0 + shelf_lip_height / 2.0),
+    ):
         add_box(
             collection,
-            f"{visual_key}_Handle_{z}",
-            (handle_x, front_y + 0.070, z),
-            (0.17, 0.024, 0.035),
-            palette["aluminum"],
-            0.004,
+            f"{visual_key}_{rack_visual_key}_{vertical}ChassisLip",
+            (cx, front_y + 0.020, z),
+            (shelf_width * 0.94, 0.006, shelf_lip_height),
+            palette["faceplate_rail"],
+            0.001,
             root,
         )
+
+    # Two short release tabs share the shelf datum.  They retain the required
+    # handle topology without introducing any vertical pull or perimeter bar.
+    handle_width = max(0.060, facade_width * 0.125)
+    handle_height = max(0.016, min(shelf_height * 0.095, 0.020))
+    lower_band_height = min(
+        max(0.035, chassis_height * 0.15),
+        chassis_height * 0.20,
+    )
+    lower_band_z = center_z - chassis_height * 0.30
+    add_box(
+        collection,
+        f"{visual_key}_{rack_visual_key}_LowerEquipmentBand",
+        (cx, front_y + 0.010, lower_band_z),
+        (shelf_width, 0.018, lower_band_height),
+        palette["faceplate_shelf"],
+        min(0.002, lower_band_height * 0.025),
+        root,
+    )
+    handle_z = lower_band_z
+    for side, x in (
+        ("Left", cx - shelf_width * 0.42),
+        ("Right", cx + shelf_width * 0.42),
+    ):
+        handle = add_box(
+            collection,
+            f"{visual_key}_{rack_visual_key}_{side}SharedHandle",
+            (x, front_y + 0.020, handle_z),
+            (handle_width, 0.006, handle_height),
+            palette["faceplate_tab"],
+            min(0.002, handle_height * 0.12),
+            root,
+        )
+        mark_server_faceplate_component(handle, "shared-handle")
+
+    control_width = max(0.036, chassis_width * 0.10)
+    control_height = max(0.014, min(shelf_height * 0.13, 0.020))
+    control_x = cx + shelf_width * 0.34
+    control = add_box(
+        collection,
+        f"{visual_key}_{rack_visual_key}_SharedControlCluster",
+        (control_x, front_y + 0.020, lower_band_z),
+        (control_width, 0.006, control_height),
+        palette["faceplate_control"],
+        min(0.002, control_height * 0.08),
+        root,
+    )
+    mark_server_faceplate_component(control, "shared-control-cluster")
+    # One physical status lamp only.  Preview renders use the ordinary box mip
+    # so this remains a genuinely tiny localized 1--2 pixel detail.
+    # A sub-pixel face can collapse to three strict samples in some o000 rack
+    # projections.  This remains a tiny localized lamp at 1x, while its native
+    # 2x source footprint is large enough for an independent four-pixel check.
+    # Give the physical source face a stable 2x sampling footprint in every
+    # rack camera.  The semantic mip retains only its strongest one or two 1x
+    # target blocks; this size avoids subpixel/disconnected 2x LEDs.
+    led_width = 0.040
+    led_height = 0.032
+    add_box(
+        collection,
+        f"{visual_key}_{rack_visual_key}_LocalizedCyanIndicator",
+        (control_x + control_width * 0.12, front_y + 0.025, lower_band_z),
+        (led_width, 0.004, led_height),
+        palette["faceplate_cyan"],
+        0.001,
+        root,
+    )
+    add_box(
+        collection,
+        f"{visual_key}_{rack_visual_key}_DarkPowerMark",
+        (control_x - control_width * 0.22, front_y + 0.025, lower_band_z),
+        (0.010, 0.004, 0.010),
+        palette["faceplate_recess"],
+        0.001,
+        root,
+    )
+
+    macro_field_count = min(3, grade)
+    total_field_width = chassis_width * 0.66
+    field_gap = max(0.006, facade_width * 0.012)
+    field_width = (
+        total_field_width - field_gap * (macro_field_count - 1)
+    ) / macro_field_count
+    # Fixed-height details overran the authored interval for the physically
+    # shallow 2U expansion/high-density profiles.  Keep their hierarchy, but
+    # cap them to the fitted chassis height instead of changing placement or U.
+    field_height = min(
+        max(0.070, chassis_height * 0.22),
+        chassis_height * 0.32,
+    )
+    field_left = cx - total_field_width / 2.0
+    field_z = center_z + chassis_height * 0.245
+    for field_index in range(macro_field_count):
+        field_x = field_left + field_width / 2.0 + field_index * (field_width + field_gap)
+        field = add_box(
+            collection,
+            f"{visual_key}_{rack_visual_key}_MacroVentField_{field_index}",
+            (field_x, front_y + 0.020, field_z),
+            (field_width, 0.006, field_height),
+            palette["faceplate_shelf"],
+            min(0.003, field_height * 0.04),
+            root,
+        )
+        mark_server_faceplate_component(field, "macro-vent-service-field")
+        louver_count = 3
+        usable_width = field_width * 0.82
+        usable_height = field_height * 0.64
+        louver_step = usable_height / louver_count
+        for louver_index in range(louver_count):
+            louver_z = (
+                field_z - usable_height / 2.0
+                + louver_step * (louver_index + 0.5)
+            )
+            add_box(
+                collection,
+                f"{visual_key}_{rack_visual_key}_VentLouver_"
+                f"{field_index}_{louver_index}",
+                (field_x, front_y + 0.025, louver_z),
+                (
+                    usable_width,
+                    0.004,
+                    max(0.012, louver_step * 0.28),
+                ),
+                palette["faceplate_vent"],
+                0.001,
+                root,
+            )
+
+    # Three caddies form one horizontal row inside the same equipment shelf.
+    # This is one chassis-level service row, never a repeated per-U stack.
+    caddy_count = 3
+    caddy_row_width = chassis_width * 0.70
+    caddy_gap = max(0.005, facade_width * 0.010)
+    caddy_width = (caddy_row_width - caddy_gap * (caddy_count - 1)) / caddy_count
+    caddy_height = min(
+        max(0.034, chassis_height * 0.11),
+        chassis_height * 0.18,
+    )
+    caddy_center_x = cx - shelf_width * 0.06
+    caddy_left = caddy_center_x - caddy_row_width / 2.0
+    caddy_z = shelf_z
+    for caddy_index in range(caddy_count):
+        caddy_x = caddy_left + caddy_width / 2.0 + caddy_index * (caddy_width + caddy_gap)
+        add_box(
+            collection,
+            f"{visual_key}_{rack_visual_key}_DriveCaddy_{caddy_index}",
+            (caddy_x, front_y + 0.020, caddy_z),
+            (caddy_width, 0.006, caddy_height),
+            palette["faceplate_control"],
+            min(0.002, caddy_height * 0.04),
+            root,
+        )
+        add_box(
+            collection,
+            f"{visual_key}_{rack_visual_key}_DriveCaddyLatch_{caddy_index}",
+            (
+                caddy_x + caddy_width * 0.30,
+                front_y + 0.025,
+                caddy_z,
+            ),
+            (0.012, 0.004, max(0.012, caddy_height * 0.34)),
+            palette["faceplate_tab"],
+            0.001,
+            root,
+        )
+
+    root["outer_chassis_shell_count"] = 1
+    root["mount_ear_count"] = 2
+    root["control_cluster_count"] = 1
+    root["handle_count"] = 2
+    root["macro_field_count"] = macro_field_count
+    root["authored_z_min"] = authored_bottom
+    root["authored_z_max"] = authored_top
     return collection
 
 
-def configure_server_faceplate_orientation(
+def configure_server_faceplate_profile_orientation(
     collection: bpy.types.Collection,
+    rack_visual_key: str,
     orientation: str,
-) -> None:
-    root = next(obj for obj in collection.objects if obj.name.startswith("ServerFaceplate_") and obj.name.endswith("_Root"))
+) -> tuple[int, int]:
+    root = next(
+        obj for obj in collection.objects
+        if obj.name.startswith("ServerFaceplateProfile_") and obj.name.endswith("_Root")
+    )
+    width, height = RACK_PROFILES[rack_visual_key]["footprint"]
     if orientation == "o000":
+        oriented_footprint = (width, height)
         source_rotation_degrees = 90.0
     elif orientation == "o090":
+        oriented_footprint = (height, width)
         source_rotation_degrees = 180.0
     else:
-        raise ValueError(f"Unsupported server faceplate orientation: {orientation}")
-    root.location = (0.0, 0.0, 0.0)
+        raise ValueError(f"Unsupported server faceplate profile orientation: {orientation}")
+    oriented_center = (
+        (oriented_footprint[0] - 1) / 2.0,
+        (oriented_footprint[1] - 1) / 2.0,
+    )
+    root.location = logical_grid_to_source_world((oriented_center[0], oriented_center[1], 0.0))
     root.rotation_euler[2] = math.radians(source_rotation_degrees)
+    root.scale.x = -1.0
     root["orientation"] = orientation
     bpy.context.view_layer.update()
+    return oriented_footprint
 
 
 def assign_vertices_to_bone(obj: bpy.types.Object, bone_name: str) -> None:
@@ -1607,6 +2342,250 @@ def alpha_summary(path: Path) -> dict[str, Any]:
     return summary
 
 
+def strict_led_pixel_coordinates(
+    path: Path,
+) -> tuple[int, int, list[tuple[int, int]], list[tuple[int, int]]]:
+    width, height, pixels = load_png_rgba8_bytes(path)
+    visible: list[tuple[int, int]] = []
+    strict_led: list[tuple[int, int]] = []
+    for top_y in range(height):
+        for x in range(width):
+            index = (top_y * width + x) * 4
+            red_byte, green_byte, blue_byte, alpha_byte = pixels[index:index + 4]
+            alpha = alpha_byte / 255.0
+            if alpha <= SERVER_FACEPLATE_ALPHA_THRESHOLD:
+                continue
+            visible.append((x, top_y))
+            red = srgb_byte_to_linear(red_byte)
+            green = srgb_byte_to_linear(green_byte)
+            blue = srgb_byte_to_linear(blue_byte)
+            if server_faceplate_cyan_strength(red, green, blue, alpha) is not None:
+                strict_led.append((x, top_y))
+    return width, height, visible, strict_led
+
+
+def connected_component_sizes(
+    coordinates: list[tuple[int, int]],
+    connectivity_radius: int = 1,
+) -> list[int]:
+    remaining = set(coordinates)
+    sizes: list[int] = []
+    while remaining:
+        stack = [remaining.pop()]
+        size = 0
+        while stack:
+            x, y = stack.pop()
+            size += 1
+            for offset_y in range(-connectivity_radius, connectivity_radius + 1):
+                for offset_x in range(-connectivity_radius, connectivity_radius + 1):
+                    if offset_x == 0 and offset_y == 0:
+                        continue
+                    neighbor = (x + offset_x, y + offset_y)
+                    if neighbor in remaining:
+                        remaining.remove(neighbor)
+                        stack.append(neighbor)
+        sizes.append(size)
+    return sorted(sizes, reverse=True)
+
+
+def server_faceplate_native_one_x_readability_summary(path: Path) -> dict[str, Any]:
+    """Measure whether the native 1x facade reads as horizontal equipment."""
+
+    width, height, pixels = load_png_rgba8_bytes(path)
+    visible_lumas: list[float] = []
+    row_lumas: list[tuple[int, float]] = []
+    row_visible_counts: list[int] = []
+    per_row_lumas: list[tuple[int, list[float]]] = []
+    for top_y in range(height):
+        lumas: list[float] = []
+        for x in range(width):
+            index = (top_y * width + x) * 4
+            red, green, blue, alpha = pixels[index:index + 4]
+            if alpha / 255.0 <= SERVER_FACEPLATE_ALPHA_THRESHOLD:
+                continue
+            luma = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+            lumas.append(luma)
+            visible_lumas.append(luma)
+        if lumas:
+            per_row_lumas.append((top_y, lumas))
+            row_visible_counts.append(len(lumas))
+    if not visible_lumas or not row_visible_counts:
+        raise RuntimeError(f"Server faceplate has no readable 1x pixels: {path}")
+
+    maximum_row_width = max(row_visible_counts)
+    minimum_readable_row_width = math.ceil(
+        maximum_row_width * SERVER_FACEPLATE_READABLE_ROW_MIN_WIDTH_FRACTION
+    )
+    row_lumas = [
+        (top_y, float(statistics.median(lumas)))
+        for top_y, lumas in per_row_lumas
+        if len(lumas) >= minimum_readable_row_width
+    ]
+    if len(row_lumas) < SERVER_FACEPLATE_HORIZONTAL_BAND_MIN_ROWS:
+        raise RuntimeError(f"Server faceplate has too few full-width 1x rows: {path}")
+
+    sorted_row_lumas = sorted(value for _top_y, value in row_lumas)
+    lower_quartile_index = math.floor((len(sorted_row_lumas) - 1) * 0.25)
+    band_baseline = sorted_row_lumas[lower_quartile_index]
+    band_threshold = (
+        band_baseline + SERVER_FACEPLATE_HORIZONTAL_BAND_PROMINENCE_LUMA
+    )
+    candidate_rows = [
+        top_y
+        for top_y, value in row_lumas
+        if value >= band_threshold
+    ]
+    band_lengths: list[int] = []
+    previous_candidate_row: int | None = None
+    for top_y in candidate_rows:
+        if previous_candidate_row is None or top_y > previous_candidate_row + 1:
+            band_lengths.append(1)
+        else:
+            band_lengths[-1] += 1
+        previous_candidate_row = top_y
+    horizontal_band_count = sum(
+        length >= SERVER_FACEPLATE_HORIZONTAL_BAND_MIN_ROWS
+        for length in band_lengths
+    )
+    strong_boundary_count = sum(
+        abs(row_lumas[index][1] - row_lumas[index - 1][1])
+            >= SERVER_FACEPLATE_STRONG_BOUNDARY_DELTA_LUMA
+        for index in range(1, len(row_lumas))
+        if row_lumas[index][0] == row_lumas[index - 1][0] + 1
+    )
+    median_luma = float(statistics.median(visible_lumas))
+    midtone_fraction = sum(
+        value >= SERVER_FACEPLATE_MIDTONE_LUMA_MIN
+        for value in visible_lumas
+    ) / len(visible_lumas)
+    deep_shadow_fraction = sum(
+        value <= SERVER_FACEPLATE_DEEP_SHADOW_LUMA_MAX
+        for value in visible_lumas
+    ) / len(visible_lumas)
+    readable = (
+        median_luma >= SERVER_FACEPLATE_READABLE_MEDIAN_LUMA_MIN
+        and midtone_fraction
+            >= SERVER_FACEPLATE_MIDTONE_VISIBLE_FRACTION_MIN
+        and deep_shadow_fraction
+            <= SERVER_FACEPLATE_DEEP_SHADOW_VISIBLE_FRACTION_MAX
+        and horizontal_band_count >= SERVER_FACEPLATE_HORIZONTAL_BAND_COUNT_MIN
+        and strong_boundary_count >= SERVER_FACEPLATE_STRONG_BOUNDARY_COUNT_MIN
+    )
+    return {
+        "medianVisibleLuma": round(median_luma, 4),
+        "midtoneVisiblePixelFraction": round(midtone_fraction, 8),
+        "deepShadowVisiblePixelFraction": round(deep_shadow_fraction, 8),
+        "horizontalEquipmentBandCount": horizontal_band_count,
+        "strongHorizontalBoundaryCount": strong_boundary_count,
+        "nativeOneXBandBaselineLuma": round(band_baseline, 4),
+        "nativeOneXBandThresholdLuma": round(band_threshold, 4),
+        "nativeOneXEquipmentReadable": readable,
+    }
+
+
+def server_faceplate_profile_pixel_summary(path: Path, pixel_scale: int) -> dict[str, Any]:
+    """Measure native profile pixels with one strict localized LED predicate."""
+
+    width, height, visible, strict_led = strict_led_pixel_coordinates(path)
+    if not visible:
+        raise RuntimeError(f"Server faceplate render has no visible pixels: {path}")
+    xs = [coordinate[0] for coordinate in visible]
+    ys = [coordinate[1] for coordinate in visible]
+    strict_xs = [coordinate[0] for coordinate in strict_led]
+    strict_ys = [coordinate[1] for coordinate in strict_led]
+    strict_bounds = (
+        {
+            "x": min(strict_xs),
+            "y": min(strict_ys),
+            "width": max(strict_xs) - min(strict_xs) + 1,
+            "height": max(strict_ys) - min(strict_ys) + 1,
+        }
+        if strict_led
+        else None
+    )
+    component_sizes = connected_component_sizes(
+        strict_led,
+        SERVER_FACEPLATE_STRICT_LED_COMPONENT_RADIUS_PER_SCALE * pixel_scale,
+    )
+    strict_fraction = len(strict_led) / len(visible)
+    minimum_led_pixels = pixel_scale * pixel_scale
+    strict_density_within_limit = (
+        strict_fraction <= SERVER_FACEPLATE_STRICT_LED_MAX_VISIBLE_FRACTION
+    )
+    strict_tiny_asset_absolute_fallback = bool(strict_bounds) and (
+        len(component_sizes) == SERVER_FACEPLATE_STRICT_LED_TINY_MAX_COMPONENTS
+        and len(strict_led)
+            <= SERVER_FACEPLATE_STRICT_LED_TINY_MAX_PIXELS_PER_SCALE_SQUARED
+                * pixel_scale
+                * pixel_scale
+        and strict_bounds["width"]
+            <= SERVER_FACEPLATE_STRICT_LED_TINY_MAX_LOGICAL_WIDTH * pixel_scale
+        and strict_bounds["height"]
+            <= SERVER_FACEPLATE_STRICT_LED_TINY_MAX_LOGICAL_HEIGHT * pixel_scale
+    )
+    strict_in_control_region = bool(strict_bounds) and (
+        strict_bounds["x"] >= math.floor(width * 0.50)
+        and strict_bounds["x"] + strict_bounds["width"] <= width
+        and strict_bounds["y"] >= math.floor(height * 0.15)
+        and strict_bounds["y"] + strict_bounds["height"] <= math.ceil(height * 0.85)
+    )
+    strict_localized = bool(strict_bounds) and (
+        len(strict_led) >= minimum_led_pixels
+        and (
+            strict_density_within_limit
+            or strict_tiny_asset_absolute_fallback
+        )
+        and 1 <= len(component_sizes) <= 2
+        and strict_bounds["width"]
+            <= SERVER_FACEPLATE_STRICT_LED_MAX_LOGICAL_SPAN * pixel_scale
+        and strict_bounds["height"]
+            <= SERVER_FACEPLATE_STRICT_LED_MAX_LOGICAL_SPAN * pixel_scale
+        and strict_in_control_region
+    )
+    summary = {
+        "dimensions": [width, height],
+        "visibleBounds": {
+            "x": min(xs),
+            "y": min(ys),
+            "width": max(xs) - min(xs) + 1,
+            "height": max(ys) - min(ys) + 1,
+        },
+        "cyanPixelCount": len(strict_led),
+        "cyanIndicatorsPresent": len(strict_led) >= minimum_led_pixels,
+        "strictLedPixelCount": len(strict_led),
+        "strictLedFractionOfVisiblePixels": round(strict_fraction, 8),
+        "strictLedDensityWithinLimit": strict_density_within_limit,
+        "strictLedUsesTinyAssetAbsoluteFallback": (
+            not strict_density_within_limit
+            and strict_tiny_asset_absolute_fallback
+        ),
+        "strictLedConnectedComponentCount": len(component_sizes),
+        "largestStrictLedComponentPixels": component_sizes[0] if component_sizes else 0,
+        "strictLedLocalized": strict_localized,
+        "strictLedInControlRegion": strict_in_control_region,
+        "strictLedBounds": strict_bounds,
+    }
+    if pixel_scale == 1:
+        summary.update(server_faceplate_native_one_x_readability_summary(path))
+    return summary
+
+
+def strict_led_1x_source_correspondence(one_x_path: Path, two_x_path: Path) -> bool:
+    one_width, one_height, _one_visible, one_strict = strict_led_pixel_coordinates(one_x_path)
+    two_width, two_height, _two_visible, two_strict = strict_led_pixel_coordinates(two_x_path)
+    if (two_width, two_height) != (one_width * 2, one_height * 2) or not one_strict:
+        return False
+    two_strict_set = set(two_strict)
+    return all(
+        any(
+            (one_x * 2 + offset_x, one_y * 2 + offset_y) in two_strict_set
+            for offset_y in range(2)
+            for offset_x in range(2)
+        )
+        for one_x, one_y in one_strict
+    )
+
+
 def alpha_visible_bounds_1x(path: Path, threshold: float = 0.001) -> dict[str, int]:
     image = bpy.data.images.load(str(path), check_existing=False)
     try:
@@ -1632,6 +2611,92 @@ def alpha_visible_bounds_1x(path: Path, threshold: float = 0.001) -> dict[str, i
         "width": max_x - min_x + 1,
         "height": max_y - min_y + 1,
     }
+
+
+def compact_rack_reference_bays() -> dict[str, dict[str, Any]]:
+    records: dict[str, dict[str, Any]] = {}
+    for orientation, metadata_path in COMPACT_RACK_METADATA_PATHS.items():
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        rack_mount = metadata["rack_mount"]
+        if rack_mount["capacity_u"] != RACK_PROFILES["compact-rack"]["capacityU"]:
+            raise RuntimeError(f"Compact rack capacity mismatch in {metadata_path}")
+        bay = rack_mount["mount_bays_1x"][0]
+        if bay["bay_index"] != 0:
+            raise RuntimeError(f"Compact rack reference bay must be bay 0 in {metadata_path}")
+        records[orientation] = {
+            "bayIndex": 0,
+            "x": float(bay["x"]),
+            "y": float(bay["y"]),
+            "width": float(bay["width"]),
+            "height": float(bay["height"]),
+        }
+    return records
+
+
+def occupied_bounds_for_required_u(
+    bay: dict[str, Any],
+    required_u: int,
+    capacity_u: int,
+) -> dict[str, float]:
+    occupied_height = float(bay["height"]) * required_u / capacity_u
+    return {
+        "x": round(float(bay["x"]), 6),
+        "y": round(float(bay["y"]) + float(bay["height"]) - occupied_height, 6),
+        "width": round(float(bay["width"]), 6),
+        "height": round(occupied_height, 6),
+    }
+
+
+def server_faceplate_component_summary(collection: bpy.types.Collection) -> dict[str, Any]:
+    role_counts: dict[str, int] = {}
+    for obj in collection.objects:
+        role = obj.get(SERVER_FACEPLATE_STRUCTURE_ROLE)
+        if isinstance(role, str):
+            role_counts[role] = role_counts.get(role, 0) + 1
+    root = next(
+        obj for obj in collection.objects
+        if obj.name.startswith("ServerFaceplateProfile_") and obj.name.endswith("_Root")
+    )
+    authored_min = float(root["authored_z_min"])
+    authored_max = float(root["authored_z_max"])
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    mesh_z_values = [
+        float((obj.evaluated_get(depsgraph).matrix_world @ Vector(corner)).z)
+        for obj in collection.objects
+        if obj.type == "MESH"
+        for corner in obj.evaluated_get(depsgraph).bound_box
+    ]
+    geometry_within_u = (
+        bool(mesh_z_values)
+        and min(mesh_z_values) >= authored_min - 0.000001
+        and max(mesh_z_values) <= authored_max + 0.000001
+    )
+    summary = {
+        "outerChassisShellCount": role_counts.get("outer-chassis-shell", 0),
+        "mountEarCount": role_counts.get("mount-ear", 0),
+        "controlClusterCount": role_counts.get("shared-control-cluster", 0),
+        "handleCount": role_counts.get("shared-handle", 0),
+        "macroFieldCount": role_counts.get("macro-vent-service-field", 0),
+        "geometryWithinAuthoredU": geometry_within_u,
+        "authoredWorldZ": [round(authored_min, 6), round(authored_max, 6)],
+        "visibleGeometryWorldZ": [round(min(mesh_z_values), 6), round(max(mesh_z_values), 6)],
+    }
+    summary["singleChassisExact"] = (
+        summary["outerChassisShellCount"] == 1
+        and summary["mountEarCount"] == 2
+        and summary["controlClusterCount"] == 1
+        and summary["handleCount"] == 2
+        and 1 <= summary["macroFieldCount"] <= 3
+    )
+    return summary
+
+
+def obsolete_generic_faceplate_paths() -> list[Path]:
+    return [
+        PUBLIC_ROOT / "server" / f"{definition['visualKey']}_{suffix}"
+        for definition in SERVERS
+        for suffix in OBSOLETE_GENERIC_FACEPLATE_SUFFIXES
+    ]
 
 
 def slot_hashes(path: Path, frame_size: tuple[int, int], columns: int, rows: int) -> list[str]:
@@ -1708,6 +2773,716 @@ def placeable_runtime_metadata_matches(entry: dict[str, Any], tolerance: float =
     return True
 
 
+def png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
+    checksum = binascii.crc32(chunk_type)
+    checksum = binascii.crc32(payload, checksum) & 0xFFFFFFFF
+    return struct.pack(">I", len(payload)) + chunk_type + payload + struct.pack(">I", checksum)
+
+
+def load_png_rgba8_bytes(path: Path) -> tuple[int, int, bytearray]:
+    """Read non-interlaced RGBA8 PNG bytes in top-left row order."""
+
+    payload = path.read_bytes()
+    if payload[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError(f"Preview compositor requires PNG input: {path}")
+    offset = 8
+    width = height = 0
+    bit_depth = color_type = -1
+    compressed = bytearray()
+    while offset < len(payload):
+        chunk_length = struct.unpack(">I", payload[offset:offset + 4])[0]
+        chunk_type = payload[offset + 4:offset + 8]
+        chunk_payload = payload[offset + 8:offset + 8 + chunk_length]
+        offset += 12 + chunk_length
+        if chunk_type == b"IHDR":
+            width, height, bit_depth, color_type, compression, filtering, interlace = (
+                struct.unpack(">IIBBBBB", chunk_payload)
+            )
+            if (bit_depth, color_type, compression, filtering, interlace) != (8, 6, 0, 0, 0):
+                raise RuntimeError(
+                    f"Preview compositor requires non-interlaced RGBA8 PNG: {path}"
+                )
+        elif chunk_type == b"IDAT":
+            compressed.extend(chunk_payload)
+        elif chunk_type == b"IEND":
+            break
+    decoded = zlib.decompress(bytes(compressed))
+    stride = width * 4
+    expected_size = (stride + 1) * height
+    if width <= 0 or height <= 0 or len(decoded) != expected_size:
+        raise RuntimeError(f"Malformed canonical RGBA8 PNG: {path}")
+    pixels = bytearray(width * height * 4)
+    prior_row = bytearray(stride)
+    bytes_per_pixel = 4
+
+    def paeth_predictor(left: int, above: int, upper_left: int) -> int:
+        estimate = left + above - upper_left
+        left_distance = abs(estimate - left)
+        above_distance = abs(estimate - above)
+        upper_left_distance = abs(estimate - upper_left)
+        if left_distance <= above_distance and left_distance <= upper_left_distance:
+            return left
+        if above_distance <= upper_left_distance:
+            return above
+        return upper_left
+
+    for top_y in range(height):
+        row_offset = top_y * (stride + 1)
+        filter_type = decoded[row_offset]
+        if filter_type not in (0, 1, 2, 3, 4):
+            raise RuntimeError(f"Unsupported PNG row filter {filter_type}: {path}")
+        filtered_row = decoded[row_offset + 1:row_offset + 1 + stride]
+        reconstructed = bytearray(stride)
+        for index, filtered_value in enumerate(filtered_row):
+            left = reconstructed[index - bytes_per_pixel] if index >= bytes_per_pixel else 0
+            above = prior_row[index]
+            upper_left = prior_row[index - bytes_per_pixel] if index >= bytes_per_pixel else 0
+            if filter_type == 0:
+                predictor = 0
+            elif filter_type == 1:
+                predictor = left
+            elif filter_type == 2:
+                predictor = above
+            elif filter_type == 3:
+                predictor = (left + above) // 2
+            else:
+                predictor = paeth_predictor(left, above, upper_left)
+            reconstructed[index] = (filtered_value + predictor) & 0xFF
+        target_offset = top_y * stride
+        pixels[target_offset:target_offset + stride] = reconstructed
+        prior_row = reconstructed
+    return width, height, pixels
+
+
+def write_png_rgba8_bytes(
+    path: Path,
+    width: int,
+    height: int,
+    pixels_top_left_rgba8: bytearray,
+) -> None:
+    """Write display-encoded RGBA bytes without any color-space transform."""
+
+    stride = width * 4
+    if len(pixels_top_left_rgba8) != stride * height:
+        raise RuntimeError(f"Unexpected RGBA byte count for {path}")
+    rows = bytearray()
+    for top_y in range(height):
+        rows.append(0)
+        offset = top_y * stride
+        rows.extend(pixels_top_left_rgba8[offset:offset + stride])
+    payload = bytearray(b"\x89PNG\r\n\x1a\n")
+    payload.extend(png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)))
+    payload.extend(png_chunk(b"sRGB", b"\x00"))
+    payload.extend(png_chunk(b"IDAT", zlib.compress(bytes(rows), level=9)))
+    payload.extend(png_chunk(b"IEND", b""))
+    write_bytes_staged(path, bytes(payload))
+
+
+def srgb_byte_to_linear(value: int) -> float:
+    channel = value / 255.0
+    if channel <= 0.04045:
+        return channel / 12.92
+    return ((channel + 0.055) / 1.055) ** 2.4
+
+
+def linear_to_srgb_byte(value: float) -> int:
+    channel = min(max(value, 0.0), 1.0)
+    if channel <= 0.0031308:
+        encoded = channel * 12.92
+    else:
+        encoded = 1.055 * channel ** (1.0 / 2.4) - 0.055
+    return round(encoded * 255.0)
+
+
+def normalize_faceplate_rgba8_png(path: Path) -> dict[str, Any]:
+    """Canonicalize a Blender faceplate render without changing visible RGB."""
+
+    width, height, source = load_png_rgba8_bytes(path)
+    normalized = bytearray(source)
+    for index in range(0, len(normalized), 4):
+        if normalized[index + 3] == 0:
+            normalized[index:index + 3] = b"\x00\x00\x00"
+    write_png_rgba8_bytes(path, width, height, normalized)
+    _, _, round_trip = load_png_rgba8_bytes(path)
+    visible_indices = [
+        index
+        for index in range(0, len(source), 4)
+        if source[index + 3] > 0
+    ]
+    return {
+        "visiblePixelCount": len(visible_indices),
+        "visibleRgbaByteExact": all(
+            source[index:index + 4] == round_trip[index:index + 4]
+            for index in visible_indices
+        ),
+        "transparentRgbZeroed": all(
+            round_trip[index:index + 3] == b"\x00\x00\x00"
+            for index in range(0, len(round_trip), 4)
+            if round_trip[index + 3] == 0
+        ),
+    }
+
+
+def downsample_faceplate_rgba8_srgb_linear(
+    source_path: Path,
+    target_path: Path,
+    factor: int = 2,
+) -> dict[str, Any]:
+    """Premultiplied box filter with explicit sRGB decode and one encode."""
+
+    source_width, source_height, source = load_png_rgba8_bytes(source_path)
+    if source_width % factor or source_height % factor:
+        raise RuntimeError(
+            f"Non-divisible faceplate downsample dimensions for {source_path}: "
+            f"{source_width}x{source_height}"
+        )
+    target_width = source_width // factor
+    target_height = source_height // factor
+    target_linear = array("f", [0.0]) * (target_width * target_height * 4)
+    block_range_exact = True
+    for target_top_y in range(target_height):
+        for target_x in range(target_width):
+            alpha_sum = 0.0
+            premultiplied = [0.0, 0.0, 0.0]
+            visible_channel_bytes = [[], [], []]
+            for offset_y in range(factor):
+                source_top_y = target_top_y * factor + offset_y
+                for offset_x in range(factor):
+                    source_x = target_x * factor + offset_x
+                    source_index = (source_top_y * source_width + source_x) * 4
+                    alpha = source[source_index + 3] / 255.0
+                    alpha_sum += alpha
+                    if alpha <= 0.0:
+                        continue
+                    for channel in range(3):
+                        channel_byte = source[source_index + channel]
+                        visible_channel_bytes[channel].append(channel_byte)
+                        premultiplied[channel] += srgb_byte_to_linear(channel_byte) * alpha
+            output_y = target_height - 1 - target_top_y
+            output_index = (output_y * target_width + target_x) * 4
+            target_linear[output_index + 3] = alpha_sum / (factor * factor)
+            if alpha_sum > 1e-8:
+                for channel in range(3):
+                    linear_value = premultiplied[channel] / alpha_sum
+                    target_linear[output_index + channel] = linear_value
+                    encoded = linear_to_srgb_byte(linear_value)
+                    block_range_exact = block_range_exact and (
+                        min(visible_channel_bytes[channel])
+                        <= encoded
+                        <= max(visible_channel_bytes[channel])
+                    )
+    write_png_rgba8(target_path, target_width, target_height, target_linear)
+    return {
+        "method": "raw-rgba8-srgb-decode-premultiplied-box-single-encode-v1",
+        "factor": factor,
+        "uniformSrgbByteRoundTripExact": all(
+            linear_to_srgb_byte(srgb_byte_to_linear(value)) == value
+            for value in range(256)
+        ),
+        "eachOutputChannelWithinVisibleSourceBlockRange": block_range_exact,
+    }
+
+
+def crop_rgba8_png_bytes(
+    source_path: Path,
+    target_path: Path,
+    rect_top_left: tuple[int, int, int, int],
+) -> None:
+    """Crop display RGBA bytes without a color-space conversion."""
+
+    source_width, source_height, source = load_png_rgba8_bytes(source_path)
+    left, top, width, height = rect_top_left
+    if (
+        left < 0
+        or top < 0
+        or width <= 0
+        or height <= 0
+        or left + width > source_width
+        or top + height > source_height
+    ):
+        raise RuntimeError(
+            f"Invalid RGBA8 crop {rect_top_left} for {source_path} "
+            f"({source_width}x{source_height})"
+        )
+    target = bytearray(width * height * 4)
+    for target_top_y in range(height):
+        source_offset = ((top + target_top_y) * source_width + left) * 4
+        target_offset = target_top_y * width * 4
+        target[target_offset:target_offset + width * 4] = source[
+            source_offset:source_offset + width * 4
+        ]
+    write_png_rgba8_bytes(target_path, width, height, target)
+
+
+def compose_rgba_layers(
+    output: Path,
+    dimensions: tuple[int, int],
+    layers: list[tuple[Path, int, int]],
+) -> None:
+    """Source-over display RGBA bytes without re-encoding accepted colors."""
+
+    width, height = dimensions
+    canvas = bytearray(width * height * 4)
+    for path, left, top in layers:
+        source_width, source_height, source = load_png_rgba8_bytes(path)
+        for source_top_y in range(source_height):
+            target_top_y = top + source_top_y
+            if target_top_y < 0 or target_top_y >= height:
+                continue
+            for source_x in range(source_width):
+                target_x = left + source_x
+                if target_x < 0 or target_x >= width:
+                    continue
+                source_index = (source_top_y * source_width + source_x) * 4
+                source_alpha_byte = source[source_index + 3]
+                if source_alpha_byte == 0:
+                    continue
+                target_index = (target_top_y * width + target_x) * 4
+                if source_alpha_byte == 255:
+                    canvas[target_index:target_index + 4] = source[
+                        source_index:source_index + 4
+                    ]
+                    continue
+                source_alpha = source_alpha_byte / 255.0
+                target_alpha = canvas[target_index + 3] / 255.0
+                output_alpha = source_alpha + target_alpha * (1.0 - source_alpha)
+                for channel in range(3):
+                    canvas[target_index + channel] = round(
+                        (
+                            source[source_index + channel] * source_alpha
+                            + canvas[target_index + channel]
+                            * target_alpha
+                            * (1.0 - source_alpha)
+                        )
+                        / output_alpha
+                    )
+                canvas[target_index + 3] = round(output_alpha * 255.0)
+    write_png_rgba8_bytes(output, width, height, canvas)
+
+
+def nearest_scale_rgba_png(source_path: Path, target_path: Path, scale: int) -> None:
+    """Nearest-neighbor inspection enlargement without altering source pixels."""
+
+    source_width, source_height, source = load_png_rgba8_bytes(source_path)
+    target_width, target_height = source_width * scale, source_height * scale
+    target = bytearray(target_width * target_height * 4)
+    for source_y in range(source_height):
+        for source_x in range(source_width):
+            source_index = (source_y * source_width + source_x) * 4
+            pixel = source[source_index:source_index + 4]
+            for offset_y in range(scale):
+                target_y = source_y * scale + offset_y
+                for offset_x in range(scale):
+                    target_x = source_x * scale + offset_x
+                    target_index = (target_y * target_width + target_x) * 4
+                    target[target_index:target_index + 4] = pixel
+    write_png_rgba8_bytes(target_path, target_width, target_height, target)
+
+
+def preview_rgba8_regression(
+    source_path: Path,
+    round_trip_path: Path,
+    nearest_path: Path,
+) -> dict[str, Any]:
+    """Prove accepted opaque colors and nearest samples remain byte exact."""
+
+    width, height, source = load_png_rgba8_bytes(source_path)
+    compose_rgba_layers(round_trip_path, (width, height), [(source_path, 0, 0)])
+    round_width, round_height, round_trip = load_png_rgba8_bytes(round_trip_path)
+    opaque_indices = [
+        index
+        for index in range(0, len(source), 4)
+        if source[index + 3] == 255
+    ]
+    opaque_exact = (
+        (round_width, round_height) == (width, height)
+        and all(
+            source[index:index + 4] == round_trip[index:index + 4]
+            for index in opaque_indices
+        )
+    )
+    nearest_scale_rgba_png(source_path, nearest_path, 2)
+    nearest_width, nearest_height, nearest = load_png_rgba8_bytes(nearest_path)
+    nearest_exact = (
+        (nearest_width, nearest_height) == (width * 2, height * 2)
+        and all(
+            nearest[(target_y * nearest_width + target_x) * 4:
+                    (target_y * nearest_width + target_x) * 4 + 4]
+            == source[((target_y // 2) * width + target_x // 2) * 4:
+                      ((target_y // 2) * width + target_x // 2) * 4 + 4]
+            for target_y in range(nearest_height)
+            for target_x in range(nearest_width)
+        )
+    )
+    return {
+        "source": str(source_path),
+        "roundTrip": str(round_trip_path),
+        "nearest2x": str(nearest_path),
+        "opaquePixelCount": len(opaque_indices),
+        "opaquePixelsRgbaByteExact": opaque_exact,
+        "allPixelsRgbaByteExact": source == round_trip,
+        "nearestReplicationRgbaByteExact": nearest_exact,
+    }
+
+
+def metadata_layer_path(
+    metadata: dict[str, Any],
+    layer_key: str,
+    resolution: str,
+) -> Path:
+    record = next(
+        entry
+        for entry in metadata["layer_composition"][layer_key]
+        if entry["resolution"] == resolution
+    )
+    return REPO_ROOT / "public" / record["public_url"].lstrip("/")
+
+
+def preview_basic_server_compact_rack() -> None:
+    """Render only the visual-review prototype outside public runtime assets."""
+
+    output_root = (
+        Path(tempfile.gettempdir())
+        / f"visual-production-r01-basic-compact-prototype-{date.today():%Y%m%d}"
+    )
+    output_root.mkdir(parents=True, exist_ok=True)
+    scene = reset_file()
+    palette = material_palette()
+    add_camera(scene)
+    add_lights(scene)
+    definition = next(item for item in SERVERS if item["visualKey"] == "basic-server")
+    collection = build_server_faceplate_profile(
+        scene,
+        definition,
+        "compact-rack",
+        palette,
+    )
+    render_collections = [collection]
+    bpy.context.view_layer.update()
+    records: dict[str, Any] = {}
+    for orientation in PLACEABLE_ORIENTATIONS:
+        oriented_width, oriented_height = configure_server_faceplate_profile_orientation(
+            collection,
+            "compact-rack",
+            orientation,
+        )
+        camera_target = tuple(logical_grid_to_source_world((
+            (oriented_width - 1) / 2.0,
+            (oriented_height - 1) / 2.0,
+            0.90,
+        )))
+        raw_one_x = output_root / f"basic-server_compact-rack_{orientation}_raw_1x.png"
+        raw_two_x = output_root / f"basic-server_compact-rack_{orientation}_raw_2x.png"
+        render_record = render_server_faceplate_profile_pair(
+            scene,
+            collection,
+            render_collections,
+            camera_target,
+            raw_one_x,
+            raw_two_x,
+            preserve_status_mip=False,
+        )
+        metadata = json.loads(
+            COMPACT_RACK_METADATA_PATHS[orientation].read_text(encoding="utf-8")
+        )
+        source_bay = metadata["rack_mount"]["mount_bays_1x"][0]
+        reference_bay = {
+            "bayIndex": int(source_bay["bay_index"]),
+            "x": float(source_bay["x"]),
+            "y": float(source_bay["y"]),
+            "width": float(source_bay["width"]),
+            "height": float(source_bay["height"]),
+        }
+        occupied = occupied_bounds_for_required_u(
+            reference_bay,
+            definition["requiredU"],
+            RACK_PROFILES["compact-rack"]["capacityU"],
+        )
+        visible = alpha_visible_bounds_1x(
+            raw_one_x,
+            SERVER_FACEPLATE_ALPHA_THRESHOLD,
+        )
+        image_offset = [
+            round(
+                (occupied["width"] - visible["width"]) / 2.0 - visible["x"],
+                6,
+            ),
+            round(-float(visible["y"]), 6),
+        ]
+        origin = metadata["pixel_authoritative_origin_1x"]
+        logical_top_left = [
+            float(origin[0]) + occupied["x"] + image_offset[0],
+            float(origin[1]) + occupied["y"] + image_offset[1],
+        ]
+        composite_paths: dict[str, str] = {}
+        for resolution, pixel_scale in (("1x", 1), ("2x", 2)):
+            body = metadata_layer_path(
+                metadata,
+                "body_representations",
+                resolution,
+            )
+            foreground = metadata_layer_path(
+                metadata,
+                "foreground_representations",
+                resolution,
+            )
+            faceplate = raw_one_x if pixel_scale == 1 else raw_two_x
+            composite = output_root / (
+                f"basic-server_compact-rack_{orientation}_"
+                f"body-faceplate-foreground_exact_{resolution}.png"
+            )
+            compose_rgba_layers(
+                composite,
+                (
+                    RACK_BODY_CANVAS_1X[0] * pixel_scale,
+                    RACK_BODY_CANVAS_1X[1] * pixel_scale,
+                ),
+                [
+                    (body, 0, 0),
+                    (
+                        faceplate,
+                        round(logical_top_left[0] * pixel_scale),
+                        round(logical_top_left[1] * pixel_scale),
+                    ),
+                    (foreground, 0, 0),
+                ],
+            )
+            composite_paths[resolution] = str(composite)
+        accepted_body_two_x = metadata_layer_path(
+            metadata,
+            "body_representations",
+            "2x",
+        )
+        accepted_foreground_two_x = metadata_layer_path(
+            metadata,
+            "foreground_representations",
+            "2x",
+        )
+        accepted_rack_only = output_root / (
+            f"basic-server_compact-rack_{orientation}_accepted-rack-only_exact_2x.png"
+        )
+        compose_rgba_layers(
+            accepted_rack_only,
+            (RACK_BODY_CANVAS_1X[0] * 2, RACK_BODY_CANVAS_1X[1] * 2),
+            [
+                (accepted_body_two_x, 0, 0),
+                (accepted_foreground_two_x, 0, 0),
+            ],
+        )
+        accepted_rack_preview = output_root / (
+            f"basic-server_compact-rack_{orientation}_accepted-rack-only_preview_4x.png"
+        )
+        nearest_scale_rgba_png(accepted_rack_only, accepted_rack_preview, 2)
+        compositor_regression = preview_rgba8_regression(
+            accepted_body_two_x,
+            output_root / (
+                f"basic-server_compact-rack_{orientation}_"
+                "accepted-body-byte-roundtrip_2x.png"
+            ),
+            output_root / (
+                f"basic-server_compact-rack_{orientation}_"
+                "accepted-body-nearest-preview_4x.png"
+            ),
+        )
+        magnified = output_root / (
+            f"basic-server_compact-rack_{orientation}_"
+            "body-faceplate-foreground_preview_4x.png"
+        )
+        nearest_scale_rgba_png(Path(composite_paths["2x"]), magnified, 2)
+        raw_magnified = output_root / (
+            f"basic-server_compact-rack_{orientation}_raw_preview_8x.png"
+        )
+        nearest_scale_rgba_png(raw_two_x, raw_magnified, 4)
+        semantic_one_x = output_root / (
+            f"basic-server_compact-rack_{orientation}_semantic-dry-run_1x.png"
+        )
+        semantic_two_x = output_root / (
+            f"basic-server_compact-rack_{orientation}_semantic-dry-run_2x.png"
+        )
+        write_bytes_staged(semantic_two_x, raw_two_x.read_bytes())
+        semantic_downsample = downsample_server_faceplate_rgba(
+            semantic_two_x,
+            semantic_one_x,
+            factor=2,
+        )
+        semantic_one_summary = server_faceplate_profile_pixel_summary(semantic_one_x, 1)
+        semantic_two_summary = server_faceplate_profile_pixel_summary(semantic_two_x, 2)
+        semantic_correspondence = strict_led_1x_source_correspondence(
+            semantic_one_x,
+            semantic_two_x,
+        )
+        logical_visible = {
+            "x": round(image_offset[0] + visible["x"], 6),
+            "y": round(image_offset[1] + visible["y"], 6),
+            "width": visible["width"],
+            "height": visible["height"],
+        }
+        records[orientation] = {
+            "raw1x": str(raw_one_x),
+            "raw2x": str(raw_two_x),
+            "rawPreview8x": str(raw_magnified),
+            "semanticDryRun1x": str(semantic_one_x),
+            "semanticDryRun2x": str(semantic_two_x),
+            "semanticDryRun": {
+                "downsample": semantic_downsample,
+                "oneX": semantic_one_summary,
+                "twoX": semantic_two_summary,
+                "strictLedSourceCorrespondence": semantic_correspondence,
+                "pass": (
+                    semantic_one_summary["strictLedLocalized"]
+                    and semantic_one_summary["strictLedInControlRegion"]
+                    and semantic_two_summary["strictLedLocalized"]
+                    and semantic_two_summary["strictLedInControlRegion"]
+                    and semantic_correspondence
+                ),
+            },
+            "compositeExact1x": composite_paths["1x"],
+            "compositeExact2x": composite_paths["2x"],
+            "compositePreview4x": str(magnified),
+            "acceptedRackOnlyExact2x": str(accepted_rack_only),
+            "acceptedRackOnlyPreview4x": str(accepted_rack_preview),
+            "compositorRegression": compositor_regression,
+            "render": render_record,
+            "referenceOccupiedBounds1x": occupied,
+            "imageOffsetFromOccupiedBounds1x": image_offset,
+            "logicalVisibleBoundsFromOccupiedTopLeft1x": logical_visible,
+            "u5U6Untouched": (
+                logical_visible["y"] >= -1.0
+                and logical_visible["y"] + logical_visible["height"]
+                <= occupied["height"] + 1.0
+            ),
+        }
+    source_blend = output_root / "basic-server_compact-rack_prototype.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(source_blend), compress=True)
+    report = {
+        "status": "prototype-only-no-public-runtime-writes",
+        "outputRoot": str(output_root),
+        "sourceBlend": str(source_blend),
+        "serverVisualKey": "basic-server",
+        "rackVisualKey": "compact-rack",
+        "authoredRequiredU": definition["requiredU"],
+        "referenceBayCapacityU": RACK_PROFILES["compact-rack"]["capacityU"],
+        "downsampleMethod": "ordinary-premultiplied-alpha-box-preview",
+        "layerOrder": ["accepted-body", "prototype-faceplate", "accepted-foreground"],
+        "compositorRegressionPass": all(
+            record["compositorRegression"]["opaquePixelsRgbaByteExact"]
+            and record["compositorRegression"]["nearestReplicationRgbaByteExact"]
+            for record in records.values()
+        ),
+        "faceplateColorPipelinePass": all(
+            record["render"]["colorPipeline"]["normalization"]["visibleRgbaByteExact"]
+            and record["render"]["colorPipeline"]["downsample"][
+                "uniformSrgbByteRoundTripExact"
+            ]
+            and record["render"]["colorPipeline"]["downsample"][
+                "eachOutputChannelWithinVisibleSourceBlockRange"
+            ]
+            for record in records.values()
+        ),
+        "semanticDryRunPass": all(
+            record["semanticDryRun"]["pass"]
+            for record in records.values()
+        ),
+        "nativeOneXReadabilityPass": all(
+            record["semanticDryRun"]["oneX"]["nativeOneXEquipmentReadable"]
+            for record in records.values()
+        ),
+        "geometry": server_faceplate_component_summary(collection),
+        "orientations": records,
+    }
+    report_path = output_root / "basic-server_compact-rack_prototype.report.json"
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({**report, "report": str(report_path)}, indent=2))
+
+
+def preview_server_faceplate_led_sampling() -> None:
+    """Render all faceplate profiles to temp for fast LED gate iteration."""
+
+    output_root = (
+        Path(tempfile.gettempdir())
+        / f"visual-production-r01-faceplate-led-sampling-{date.today():%Y%m%d}"
+    )
+    output_root.mkdir(parents=True, exist_ok=True)
+    scene = reset_file()
+    palette = material_palette()
+    add_camera(scene)
+    add_lights(scene)
+    collections: dict[tuple[str, str], bpy.types.Collection] = {}
+    for definition in SERVERS:
+        for rack_visual_key in compatible_rack_visual_keys(definition):
+            collections[(definition["visualKey"], rack_visual_key)] = (
+                build_server_faceplate_profile(
+                    scene,
+                    definition,
+                    rack_visual_key,
+                    palette,
+                )
+            )
+    render_collections = list(collections.values())
+    bpy.context.view_layer.update()
+    records: dict[str, Any] = {}
+    for definition in SERVERS:
+        visual_key = definition["visualKey"]
+        for rack_visual_key in compatible_rack_visual_keys(definition):
+            collection = collections[(visual_key, rack_visual_key)]
+            for orientation in PLACEABLE_ORIENTATIONS:
+                oriented_width, oriented_height = (
+                    configure_server_faceplate_profile_orientation(
+                        collection,
+                        rack_visual_key,
+                        orientation,
+                    )
+                )
+                camera_target = tuple(logical_grid_to_source_world((
+                    (oriented_width - 1) / 2.0,
+                    (oriented_height - 1) / 2.0,
+                    0.90,
+                )))
+                stem = f"{visual_key}_{rack_visual_key}_{orientation}"
+                one_x = output_root / f"{stem}_1x.png"
+                two_x = output_root / f"{stem}_2x.png"
+                render_record = render_server_faceplate_profile_pair(
+                    scene,
+                    collection,
+                    render_collections,
+                    camera_target,
+                    one_x,
+                    two_x,
+                    preserve_status_mip=True,
+                )
+                one_summary = server_faceplate_profile_pixel_summary(one_x, 1)
+                two_summary = server_faceplate_profile_pixel_summary(two_x, 2)
+                correspondence = strict_led_1x_source_correspondence(one_x, two_x)
+                records[f"{visual_key}::{rack_visual_key}::{orientation}"] = {
+                    "oneX": one_summary,
+                    "twoX": two_summary,
+                    "strictLedSourceCorrespondence": correspondence,
+                    "colorPipeline": render_record["colorPipeline"],
+                    "pass": bool(
+                        one_summary["strictLedLocalized"]
+                        and two_summary["strictLedLocalized"]
+                        and correspondence
+                    ),
+                }
+    report = {
+        "status": (
+            "pass" if all(record["pass"] for record in records.values()) else "fail"
+        ),
+        "outputRoot": str(output_root),
+        "profileOrientations": len(records),
+        "records": records,
+    }
+    report_path = output_root / "faceplate-led-sampling.report.json"
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({**report, "report": str(report_path)}, indent=2))
+
+
 def main() -> None:
     ensure_directories()
     scene = reset_file()
@@ -1720,7 +3495,7 @@ def main() -> None:
     placeable_collections: dict[str, bpy.types.Collection] = {}
     rack_foreground_collections: dict[str, bpy.types.Collection] = {}
     server_collections: dict[str, bpy.types.Collection] = {}
-    server_faceplate_collections: dict[str, bpy.types.Collection] = {}
+    server_faceplate_profile_collections: dict[tuple[str, str], bpy.types.Collection] = {}
     rack_front_readability_records: dict[str, Any] = {}
 
     for definition in FACILITIES:
@@ -1738,16 +3513,22 @@ def main() -> None:
         collection = build_server(scene, definition, palette)
         server_collections[definition["visualKey"]] = collection
         render_collections.append(collection)
-        faceplate_collection = build_server_faceplate(scene, definition, palette)
-        server_faceplate_collections[definition["visualKey"]] = faceplate_collection
-        render_collections.append(faceplate_collection)
+        for rack_visual_key in compatible_rack_visual_keys(definition):
+            faceplate_collection = build_server_faceplate_profile(
+                scene,
+                definition,
+                rack_visual_key,
+                palette,
+            )
+            server_faceplate_profile_collections[(definition["visualKey"], rack_visual_key)] = faceplate_collection
+            render_collections.append(faceplate_collection)
     character_collection, character_mesh, character_rig = build_character(scene, palette)
     character_actions = create_character_actions(character_rig)
     render_collections.append(character_collection)
     bpy.context.view_layer.update()
 
     manifest: dict[str, Any] = {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "recordType": "visual-production-package",
         "packageRevision": PACKAGE_REVISION,
         "status": "first-pass-integrated",
@@ -1910,45 +3691,112 @@ def main() -> None:
             "orientations": orientation_records,
         })
 
+    reference_rack_bays: dict[str, dict[str, dict[str, Any]]] = {
+        "compact-rack": compact_rack_reference_bays(),
+    }
+    for rack_entry in manifest["placeables"]:
+        if rack_entry["visualKey"] not in RACK_BAY_COUNTS:
+            continue
+        reference_rack_bays[rack_entry["visualKey"]] = {
+            orientation_entry["orientation"]: next(
+                bay for bay in orientation_entry["mountBays1x"] if bay["bayIndex"] == 0
+            )
+            for orientation_entry in rack_entry["orientations"]
+        }
+
+    profile_component_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+    faceplate_color_pipeline_records: dict[str, Any] = {}
     for definition in SERVERS:
         visual_key = definition["visualKey"]
         one_x, two_x = asset_paths("server", visual_key)
         render_pair(scene, server_collections[visual_key], render_collections, (128, 64), (0.0, 0.0, 0.22), one_x, two_x)
         stable_id = f"server/{visual_key}"
-        rack_faceplates: list[dict[str, Any]] = []
-        faceplate_stable_id = f"server/{visual_key}/rack-faceplate"
-        for orientation in PLACEABLE_ORIENTATIONS:
-            configure_server_faceplate_orientation(server_faceplate_collections[visual_key], orientation)
-            faceplate_one_x, faceplate_two_x = server_faceplate_asset_paths(visual_key, orientation)
-            render_pair(
-                scene,
-                server_faceplate_collections[visual_key],
-                render_collections,
-                SERVER_FACEPLATE_CANVAS_1X,
-                (0.0, 0.0, 0.17),
-                faceplate_one_x,
-                faceplate_two_x,
+        rack_faceplate_profiles: list[dict[str, Any]] = []
+        for rack_visual_key in compatible_rack_visual_keys(definition):
+            rack_profile = RACK_PROFILES[rack_visual_key]
+            capacity_u = rack_profile["capacityU"]
+            faceplate_collection = server_faceplate_profile_collections[(visual_key, rack_visual_key)]
+            faceplate_stable_id = f"server/{visual_key}/rack-faceplate-profile/{rack_visual_key}"
+            for orientation in PLACEABLE_ORIENTATIONS:
+                oriented_width, oriented_height = configure_server_faceplate_profile_orientation(
+                    faceplate_collection,
+                    rack_visual_key,
+                    orientation,
+                )
+                camera_target = tuple(logical_grid_to_source_world((
+                    (oriented_width - 1) / 2.0,
+                    (oriented_height - 1) / 2.0,
+                    0.90,
+                )))
+                faceplate_one_x, faceplate_two_x = server_faceplate_profile_asset_paths(
+                    visual_key,
+                    rack_visual_key,
+                    orientation,
+                )
+                render_record = render_server_faceplate_profile_pair(
+                    scene,
+                    faceplate_collection,
+                    render_collections,
+                    camera_target,
+                    faceplate_one_x,
+                    faceplate_two_x,
+                )
+                faceplate_color_pipeline_records[
+                    f"{visual_key}::{rack_visual_key}::{orientation}"
+                ] = render_record["colorPipeline"]
+                reference_bay = reference_rack_bays[rack_visual_key][orientation]
+                occupied_bounds = occupied_bounds_for_required_u(
+                    reference_bay,
+                    definition["requiredU"],
+                    capacity_u,
+                )
+                visible_bounds = alpha_visible_bounds_1x(
+                    faceplate_one_x,
+                    SERVER_FACEPLATE_ALPHA_THRESHOLD,
+                )
+                image_offset = [
+                    round(
+                        (occupied_bounds["width"] - visible_bounds["width"]) / 2.0
+                        - visible_bounds["x"],
+                        6,
+                    ),
+                    round(-float(visible_bounds["y"]), 6),
+                ]
+                dimensions_1x = tuple(render_record["dimensions1x"])
+                rack_faceplate_profiles.append({
+                    "rackVisualKey": rack_visual_key,
+                    "mountProfileId": f"{rack_visual_key}::bay-0::{capacity_u}u",
+                    "authoredRequiredU": definition["requiredU"],
+                    "referenceBayCapacityU": capacity_u,
+                    "referenceBayIndex": 0,
+                    "orientation": orientation,
+                    "referenceOccupiedBounds1x": occupied_bounds,
+                    "imageOffsetFromOccupiedBounds1x": image_offset,
+                    "representations": [
+                        representation(
+                            faceplate_stable_id,
+                            "1x",
+                            faceplate_one_x,
+                            dimensions_1x,
+                            orientation,
+                        ),
+                        representation(
+                            faceplate_stable_id,
+                            "2x",
+                            faceplate_two_x,
+                            (dimensions_1x[0] * 2, dimensions_1x[1] * 2),
+                            orientation,
+                        ),
+                    ],
+                })
+            configure_server_faceplate_profile_orientation(
+                faceplate_collection,
+                rack_visual_key,
+                "o000",
             )
-            rack_faceplates.append({
-                "orientation": orientation,
-                "representations": [
-                    representation(
-                        faceplate_stable_id,
-                        "1x",
-                        faceplate_one_x,
-                        SERVER_FACEPLATE_CANVAS_1X,
-                        orientation,
-                    ),
-                    representation(
-                        faceplate_stable_id,
-                        "2x",
-                        faceplate_two_x,
-                        (SERVER_FACEPLATE_CANVAS_1X[0] * 2, SERVER_FACEPLATE_CANVAS_1X[1] * 2),
-                        orientation,
-                    ),
-                ],
-            })
-        configure_server_faceplate_orientation(server_faceplate_collections[visual_key], "o000")
+            profile_component_summaries[(visual_key, rack_visual_key)] = (
+                server_faceplate_component_summary(faceplate_collection)
+            )
         manifest["serverAssets"].append({
             "visualKey": visual_key,
             "stableAssetId": stable_id,
@@ -1956,7 +3804,7 @@ def main() -> None:
                 representation(stable_id, "1x", one_x, (128, 64)),
                 representation(stable_id, "2x", two_x, (256, 128)),
             ],
-            "rackFaceplates": rack_faceplates,
+            "rackFaceplateProfiles": rack_faceplate_profiles,
         })
 
     frame_paths_2x: list[Path] = []
@@ -2010,6 +3858,26 @@ def main() -> None:
         "animations": animations,
     }
 
+    # The superseded generic facade filenames are a closed, deterministic list.
+    # Remove them only after every native profile representation exists.
+    generated_profile_paths = [
+        REPO_ROOT / "public" / representation_record["publicUrl"].lstrip("/")
+        for server_entry in manifest["serverAssets"]
+        for profile in server_entry["rackFaceplateProfiles"]
+        for representation_record in profile["representations"]
+    ]
+    if len(generated_profile_paths) != 116 or not all(path.exists() for path in generated_profile_paths):
+        raise RuntimeError("Refusing obsolete faceplate cleanup before all 116 profile PNGs exist")
+    obsolete_paths = obsolete_generic_faceplate_paths()
+    if len(obsolete_paths) != 36 or len(set(obsolete_paths)) != 36:
+        raise RuntimeError("Obsolete generic faceplate deletion list must contain exactly 36 unique files")
+    obsolete_generic_faceplate_records = [
+        {"path": str(path), "existedBeforeCleanup": path.exists()}
+        for path in obsolete_paths
+    ]
+    for path in obsolete_paths:
+        path.unlink(missing_ok=True)
+
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for collection in render_collections:
@@ -2029,8 +3897,8 @@ def main() -> None:
     ] + [
         representation
         for asset in manifest["serverAssets"]
-        for faceplate in asset["rackFaceplates"]
-        for representation in faceplate["representations"]
+        for profile in asset["rackFaceplateProfiles"]
+        for representation in profile["representations"]
     ] + [
         representation
         for asset in manifest["placeables"]
@@ -2068,20 +3936,192 @@ def main() -> None:
         for orientation in rack["orientations"]
         for representation in orientation["foregroundRepresentations"]
     }
-    server_faceplate_urls = {
+    server_faceplate_profile_urls = {
         representation["publicUrl"]
         for server in manifest["serverAssets"]
-        for faceplate in server["rackFaceplates"]
-        for representation in faceplate["representations"]
+        for profile in server["rackFaceplateProfiles"]
+        for representation in profile["representations"]
     }
     alpha_by_url = {item["publicUrl"]: item["alpha"] for item in image_records}
+    representation_by_url = {record["publicUrl"]: record for record in representation_records}
+    profile_validation_by_url: dict[str, Any] = {}
+    profile_pairs_native_scale_exact: list[bool] = []
+    for server in manifest["serverAssets"]:
+        visual_key = server["visualKey"]
+        for profile in server["rackFaceplateProfiles"]:
+            rack_visual_key = profile["rackVisualKey"]
+            structural = profile_component_summaries[(visual_key, rack_visual_key)]
+            pixel_summaries = {
+                representation_record["resolution"]: server_faceplate_profile_pixel_summary(
+                    REPO_ROOT / "public" / representation_record["publicUrl"].lstrip("/"),
+                    int(representation_record["pixelScale"]),
+                )
+                for representation_record in profile["representations"]
+            }
+            one_x_summary = pixel_summaries["1x"]
+            two_x_summary = pixel_summaries["2x"]
+            one_x_path = REPO_ROOT / "public" / profile["representations"][0][
+                "publicUrl"
+            ].lstrip("/")
+            two_x_path = REPO_ROOT / "public" / profile["representations"][1][
+                "publicUrl"
+            ].lstrip("/")
+            strict_source_correspondence = strict_led_1x_source_correspondence(
+                one_x_path,
+                two_x_path,
+            )
+            native_pair_exact = (
+                profile["representations"][1]["dimensions"]
+                == [value * 2 for value in profile["representations"][0]["dimensions"]]
+                and all(
+                    abs(two_x_summary["visibleBounds"][key] / 2.0 - one_x_summary["visibleBounds"][key]) <= 1.0
+                    for key in ("x", "y", "width", "height")
+                )
+            )
+            profile_pairs_native_scale_exact.append(native_pair_exact)
+            occupied = profile["referenceOccupiedBounds1x"]
+            fraction = profile["authoredRequiredU"] / profile["referenceBayCapacityU"]
+            isometric_planar_allowance = occupied["width"] * 0.5 * (1.0 - fraction)
+            for representation_record in profile["representations"]:
+                url = representation_record["publicUrl"]
+                pixel_scale = int(representation_record["pixelScale"])
+                pixel_summary = pixel_summaries[representation_record["resolution"]]
+                visible = pixel_summary["visibleBounds"]
+                offset_x, offset_y = profile["imageOffsetFromOccupiedBounds1x"]
+                logical_visible = {
+                    "x": round(offset_x + visible["x"] / pixel_scale, 6),
+                    "y": round(offset_y + visible["y"] / pixel_scale, 6),
+                    "width": round(visible["width"] / pixel_scale, 6),
+                    "height": round(visible["height"] / pixel_scale, 6),
+                }
+                logical_right = logical_visible["x"] + logical_visible["width"]
+                logical_bottom = logical_visible["y"] + logical_visible["height"]
+                compact_visible_rect_exact = (
+                    rack_visual_key != "compact-rack"
+                    or (
+                        logical_visible["y"] >= -1.0
+                        and logical_bottom <= occupied["height"] + 1.0
+                    )
+                )
+                projected_u_envelope_exact = (
+                    logical_visible["x"] >= -2.0
+                    and logical_right <= occupied["width"] + 2.0
+                    and logical_visible["y"] >= -1.0
+                    and logical_bottom
+                        <= occupied["height"] + isometric_planar_allowance + 2.0
+                    and compact_visible_rect_exact
+                )
+                profile_validation_by_url[url] = {
+                    "serverVisualKey": visual_key,
+                    "rackVisualKey": rack_visual_key,
+                    "orientation": profile["orientation"],
+                    "resolution": representation_record["resolution"],
+                    "pixelScale": pixel_scale,
+                    "authoredRequiredU": profile["authoredRequiredU"],
+                    "referenceBayCapacityU": profile["referenceBayCapacityU"],
+                    "dimensions": representation_record["dimensions"],
+                    "visibleBounds": visible,
+                    "logicalVisibleBoundsFromOccupiedTopLeft1x": logical_visible,
+                    "referenceOccupiedBounds1x": occupied,
+                    "imageOffsetFromOccupiedBounds1x": profile["imageOffsetFromOccupiedBounds1x"],
+                    "isometricPlanarAllowanceBelowOccupiedRect1x": round(isometric_planar_allowance, 6),
+                    "compactVisibleRectWithinOccupiedU": compact_visible_rect_exact,
+                    **structural,
+                    "nativeScaleExact": native_pair_exact,
+                    "visiblePixelsWithinAuthoredU": (
+                        structural["geometryWithinAuthoredU"] and projected_u_envelope_exact
+                    ),
+                    "cyanPixelCount": pixel_summary["cyanPixelCount"],
+                    "cyanIndicatorsPresent": pixel_summary["cyanIndicatorsPresent"],
+                    "strictLedPixelCount": pixel_summary["strictLedPixelCount"],
+                    "strictLedFractionOfVisiblePixels": pixel_summary[
+                        "strictLedFractionOfVisiblePixels"
+                    ],
+                    "strictLedDensityWithinLimit": pixel_summary[
+                        "strictLedDensityWithinLimit"
+                    ],
+                    "strictLedUsesTinyAssetAbsoluteFallback": pixel_summary[
+                        "strictLedUsesTinyAssetAbsoluteFallback"
+                    ],
+                    "strictLedConnectedComponentCount": pixel_summary[
+                        "strictLedConnectedComponentCount"
+                    ],
+                    "largestStrictLedComponentPixels": pixel_summary[
+                        "largestStrictLedComponentPixels"
+                    ],
+                    "strictLedLocalized": pixel_summary["strictLedLocalized"],
+                    "strictLedInControlRegion": pixel_summary["strictLedInControlRegion"],
+                    "strictLedSourceCorrespondence": (
+                        strict_source_correspondence
+                        if representation_record["resolution"] == "1x"
+                        else True
+                    ),
+                    "strictLedBounds": pixel_summary["strictLedBounds"],
+                    **(
+                        {
+                            key: pixel_summary[key]
+                            for key in (
+                                "medianVisibleLuma",
+                                "midtoneVisiblePixelFraction",
+                                "deepShadowVisiblePixelFraction",
+                                "horizontalEquipmentBandCount",
+                                "strongHorizontalBoundaryCount",
+                                "nativeOneXBandBaselineLuma",
+                                "nativeOneXBandThresholdLuma",
+                                "nativeOneXEquipmentReadable",
+                            )
+                        }
+                        if pixel_scale == 1
+                        else {}
+                    ),
+                }
+
+    expected_profile_keys = [
+        (definition["visualKey"], rack_visual_key, orientation)
+        for definition in SERVERS
+        for rack_visual_key in compatible_rack_visual_keys(definition)
+        for orientation in PLACEABLE_ORIENTATIONS
+    ]
+    actual_profile_keys = [
+        (server["visualKey"], profile["rackVisualKey"], profile["orientation"])
+        for server in manifest["serverAssets"]
+        for profile in server["rackFaceplateProfiles"]
+    ]
+    high_density_entry = next(
+        entry for entry in manifest["placeables"] if entry["visualKey"] == "high-density-rack"
+    )
+    high_density_translation_exact = True
+    for orientation_entry in high_density_entry["orientations"]:
+        bay_zero, bay_one = orientation_entry["mountBays1x"]
+        for server in manifest["serverAssets"]:
+            for profile in server["rackFaceplateProfiles"]:
+                if (
+                    profile["rackVisualKey"] != "high-density-rack"
+                    or profile["orientation"] != orientation_entry["orientation"]
+                ):
+                    continue
+                expected_bay_one = occupied_bounds_for_required_u(
+                    bay_one,
+                    profile["authoredRequiredU"],
+                    profile["referenceBayCapacityU"],
+                )
+                translated = {
+                    "x": profile["referenceOccupiedBounds1x"]["x"] + bay_one["x"] - bay_zero["x"],
+                    "y": profile["referenceOccupiedBounds1x"]["y"] + bay_one["y"] - bay_zero["y"],
+                    "width": profile["referenceOccupiedBounds1x"]["width"],
+                    "height": profile["referenceOccupiedBounds1x"]["height"],
+                }
+                high_density_translation_exact = high_density_translation_exact and all(
+                    abs(translated[key] - expected_bay_one[key]) <= 0.001
+                    for key in ("x", "y", "width", "height")
+                )
     checks = {
         "allRepresentationPathsExist": all(item["exists"] for item in image_records),
         "allPngRgba": all(item["rgba"] for item in image_records),
         "allDimensionsMatch": all(item["dimensionsMatch"] for item in image_records),
         "allHashesMatchManifest": all(item["manifestSha256Match"] for item in image_records),
         "allAlphaCornersTransparent": all(item["alpha"]["transparentCorners"] for item in image_records),
-        "allOneXTwoXPairsPresent": len(representation_records) == 94,
+        "allOneXTwoXPairsPresent": len(representation_records) == 174,
         "facilityRuntimeBasisExact": all(
             all(
                 abs(measured - expected) <= 0.001
@@ -2129,37 +4169,104 @@ def main() -> None:
             len(rack_layer_urls) == 12
             and all(alpha_by_url[url]["transparentCorners"] for url in rack_layer_urls)
         ),
-        "serverRackFaceplatesComplete": (
-            len(manifest["serverAssets"]) == len(SERVERS)
+        "serverRackFaceplateProfilesComplete": (
+            len(expected_profile_keys) == 58
+            and actual_profile_keys == expected_profile_keys
+            and len(server_faceplate_profile_urls) == 116
             and all(
-                [faceplate["orientation"] for faceplate in entry["rackFaceplates"]] == ["o000", "o090"]
-                and all(
-                    [record["resolution"] for record in faceplate["representations"]] == ["1x", "2x"]
-                    and [record["dimensions"] for record in faceplate["representations"]] == [[128, 64], [256, 128]]
-                    for faceplate in entry["rackFaceplates"]
-                )
+                profile["referenceBayIndex"] == 0
+                and profile["mountProfileId"]
+                    == f"{profile['rackVisualKey']}::bay-0::{profile['referenceBayCapacityU']}u"
+                and [record["resolution"] for record in profile["representations"]] == ["1x", "2x"]
                 for entry in manifest["serverAssets"]
+                for profile in entry["rackFaceplateProfiles"]
             )
         ),
-        "serverRackFaceplatesHaveTransparentCorners": (
-            len(server_faceplate_urls) == 36
-            and all(alpha_by_url[url]["transparentCorners"] for url in server_faceplate_urls)
+        "serverRackFaceplateProfilesHaveTransparentCorners": (
+            len(server_faceplate_profile_urls) == 116
+            and all(alpha_by_url[url]["transparentCorners"] for url in server_faceplate_profile_urls)
         ),
-        "serverRackFaceplatesRemainPerforated": all(
-            alpha_by_url[url]["nonTransparentPixels"]
-                < image_dimensions(REPO_ROOT / "public" / url.lstrip("/"))[0]
-                * image_dimensions(REPO_ROOT / "public" / url.lstrip("/"))[1]
-                * 0.35
-            for url in server_faceplate_urls
+        "serverRackFaceplatesNativeScaleExact": (
+            len(profile_pairs_native_scale_exact) == 58
+            and all(profile_pairs_native_scale_exact)
+            and all(record["nativeScaleExact"] for record in profile_validation_by_url.values())
         ),
-        "noCommonRackBackplateConcept": (
-            "backplate" not in json.dumps(manifest, sort_keys=True).lower()
+        "serverRackFaceplatesSingleChassis": (
+            len(profile_validation_by_url) == 116
+            and all(record["singleChassisExact"] for record in profile_validation_by_url.values())
+        ),
+        "serverRackFaceplatesStayWithinAuthoredU": (
+            len(profile_validation_by_url) == 116
+            and all(record["visiblePixelsWithinAuthoredU"] for record in profile_validation_by_url.values())
+        ),
+        "compactBasicU5U6Untouched": all(
+            record["compactVisibleRectWithinOccupiedU"]
+            and record["logicalVisibleBoundsFromOccupiedTopLeft1x"]["y"] >= -1.0
+            for record in profile_validation_by_url.values()
+            if record["serverVisualKey"] == "basic-server"
+            and record["rackVisualKey"] == "compact-rack"
+        ),
+        "serverRackFaceplatesHighDensityBayTranslationExact": high_density_translation_exact,
+        "serverRackFaceplatesRetainCyanIndicators": (
+            len(profile_validation_by_url) == 116
             and all(
-                [round(bay["width"]), round(bay["height"])] != [34, 72]
-                for entry in rack_entries
-                for orientation in entry["orientations"]
-                for bay in orientation["mountBays1x"]
+                record["cyanIndicatorsPresent"]
+                for record in profile_validation_by_url.values()
             )
+        ),
+        "serverRackFaceplatesHaveLocalizedStatusLed": (
+            len(profile_validation_by_url) == 116
+            and all(
+                record["strictLedLocalized"]
+                and record["strictLedInControlRegion"]
+                and record["strictLedSourceCorrespondence"]
+                for record in profile_validation_by_url.values()
+            )
+        ),
+        "serverRackFaceplatesReadAsHorizontalEquipmentAtNative1x": (
+            len([
+                record
+                for record in profile_validation_by_url.values()
+                if record["serverVisualKey"] == "basic-server"
+                and record["rackVisualKey"] == "compact-rack"
+                and record["resolution"] == "1x"
+            ]) == 2
+            and all(
+                record["nativeOneXEquipmentReadable"]
+                for record in profile_validation_by_url.values()
+                if record["serverVisualKey"] == "basic-server"
+                and record["rackVisualKey"] == "compact-rack"
+                and record["resolution"] == "1x"
+            )
+        ),
+        "serverRackFaceplateColorPipelineExact": (
+            len(faceplate_color_pipeline_records) == 58
+            and all(
+                record["normalization"]["visibleRgbaByteExact"]
+                and record["normalization"]["transparentRgbZeroed"]
+                and record["downsample"]["method"] == SERVER_FACEPLATE_DOWNSAMPLE_METHOD
+                and record["downsample"]["uniformSrgbByteRoundTripExact"]
+                and 1 <= record["downsample"]["semanticStrictLedBlocks"]
+                    <= SERVER_FACEPLATE_SEMANTIC_LED_MAX_TARGET_PIXELS
+                and record["downsample"]["semanticStrictLedMaxTargetPixels"]
+                    == SERVER_FACEPLATE_SEMANTIC_LED_MAX_TARGET_PIXELS
+                and record["downsample"]["semanticStrictLedCandidateBlocks"]
+                    >= record["downsample"]["semanticStrictLedBlocks"]
+                and record["downsample"]["semanticNonRetainedCandidateMethod"]
+                    == SERVER_FACEPLATE_SEMANTIC_NEUTRALIZATION_METHOD
+                and record["downsample"]["semanticNonRetainedLinearRedToGreenMin"]
+                    == SERVER_FACEPLATE_SEMANTIC_NEUTRAL_RED_TO_GREEN_MIN
+                and isinstance(
+                    record["downsample"]["semanticNeutralizedBlocks"], int
+                )
+                and record["downsample"]["semanticNeutralizedBlocks"] >= 0
+                for record in faceplate_color_pipeline_records.values()
+            )
+        ),
+        "obsoleteGenericFaceplatesRemoved": (
+            len(obsolete_paths) == 36
+            and all(not path.exists() for path in obsolete_paths)
+            and '"rackfaceplates"' not in json.dumps(manifest, sort_keys=True).lower()
         ),
         "rackFrontFacesUnobstructed": (
             set(rack_front_readability_records) == {"expansion-rack", "high-density-rack"}
@@ -2195,6 +4302,9 @@ def main() -> None:
         "summary": {"passed": sum(1 for value in checks.values() if value), "failed": sum(1 for value in checks.values() if not value), "total": len(checks)},
         "facilityProjection": facility_basis_records,
         "rackFrontReadability": rack_front_readability_records,
+        "serverRackFaceplateProfiles": profile_validation_by_url,
+        "serverRackFaceplateColorPipeline": faceplate_color_pipeline_records,
+        "obsoleteGenericFaceplates": obsolete_generic_faceplate_records,
         "character": {
             "assemblyMethod": character_mesh["assembly_method"],
             "frameCount": frame_cursor,
@@ -2210,6 +4320,59 @@ def main() -> None:
         "images": image_records,
         "source": {
             "pngWriteMethod": PNG_WRITE_METHOD,
+            "serverFaceplateDownsampleMethod": SERVER_FACEPLATE_DOWNSAMPLE_METHOD,
+            "serverFaceplateNativeOneXReadabilityMethod": (
+                SERVER_FACEPLATE_NATIVE_ONE_X_READABILITY_METHOD
+            ),
+            "serverFaceplateNativeOneXReadabilityPolicy": {
+                "medianVisibleLumaMin": SERVER_FACEPLATE_READABLE_MEDIAN_LUMA_MIN,
+                "midtoneLumaMin": SERVER_FACEPLATE_MIDTONE_LUMA_MIN,
+                "midtoneVisibleFractionMin": (
+                    SERVER_FACEPLATE_MIDTONE_VISIBLE_FRACTION_MIN
+                ),
+                "deepShadowLumaMax": SERVER_FACEPLATE_DEEP_SHADOW_LUMA_MAX,
+                "deepShadowVisibleFractionMax": (
+                    SERVER_FACEPLATE_DEEP_SHADOW_VISIBLE_FRACTION_MAX
+                ),
+                "readableRowMinWidthFraction": (
+                    SERVER_FACEPLATE_READABLE_ROW_MIN_WIDTH_FRACTION
+                ),
+                "horizontalBandProminenceLuma": (
+                    SERVER_FACEPLATE_HORIZONTAL_BAND_PROMINENCE_LUMA
+                ),
+                "horizontalBandMinRows": SERVER_FACEPLATE_HORIZONTAL_BAND_MIN_ROWS,
+                "strongBoundaryDeltaLuma": (
+                    SERVER_FACEPLATE_STRONG_BOUNDARY_DELTA_LUMA
+                ),
+                "horizontalBandCountMin": SERVER_FACEPLATE_HORIZONTAL_BAND_COUNT_MIN,
+                "strongBoundaryCountMin": SERVER_FACEPLATE_STRONG_BOUNDARY_COUNT_MIN,
+            },
+            "serverFaceplateStrictLedLocalizationPolicy": {
+                "maximumVisibleFraction": (
+                    SERVER_FACEPLATE_STRICT_LED_MAX_VISIBLE_FRACTION
+                ),
+                "minimumPixelsPerPixelScaleSquared": 1,
+                "maximumConnectedComponents": 2,
+                "componentConnectivityRadiusPerPixelScale": (
+                    SERVER_FACEPLATE_STRICT_LED_COMPONENT_RADIUS_PER_SCALE
+                ),
+                "minimumPixelsMaySpanNearbyComponents": True,
+                "maximumLogicalSpan": SERVER_FACEPLATE_STRICT_LED_MAX_LOGICAL_SPAN,
+                "tinyAssetAbsoluteFallback": {
+                    "maximumConnectedComponents": (
+                        SERVER_FACEPLATE_STRICT_LED_TINY_MAX_COMPONENTS
+                    ),
+                    "maximumPixelsPerPixelScaleSquared": (
+                        SERVER_FACEPLATE_STRICT_LED_TINY_MAX_PIXELS_PER_SCALE_SQUARED
+                    ),
+                    "maximumLogicalWidth": (
+                        SERVER_FACEPLATE_STRICT_LED_TINY_MAX_LOGICAL_WIDTH
+                    ),
+                    "maximumLogicalHeight": (
+                        SERVER_FACEPLATE_STRICT_LED_TINY_MAX_LOGICAL_HEIGHT
+                    ),
+                },
+            },
             "blendFile": str(BLEND_PATH),
             "blendSha256": sha256(BLEND_PATH),
             "scriptFile": str(SCRIPT_PATH),
@@ -2234,7 +4397,7 @@ def main() -> None:
 
 - Six integrated facility shells built as visual-only projections with floor grid, rear walls, inner corner, low front cutaway plinth, frames, and restrained facility accent variants.
 - Four missing placeables built on the shared 256×205 / 512×410 canvas with direction metadata and engine-separated shadow definitions; the three player-managed racks provide `o000` and `o090` while the legacy PC station remains `fixed-o000`.
-- Nine server UI thumbnails plus direction-specific shallow rack faceplates built from one graphite/steel-blue chassis language; grade is expressed through vent, control, handle, and status-light density.
+- Nine server UI thumbnails plus rack-profile-specific installed-server facias built from one graphite/steel-blue chassis language; grade changes finish and vent density without changing chassis count.
 
 ## CP-03 — Character animation production
 
@@ -2281,8 +4444,16 @@ def main() -> None:
 
 - Static painted module fronts were removed. Basic and expansion racks now expose one empty recessed physical bay; high-density exposes exactly two.
 - Each rack orientation records Blender-projected, rack-position-relative `mountBays1x` rectangles and a transparent full-canvas `foregroundRepresentations` pair containing only the physical frame, rails, U ticks, and fasteners.
-- All nine server visual keys provide perforated shallow 3D-authored `rackFaceplates` for `o000` and `o090` at 1x/2x while retaining their original UI-thumbnail representations.
-- Runtime composition is explicitly `empty rack body → installed server faceplates → foreground frame/rails`; no common 34×72 backplate asset or metadata field exists.
+- Every capacity-compatible server/rack pair provides tight native `rackFaceplateProfiles` for `o000` and `o090` at 1x/2x while retaining the original UI-thumbnail representations: 29 pairs, 58 directional profiles, and 116 profile PNGs.
+- Runtime composition is explicitly `empty rack body → installed server faceplate profile → foreground frame/rails`; no common backplate asset, generic destination-stretched facade, or nonuniform scale remains.
+
+## CP-10 — Rack-native single-chassis installed-server correction
+
+- Each compatible profile uses the rack's common isometric camera, light rig, bay geometry, capacity, and the server's authored `requiredU`; the resulting PNG is tightly cropped and placed at native size with a logical 1x offset.
+- Every server is one coherent midtone neutral-slate chassis: strong horizontal top/bottom boundaries group one broad upper three-louver vent bank, one middle service shelf with a single three-caddy row, and one lower service/control band. Two short horizontal release tabs and one tiny localized cyan indicator remain shared chassis details. Dark pixels are limited to recesses and louver slots; there is no per-U repetition, dot mesh, bright vertical perimeter, vertical pull, or cyan panel. Grade changes finish and density, never chassis count.
+- Faceplate-only 2x→1x generation uses `{SERVER_FACEPLATE_DOWNSAMPLE_METHOD}`. Blender RGBA8 is normalized and cropped without changing visible bytes; ordinary blocks receive one explicit sRGB decode, one linear premultiplied box filter, and one encode. Only a sufficiently bright strict high-chroma rendered source sample can trigger localized status-light preservation, capped to the strongest connected one or two target blocks; non-retained candidate averages are moved just beyond the strict cyan predicate with linear luma and alpha preserved.
+- Native 1x readability uses `{SERVER_FACEPLATE_NATIVE_ONE_X_READABILITY_METHOD}` and independently requires a midtone-dominant facade, limited deep shadow, at least two broad horizontal equipment bands, and at least two strong row boundaries for compact basic o000/o090.
+- Build and independent verification require complete capacity-derived profile coverage, exact 1x/2x native scale, single-chassis topology, authored-U containment, compact basic U5–U6 clearance, high-density bay-0-to-bay-1 translation equivalence, strict right-half control-region LED localization with aligned 2x source correspondence, native-1x horizontal-equipment readability, and removal of the obsolete generic facade files.
 
 ## First-pass design assumptions for later review
 
@@ -2307,4 +4478,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    script_args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--preview-basic-compact" in script_args:
+        preview_basic_server_compact_rack()
+    elif "--preview-faceplate-led-sampling" in script_args:
+        preview_server_faceplate_led_sampling()
+    else:
+        main()
