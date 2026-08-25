@@ -1,8 +1,8 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
-export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json';
-export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r09';
-export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = '98D454B815C5D4A800FA76C1C04007D489D2758BE38853500718C030DBCB4B97';
+export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json';
+export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r10';
+export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E';
 export const FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY = 'facility-tile-atlas-runtime-package';
 
 export const FACILITY_TILE_FRAME_NAMES = [
@@ -18,6 +18,18 @@ export const FACILITY_TILE_FRAME_NAMES = [
   'rear-corner',
   'rear-window-y-left',
   'rear-window-y-right',
+  'rear-window-y-ocean-porthole-left',
+  'rear-window-y-ocean-porthole-right',
+  'rear-window-y-ocean-oval-left',
+  'rear-window-y-ocean-oval-right',
+  'rear-window-y-ocean-observation-left',
+  'rear-window-y-ocean-observation-right',
+  'rear-window-y-space-angular-left',
+  'rear-window-y-space-angular-right',
+  'rear-window-y-space-round-left',
+  'rear-window-y-space-round-right',
+  'rear-window-y-space-panoramic-left',
+  'rear-window-y-space-panoramic-right',
   'front-plinth-x',
   'front-plinth-y',
   'front-corner',
@@ -33,6 +45,18 @@ export const FACILITY_TILE_REAR_FRAME_NAMES = [
   'rear-corner',
   'rear-window-y-left',
   'rear-window-y-right',
+  'rear-window-y-ocean-porthole-left',
+  'rear-window-y-ocean-porthole-right',
+  'rear-window-y-ocean-oval-left',
+  'rear-window-y-ocean-oval-right',
+  'rear-window-y-ocean-observation-left',
+  'rear-window-y-ocean-observation-right',
+  'rear-window-y-space-angular-left',
+  'rear-window-y-space-angular-right',
+  'rear-window-y-space-round-left',
+  'rear-window-y-space-round-right',
+  'rear-window-y-space-panoramic-left',
+  'rear-window-y-space-panoramic-right',
 ] as const;
 
 export const FACILITY_TILE_FRONT_FRAME_NAMES = [
@@ -55,9 +79,20 @@ export const FACILITY_TILE_VISUAL_KEYS = [
   'space-facility',
 ] as const;
 
+export const FACILITY_TILE_WINDOW_PAIRS = [
+  ['rear-window-y-left', 'rear-window-y-right'],
+  ['rear-window-y-ocean-porthole-left', 'rear-window-y-ocean-porthole-right'],
+  ['rear-window-y-ocean-oval-left', 'rear-window-y-ocean-oval-right'],
+  ['rear-window-y-ocean-observation-left', 'rear-window-y-ocean-observation-right'],
+  ['rear-window-y-space-angular-left', 'rear-window-y-space-angular-right'],
+  ['rear-window-y-space-round-left', 'rear-window-y-space-round-right'],
+  ['rear-window-y-space-panoramic-left', 'rear-window-y-space-panoramic-right'],
+] as const;
+
 export type FacilityTileFrameName = typeof FACILITY_TILE_FRAME_NAMES[number];
 export type FacilityTileVisualKey = typeof FACILITY_TILE_VISUAL_KEYS[number];
 export type FacilityFloorFrameName = Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'>;
+export type FacilityTileWindowPair = typeof FACILITY_TILE_WINDOW_PAIRS[number];
 
 export interface FacilityTileAtlasFrame {
   readonly x: number;
@@ -96,13 +131,13 @@ export interface FacilityTileAtlasLayoutStyle {
   readonly rearWallXFrames: readonly Extract<FacilityTileFrameName, 'rear-wall-x' | 'rear-wall-x-accent' | 'rear-wall-x-terracotta'>[];
   readonly rearWallYFrames: readonly Extract<FacilityTileFrameName, 'rear-wall-y' | 'rear-wall-y-accent' | 'rear-wall-y-terracotta'>[];
   readonly rearCornerFrame: 'rear-corner';
-  readonly rightWallCenterWindowFrames?: readonly ['rear-window-y-left', 'rear-window-y-right'];
+  readonly rightWallWindowPairs: readonly FacilityTileWindowPair[];
 }
 
 export interface FacilityTileAtlasPackage {
   readonly schemaVersion: '1.0.0';
   readonly recordType: 'facility-tile-atlas-runtime-package';
-  readonly packageRevision: 'facility-tile-atlas-r09';
+  readonly packageRevision: 'facility-tile-atlas-r10';
   readonly status: 'first-pass-integrated';
   readonly authoritySha256: string;
   readonly projection: {
@@ -168,7 +203,7 @@ export function parseFacilityTileAtlasPackage(value: unknown): FacilityTileAtlas
   exactKeys(root, ['schemaVersion', 'recordType', 'packageRevision', 'status', 'authoritySha256', 'projection', 'atlases'], 'facility tile atlas manifest');
   literal(root.schemaVersion, '1.0.0', 'schemaVersion');
   literal(root.recordType, 'facility-tile-atlas-runtime-package', 'recordType');
-  literal(root.packageRevision, 'facility-tile-atlas-r09', 'packageRevision');
+  literal(root.packageRevision, 'facility-tile-atlas-r10', 'packageRevision');
   literal(root.status, 'first-pass-integrated', 'status');
   const authoritySha256 = sha256(root.authoritySha256, 'authoritySha256');
   const projection = parseProjection(root.projection);
@@ -184,7 +219,7 @@ export function parseFacilityTileAtlasPackage(value: unknown): FacilityTileAtlas
   return {
     schemaVersion: '1.0.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r09',
+    packageRevision: 'facility-tile-atlas-r10',
     status: 'first-pass-integrated',
     authoritySha256,
     projection,
@@ -197,24 +232,59 @@ function assertFacilityLayoutProfiles(
   atlasesByVisualKey: Readonly<Record<FacilityTileVisualKey, FacilityTileAtlasAsset>>,
 ): void {
   const home = atlasesByVisualKey.home.layoutStyle;
+  const basePair = FACILITY_TILE_WINDOW_PAIRS[0];
   if (home.variantSeed !== 'home-seamless-window-cap-r09'
     || JSON.stringify(home.floorFrames) !== '["floor-cable"]'
     || home.floorVariantBlockSize !== undefined
     || JSON.stringify(home.fixedFixtureFloorFrames) !== '{"founderWorkstation":"floor-b","serverRack":"floor-a"}'
     || JSON.stringify(home.rearWallXFrames) !== '["rear-wall-x"]'
     || JSON.stringify(home.rearWallYFrames) !== '["rear-wall-y"]'
-    || JSON.stringify(home.rightWallCenterWindowFrames) !== '["rear-window-y-left","rear-window-y-right"]') {
-    throw new Error('R09 home must provide its wood floor, fixed-fixture floor zones, beige-only wall profile, and seamless depth-layered open window profile.');
+    || JSON.stringify(home.rightWallWindowPairs) !== JSON.stringify([basePair])) {
+    throw new Error('R10 home must preserve its R09 wood floor, fixed-fixture floor zones, beige-only wall profile, and seamless depth-layered open window profile.');
   }
-  for (const visualKey of FACILITY_TILE_VISUAL_KEYS) {
-    if (visualKey === 'home') continue;
+  const profiles: Readonly<Record<Exclude<FacilityTileVisualKey, 'home'>, {
+    readonly variantSeed: string;
+    readonly rightWallWindowPairs: readonly FacilityTileWindowPair[];
+  }>> = {
+    'starter-office': {
+      variantSeed: 'modern-white-office-r10',
+      rightWallWindowPairs: [basePair, basePair],
+    },
+    'expansion-office': {
+      variantSeed: 'modern-white-office-r10',
+      rightWallWindowPairs: [basePair, basePair, basePair, basePair],
+    },
+    'data-center': {
+      variantSeed: 'data-center-sealed-white-r10',
+      rightWallWindowPairs: [],
+    },
+    'ocean-facility': {
+      variantSeed: 'ocean-facility-teal-r10',
+      rightWallWindowPairs: [
+        FACILITY_TILE_WINDOW_PAIRS[1],
+        FACILITY_TILE_WINDOW_PAIRS[2],
+        FACILITY_TILE_WINDOW_PAIRS[3],
+      ],
+    },
+    'space-facility': {
+      variantSeed: 'space-facility-hull-r10',
+      rightWallWindowPairs: [
+        FACILITY_TILE_WINDOW_PAIRS[4],
+        FACILITY_TILE_WINDOW_PAIRS[5],
+        FACILITY_TILE_WINDOW_PAIRS[6],
+      ],
+    },
+  };
+  for (const [visualKey, profile] of Object.entries(profiles) as [Exclude<FacilityTileVisualKey, 'home'>, typeof profiles[Exclude<FacilityTileVisualKey, 'home'>]][]) {
     const style = atlasesByVisualKey[visualKey].layoutStyle;
-    if (style.floorVariantBlockSize !== undefined
+    if (style.variantSeed !== profile.variantSeed
+      || style.floorVariantBlockSize !== undefined
       || style.fixedFixtureFloorFrames !== undefined
-      || style.rightWallCenterWindowFrames !== undefined
+      || JSON.stringify(style.floorFrames) !== '["floor-a","floor-b","floor-cable"]'
       || JSON.stringify(style.rearWallXFrames) !== '["rear-wall-x"]'
-      || JSON.stringify(style.rearWallYFrames) !== '["rear-wall-y"]') {
-      throw new Error(`R09 home-only residential fixed-fixture floor-zone and window variants must not leak into other facilities (${visualKey}).`);
+      || JSON.stringify(style.rearWallYFrames) !== '["rear-wall-y"]'
+      || JSON.stringify(style.rightWallWindowPairs) !== JSON.stringify(profile.rightWallWindowPairs)) {
+      throw new Error(`R10 ${visualKey} theme profile is incomplete or has an invalid window sequence.`);
     }
   }
 }
@@ -403,13 +473,13 @@ function parseAtlas(value: unknown, framePixels1x: readonly [number, number], co
   if (oneX === undefined || twoX === undefined) throw new Error(`${context} must provide unique 1x and 2x representations.`);
   for (const representation of representations) {
     const resolution = representation.resolution;
-    const expectedTextureKey = `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r09::${resolution}`;
-    const expectedImageUrl = `/assets/runtime/facility-tile-atlas/r09/${visualKey}_${resolution}.png`;
-    const expectedAtlasUrl = `/assets/runtime/facility-tile-atlas/r09/${visualKey}_${resolution}.atlas.json`;
+    const expectedTextureKey = `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r10::${resolution}`;
+    const expectedImageUrl = `/assets/runtime/facility-tile-atlas/r10/${visualKey}_${resolution}.png`;
+    const expectedAtlasUrl = `/assets/runtime/facility-tile-atlas/r10/${visualKey}_${resolution}.atlas.json`;
     if (representation.textureKey !== expectedTextureKey
       || representation.imageUrl !== expectedImageUrl
       || representation.atlasUrl !== expectedAtlasUrl) {
-      throw new Error(`${context} must use only its exact R09 texture key and runtime URLs.`);
+      throw new Error(`${context} must use only its exact R10 texture key and runtime URLs.`);
     }
   }
   for (const frameName of FACILITY_TILE_FRAME_NAMES) {
@@ -424,11 +494,10 @@ function parseAtlas(value: unknown, framePixels1x: readonly [number, number], co
 
 function parseLayoutStyle(value: unknown, context: string): FacilityTileAtlasLayoutStyle {
   const record = object(value, context);
-  const requiredKeys = ['variantSeed', 'floorFrames', 'rearWallXFrames', 'rearWallYFrames', 'rearCornerFrame'];
+  const requiredKeys = ['variantSeed', 'floorFrames', 'rearWallXFrames', 'rearWallYFrames', 'rearCornerFrame', 'rightWallWindowPairs'];
   const optionalKeys = [
     ...(record.floorVariantBlockSize === undefined ? [] : ['floorVariantBlockSize']),
     ...(record.fixedFixtureFloorFrames === undefined ? [] : ['fixedFixtureFloorFrames']),
-    ...(record.rightWallCenterWindowFrames === undefined ? [] : ['rightWallCenterWindowFrames']),
   ];
   exactKeys(
     record,
@@ -446,13 +515,7 @@ function parseLayoutStyle(value: unknown, context: string): FacilityTileAtlasLay
   const rearWallXFrames = frameList(record.rearWallXFrames, ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'], `${context}.rearWallXFrames`);
   const rearWallYFrames = frameList(record.rearWallYFrames, ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'], `${context}.rearWallYFrames`);
   literal(record.rearCornerFrame, 'rear-corner', `${context}.rearCornerFrame`);
-  const rightWallCenterWindowFrames = record.rightWallCenterWindowFrames === undefined
-    ? undefined
-    : framePair(
-      record.rightWallCenterWindowFrames,
-      ['rear-window-y-left', 'rear-window-y-right'],
-      `${context}.rightWallCenterWindowFrames`,
-    );
+  const rightWallWindowPairs = windowPairList(record.rightWallWindowPairs, `${context}.rightWallWindowPairs`);
   return {
     variantSeed,
     floorFrames,
@@ -461,7 +524,7 @@ function parseLayoutStyle(value: unknown, context: string): FacilityTileAtlasLay
     rearWallXFrames,
     rearWallYFrames,
     rearCornerFrame: 'rear-corner',
-    ...(rightWallCenterWindowFrames === undefined ? {} : { rightWallCenterWindowFrames }),
+    rightWallWindowPairs,
   };
 }
 
@@ -491,11 +554,18 @@ function frameList<const T extends readonly string[]>(value: unknown, allowed: T
   return value as readonly T[number][];
 }
 
-function framePair<const T extends readonly [string, string]>(value: unknown, expected: T, context: string): T {
-  if (!Array.isArray(value) || JSON.stringify(value) !== JSON.stringify(expected)) {
-    throw new Error(`${context} must be exactly: ${expected.join(', ')}.`);
-  }
-  return value as unknown as T;
+function windowPairList(value: unknown, context: string): readonly FacilityTileWindowPair[] {
+  if (!Array.isArray(value)) throw new Error(`${context} must be an array of registered window pairs.`);
+  return value.map((entry, index) => {
+    if (!Array.isArray(entry) || entry.length !== 2) {
+      throw new Error(`${context}[${index}] must contain exactly two window frames.`);
+    }
+    const accepted = FACILITY_TILE_WINDOW_PAIRS.find((pair) => JSON.stringify(pair) === JSON.stringify(entry));
+    if (accepted === undefined) {
+      throw new Error(`${context}[${index}] must be a registered left/right window pair.`);
+    }
+    return accepted;
+  });
 }
 
 function parseRepresentation(value: unknown, framePixels1x: readonly [number, number], context: string): FacilityTileAtlasRepresentation {

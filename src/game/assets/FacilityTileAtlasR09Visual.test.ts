@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import manifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json?raw';
-import validationRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.technical-validation.json?raw';
+import manifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json?raw';
+import r10ValidationRaw from '../../../public/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.technical-validation.json?raw';
+import r09ValidationRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.technical-validation.json?raw';
 import { parseFacilityTileAtlasPackage } from './FacilityTileAtlasPackage';
 
 interface R09VisualValidation {
@@ -31,17 +32,29 @@ interface R09VisualValidation {
   };
 }
 
-describe('facility tile atlas R09 seamless window top contract', () => {
-  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(manifestRaw) as unknown);
-  const validation = JSON.parse(validationRaw) as R09VisualValidation;
+interface R10SuccessorValidation {
+  readonly status: string;
+  readonly checks: Readonly<Record<string, boolean>>;
+  readonly measured: {
+    readonly restoredR09HomeFrameRepresentations: number;
+  };
+}
 
-  it('publishes the white-sash projection correction as an isolated R09 revision', () => {
-    expect(runtimePackage.packageRevision).toBe('facility-tile-atlas-r09');
+describe('facility tile atlas R10 successor preserves the R09 seamless window top contract', () => {
+  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(manifestRaw) as unknown);
+  const r10Validation = JSON.parse(r10ValidationRaw) as R10SuccessorValidation;
+  const r09Validation = JSON.parse(r09ValidationRaw) as R09VisualValidation;
+
+  it('publishes R10 while retaining the accepted R09 home profile pixel-for-pixel', () => {
+    expect(runtimePackage.packageRevision).toBe('facility-tile-atlas-r10');
     expect(runtimePackage.atlasesByVisualKey.home.layoutStyle.variantSeed).toBe('home-seamless-window-cap-r09');
+    expect(r10Validation.measured.restoredR09HomeFrameRepresentations).toBe(30);
+    expect(r10Validation.checks.r09_home_pixels_preserved).toBe(true);
+    expect(r10Validation.status).toBe('pass');
   });
 
   it('keeps every white sash component safely below the continuous beige wall moulding', () => {
-    const geometry = validation.measured.homeSeamlessGeometry;
+    const geometry = r09Validation.measured.homeSeamlessGeometry;
     expect(geometry.windowWhiteSashMaximumTopWorld).toBeLessThanOrEqual(2.07);
     expect(geometry.windowWhiteSashTopClearanceWorld).toBeGreaterThanOrEqual(0.17);
     expect(geometry.windowTopSashTangentOverscanWorld).toBe(0);
@@ -61,7 +74,7 @@ describe('facility tile atlas R09 seamless window top contract', () => {
     expect(geometry.windowTopProfileExcessWorld).toBe(0);
     expect(geometry.windowTopMouldingAlignmentDeltaWorld).toBe(0);
     expect(geometry.windowBaseboardAlignmentDeltaWorld).toBe(0);
-    expect(validation.checks.home_window_white_sash_stays_visually_below_wall_moulding).toBe(true);
-    expect(validation.status).toBe('pass');
+    expect(r09Validation.checks.home_window_white_sash_stays_visually_below_wall_moulding).toBe(true);
+    expect(r09Validation.status).toBe('pass');
   });
 });

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "record_type": "facility-fixed-fixture-authority-sync",
+  "status": "accepted",
+  "stable_asset_id": "furniture/data-center-vent",
+  "package_revision": "facility-fixture-r01",
+  "canonical_authority_sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+  "mapping_semantics": "compatibility-allowlist-not-individual-asset-assignment"
+}

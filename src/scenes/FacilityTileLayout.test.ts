@@ -36,7 +36,7 @@ describe('facility tile atlas layout', () => {
     ]);
   });
 
-  it('uses deterministic wall variations and joins two centered right-wall window modules for the home layout', () => {
+  it('uses deterministic wall variations and joins the configured right-wall window pair for the home layout', () => {
     const layout = createFacilityTileLayout({
       floorTiles: rectangle(6, 5),
       layoutStyle: {
@@ -45,8 +45,8 @@ describe('facility tile atlas layout', () => {
         rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent'],
         rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent'],
         rearCornerFrame: 'rear-corner',
-        rightWallCenterWindowFrames: ['rear-window-y-left', 'rear-window-y-right'],
-      },
+        rightWallWindowPairs: [['rear-window-y-left', 'rear-window-y-right']],
+      } as unknown as FacilityTileAtlasLayoutStyle,
     });
 
     expect(layout.rear.filter((entry) => entry.tile.y === 0).map((entry) => `${entry.frame}@${entry.tile.x}`)).toEqual([
@@ -64,6 +64,66 @@ describe('facility tile atlas layout', () => {
     ]));
   });
 
+  it('distributes ordered window pairs across the longest right-wall run with one-tile end margins', () => {
+    const basePair = ['rear-window-y-left', 'rear-window-y-right'] as const;
+    const oceanPairs = [
+      ['rear-window-y-ocean-porthole-left', 'rear-window-y-ocean-porthole-right'],
+      ['rear-window-y-ocean-oval-left', 'rear-window-y-ocean-oval-right'],
+      ['rear-window-y-ocean-observation-left', 'rear-window-y-ocean-observation-right'],
+    ] as const;
+    const spacePairs = [
+      ['rear-window-y-space-angular-left', 'rear-window-y-space-angular-right'],
+      ['rear-window-y-space-round-left', 'rear-window-y-space-round-right'],
+      ['rear-window-y-space-panoramic-left', 'rear-window-y-space-panoramic-right'],
+    ] as const;
+    const layouts = [
+      { width: 6, pairs: [basePair], expectedStarts: [2] },
+      { width: 10, pairs: [basePair, basePair], expectedStarts: [1, 7] },
+      { width: 14, pairs: [basePair, basePair, basePair, basePair], expectedStarts: [1, 4, 8, 11] },
+      { width: 20, pairs: oceanPairs, expectedStarts: [1, 9, 17] },
+      { width: 24, pairs: spacePairs, expectedStarts: [1, 11, 21] },
+    ] as const;
+
+    for (const { width, pairs, expectedStarts } of layouts) {
+      const layout = createFacilityTileLayout({
+        floorTiles: rectangle(width, 4),
+        layoutStyle: {
+          variantSeed: `windows-${width}`,
+          floorFrames: ['floor-a'],
+          rearWallXFrames: ['rear-wall-x'],
+          rearWallYFrames: ['rear-wall-y'],
+          rearCornerFrame: 'rear-corner',
+          rightWallWindowPairs: pairs,
+        } as unknown as FacilityTileAtlasLayoutStyle,
+      });
+      const windows = layout.rear.filter((entry) => entry.frame.startsWith('rear-window'));
+
+      expect(windows.map((entry) => entry.tile.x), `width ${width}`).toEqual(
+        expectedStarts.flatMap((start) => [start, start + 1]),
+      );
+      expect(windows.map((entry) => entry.frame), `width ${width}`).toEqual(pairs.flat());
+      expect(windows.every((entry) => entry.tile.y === 0), `width ${width}`).toBe(true);
+    }
+  });
+
+  it('fails fast when the longest right-wall run cannot preserve both end margins', () => {
+    expect(() => createFacilityTileLayout({
+      floorTiles: rectangle(7, 3),
+      layoutStyle: {
+        variantSeed: 'too-short-for-three-pairs',
+        floorFrames: ['floor-a'],
+        rearWallXFrames: ['rear-wall-x'],
+        rearWallYFrames: ['rear-wall-y'],
+        rearCornerFrame: 'rear-corner',
+        rightWallWindowPairs: [
+          ['rear-window-y-ocean-porthole-left', 'rear-window-y-ocean-porthole-right'],
+          ['rear-window-y-ocean-oval-left', 'rear-window-y-ocean-oval-right'],
+          ['rear-window-y-ocean-observation-left', 'rear-window-y-ocean-observation-right'],
+        ],
+      } as unknown as FacilityTileAtlasLayoutStyle,
+    })).toThrow(/right-wall run.*window pairs.*end margins/i);
+  });
+
   it('uses every configured wall frame when a profile explicitly provides compatibility variants', () => {
     const layoutStyle = {
       variantSeed: 'compatibility-wall-frame-fixture',
@@ -71,6 +131,7 @@ describe('facility tile atlas layout', () => {
       rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'],
       rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'],
       rearCornerFrame: 'rear-corner',
+      rightWallWindowPairs: [],
     } as unknown as FacilityTileAtlasLayoutStyle;
 
     const first = createFacilityTileLayout({ floorTiles: rectangle(12, 12), layoutStyle });
@@ -102,6 +163,7 @@ describe('facility tile atlas layout', () => {
       rearWallXFrames: ['rear-wall-x'],
       rearWallYFrames: ['rear-wall-y'],
       rearCornerFrame: 'rear-corner',
+      rightWallWindowPairs: [],
     } as unknown as FacilityTileAtlasLayoutStyle;
 
     const layout = createFacilityTileLayout({
@@ -155,6 +217,7 @@ describe('facility tile atlas layout', () => {
         rearWallXFrames: ['rear-wall-x'],
         rearWallYFrames: ['rear-wall-y'],
         rearCornerFrame: 'rear-corner',
+        rightWallWindowPairs: [],
       },
     });
 

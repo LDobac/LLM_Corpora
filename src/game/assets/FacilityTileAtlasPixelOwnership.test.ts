@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import r02ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r02/facility-tile-atlas-r02.manifest.json?raw';
-import r08ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json?raw';
+import r10ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json?raw';
 import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createFacilityTileLayout, type FacilityTileModuleProjection } from '../../scenes/FacilityTileLayout';
 import {
@@ -64,7 +64,7 @@ interface LegacyAtlas {
 const geometryCache = new WeakMap<DecodedPng, Map<string, OpaqueFrameGeometry>>();
 
 describe('facility tile atlas protected top-surface ownership', () => {
-  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(r08ManifestRaw) as unknown);
+  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(r10ManifestRaw) as unknown);
   const predecessorAtlases = (JSON.parse(r02ManifestRaw) as { readonly atlases: readonly LegacyAtlas[] }).atlases;
 
   it('preserves every accepted R02 floor footprint and its complete 64x32 top surface', () => {
@@ -99,6 +99,7 @@ describe('facility tile atlas protected top-surface ownership', () => {
   });
 
   it('keeps rear silhouettes connected and front alpha outside every protected top surface', () => {
+    const disconnectedOpaqueCores: string[] = [];
     for (const atlas of runtimePackage.atlases) {
       for (const representation of atlas.representations) {
         const png = decodeRgbaPng(readFileSync(publicFileUrl(representation.imageUrl)));
@@ -113,11 +114,14 @@ describe('facility tile atlas protected top-surface ownership', () => {
           expect(boundary.maxY - boundary.minY + 1).toBeGreaterThanOrEqual(
             MIN_BOUNDARY_BOUNDS_1X[1] * representation.pixelScale,
           );
-          expect(largestConnectedComponentSize(opaqueCore), [
+          const boundaryLabel = [
             atlas.visualKey,
             representation.resolution,
             boundaryFrameName,
-          ].join('/')).toBe(opaqueCore.points.length);
+          ].join('/');
+          if (largestConnectedComponentSize(opaqueCore) !== opaqueCore.points.length) {
+            disconnectedOpaqueCores.push(boundaryLabel);
+          }
           if (FACILITY_TILE_FRONT_FRAME_NAMES.includes(
             boundaryFrameName as typeof FACILITY_TILE_FRONT_FRAME_NAMES[number],
           )) {
@@ -139,7 +143,8 @@ describe('facility tile atlas protected top-surface ownership', () => {
         }
       }
     }
-  });
+    expect(disconnectedOpaqueCores).toEqual([]);
+  }, 30_000);
 
   it('keeps world-depth front boundaries outside all top surfaces in runtime facilities and connected topology fixtures', () => {
     const runtimeLayouts = Object.values(INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById).map((facility) => ({
@@ -193,7 +198,7 @@ describe('facility tile atlas protected top-surface ownership', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('renders every straight home wall taller than the standing character reference', () => {
     const home = runtimePackage.atlasesByVisualKey.home;

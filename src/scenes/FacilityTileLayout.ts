@@ -57,7 +57,7 @@ export function createFacilityTileLayout(input: {
   const layoutStyle = input.layoutStyle ?? defaultLayoutStyle(input.visualKey ?? 'facility');
   const tiles = input.floorTiles.slice().sort(compareTiles);
   const occupied = new Set(tiles.map(tileKey));
-  const rightWallWindowFrames = centeredRightWallWindowFrames(tiles, occupied, layoutStyle);
+  const rightWallWindowFrames = distributedRightWallWindowFrames(tiles, occupied, layoutStyle);
   const fixedFixtureFrames = fixedFixtureFloorFrames(layoutStyle, input.placedItems ?? []);
   const floor = tiles.map((tile): FacilityTileModuleProjection => ({
     frame: fixedFixtureFrames.get(tileKey(tile)) ?? floorFrame(layoutStyle, tile),
@@ -152,13 +152,13 @@ function wallFrame<T extends FacilityTileFrameName>(frames: readonly T[], tile: 
   return frames[nonBaseVariant]!;
 }
 
-function centeredRightWallWindowFrames(
+function distributedRightWallWindowFrames(
   tiles: readonly FacilityTileCoordinate[],
   occupied: ReadonlySet<string>,
   layoutStyle: FacilityTileLayoutStyle,
 ): ReadonlyMap<string, FacilityTileFrameName> {
-  const windowFrames = layoutStyle.rightWallCenterWindowFrames;
-  if (windowFrames === undefined) return new Map();
+  const windowPairs = layoutStyle.rightWallWindowPairs;
+  if (windowPairs.length === 0) return new Map();
   const candidatesByY = new Map<number, number[]>();
   for (const tile of tiles) {
     if (occupied.has(tileKey({ x: tile.x, y: tile.y - 1 }))) continue;
@@ -168,14 +168,28 @@ function centeredRightWallWindowFrames(
   }
   const runs = [...candidatesByY.entries()].flatMap(([y, xs]) => consecutiveRuns(xs).map((run) => ({ y, xs: run })));
   const run = runs
-    .filter((candidate) => candidate.xs.length >= 4)
+    .filter((candidate) => candidate.xs.length >= windowPairs.length * 2 + 2)
     .sort((left, right) => right.xs.length - left.xs.length || left.y - right.y || left.xs[0]! - right.xs[0]!)[0];
-  if (run === undefined) return new Map();
-  const leftIndex = Math.floor((run.xs.length - 2) / 2);
-  return new Map([
-    [tileKey({ x: run.xs[leftIndex]!, y: run.y }), windowFrames[0]],
-    [tileKey({ x: run.xs[leftIndex + 1]!, y: run.y }), windowFrames[1]],
-  ]);
+  if (run === undefined) {
+    throw new Error(
+      `Facility right-wall run cannot fit ${windowPairs.length} window pairs with one-tile end margins.`,
+    );
+  }
+  const minimumStartIndex = 1;
+  const maximumStartIndex = run.xs.length - 3;
+  const startIndices = windowPairs.length === 1
+    ? [Math.floor((minimumStartIndex + maximumStartIndex) / 2)]
+    : windowPairs.map((_pair, index) => Math.round(
+      minimumStartIndex
+      + (maximumStartIndex - minimumStartIndex) * index / (windowPairs.length - 1),
+    ));
+  return new Map(windowPairs.flatMap((pair, index) => {
+    const startIndex = startIndices[index]!;
+    return [
+      [tileKey({ x: run.xs[startIndex]!, y: run.y }), pair[0]],
+      [tileKey({ x: run.xs[startIndex + 1]!, y: run.y }), pair[1]],
+    ];
+  }));
 }
 
 function consecutiveRuns(values: readonly number[]): readonly (readonly number[])[] {
@@ -196,6 +210,7 @@ function defaultLayoutStyle(variantSeed: string): FacilityTileLayoutStyle {
     rearWallXFrames: ['rear-wall-x'],
     rearWallYFrames: ['rear-wall-y'],
     rearCornerFrame: 'rear-corner',
+    rightWallWindowPairs: [],
   };
 }
 

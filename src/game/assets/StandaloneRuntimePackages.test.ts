@@ -20,8 +20,46 @@ import rackAcceptance from '../../../public/assets/runtime/equipment/compact-rac
 import rackManifest from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/manifest.json?raw';
 import rackO000 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/equipment_compact-rack_o000_c3-b-r01p02.metadata.json?raw';
 import rackO090 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/equipment_compact-rack_o090_c3-b-r01p02.metadata.json?raw';
+import hvacAcceptance from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/acceptance.json?raw';
+import hvacManifest from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/manifest.json?raw';
+import hvacO000 from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/furniture_data-center-hvac_o000_facility-fixture-r01.metadata.json?raw';
+import hvacO090 from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/furniture_data-center-hvac_o090_facility-fixture-r01.metadata.json?raw';
+import ventAcceptance from '../../../public/assets/runtime/furniture/data-center-vent/facility-fixture-r01/acceptance.json?raw';
+import ventManifest from '../../../public/assets/runtime/furniture/data-center-vent/facility-fixture-r01/manifest.json?raw';
+import ventO000 from '../../../public/assets/runtime/furniture/data-center-vent/facility-fixture-r01/furniture_data-center-vent_o000_facility-fixture-r01.metadata.json?raw';
+import ventO090 from '../../../public/assets/runtime/furniture/data-center-vent/facility-fixture-r01/furniture_data-center-vent_o090_facility-fixture-r01.metadata.json?raw';
+import columnAcceptance from '../../../public/assets/runtime/furniture/ocean-support-column/facility-fixture-r01/acceptance.json?raw';
+import columnManifest from '../../../public/assets/runtime/furniture/ocean-support-column/facility-fixture-r01/manifest.json?raw';
+import columnO000 from '../../../public/assets/runtime/furniture/ocean-support-column/facility-fixture-r01/furniture_ocean-support-column_o000_facility-fixture-r01.metadata.json?raw';
+import columnO090 from '../../../public/assets/runtime/furniture/ocean-support-column/facility-fixture-r01/furniture_ocean-support-column_o090_facility-fixture-r01.metadata.json?raw';
 
 describe('standalone runtime packages', () => {
+  it('registers the three fixed facility fixtures as fixed-o000 runtime packages', () => {
+    expect(STANDALONE_RUNTIME_BOOTSTRAPS
+      .filter((item) => item.rotationPolicy === 'fixed-o000')
+      .map((item) => ({
+        visualKey: item.visualKey,
+        stableAssetId: item.stableAssetId,
+        footprint: item.logicalFootprint,
+      }))).toEqual([
+      {
+        visualKey: 'data-center-hvac',
+        stableAssetId: 'furniture/data-center-hvac',
+        footprint: [2, 1],
+      },
+      {
+        visualKey: 'data-center-vent',
+        stableAssetId: 'furniture/data-center-vent',
+        footprint: [1, 1],
+      },
+      {
+        visualKey: 'ocean-support-column',
+        stableAssetId: 'furniture/ocean-support-column',
+        footprint: [1, 1],
+      },
+    ]);
+  });
+
   it('pins the r02c01 successor acceptances while preserving immutable payload identities', () => {
     expect(STANDALONE_RUNTIME_BOOTSTRAPS.map((item) => ({
       visualKey: item.visualKey,
@@ -45,6 +83,21 @@ describe('standalone runtime packages', () => {
         acceptanceSha256: 'ABAFA3015B35310627B6365F72E70E3A14031DA0958E261C91922457AFE2035D',
         authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
       },
+      {
+        visualKey: 'data-center-hvac', acceptanceRevision: 'facility-fixture-r01', payloadRevision: 'facility-fixture-r01',
+        acceptanceSha256: '52DE5D0135CCEED7D35CEAA6EBAE46A9F5908C31C494C52B8543E791E2EB9DA4',
+        authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
+      },
+      {
+        visualKey: 'data-center-vent', acceptanceRevision: 'facility-fixture-r01', payloadRevision: 'facility-fixture-r01',
+        acceptanceSha256: '8F8F7D43B5289AA5EBEE79699DC050A39082F6576D1D6349E2B5119BA5215E0B',
+        authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
+      },
+      {
+        visualKey: 'ocean-support-column', acceptanceRevision: 'facility-fixture-r01', payloadRevision: 'facility-fixture-r01',
+        acceptanceSha256: '85EFB2262F2CCCE662D30E18F1681E5D560B4D959F0FF9B07D3F49FD1045299B',
+        authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
+      },
     ]);
   });
 
@@ -52,8 +105,8 @@ describe('standalone runtime packages', () => {
     const oneX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '1x');
     const twoX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '2x');
 
-    expect(oneX.images).toHaveLength(6);
-    expect(twoX.images).toHaveLength(6);
+    expect(oneX.images).toHaveLength(9);
+    expect(twoX.images).toHaveLength(9);
     expect(oneX.images.every((image) => image.displayScale === 1)).toBe(true);
     expect(twoX.images.every((image) => image.displayScale === 0.5)).toBe(true);
     expect([...oneX.texts.map((file) => file.url), ...oneX.images.map((image) => image.url)].some((url) => url.includes('master'))).toBe(false);
@@ -78,7 +131,14 @@ describe('standalone runtime packages', () => {
   it('strictly parses detached acceptance, A3 payload, footprint, hit, depth, and S2 shadow metadata', () => {
     const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map(makeSource));
 
-    expect(Object.keys(parsed.byVisualKey)).toEqual(['sofa', 'coffee-machine', 'compact-rack']);
+    expect(Object.keys(parsed.byVisualKey)).toEqual([
+      'sofa',
+      'coffee-machine',
+      'compact-rack',
+      'data-center-hvac',
+      'data-center-vent',
+      'ocean-support-column',
+    ]);
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.logicalFootprint).toEqual([2, 2]);
     expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o000.logicalFootprint).toEqual([1, 1]);
     expect(parsed.byVisualKey['compact-rack']?.metadataByOrientation.o000.shadow.ringCount).toBe(8);
@@ -92,6 +152,9 @@ describe('standalone runtime packages', () => {
       [sofaAcceptance, sofaManifest, sofaO000, sofaO090],
       [coffeeAcceptance, coffeeManifest, coffeeO000, coffeeO090],
       [rackAcceptance, rackManifest, rackO000, rackO090],
+      [hvacAcceptance, hvacManifest, hvacO000, hvacO090],
+      [ventAcceptance, ventManifest, ventO000, ventO090],
+      [columnAcceptance, columnManifest, columnO000, columnO090],
     ] as const;
     const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map((bootstrap, index) => ({
       bootstrap,
@@ -107,6 +170,8 @@ describe('standalone runtime packages', () => {
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 58, y: 31, width: 107, height: 112 });
     expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o090.orientation).toBe('o090');
     expect(parsed.byVisualKey['compact-rack']?.rotationPolicy).toBe('furniture-orientations');
+    expect(parsed.byVisualKey['data-center-hvac']?.rotationPolicy).toBe('fixed-o000');
+    expect(parsed.byVisualKey['ocean-support-column']?.metadataByOrientation.o000.logicalFootprint).toEqual([1, 1]);
   });
 
   it('uses both orientations for furniture and server racks', () => {
@@ -118,6 +183,17 @@ describe('standalone runtime packages', () => {
     expect([sofa.orientation, sofa.displayScale, sofa.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::furniture/sofa::c1-r02p02::o090::2x']);
     expect(coffee.orientation).toBe('o090');
     expect([rack.orientation, rack.displayScale, rack.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r01p02::o090::2x']);
+  });
+
+  it('projects fixed fixtures through o000 even when a rotated orientation is requested', () => {
+    const parsed = parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map(makeSource));
+    const fixture = resolveStandaloneRuntimeProjection(parsed, 'data-center-hvac', 'o090', '2x');
+
+    expect([fixture.orientation, fixture.displayScale, fixture.representation.texture_key]).toEqual([
+      'o000',
+      0.5,
+      'llm.asset::furniture/data-center-hvac::facility-fixture-r01::o000::2x',
+    ]);
   });
 
   it('fails closed on detached-chain or schema changes and only permits explicit development fallback', () => {

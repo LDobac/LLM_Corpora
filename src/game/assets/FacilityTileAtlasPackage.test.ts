@@ -9,29 +9,73 @@ import {
   resolveFacilityTileAtlasProjection,
 } from './FacilityTileAtlasPackage';
 
-const FRAMES: Record<string, { x: number; y: number; width: number; height: number }> = {
-  'floor-a': { x: 0, y: 0, width: 160, height: 160 },
-  'floor-b': { x: 160, y: 0, width: 160, height: 160 },
-  'floor-cable': { x: 320, y: 0, width: 160, height: 160 },
-  'rear-wall-x': { x: 480, y: 0, width: 160, height: 160 },
-  'rear-wall-x-accent': { x: 0, y: 160, width: 160, height: 160 },
-  'rear-wall-x-terracotta': { x: 160, y: 160, width: 160, height: 160 },
-  'rear-wall-y': { x: 320, y: 160, width: 160, height: 160 },
-  'rear-wall-y-accent': { x: 480, y: 160, width: 160, height: 160 },
-  'rear-wall-y-terracotta': { x: 0, y: 320, width: 160, height: 160 },
-  'rear-corner': { x: 160, y: 320, width: 160, height: 160 },
-  'rear-window-y-left': { x: 320, y: 320, width: 160, height: 160 },
-  'rear-window-y-right': { x: 480, y: 320, width: 160, height: 160 },
-  'front-plinth-x': { x: 0, y: 480, width: 160, height: 160 },
-  'front-plinth-y': { x: 160, y: 480, width: 160, height: 160 },
-  'front-corner': { x: 320, y: 480, width: 160, height: 160 },
-};
+const FRAMES: Record<string, { x: number; y: number; width: number; height: number }> = Object.fromEntries(
+  FACILITY_TILE_FRAME_NAMES.map((frameName, index) => [frameName, {
+    x: (index % 6) * 160,
+    y: Math.floor(index / 6) * 160,
+    width: 160,
+    height: 160,
+  }]),
+);
+
+const BASE_WINDOW_PAIR = ['rear-window-y-left', 'rear-window-y-right'];
+const OCEAN_WINDOW_PAIRS = [
+  ['rear-window-y-ocean-porthole-left', 'rear-window-y-ocean-porthole-right'],
+  ['rear-window-y-ocean-oval-left', 'rear-window-y-ocean-oval-right'],
+  ['rear-window-y-ocean-observation-left', 'rear-window-y-ocean-observation-right'],
+];
+const SPACE_WINDOW_PAIRS = [
+  ['rear-window-y-space-angular-left', 'rear-window-y-space-angular-right'],
+  ['rear-window-y-space-round-left', 'rear-window-y-space-round-right'],
+  ['rear-window-y-space-panoramic-left', 'rear-window-y-space-panoramic-right'],
+];
+
+function layoutStyle(visualKey: string) {
+  const shared = {
+    floorFrames: ['floor-a', 'floor-b', 'floor-cable'],
+    rearWallXFrames: ['rear-wall-x'],
+    rearWallYFrames: ['rear-wall-y'],
+    rearCornerFrame: 'rear-corner',
+  };
+  if (visualKey === 'home') return {
+    ...shared,
+    variantSeed: 'home-seamless-window-cap-r09',
+    floorFrames: ['floor-cable'],
+    fixedFixtureFloorFrames: { founderWorkstation: 'floor-b', serverRack: 'floor-a' },
+    rightWallWindowPairs: [BASE_WINDOW_PAIR],
+  };
+  if (visualKey === 'starter-office') return {
+    ...shared,
+    variantSeed: 'modern-white-office-r10',
+    rightWallWindowPairs: [BASE_WINDOW_PAIR, BASE_WINDOW_PAIR],
+  };
+  if (visualKey === 'expansion-office') return {
+    ...shared,
+    variantSeed: 'modern-white-office-r10',
+    rightWallWindowPairs: [BASE_WINDOW_PAIR, BASE_WINDOW_PAIR, BASE_WINDOW_PAIR, BASE_WINDOW_PAIR],
+  };
+  if (visualKey === 'data-center') return {
+    ...shared,
+    variantSeed: 'data-center-sealed-white-r10',
+    rightWallWindowPairs: [],
+  };
+  if (visualKey === 'ocean-facility') return {
+    ...shared,
+    variantSeed: 'ocean-facility-teal-r10',
+    rightWallWindowPairs: OCEAN_WINDOW_PAIRS,
+  };
+  return {
+    ...shared,
+    variantSeed: 'space-facility-hull-r10',
+    rightWallWindowPairs: SPACE_WINDOW_PAIRS,
+  };
+}
 
 function manifest() {
   return {
     schemaVersion: '1.0.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r09',
+    packageRevision: 'facility-tile-atlas-r10',
     status: 'first-pass-integrated',
     authoritySha256: 'A'.repeat(64),
     projection: {
@@ -59,7 +103,7 @@ function manifest() {
         floor: 'exclusive-composited',
         rear: {
           strategy: 'under-floor-composite',
-          frames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta', 'rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta', 'rear-corner', 'rear-window-y-left', 'rear-window-y-right'],
+          frames: FACILITY_TILE_FRAME_NAMES.filter((frameName) => !frameName.startsWith('floor-') && !frameName.startsWith('front-')),
         },
         front: {
           strategy: 'alpha-disjoint-world-depth',
@@ -70,38 +114,21 @@ function manifest() {
     atlases: ['home', 'starter-office', 'expansion-office', 'data-center', 'ocean-facility', 'space-facility'].map((visualKey) => ({
       visualKey,
       stableAssetId: `facility-atlas/${visualKey}`,
-      layoutStyle: visualKey === 'home' ? {
-        variantSeed: 'home-seamless-window-cap-r09',
-        floorFrames: ['floor-cable'],
-        fixedFixtureFloorFrames: {
-          founderWorkstation: 'floor-b',
-          serverRack: 'floor-a',
-        },
-        rearWallXFrames: ['rear-wall-x'],
-        rearWallYFrames: ['rear-wall-y'],
-        rearCornerFrame: 'rear-corner',
-        rightWallCenterWindowFrames: ['rear-window-y-left', 'rear-window-y-right'],
-      } : {
-        variantSeed: visualKey,
-        floorFrames: ['floor-a', 'floor-b', 'floor-cable'],
-        rearWallXFrames: ['rear-wall-x'],
-        rearWallYFrames: ['rear-wall-y'],
-        rearCornerFrame: 'rear-corner',
-      },
+      layoutStyle: layoutStyle(visualKey),
       representations: [
         {
           resolution: '1x', pixelScale: 1,
-          textureKey: `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r09::1x`,
-          imageUrl: `/assets/runtime/facility-tile-atlas/r09/${visualKey}_1x.png`,
-          atlasUrl: `/assets/runtime/facility-tile-atlas/r09/${visualKey}_1x.atlas.json`,
-          imageSha256: 'B'.repeat(64), atlasSha256: 'C'.repeat(64), dimensions: [640, 640], frames: FRAMES,
+          textureKey: `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r10::1x`,
+          imageUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_1x.png`,
+          atlasUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_1x.atlas.json`,
+          imageSha256: 'B'.repeat(64), atlasSha256: 'C'.repeat(64), dimensions: [960, 800], frames: FRAMES,
         },
         {
           resolution: '2x', pixelScale: 2,
-          textureKey: `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r09::2x`,
-          imageUrl: `/assets/runtime/facility-tile-atlas/r09/${visualKey}_2x.png`,
-          atlasUrl: `/assets/runtime/facility-tile-atlas/r09/${visualKey}_2x.atlas.json`,
-          imageSha256: 'D'.repeat(64), atlasSha256: 'E'.repeat(64), dimensions: [1280, 1280],
+          textureKey: `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r10::2x`,
+          imageUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_2x.png`,
+          atlasUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_2x.atlas.json`,
+          imageSha256: 'D'.repeat(64), atlasSha256: 'E'.repeat(64), dimensions: [1920, 1600],
           frames: Object.fromEntries(Object.entries(FRAMES).map(([key, frame]) => [key, {
             x: frame.x * 2, y: frame.y * 2, width: frame.width * 2, height: frame.height * 2,
           }])),
@@ -113,13 +140,17 @@ function manifest() {
 
 describe('facility tile atlas runtime package', () => {
   it('exposes a content-addressed manifest bootstrap', () => {
-    expect(FACILITY_TILE_ATLAS_MANIFEST_URL).toBe('/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json');
+    expect(FACILITY_TILE_ATLAS_MANIFEST_URL).toBe('/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json');
     expect(FACILITY_TILE_FRAME_NAMES).toEqual(expect.arrayContaining([
       'rear-wall-x-terracotta',
       'rear-wall-y-terracotta',
+      'rear-window-y-ocean-porthole-left',
+      'rear-window-y-ocean-observation-right',
+      'rear-window-y-space-angular-left',
+      'rear-window-y-space-panoramic-right',
     ]));
     expect(FACILITY_TILE_ATLAS_MANIFEST_SHA256).toBe(
-      '98D454B815C5D4A800FA76C1C04007D489D2758BE38853500718C030DBCB4B97',
+      '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E',
     );
   });
 
@@ -144,7 +175,7 @@ describe('facility tile atlas runtime package', () => {
       floor: 'exclusive-composited',
       rear: {
         strategy: 'under-floor-composite',
-        frames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta', 'rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta', 'rear-corner', 'rear-window-y-left', 'rear-window-y-right'],
+        frames: FACILITY_TILE_FRAME_NAMES.filter((frameName) => !frameName.startsWith('floor-') && !frameName.startsWith('front-')),
       },
       front: {
         strategy: 'alpha-disjoint-world-depth',
@@ -152,7 +183,15 @@ describe('facility tile atlas runtime package', () => {
       },
     });
     expect(Object.keys(home1x.representation.frames)).toEqual(Object.keys(FRAMES));
-    expect(home1x.asset.layoutStyle.rightWallCenterWindowFrames).toEqual(['rear-window-y-left', 'rear-window-y-right']);
+    expect(home1x.asset.layoutStyle.rightWallWindowPairs).toEqual([BASE_WINDOW_PAIR]);
+    expect(runtimePackage.atlasesByVisualKey['starter-office'].layoutStyle.rightWallWindowPairs).toEqual([
+      BASE_WINDOW_PAIR,
+      BASE_WINDOW_PAIR,
+    ]);
+    expect(runtimePackage.atlasesByVisualKey['expansion-office'].layoutStyle.rightWallWindowPairs).toHaveLength(4);
+    expect(runtimePackage.atlasesByVisualKey['data-center'].layoutStyle.rightWallWindowPairs).toEqual([]);
+    expect(runtimePackage.atlasesByVisualKey['ocean-facility'].layoutStyle.rightWallWindowPairs).toEqual(OCEAN_WINDOW_PAIRS);
+    expect(runtimePackage.atlasesByVisualKey['space-facility'].layoutStyle.rightWallWindowPairs).toEqual(SPACE_WINDOW_PAIRS);
     expect(home1x.asset.layoutStyle.floorFrames).toEqual(['floor-cable']);
     expect(home1x.asset.layoutStyle.fixedFixtureFloorFrames).toEqual({
       founderWorkstation: 'floor-b',
@@ -235,24 +274,34 @@ describe('facility tile atlas runtime package', () => {
     expect(() => parseFacilityTileAtlasPackage(shortWall)).toThrow(/wall world height|wall-to-character/i);
   });
 
-  it('requires the beige-only R09 seamless depth-window home profile and rejects residential variants leaking into other facilities', () => {
+  it('requires the R10 theme profiles and rejects invalid or cross-theme window pairs', () => {
     const leakedHomeAccent = structuredClone(manifest());
     leakedHomeAccent.atlases[0]!.layoutStyle.rearWallXFrames = ['rear-wall-x', 'rear-wall-x-accent'];
     expect(() => parseFacilityTileAtlasPackage(leakedHomeAccent)).toThrow(/home.*beige|complete.*home/i);
 
     const leakedResidentialWall = structuredClone(manifest());
     leakedResidentialWall.atlases[1]!.layoutStyle.rearWallYFrames = ['rear-wall-y', 'rear-wall-y-terracotta'];
-    expect(() => parseFacilityTileAtlasPackage(leakedResidentialWall)).toThrow(/home-only|other facilit/i);
+    expect(() => parseFacilityTileAtlasPackage(leakedResidentialWall)).toThrow(/starter|theme profile|facility/i);
 
     const driftedFixtureFloor = structuredClone(manifest());
-    driftedFixtureFloor.atlases[0]!.layoutStyle.fixedFixtureFloorFrames!.founderWorkstation = 'floor-a';
+    const driftedHomeStyle = driftedFixtureFloor.atlases[0]!.layoutStyle as {
+      fixedFixtureFloorFrames: { founderWorkstation: string };
+    };
+    driftedHomeStyle.fixedFixtureFloorFrames.founderWorkstation = 'floor-a';
     expect(() => parseFacilityTileAtlasPackage(driftedFixtureFloor)).toThrow(/home.*fixed-fixture|complete.*home/i);
+
+    const crossThemeWindow = structuredClone(manifest());
+    crossThemeWindow.atlases[4]!.layoutStyle.rightWallWindowPairs[0] = [
+      'rear-window-y-space-round-left',
+      'rear-window-y-space-round-right',
+    ];
+    expect(() => parseFacilityTileAtlasPackage(crossThemeWindow)).toThrow(/ocean|theme profile|window/i);
   });
 
-  it('rejects representation keys or URLs that mix R08 into the active R09 package', () => {
+  it('rejects representation keys or URLs that mix R09 into the active R10 package', () => {
     const mixedRevision = structuredClone(manifest());
-    mixedRevision.atlases[0]!.representations[0]!.imageUrl = '/assets/runtime/facility-tile-atlas/r08/home_1x.png';
-    expect(() => parseFacilityTileAtlasPackage(mixedRevision)).toThrow(/exact R09 texture key and runtime URLs/i);
+    mixedRevision.atlases[0]!.representations[0]!.imageUrl = '/assets/runtime/facility-tile-atlas/r09/home_1x.png';
+    expect(() => parseFacilityTileAtlasPackage(mixedRevision)).toThrow(/exact R10 texture key and runtime URLs/i);
   });
 
 });

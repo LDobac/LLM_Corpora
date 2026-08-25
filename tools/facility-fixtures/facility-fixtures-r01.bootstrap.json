@@ -1,0 +1,86 @@
+{
+  "packageRevision": "facility-fixture-r01",
+  "bootstraps": [
+    {
+      "visualKey": "data-center-hvac",
+      "stableAssetId": "furniture/data-center-hvac",
+      "acceptanceRevision": "facility-fixture-r01",
+      "payloadRevision": "facility-fixture-r01",
+      "logicalFootprint": [
+        2,
+        1
+      ],
+      "rotationPolicy": "fixed-o000",
+      "base": "/assets/runtime/furniture/data-center-hvac/facility-fixture-r01",
+      "fileStem": "furniture_data-center-hvac",
+      "acceptanceSha256": "52DE5D0135CCEED7D35CEAA6EBAE46A9F5908C31C494C52B8543E791E2EB9DA4",
+      "authoritySyncSha256": "F67EF516AA0B32EA765896B25BBDEBA87161CE1FE8746A18846DD0B1864A6685",
+      "indexSha256": "2C3EAAA7756A8D2637D01F9B24FD45C4B60F8F6826FAEA84B5940E1231ACD571",
+      "manifestSha256": "6700F46745DF1738F9E74BD333CCA23A13406543CC242DC0ADC75CD9584A9059",
+      "metadataHashes": [
+        "C39D35F1F3968DB82B6CBD38F98980AE1B29D1808A20197A40C6B1EB0CCE05C4",
+        "8BD5CA9C527922497611146D1921B531A2011FDA2905C6F99E8B3FEC7F5F42DB"
+      ],
+      "imageHashes": [
+        "BDC60F6AF06FC8C432C1042369FC7E8F96A9593EE64459EABC48DC016FF2BA11",
+        "F8806B87336CD6D922CA2C6955FFA2769CDA074C343287ACC0185DFBE91E6D10",
+        "BDC60F6AF06FC8C432C1042369FC7E8F96A9593EE64459EABC48DC016FF2BA11",
+        "F8806B87336CD6D922CA2C6955FFA2769CDA074C343287ACC0185DFBE91E6D10"
+      ]
+    },
+    {
+      "visualKey": "data-center-vent",
+      "stableAssetId": "furniture/data-center-vent",
+      "acceptanceRevision": "facility-fixture-r01",
+      "payloadRevision": "facility-fixture-r01",
+      "logicalFootprint": [
+        1,
+        1
+      ],
+      "rotationPolicy": "fixed-o000",
+      "base": "/assets/runtime/furniture/data-center-vent/facility-fixture-r01",
+      "fileStem": "furniture_data-center-vent",
+      "acceptanceSha256": "8F8F7D43B5289AA5EBEE79699DC050A39082F6576D1D6349E2B5119BA5215E0B",
+      "authoritySyncSha256": "6C8C234583BE162CD7D66E8E2A26784757F543F8279C04B095CFA0E694002289",
+      "indexSha256": "C033299D7EE6815CD6BA16CB8C598E63EDA2DCA49B6F2190FB58DB2983CC0808",
+      "manifestSha256": "9607D384E4B6D0F90883466FA000831FE68CB3E02F8165F176676B1E67038EFE",
+      "metadataHashes": [
+        "02B35094B54B7EC216F3F25927E5A7E3919421F96BE9BA1DB7F0DBD587A0C76D",
+        "B3A4BB673577EE2443A47C3A9030CC9DC183C17C483D52DB6A724BF4A2BCF148"
+      ],
+      "imageHashes": [
+        "7FE078C3627935D1E461FA563FA0AB49DC6145FFF22D34459A8F9F0214049F55",
+        "3D7886C2E67D1EFD174FF0EF567A9EE2EBC17C70F520451883A1D69F1B67EFBC",
+        "7FE078C3627935D1E461FA563FA0AB49DC6145FFF22D34459A8F9F0214049F55",
+        "3D7886C2E67D1EFD174FF0EF567A9EE2EBC17C70F520451883A1D69F1B67EFBC"
+      ]
+    },
+    {
+      "visualKey": "ocean-support-column",
+      "stableAssetId": "furniture/ocean-support-column",
+      "acceptanceRevision": "facility-fixture-r01",
+      "payloadRevision": "facility-fixture-r01",
+      "logicalFootprint": [
+        1,
+        1
+      ],
+      "rotationPolicy": "fixed-o000",
+      "base": "/assets/runtime/furniture/ocean-support-column/facility-fixture-r01",
+      "fileStem": "furniture_ocean-support-column",
+      "acceptanceSha256": "85EFB2262F2CCCE662D30E18F1681E5D560B4D959F0FF9B07D3F49FD1045299B",
+      "authoritySyncSha256": "27FF9AF7B5FBBEE3104ABC0533602F00CA80F512ED3CB2EEF07289B01AC7037A",
+      "indexSha256": "F0D97644E067140061EC26641DCC786191FD243EDEB5C234F5DA9FD8454ACC58",
+      "manifestSha256": "8A1B70E9255ECA549C67A9C92282825159A363A2B41837782C2DEE8DA84C497E",
+      "metadataHashes": [
+        "9E79701730BEB4EB2E2153E785F09C9B3727FE0C793A98CA0CEC7684B2044B85",
+        "583933E69D5D7D0416ED5E3AEDC6ED64B78C2E061320AB55E74847CBEEE50200"
+      ],
+      "imageHashes": [
+        "22CF5B484837319FC7E2C3DFE94EC900C1E27710344C81094932D0CBA8729A11",
+        "7CD79F47FCA8EC21F74B8EA2B927E4EB19E9177994EF9CADBEB1A0B588681D64",
+        "22CF5B484837319FC7E2C3DFE94EC900C1E27710344C81094932D0CBA8729A11",
+        "7CD79F47FCA8EC21F74B8EA2B927E4EB19E9177994EF9CADBEB1A0B588681D64"
+      ]
+    }
+  ]
+}

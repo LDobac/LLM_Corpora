@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "record_type": "facility-fixed-fixture-runtime-index",
+  "stable_asset_id": "furniture/data-center-hvac",
+  "package_revision": "facility-fixture-r01",
+  "visual_key": "data-center-hvac",
+  "logical_footprint": [
+    2,
+    1
+  ],
+  "rotation_policy": "fixed-o000",
+  "source_blend_sha256": "76CB916038C6A35434A5A714FF5FBB0380BDC2271274BDA9FF32A334A8AA8DE7"
+}
