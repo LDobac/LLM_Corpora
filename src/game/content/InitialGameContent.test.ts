@@ -4,12 +4,14 @@ import { advanceResearch, createResearchState, startResearch } from '../domain/R
 import { createModelGraphState, getModelGraphDisplay } from '../domain/ModelGraph';
 import { createWorkforceState } from '../domain/Workforce';
 import { parseCharacterAppearancePoolPackage } from '../assets/CharacterAppearancePoolPackage';
-import characterAppearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.manifest.json?raw';
+import characterAppearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.manifest.json?raw';
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
   INITIAL_COST_CATALOG,
   INITIAL_DEMAND_EVENT_CATALOG,
+  INITIAL_FACILITY_BACKGROUND_GRADIENTS,
   INITIAL_FACILITY_CATALOG,
+  INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID,
   INITIAL_LOAN_CATALOG,
   INITIAL_MODEL_BLOCK_CATALOG,
   INITIAL_MODEL_OPERATIONS_CATALOG,
@@ -92,12 +94,59 @@ describe('initial game content', () => {
       ['ocean-facility', 'ocean-research'],
       ['space-facility', 'space-compute'],
     ]);
-    expect(new Set(facilities.map((facility) => JSON.stringify(facility.backgroundGradient))).size).toBe(facilities.length);
+    expect(facilities.map((facility) => [facility.id, facility.serverCapacityPercentBonus ?? 0])).toEqual([
+      ['home', 0],
+      ['starter-office', 0],
+      ['expansion-office', 0],
+      ['data-center', 10],
+      ['ocean-facility', 20],
+      ['space-facility', 30],
+    ]);
+    expect(new Set(facilities.map((facility) => JSON.stringify(facility.backgroundGradient))).size).toBe(facilities.length - 1);
     expect(INITIAL_FACILITY_CATALOG.facilitiesById.home?.backgroundGradient).toEqual({
       topLeft: 0x244b55,
       topRight: 0x3f6f4c,
       bottomLeft: 0x6d4732,
       bottomRight: 0x9a6137,
+    });
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['starter-office']?.backgroundGradient)
+      .toEqual(INITIAL_FACILITY_BACKGROUND_GRADIENTS.modernWhiteOffice);
+    expect(INITIAL_FACILITY_BACKGROUND_GRADIENTS.modernWhiteOffice).toEqual({
+      topLeft: 0xdce7eb,
+      topRight: 0xf3f7f8,
+      bottomLeft: 0xaebfc8,
+      bottomRight: 0xd8e2e6,
+    });
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['expansion-office']).toMatchObject({
+      id: 'expansion-office',
+      label: '일반 사무실',
+      visualKey: 'expansion-office',
+      contractCostContentId: 'facility/expansion-office',
+      backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.modernWhiteOffice,
+    });
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['data-center']?.backgroundGradient)
+      .toEqual(INITIAL_FACILITY_BACKGROUND_GRADIENTS.sealedWhiteDataCenter);
+    expect(INITIAL_FACILITY_BACKGROUND_GRADIENTS.sealedWhiteDataCenter).toEqual({
+      topLeft: 0xbfcbd0,
+      topRight: 0xdbe4e7,
+      bottomLeft: 0x7f929b,
+      bottomRight: 0xaebec5,
+    });
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['ocean-facility']?.backgroundGradient).toEqual({
+      topLeft: 0x102d38,
+      topRight: 0x155061,
+      bottomLeft: 0x173c4c,
+      bottomRight: 0x247784,
+    });
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['space-facility']).toMatchObject({
+      ambientEffect: 'space-starfield',
+      backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.solarSpace,
+    });
+    expect(INITIAL_FACILITY_BACKGROUND_GRADIENTS.solarSpace).toEqual({
+      topLeft: 0x070b1c,
+      topRight: 0x5b2f1d,
+      bottomLeft: 0x101936,
+      bottomRight: 0xe28b35,
     });
 
     expect(rackItems).toHaveLength(4);
@@ -110,6 +159,93 @@ describe('initial game content', () => {
       && server.capacityPerDay > 0
       && server.monthlyElectricity > 0
       && serverItems.some((item) => item.id === server.definitionId))).toBe(true);
+  });
+
+  it('keeps the approved rack prices, resale values, footprints, and U capacities synchronized', () => {
+    const rackBalance = Object.values(INITIAL_SERVER_CATALOG.racksByDefinitionId).map((rack) => {
+      const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[rack.definitionId]!;
+      return {
+        id: rack.definitionId,
+        purchaseCost: INITIAL_COST_CATALOG.amountsByContentId[item.purchaseCostContentId!]!,
+        resaleValue: item.resaleValue,
+        footprint: item.footprint,
+        totalU: rack.totalU,
+      };
+    });
+
+    expect(rackBalance).toEqual([
+      { id: 'compact-rack', purchaseCost: 300, resaleValue: 150, footprint: { width: 1, height: 1 }, totalU: 6 },
+      { id: 'basic-rack', purchaseCost: 400, resaleValue: 200, footprint: { width: 2, height: 1 }, totalU: 12 },
+      { id: 'expansion-rack', purchaseCost: 3_000, resaleValue: 1_500, footprint: { width: 2, height: 2 }, totalU: 36 },
+      { id: 'high-density-rack', purchaseCost: 8_000, resaleValue: 4_000, footprint: { width: 2, height: 2 }, totalU: 60 },
+    ]);
+    expect(rackBalance.every((rack) => rack.resaleValue === rack.purchaseCost / 2)).toBe(true);
+  });
+
+  it('gives only the Hyperdense Rack a 20 percent monthly electricity discount and keeps the rack-scale AI identity stable', () => {
+    expect(Object.values(INITIAL_SERVER_CATALOG.racksByDefinitionId).map((rack) => [
+      rack.definitionId,
+      rack.monthlyElectricityDiscountPercent ?? 0,
+    ])).toEqual([
+      ['compact-rack', 0],
+      ['basic-rack', 0],
+      ['expansion-rack', 0],
+      ['high-density-rack', 20],
+    ]);
+
+    expect(INITIAL_FACILITY_CATALOG.inventoryItemsById['high-density-rack']).toMatchObject({
+      id: 'high-density-rack',
+      label: '하이퍼덴스 랙',
+      visualKey: 'high-density-rack',
+      purchaseCostContentId: 'equipment/high-density-rack',
+      resaleValue: 4_000,
+      footprint: { width: 2, height: 2 },
+    });
+    expect(INITIAL_SERVER_CATALOG.racksByDefinitionId['high-density-rack']).toEqual({
+      definitionId: 'high-density-rack',
+      totalU: 60,
+      installationBayCapacityU: 30,
+      monthlyElectricityDiscountPercent: 20,
+    });
+
+    expect(INITIAL_FACILITY_CATALOG.inventoryItemsById['compute-server-v3']).toMatchObject({
+      id: 'compute-server-v3',
+      label: '랙스케일 AI 시스템',
+      visualKey: 'compute-server-v3',
+      purchaseCostContentId: 'equipment/compute-server-v3',
+      resaleValue: 10_000,
+    });
+    expect(INITIAL_COST_CATALOG.amountsByContentId['equipment/compute-server-v3']).toBe(20_000);
+    expect(INITIAL_SERVER_CATALOG.serversByDefinitionId['compute-server-v3']).toEqual({
+      definitionId: 'compute-server-v3',
+      requiredU: 24,
+      capacityPerDay: 720,
+      monthlyElectricity: 1_800,
+    });
+  });
+
+  it('preserves a 350 C first-expansion gap after the free starter rack and tutorial research', () => {
+    const tutorialResearchCost = INITIAL_COST_CATALOG.amountsByContentId['research/tutorial-basic']!;
+    const tutorialServer = INITIAL_FACILITY_CATALOG.inventoryItemsById[INITIAL_TUTORIAL_DEFINITION.serverDefinitionId]!;
+    const researchSeat = INITIAL_FACILITY_CATALOG.inventoryItemsById[INITIAL_TUTORIAL_DEFINITION.researchSeatDefinitionId]!;
+    const firstExpansionCost = INITIAL_COST_CATALOG.amountsByContentId[tutorialServer.purchaseCostContentId!]!
+      + INITIAL_COST_CATALOG.amountsByContentId[researchSeat.purchaseCostContentId!]!
+      + INITIAL_COST_CATALOG.amountsByContentId['researcher/hire']!;
+    const cashAfterTutorialResearch = INITIAL_GAME_SETUP.startingCash - tutorialResearchCost;
+    const starterRack = INITIAL_SERVER_CATALOG.racksByDefinitionId[INITIAL_TUTORIAL_DEFINITION.starterRackDefinitionId]!;
+    const tutorialServerSpecs = INITIAL_SERVER_CATALOG.serversByDefinitionId[INITIAL_TUTORIAL_DEFINITION.serverDefinitionId]!;
+
+    expect(INITIAL_GAME_SETUP.startingCash).toBe(1_100);
+    expect(INITIAL_GAME_SETUP.startingPlacedItems).toContainEqual(expect.objectContaining({
+      definitionId: INITIAL_TUTORIAL_DEFINITION.starterRackDefinitionId,
+      placementPolicy: 'fixed',
+    }));
+    expect(tutorialServerSpecs.requiredU).toBeLessThanOrEqual(starterRack.totalU);
+    expect({ cashAfterTutorialResearch, firstExpansionCost, shortfall: firstExpansionCost - cashAfterTutorialResearch }).toEqual({
+      cashAfterTutorialResearch: 1_000,
+      firstExpansionCost: 1_350,
+      shortfall: 350,
+    });
   });
 
   it('keeps seven campaigns with a shared seven-day duration and tunable weekly costs and bonuses', () => {
@@ -125,6 +261,46 @@ describe('initial game content', () => {
       && campaign.durationGameHours === 168
       && campaign.promotionBonus > 0
       && INITIAL_PROMOTION_CAMPAIGN_CATALOG.costs.amountsByContentId[campaign.costContentId] !== undefined)).toBe(true);
+  });
+
+  it('defines non-purchasable fixed HVAC, vent, and ocean column fixtures with centralized render data', () => {
+    expect(INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID).toEqual({
+      'data-center-hvac': { color: 0xe8eef2, height: 36 },
+      'data-center-vent': { color: 0xc7d2d8, height: 12 },
+      'ocean-support-column': { color: 0x347789, height: 48 },
+    });
+    for (const [definitionId, footprint] of [
+      ['data-center-hvac', { width: 2, height: 1 }],
+      ['data-center-vent', { width: 1, height: 1 }],
+      ['ocean-support-column', { width: 1, height: 1 }],
+    ] as const) {
+      const definition = INITIAL_FACILITY_CATALOG.inventoryItemsById[definitionId]!;
+      expect(definition).toMatchObject({
+        id: definitionId,
+        kind: 'furniture',
+        visualKey: definitionId,
+        footprint,
+        render: INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID[definitionId],
+      });
+      expect(definition).not.toHaveProperty('purchaseCostContentId');
+      expect(definition).not.toHaveProperty('resaleValue');
+      expect(definition).not.toHaveProperty('workforceEffect');
+    }
+
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['data-center']?.fixedFixtures).toEqual([
+      { itemId: 'data-center-hvac-left', definitionId: 'data-center-hvac', origin: { x: 1, y: 0 }, orientation: 'o000' },
+      { itemId: 'data-center-hvac-right', definitionId: 'data-center-hvac', origin: { x: 13, y: 0 }, orientation: 'o000' },
+      { itemId: 'data-center-vent-west-upper', definitionId: 'data-center-vent', origin: { x: 0, y: 4 }, orientation: 'o000' },
+      { itemId: 'data-center-vent-west-lower', definitionId: 'data-center-vent', origin: { x: 0, y: 8 }, orientation: 'o000' },
+      { itemId: 'data-center-vent-north-left', definitionId: 'data-center-vent', origin: { x: 5, y: 0 }, orientation: 'o000' },
+      { itemId: 'data-center-vent-north-right', definitionId: 'data-center-vent', origin: { x: 10, y: 0 }, orientation: 'o000' },
+    ]);
+    expect(INITIAL_FACILITY_CATALOG.facilitiesById['ocean-facility']?.fixedFixtures).toEqual([
+      { itemId: 'ocean-support-column-north-west', definitionId: 'ocean-support-column', origin: { x: 3, y: 3 }, orientation: 'o000' },
+      { itemId: 'ocean-support-column-north-east', definitionId: 'ocean-support-column', origin: { x: 16, y: 3 }, orientation: 'o000' },
+      { itemId: 'ocean-support-column-south-west', definitionId: 'ocean-support-column', origin: { x: 3, y: 10 }, orientation: 'o000' },
+      { itemId: 'ocean-support-column-south-east', definitionId: 'ocean-support-column', origin: { x: 16, y: 10 }, orientation: 'o000' },
+    ]);
   });
 
   it('keeps eighteen contracts split evenly between server and research reservations', () => {
@@ -143,10 +319,15 @@ describe('initial game content', () => {
       && contract.failureTrustPenalty > 0)).toBe(true);
   });
 
-  it('keeps three independently tunable loan tiers with valid repayment windows', () => {
+  it('keeps the approved loan-source labels and valid repayment windows', () => {
     const products = INITIAL_LOAN_CATALOG.products;
 
     expect(products.map((product) => product.id)).toEqual(['small', 'medium', 'large']);
+    expect(products.map((product) => ({ id: product.id, label: product.label }))).toEqual([
+      { id: 'small', label: '지역 신용조합' },
+      { id: 'medium', label: '시중은행' },
+      { id: 'large', label: '기업전문금융사' },
+    ]);
     expect(products.every((product) => product.label.trim() !== ''
       && product.principal > 0
       && product.monthlyInterestRate > 0
@@ -185,6 +366,33 @@ describe('initial game content', () => {
       workforceEffect: { type: 'research-seat' },
     });
     expect({ width: seat?.footprint?.height, height: seat?.footprint?.width }).toEqual(seat?.footprint);
+  });
+
+  it('keeps the approved Euclidean research bonus data for the sofa and coffee machine', () => {
+    expect(INITIAL_FACILITY_CATALOG.inventoryItemsById.sofa).toMatchObject({
+      id: 'sofa',
+      label: '소파',
+      kind: 'furniture',
+      visualKey: 'sofa',
+      purchaseCostContentId: 'furniture/sofa',
+      resaleValue: 350,
+      footprint: { width: 2, height: 2 },
+      workforceEffect: { type: 'research-bonus', distance: 'euclidean', rangeTiles: 2, researchPowerBonus: 1 },
+    });
+    expect(INITIAL_FACILITY_CATALOG.inventoryItemsById['coffee-machine']).toMatchObject({
+      id: 'coffee-machine',
+      label: '커피 머신',
+      kind: 'furniture',
+      visualKey: 'coffee-machine',
+      purchaseCostContentId: 'furniture/coffee-machine',
+      resaleValue: 250,
+      footprint: { width: 1, height: 1 },
+      workforceEffect: { type: 'research-bonus', distance: 'euclidean', rangeTiles: 1, researchPowerBonus: 1 },
+    });
+    expect(INITIAL_COST_CATALOG.amountsByContentId).toMatchObject({
+      'furniture/sofa': 700,
+      'furniture/coffee-machine': 500,
+    });
   });
 
   it('keeps researcher names and appearance profiles aligned to the same declared gender', () => {
@@ -295,7 +503,7 @@ describe('initial game content', () => {
     expect(definitions.filter((definition) => definition.hideRewardsInUi).map((definition) => definition.id)).toEqual(['singularity']);
   });
 
-  it('organizes the research graph into fifteen levels with thirty-three required and thirty side studies', () => {
+  it('organizes the research graph into fifteen wider levels with twenty-seven required and thirty-six side studies', () => {
     const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
     const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
     const depths = new Map<string, number>();
@@ -312,8 +520,8 @@ describe('initial game content', () => {
       definitions.filter((definition) => depths.get(definition.id) === depth).length
     ));
 
-    expect(levelCounts).toEqual([1, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1]);
-    expect(Math.max(...levelCounts)).toBe(5);
+    expect(levelCounts).toEqual([1, 4, 4, 4, 4, 5, 5, 4, 6, 6, 4, 5, 5, 5, 1]);
+    expect(Math.max(...levelCounts)).toBeGreaterThan(5);
     expect(definitions.filter((definition) => definition.prerequisiteIds.length === 0).map((definition) => definition.id)).toEqual(['tutorial-basic']);
     expect(depths.get('singularity')).toBe(levelCounts.length - 1);
     const requiredForSingularity = new Set<string>();
@@ -323,29 +531,34 @@ describe('initial game content', () => {
       byId[id]?.prerequisiteIds.forEach(includePrerequisites);
     };
     includePrerequisites('singularity');
-    expect(requiredForSingularity.size).toBe(33);
+    expect(requiredForSingularity.size).toBe(27);
     expect(definitions.filter((definition) => !requiredForSingularity.has(definition.id)).map((definition) => definition.id).sort()).toEqual([
-      'attention-sharding',
+      'alignment-evaluation',
+      'alignment-mastery',
       'burst-capacity-planning',
       'candidate-reranking',
       'compact-token-packing',
       'compute-scaling-policy',
+      'constitutional-alignment',
+      'context-extension',
       'curated-data-deduplication',
-      'deliberation-budgeting',
       'edge-capacity-reserve',
       'hardware-virtualization',
-      'kernel-fusion',
+      'kv-cache-architecture',
+      'latency-engineering',
       'modality-alignment',
+      'multimodal-reasoning',
       'open-research-network',
       'paged-kv-memory',
       'policy-critique-loop',
       'positional-interpolation',
       'preference-regularization',
       'quantization-calibration',
+      'quantized-serving',
       'research-automation',
+      'retrieval-grounding',
       'retrieval-reranking',
       'sliding-window-attention',
-      'speculative-draft-policy',
       'starter-core-mastery',
       'starter-core-optimization',
       'starter-core-refinement',
@@ -355,14 +568,39 @@ describe('initial game content', () => {
       'starter-output-mastery',
       'starter-output-optimization',
       'starter-output-refinement',
+      'verified-generation',
     ]);
-    expect(byId['production-mastery']).toMatchObject({ branch: 'efficiency', prerequisiteIds: ['efficient-infrastructure'] });
-    expect(byId['alignment-mastery']).toMatchObject({ branch: 'trust', prerequisiteIds: ['trust-research-network'] });
-    expect(byId['intelligence-mastery']).toMatchObject({ branch: 'scale', prerequisiteIds: ['frontier-infrastructure'] });
-    expect(byId.singularity?.prerequisiteIds).toEqual(['production-mastery', 'alignment-mastery', 'intelligence-mastery']);
+    expect(byId['kernel-fusion']?.prerequisiteIds).toEqual(['fast-generation', 'trustworthy-service']);
+    expect(byId['attention-sharding']?.prerequisiteIds).toEqual(['autonomous-reasoning', 'trustworthy-service']);
+    expect(byId['speculative-draft-policy']?.prerequisiteIds).toEqual(['kernel-fusion']);
+    expect(byId['deliberation-budgeting']?.prerequisiteIds).toEqual(['attention-sharding']);
+    expect(byId['production-optimization']?.prerequisiteIds).toEqual(['speculative-draft-policy']);
+    expect(byId['sparse-computation']?.prerequisiteIds).toEqual(['deliberation-budgeting']);
+    expect(byId['reasoning-verification']).toMatchObject({
+      branch: 'cross',
+      prerequisiteIds: ['production-optimization', 'sparse-computation'],
+    });
+    expect([
+      byId['efficient-infrastructure']?.prerequisiteIds,
+      byId['trust-research-network']?.prerequisiteIds,
+      byId['frontier-infrastructure']?.prerequisiteIds,
+    ]).toEqual([
+      ['reasoning-verification'],
+      ['reasoning-verification'],
+      ['reasoning-verification'],
+    ]);
+    expect(byId['production-mastery']).toMatchObject({
+      branch: 'convergence',
+      prerequisiteIds: ['efficient-infrastructure', 'trust-research-network'],
+    });
+    expect(byId['intelligence-mastery']).toMatchObject({
+      branch: 'convergence',
+      prerequisiteIds: ['trust-research-network', 'frontier-infrastructure'],
+    });
+    expect(byId.singularity?.prerequisiteIds).toEqual(['production-mastery', 'intelligence-mastery']);
   });
 
-  it('keeps the required path at 99.75 minutes and the thirty side studies at 75 minutes for standard teams', () => {
+  it('keeps the slimmer required path at 99.75 minutes while optional unlock routes extend total research time', () => {
     const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
     const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
     const depths = new Map<string, number>();
@@ -394,20 +632,30 @@ describe('initial game content', () => {
     const unlockStudies = definitions.filter((definition) => definition.rewards.some((reward) => reward.type === 'unlock-content'));
 
     expect(INITIAL_RESEARCH_STANDARD_POWER_BY_DEPTH).toEqual([1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 20, 23, 26, 30]);
-    expect(sumMinutes(required)).toBe(99.75);
-    expect(sumMinutes(side)).toBe(75);
+    expect(sumMinutes(required)).toBeCloseTo(99.75, 10);
+    expect(sumMinutes(side)).toBeCloseTo(97, 10);
+    expect(sumMinutes(definitions)).toBeCloseTo(196.75, 10);
     expect(unlockStudies).toHaveLength(16);
     expect(unlockStudies.filter((definition) => definition.id !== 'tutorial-basic').every((definition) => {
       const minutes = minutesFor(definition);
       return minutes >= 3.5 && minutes <= 5;
     })).toBe(true);
-    expect(side.every((definition) => minutesFor(definition) === 2.5)).toBe(true);
     expect(required.reduce((total, definition) => total + INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!, 0)).toBe(265_300);
-    expect(side.reduce((total, definition) => total + INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!, 0)).toBe(75_000);
+    expect(side.reduce((total, definition) => total + INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!, 0)).toBe(144_000);
+    expect(definitions.reduce((total, definition) => total + INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!, 0)).toBe(409_300);
+    expect(required.flatMap((definition) => definition.prerequisiteIds.flatMap((prerequisiteId) => {
+      const prerequisite = byId[prerequisiteId]!;
+      const prerequisiteCost = INITIAL_COST_CATALOG.amountsByContentId[prerequisite.costContentId]!;
+      const definitionCost = INITIAL_COST_CATALOG.amountsByContentId[definition.costContentId]!;
+      return prerequisite.requiredResearchPoints < definition.requiredResearchPoints && prerequisiteCost < definitionCost
+        ? []
+        : [`${prerequisiteId}->${definition.id}`];
+    }))).toEqual([]);
   });
 
-  it('unlocks all eighteen blocks on the required path and keeps side studies focused on upgrades', () => {
+  it('keeps twelve starter and strategy blocks required while distributing six special unlocks to side routes', () => {
     const definitions = Object.values(INITIAL_RESEARCH_CATALOG.definitionsById);
+    const byId = INITIAL_RESEARCH_CATALOG.definitionsById;
     const requiredForSingularity = new Set<string>();
     const includePrerequisites = (id: string): void => {
       if (requiredForSingularity.has(id)) return;
@@ -417,17 +665,67 @@ describe('initial game content', () => {
     includePrerequisites('singularity');
     const required = definitions.filter((definition) => requiredForSingularity.has(definition.id));
     const side = definitions.filter((definition) => !requiredForSingularity.has(definition.id));
-    const unlockedContentIds = required.flatMap((definition) => definition.rewards.flatMap((reward) => (
+    const requiredUnlockedContentIds = required.flatMap((definition) => definition.rewards.flatMap((reward) => (
+      reward.type === 'unlock-content' ? [reward.contentId] : []
+    )));
+    const sideUnlockedContentIds = side.flatMap((definition) => definition.rewards.flatMap((reward) => (
       reward.type === 'unlock-content' ? [reward.contentId] : []
     )));
 
-    expect(unlockedContentIds.sort()).toEqual(Object.values(INITIAL_MODEL_BLOCK_CATALOG.blocksById).map((block) => block.contentId).sort());
-    expect(new Set(unlockedContentIds).size).toBe(18);
+    expect(requiredUnlockedContentIds.sort()).toEqual([
+      'model-block/aligned-transformer',
+      'model-block/compact-embedding',
+      'model-block/compact-transformer',
+      'model-block/curated-embedding',
+      'model-block/fast-decoder',
+      'model-block/long-context-embedding',
+      'model-block/reasoning-decoder',
+      'model-block/starter-core',
+      'model-block/starter-input',
+      'model-block/starter-output',
+      'model-block/transformer-core',
+      'model-block/verified-decoder',
+    ]);
+    expect(sideUnlockedContentIds.sort()).toEqual([
+      'model-block/constitutional-guardrails',
+      'model-block/context-extension',
+      'model-block/int8-quantization',
+      'model-block/kv-cache',
+      'model-block/multimodal-adapter',
+      'model-block/retrieval-grounding',
+    ]);
+    expect(new Set([...requiredUnlockedContentIds, ...sideUnlockedContentIds]).size).toBe(18);
     expect(side.filter((definition) => definition.rewards.some((reward) => reward.type === 'enhance-content'))).toHaveLength(24);
     expect(side.filter((definition) => definition.rewards.some((reward) => (
       reward.type === 'increase-server-capacity' || reward.type === 'increase-research-power'
     )))).toHaveLength(6);
-    expect(side.every((definition) => definition.rewards.every((reward) => reward.type !== 'unlock-content'))).toBe(true);
+    expect(side.filter((definition) => definition.rewards.some((reward) => reward.type === 'unlock-content'))).toHaveLength(6);
+
+    const specialEnhancementStudies = [
+      ['kv-cache-architecture', 'paged-kv-memory'],
+      ['quantized-serving', 'quantization-calibration'],
+      ['retrieval-grounding', 'retrieval-reranking'],
+      ['constitutional-alignment', 'policy-critique-loop'],
+      ['context-extension', 'sliding-window-attention'],
+      ['multimodal-reasoning', 'modality-alignment'],
+    ] as const;
+    const ancestorIdsFor = (id: string): ReadonlySet<string> => {
+      const ancestors = new Set<string>();
+      const include = (candidateId: string): void => {
+        byId[candidateId]?.prerequisiteIds.forEach((prerequisiteId) => {
+          if (ancestors.has(prerequisiteId)) return;
+          ancestors.add(prerequisiteId);
+          include(prerequisiteId);
+        });
+      };
+      include(id);
+      return ancestors;
+    };
+    specialEnhancementStudies.forEach(([unlockStudyId, enhancementStudyId]) => {
+      expect(ancestorIdsFor(enhancementStudyId)).toContain(unlockStudyId);
+      expect(requiredForSingularity).not.toContain(unlockStudyId);
+      expect(requiredForSingularity).not.toContain(enhancementStudyId);
+    });
   });
 
   it('rewards completing data foundations with permanent company research power', () => {

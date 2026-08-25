@@ -9,12 +9,40 @@ describe('GAME_TEXT', () => {
     expect(GAME_TEXT.workspace.modelApplyAlertTitle).toBe('서비스 적용 불가');
     expect(GAME_TEXT.workspace.modelApplyIncomplete).toBe('입력·핵심·출력 메인 블럭을 모두 설치해야 합니다.');
     expect(GAME_TEXT.workspace.modelApplyUnchanged).toBe('현재 서비스 모델과 다른 변경 사항이 없습니다.');
+    expect(GAME_TEXT.workspace.insufficientCashAlert).toEqual({
+      title: '자금 부족',
+      message: '보유 자금이 부족합니다.',
+    });
+    expect(GAME_TEXT.tutorial.tutorLabel).toBe('LLM AI 튜터');
     expect(GAME_TEXT.workspace.activePromotion).toBe('활성 홍보');
     expect(GAME_TEXT.workspace.noPromotionInProgress).toBe('진행 중인 홍보 없음');
     expect(GAME_TEXT.workspace.cancelPromotion).toBe('홍보 취소');
     expect(GAME_TEXT.workspace.promotionCatalog).toBe('홍보 목록');
     expect(GAME_TEXT.workspace.availableFacilities).toBe('계약 가능한 시설');
     expect(GAME_TEXT.workspace.contractFacility).toBe('계약');
+    expect(GAME_TEXT.workspace.furnitureSaleConfirmation).toMatchObject({
+      title: '판매하시겠습니까?',
+    });
+    expect(GAME_TEXT.workspace.furnitureSaleConfirmation.target('커피 머신')).toBe('판매 대상 · 커피 머신');
+    expect(GAME_TEXT.workspace.furnitureSaleConfirmation.price(12_345)).toBe('판매 가격 · 12,345 C');
+    expect(GAME_TEXT.workspace.equipmentPurchaseDetails({
+      cost: 12_345,
+      kindLabel: '가구',
+      footprint: { width: 2, height: 1 },
+    })).toBe('12,345 C · 가구 · 2×1');
+    expect(GAME_TEXT.workspace.equipmentPurchaseDetails({
+      cost: 300,
+      kindLabel: '서버 랙',
+      footprint: { width: 1, height: 1 },
+      rackTotalU: 6,
+    })).toBe('300 C · 서버 랙 · 1×1 · 총 6U');
+    expect(GAME_TEXT.workspace.equipmentPurchaseDetails({
+      cost: 8_000,
+      kindLabel: '서버 랙',
+      footprint: { width: 2, height: 2 },
+      rackTotalU: 60,
+      rackMonthlyElectricityDiscountPercent: 20,
+    })).toBe('8,000 C · 서버 랙 · 2×2 · 총 60U · 월 전기료 -20%');
     expect('operatingFacilities' in GAME_TEXT.workspace).toBe(false);
     expect('release' in GAME_TEXT.workspace).toBe(false);
     expect(GAME_TEXT.workspace.promotionDetails(7, 2, '42.86')).toBe('7일 · 유입 +2\n일일 비용 42.86 C');
@@ -52,9 +80,93 @@ describe('GAME_TEXT', () => {
     expect(GAME_TEXT.workspace.dailyFinanceSummary('10 C', '4 C', '6 C')).toBe('수입 10 C · 지출 4 C · 순변동 6 C');
     expect(GAME_TEXT.workspace.noChangeRow).toEqual({ label: '변동 없음', value: '0 C' });
     expect(GAME_TEXT.workspace.selectedModelSlot('핵심 아키텍처')).toBe('핵심 아키텍처 선택');
-    expect(GAME_TEXT.calendar.loanInterestEvent('소액 대출')).toBe('소액 대출 이자일');
-    expect(GAME_TEXT.calendar.loanMaturityEvent('소액 대출')).toBe('소액 대출 상환일');
     expect(() => GAME_TEXT.calendar.loanMaturityEvent('   ')).toThrow('Loan event product label must be nonblank.');
     expect('loanEvent' in GAME_TEXT.calendar).toBe(false);
+  });
+
+  it('uses the approved loan-source labels in tutorial and calendar copy', () => {
+    expect(GAME_TEXT.financeTabTutorial.loans.steps.availability.instruction)
+      .toBe('지역 신용조합·시중은행·기업전문금융사의 대출 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.');
+    expect(GAME_TEXT.calendar.loanInterestEvent('지역 신용조합')).toBe('지역 신용조합 이자일');
+    expect(GAME_TEXT.calendar.loanMaturityEvent('지역 신용조합')).toBe('지역 신용조합 상환일');
+  });
+
+  it('describes the current shared loan interest schedule in the loan tutorial', () => {
+    const instruction = GAME_TEXT.financeTabTutorial.loans.steps['monthly-interest'].instruction;
+
+    expect(instruction).toContain('첫 번째 금요일');
+    expect(instruction).toContain('첫 청구');
+    expect(instruction).toContain('중도상환·만기');
+    expect(instruction).toContain('일할 계산');
+    expect(instruction).toContain('원금에 편입');
+  });
+
+  it('owns the fixed-cost warning notification copy', () => {
+    expect(GAME_TEXT.status.fixedCostWarning.title(7)).toBe('고정비 결제 D-7 경고');
+    expect(GAME_TEXT.status.fixedCostWarning.message(3, '600', '1'))
+      .toBe('D-3 기준 예정 총액 600 C · 부족액 1 C');
+  });
+
+  it('keeps server rack purchase copy concise without compatibility guidance', () => {
+    expect(GAME_TEXT.workspace.serverRackUsageSummary('컴팩트 랙', 2, 6))
+      .toBe('컴팩트 랙 · 사용 2/6U · 남음 4U');
+    expect(GAME_TEXT.workspace.serverRackUsageSummary('하이퍼덴스 랙', 24, 60, 20))
+      .toBe('하이퍼덴스 랙 · 월 전기료 -20% · 사용 24/60U · 남음 36U');
+    expect('serverRackUnitHelp' in GAME_TEXT.workspace).toBe(false);
+    expect('serverPurchaseInstallNotice' in GAME_TEXT.workspace).toBe(false);
+    expect(GAME_TEXT.workspace.serverCardMetricLabels).toEqual({
+      rackSpace: '랙 공간',
+      baseCapacity: '기본 처리 용량',
+      monthlyElectricity: '월 전기료',
+    });
+    expect(GAME_TEXT.workspace.serverRackSpaceValue(2)).toBe('2U');
+    expect(GAME_TEXT.workspace.serverInspectorRackSpace(2)).toBe('랙 공간 2U');
+    expect('serverInspectorTitle' in GAME_TEXT.workspace).toBe(false);
+    expect('serverOccupiedRange' in GAME_TEXT.workspace).toBe(false);
+    expect(GAME_TEXT.workspace.serverBaseCapacityValue(20)).toBe('+20 요청/일');
+    expect(GAME_TEXT.workspace.serverMonthlyElectricityValue(30)).toBe('-30 C/월');
+    expect(GAME_TEXT.workspace.serverPurchaseAction(12_345)).toBe('구매 · 12,345 C');
+    expect('serverCompatibility' in GAME_TEXT.workspace).toBe(false);
+    expect(GAME_TEXT.workspace.serverOperatingDetails(2, '20', '30'))
+      .toBe('2U · +20 요청/일 · -30 C/월');
+  });
+
+  it('owns the labels and compact value formatting for the finance overview status card', () => {
+    const copy = GAME_TEXT.workspace.financeOverviewStatus;
+
+    expect(copy.labels).toEqual({
+      cash: '보유 자금',
+      latestDailyNetChange: '오늘 순변동',
+      nextScheduledPayment: '다음 정기출금',
+      customersAndDailyRevenue: '고객 · 일매출',
+      research: '연구',
+      promotion: '홍보',
+      activeLoans: '대출',
+      financialStatus: '재정 상태',
+    });
+    expect(copy.values).toEqual({
+      financialSafe: '지급 가능',
+      financialRisk: '주의 필요',
+    });
+    expect(copy.riskAlert.title).toBe('재무 위험 알림');
+    expect(copy.riskAlert.paymentPayable).toBe('다음 정기출금을 보유 자금으로 지급할 수 있습니다.');
+    expect(copy.riskAlert.paymentShortfall(1)).toBe('다음 정기출금까지 1 C 부족');
+    expect(copy.riskAlert.loanMaturityShortfall(
+      { year: 2026, month: 2, day: 10, weekday: 'tuesday' },
+      400,
+    )).toBe('2026.2.10 대출 만기 시 400 C 부족');
+    expect(copy.formatCurrency(22_292_609)).toBe('22,292,609 C');
+    expect(copy.formatCurrency(977.94)).toBe('977.9 C');
+    expect(copy.formatSignedCurrency(977.94)).toBe('+977.9 C');
+    expect(copy.formatSignedCurrency(-20_000)).toBe('-20,000 C');
+    expect(copy.formatSignedCurrency(0)).toBe('0 C');
+    expect(copy.formatDate({ year: 2026, month: 2, day: 6, weekday: 'friday' }))
+      .toBe('2026.2.6 지급');
+    expect(copy.formatCustomersAndDailyRevenue(50.9, 90.94)).toBe('50명 · 90.9 C/일');
+    expect(copy.formatActiveLoanCount(2)).toBe('2건');
+    expect(copy.formatCurrency(123_456_789_012)).toBe('1234.6억 C');
+    expect(copy.formatSignedCurrency(-123_456_789_012)).toBe('-1234.6억 C');
+    expect(copy.formatCustomersAndDailyRevenue(123_456_789_012, 987_654_321_098))
+      .toBe('1234.6억명 · 9876.5억 C/일');
   });
 });

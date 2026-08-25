@@ -58,9 +58,35 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v28');
   await Dexie.delete('office-tycoon-v29');
   await Dexie.delete('office-tycoon-v30');
+  await Dexie.delete('office-tycoon-v31');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts empty instead of loading v31 contracted facilities without fixed fixtures', async () => {
+    const legacy = new Dexie('office-tycoon-v31');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const current = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: {
+        state: {
+          ...current,
+          facilities: {
+            ...current.facilities,
+            facilities: [
+              ...current.facilities.facilities,
+              { id: 'data-center-1', definitionId: 'data-center', placedItems: [] },
+            ],
+          },
+        },
+        lastSavedAt: 1000,
+      },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts empty instead of loading v30 saves with removed research and model block ids', async () => {
     const legacy = new Dexie('office-tycoon-v30');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -80,7 +106,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -109,7 +135,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -121,7 +147,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -152,7 +178,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -168,7 +194,7 @@ describe('DexieSaveRepository', () => {
       settings: { tutorialCompleted: true, promotionTutorial: { status: 'completed' } },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -182,7 +208,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -194,7 +220,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -206,7 +232,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -221,7 +247,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -249,7 +275,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -258,7 +284,7 @@ describe('DexieSaveRepository', () => {
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -274,7 +300,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v31');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -460,7 +486,7 @@ describe('DexieSaveRepository', () => {
       lastSavedAt: 1000,
     });
     expect(await repository.loadSlot('slot-2')).toMatchObject({
-      state: { cash: { current: 1500 } },
+      state: { cash: { current: 1_100 } },
       lastSavedAt: 2000,
     });
     expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });

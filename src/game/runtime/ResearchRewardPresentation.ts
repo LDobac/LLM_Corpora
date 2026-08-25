@@ -12,9 +12,13 @@ export interface ResearchTreeDisplayItemWithRewards extends ResearchTreeDisplayI
 }
 
 export interface ResearchRewardPresentation {
+  readonly kind: ResearchRewardPresentationKind;
+  readonly kindLabel: string;
   readonly title: string;
   readonly statChanges: readonly { readonly label: string; readonly value: string }[];
 }
+
+export type ResearchRewardPresentationKind = 'unlock' | 'enhancement' | 'research-power' | 'server-capacity';
 
 const STAT_LABELS: readonly [keyof ModelBlockStats, string][] = [
   ['quality', GAME_TEXT.research.quality],
@@ -40,31 +44,36 @@ export function createResearchRewardPresentation(
   researchLabel: string,
 ): ResearchRewardPresentation {
   if (reward.type === 'increase-server-capacity') {
-    return { title: GAME_TEXT.research.serverCapacityReward(formatNumber(reward.amount), reward.mode === 'percent' ? 'percent' : 'per-day'), statChanges: [] };
+    return createPresentation(
+      'server-capacity',
+      GAME_TEXT.research.serverCapacityReward(formatNumber(reward.amount), reward.mode === 'percent' ? 'percent' : 'per-day'),
+      [],
+    );
   }
   if (reward.type === 'increase-research-power') {
-    return { title: GAME_TEXT.research.researchPowerReward(formatNumber(reward.amount)), statChanges: [] };
+    return createPresentation('research-power', GAME_TEXT.research.researchPowerReward(formatNumber(reward.amount)), []);
   }
 
   const block = Object.values(modelCatalog.blocksById).find((item) => item.contentId === reward.contentId);
   if (block === undefined) {
     if (reward.type === 'unlock-content') {
-      return { title: GAME_TEXT.research.newContentUnlock, statChanges: [] };
+      return createPresentation('unlock', GAME_TEXT.research.newContentUnlock, []);
     }
     throw new Error(`Unknown enhanced model content '${reward.contentId}'.`);
   }
   if (reward.type === 'unlock-content') {
-    return { title: GAME_TEXT.research.unlock(block.label), statChanges: createStatChanges(block.stats) };
+    return createPresentation('unlock', GAME_TEXT.research.unlock(block.label), createStatChanges(block.stats));
   }
 
   const changes = block.enhancementStatsById?.[reward.enhancementId];
   if (changes === undefined) {
     throw new Error(`Unknown model enhancement '${block.contentId}:${reward.enhancementId}'.`);
   }
-  return {
-    title: GAME_TEXT.research.blockEnhance(block.label, researchLabel),
-    statChanges: createStatChanges(changes),
-  };
+  return createPresentation(
+    'enhancement',
+    GAME_TEXT.research.blockEnhance(block.label, researchLabel),
+    createStatChanges(changes),
+  );
 }
 
 export function createResearchTreeRewardLabels(
@@ -90,6 +99,19 @@ function createStatChanges(stats: ModelBlockStats): ResearchRewardPresentation['
     const value = stats[key];
     return value === 0 ? [] : [{ label, value: `${value > 0 ? '+' : ''}${formatNumber(value)}` }];
   });
+}
+
+function createPresentation(
+  kind: ResearchRewardPresentationKind,
+  title: string,
+  statChanges: ResearchRewardPresentation['statChanges'],
+): ResearchRewardPresentation {
+  return {
+    kind,
+    kindLabel: GAME_TEXT.research.rewardKindLabels[kind],
+    title,
+    statChanges,
+  };
 }
 
 function formatNumber(value: number): string {

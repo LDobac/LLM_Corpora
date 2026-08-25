@@ -5,10 +5,26 @@
  * InitialGameContent.ts.  Keep all non-content UI copy and its interpolation
  * here so scenes remain rendering coordinators rather than copy owners.
  */
+import type { GameDate } from '../domain/GameTime';
+
+const FINANCE_OVERVIEW_EXACT_NUMBER_MAX_CHARACTERS = 13;
+
 function formatLoanEvent(productLabel: string, suffix: string): string {
   const normalizedLabel = productLabel.trim();
   if (normalizedLabel === '') throw new Error('Loan event product label must be nonblank.');
   return `${normalizedLabel} ${suffix}`;
+}
+
+function formatCompactFinanceNumber(value: number): string {
+  const normalizedValue = Object.is(value, -0) ? 0 : value;
+  const exactValue = normalizedValue.toLocaleString(undefined, { maximumFractionDigits: 1 });
+  if (exactValue.replace('-', '').length <= FINANCE_OVERVIEW_EXACT_NUMBER_MAX_CHARACTERS) {
+    return exactValue;
+  }
+  return normalizedValue.toLocaleString('ko-KR', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
 }
 
 export const GAME_TEXT = {
@@ -27,6 +43,7 @@ export const GAME_TEXT = {
     next: '다음',
   },
   tutorial: {
+    tutorLabel: 'LLM AI 튜터',
     skip: '튜토리얼 건너뛰기',
     finish: '튜토리얼 완료',
     steps: {
@@ -73,11 +90,11 @@ export const GAME_TEXT = {
       steps: {
         availability: {
           title: '세 가지 대출을 즉시 이용',
-          instruction: '소액·중액·대액 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.',
+          instruction: '지역 신용조합·시중은행·기업전문금융사의 대출 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.',
         },
         'monthly-interest': {
           title: '매월 이자 자동 정산',
-          instruction: '이자는 대출받은 날짜를 기준으로 매월 자동 청구됩니다. 현금이 부족하면 이자를 내는 대신 원금에 편입되어 다음 달 이자도 함께 커집니다.',
+          instruction: '모든 대출 이자는 매월 첫 번째 금요일에 자동 정산됩니다. 첫 청구와 중도상환·만기의 마지막 이자는 결제 주기의 경과일만큼 일할 계산하며, 현금이 부족하면 해당 이자를 원금에 편입해 다음 이자도 함께 커집니다.',
         },
         'repayment-and-maturity': {
           title: '전액 상환과 만기 위험',
@@ -130,6 +147,10 @@ export const GAME_TEXT = {
     monthlyElectricity: '월 전력비',
     cash: '자금',
     fixedCost: '고정비',
+    fixedCostWarning: {
+      title: (daysUntilDue: number) => `고정비 결제 D-${daysUntilDue} 경고`,
+      message: (daysUntilDue: number, scheduledTotal: string, shortfall: string) => `D-${daysUntilDue} 기준 예정 총액 ${scheduledTotal} C · 부족액 ${shortfall} C`,
+    },
     customerGroups: {
       traffic: '요청 · 매출',
       stability: '신뢰 · 과부하',
@@ -143,6 +164,12 @@ export const GAME_TEXT = {
   },
   research: {
     title: '연구',
+    rewardKindLabels: {
+      unlock: '해금',
+      enhancement: '강화',
+      'research-power': '연구력',
+      'server-capacity': '서버',
+    },
     quality: '품질',
     hallucinationRate: '환각률',
     generationSpeed: '생성 속도',
@@ -194,6 +221,10 @@ export const GAME_TEXT = {
     modelApplyAlertTitle: '서비스 적용 불가',
     modelApplyIncomplete: '입력·핵심·출력 메인 블럭을 모두 설치해야 합니다.',
     modelApplyUnchanged: '현재 서비스 모델과 다른 변경 사항이 없습니다.',
+    insufficientCashAlert: {
+      title: '자금 부족',
+      message: '보유 자금이 부족합니다.',
+    },
     modelStatDescriptions: {
       quality: { description: '응답 가치를 높여 요청당 판매 단가를 올리지만 서버 부담도 늘립니다.', direction: '높을수록 좋음' },
       hallucinationRate: { description: '사실과 다르거나 근거 없는 내용을 생성하는 경향을 나타냅니다.', direction: '낮을수록 좋음' },
@@ -210,12 +241,35 @@ export const GAME_TEXT = {
     dailyFinanceChange: '일별 재정 변동',
     financeLegend: '잔액 추이  ━   일별 순변동  ▮',
     financeStatus: '재정 상태',
+    financeOverviewStatus: {
+      labels: {
+        cash: '보유 자금',
+        latestDailyNetChange: '오늘 순변동',
+        nextScheduledPayment: '다음 정기출금',
+        customersAndDailyRevenue: '고객 · 일매출',
+        research: '연구',
+        promotion: '홍보',
+        activeLoans: '대출',
+        financialStatus: '재정 상태',
+      },
+      values: {
+        financialSafe: '지급 가능',
+        financialRisk: '주의 필요',
+      },
+      riskAlert: {
+        title: '재무 위험 알림',
+        paymentPayable: '다음 정기출금을 보유 자금으로 지급할 수 있습니다.',
+        paymentShortfall: (shortfall: number) => `다음 정기출금까지 ${formatCompactFinanceNumber(shortfall)} C 부족`,
+        loanMaturityShortfall: (date: GameDate, shortfall: number) => `${date.year}.${date.month}.${date.day} 대출 만기 시 ${formatCompactFinanceNumber(shortfall)} C 부족`,
+      },
+      formatCurrency: (value: number) => `${formatCompactFinanceNumber(value)} C`,
+      formatSignedCurrency: (value: number) => `${value > 0 ? '+' : ''}${formatCompactFinanceNumber(value)} C`,
+      formatDate: (date: GameDate) => `${date.year}.${date.month}.${date.day} 지급`,
+      formatCustomersAndDailyRevenue: (customerCount: number, dailyRevenue: number) => `${formatCompactFinanceNumber(Math.floor(customerCount))}명 · ${formatCompactFinanceNumber(dailyRevenue)} C/일`,
+      formatActiveLoanCount: (count: number) => `${formatCompactFinanceNumber(count)}건`,
+    },
     financeSummary: (cash: string, average: string, largest: string, upkeep: string, rent: string, electricity: string, salary: string) => `보유 자금  ${cash} C\n평균 일 변동  ${average} C\n최대 일 변동  ${largest} C\n다음 유지비  ${upkeep} C\n시설 ${rent} · 전력 ${electricity} · 급여 ${salary} C`,
     operatingSummary: (customers: string, revenue: string, research: string, campaign: string, loans: number) => `고객 ${customers}명 · 매출 ${revenue} C/일\n${research} · ${campaign}\n대출 ${loans}건`,
-    financeRiskAlert: '재무 위험 알림',
-    loanMaturityShortfall: (date: string, amount: string) => `${date} 대출 만기 시 ${amount} C 부족`,
-    upkeepShortfall: (amount: string) => `다음 유지비까지 ${amount} C 부족`,
-    upkeepPayable: '다음 정기 유지비 지불 가능',
     dailyCashFlow: '일자별 현금 흐름',
     dailyFinanceSummary: (income: string, expense: string, netChange: string) => `수입 ${income} · 지출 ${expense} · 순변동 ${netChange}`,
     todayIncome: '오늘 수입',
@@ -232,21 +286,68 @@ export const GAME_TEXT = {
     contractFacility: '계약',
     recover: '회수',
     equipmentPurchase: '장비 구매',
+    equipmentPurchaseDetails: ({
+      cost,
+      kindLabel,
+      footprint,
+      rackTotalU,
+      rackMonthlyElectricityDiscountPercent,
+    }: {
+      readonly cost: number;
+      readonly kindLabel: string;
+      readonly footprint: { readonly width: number; readonly height: number };
+      readonly rackTotalU?: number;
+      readonly rackMonthlyElectricityDiscountPercent?: number;
+    }) => [
+      `${cost.toLocaleString('ko-KR')} C`,
+      kindLabel,
+      `${footprint.width}×${footprint.height}`,
+      ...(rackTotalU === undefined ? [] : [`총 ${rackTotalU.toLocaleString('ko-KR')}U`]),
+      ...(rackMonthlyElectricityDiscountPercent === undefined || rackMonthlyElectricityDiscountPercent <= 0
+        ? []
+        : [`월 전기료 -${rackMonthlyElectricityDiscountPercent.toLocaleString('ko-KR')}%`]),
+    ].join(' · '),
     place: '배치',
     sell: '판매',
+    furnitureSaleConfirmation: {
+      title: '판매하시겠습니까?',
+      target: (label: string) => `판매 대상 · ${label}`,
+      price: (resaleValue: number) => `판매 가격 · ${resaleValue.toLocaleString('ko-KR')} C`,
+    },
     serverInstallationTitle: '서버 설치',
     serverRackCapacity: (usedU: number, totalU: number) => `사용 ${usedU}U / 전체 ${totalU}U`,
+    serverRackUsageSummary: (
+      rackLabel: string,
+      usedU: number,
+      totalU: number,
+      monthlyElectricityDiscountPercent = 0,
+    ) => [
+      rackLabel,
+      ...(monthlyElectricityDiscountPercent <= 0
+        ? []
+        : [`월 전기료 -${monthlyElectricityDiscountPercent.toLocaleString('ko-KR')}%`]),
+      `사용 ${usedU.toLocaleString('ko-KR')}/${totalU.toLocaleString('ko-KR')}U`,
+      `남음 ${Math.max(0, totalU - usedU).toLocaleString('ko-KR')}U`,
+    ].join(' · '),
+    serverCardMetricLabels: {
+      rackSpace: '랙 공간',
+      baseCapacity: '기본 처리 용량',
+      monthlyElectricity: '월 전기료',
+    },
+    serverRackSpaceValue: (requiredU: number) => `${requiredU.toLocaleString('ko-KR')}U`,
+    serverInspectorRackSpace: (requiredU: number) => `랙 공간 ${requiredU.toLocaleString('ko-KR')}U`,
+    serverBaseCapacityValue: (capacityPerDay: number) => `+${capacityPerDay.toLocaleString('ko-KR')} 요청/일`,
+    serverMonthlyElectricityValue: (monthlyElectricity: number) => `-${monthlyElectricity.toLocaleString('ko-KR')} C/월`,
+    serverPurchaseAction: (price: number) => `구매 · ${price.toLocaleString('ko-KR')} C`,
     serverPopupOwnedSection: '보유 서버',
     serverPopupPurchaseSection: '서버 구매',
     serverPopupMoveTitle: '이전할 대상 랙 선택',
     serverMoveSelectHint: '오른쪽 목록에서 대상 랙을 선택하세요.',
     serverMoveSelected: '선택됨',
     serverMoveDropHint: '서버를 대상 랙의 빈 시작 U로 드래그하세요.',
-    serverOccupiedRange: (startU: number, endU: number) => `U${startU}–U${endU} 점유`,
-    serverOperatingDetails: (requiredU: number, capacity: string, electricity: string) => `${requiredU}U · +${capacity}/일 · 전력 ${electricity} C/월`,
+    serverOperatingDetails: (requiredU: number, capacity: string, electricity: string) => `${requiredU}U · +${capacity} 요청/일 · -${electricity} C/월`,
     noOwnedServers: '보유 중인 미설치 서버가 없습니다.',
     noServerMoveDestinations: '이전할 수 있는 다른 서버랙이 없습니다.',
-    insufficientRackCapacity: '연속 U 부족',
     recruitmentCandidates: '모집 후보',
     noCandidates: '현재 모집 후보가 없습니다. 후보 다시 찾기를 이용하세요.',
     candidate: (letter: string) => `후보 ${letter}`,

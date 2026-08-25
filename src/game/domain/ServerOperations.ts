@@ -13,6 +13,9 @@ import type { ResearchPermanentBonuses } from './Research';
 export interface ServerRackDefinition {
   readonly definitionId: string;
   readonly totalU: number;
+  /** Maximum contiguous U available in one indivisible physical installation bay. */
+  readonly installationBayCapacityU?: number;
+  readonly monthlyElectricityDiscountPercent?: number;
 }
 
 export interface ServerDefinition {
@@ -86,6 +89,13 @@ export function createServerCatalog(input: {
   validatePositive(input.personalPcCapacityPerDay, 'personal PC capacity');
   for (const rack of input.racks) {
     validatePositiveInteger(rack.totalU, `rack '${rack.definitionId}' U`);
+    getServerRackInstallationBayCapacityU(rack);
+    if (rack.monthlyElectricityDiscountPercent !== undefined
+      && (!Number.isFinite(rack.monthlyElectricityDiscountPercent)
+        || rack.monthlyElectricityDiscountPercent < 0
+        || rack.monthlyElectricityDiscountPercent > 100)) {
+      throw new Error(`Invalid rack '${rack.definitionId}' monthly electricity discount.`);
+    }
     const itemDefinition = facilityCatalog.inventoryItemsById[rack.definitionId];
     if (itemDefinition?.kind !== 'server-rack' || itemDefinition.purchaseCostContentId === undefined) {
       throw new Error(`Server rack '${rack.definitionId}' is not a purchasable server-rack inventory definition.`);
@@ -168,6 +178,9 @@ export function assertValidServerOperationsState(
     if (!Number.isInteger(installed.startU) || installed.startU < 1 || endU > rackDefinition.totalU) {
       throw new Error(`Invalid installed server '${installed.serverItemId}' U interval.`);
     }
+    if (!isServerRackUIntervalWithinSingleInstallationBay(rackDefinition, installed.startU, endU)) {
+      throw new Error(`Installed server '${installed.serverItemId}' crosses rack installation bay boundary.`);
+    }
     const occupiedIntervals = occupiedIntervalsByRack.get(installed.rackItemId) ?? [];
     const overlap = occupiedIntervals.find((interval) =>
       installed.startU <= interval.endU && interval.startU <= endU);
@@ -197,7 +210,7 @@ export function installServerInRack(
     operations,
     catalog,
     rack.itemId,
-    rackDefinition.totalU,
+    rackDefinition,
     server.requiredU,
     command.startU,
   );
@@ -251,7 +264,7 @@ export function moveServerBetweenRacks(
     operations,
     catalog,
     rack.itemId,
-    rackDefinition.totalU,
+    rackDefinition,
     server.requiredU,
     command.startU,
     installed.serverItemId,
@@ -312,7 +325,11 @@ export function getCompanyServerCapacityPerDay(
   validateNonNegative(bonuses.serverCapacityPercent, 'server capacity percentage bonus');
   const hardwareCapacity = catalog.personalPcCapacityPerDay
     + operations.installedServers.reduce(
-      (total, item) => total + getInstalledServerDefinition(catalog, item.definitionId).capacityPerDay,
+      (total, item) => {
+        const capacityPerDay = getInstalledServerDefinition(catalog, item.definitionId).capacityPerDay;
+        const facilityBonus = getRackFacilityServerCapacityPercentBonus(facilities, catalog, item.rackItemId);
+        return total + capacityPerDay * (1 + facilityBonus / 100);
+      },
       0,
     );
   return hardwareCapacity * (1 + bonuses.serverCapacityPercent / 100) + bonuses.serverCapacityPerDayFlat;
@@ -325,9 +342,66 @@ export function getInstalledServerMonthlyElectricity(
 ): number {
   assertValidServerOperationsState(facilities, operations, catalog);
   return operations.installedServers.reduce(
-    (total, item) => total + getInstalledServerDefinition(catalog, item.definitionId).monthlyElectricity,
+    (total, item) => {
+      const monthlyElectricity = getInstalledServerDefinition(catalog, item.definitionId).monthlyElectricity;
+      const rack = findPlacedItem(facilities, item.rackItemId);
+      const rackDefinition = rack === undefined ? undefined : catalog.racksByDefinitionId[rack.definitionId];
+      if (rackDefinition === undefined) {
+        throw new Error(`Unknown installed server rack '${item.rackItemId}'.`);
+      }
+      return total + getEffectiveServerMonthlyElectricity(
+        monthlyElectricity,
+        rackDefinition.monthlyElectricityDiscountPercent,
+      );
+    },
     0,
   );
+}
+
+/** Applies a rack's operating-efficiency discount to one server's monthly electricity cost. */
+export function getEffectiveServerMonthlyElectricity(
+  monthlyElectricity: number,
+  monthlyElectricityDiscountPercent = 0,
+): number {
+  if (!Number.isFinite(monthlyElectricity) || monthlyElectricity < 0) {
+    throw new Error('Invalid server monthly electricity.');
+  }
+  if (!Number.isFinite(monthlyElectricityDiscountPercent)
+    || monthlyElectricityDiscountPercent < 0
+    || monthlyElectricityDiscountPercent > 100) {
+    throw new Error('Invalid monthly electricity discount.');
+  }
+  return monthlyElectricity * (1 - monthlyElectricityDiscountPercent / 100);
+}
+
+/** Returns the physical contiguous-bay size, treating an omitted value as one bay spanning the rack. */
+export function getServerRackInstallationBayCapacityU(rack: ServerRackDefinition): number {
+  const installationBayCapacityU = rack.installationBayCapacityU ?? rack.totalU;
+  if (!Number.isInteger(installationBayCapacityU)
+    || installationBayCapacityU <= 0
+    || installationBayCapacityU > rack.totalU
+    || rack.totalU % installationBayCapacityU !== 0) {
+    throw new Error(`Invalid rack '${rack.definitionId}' installation bay capacity U.`);
+  }
+  return installationBayCapacityU;
+}
+
+/** True only when a valid 1-based U interval remains wholly inside one physical installation bay. */
+export function isServerRackUIntervalWithinSingleInstallationBay(
+  rack: ServerRackDefinition,
+  startU: number,
+  endU: number,
+): boolean {
+  const installationBayCapacityU = getServerRackInstallationBayCapacityU(rack);
+  if (!Number.isInteger(startU)
+    || !Number.isInteger(endU)
+    || startU < 1
+    || endU < startU
+    || endU > rack.totalU) {
+    return false;
+  }
+  return Math.floor((startU - 1) / installationBayCapacityU)
+    === Math.floor((endU - 1) / installationBayCapacityU);
 }
 
 /** Reports the U capacity of a specific placed rack for the placement display. */
@@ -446,6 +520,23 @@ function findPlacedItem(facilities: FacilityManagementState, itemId: string): { 
   return undefined;
 }
 
+function getRackFacilityServerCapacityPercentBonus(
+  facilities: FacilityManagementState,
+  catalog: ServerCatalog,
+  rackItemId: string,
+): number {
+  const facility = facilities.facilities.find((candidate) =>
+    candidate.placedItems.some((item) => item.itemId === rackItemId));
+  if (facility === undefined) {
+    throw new Error(`Unknown installed server rack '${rackItemId}'.`);
+  }
+  const definition = catalog.facilityCatalog.facilitiesById[facility.definitionId];
+  if (definition === undefined) {
+    throw new Error(`Unknown facility definition '${facility.definitionId}' for installed server rack '${rackItemId}'.`);
+  }
+  return definition.serverCapacityPercentBonus ?? 0;
+}
+
 function toByDefinitionId<T extends { readonly definitionId: string }>(definitions: readonly T[]): Readonly<Record<string, T>> {
   const result: Record<string, T> = {};
   for (const definition of definitions) {
@@ -467,13 +558,16 @@ function getRackPlacementRejection(
   operations: ServerOperationsState,
   catalog: ServerCatalog,
   rackItemId: string,
-  rackTotalU: number,
+  rackDefinition: ServerRackDefinition,
   requiredU: number,
   startU: number,
   ignoredServerItemId?: string,
-): 'invalid-rack-u-range' | 'rack-u-overlap' | null {
+): 'invalid-rack-u-range' | 'rack-installation-bay-boundary' | 'rack-u-overlap' | null {
   const endU = startU + requiredU - 1;
-  if (!Number.isInteger(startU) || startU < 1 || endU > rackTotalU) return 'invalid-rack-u-range';
+  if (!Number.isInteger(startU) || startU < 1 || endU > rackDefinition.totalU) return 'invalid-rack-u-range';
+  if (!isServerRackUIntervalWithinSingleInstallationBay(rackDefinition, startU, endU)) {
+    return 'rack-installation-bay-boundary';
+  }
 
   const overlapsExistingServer = operations.installedServers.some((installed) => {
     if (installed.rackItemId !== rackItemId || installed.serverItemId === ignoredServerItemId) return false;

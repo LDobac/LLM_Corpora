@@ -186,12 +186,12 @@ describe('free-placement model sub blocks', () => {
     });
     if (connected.status !== 'success') throw new Error('test setup failed');
 
-    const moved = moveModelSubBlock(connected.state, catalog, { nodeId: 'sub-cache-1', position: { x: 420, y: 310 } });
+    const moved = moveModelSubBlock(connected.state, catalog, { nodeId: 'sub-cache-1', position: { x: -120, y: -80 } });
     expect(moved.status).toBe('success');
     if (moved.status !== 'success') return;
     const display = getModelGraphDisplay(moved.state, research, catalog, operations);
     expect(display.editing.subBlocks[0]).toMatchObject({
-      position: { x: 420, y: 310 },
+      position: { x: -120, y: -80 },
       connection: { mainSlotId: 'input', portId: 'bottom' },
     });
     expect(display.editing.performance.generationSpeed).toBe(2);

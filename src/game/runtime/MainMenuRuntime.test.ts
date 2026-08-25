@@ -26,9 +26,9 @@ describe('createMainMenuRuntime', () => {
 
     const selected = await runtime.selectSaveSlot('slot-2');
 
-    expect(selected).toEqual({ ok: true, slotId: 'slot-2', state: expect.objectContaining({ cash: { current: 1_500, history: [] } }) });
+    expect(selected).toEqual({ ok: true, slotId: 'slot-2', state: expect.objectContaining({ cash: { current: 1_100, history: [] } }) });
     expect(await repository.loadSlot('slot-2')).toEqual({
-      state: expect.objectContaining({ cash: { current: 1_500, history: [] } }),
+      state: expect.objectContaining({ cash: { current: 1_100, history: [] } }),
       lastSavedAt: 1_234,
     });
   });

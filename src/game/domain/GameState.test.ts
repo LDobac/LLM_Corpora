@@ -16,7 +16,7 @@ describe('createInitialGameState', () => {
     expect(state).toEqual({
       status: 'active',
       endReason: null,
-      cash: { current: 1500, history: [] },
+      cash: { current: 1_100, history: [] },
       facilities: {
         facilities: [{
           id: 'home',

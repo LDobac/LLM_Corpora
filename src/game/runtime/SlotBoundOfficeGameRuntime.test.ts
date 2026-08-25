@@ -86,7 +86,39 @@ describe('slot-bound office runtime', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(repository.writes).toHaveLength(1);
     expect(repository.writes[0]).toMatchObject({ slotId: 'slot-1', savedAt: 123 });
-    expect((await repository.loadSlot('slot-1'))?.state.cash.current).toBe(4_500);
+    expect((await repository.loadSlot('slot-1'))?.state.cash.current).toBe(4_100);
+  });
+
+  it('preserves a sub-block position placed in the negative model-canvas overscan', async () => {
+    vi.useFakeTimers();
+    const repository = new RecordingSaveRepository();
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      developmentCheatsEnabled: true,
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/unlock-all-research' })).toEqual({ accepted: true });
+    expect(runtime.dispatch({
+      type: 'model/add-sub-block',
+      nodeId: 'overscan-cache',
+      blockId: 'kv-cache',
+      position: { x: 100, y: 100 },
+    })).toEqual({ accepted: true });
+    expect(runtime.dispatch({
+      type: 'model/move-sub-block',
+      nodeId: 'overscan-cache',
+      position: { x: -120, y: -80 },
+    })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().model.editing.subBlocks)
+      .toContainEqual(expect.objectContaining({ nodeId: 'overscan-cache', position: { x: -120, y: -80 } }));
+
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(repository.writes).toHaveLength(1);
+    expect((await repository.loadSlot('slot-1'))?.state.modelGraph.editing.subBlocks)
+      .toContainEqual(expect.objectContaining({ nodeId: 'overscan-cache', position: { x: -120, y: -80 } }));
   });
 
   it.each([

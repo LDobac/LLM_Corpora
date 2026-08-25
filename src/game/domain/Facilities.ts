@@ -32,7 +32,15 @@ export type FacilitySelectorIconId =
   | 'space-compute';
 
 /** Optional facility-authored ambient presentation capability. */
-export type FacilityAmbientEffect = 'window-morning-light';
+export type FacilityAmbientEffect = 'window-morning-light' | 'space-starfield';
+
+/** A catalog-authored blocking fixture materialized when its facility is contracted. */
+export interface FacilityFixedFixtureDefinition {
+  readonly itemId: string;
+  readonly definitionId: string;
+  readonly origin: TileCoordinate;
+  readonly orientation: FurnitureOrientation;
+}
 
 export interface FacilityDefinition {
   readonly id: string;
@@ -46,7 +54,10 @@ export interface FacilityDefinition {
   /** Scene effects are selected by this semantic capability, never by facility ids or visual keys. */
   readonly ambientEffect?: FacilityAmbientEffect;
   readonly monthlyRent: number;
+  /** Percentage applied only to servers installed in racks placed in this facility. */
+  readonly serverCapacityPercentBonus?: number;
   readonly floorTiles: readonly TileCoordinate[];
+  readonly fixedFixtures?: readonly FacilityFixedFixtureDefinition[];
   readonly contractCostContentId?: string;
 }
 
@@ -73,7 +84,7 @@ export type WorkforceEffectDefinition =
       readonly type: 'research-bonus';
       readonly rangeTiles: number;
       readonly researchPowerBonus: number;
-      readonly distance: 'manhattan';
+      readonly distance: 'euclidean';
     };
 
 export interface InventoryItemDefinition {
@@ -166,6 +177,38 @@ export function getOrientedFootprint(
     : { width: footprint.height, height: footprint.width };
 }
 
+export interface TileFootprintPlacement {
+  readonly origin: TileCoordinate;
+  readonly footprint: TileFootprint;
+}
+
+export function getMinimumEuclideanTileDistanceSquared(
+  left: TileFootprintPlacement,
+  right: TileFootprintPlacement,
+): number {
+  let minimumDistanceSquared = Number.POSITIVE_INFINITY;
+  for (let leftY = left.origin.y; leftY < left.origin.y + left.footprint.height; leftY += 1) {
+    for (let leftX = left.origin.x; leftX < left.origin.x + left.footprint.width; leftX += 1) {
+      for (let rightY = right.origin.y; rightY < right.origin.y + right.footprint.height; rightY += 1) {
+        for (let rightX = right.origin.x; rightX < right.origin.x + right.footprint.width; rightX += 1) {
+          const deltaX = leftX - rightX;
+          const deltaY = leftY - rightY;
+          minimumDistanceSquared = Math.min(minimumDistanceSquared, deltaX * deltaX + deltaY * deltaY);
+        }
+      }
+    }
+  }
+  return minimumDistanceSquared;
+}
+
+export function isWithinEuclideanTileRange(
+  left: TileFootprintPlacement,
+  right: TileFootprintPlacement,
+  rangeTiles: number,
+): boolean {
+  return getMinimumEuclideanTileDistanceSquared(left, right) <= rangeTiles * rangeTiles;
+}
+
 export type FacilityCashCommandResult =
   | { readonly status: 'success'; readonly state: FacilityManagementState; readonly cash: CashState }
   | {
@@ -190,10 +233,17 @@ export type FacilityEquipmentSaleResult =
 export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCatalog): FacilityCatalog {
   for (const definition of input.facilities) {
     if (definition.label?.trim() === '' || definition.visualKey.trim() === '') throw new Error(`Invalid facility presentation '${definition.id}'.`);
-    if (definition.ambientEffect !== undefined && definition.ambientEffect !== 'window-morning-light') throw new Error(`Invalid facility ambient effect '${definition.id}'.`);
+    if (definition.ambientEffect !== undefined
+      && definition.ambientEffect !== 'window-morning-light'
+      && definition.ambientEffect !== 'space-starfield') throw new Error(`Invalid facility ambient effect '${definition.id}'.`);
     if (definition.backgroundGradient !== undefined) validateBackgroundGradient(definition.backgroundGradient, definition.id);
     if (!Number.isFinite(definition.monthlyRent) || definition.monthlyRent < 0) {
       throw new Error(`Invalid monthly rent for facility '${definition.id}'.`);
+    }
+    if (definition.serverCapacityPercentBonus !== undefined && (
+      !Number.isFinite(definition.serverCapacityPercentBonus) || definition.serverCapacityPercentBonus < 0
+    )) {
+      throw new Error(`Invalid server capacity percentage bonus for facility '${definition.id}'.`);
     }
     validateTiles(definition.floorTiles, `facility '${definition.id}'`);
     if (definition.contractCostContentId !== undefined && getContentCost(costs, definition.contractCostContentId) === undefined) {
@@ -223,6 +273,7 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
       throw new Error(`Invalid fixture role for item '${definition.id}'.`);
     }
   }
+  validateFixedFixtures(input);
   return Object.freeze({
     costs,
     facilitiesById: createDefinitionsById(
@@ -232,6 +283,14 @@ export function createFacilityCatalog(input: FacilityCatalogInput, costs: CostCa
           ? {}
           : { backgroundGradient: Object.freeze({ ...definition.backgroundGradient }) }),
         floorTiles: Object.freeze(definition.floorTiles.map((tile) => Object.freeze({ ...tile }))),
+        ...(definition.fixedFixtures === undefined
+          ? {}
+          : {
+              fixedFixtures: Object.freeze(definition.fixedFixtures.map((fixture) => Object.freeze({
+                ...fixture,
+                origin: Object.freeze({ ...fixture.origin }),
+              }))),
+            }),
       })),
     ),
     inventoryItemsById: createDefinitionsById(
@@ -281,6 +340,9 @@ export function contractFacility(
   if (definition.contractCostContentId === undefined) {
     return rejectCashCommand(state, cash, 'facility-not-contractable');
   }
+  if ((definition.fixedFixtures ?? []).some((fixture) => hasInventoryItem(state, fixture.itemId))) {
+    return rejectCashCommand(state, cash, 'inventory-item-id-already-used');
+  }
 
   const expense = attemptContentExpense(cash, costs, {
     date: command.date,
@@ -298,7 +360,17 @@ export function contractFacility(
       ...state,
       facilities: [
         ...state.facilities,
-        { id: command.facilityId, definitionId: definition.id, placedItems: [] },
+        {
+          id: command.facilityId,
+          definitionId: definition.id,
+          placedItems: (definition.fixedFixtures ?? []).map((fixture) => ({
+            itemId: fixture.itemId,
+            definitionId: fixture.definitionId,
+            origin: { ...fixture.origin },
+            orientation: fixture.orientation,
+            placementPolicy: 'fixed',
+          })),
+        },
       ],
     },
   };
@@ -817,10 +889,47 @@ function validateWorkforceEffect(definition: InventoryItemDefinition): void {
     throw new Error(`Workforce effect item '${definition.id}' must be placeable furniture.`);
   }
   if (effect.type === 'research-bonus' && (
+    effect.distance !== 'euclidean' ||
     !Number.isInteger(effect.rangeTiles) || effect.rangeTiles < 0 ||
     !Number.isFinite(effect.researchPowerBonus) || effect.researchPowerBonus <= 0
   )) {
     throw new Error(`Invalid workforce bonus for item '${definition.id}'.`);
+  }
+}
+
+function validateFixedFixtures(input: FacilityCatalogInput): void {
+  const itemsById = new Map(input.inventoryItems.map((definition) => [definition.id, definition] as const));
+  const fixtureItemIds = new Set<string>();
+
+  for (const facility of input.facilities) {
+    const floorTiles = new Set(facility.floorTiles.map(tileKey));
+    const occupied = new Set<string>();
+    for (const fixture of facility.fixedFixtures ?? []) {
+      if (fixture.itemId.trim() === '' || fixtureItemIds.has(fixture.itemId)) {
+        throw new Error(`Duplicate fixed fixture item id '${fixture.itemId}'.`);
+      }
+      fixtureItemIds.add(fixture.itemId);
+      const definition = itemsById.get(fixture.definitionId);
+      if (definition === undefined) {
+        throw new Error(`Unknown fixed fixture definition '${fixture.definitionId}' for facility '${facility.id}'.`);
+      }
+      if ((definition.kind !== 'furniture' && definition.kind !== 'server-rack')
+        || definition.footprint === undefined
+        || definition.render === undefined) {
+        throw new Error(`Invalid fixed fixture definition '${fixture.definitionId}' for facility '${facility.id}'.`);
+      }
+      if (fixture.orientation !== 'o000' && fixture.orientation !== 'o090') {
+        throw new Error(`Invalid fixed fixture orientation '${fixture.itemId}' for facility '${facility.id}'.`);
+      }
+      const fixtureTiles = occupiedTiles(getOrientedFootprint(definition.footprint, fixture.orientation), fixture.origin);
+      if (fixtureTiles.some((tile) => !floorTiles.has(tileKey(tile)))) {
+        throw new Error(`Invalid fixed fixture placement '${fixture.itemId}' for facility '${facility.id}'.`);
+      }
+      if (fixtureTiles.some((tile) => occupied.has(tileKey(tile)))) {
+        throw new Error(`Overlapping fixed fixture '${fixture.itemId}' for facility '${facility.id}'.`);
+      }
+      for (const tile of fixtureTiles) occupied.add(tileKey(tile));
+    }
   }
 }
 

@@ -26,7 +26,7 @@ import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
 import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, getPlaceableInventoryItemDefinition, getValidFacilityPlacementOrigins, getValidFacilityPlacementOriginsForDefinition, isRotatableEquipmentKind, movePlacedInventoryItem, placeInventoryItem, purchaseAndPlaceEquipment, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, sellPlacedEquipment, type FacilityAmbientEffect, type FacilityBackgroundGradient, type FacilityManagementState, type FacilitySelectorIconId, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type PlacementPolicy, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
 import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, moveServerBetweenRacks, removeServerFromRack, sellServer } from '../domain/ServerOperations';
-import { dismissResearcherAtSeat, hireResearcherAtSeat, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower } from '../domain/Workforce';
+import { dismissResearcherAtSeat, hireResearcherAtSeat, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower, getWorkforceResearchPowerBreakdown } from '../domain/Workforce';
 import { completeActiveResearchImmediately, completeAllResearchExceptImmediately, completeResearchImmediately, getResearchEndingDefinition, getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
 import { addModelSubBlock, applyEditingModel, connectModelSubBlock, getMaximumResearchModelPerformance, getModelGraphDisplay, getServiceModelPerformance, moveModelSubBlock, placeModelBlock, removeModelBlock, removeModelSubBlock, type ModelCanvasPosition } from '../domain/ModelGraph';
 import { cancelPromotionCampaign, getCampaignPromotionBonus, getPromotionCampaignDailyCost, startPromotionCampaign } from '../domain/PromotionCampaign';
@@ -76,7 +76,7 @@ export type OfficeGameCommand =
   | { readonly type: 'facility/move-item'; readonly facilityId: string; readonly itemId: string; readonly origin: TileCoordinate; readonly orientation?: FurnitureOrientation; readonly confirmed?: boolean }
   | { readonly type: 'facility/remove-item'; readonly facilityId: string; readonly itemId: string; readonly confirmed?: boolean }
   | { readonly type: 'facility/sell-item'; readonly itemId: string }
-  | { readonly type: 'facility/sell-placed-item'; readonly itemId: string; readonly confirmed?: boolean }
+  | { readonly type: 'facility/sell-placed-item'; readonly itemId: string; readonly confirmed?: boolean; readonly saleConfirmationAccepted?: boolean }
   | { readonly type: 'server/install'; readonly serverItemId: string; readonly rackItemId: string; readonly startU: number; readonly confirmed?: boolean }
   | { readonly type: 'server/remove'; readonly serverItemId: string; readonly confirmed?: boolean }
   | { readonly type: 'server/move'; readonly serverItemId: string; readonly rackItemId: string; readonly startU: number; readonly confirmed?: boolean }
@@ -164,9 +164,18 @@ export interface OfficeGameDisplayModel {
     readonly validPlacementOriginsByItemIdAndOrientation: Readonly<Record<string, Readonly<Record<FurnitureOrientation, readonly TileCoordinate[]>>>>;
     readonly validPlacementOriginsByDefinitionIdAndOrientation: Readonly<Record<string, Readonly<Record<FurnitureOrientation, readonly TileCoordinate[]>>>>;
   }[];
-  readonly facilityTemplates: readonly { readonly id: string; readonly label: string; readonly monthlyRent: number; readonly contractCost: number }[];
+  readonly facilityTemplates: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly visualKey: string;
+    readonly selectorIcon: FacilitySelectorIconId;
+    readonly backgroundGradient: FacilityBackgroundGradient;
+    readonly monthlyRent: number;
+    readonly contractCost: number;
+    readonly serverCapacityPercentBonus: number;
+  }[];
   readonly inventory: readonly { readonly id: string; readonly definitionId: string; readonly label: string; readonly kind: InventoryItemKind; readonly visualKey: string; readonly render?: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly footprint?: { readonly width: number; readonly height: number } }[];
-  readonly purchasableItems: readonly { readonly definitionId: string; readonly label: string; readonly kind: InventoryItemKind; readonly visualKey: string; readonly render: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly footprint: { readonly width: number; readonly height: number }; readonly cost: number }[];
+  readonly purchasableItems: readonly { readonly definitionId: string; readonly label: string; readonly kind: InventoryItemKind; readonly visualKey: string; readonly render: InventoryItemRenderDefinition; readonly workforceEffect?: WorkforceEffectDefinition; readonly footprint: { readonly width: number; readonly height: number }; readonly cost: number; readonly rackTotalU?: number; readonly rackMonthlyElectricityDiscountPercent?: number }[];
   readonly server: {
     readonly totalCapacityPerDay: number;
     readonly reservedCapacityPerDay: number;
@@ -174,11 +183,11 @@ export interface OfficeGameDisplayModel {
     readonly generalCustomerDemandPerDay: number;
     readonly personalPcCapacityPerDay: number;
     readonly installed: readonly { readonly serverItemId: string; readonly rackItemId: string; readonly definitionId: string; readonly startU: number }[];
-    readonly racks: readonly { readonly itemId: string; readonly definitionId: string; readonly facilityId: string; readonly totalU: number; readonly usedU: number; readonly remainingU: number }[];
-    readonly rackTemplates: readonly { readonly definitionId: string; readonly label: string; readonly totalU: number; readonly cost: number; readonly footprint: { readonly width: number; readonly height: number } }[];
+    readonly racks: readonly { readonly itemId: string; readonly definitionId: string; readonly facilityId: string; readonly totalU: number; readonly installationBayCapacityU: number; readonly usedU: number; readonly remainingU: number; readonly monthlyElectricityDiscountPercent: number }[];
+    readonly rackTemplates: readonly { readonly definitionId: string; readonly label: string; readonly totalU: number; readonly installationBayCapacityU: number; readonly monthlyElectricityDiscountPercent: number; readonly cost: number; readonly footprint: { readonly width: number; readonly height: number } }[];
     readonly serverTemplates: readonly { readonly definitionId: string; readonly label: string; readonly visualKey: string; readonly requiredU: number; readonly capacityPerDay: number; readonly monthlyElectricity: number; readonly cost: number }[];
   };
-  readonly workforce: { readonly founderResearchPower: number; readonly founderDisplayName: string; readonly founderAppearanceProfileId: string; readonly totalResearchPower: number; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
+  readonly workforce: { readonly founderResearchPower: number; readonly founderDisplayName: string; readonly founderAppearanceProfileId: string; readonly totalResearchPower: number; readonly nearbyFurnitureBoostedResearcherIds: readonly string[]; readonly hiringCapacity: number; readonly researchers: GameState['workforce']['researchers']; readonly candidates: GameState['workforce']['recruitment']['candidates']; readonly nextRerollAtElapsedGameHours: number };
   readonly research: { readonly tree: readonly ResearchTreeDisplayItemWithRewards[]; readonly progress: ReturnType<typeof getGameResearchProgressDisplay>; readonly confirmation: (ReturnType<typeof getResearchStartConfirmationDisplay> & { readonly rewardPresentations: readonly ResearchRewardPresentation[] }) | null; readonly availableResearchPower: number };
   readonly model: ReturnType<typeof getModelGraphDisplay> & { readonly maximumPerformance: ReturnType<typeof getMaximumResearchModelPerformance> };
   readonly customers: ReturnType<typeof getGeneralCustomerDisplay>;
@@ -204,6 +213,7 @@ export interface OfficeGameRuntime {
   dispatchFinanceTabTutorial(command: FinanceTabTutorialCommand): CommandResult;
   getDisplayModel(): OfficeGameDisplayModel;
   subscribe(listener: () => void): () => void;
+  subscribeCommandResults(listener: (event: OfficeGameCommandResultEvent) => void): () => void;
   confirmPending(): CommandResult | null;
   cancelPending(): void;
   /** Cancels an autosave that has not started; used by the confirmed no-save title transition. */
@@ -216,6 +226,11 @@ export interface OfficeGameRuntime {
   finalizeBankruptcyAndPersist(): Promise<CommandResult>;
   /** Development-only destructive reset used to replay the first-entry tutorial. */
   resetAllProgressForTutorialReplay(): Promise<CommandResult>;
+}
+
+export interface OfficeGameCommandResultEvent {
+  readonly command: OfficeGameCommand;
+  readonly result: CommandResult;
 }
 
 export interface OfficeGameStatePersistence {
@@ -243,6 +258,7 @@ export function createOfficeGameRuntime(options: {
 } = {}): OfficeGameRuntime {
   const random = options.random ?? Math.random;
   const listeners = new Set<() => void>();
+  const commandResultListeners = new Set<(event: OfficeGameCommandResultEvent) => void>();
   let pendingConfirmation: OfficeGameCommand | null = null;
   let simulationNotification = { visibleChange: false, becameInactive: false };
   let canonicalState = options.initialState ?? createInitialGameState(undefined, random);
@@ -382,7 +398,11 @@ export function createOfficeGameRuntime(options: {
   };
 
   const dispatch = (command: OfficeGameCommand): CommandResult => {
-    if (developmentResetInProgress) return { accepted: false, reason: 'developer-reset-in-progress' };
+    if (developmentResetInProgress) {
+      const result = { accepted: false as const, reason: 'developer-reset-in-progress' };
+      notifyCommandResultListeners(commandResultListeners, { command, result });
+      return result;
+    }
     const previousElapsedGameHours = canonicalState.time.elapsedGameHours;
     const previousTutorial = canonicalState.tutorial;
     if (command.type === 'simulation/advance-real-time') simulationNotification = { visibleChange: false, becameInactive: false };
@@ -398,6 +418,7 @@ export function createOfficeGameRuntime(options: {
       || acceptedVisibleSimulationChange
       || tutorialChanged
       || (!result.accepted && result.reason === 'confirmation-required')) notify(listeners);
+    notifyCommandResultListeners(commandResultListeners, { command, result });
     return result;
   };
 
@@ -504,17 +525,27 @@ export function createOfficeGameRuntime(options: {
       playerSettings,
     ),
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    subscribeCommandResults(listener) {
+      commandResultListeners.add(listener);
+      return () => commandResultListeners.delete(listener);
+    },
     confirmPending() {
       if (pendingConfirmation === null) return null;
-      const command = { ...pendingConfirmation, confirmed: true } as OfficeGameCommand;
+      const command = isPlacedEquipmentSaleCommand(canonicalState, pendingConfirmation)
+        && pendingConfirmation.saleConfirmationAccepted !== true
+        ? { ...pendingConfirmation, confirmed: false, saleConfirmationAccepted: true } as OfficeGameCommand
+        : { ...pendingConfirmation, confirmed: true } as OfficeGameCommand;
       const previousElapsedGameHours = canonicalState.time.elapsedGameHours;
       const previousTutorial = canonicalState.tutorial;
       const result = controller.dispatch(command);
       if (result.accepted) {
         pendingConfirmation = null;
         requestAutoSaveAfterAcceptedCommand(command, previousElapsedGameHours, previousTutorial !== canonicalState.tutorial);
+      } else if (result.reason === 'confirmation-required') {
+        pendingConfirmation = command;
       }
       notify(listeners);
+      notifyCommandResultListeners(commandResultListeners, { command, result });
       return result;
     },
     cancelPending() { pendingConfirmation = null; notify(listeners); },
@@ -584,6 +615,9 @@ function createHandlers(
     'facility/sell-placed-item': (state: GameState, command: Extract<OfficeGameCommand, { type: 'facility/sell-placed-item' }>) => {
       const result = sellPlacedEquipment(state.facilities, state.cash, state.servers, state.workforce, INITIAL_FACILITY_CATALOG, { ...command, date: dateOf(state) });
       if (result.status !== 'success') return reject(result.reason);
+      if (isPlacedEquipmentSaleCommand(state, command) && command.saleConfirmationAccepted !== true) {
+        return reject('confirmation-required');
+      }
       return guardContract(state, { ...state, facilities: result.state, cash: result.cash, servers: result.operations, workforce: result.workforce }, command.confirmed === true);
     },
     'server/install': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/install' }>) => {
@@ -761,14 +795,25 @@ function toDisplayModel(
 ): OfficeGameDisplayModel {
   const racks = state.facilities.facilities.flatMap((facility) => facility.placedItems
     .filter((item) => INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId]?.kind === 'server-rack')
-    .map((item) => ({ itemId: item.itemId, definitionId: item.definitionId, facilityId: facility.id, ...getRackCapacity(state.facilities, state.servers, INITIAL_SERVER_CATALOG, item.itemId) })));
-  const power = getTotalResearchPower(
+    .map((item) => {
+      const rackDefinition = INITIAL_SERVER_CATALOG.racksByDefinitionId[item.definitionId]!;
+      return {
+        itemId: item.itemId,
+        definitionId: item.definitionId,
+        facilityId: facility.id,
+        ...getRackCapacity(state.facilities, state.servers, INITIAL_SERVER_CATALOG, item.itemId),
+        installationBayCapacityU: rackDefinition.installationBayCapacityU ?? rackDefinition.totalU,
+        monthlyElectricityDiscountPercent: rackDefinition.monthlyElectricityDiscountPercent ?? 0,
+      };
+    }));
+  const researchPowerBreakdown = getWorkforceResearchPowerBreakdown(
     state.workforce,
     state.facilities,
     INITIAL_FACILITY_CATALOG,
     INITIAL_WORKFORCE_CATALOG.researchPowerPolicy,
     state.research.permanentBonuses.researchPowerFlat,
   );
+  const power = researchPowerBreakdown.totalResearchPower;
   const contractReservation = getCompanyContractReservation(state.companyContracts, INITIAL_COMPANY_CONTRACT_CATALOG);
   const reservedResearchPower = contractReservation.researchPower;
   const totalServerCapacityPerDay = getCompanyServerCapacityPerDay(
@@ -811,8 +856,12 @@ function toDisplayModel(
       return [{
         id: definition.id,
         label: definition.label!,
+        visualKey: definition.visualKey,
+        selectorIcon: definition.selectorIcon!,
+        backgroundGradient: definition.backgroundGradient!,
         monthlyRent: definition.monthlyRent,
         contractCost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[definition.contractCostContentId]!,
+        serverCapacityPercentBonus: definition.serverCapacityPercentBonus ?? 0,
       }];
     }),
     inventory: state.facilities.inventory.flatMap((item) => {
@@ -826,6 +875,7 @@ function toDisplayModel(
     purchasableItems: Object.values(INITIAL_FACILITY_CATALOG.inventoryItemsById).flatMap((definition) => {
       if (definition.purchaseCostContentId === undefined || definition.kind === 'server') return [];
       const placeableDefinition = getPlaceableInventoryItemDefinition(INITIAL_FACILITY_CATALOG, definition.id);
+      const rackDefinition = INITIAL_SERVER_CATALOG.racksByDefinitionId[placeableDefinition.id];
       return [{
         definitionId: placeableDefinition.id,
         label: placeableDefinition.label!,
@@ -833,6 +883,10 @@ function toDisplayModel(
         visualKey: placeableDefinition.visualKey,
         render: placeableDefinition.render,
         ...(placeableDefinition.workforceEffect === undefined ? {} : { workforceEffect: placeableDefinition.workforceEffect }),
+        ...(rackDefinition === undefined ? {} : {
+          rackTotalU: rackDefinition.totalU,
+          rackMonthlyElectricityDiscountPercent: rackDefinition.monthlyElectricityDiscountPercent ?? 0,
+        }),
         footprint: placeableDefinition.footprint,
         cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[definition.purchaseCostContentId]!,
       }];
@@ -853,14 +907,21 @@ function toDisplayModel(
       racks,
       rackTemplates: Object.values(INITIAL_SERVER_CATALOG.racksByDefinitionId).map((rack) => {
         const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[rack.definitionId]!;
-        return { ...rack, label: item.label!, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]!, footprint: item.footprint! };
+        return {
+          ...rack,
+          installationBayCapacityU: rack.installationBayCapacityU ?? rack.totalU,
+          monthlyElectricityDiscountPercent: rack.monthlyElectricityDiscountPercent ?? 0,
+          label: item.label!,
+          cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]!,
+          footprint: item.footprint!,
+        };
       }),
       serverTemplates: Object.values(INITIAL_SERVER_CATALOG.serversByDefinitionId).map((server) => {
         const item = INITIAL_FACILITY_CATALOG.inventoryItemsById[server.definitionId]!;
         return { ...server, label: item.label!, visualKey: item.visualKey, cost: INITIAL_FACILITY_CATALOG.costs.amountsByContentId[item.purchaseCostContentId!]! };
       }),
     },
-    workforce: { founderResearchPower: state.workforce.founder.researchPower, founderDisplayName: state.workforce.founder.displayName, founderAppearanceProfileId: state.workforce.founder.appearanceProfileId, totalResearchPower: power, hiringCapacity: getResearcherHiringCapacity(state.facilities, INITIAL_FACILITY_CATALOG), researchers: state.workforce.researchers, candidates: state.workforce.recruitment.candidates, nextRerollAtElapsedGameHours: state.workforce.recruitment.nextRerollAtElapsedGameHours },
+    workforce: { founderResearchPower: state.workforce.founder.researchPower, founderDisplayName: state.workforce.founder.displayName, founderAppearanceProfileId: state.workforce.founder.appearanceProfileId, totalResearchPower: power, nearbyFurnitureBoostedResearcherIds: researchPowerBreakdown.researchers.filter((researcher) => researcher.nearbyFurnitureBonus > 0).map((researcher) => researcher.researcherId), hiringCapacity: getResearcherHiringCapacity(state.facilities, INITIAL_FACILITY_CATALOG), researchers: state.workforce.researchers, candidates: state.workforce.recruitment.candidates, nextRerollAtElapsedGameHours: state.workforce.recruitment.nextRerollAtElapsedGameHours },
     research: {
       tree: createResearchTreeRewardLabels(getResearchTreeDisplay(state.research, INITIAL_RESEARCH_CATALOG), INITIAL_MODEL_BLOCK_CATALOG),
       progress: getGameResearchProgressDisplay(state, simulationCatalogs),
@@ -1015,6 +1076,13 @@ function roundEconomyCurrency(value: number): number {
 
 function getConfirmationDetails(state: GameState, command: OfficeGameCommand | null): readonly string[] {
   if (command === null) return [];
+  if (isPlacedEquipmentSaleCommand(state, command) && command.saleConfirmationAccepted !== true) {
+    const definition = getPlacedItemDefinition(state, command.itemId)!;
+    return [
+      GAME_TEXT.workspace.furnitureSaleConfirmation.target(definition.label!),
+      GAME_TEXT.workspace.furnitureSaleConfirmation.price(definition.resaleValue!),
+    ];
+  }
   if (command.type === 'research/start') {
     const details = getResearchStartConfirmationDisplay(state.research, INITIAL_RESEARCH_CATALOG, command.researchId, getTotalResearchPower(
       state.workforce,
@@ -1036,6 +1104,22 @@ function getConfirmationDetails(state: GameState, command: OfficeGameCommand | n
   return command.type === 'workforce/dismiss-at-seat'
     ? [GAME_TEXT.workspace.dismissResearcherWarning]
     : [GAME_TEXT.workspace.genericActionImpactWarning];
+}
+
+function isPlacedEquipmentSaleCommand(
+  state: GameState,
+  command: OfficeGameCommand,
+): command is Extract<OfficeGameCommand, { readonly type: 'facility/sell-placed-item' }> {
+  if (command.type !== 'facility/sell-placed-item') return false;
+  const kind = getPlacedItemDefinition(state, command.itemId)?.kind;
+  return kind === 'furniture' || kind === 'server-rack';
+}
+
+function getPlacedItemDefinition(state: GameState, itemId: string) {
+  const item = state.facilities.facilities
+    .flatMap((facility) => facility.placedItems)
+    .find((candidate) => candidate.itemId === itemId);
+  return item === undefined ? undefined : INITIAL_FACILITY_CATALOG.inventoryItemsById[item.definitionId];
 }
 
 function guardContract(before: GameState, after: GameState, confirmed: boolean) {
@@ -1079,3 +1163,10 @@ function dateOf(state: GameState) { const { hour: _hour, ...date } = getCurrentG
 function accept(state: GameState) { return { accepted: true as const, state }; }
 function reject(reason: string) { return { accepted: false as const, reason }; }
 function notify(listeners: ReadonlySet<() => void>) { for (const listener of listeners) listener(); }
+
+function notifyCommandResultListeners(
+  listeners: ReadonlySet<(event: OfficeGameCommandResultEvent) => void>,
+  event: OfficeGameCommandResultEvent,
+): void {
+  for (const listener of listeners) listener(event);
+}

@@ -1,11 +1,12 @@
 import { CashChangeReason, attemptContentExpense, type CashState } from './Cash';
-import type {
-  FacilityCatalog,
-  FacilityManagementState,
-  InventoryItemDefinition,
-  PlacedInventoryItemState,
-  TileCoordinate,
-  TileFootprint,
+import {
+  getOrientedFootprint,
+  isWithinEuclideanTileRange,
+  type FacilityCatalog,
+  type FacilityManagementState,
+  type InventoryItemDefinition,
+  type PlacedInventoryItemState,
+  type TileFootprint,
 } from './Facilities';
 import type { GameDate } from './GameTime';
 import type { CostCatalog } from './CostCatalog';
@@ -38,6 +39,25 @@ export type FounderNearbyFurnitureBonus = 'excluded' | 'founder-workstation';
 export interface WorkforceResearchPowerPolicy {
   readonly nearbyFurnitureBonusAggregation: NearbyFurnitureBonusAggregation;
   readonly founderNearbyFurnitureBonus: FounderNearbyFurnitureBonus;
+}
+
+export interface ResearcherResearchPowerBreakdown {
+  readonly researcherId: string;
+  readonly assignedSeatItemId: string | null;
+  readonly baseResearchPower: number;
+  readonly nearbyFurnitureBonus: number;
+  readonly totalResearchPower: number;
+}
+
+export interface WorkforceResearchPowerBreakdown {
+  readonly founder: {
+    readonly baseResearchPower: number;
+    readonly nearbyFurnitureBonus: number;
+    readonly totalResearchPower: number;
+  };
+  readonly companyPermanentBonus: number;
+  readonly researchers: readonly ResearcherResearchPowerBreakdown[];
+  readonly totalResearchPower: number;
 }
 
 export interface WorkforceCatalog {
@@ -346,6 +366,26 @@ export function getTotalResearchPower(
   policy: WorkforceResearchPowerPolicy,
   companyPermanentBonus = 0,
 ): number {
+  return getWorkforceResearchPowerBreakdown(
+    state,
+    facilities,
+    catalog,
+    policy,
+    companyPermanentBonus,
+  ).totalResearchPower;
+}
+
+/**
+ * Canonical research-power projection used by simulation totals and UI status.
+ * Unassigned researchers remain listed for identity continuity but contribute no power or furniture bonus.
+ */
+export function getWorkforceResearchPowerBreakdown(
+  state: WorkforceState,
+  facilities: FacilityManagementState,
+  catalog: FacilityCatalog,
+  policy: WorkforceResearchPowerPolicy,
+  companyPermanentBonus = 0,
+): WorkforceResearchPowerBreakdown {
   assertValidWorkforceIdentityState(state);
   assertValidResearcherAssignments(state, facilities, catalog);
   if (!Number.isFinite(companyPermanentBonus) || companyPermanentBonus < 0) throw new Error('Invalid company research power bonus.');
@@ -353,18 +393,45 @@ export function getTotalResearchPower(
   const founderFurnitureBonus = policy.founderNearbyFurnitureBonus === 'founder-workstation'
     ? getFounderWorkstationFurnitureBonus(facilities, catalog, policy.nearbyFurnitureBonusAggregation)
     : 0;
-  return state.founder.researchPower + founderFurnitureBonus + companyPermanentBonus + state.researchers.reduce((total, researcher) => {
-    if (researcher.assignment === null) return total;
+  const founder = {
+    baseResearchPower: state.founder.researchPower,
+    nearbyFurnitureBonus: founderFurnitureBonus,
+    totalResearchPower: state.founder.researchPower + founderFurnitureBonus,
+  };
+  const researchers = state.researchers.map((researcher): ResearcherResearchPowerBreakdown => {
+    if (researcher.assignment === null) {
+      return {
+        researcherId: researcher.id,
+        assignedSeatItemId: null,
+        baseResearchPower: researcher.researchPower,
+        nearbyFurnitureBonus: 0,
+        totalResearchPower: 0,
+      };
+    }
     const seat = findPlacedWorkforceItem(facilities, catalog, researcher.assignment.seatItemId)!;
-    const bonus = getNearbyFurnitureBonus(
+    const nearbyFurnitureBonus = getNearbyFurnitureBonus(
       seat.item,
       seat.definition,
       seat.facility.placedItems,
       catalog,
       policy.nearbyFurnitureBonusAggregation,
     );
-    return total + researcher.researchPower + bonus;
-  }, 0);
+    return {
+      researcherId: researcher.id,
+      assignedSeatItemId: researcher.assignment.seatItemId,
+      baseResearchPower: researcher.researchPower,
+      nearbyFurnitureBonus,
+      totalResearchPower: researcher.researchPower + nearbyFurnitureBonus,
+    };
+  });
+  return {
+    founder,
+    companyPermanentBonus,
+    researchers,
+    totalResearchPower: founder.totalResearchPower
+      + companyPermanentBonus
+      + researchers.reduce((total, researcher) => total + researcher.totalResearchPower, 0),
+  };
 }
 
 /** Rejects malformed persisted identity records instead of projecting technical IDs as player names. */
@@ -471,35 +538,24 @@ function getNearbyFurnitureBonus(
   catalog: FacilityCatalog,
   aggregation: NearbyFurnitureBonusAggregation,
 ): number {
+  const anchorPlacement = {
+    origin: anchor.origin,
+    footprint: getOrientedFootprint(getWorkforceItemFootprint(anchorDefinition), anchor.orientation),
+  };
   return placedItems.reduce((total, placedItem) => {
     const definition = getPlacedWorkforceItemDefinition(catalog, placedItem);
     const effect = definition.workforceEffect;
     if (effect?.type !== 'research-bonus'
-      || minimumManhattanDistance(anchor, anchorDefinition, placedItem, definition) > effect.rangeTiles) {
+      || !isWithinEuclideanTileRange(anchorPlacement, {
+        origin: placedItem.origin,
+        footprint: getOrientedFootprint(getWorkforceItemFootprint(definition), placedItem.orientation),
+      }, effect.rangeTiles)) {
       return total;
     }
     return aggregation === 'maximum'
       ? Math.max(total, effect.researchPowerBonus)
       : total + effect.researchPowerBonus;
   }, 0);
-}
-
-function minimumManhattanDistance(
-  seat: PlacedInventoryItemState,
-  seatDefinition: InventoryItemDefinition,
-  furniture: PlacedInventoryItemState,
-  furnitureDefinition: InventoryItemDefinition,
-): number {
-  const leftTiles = occupiedTiles(seat.origin, getWorkforceItemFootprint(seatDefinition));
-  const rightTiles = occupiedTiles(furniture.origin, getWorkforceItemFootprint(furnitureDefinition));
-  return Math.min(...leftTiles.flatMap((left) => rightTiles.map((right) => Math.abs(left.x - right.x) + Math.abs(left.y - right.y))));
-}
-
-function occupiedTiles(origin: TileCoordinate, footprint: TileFootprint): readonly TileCoordinate[] {
-  return Array.from({ length: footprint.width * footprint.height }, (_, index) => ({
-    x: origin.x + (index % footprint.width),
-    y: origin.y + Math.floor(index / footprint.width),
-  }));
 }
 
 function getPlacedWorkforceItemDefinition(

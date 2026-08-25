@@ -14,6 +14,7 @@ import {
   getResearcherHiringCapacity,
   getTotalMonthlyResearcherSalary,
   getTotalResearchPower,
+  getWorkforceResearchPowerBreakdown,
   hireResearcher,
   hireResearcherAtSeat,
   isResearcherRank,
@@ -41,8 +42,8 @@ const facilities = createFacilityCatalog({
   inventoryItems: [
     { id: 'research-seat', kind: 'furniture', visualKey: 'seat', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-seat' } },
     { id: 'founder-desk', kind: 'furniture', visualKey: 'founder-desk', footprint: { width: 1, height: 1 }, fixtureRole: 'founder-workstation' },
-    { id: 'sofa', kind: 'furniture', visualKey: 'sofa', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 1, researchPowerBonus: 2, distance: 'manhattan' } },
-    { id: 'coffee-machine', kind: 'furniture', visualKey: 'coffee-machine', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 2, researchPowerBonus: 3, distance: 'manhattan' } },
+    { id: 'sofa', kind: 'furniture', visualKey: 'sofa', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 1, researchPowerBonus: 2, distance: 'euclidean' } },
+    { id: 'coffee-machine', kind: 'furniture', visualKey: 'coffee-machine', footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 2, researchPowerBonus: 3, distance: 'euclidean' } },
   ],
 }, costs);
 const catalog = createWorkforceCatalog({
@@ -416,6 +417,158 @@ describe('workforce', () => {
     expect(getTotalResearchPower(assigned.state, placedFacilities, facilities, catalog.researchPowerPolicy)).toBe(5);
     expect(getTotalResearchPower(assigned.state, withoutCoffee, facilities, catalog.researchPowerPolicy)).toBe(4);
     expect(getTotalResearchPower(assigned.state, sofaOutOfRange, facilities, catalog.researchPowerPolicy)).toBe(2);
+  });
+
+  it('derives per-researcher nearby furniture bonuses and the workforce total from one breakdown', () => {
+    const initial = createWorkforceState(catalog, () => 0);
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, {
+      candidateId: initial.recruitment.candidates[0]!.id,
+      researcherId: 'researcher-1',
+      date,
+    }, () => 0);
+    const assigned = assignResearcherToSeat(hired.state, placedFacilities, facilities, {
+      researcherId: 'researcher-1',
+      seatItemId: 'seat-1',
+    });
+
+    const maximum = getWorkforceResearchPowerBreakdown(
+      assigned.state,
+      placedFacilities,
+      facilities,
+      catalog.researchPowerPolicy,
+      4,
+    );
+    const sum = getWorkforceResearchPowerBreakdown(assigned.state, placedFacilities, facilities, {
+      nearbyFurnitureBonusAggregation: 'sum',
+      founderNearbyFurnitureBonus: 'excluded',
+    }, 4);
+
+    expect(maximum).toEqual({
+      founder: { baseResearchPower: 1, nearbyFurnitureBonus: 0, totalResearchPower: 1 },
+      companyPermanentBonus: 4,
+      researchers: [{
+        researcherId: 'researcher-1',
+        assignedSeatItemId: 'seat-1',
+        baseResearchPower: 1,
+        nearbyFurnitureBonus: 3,
+        totalResearchPower: 4,
+      }],
+      totalResearchPower: 9,
+    });
+    expect(sum.researchers[0]).toMatchObject({ nearbyFurnitureBonus: 5, totalResearchPower: 6 });
+    expect(sum.totalResearchPower).toBe(11);
+    expect(getTotalResearchPower(
+      assigned.state,
+      placedFacilities,
+      facilities,
+      catalog.researchPowerPolicy,
+      4,
+    )).toBe(maximum.totalResearchPower);
+  });
+
+  it('removes researcher furniture boosts after removal, range exit, unassignment, or dismissal', () => {
+    const initial = createWorkforceState(catalog, () => 0);
+    const hired = hireResearcher(initial, createCashState(150), catalog, placedFacilities, facilities, {
+      candidateId: initial.recruitment.candidates[0]!.id,
+      researcherId: 'researcher-1',
+      date,
+    }, () => 0);
+    const assigned = assignResearcherToSeat(hired.state, placedFacilities, facilities, {
+      researcherId: 'researcher-1',
+      seatItemId: 'seat-1',
+    }).state;
+    const withoutBonusFurniture = {
+      ...placedFacilities,
+      facilities: [{
+        ...placedFacilities.facilities[0]!,
+        placedItems: placedFacilities.facilities[0]!.placedItems.filter((item) => item.definitionId === 'research-seat'),
+      }],
+    };
+    const outOfRange = {
+      ...withoutBonusFurniture,
+      facilities: [{
+        ...withoutBonusFurniture.facilities[0]!,
+        placedItems: [
+          ...withoutBonusFurniture.facilities[0]!.placedItems,
+          { itemId: 'sofa-far', definitionId: 'sofa', origin: { x: 2, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+        ],
+      }],
+    };
+    const unassigned = {
+      ...assigned,
+      researchers: assigned.researchers.map((researcher) => ({ ...researcher, assignment: null })),
+    };
+    const dismissed = dismissResearcher(assigned, { researcherId: 'researcher-1', confirmed: true });
+
+    expect(getWorkforceResearchPowerBreakdown(
+      assigned,
+      withoutBonusFurniture,
+      facilities,
+      catalog.researchPowerPolicy,
+    ).researchers[0]).toMatchObject({ nearbyFurnitureBonus: 0, totalResearchPower: 1 });
+    expect(getWorkforceResearchPowerBreakdown(
+      assigned,
+      outOfRange,
+      facilities,
+      catalog.researchPowerPolicy,
+    ).researchers[0]).toMatchObject({ nearbyFurnitureBonus: 0, totalResearchPower: 1 });
+    expect(getWorkforceResearchPowerBreakdown(
+      unassigned,
+      placedFacilities,
+      facilities,
+      catalog.researchPowerPolicy,
+    ).researchers[0]).toMatchObject({ assignedSeatItemId: null, nearbyFurnitureBonus: 0, totalResearchPower: 0 });
+    expect(getWorkforceResearchPowerBreakdown(
+      dismissed.state,
+      placedFacilities,
+      facilities,
+      catalog.researchPowerPolicy,
+    ).researchers).toEqual([]);
+  });
+
+  it('uses the minimum Euclidean distance between occupied tile centers with an inclusive boundary', () => {
+    const distanceCatalog = createFacilityCatalog({
+      facilities: [{
+        id: 'home',
+        visualKey: 'home',
+        monthlyRent: 0,
+        floorTiles: Array.from({ length: 36 }, (_, index) => ({ x: index % 6, y: Math.floor(index / 6) })),
+      }],
+      inventoryItems: [
+        { id: 'wide-seat', kind: 'furniture', visualKey: 'wide-seat', footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-seat' } },
+        { id: 'wide-bonus', kind: 'furniture', visualKey: 'wide-bonus', footprint: { width: 2, height: 1 }, workforceEffect: { type: 'research-bonus', rangeTiles: 3, researchPowerBonus: 2, distance: 'euclidean' } },
+      ],
+    }, costs);
+    const initial = createWorkforceState(catalog, () => 0);
+    const createAssignedState = (bonusOrigin: { readonly x: number; readonly y: number }) => {
+      const facilityState = {
+        facilities: [{ id: 'home', definitionId: 'home', placedItems: [
+          { itemId: 'seat-wide', definitionId: 'wide-seat', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+          { itemId: 'bonus-wide', definitionId: 'wide-bonus', origin: bonusOrigin, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+        ] }],
+        inventory: [],
+      };
+      const hired = hireResearcher(initial, createCashState(150), catalog, facilityState, distanceCatalog, {
+        candidateId: initial.recruitment.candidates[0]!.id,
+        researcherId: 'researcher-euclidean',
+        date,
+      }, () => 0);
+      const assigned = assignResearcherToSeat(hired.state, facilityState, distanceCatalog, {
+        researcherId: 'researcher-euclidean',
+        seatItemId: 'seat-wide',
+      });
+      return { facilityState, workforce: assigned.state };
+    };
+
+    const diagonal = createAssignedState({ x: 3, y: 2 });
+    const boundary = createAssignedState({ x: 4, y: 0 });
+    const outside = createAssignedState({ x: 4, y: 1 });
+
+    // Closest footprint tiles are offset by (2, 2): Euclidean sqrt(8) <= 3, while Manhattan 4 > 3.
+    expect(getTotalResearchPower(diagonal.workforce, diagonal.facilityState, distanceCatalog, catalog.researchPowerPolicy)).toBe(4);
+    // Closest footprint tiles are exactly three tile centers apart, so the range boundary is included.
+    expect(getTotalResearchPower(boundary.workforce, boundary.facilityState, distanceCatalog, catalog.researchPowerPolicy)).toBe(4);
+    expect(getTotalResearchPower(outside.workforce, outside.facilityState, distanceCatalog, catalog.researchPowerPolicy)).toBe(2);
   });
 
   it('rejects persisted researcher assignments whose seat reference is missing or is not a research seat', () => {

@@ -4,10 +4,13 @@ import {
   createServerCatalog,
   createServerOperationsState,
   getCompanyServerCapacityPerDay,
+  getEffectiveServerMonthlyElectricity,
   getRackCapacity,
+  getServerRackInstallationBayCapacityU,
   getServerCapacityBreakdown,
   getInstalledServerMonthlyElectricity,
   installServerInRack,
+  isServerRackUIntervalWithinSingleInstallationBay,
   moveServerBetweenRacks,
   purchaseServer,
   purchaseServerRack,
@@ -44,11 +47,124 @@ const catalog = createServerCatalog({
   servers: [{ definitionId: 'beginner-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 }],
 }, facilityCatalog);
 
+const bayFacilityCatalog = createFacilityCatalog(
+  {
+    facilities: [
+      { id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }] },
+    ],
+    inventoryItems: [
+      { id: 'high-density-rack', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', footprint: { width: 1, height: 1 } },
+      { id: 'rack-server', kind: 'server', visualKey: 'server', purchaseCostContentId: 'server/beginner' },
+    ],
+  },
+  costs,
+);
+const bayCatalog = createServerCatalog({
+  personalPcCapacityPerDay: 15,
+  racks: [{ definitionId: 'high-density-rack', totalU: 60, installationBayCapacityU: 30 }],
+  servers: [{ definitionId: 'rack-server', requiredU: 24, capacityPerDay: 720, monthlyElectricity: 1_800 }],
+}, bayFacilityCatalog);
+const bayFacilities = {
+  facilities: [{
+    id: 'home',
+    definitionId: 'home',
+    placedItems: [
+      { itemId: 'rack-1', definitionId: 'high-density-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+      { itemId: 'rack-2', definitionId: 'high-density-rack', origin: { x: 1, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+    ],
+  }],
+  inventory: [],
+};
+
 it('does not expose a facility release server wrapper', () => {
   expect(serverOperationsDomain).not.toHaveProperty('releaseFacilityWithServers');
 });
 
 describe('server operations', () => {
+  it('normalizes an omitted installation bay to the full rack and keeps a server interval inside one bay', () => {
+    expect(getServerRackInstallationBayCapacityU({ definitionId: 'single-bay', totalU: 12 })).toBe(12);
+    expect(getServerRackInstallationBayCapacityU(bayCatalog.racksByDefinitionId['high-density-rack']!)).toBe(30);
+    expect(isServerRackUIntervalWithinSingleInstallationBay(
+      bayCatalog.racksByDefinitionId['high-density-rack']!, 7, 30,
+    )).toBe(true);
+    expect(isServerRackUIntervalWithinSingleInstallationBay(
+      bayCatalog.racksByDefinitionId['high-density-rack']!, 31, 54,
+    )).toBe(true);
+    expect(isServerRackUIntervalWithinSingleInstallationBay(
+      bayCatalog.racksByDefinitionId['high-density-rack']!, 19, 42,
+    )).toBe(false);
+  });
+
+  it.each([0, -1, 1.5, 31, 40, 61])(
+    'rejects invalid rack installation bay capacity %s',
+    (installationBayCapacityU) => {
+      expect(() => createServerCatalog({
+        personalPcCapacityPerDay: 15,
+        racks: [{ definitionId: 'server-rack', totalU: 60, installationBayCapacityU }],
+        servers: [{ definitionId: 'beginner-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 }],
+      }, facilityCatalog)).toThrow("Invalid rack 'server-rack' installation bay capacity U.");
+    },
+  );
+
+  it('installs a server wholly inside either 30U bay but rejects a server crossing their boundary', () => {
+    const facilities = {
+      ...bayFacilities,
+      inventory: [{ id: 'server-1', definitionId: 'rack-server' }],
+    };
+    const operations = createServerOperationsState();
+
+    expect(installServerInRack(facilities, operations, bayCatalog, {
+      serverItemId: 'server-1', rackItemId: 'rack-1', startU: 19,
+    })).toEqual({ status: 'rejected', reason: 'rack-installation-bay-boundary', facilities, operations });
+    expect(installServerInRack(facilities, operations, bayCatalog, {
+      serverItemId: 'server-1', rackItemId: 'rack-1', startU: 7,
+    })).toEqual(expect.objectContaining({ status: 'success' }));
+    expect(installServerInRack(facilities, operations, bayCatalog, {
+      serverItemId: 'server-1', rackItemId: 'rack-1', startU: 31,
+    })).toEqual(expect.objectContaining({ status: 'success' }));
+  });
+
+  it('rejects moving a whole server across installation bays and accepts a valid destination bay', () => {
+    const operations = {
+      installedServers: [{ serverItemId: 'server-1', definitionId: 'rack-server', rackItemId: 'rack-1', startU: 7 }],
+    };
+
+    expect(moveServerBetweenRacks(bayFacilities, operations, bayCatalog, {
+      serverItemId: 'server-1', rackItemId: 'rack-2', startU: 19,
+    })).toEqual({
+      status: 'rejected', reason: 'rack-installation-bay-boundary', facilities: bayFacilities, operations,
+    });
+    expect(moveServerBetweenRacks(bayFacilities, operations, bayCatalog, {
+      serverItemId: 'server-1', rackItemId: 'rack-2', startU: 31,
+    })).toEqual(expect.objectContaining({
+      status: 'success',
+      operations: {
+        installedServers: [{ serverItemId: 'server-1', definitionId: 'rack-server', rackItemId: 'rack-2', startU: 31 }],
+      },
+    }));
+  });
+
+  it('rejects persisted servers that cross an installation bay boundary and accepts either complete bay', () => {
+    const crossing = {
+      installedServers: [{ serverItemId: 'server-crossing', definitionId: 'rack-server', rackItemId: 'rack-1', startU: 19 }],
+    };
+    expect(() => assertValidServerOperationsState(bayFacilities, crossing, bayCatalog))
+      .toThrow("Installed server 'server-crossing' crosses rack installation bay boundary.");
+
+    expect(() => assertValidServerOperationsState(bayFacilities, {
+      installedServers: [
+        { serverItemId: 'server-left', definitionId: 'rack-server', rackItemId: 'rack-1', startU: 7 },
+        { serverItemId: 'server-right', definitionId: 'rack-server', rackItemId: 'rack-1', startU: 31 },
+      ],
+    }, bayCatalog)).not.toThrow();
+  });
+
+  it('calculates effective server electricity from the rack discount', () => {
+    expect(getEffectiveServerMonthlyElectricity(60, 20)).toBe(48);
+    expect(getEffectiveServerMonthlyElectricity(60, 0)).toBe(60);
+    expect(getEffectiveServerMonthlyElectricity(60, 100)).toBe(0);
+  });
+
   it('installs inventory servers only into placed racks with enough U and aggregates company capacity', () => {
     const state = {
       facilities: [
@@ -73,6 +189,94 @@ describe('server operations', () => {
       { serverItemId: 'server-2', definitionId: 'beginner-server', rackItemId: 'rack-office', startU: 5 },
     ]);
   });
+
+  it('applies each rack electricity discount only to servers installed in that rack', () => {
+    const electricityFacilityCatalog = createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }],
+      inventoryItems: [
+        { id: 'standard-rack', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', footprint: { width: 1, height: 1 } },
+        { id: 'efficient-rack', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', footprint: { width: 1, height: 1 } },
+        { id: 'beginner-server', kind: 'server', visualKey: 'server', purchaseCostContentId: 'server/beginner' },
+      ],
+    }, costs);
+    const electricityCatalog = createServerCatalog({
+      personalPcCapacityPerDay: 15,
+      racks: [
+        { definitionId: 'standard-rack', totalU: 12 },
+        { definitionId: 'efficient-rack', totalU: 12, monthlyElectricityDiscountPercent: 20 },
+      ],
+      servers: [{ definitionId: 'beginner-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 }],
+    }, electricityFacilityCatalog);
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [
+          { itemId: 'rack-standard', definitionId: 'standard-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+          { itemId: 'rack-efficient', definitionId: 'efficient-rack', origin: { x: 1, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+        ],
+      }],
+      inventory: [{ id: 'server-loose', definitionId: 'beginner-server' }],
+    };
+    const operations = {
+      installedServers: [
+        { serverItemId: 'server-standard', definitionId: 'beginner-server', rackItemId: 'rack-standard', startU: 1 },
+        { serverItemId: 'server-efficient', definitionId: 'beginner-server', rackItemId: 'rack-efficient', startU: 1 },
+      ],
+    };
+
+    expect(getInstalledServerMonthlyElectricity(facilities, operations, electricityCatalog)).toBe(108);
+    expect(getCompanyServerCapacityPerDay(facilities, operations, electricityCatalog)).toBe(75);
+  });
+
+  it('accepts zero and full rack electricity discount boundaries', () => {
+    const electricityFacilityCatalog = createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }],
+      inventoryItems: [
+        { id: 'zero-rack', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', footprint: { width: 1, height: 1 } },
+        { id: 'free-rack', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', footprint: { width: 1, height: 1 } },
+        { id: 'beginner-server', kind: 'server', visualKey: 'server', purchaseCostContentId: 'server/beginner' },
+      ],
+    }, costs);
+    const electricityCatalog = createServerCatalog({
+      personalPcCapacityPerDay: 15,
+      racks: [
+        { definitionId: 'zero-rack', totalU: 12, monthlyElectricityDiscountPercent: 0 },
+        { definitionId: 'free-rack', totalU: 12, monthlyElectricityDiscountPercent: 100 },
+      ],
+      servers: [{ definitionId: 'beginner-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 }],
+    }, electricityFacilityCatalog);
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [
+          { itemId: 'rack-zero', definitionId: 'zero-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+          { itemId: 'rack-free', definitionId: 'free-rack', origin: { x: 1, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const },
+        ],
+      }],
+      inventory: [],
+    };
+    const operations = {
+      installedServers: [
+        { serverItemId: 'server-zero', definitionId: 'beginner-server', rackItemId: 'rack-zero', startU: 1 },
+        { serverItemId: 'server-free', definitionId: 'beginner-server', rackItemId: 'rack-free', startU: 1 },
+      ],
+    };
+
+    expect(getInstalledServerMonthlyElectricity(facilities, operations, electricityCatalog)).toBe(60);
+  });
+
+  it.each([-1, 101, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects invalid rack electricity discount %s',
+    (monthlyElectricityDiscountPercent) => {
+      expect(() => createServerCatalog({
+        personalPcCapacityPerDay: 15,
+        racks: [{ definitionId: 'server-rack', totalU: 12, monthlyElectricityDiscountPercent }],
+        servers: [{ definitionId: 'beginner-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 }],
+      }, facilityCatalog)).toThrow("Invalid rack 'server-rack' monthly electricity discount.");
+    },
+  );
 
   it('rejects non-integer or out-of-range U intervals without changing state', () => {
     const facilities = {
@@ -459,6 +663,46 @@ describe('server operations', () => {
       availableForGeneralCustomers: 39,
       contractCapacityShortfall: 0,
     });
+  });
+
+  it('adds each installed server capacity after applying only its rack facility percentage bonus', () => {
+    const bonusFacilityCatalog = createFacilityCatalog({
+      facilities: [
+        { id: 'data-center', visualKey: 'data-center', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }], serverCapacityPercentBonus: 10 },
+        { id: 'ocean', visualKey: 'ocean', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }], serverCapacityPercentBonus: 20 },
+        { id: 'space', visualKey: 'space', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }], serverCapacityPercentBonus: 30 },
+      ],
+      inventoryItems: [
+        { id: 'server-rack', kind: 'server-rack', visualKey: 'rack', purchaseCostContentId: 'equipment/server-rack', footprint: { width: 1, height: 1 } },
+        { id: 'beginner-server', kind: 'server', visualKey: 'server', purchaseCostContentId: 'server/beginner' },
+      ],
+    }, costs);
+    const bonusServerCatalog = createServerCatalog({
+      personalPcCapacityPerDay: 15,
+      racks: [{ definitionId: 'server-rack', totalU: 12 }],
+      servers: [{ definitionId: 'beginner-server', requiredU: 4, capacityPerDay: 30, monthlyElectricity: 60 }],
+    }, bonusFacilityCatalog);
+    const facilities = {
+      facilities: [
+        { id: 'data-center', definitionId: 'data-center', placedItems: [{ itemId: 'rack-data', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] },
+        { id: 'ocean', definitionId: 'ocean', placedItems: [{ itemId: 'rack-ocean', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] },
+        { id: 'space', definitionId: 'space', placedItems: [{ itemId: 'rack-space', definitionId: 'server-rack', origin: { x: 0, y: 0 }, orientation: 'o000' as const, placementPolicy: 'player-managed' as const }] },
+      ],
+      inventory: [],
+    };
+    const operations = {
+      installedServers: [
+        { serverItemId: 'server-data', definitionId: 'beginner-server', rackItemId: 'rack-data', startU: 1 },
+        { serverItemId: 'server-ocean', definitionId: 'beginner-server', rackItemId: 'rack-ocean', startU: 1 },
+        { serverItemId: 'server-space', definitionId: 'beginner-server', rackItemId: 'rack-space', startU: 1 },
+      ],
+    };
+
+    expect(getCompanyServerCapacityPerDay(facilities, operations, bonusServerCatalog)).toBe(123);
+    expect(getCompanyServerCapacityPerDay(facilities, operations, bonusServerCatalog, {
+      serverCapacityPercent: 20,
+      serverCapacityPerDayFlat: 5,
+    })).toBeCloseTo(152.6);
   });
 
   it('does not let a rack be removed while it still contains installed servers', () => {

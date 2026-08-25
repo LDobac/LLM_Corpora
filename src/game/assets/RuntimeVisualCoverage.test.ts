@@ -19,7 +19,7 @@ import {
   type VisualProductionPackage,
 } from './VisualProductionPackage';
 import visualProductionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
-import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r09/facility-tile-atlas-r09.manifest.json?raw';
+import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json?raw';
 import personalPcDeskManifestRaw from '../../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
 
 const RESOLUTIONS = ['1x', '2x'] as const;
@@ -33,7 +33,7 @@ const runtimeJsonTextByPath = import.meta.glob('../../../public/assets/runtime/*
 }) as Readonly<Record<string, string>>;
 
 type CoverageKind = 'facility' | 'furniture' | 'rack' | 'server' | 'starting-equipment' | 'character';
-type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r09' | 'personal-pc-desk-r02' | 'visual-production-r01';
+type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r10' | 'personal-pc-desk-r02' | 'visual-production-r01';
 
 interface VisualTarget {
   readonly kind: CoverageKind;
@@ -55,12 +55,12 @@ describe('runtime visual coverage', () => {
   const catalogTargets = collectCatalogTargets();
   const runtimeClaims = collectRuntimeClaims(bridgeBayPackage, standalonePackages, facilityTileAtlasPackage, personalPcDeskPackage, visualProductionPackage);
 
-  it('maps all 6 facilities, 4 furniture items, 4 racks, and 9 servers to exactly one approved source', () => {
+  it('maps all 6 facilities, 7 furniture items, 4 racks, and 9 servers to exactly one approved source', () => {
     const counts = countByKind(catalogTargets);
 
     expect(counts).toEqual({
       facility: 6,
-      furniture: 4,
+      furniture: 7,
       rack: 4,
       server: 9,
       'starting-equipment': 1,
@@ -72,18 +72,21 @@ describe('runtime visual coverage', () => {
   it('keeps the observable catalog-to-source allocation collision-free', () => {
     expect(toAllocation(runtimeClaims)).toEqual({
       facility: {
-        home: 'facility-tile-atlas-r09',
-        'starter-office': 'facility-tile-atlas-r09',
-        'expansion-office': 'facility-tile-atlas-r09',
-        'data-center': 'facility-tile-atlas-r09',
-        'ocean-facility': 'facility-tile-atlas-r09',
-        'space-facility': 'facility-tile-atlas-r09',
+        home: 'facility-tile-atlas-r10',
+        'starter-office': 'facility-tile-atlas-r10',
+        'expansion-office': 'facility-tile-atlas-r10',
+        'data-center': 'facility-tile-atlas-r10',
+        'ocean-facility': 'facility-tile-atlas-r10',
+        'space-facility': 'facility-tile-atlas-r10',
       },
       furniture: {
         'personal-pc-desk': 'personal-pc-desk-r02',
         'research-seat': 'bridge-bay-approved-empty-seat',
         sofa: 'standalone-accepted',
         'coffee-machine': 'standalone-accepted',
+        'data-center-hvac': 'standalone-accepted',
+        'data-center-vent': 'standalone-accepted',
+        'ocean-support-column': 'standalone-accepted',
       },
       rack: {
         'compact-rack': 'standalone-accepted',
@@ -118,6 +121,32 @@ describe('runtime visual coverage', () => {
       claim.resolutions.size !== RESOLUTIONS.length
       || RESOLUTIONS.some((resolution) => !claim.resolutions.has(resolution))
     ))).toEqual([]);
+  });
+
+  it('keeps seeded facility fixtures aligned with fixed-o000 standalone package footprints', () => {
+    const seededFixtures = Object.values(INITIAL_GAME_CONTENT.facilityCatalog.facilitiesById)
+      .flatMap((facility) => (facility.fixedFixtures ?? []).map((fixture) => ({ facility, fixture })));
+
+    expect([...new Set(seededFixtures.map(({ fixture }) => (
+      INITIAL_GAME_CONTENT.facilityCatalog.inventoryItemsById[fixture.definitionId]?.visualKey
+    )))].sort()).toEqual(['data-center-hvac', 'data-center-vent', 'ocean-support-column']);
+
+    for (const { facility, fixture } of seededFixtures) {
+      const definition = INITIAL_GAME_CONTENT.facilityCatalog.inventoryItemsById[fixture.definitionId];
+      if (definition === undefined || definition.footprint === undefined) {
+        throw new Error(`Missing placeable fixture definition '${fixture.definitionId}' for '${facility.id}'.`);
+      }
+      const runtimePackage = standalonePackages.byVisualKey[definition.visualKey];
+      if (runtimePackage === undefined) {
+        throw new Error(`Missing standalone fixture package '${definition.visualKey}'.`);
+      }
+      expect(fixture.orientation, fixture.itemId).toBe('o000');
+      expect(runtimePackage.rotationPolicy, fixture.itemId).toBe('fixed-o000');
+      expect(runtimePackage.metadataByOrientation.o000.logicalFootprint, fixture.itemId).toEqual([
+        definition.footprint.width,
+        definition.footprint.height,
+      ]);
+    }
   });
 });
 
@@ -198,15 +227,15 @@ function collectRuntimeClaims(
       'facility',
       asset,
       asset.representations,
-      'facility-tile-atlas-r09',
+      'facility-tile-atlas-r10',
     )),
     ...Object.values(visualProductionPackage.placeablesByVisualKey)
       .filter((asset) => asset.visualKey !== 'personal-pc-station')
       .map((asset) => claimFromRepresentations(
-      asset.visualKey === 'personal-pc-station' ? 'starting-equipment' : 'rack',
-      asset,
-      asset.representations,
-    )),
+        asset.visualKey === 'personal-pc-station' ? 'starting-equipment' : 'rack',
+        asset,
+        asset.orientations.flatMap((orientation) => orientation.representations),
+      )),
     ...Object.values(visualProductionPackage.serverAssetsByVisualKey).map((asset) => claimFromRepresentations('server', asset, asset.representations)),
     {
       kind: 'character',

@@ -15,7 +15,7 @@ import { createDemandEventCatalog } from '../domain/DemandEvents';
 import { createModelOperationsCatalog } from '../domain/ModelOperations';
 
 /** Approved early-playtest values. Later chapters consume the other costs. */
-export const INITIAL_STARTING_CASH = 1500;
+export const INITIAL_STARTING_CASH = 1_100;
 
 /** General-customer balance baseline for the full first-play progression. */
 export const INITIAL_GENERAL_CUSTOMER_CATALOG = createGeneralCustomerCatalog({
@@ -138,30 +138,30 @@ export const INITIAL_COST_CATALOG = createCostCatalog([
   { contentId: 'research/trustworthy-service', amount: 2_900 },
   { contentId: 'research/autonomous-reasoning', amount: 3_300 },
   { contentId: 'research/positional-interpolation', amount: 1_600 },
-  { contentId: 'research/kernel-fusion', amount: 1_600 },
+  { contentId: 'research/kernel-fusion', amount: 6_000 },
   { contentId: 'research/kv-cache-architecture', amount: 4_200 },
   { contentId: 'research/retrieval-grounding', amount: 4_800 },
   { contentId: 'research/context-extension', amount: 5_500 },
   { contentId: 'research/preference-regularization', amount: 2_200 },
-  { contentId: 'research/attention-sharding', amount: 2_200 },
+  { contentId: 'research/attention-sharding', amount: 6_000 },
   { contentId: 'research/quantized-serving', amount: 6_000 },
   { contentId: 'research/constitutional-alignment', amount: 6_500 },
   { contentId: 'research/multimodal-reasoning', amount: 7_000 },
-  { contentId: 'research/speculative-draft-policy', amount: 3_000 },
+  { contentId: 'research/speculative-draft-policy', amount: 8_000 },
   { contentId: 'research/candidate-reranking', amount: 3_000 },
-  { contentId: 'research/production-optimization', amount: 5_000 },
+  { contentId: 'research/production-optimization', amount: 12_000 },
   { contentId: 'research/alignment-evaluation', amount: 5_300 },
-  { contentId: 'research/sparse-computation', amount: 5_700 },
-  { contentId: 'research/deliberation-budgeting', amount: 4_000 },
+  { contentId: 'research/sparse-computation', amount: 12_000 },
+  { contentId: 'research/deliberation-budgeting', amount: 8_000 },
   { contentId: 'research/paged-kv-memory', amount: 4_000 },
   { contentId: 'research/latency-engineering', amount: 6_500 },
   { contentId: 'research/verified-generation', amount: 7_000 },
-  { contentId: 'research/reasoning-verification', amount: 7_500 },
+  { contentId: 'research/reasoning-verification', amount: 17_500 },
   { contentId: 'research/retrieval-reranking', amount: 5_500 },
   { contentId: 'research/sliding-window-attention', amount: 5_500 },
-  { contentId: 'research/efficient-infrastructure', amount: 9_000 },
-  { contentId: 'research/trust-research-network', amount: 9_500 },
-  { contentId: 'research/frontier-infrastructure', amount: 10_000 },
+  { contentId: 'research/efficient-infrastructure', amount: 19_000 },
+  { contentId: 'research/trust-research-network', amount: 19_000 },
+  { contentId: 'research/frontier-infrastructure', amount: 19_000 },
   { contentId: 'research/quantization-calibration', amount: 7_500 },
   { contentId: 'research/policy-critique-loop', amount: 7_500 },
   { contentId: 'research/production-mastery', amount: 25_000 },
@@ -185,7 +185,7 @@ export const INITIAL_COST_CATALOG = createCostCatalog([
   { contentId: 'facility/space-facility', amount: 150_000 },
   { contentId: 'equipment/basic-rack', amount: 400 },
   { contentId: 'equipment/basic-server', amount: 900 },
-  { contentId: 'equipment/compact-rack', amount: 450 },
+  { contentId: 'equipment/compact-rack', amount: 300 },
   { contentId: 'equipment/expansion-rack', amount: 3_000 },
   { contentId: 'equipment/high-density-rack', amount: 8_000 },
   { contentId: 'equipment/efficient-server', amount: 850 },
@@ -244,9 +244,9 @@ export const INITIAL_COMPANY_CONTRACT_CATALOG = createCompanyContractCatalog({
 
 /** Loan tiers for emergency, growth, and aggressive late-facility expansion. */
 export const INITIAL_LOAN_CATALOG = createLoanCatalog([
-  { id: 'small', label: '소액 대출', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
-  { id: 'medium', label: '중액 대출', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
-  { id: 'large', label: '대액 대출', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
+  { id: 'small', label: '지역 신용조합', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
+  { id: 'medium', label: '시중은행', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'large', label: '기업전문금융사', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
 ]);
 
 /** Workforce grades trade salary efficiency for seat efficiency. */
@@ -905,8 +905,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'growth',
     branch: 'efficiency',
     costContentId: 'research/kernel-fusion',
-    requiredResearchPoints: researchPointsFor(7, 2.5),
-    prerequisiteIds: ['compact-inference'],
+    requiredResearchPoints: researchPointsFor(8, 4.75),
+    prerequisiteIds: ['fast-generation', 'trustworthy-service'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'kernel-fusion' }],
   },
   {
@@ -955,8 +955,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'survival',
     branch: 'scale',
     costContentId: 'research/attention-sharding',
-    requiredResearchPoints: researchPointsFor(8, 2.5),
-    prerequisiteIds: ['autonomous-reasoning'],
+    requiredResearchPoints: researchPointsFor(8, 4.75),
+    prerequisiteIds: ['autonomous-reasoning', 'trustworthy-service'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/transformer-core', enhancementId: 'attention-sharding' }],
   },
   {
@@ -995,8 +995,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'survival',
     branch: 'efficiency',
     costContentId: 'research/speculative-draft-policy',
-    requiredResearchPoints: researchPointsFor(9, 2.5),
-    prerequisiteIds: ['kv-cache-architecture'],
+    requiredResearchPoints: researchPointsFor(9, 4.25),
+    prerequisiteIds: ['kernel-fusion'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/fast-decoder', enhancementId: 'speculative-draft-policy' }],
   },
   {
@@ -1015,8 +1015,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'survival',
     branch: 'efficiency',
     costContentId: 'research/production-optimization',
-    requiredResearchPoints: researchPointsFor(10, 1.5),
-    prerequisiteIds: ['quantized-serving'],
+    requiredResearchPoints: researchPointsFor(10, 4),
+    prerequisiteIds: ['speculative-draft-policy'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-core-optimization' }],
   },
   {
@@ -1035,8 +1035,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'survival',
     branch: 'scale',
     costContentId: 'research/sparse-computation',
-    requiredResearchPoints: researchPointsFor(10, 1.5),
-    prerequisiteIds: ['multimodal-reasoning'],
+    requiredResearchPoints: researchPointsFor(10, 4),
+    prerequisiteIds: ['deliberation-budgeting'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/transformer-core', enhancementId: 'sparse-computation' }],
   },
   {
@@ -1045,8 +1045,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'survival',
     branch: 'scale',
     costContentId: 'research/deliberation-budgeting',
-    requiredResearchPoints: researchPointsFor(10, 2.5),
-    prerequisiteIds: ['multimodal-reasoning'],
+    requiredResearchPoints: researchPointsFor(9, 4.25),
+    prerequisiteIds: ['attention-sharding'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/reasoning-decoder', enhancementId: 'deliberation-budgeting' }],
   },
   {
@@ -1083,10 +1083,10 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     id: 'reasoning-verification',
     label: '추론 경로 검증',
     phase: 'maturity',
-    branch: 'scale',
+    branch: 'cross',
     costContentId: 'research/reasoning-verification',
-    requiredResearchPoints: researchPointsFor(11, 1.5),
-    prerequisiteIds: ['sparse-computation'],
+    requiredResearchPoints: researchPointsFor(11, 3.5),
+    prerequisiteIds: ['production-optimization', 'sparse-computation'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/reasoning-decoder', enhancementId: 'reasoning-verification' }],
   },
   {
@@ -1106,7 +1106,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     branch: 'scale',
     costContentId: 'research/sliding-window-attention',
     requiredResearchPoints: researchPointsFor(11, 2.5),
-    prerequisiteIds: ['sparse-computation'],
+    prerequisiteIds: ['sparse-computation', 'context-extension'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/context-extension', enhancementId: 'sliding-window-attention' }],
   },
   {
@@ -1115,8 +1115,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'maturity',
     branch: 'efficiency',
     costContentId: 'research/efficient-infrastructure',
-    requiredResearchPoints: researchPointsFor(12, 1.5),
-    prerequisiteIds: ['latency-engineering'],
+    requiredResearchPoints: researchPointsFor(12, 3.2),
+    prerequisiteIds: ['reasoning-verification'],
     rewards: [
       { type: 'increase-server-capacity', mode: 'flat', amount: 5 },
       { type: 'increase-server-capacity', mode: 'percent', amount: 20 },
@@ -1128,8 +1128,8 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'maturity',
     branch: 'trust',
     costContentId: 'research/trust-research-network',
-    requiredResearchPoints: researchPointsFor(12, 1.5),
-    prerequisiteIds: ['verified-generation'],
+    requiredResearchPoints: researchPointsFor(12, 3.2),
+    prerequisiteIds: ['reasoning-verification'],
     rewards: [{ type: 'increase-research-power', amount: 2 }],
   },
   {
@@ -1138,7 +1138,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     phase: 'maturity',
     branch: 'scale',
     costContentId: 'research/frontier-infrastructure',
-    requiredResearchPoints: researchPointsFor(12, 1.5),
+    requiredResearchPoints: researchPointsFor(12, 3.2),
     prerequisiteIds: ['reasoning-verification'],
     rewards: [
       { type: 'increase-server-capacity', mode: 'flat', amount: 10 },
@@ -1152,7 +1152,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     branch: 'efficiency',
     costContentId: 'research/quantization-calibration',
     requiredResearchPoints: researchPointsFor(12, 2.5),
-    prerequisiteIds: ['latency-engineering'],
+    prerequisiteIds: ['latency-engineering', 'quantized-serving'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/int8-quantization', enhancementId: 'quantization-calibration' }],
   },
   {
@@ -1169,10 +1169,10 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     id: 'production-mastery',
     label: '프로덕션 시스템 수렴',
     phase: 'maturity',
-    branch: 'efficiency',
+    branch: 'convergence',
     costContentId: 'research/production-mastery',
-    requiredResearchPoints: researchPointsFor(13, 2),
-    prerequisiteIds: ['efficient-infrastructure'],
+    requiredResearchPoints: researchPointsFor(13, 2.95),
+    prerequisiteIds: ['efficient-infrastructure', 'trust-research-network'],
     rewards: [
       { type: 'enhance-content', contentId: 'model-block/compact-embedding', enhancementId: 'production-input-mastery' },
       { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-core-mastery' },
@@ -1197,10 +1197,10 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     id: 'intelligence-mastery',
     label: '지능 시스템 수렴',
     phase: 'maturity',
-    branch: 'scale',
+    branch: 'convergence',
     costContentId: 'research/intelligence-mastery',
-    requiredResearchPoints: researchPointsFor(13, 2),
-    prerequisiteIds: ['frontier-infrastructure'],
+    requiredResearchPoints: researchPointsFor(13, 2.95),
+    prerequisiteIds: ['trust-research-network', 'frontier-infrastructure'],
     rewards: [
       { type: 'enhance-content', contentId: 'model-block/long-context-embedding', enhancementId: 'intelligence-input-mastery' },
       { type: 'enhance-content', contentId: 'model-block/transformer-core', enhancementId: 'intelligence-core-mastery' },
@@ -1214,7 +1214,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     branch: 'scale',
     costContentId: 'research/modality-alignment',
     requiredResearchPoints: researchPointsFor(13, 2.5),
-    prerequisiteIds: ['frontier-infrastructure'],
+    prerequisiteIds: ['frontier-infrastructure', 'multimodal-reasoning'],
     rewards: [{ type: 'enhance-content', contentId: 'model-block/multimodal-adapter', enhancementId: 'modality-alignment' }],
   },
   {
@@ -1236,7 +1236,7 @@ export const INITIAL_RESEARCH_DEFINITIONS = [
     branch: 'singularity',
     costContentId: 'research/singularity',
     requiredResearchPoints: researchPointsFor(14, 10),
-    prerequisiteIds: ['production-mastery', 'alignment-mastery', 'intelligence-mastery'],
+    prerequisiteIds: ['production-mastery', 'intelligence-mastery'],
     rewards: [],
     completionEffect: { type: 'start-game-ending', ending: 'singularity' },
   },
@@ -1247,9 +1247,25 @@ export const INITIAL_RESEARCH_CATALOG = createResearchCatalog(INITIAL_RESEARCH_D
 /** Research furniture; footprint, price, range, and bonuses are data, not rules. */
 export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
   { id: 'research-seat', label: '연구 좌석', kind: 'furniture', visualKey: 'research-seat', render: { color: 0x527b9a, height: 14 }, purchaseCostContentId: 'furniture/research-seat', resaleValue: 150, footprint: { width: 2, height: 2 }, workforceEffect: { type: 'research-seat' } },
-  { id: 'sofa', label: '소파', kind: 'furniture', visualKey: 'sofa', render: { color: 0x6e945d, height: 20 }, purchaseCostContentId: 'furniture/sofa', resaleValue: 350, footprint: { width: 2, height: 2 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 2, researchPowerBonus: 1 } },
-  { id: 'coffee-machine', label: '커피 머신', kind: 'furniture', visualKey: 'coffee-machine', render: { color: 0x8d6f42, height: 20 }, purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 250, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 } },
+  { id: 'sofa', label: '소파', kind: 'furniture', visualKey: 'sofa', render: { color: 0x6e945d, height: 20 }, purchaseCostContentId: 'furniture/sofa', resaleValue: 350, footprint: { width: 2, height: 2 }, workforceEffect: { type: 'research-bonus', distance: 'euclidean', rangeTiles: 2, researchPowerBonus: 1 } },
+  { id: 'coffee-machine', label: '커피 머신', kind: 'furniture', visualKey: 'coffee-machine', render: { color: 0x8d6f42, height: 20 }, purchaseCostContentId: 'furniture/coffee-machine', resaleValue: 250, footprint: { width: 1, height: 1 }, workforceEffect: { type: 'research-bonus', distance: 'euclidean', rangeTiles: 1, researchPowerBonus: 1 } },
 ];
+
+/** Facility-space gradients stay independently named even when two office sizes share one concept. */
+export const INITIAL_FACILITY_BACKGROUND_GRADIENTS = Object.freeze({
+  home: Object.freeze({ topLeft: 0x244b55, topRight: 0x3f6f4c, bottomLeft: 0x6d4732, bottomRight: 0x9a6137 }),
+  modernWhiteOffice: Object.freeze({ topLeft: 0xdce7eb, topRight: 0xf3f7f8, bottomLeft: 0xaebfc8, bottomRight: 0xd8e2e6 }),
+  sealedWhiteDataCenter: Object.freeze({ topLeft: 0xbfcbd0, topRight: 0xdbe4e7, bottomLeft: 0x7f929b, bottomRight: 0xaebec5 }),
+  oceanFacility: Object.freeze({ topLeft: 0x102d38, topRight: 0x155061, bottomLeft: 0x173c4c, bottomRight: 0x247784 }),
+  solarSpace: Object.freeze({ topLeft: 0x070b1c, topRight: 0x5b2f1d, bottomLeft: 0x101936, bottomRight: 0xe28b35 }),
+});
+
+/** Development fallback geometry for non-purchasable facility fixtures. */
+export const INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID = Object.freeze({
+  'data-center-hvac': Object.freeze({ color: 0xe8eef2, height: 36 }),
+  'data-center-vent': Object.freeze({ color: 0xc7d2d8, height: 12 }),
+  'ocean-support-column': Object.freeze({ color: 0x347789, height: 48 }),
+});
 
 /**
  * Facility and equipment tiers for the playable management
@@ -1258,20 +1274,47 @@ export const INITIAL_WORKFORCE_FURNITURE: readonly InventoryItemDefinition[] = [
  */
 export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
   facilities: [
-    { id: 'home', label: '가정 사무실', visualKey: 'home', selectorIcon: 'home-office', backgroundGradient: { topLeft: 0x244b55, topRight: 0x3f6f4c, bottomLeft: 0x6d4732, bottomRight: 0x9a6137 }, ambientEffect: 'window-morning-light', monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
-    { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', selectorIcon: 'city-office', backgroundGradient: { topLeft: 0x162b3a, topRight: 0x244858, bottomLeft: 0x293b4d, bottomRight: 0x3f6270 }, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
-    { id: 'expansion-office', label: '확장 사무실', visualKey: 'expansion-office', selectorIcon: 'expanding-office', backgroundGradient: { topLeft: 0x20263f, topRight: 0x35415e, bottomLeft: 0x34304f, bottomRight: 0x536176 }, monthlyRent: 850, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(14, 10) },
-    { id: 'data-center', label: '도심 데이터센터', visualKey: 'data-center', selectorIcon: 'data-center', backgroundGradient: { topLeft: 0x111c29, topRight: 0x163643, bottomLeft: 0x202d3b, bottomRight: 0x245466 }, monthlyRent: 2_200, contractCostContentId: 'facility/data-center', floorTiles: rectangularTiles(16, 12) },
-    { id: 'ocean-facility', label: '해양 연구 시설', visualKey: 'ocean-facility', selectorIcon: 'ocean-research', backgroundGradient: { topLeft: 0x102d38, topRight: 0x155061, bottomLeft: 0x173c4c, bottomRight: 0x247784 }, monthlyRent: 5_000, contractCostContentId: 'facility/ocean-facility', floorTiles: rectangularTiles(20, 14) },
-    { id: 'space-facility', label: '우주 연산 시설', visualKey: 'space-facility', selectorIcon: 'space-compute', backgroundGradient: { topLeft: 0x101329, topRight: 0x29254d, bottomLeft: 0x1b2342, bottomRight: 0x4c3f68 }, monthlyRent: 10_000, contractCostContentId: 'facility/space-facility', floorTiles: rectangularTiles(24, 16) },
+    { id: 'home', label: '가정 사무실', visualKey: 'home', selectorIcon: 'home-office', backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.home, ambientEffect: 'window-morning-light', monthlyRent: 0, floorTiles: rectangularTiles(6, 5) },
+    { id: 'starter-office', label: '스타터 사무실', visualKey: 'starter-office', selectorIcon: 'city-office', backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.modernWhiteOffice, monthlyRent: 250, contractCostContentId: 'facility/starter-office', floorTiles: rectangularTiles(10, 8) },
+    { id: 'expansion-office', label: '일반 사무실', visualKey: 'expansion-office', selectorIcon: 'expanding-office', backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.modernWhiteOffice, monthlyRent: 850, contractCostContentId: 'facility/expansion-office', floorTiles: rectangularTiles(14, 10) },
+    {
+      id: 'data-center', label: '도심 데이터센터', visualKey: 'data-center', selectorIcon: 'data-center',
+      backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.sealedWhiteDataCenter,
+      serverCapacityPercentBonus: 10, monthlyRent: 2_200, contractCostContentId: 'facility/data-center',
+      floorTiles: rectangularTiles(16, 12),
+      fixedFixtures: [
+        { itemId: 'data-center-hvac-left', definitionId: 'data-center-hvac', origin: { x: 1, y: 0 }, orientation: 'o000' },
+        { itemId: 'data-center-hvac-right', definitionId: 'data-center-hvac', origin: { x: 13, y: 0 }, orientation: 'o000' },
+        { itemId: 'data-center-vent-west-upper', definitionId: 'data-center-vent', origin: { x: 0, y: 4 }, orientation: 'o000' },
+        { itemId: 'data-center-vent-west-lower', definitionId: 'data-center-vent', origin: { x: 0, y: 8 }, orientation: 'o000' },
+        { itemId: 'data-center-vent-north-left', definitionId: 'data-center-vent', origin: { x: 5, y: 0 }, orientation: 'o000' },
+        { itemId: 'data-center-vent-north-right', definitionId: 'data-center-vent', origin: { x: 10, y: 0 }, orientation: 'o000' },
+      ],
+    },
+    {
+      id: 'ocean-facility', label: '해양 연구 시설', visualKey: 'ocean-facility', selectorIcon: 'ocean-research',
+      backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.oceanFacility,
+      serverCapacityPercentBonus: 20, monthlyRent: 5_000, contractCostContentId: 'facility/ocean-facility',
+      floorTiles: rectangularTiles(20, 14),
+      fixedFixtures: [
+        { itemId: 'ocean-support-column-north-west', definitionId: 'ocean-support-column', origin: { x: 3, y: 3 }, orientation: 'o000' },
+        { itemId: 'ocean-support-column-north-east', definitionId: 'ocean-support-column', origin: { x: 16, y: 3 }, orientation: 'o000' },
+        { itemId: 'ocean-support-column-south-west', definitionId: 'ocean-support-column', origin: { x: 3, y: 10 }, orientation: 'o000' },
+        { itemId: 'ocean-support-column-south-east', definitionId: 'ocean-support-column', origin: { x: 16, y: 10 }, orientation: 'o000' },
+      ],
+    },
+    { id: 'space-facility', label: '우주 연산 시설', visualKey: 'space-facility', selectorIcon: 'space-compute', backgroundGradient: INITIAL_FACILITY_BACKGROUND_GRADIENTS.solarSpace, ambientEffect: 'space-starfield', serverCapacityPercentBonus: 30, monthlyRent: 10_000, contractCostContentId: 'facility/space-facility', floorTiles: rectangularTiles(24, 16) },
   ],
   inventoryItems: [
     { id: 'personal-pc-desk', label: '개인 PC 책상', kind: 'furniture', visualKey: 'personal-pc-desk', render: { color: 0x8a684b, height: 18 }, footprint: { width: 2, height: 2 }, fixtureRole: 'founder-workstation' },
     ...INITIAL_WORKFORCE_FURNITURE,
-    { id: 'compact-rack', label: '컴팩트 랙', kind: 'server-rack', visualKey: 'compact-rack', render: { color: 0x6f7f8f, height: 30 }, purchaseCostContentId: 'equipment/compact-rack', resaleValue: 225, footprint: { width: 1, height: 1 } },
+    { id: 'data-center-hvac', label: '항온항습기', kind: 'furniture', visualKey: 'data-center-hvac', render: INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID['data-center-hvac'], footprint: { width: 2, height: 1 } },
+    { id: 'data-center-vent', label: '벤트', kind: 'furniture', visualKey: 'data-center-vent', render: INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID['data-center-vent'], footprint: { width: 1, height: 1 } },
+    { id: 'ocean-support-column', label: '해양 지지 기둥', kind: 'furniture', visualKey: 'ocean-support-column', render: INITIAL_FIXED_FIXTURE_RENDER_BY_DEFINITION_ID['ocean-support-column'], footprint: { width: 1, height: 1 } },
+    { id: 'compact-rack', label: '컴팩트 랙', kind: 'server-rack', visualKey: 'compact-rack', render: { color: 0x6f7f8f, height: 30 }, purchaseCostContentId: 'equipment/compact-rack', resaleValue: 150, footprint: { width: 1, height: 1 } },
     { id: 'basic-rack', label: '기본 랙', kind: 'server-rack', visualKey: 'basic-rack', render: { color: 0x8d6f42, height: 30 }, purchaseCostContentId: 'equipment/basic-rack', resaleValue: 200, footprint: { width: 2, height: 1 } },
     { id: 'expansion-rack', label: '확장 랙', kind: 'server-rack', visualKey: 'expansion-rack', render: { color: 0x5a6878, height: 30 }, purchaseCostContentId: 'equipment/expansion-rack', resaleValue: 1_500, footprint: { width: 2, height: 2 } },
-    { id: 'high-density-rack', label: '고밀도 랙', kind: 'server-rack', visualKey: 'high-density-rack', render: { color: 0x44566a, height: 34 }, purchaseCostContentId: 'equipment/high-density-rack', resaleValue: 4_000, footprint: { width: 2, height: 2 } },
+    { id: 'high-density-rack', label: '하이퍼덴스 랙', kind: 'server-rack', visualKey: 'high-density-rack', render: { color: 0x44566a, height: 34 }, purchaseCostContentId: 'equipment/high-density-rack', resaleValue: 4_000, footprint: { width: 2, height: 2 } },
     { id: 'efficient-server', label: '고효율 서버', kind: 'server', visualKey: 'efficient-server', purchaseCostContentId: 'equipment/efficient-server', resaleValue: 425 },
     { id: 'basic-server', label: '기본 서버', kind: 'server', visualKey: 'basic-server', purchaseCostContentId: 'equipment/basic-server', resaleValue: 450 },
     { id: 'compute-server', label: '컴퓨트 서버', kind: 'server', visualKey: 'compute-server', purchaseCostContentId: 'equipment/compute-server', resaleValue: 900 },
@@ -1280,7 +1323,7 @@ export const INITIAL_FACILITY_CATALOG: FacilityCatalog = createFacilityCatalog({
     { id: 'balanced-server-v2', label: '균형 서버 II', kind: 'server', visualKey: 'balanced-server-v2', purchaseCostContentId: 'equipment/balanced-server-v2', resaleValue: 1_400 },
     { id: 'balanced-server-v3', label: '균형 서버 III', kind: 'server', visualKey: 'balanced-server-v3', purchaseCostContentId: 'equipment/balanced-server-v3', resaleValue: 4_500 },
     { id: 'compute-server-v2', label: '고밀도 서버 II', kind: 'server', visualKey: 'compute-server-v2', purchaseCostContentId: 'equipment/compute-server-v2', resaleValue: 3_000 },
-    { id: 'compute-server-v3', label: '고밀도 서버 III', kind: 'server', visualKey: 'compute-server-v3', purchaseCostContentId: 'equipment/compute-server-v3', resaleValue: 10_000 },
+    { id: 'compute-server-v3', label: '랙스케일 AI 시스템', kind: 'server', visualKey: 'compute-server-v3', purchaseCostContentId: 'equipment/compute-server-v3', resaleValue: 10_000 },
   ],
 }, INITIAL_COST_CATALOG);
 
@@ -1291,7 +1334,7 @@ export const INITIAL_SERVER_CATALOG: ServerCatalog = createServerCatalog({
     { definitionId: 'compact-rack', totalU: 6 },
     { definitionId: 'basic-rack', totalU: 12 },
     { definitionId: 'expansion-rack', totalU: 36 },
-    { definitionId: 'high-density-rack', totalU: 60 },
+    { definitionId: 'high-density-rack', totalU: 60, installationBayCapacityU: 30, monthlyElectricityDiscountPercent: 20 },
   ],
   servers: [
     { definitionId: 'efficient-server', requiredU: 2, capacityPerDay: 20, monthlyElectricity: 30 },

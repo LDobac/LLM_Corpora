@@ -21,12 +21,46 @@ describe('research reward presentation', () => {
       INITIAL_MODEL_BLOCK_CATALOG,
       '기초 모델 구성',
     )).toEqual({
+      kind: 'unlock',
+      kindLabel: '해금',
       title: '기초 토큰 표현 해금',
       statChanges: [
         { label: '품질', value: '+1' },
         { label: '문맥', value: '+1' },
       ],
     });
+  });
+
+  it('projects every reward type with a semantic kind and a short player-facing kind label', () => {
+    const presentations = [
+      createResearchRewardPresentation(
+        { type: 'unlock-content', contentId: 'model-block/starter-input' },
+        INITIAL_MODEL_BLOCK_CATALOG,
+        '기초 모델 구성',
+      ),
+      createResearchRewardPresentation(
+        { type: 'enhance-content', contentId: 'model-block/compact-transformer', enhancementId: 'production-core-mastery' },
+        INITIAL_MODEL_BLOCK_CATALOG,
+        '프로덕션 시스템 수렴',
+      ),
+      createResearchRewardPresentation(
+        { type: 'increase-research-power', amount: 2 },
+        INITIAL_MODEL_BLOCK_CATALOG,
+        '연구 조직 확장',
+      ),
+      createResearchRewardPresentation(
+        { type: 'increase-server-capacity', mode: 'percent', amount: 10 },
+        INITIAL_MODEL_BLOCK_CATALOG,
+        '서버 효율화',
+      ),
+    ];
+
+    expect(presentations.map(({ kind, kindLabel }) => ({ kind, kindLabel }))).toEqual([
+      { kind: 'unlock', kindLabel: '해금' },
+      { kind: 'enhancement', kindLabel: '강화' },
+      { kind: 'research-power', kindLabel: '연구력' },
+      { kind: 'server-capacity', kindLabel: '서버' },
+    ]);
   });
 
   it('projects an enhancement as its research name and exact stat deltas', () => {
@@ -89,6 +123,8 @@ describe('research reward presentation', () => {
       { id: 'supporting-upgrade', unlocksMainBlock: false },
     ]);
     expect(projected[0]?.rewardPresentations[0]).toEqual({
+      kind: 'unlock',
+      kindLabel: '해금',
       title: '경량 Transformer 해금',
       statChanges: [
         { label: '품질', value: '+2' },

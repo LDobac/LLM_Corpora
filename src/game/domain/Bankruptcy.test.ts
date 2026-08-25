@@ -114,7 +114,7 @@ describe('bankruptcy crisis resolution', () => {
       status: 'success',
       state: {
         status: 'active',
-        cash: { current: 1_600 },
+        cash: { current: 1_200 },
         economy: { bankruptcy: null, activeLoans: [{ productId: 'small', principal: 100 }] },
       },
     });

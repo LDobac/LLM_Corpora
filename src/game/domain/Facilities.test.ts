@@ -8,7 +8,9 @@ import {
   getPlaceableInventoryItemDefinition,
   getValidFacilityPlacementOrigins,
   getValidFacilityPlacementOriginsForDefinition,
+  getMinimumEuclideanTileDistanceSquared,
   getOrientedFootprint,
+  isWithinEuclideanTileRange,
   movePlacedInventoryItem,
   purchaseAndPlaceEquipment,
   removePlacedInventoryItem,
@@ -83,6 +85,16 @@ it('does not expose a facility release domain command', () => {
 });
 
 describe('facility management', () => {
+  it('measures the minimum Euclidean distance between occupied tile centers', () => {
+    const left = { origin: { x: 0, y: 0 }, footprint: { width: 2, height: 1 } };
+    const diagonal = { origin: { x: 3, y: 2 }, footprint: { width: 1, height: 1 } };
+    const outside = { origin: { x: 4, y: 1 }, footprint: { width: 1, height: 1 } };
+
+    expect(getMinimumEuclideanTileDistanceSquared(left, diagonal)).toBe(8);
+    expect(isWithinEuclideanTileRange(left, diagonal, 3)).toBe(true);
+    expect(isWithinEuclideanTileRange(left, outside, 3)).toBe(false);
+  });
+
   it('requires explicit footprint and render data at the placeable projection boundary', () => {
     const lightweightCatalog = createFacilityCatalog({
       facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
@@ -527,6 +539,104 @@ describe('facility management', () => {
     ).toEqual(expect.objectContaining({ status: 'rejected', reason: 'facility-already-contracted' }));
   });
 
+  it('materializes facility fixed-fixture templates without charging when an item id already exists', () => {
+    const fixtureCosts = createCostCatalog([{ contentId: 'facility/lab', amount: 500 }]);
+    const fixtureCatalog = createFacilityCatalog({
+      facilities: [
+        { id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] },
+        {
+          id: 'lab',
+          visualKey: 'lab',
+          monthlyRent: 100,
+          contractCostContentId: 'facility/lab',
+          floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }],
+          fixedFixtures: [
+            { itemId: 'lab-hvac', definitionId: 'hvac', origin: { x: 0, y: 0 }, orientation: 'o000' },
+            { itemId: 'lab-vent', definitionId: 'vent', origin: { x: 2, y: 0 }, orientation: 'o000' },
+          ],
+        },
+      ],
+      inventoryItems: [
+        { id: 'hvac', kind: 'furniture', visualKey: 'hvac', footprint: { width: 2, height: 1 }, render: { color: 0xe8eef2, height: 36 } },
+        { id: 'vent', kind: 'furniture', visualKey: 'vent', footprint: { width: 1, height: 1 }, render: { color: 0xc7d2d8, height: 12 } },
+      ],
+    }, fixtureCosts);
+    const state = createFacilityManagementState('home');
+    const cash = createCashState(1_500);
+
+    expect(contractFacility(state, cash, fixtureCosts, fixtureCatalog, {
+      facilityId: 'lab-1', facilityDefinitionId: 'lab', date: DATE,
+    })).toEqual({
+      status: 'success',
+      cash: expect.objectContaining({ current: 1_000 }),
+      state: {
+        facilities: [
+          { id: 'home', definitionId: 'home', placedItems: [] },
+          {
+            id: 'lab-1',
+            definitionId: 'lab',
+            placedItems: [
+              { itemId: 'lab-hvac', definitionId: 'hvac', origin: { x: 0, y: 0 }, orientation: 'o000', placementPolicy: 'fixed' },
+              { itemId: 'lab-vent', definitionId: 'vent', origin: { x: 2, y: 0 }, orientation: 'o000', placementPolicy: 'fixed' },
+            ],
+          },
+        ],
+        inventory: [],
+      },
+    });
+
+    const collisionState = { ...state, inventory: [{ id: 'lab-vent', definitionId: 'vent' }] };
+    expect(contractFacility(collisionState, cash, fixtureCosts, fixtureCatalog, {
+      facilityId: 'lab-2', facilityDefinitionId: 'lab', date: DATE,
+    })).toEqual({ status: 'rejected', reason: 'inventory-item-id-already-used', state: collisionState, cash });
+  });
+
+  it('fails fast for invalid, overlapping, or duplicate facility fixed-fixture templates', () => {
+    const fixtureCosts = createCostCatalog([{ contentId: 'facility/lab', amount: 500 }]);
+    const validItems = [
+      { id: 'fixture', kind: 'furniture' as const, visualKey: 'fixture', footprint: { width: 2, height: 1 }, render: { color: 0xffffff, height: 12 } },
+      { id: 'server', kind: 'server' as const, visualKey: 'server' },
+      { id: 'non-placeable', kind: 'furniture' as const, visualKey: 'non-placeable', footprint: { width: 1, height: 1 } },
+    ];
+    const facility = (fixedFixtures: readonly {
+      readonly itemId: string;
+      readonly definitionId: string;
+      readonly origin: { readonly x: number; readonly y: number };
+      readonly orientation: 'o000' | 'o090';
+    }[]) => ({
+      id: 'lab', visualKey: 'lab', monthlyRent: 100, contractCostContentId: 'facility/lab',
+      floorTiles: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }], fixedFixtures,
+    });
+    const create = (fixedFixtures: Parameters<typeof facility>[0], facilities = [facility(fixedFixtures)]) => () => createFacilityCatalog({
+      facilities,
+      inventoryItems: validItems,
+    }, fixtureCosts);
+
+    expect(create([{ itemId: 'unknown', definitionId: 'missing', origin: { x: 0, y: 0 }, orientation: 'o000' }]))
+      .toThrow("Unknown fixed fixture definition 'missing' for facility 'lab'");
+    expect(create([{ itemId: 'server', definitionId: 'server', origin: { x: 0, y: 0 }, orientation: 'o000' }]))
+      .toThrow("Invalid fixed fixture definition 'server' for facility 'lab'");
+    expect(create([{ itemId: 'non-placeable', definitionId: 'non-placeable', origin: { x: 0, y: 0 }, orientation: 'o000' }]))
+      .toThrow("Invalid fixed fixture definition 'non-placeable' for facility 'lab'");
+    expect(create([{ itemId: 'outside', definitionId: 'fixture', origin: { x: 2, y: 0 }, orientation: 'o000' }]))
+      .toThrow("Invalid fixed fixture placement 'outside' for facility 'lab'");
+    expect(create([
+      { itemId: 'left', definitionId: 'fixture', origin: { x: 0, y: 0 }, orientation: 'o000' },
+      { itemId: 'right', definitionId: 'fixture', origin: { x: 1, y: 0 }, orientation: 'o000' },
+    ])).toThrow("Overlapping fixed fixture 'right' for facility 'lab'");
+    expect(create([
+      { itemId: 'duplicate', definitionId: 'fixture', origin: { x: 0, y: 0 }, orientation: 'o000' },
+      { itemId: 'duplicate', definitionId: 'fixture', origin: { x: 2, y: 0 }, orientation: 'o090' },
+    ])).toThrow("Duplicate fixed fixture item id 'duplicate'");
+    expect(create(
+      [{ itemId: 'duplicate', definitionId: 'fixture', origin: { x: 0, y: 0 }, orientation: 'o000' }],
+      [
+        facility([{ itemId: 'duplicate', definitionId: 'fixture', origin: { x: 0, y: 0 }, orientation: 'o000' }]),
+        { ...facility([{ itemId: 'duplicate', definitionId: 'fixture', origin: { x: 1, y: 0 }, orientation: 'o000' }]), id: 'lab-2' },
+      ],
+    )).toThrow("Duplicate fixed fixture item id 'duplicate'");
+  });
+
   it('rejects invalid facility and item definitions at the catalog boundary', () => {
     expect(() =>
       createFacilityCatalog(
@@ -592,6 +702,66 @@ describe('facility management', () => {
       facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
       inventoryItems: [{ id: 'bad-workstation', kind: 'server', visualKey: 'server', fixtureRole: 'founder-workstation' }],
     }, costs)).toThrow("Invalid fixture role for item 'bad-workstation'");
+    expect(() => createFacilityCatalog({
+      facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [{ x: 0, y: 0 }] }],
+      inventoryItems: [{
+        id: 'legacy-distance',
+        kind: 'furniture',
+        visualKey: 'legacy-distance',
+        footprint: { width: 1, height: 1 },
+        workforceEffect: { type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 },
+      }],
+    } as unknown as Parameters<typeof createFacilityCatalog>[0], costs)).toThrow("Invalid workforce bonus for item 'legacy-distance'");
+
+    for (const serverCapacityPercentBonus of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => createFacilityCatalog({
+        facilities: [{
+          id: 'bad-server-capacity-bonus',
+          visualKey: 'bad-server-capacity-bonus',
+          monthlyRent: 0,
+          floorTiles: [{ x: 0, y: 0 }],
+          serverCapacityPercentBonus,
+        }],
+        inventoryItems: [],
+      }, costs)).toThrow("Invalid server capacity percentage bonus for facility 'bad-server-capacity-bonus'");
+    }
+  });
+
+  it('copies and freezes a valid facility server capacity percentage bonus', () => {
+    const facility = {
+      id: 'data-center',
+      visualKey: 'data-center',
+      monthlyRent: 0,
+      floorTiles: [{ x: 0, y: 0 }],
+      serverCapacityPercentBonus: 10,
+    };
+    const bonusCatalog = createFacilityCatalog({ facilities: [facility], inventoryItems: [] }, costs);
+
+    facility.serverCapacityPercentBonus = 99;
+
+    expect(bonusCatalog.facilitiesById['data-center']?.serverCapacityPercentBonus).toBe(10);
+    expect(Object.isFrozen(bonusCatalog.facilitiesById['data-center'])).toBe(true);
+  });
+
+  it('accepts the semantic space starfield effect and deeply freezes fixed fixtures', () => {
+    const fixedFixtures = [{ itemId: 'column-1', definitionId: 'column', origin: { x: 0, y: 0 }, orientation: 'o000' as const }];
+    const ambientCatalog = createFacilityCatalog({
+      facilities: [{
+        id: 'space', visualKey: 'space', monthlyRent: 0, ambientEffect: 'space-starfield',
+        floorTiles: [{ x: 0, y: 0 }], fixedFixtures,
+      }],
+      inventoryItems: [{ id: 'column', kind: 'furniture', visualKey: 'column', footprint: { width: 1, height: 1 }, render: { color: 0xffffff, height: 40 } }],
+    }, createCostCatalog([]));
+
+    fixedFixtures[0]!.origin.x = 99;
+
+    expect(ambientCatalog.facilitiesById.space).toMatchObject({
+      ambientEffect: 'space-starfield',
+      fixedFixtures: [{ itemId: 'column-1', origin: { x: 0, y: 0 }, orientation: 'o000' }],
+    });
+    expect(Object.isFrozen(ambientCatalog.facilitiesById.space?.fixedFixtures)).toBe(true);
+    expect(Object.isFrozen(ambientCatalog.facilitiesById.space?.fixedFixtures?.[0])).toBe(true);
+    expect(Object.isFrozen(ambientCatalog.facilitiesById.space?.fixedFixtures?.[0]?.origin)).toBe(true);
   });
 
   it('copies and freezes nested map data so later input mutation cannot change placement rules', () => {
@@ -603,7 +773,7 @@ describe('facility management', () => {
       bottomRight: 0x445566,
     };
     const footprint = { width: 1, height: 1 };
-    const workforceEffect = { type: 'research-bonus' as const, distance: 'manhattan' as const, rangeTiles: 1, researchPowerBonus: 1 };
+    const workforceEffect = { type: 'research-bonus' as const, distance: 'euclidean' as const, rangeTiles: 1, researchPowerBonus: 1 };
     const mutableCatalog = createFacilityCatalog(
       {
         facilities: [{ id: 'home', visualKey: 'home', monthlyRent: 0, floorTiles: [floorTile], backgroundGradient }],
@@ -628,7 +798,7 @@ describe('facility management', () => {
     });
     expect(Object.isFrozen(mutableCatalog.facilitiesById.home?.backgroundGradient)).toBe(true);
     expect(mutableCatalog.inventoryItemsById.rack?.footprint).toEqual({ width: 1, height: 1 });
-    expect(mutableCatalog.inventoryItemsById.bonus?.workforceEffect).toEqual({ type: 'research-bonus', distance: 'manhattan', rangeTiles: 1, researchPowerBonus: 1 });
+    expect(mutableCatalog.inventoryItemsById.bonus?.workforceEffect).toEqual({ type: 'research-bonus', distance: 'euclidean', rangeTiles: 1, researchPowerBonus: 1 });
     expect(
       placeInventoryItem(
         { facilities: [{ id: 'home', definitionId: 'home', placedItems: [] }], inventory: [{ id: 'rack-1', definitionId: 'rack' }] },
