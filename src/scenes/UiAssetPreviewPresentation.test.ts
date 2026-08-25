@@ -19,7 +19,7 @@ import {
   type UiAssetPreviewPackages,
 } from './UiAssetPreviewPresentation';
 import personalPcDeskManifestRaw from '../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
-import researchSeatAppearancesRaw from '../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.research-seat-clips.json?raw';
+import researchSeatAppearancesRaw from '../../public/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.research-seat-clips.json?raw';
 import { parseCharacterAppearanceResearchSeatPackage } from '../game/assets/CharacterAppearanceResearchSeatPackage';
 import characterThumbnailsRaw from '../../public/assets/runtime/character/appearance-pool/r01/character-thumbnails-r01.manifest.json?raw';
 import { parseCharacterThumbnailPackage } from '../game/assets/CharacterThumbnailPackage';
@@ -28,19 +28,41 @@ describe('UI asset preview presentation', () => {
   it('resolves facility, rack, and server visual keys into contained card previews at the selected resolution', () => {
     const runtimePackages = makeRuntimePackages();
     const bounds = { x: 10, y: 20, width: 72, height: 54 };
+    const backgroundGradient = {
+      topLeft: 0x244b55,
+      topRight: 0x3f6f4c,
+      bottomLeft: 0x6d4732,
+      bottomRight: 0x9a6137,
+    } as const;
 
-    expect(createFacilityCardPreview(runtimePackages, 'home', '2x', bounds)).toMatchObject({
+    expect(createFacilityCardPreview(runtimePackages, {
+      visualKey: 'home',
+      selectorIcon: 'home-office',
+      backgroundGradient,
+    }, '2x', bounds)).toMatchObject({
       x: 46,
       y: 47,
       scale: 0.16875,
       displayWidth: 54,
       displayHeight: 54,
+      facilityTheme: {
+        gradient: backgroundGradient,
+        icon: {
+          id: 'home-office',
+          centerX: 25,
+          centerY: 35,
+          size: 16,
+          backdropRadius: 12,
+        },
+      },
       layers: [
         { textureKey: 'facility-atlas-home-2x', frame: 'floor-a' },
         { textureKey: 'facility-atlas-home-2x', frame: 'rear-corner' },
       ],
     });
-    expect(createRackCardPreview(runtimePackages, 'basic-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('rack-basic-1x');
+    const rackPreview = createRackCardPreview(runtimePackages, 'basic-rack', '1x', bounds);
+    expect(rackPreview?.layers[0]?.textureKey).toBe('rack-basic-o000-1x');
+    expect(rackPreview).not.toHaveProperty('facilityTheme');
     expect(createServerCardPreview(runtimePackages, 'basic-server', '1x', bounds)?.layers[0]?.textureKey).toBe('server-basic-1x');
   });
 
@@ -67,14 +89,18 @@ describe('UI asset preview presentation', () => {
     });
     expect(createEquipmentCardPreview(runtimePackages, 'sofa', '2x', bounds)?.layers[0]?.textureKey).toBe('standalone::sofa::o000::2x');
     expect(createRackCardPreview(runtimePackages, 'compact-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('standalone::compact-rack::o000::1x');
-    expect(createEquipmentCardPreview(runtimePackages, 'basic-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('rack-basic-1x');
+    expect(createEquipmentCardPreview(runtimePackages, 'basic-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('rack-basic-o000-1x');
     expect(createEquipmentCardPreview(runtimePackages, 'basic-server', '1x', bounds)?.layers[0]?.textureKey).toBe('server-basic-1x');
   });
 
   it('safely omits previews when the matching runtime package is unavailable', () => {
     const emptyPackages: UiAssetPreviewPackages = { facilityTiles: null, visualProduction: null, researchSeat: null, standalone: null, personalPcDesk: null };
     expect(createRackCardPreview(emptyPackages, 'compact-rack', '1x', { x: 0, y: 0, width: 64, height: 56 })).toBeNull();
-    expect(createFacilityCardPreview(emptyPackages, 'home', '1x', { x: 0, y: 0, width: 64, height: 56 })).toBeNull();
+    expect(createFacilityCardPreview(emptyPackages, {
+      visualKey: 'home',
+      selectorIcon: 'home-office',
+      backgroundGradient: { topLeft: 0, topRight: 0, bottomLeft: 0, bottomRight: 0 },
+    }, '1x', { x: 0, y: 0, width: 64, height: 56 })).toBeNull();
     expect(createEquipmentCardPreview(emptyPackages, 'research-seat', '1x', { x: 0, y: 0, width: 64, height: 56 }, 'research-seat-empty')).toBeNull();
   });
 
@@ -149,7 +175,7 @@ function makeFacilityTilePackage(): FacilityTileAtlasPackage {
       rearWallXFrames: ['rear-wall-x', 'rear-wall-x-accent', 'rear-wall-x-terracotta'] as const,
       rearWallYFrames: ['rear-wall-y', 'rear-wall-y-accent', 'rear-wall-y-terracotta'] as const,
       rearCornerFrame: 'rear-corner' as const,
-      rightWallCenterWindowFrames: ['rear-window-y-left', 'rear-window-y-right'] as const,
+      rightWallWindowPairs: [['rear-window-y-left', 'rear-window-y-right']] as const,
     },
     representations: [
       { resolution: '1x' as const, pixelScale: 1 as const, textureKey: 'facility-atlas-home-1x', imageUrl: '/home-1x.png', atlasUrl: '/home-1x.atlas.json', imageSha256: '1'.repeat(64), atlasSha256: '2'.repeat(64), dimensions: [640, 640] as const, frames },
@@ -159,7 +185,7 @@ function makeFacilityTilePackage(): FacilityTileAtlasPackage {
   return {
     schemaVersion: '1.0.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r09',
+    packageRevision: 'facility-tile-atlas-r10',
     status: 'first-pass-integrated',
     authoritySha256: '5'.repeat(64),
     projection: {
@@ -206,12 +232,16 @@ function makePackage(): VisualProductionPackage {
     visualKey: 'basic-rack',
     stableAssetId: 'equipment/basic-rack',
     footprint: [2, 1] as const,
-    orientation: 'o000' as const,
-    origin1x: [128, 128] as const,
-    hitPolygon1x: [[88, 150], [128, 45], [168, 150]] as const,
-    depthAnchor1x: [128, 144] as const,
-    shadow: { enabled: true, centerPixels1x: [128, 148] as const, radiusPixels1x: [32, 6] as const, softRadiusPixels1x: 3, alpha: 0.19, color: '#0B1722' as const, ringCount: 8 as const, bakedIntoBody: false as const },
-    representations: representations('rack-basic', [256, 205]),
+    rotationPolicy: 'furniture-orientations' as const,
+    orientations: (['o000', 'o090'] as const).map((orientation) => ({
+      orientation,
+      origin1x: [128, 128] as const,
+      hitPolygon1x: [[88, 150], [128, 45], [168, 150]] as const,
+      depthAnchor1x: [128, 144] as const,
+      visibleBoundsPixels1x: { x: 88, y: 45, width: 81, height: 106 },
+      shadow: { enabled: true, centerPixels1x: [128, 148] as const, radiusPixels1x: [32, 6] as const, softRadiusPixels1x: 3, alpha: 0.19, color: '#0B1722' as const, ringCount: 8 as const, bakedIntoBody: false as const },
+      representations: representations(`rack-basic-${orientation}`, [256, 205]),
+    })),
   };
   const server = {
     visualKey: 'basic-server',

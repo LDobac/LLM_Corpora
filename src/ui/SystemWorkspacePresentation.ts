@@ -45,10 +45,20 @@ export function getWorkforceRerollAction(
   };
 }
 
-export function createFacilityLeaseLines(monthlyRent: number, contractCost: number): readonly [string, string] {
+export function createFacilityLeaseLines(
+  monthlyRent: number,
+  contractCost: number,
+  serverCapacityPercentBonus: number,
+): readonly string[] {
+  if (!Number.isFinite(monthlyRent) || monthlyRent < 0
+    || !Number.isFinite(contractCost) || contractCost < 0
+    || !Number.isFinite(serverCapacityPercentBonus) || serverCapacityPercentBonus < 0) {
+    throw new Error('Invalid facility lease presentation values.');
+  }
   return [
     `월세 ${monthlyRent.toLocaleString()} C`,
     `계약 ${contractCost.toLocaleString()} C`,
+    ...(serverCapacityPercentBonus === 0 ? [] : [`설치 서버 처리량 +${serverCapacityPercentBonus}%`]),
   ];
 }
 

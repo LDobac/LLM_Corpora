@@ -6,6 +6,7 @@ import {
 } from '../scenes/ManagementLayout';
 import {
   CAMPAIGN_WORKSPACE_MIN_COLUMN_WIDTH,
+  FACILITY_CONTRACT_CARD_LAYOUT,
   FACILITY_WORKSPACE_MIN_COLUMN_WIDTH,
   MANAGEMENT_CONTENT_ORIGIN_X,
   SYSTEM_WORKSPACE_CONTENT_INSET,
@@ -85,9 +86,26 @@ describe('system workspace content layout', () => {
       purchasableItemCount: 12,
       columnCount,
     });
-    const lastRowBottom = layout.facilityCardsTop + (Math.ceil(6 / columnCount) - 1) * 92 + 76;
+    const lastRowTop = layout.facilityCardsTop
+      + (Math.ceil(6 / columnCount) - 1) * FACILITY_CONTRACT_CARD_LAYOUT.rowPitch;
+    const lastRowBottom = lastRowTop + FACILITY_CONTRACT_CARD_LAYOUT.cardHeight;
+    const lastDetailsBottom = lastRowTop
+      + FACILITY_CONTRACT_CARD_LAYOUT.detailsTopInset
+      + FACILITY_CONTRACT_CARD_LAYOUT.detailsHeight;
 
     expect(bottomAtMaximumScroll(layout.contentHeight, lastRowBottom)).toBe(MANAGEMENT_VIEWPORT_BOTTOM);
+    expect(bottomAtMaximumScroll(layout.contentHeight, lastDetailsBottom)).toBeLessThanOrEqual(
+      MANAGEMENT_VIEWPORT_BOTTOM - FACILITY_CONTRACT_CARD_LAYOUT.bottomInset,
+    );
+  });
+
+  it('contains a three-line contract detail block inside each facility card', () => {
+    expect(
+      FACILITY_CONTRACT_CARD_LAYOUT.detailsTopInset + FACILITY_CONTRACT_CARD_LAYOUT.detailsHeight,
+    ).toBeLessThanOrEqual(
+      FACILITY_CONTRACT_CARD_LAYOUT.cardHeight - FACILITY_CONTRACT_CARD_LAYOUT.bottomInset,
+    );
+    expect(FACILITY_CONTRACT_CARD_LAYOUT.rowPitch - FACILITY_CONTRACT_CARD_LAYOUT.cardHeight).toBe(16);
   });
 
   it('flows directly from equipment to contract candidates without management sections', () => {

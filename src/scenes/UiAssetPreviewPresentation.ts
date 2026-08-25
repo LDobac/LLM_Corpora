@@ -7,6 +7,10 @@ import {
   resolveFacilityTileAtlasProjection,
   type FacilityTileAtlasPackage,
 } from '../game/assets/FacilityTileAtlasPackage';
+import type {
+  FacilityBackgroundGradient,
+  FacilitySelectorIconId,
+} from '../game/domain/Facilities';
 import {
   resolveStandaloneRuntimeProjection,
   type ParsedStandaloneRuntimePackages,
@@ -49,7 +53,34 @@ export interface UiAssetPreview {
   readonly frame?: number;
   readonly state?: CharacterAnimationState;
   readonly direction?: CharacterAnimationDirection;
+  readonly facilityTheme?: FacilityCardPreviewTheme;
 }
+
+export interface FacilityCardPreviewSource {
+  readonly visualKey: string;
+  readonly selectorIcon: FacilitySelectorIconId;
+  readonly backgroundGradient: FacilityBackgroundGradient;
+}
+
+export interface FacilityCardPreviewTheme {
+  readonly gradient: FacilityBackgroundGradient;
+  readonly icon: {
+    readonly id: FacilitySelectorIconId;
+    readonly centerX: number;
+    readonly centerY: number;
+    readonly size: number;
+    readonly backdropRadius: number;
+  };
+}
+
+export const FACILITY_CARD_PREVIEW_THEME_STYLE = {
+  iconCenterInset: 15,
+  iconSize: 16,
+  iconBackdropRadius: 12,
+  iconBackdropColor: 0x0b1720,
+  iconBackdropAlpha: 0.46,
+  iconBackdropBorderAlpha: 0.24,
+} as const;
 
 export interface UiAssetPreviewLayer {
   readonly textureKey: string;
@@ -72,22 +103,34 @@ export type CharacterCardPreviewRole = 'candidate' | 'researcher-assigned' | 're
 
 export function createFacilityCardPreview(
   runtimePackages: UiAssetPreviewPackages,
-  visualKey: string,
+  source: FacilityCardPreviewSource,
   resolution: RuntimeAssetResolution,
   bounds: UiAssetPreviewBounds,
 ): UiAssetPreview | null {
   const runtimePackage = runtimePackages.facilityTiles;
-  if (runtimePackage === null || runtimePackage.atlasesByVisualKey[visualKey as keyof typeof runtimePackage.atlasesByVisualKey] === undefined) return null;
-  const projection = resolveFacilityTileAtlasProjection(runtimePackage, visualKey, resolution);
-  return fitRepresentations(['floor-a', 'rear-corner'].map((frame) => ({
-    textureKey: projection.representation.textureKey,
-    displayScale: projection.displayScale,
-    dimensions: [
-      runtimePackage.projection.framePixels1x[0] * projection.representation.pixelScale,
-      runtimePackage.projection.framePixels1x[1] * projection.representation.pixelScale,
-    ] as const,
-    frame,
-  })), bounds);
+  if (runtimePackage === null || runtimePackage.atlasesByVisualKey[source.visualKey as keyof typeof runtimePackage.atlasesByVisualKey] === undefined) return null;
+  const projection = resolveFacilityTileAtlasProjection(runtimePackage, source.visualKey, resolution);
+  return {
+    ...fitRepresentations(['floor-a', 'rear-corner'].map((frame) => ({
+      textureKey: projection.representation.textureKey,
+      displayScale: projection.displayScale,
+      dimensions: [
+        runtimePackage.projection.framePixels1x[0] * projection.representation.pixelScale,
+        runtimePackage.projection.framePixels1x[1] * projection.representation.pixelScale,
+      ] as const,
+      frame,
+    })), bounds),
+    facilityTheme: {
+      gradient: source.backgroundGradient,
+      icon: {
+        id: source.selectorIcon,
+        centerX: bounds.x + FACILITY_CARD_PREVIEW_THEME_STYLE.iconCenterInset,
+        centerY: bounds.y + FACILITY_CARD_PREVIEW_THEME_STYLE.iconCenterInset,
+        size: FACILITY_CARD_PREVIEW_THEME_STYLE.iconSize,
+        backdropRadius: FACILITY_CARD_PREVIEW_THEME_STYLE.iconBackdropRadius,
+      },
+    },
+  };
 }
 
 export function createRackCardPreview(
@@ -152,7 +195,7 @@ export function createEquipmentCardPreview(
 
   const production = runtimePackages.visualProduction;
   if (production?.placeablesByVisualKey[visualKey] !== undefined) {
-    const projection = resolvePlaceableProjection(production, visualKey, resolution);
+    const projection = resolvePlaceableProjection(production, visualKey, 'o000', resolution);
     return fitRepresentations([{
       textureKey: projection.representation.textureKey,
       displayScale: projection.displayScale,

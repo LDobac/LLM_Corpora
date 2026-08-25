@@ -23,16 +23,29 @@ describe('UI canvas input ownership integration', () => {
       .toContain('this.input.stopPropagation()');
   });
 
-  it('restores the research canvas view on reopen and uses the tutorial basic research when no view history exists', () => {
+  it('opens at the default zoom focused on the tutorial basic research and restores that view on reopen', () => {
+    const initialization = methodSource('init(data:', 'create(): void');
     const ensureResearchCanvasPan = methodSource('private ensureResearchCanvasPan', 'private beginResearchCanvasPan');
     const researchWorkspace = methodSource('private renderResearchWorkspace', 'private renderResearchInspector');
     const workspaceCloseAndReopen = methodSource('private closeWorkspaceImmediately', 'private ensureResearchCanvasPan');
 
+    expect(initialization).toContain('this.researchZoom = RESEARCH_CANVAS_ZOOM.default');
+    expect(initialization).toContain('this.researchPanInitialized = false');
     expect(ensureResearchCanvasPan).toContain('this.researchPanInitialized ? this.researchPan : null');
+    expect(ensureResearchCanvasPan).toContain('const fitZoom = getResearchCanvasFitZoom');
+    expect(ensureResearchCanvasPan).toContain('if (this.researchPanInitialized) this.researchZoom = Math.max(fitZoom, this.researchZoom)');
+    expect(ensureResearchCanvasPan).not.toContain('if (!this.researchPanInitialized) this.researchZoom = fitZoom');
     expect(ensureResearchCanvasPan).toContain('resolveResearchCanvasViewPan');
     expect(researchWorkspace).toContain('view.tutorialDefinition.basicResearchId');
     expect(workspaceCloseAndReopen).not.toContain('this.researchZoom =');
     expect(workspaceCloseAndReopen).not.toContain('this.researchPanInitialized = false');
+  });
+
+  it('uses the current full-tree fit as the research wheel zoom-out boundary', () => {
+    const wheelHandler = methodSource("this.input.on('wheel'", 'private handleRuntimeNotification');
+
+    expect(wheelHandler).toContain('getResearchCanvasFitZoom');
+    expect(wheelHandler).toContain('getResearchCanvasZoomAfterWheel(this.researchZoom, dy, minimumZoom)');
   });
 
   it('claims model canvas input from press through release', () => {

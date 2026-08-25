@@ -3,6 +3,7 @@ import {
   MAIN_MENU_EXIT_CONFIRMATION,
   PAUSE_MENU_HEADER,
   TERMINAL_STATE_HEADER,
+  createActionConfirmationChromePresentation,
   getActionConfirmationHeader,
   getCalendarOverlayHeader,
 } from './ConciseUiCopyPresentation';
@@ -24,6 +25,16 @@ describe('concise UI copy presentation', () => {
   it('uses the selected research title for a research confirmation', () => {
     expect(getActionConfirmationHeader('기초 언어 모델 연구')).toEqual({
       title: '기초 언어 모델 연구',
+    });
+  });
+
+  it('uses sale-specific chrome for a furniture sale confirmation', () => {
+    expect(createActionConfirmationChromePresentation({ kind: 'furniture-sale' })).toEqual({
+      title: '판매하시겠습니까?',
+      icon: 'cash',
+      iconTone: 'danger',
+      confirmLabel: '판매',
+      confirmTone: 'danger',
     });
   });
 

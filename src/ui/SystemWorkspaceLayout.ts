@@ -7,6 +7,20 @@ export const SYSTEM_WORKSPACE_COLUMN_GAP = 16;
 export const FACILITY_WORKSPACE_MIN_COLUMN_WIDTH = 360;
 export const CAMPAIGN_WORKSPACE_MIN_COLUMN_WIDTH = 320;
 
+export const FACILITY_CONTRACT_CARD_LAYOUT = {
+  cardHeight: 88,
+  rowPitch: 104,
+  previewLeftInset: 8,
+  previewTopInset: 14,
+  previewWidth: 76,
+  previewHeight: 60,
+  titleTopInset: 9,
+  detailsTopInset: 31,
+  detailsHeight: 48,
+  bottomInset: 8,
+  actionCenterTopInset: 44,
+} as const;
+
 const CAMPAIGN_WORKSPACE_LAYOUT = {
   maximumColumns: 2,
   activeCardHeight: 62,
@@ -145,7 +159,10 @@ export function createFacilityWorkspaceLayout(input: FacilityWorkspaceLayoutInpu
   const facilityCardsTop = cursor;
   const facilityRowCount = rows(input.facilityTemplateCount, input.columnCount);
   const facilityBottom = facilityCardsTop
-    + (facilityRowCount > 0 ? (facilityRowCount - 1) * 92 + 76 : 0);
+    + (facilityRowCount > 0
+      ? (facilityRowCount - 1) * FACILITY_CONTRACT_CARD_LAYOUT.rowPitch
+        + FACILITY_CONTRACT_CARD_LAYOUT.cardHeight
+      : 0);
 
   return {
     facilityTitle,

@@ -43,7 +43,11 @@ describe('UI sound integration', () => {
     expect(uiSceneSource).toContain("playUiSound(this, 'research-complete')");
     expect(uiSceneSource).toContain("soundCue: 'model-service-checkout'");
     expect(uiSceneSource).toMatch(
-      /crisis\.reason === 'monthly-upkeep'[\s\S]{0,180}playUiSound\(this, 'warning'\)/,
+      /crisis\.reason === 'monthly-upkeep'[\s\S]{0,180}playUiSound\(this, 'fixed-cost-warning'\)/,
     );
+  });
+
+  it('keeps the fixed-cost warning on its dedicated Minimal cue', () => {
+    expect(uiSceneSource).toContain("playUiSound(this, 'fixed-cost-warning')");
   });
 });

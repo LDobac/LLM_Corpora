@@ -15,6 +15,16 @@ const basicServer = {
   cost: 900,
 } as const;
 
+const rackScaleServer = {
+  definitionId: 'rack-scale-server',
+  label: '랙스케일 AI 시스템',
+  visualKey: 'server-rack-scale',
+  requiredU: 24,
+  capacityPerDay: 720,
+  monthlyElectricity: 1_800,
+  cost: 20_000,
+} as const;
+
 describe('server rack management presentation', () => {
   it('resolves a rack facility and placed equipment from the same display projection', () => {
     const result = requireServerRackCrossProjection(
@@ -84,6 +94,37 @@ describe('server rack management presentation', () => {
     ]);
   });
 
+  it('shows the current rack electricity discount in installed, owned, and purchase server costs', () => {
+    const result = createServerRackManagementPresentation({
+      rackItemId: 'rack-efficient',
+      racks: [{
+        itemId: 'rack-efficient',
+        definitionId: 'high-density-rack',
+        facilityId: 'office',
+        totalU: 60,
+        usedU: 4,
+        remainingU: 56,
+        monthlyElectricityDiscountPercent: 20,
+      }],
+      installed: [{
+        serverItemId: 'installed-a',
+        definitionId: 'basic-server',
+        rackItemId: 'rack-efficient',
+        startU: 1,
+      }],
+      inventory: [{ id: 'owned-a', definitionId: 'basic-server', label: '기본 서버', kind: 'server' }],
+      serverTemplates: [basicServer],
+    });
+
+    expect(result?.installedServers[0]?.monthlyElectricity).toBe(48);
+    expect(result?.ownedServers[0]?.monthlyElectricity).toBe(48);
+    expect(result?.purchaseOptions[0]?.monthlyElectricity).toBe(48);
+    expect(result?.rightListEntries.find((entry) => entry.key === 'purchase:basic-server'))
+      .toEqual(expect.objectContaining({
+        server: expect.objectContaining({ monthlyElectricity: 48 }),
+      }));
+  });
+
   it('marks only other racks with a long enough contiguous empty U range as valid move destinations', () => {
     const result = createServerRackManagementPresentation({
       rackItemId: 'rack-a',
@@ -106,6 +147,116 @@ describe('server rack management presentation', () => {
     ]);
   });
 
+  it('keeps current-rack installation and same-rack move starts inside a single physical bay', () => {
+    const emptyRack = createServerRackManagementPresentation({
+      rackItemId: 'rack-a',
+      racks: [{
+        itemId: 'rack-a',
+        definitionId: 'high-density-rack',
+        facilityId: 'office',
+        totalU: 60,
+        installationBayCapacityU: 30,
+        usedU: 0,
+        remainingU: 60,
+      }],
+      installed: [],
+      inventory: [{
+        id: 'owned-rack-scale',
+        definitionId: rackScaleServer.definitionId,
+        label: rackScaleServer.label,
+        kind: 'server',
+      }],
+      serverTemplates: [rackScaleServer],
+    });
+    const validStarts = [1, 2, 3, 4, 5, 6, 7, 31, 32, 33, 34, 35, 36, 37];
+
+    expect(emptyRack?.ownedServers[0]?.availableStartUs).toEqual(validStarts);
+    expect(emptyRack?.rightListEntries.find((entry) => entry.key === 'purchase:rack-scale-server'))
+      .toEqual(expect.objectContaining({
+        server: expect.objectContaining({ availableStartUs: validStarts }),
+      }));
+
+    const occupiedRack = createServerRackManagementPresentation({
+      rackItemId: 'rack-a',
+      racks: [{
+        itemId: 'rack-a',
+        definitionId: 'high-density-rack',
+        facilityId: 'office',
+        totalU: 60,
+        installationBayCapacityU: 30,
+        usedU: 24,
+        remainingU: 36,
+      }],
+      installed: [{
+        serverItemId: 'installed-rack-scale',
+        definitionId: rackScaleServer.definitionId,
+        rackItemId: 'rack-a',
+        startU: 1,
+      }],
+      inventory: [],
+      serverTemplates: [rackScaleServer],
+    });
+
+    expect(occupiedRack?.installedServers[0]?.availableStartUs).toEqual(validStarts.slice(1));
+  });
+
+  it('uses each destination rack bay boundary and its maximum contiguous capacity', () => {
+    const oversizedForBay = {
+      ...rackScaleServer,
+      definitionId: 'server-31u',
+      requiredU: 31,
+    } as const;
+    const result = createServerRackManagementPresentation({
+      rackItemId: 'rack-a',
+      racks: [
+        {
+          itemId: 'rack-a',
+          definitionId: 'high-density-rack',
+          facilityId: 'home',
+          totalU: 60,
+          installationBayCapacityU: 30,
+          usedU: 24,
+          remainingU: 36,
+        },
+        {
+          itemId: 'rack-b',
+          definitionId: 'high-density-rack',
+          facilityId: 'office',
+          totalU: 60,
+          installationBayCapacityU: 30,
+          usedU: 0,
+          remainingU: 60,
+        },
+      ],
+      installed: [{
+        serverItemId: 'installed-rack-scale',
+        definitionId: rackScaleServer.definitionId,
+        rackItemId: 'rack-a',
+        startU: 1,
+      }],
+      inventory: [{
+        id: 'owned-oversized',
+        definitionId: oversizedForBay.definitionId,
+        label: oversizedForBay.label,
+        kind: 'server',
+      }],
+      serverTemplates: [rackScaleServer, oversizedForBay],
+    });
+
+    expect(result?.moveDestinationsByServerItemId['installed-rack-scale']).toEqual([
+      expect.objectContaining({
+        itemId: 'rack-b',
+        enabled: true,
+        availableStartUs: [1, 2, 3, 4, 5, 6, 7, 31, 32, 33, 34, 35, 36, 37],
+      }),
+    ]);
+    expect(result?.ownedServers.find((server) => server.id === 'owned-oversized'))
+      .toEqual(expect.objectContaining({
+        canInstall: false,
+        installationStatus: 'rack-too-small',
+      }));
+  });
+
   it('keeps both section headers when the owned-server section is empty', () => {
     const result = createServerRackManagementPresentation({
       rackItemId: 'rack-a',
@@ -122,5 +273,75 @@ describe('server rack management presentation', () => {
       'section-header',
       'purchase-option',
     ]);
+  });
+
+  it('projects whether owned and purchasable servers fit the current rack', () => {
+    const result = createServerRackManagementPresentation({
+      rackItemId: 'rack-a',
+      racks: [
+        { itemId: 'rack-a', definitionId: 'compact-rack', facilityId: 'home', totalU: 6, usedU: 2, remainingU: 4 },
+      ],
+      installed: [
+        { serverItemId: 'installed-a', definitionId: 'small-server', rackItemId: 'rack-a', startU: 3 },
+      ],
+      inventory: [{ id: 'owned-a', definitionId: 'basic-server', label: '기본 서버', kind: 'server' }],
+      serverTemplates: [
+        basicServer,
+        {
+          definitionId: 'small-server',
+          label: '소형 서버',
+          visualKey: 'server-small',
+          requiredU: 2,
+          capacityPerDay: 10,
+          monthlyElectricity: 20,
+          cost: 500,
+        },
+        {
+          definitionId: 'oversized-server',
+          label: '대형 서버',
+          visualKey: 'server-oversized',
+          requiredU: 8,
+          capacityPerDay: 100,
+          monthlyElectricity: 200,
+          cost: 3_000,
+        },
+      ],
+    });
+
+    expect(result?.ownedServers).toEqual([
+      expect.objectContaining({
+        id: 'owned-a',
+        availableStartUs: [],
+        canInstall: false,
+        installationStatus: 'no-contiguous-space',
+      }),
+    ]);
+    expect(result?.rightListEntries.find((entry) => entry.key === 'purchase:small-server'))
+      .toEqual(expect.objectContaining({
+        kind: 'purchase-option',
+        server: expect.objectContaining({
+          availableStartUs: [1, 5],
+          canInstall: true,
+          installationStatus: 'installable',
+        }),
+      }));
+    expect(result?.rightListEntries.find((entry) => entry.key === 'purchase:basic-server'))
+      .toEqual(expect.objectContaining({
+        kind: 'purchase-option',
+        server: expect.objectContaining({
+          availableStartUs: [],
+          canInstall: false,
+          installationStatus: 'no-contiguous-space',
+        }),
+      }));
+    expect(result?.rightListEntries.find((entry) => entry.key === 'purchase:oversized-server'))
+      .toEqual(expect.objectContaining({
+        kind: 'purchase-option',
+        server: expect.objectContaining({
+          availableStartUs: [],
+          canInstall: false,
+          installationStatus: 'rack-too-small',
+        }),
+      }));
   });
 });

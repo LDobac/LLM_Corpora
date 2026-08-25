@@ -56,9 +56,16 @@ describe('system workspace presentation', () => {
     expectTypeOf(createFacilityLeaseLines).toEqualTypeOf<(
       monthlyRent: number,
       contractCost: number,
-    ) => readonly [string, string]>();
-    expect(createFacilityLeaseLines(10_000, 150_000)).toEqual(['월세 10,000 C', '계약 150,000 C']);
-    expect(() => createFacilityLeaseLines(0, null as never)).toThrow();
+      serverCapacityPercentBonus: number,
+    ) => readonly string[]>();
+    expect(createFacilityLeaseLines(10_000, 150_000, 30)).toEqual([
+      '월세 10,000 C',
+      '계약 150,000 C',
+      '설치 서버 처리량 +30%',
+    ]);
+    expect(createFacilityLeaseLines(250, 2_000, 0)).toEqual(['월세 250 C', '계약 2,000 C']);
+    expect(() => createFacilityLeaseLines(0, null as never, 0)).toThrow();
+    expect(() => createFacilityLeaseLines(0, 1, -1)).toThrow();
   });
 
   it('omits rank text from recruitment candidate stats while retaining research power and salary', () => {

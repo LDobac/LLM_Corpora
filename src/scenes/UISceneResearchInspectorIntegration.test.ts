@@ -59,4 +59,19 @@ describe('UI research inspector integration', () => {
     expect(inspector).not.toMatch(/(?:prerequisites|rewards)\.slice\(0,\s*3\)/);
     expect(uiSceneSource).not.toMatch(/rewards\.slice\(0,\s*3\)/);
   });
+
+  it('uses the same semantic icon badge for inspector and confirmation reward rows', () => {
+    const inspector = sourceBetween('private renderResearchInspector(', 'private renderSystemWorkspace(');
+    const confirmation = sourceBetween('private renderConfirmation(', 'private renderCustomerSocialFeed(');
+    const effectRow = sourceBetween('private renderResearchEffectRow(', 'private renderSystemWorkspace(');
+
+    expect(inspector).toContain('this.renderResearchEffectRow(detailsRoot, reward');
+    expect(confirmation).toContain('this.renderResearchEffectRow(root, reward');
+    expect(effectRow).toContain('getResearchEffectPalette(reward.kind)');
+    expect(effectRow).toContain('drawResearchEffectSymbol');
+    expect(effectRow).toContain('reward.kindLabel');
+    expect(effectRow).toContain('reward.title');
+    expect(effectRow).toContain('reward.statChanges');
+    expect(effectRow).not.toMatch(/(?:title|label)\.includes\(/);
+  });
 });

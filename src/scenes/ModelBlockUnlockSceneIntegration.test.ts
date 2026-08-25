@@ -81,4 +81,18 @@ describe('model block unlock scene integration', () => {
     expect(previewSource).toContain('page.accent.borderColor');
     expect(uiSceneSource.match(/getModelBlockGraphVisualPresentation/g)?.length).toBeGreaterThanOrEqual(4);
   });
+
+  it('renders preview titles and two-line stats inside reserved non-overlapping regions', () => {
+    const previewStart = uiSceneSource.indexOf('private renderModelBlockUnlockPreview');
+    const previewEnd = uiSceneSource.indexOf('private renderModelBlockUnlockDetails', previewStart);
+    const previewSource = uiSceneSource.slice(previewStart, previewEnd);
+
+    expect(previewSource).toContain('getModelBlockUnlockPreviewLayout(bounds, page.kind)');
+    expect(previewSource).toContain('previewLayout.title.width');
+    expect(previewSource).toContain('previewLayout.stats.width');
+    expect(previewSource).toContain('previewLayout.stats.bottom');
+    expect(previewSource).toContain('setFixedSize(previewLayout.stats.width, 0).setOrigin(0, 1)');
+    expect(previewSource).toContain('previewLayout.installationRole.width');
+    expect(previewSource.match(/maxLines: 2/g)?.length).toBe(2);
+  });
 });

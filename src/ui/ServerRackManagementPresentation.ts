@@ -1,3 +1,7 @@
+import {
+  getEffectiveServerMonthlyElectricity,
+  getServerRackInstallationBayCapacityU,
+} from '../game/domain/ServerOperations';
 import { getAvailableServerRackStartUs } from './ServerRackManagementLayout';
 
 export interface RackDisplay {
@@ -5,8 +9,10 @@ export interface RackDisplay {
   readonly definitionId: string;
   readonly facilityId: string;
   readonly totalU: number;
+  readonly installationBayCapacityU?: number;
   readonly usedU: number;
   readonly remainingU: number;
+  readonly monthlyElectricityDiscountPercent?: number;
 }
 
 export interface InstalledServerDisplay {
@@ -31,6 +37,17 @@ export interface ServerTemplateDisplay {
   readonly capacityPerDay: number;
   readonly monthlyElectricity: number;
   readonly cost: number;
+}
+
+export type ServerRackInstallationStatus =
+  | 'installable'
+  | 'rack-too-small'
+  | 'no-contiguous-space';
+
+export interface ServerRackInstallationCompatibility {
+  readonly availableStartUs: readonly number[];
+  readonly canInstall: boolean;
+  readonly installationStatus: ServerRackInstallationStatus;
 }
 
 export interface ServerRackManagementInput {
@@ -63,14 +80,11 @@ export type ServerRackManagementRightListEntry = {
 } | {
   readonly key: `owned:${string}`;
   readonly kind: 'owned-server';
-  readonly server: OwnedServerDisplay & ServerTemplateDisplay & {
-    readonly availableStartUs: readonly number[];
-    readonly canInstall: boolean;
-  };
+  readonly server: OwnedServerDisplay & ServerTemplateDisplay & ServerRackInstallationCompatibility;
 } | {
   readonly key: `purchase:${string}`;
   readonly kind: 'purchase-option';
-  readonly server: ServerTemplateDisplay;
+  readonly server: ServerTemplateDisplay & ServerRackInstallationCompatibility;
 };
 
 export function requireServerRackCrossProjection<TFacility extends ServerRackFacilityProjection>(
@@ -120,6 +134,13 @@ export function createServerRackManagementPresentation(input: ServerRackManageme
   const rack = input.racks.find((candidate) => candidate.itemId === input.rackItemId);
   if (rack === undefined) return null;
   const templateById = new Map(input.serverTemplates.map((template) => [template.definitionId, template]));
+  const projectTemplateForCurrentRack = (template: ServerTemplateDisplay): ServerTemplateDisplay => ({
+    ...template,
+    monthlyElectricity: getEffectiveServerMonthlyElectricity(
+      template.monthlyElectricity,
+      rack.monthlyElectricityDiscountPercent,
+    ),
+  });
   const installedRangesByRackItemId = new Map<string, Array<InstalledServerDisplay & { readonly requiredU: number }>>();
   for (const server of input.installed) {
     const template = getServerTemplate(templateById, server.definitionId);
@@ -130,7 +151,7 @@ export function createServerRackManagementPresentation(input: ServerRackManageme
   const installedServers = input.installed
     .filter((server) => server.rackItemId === rack.itemId)
     .map((server) => {
-      const template = getServerTemplate(templateById, server.definitionId);
+      const template = projectTemplateForCurrentRack(getServerTemplate(templateById, server.definitionId));
       return {
         ...server,
         ...template,
@@ -141,6 +162,7 @@ export function createServerRackManagementPresentation(input: ServerRackManageme
           template.requiredU,
           installedRangesByRackItemId.get(rack.itemId) ?? [],
           server.serverItemId,
+          rack.installationBayCapacityU,
         ).filter((startU) => startU !== server.startU),
       };
     });
@@ -152,27 +174,51 @@ export function createServerRackManagementPresentation(input: ServerRackManageme
           candidate.totalU,
           server.requiredU,
           installedRangesByRackItemId.get(candidate.itemId) ?? [],
+          undefined,
+          candidate.installationBayCapacityU,
         );
         return { ...candidate, enabled: availableStartUs.length > 0, availableStartUs };
       })];
   }));
   const currentRackInstalled = installedRangesByRackItemId.get(rack.itemId) ?? [];
+  const createInstallationCompatibility = (
+    template: ServerTemplateDisplay,
+  ): ServerRackInstallationCompatibility => {
+    const availableStartUs = getAvailableServerRackStartUs(
+      rack.totalU,
+      template.requiredU,
+      currentRackInstalled,
+      undefined,
+      rack.installationBayCapacityU,
+    );
+    const canInstall = availableStartUs.length > 0;
+    return {
+      availableStartUs,
+      canInstall,
+      installationStatus: canInstall
+        ? 'installable'
+        : template.requiredU > getServerRackInstallationBayCapacityU(rack)
+          ? 'rack-too-small'
+          : 'no-contiguous-space',
+    };
+  };
   const ownedServers = input.inventory
     .filter((server) => server.kind === 'server')
     .map((server) => {
-      const template = getServerTemplate(templateById, server.definitionId);
-      const availableStartUs = getAvailableServerRackStartUs(
-        rack.totalU,
-        template.requiredU,
-        currentRackInstalled,
-      );
+      const template = projectTemplateForCurrentRack(getServerTemplate(templateById, server.definitionId));
       return {
         ...template,
         ...server,
-        availableStartUs,
-        canInstall: availableStartUs.length > 0,
+        ...createInstallationCompatibility(template),
       };
     });
+  const purchaseOptions = input.serverTemplates.map(projectTemplateForCurrentRack);
+  const purchaseOptionServers = purchaseOptions.map((server) => {
+    return {
+      ...server,
+      ...createInstallationCompatibility(server),
+    };
+  });
   const rightListEntries: ServerRackManagementRightListEntry[] = [
     { key: 'section:owned', kind: 'section-header', section: 'owned' },
     ...ownedServers.map((server) => ({
@@ -181,7 +227,7 @@ export function createServerRackManagementPresentation(input: ServerRackManageme
       server,
     })),
     { key: 'section:purchase', kind: 'section-header', section: 'purchase' },
-    ...input.serverTemplates.map((server) => ({
+    ...purchaseOptionServers.map((server) => ({
       key: `purchase:${server.definitionId}` as const,
       kind: 'purchase-option' as const,
       server,
@@ -191,7 +237,7 @@ export function createServerRackManagementPresentation(input: ServerRackManageme
     rack,
     installedServers,
     ownedServers,
-    purchaseOptions: input.serverTemplates,
+    purchaseOptions,
     rightListEntries,
     moveDestinationsByServerItemId,
   } as const;

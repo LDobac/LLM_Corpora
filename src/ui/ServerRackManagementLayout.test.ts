@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SERVER_RACK_RIGHT_LIST_LAYOUT,
   createServerRackPopupChromePresentation,
   createServerRackFrontLayout,
+  createServerRackInspectorContentLayout,
   createServerRackPopupLayout,
   createServerRackRightListLayout,
   getAvailableServerRackStartUs,
   getServerRackDropCandidate,
+  getServerRackDropPreviewSlots,
+  getServerRackFrontViewport,
   getServerRackPopupOpenOverlayState,
   getServerRackListScrollOffsetAfterWheel,
   getServerRackListScrollOffsetPreservingPurchaseAnchor,
@@ -41,6 +45,26 @@ describe('server rack popup layout', () => {
     }).toEqual({ bodyTop: 166, dividerX: 680, dividerBottom: 604 });
   });
 
+  it('centers the rack front across the full left area while the inspector is hidden', () => {
+    const layout = createServerRackPopupLayout({
+      statusBarBottom: 70,
+      leftRailRight: 60,
+      socialLauncherLeft: 1204,
+      socialLauncherTop: 644,
+    });
+    const hiddenInspectorViewport = getServerRackFrontViewport(layout, false);
+    const visibleInspectorViewport = getServerRackFrontViewport(layout, true);
+    const leftAreaTop = layout.rackViewport.y;
+    const leftAreaBottom = layout.inspector.y + layout.inspector.height;
+
+    expect(hiddenInspectorViewport).toEqual({ x: 106, y: 267, width: 548, height: 260 });
+    expect(hiddenInspectorViewport.x + hiddenInspectorViewport.width / 2)
+      .toBe(layout.inspector.x + layout.inspector.width / 2);
+    expect(hiddenInspectorViewport.y + hiddenInspectorViewport.height / 2)
+      .toBe((leftAreaTop + leftAreaBottom) / 2);
+    expect(visibleInspectorViewport).toEqual(layout.rackViewport);
+  });
+
   it('closes an open SNS feed before showing the popup while keeping the launcher available', () => {
     expect(getServerRackPopupOpenOverlayState({
       socialFeedState: 'open',
@@ -71,12 +95,31 @@ describe('server rack front layout', () => {
   it('shrinks tall racks and then adds horizontal columns while preserving continuous U numbering', () => {
     const six = createServerRackFrontLayout({ totalU: 6, bounds: rackBounds });
     const thirtySix = createServerRackFrontLayout({ totalU: 36, bounds: rackBounds });
-    const sixty = createServerRackFrontLayout({ totalU: 60, bounds: rackBounds });
+    const sixty = createServerRackFrontLayout({
+      totalU: 60,
+      installationBayCapacityU: 30,
+      bounds: rackBounds,
+    });
 
     expect(thirtySix.slotHeight).toBeLessThan(six.slotHeight);
     expect(thirtySix.columns).toHaveLength(1);
-    expect(sixty.columns.length).toBeGreaterThan(1);
-    expect(sixty.columns[1]?.startU).toBe((sixty.columns[0]?.endU ?? 0) + 1);
+    expect(sixty.columns).toEqual([
+      expect.objectContaining({ index: 0, startU: 1, endU: 30 }),
+      expect.objectContaining({ index: 1, startU: 31, endU: 60 }),
+    ]);
+    expect(sixty.rowsPerColumn).toBe(30);
+  });
+
+  it('uses one physical installation bay by default regardless of viewport height', () => {
+    const layout = createServerRackFrontLayout({
+      totalU: 36,
+      bounds: { ...rackBounds, height: 80 },
+    });
+
+    expect(layout.installationBayCapacityU).toBe(36);
+    expect(layout.columns).toEqual([
+      expect.objectContaining({ startU: 1, endU: 36 }),
+    ]);
   });
 
   it('keeps a small rack visually substantial before larger racks begin shrinking', () => {
@@ -95,25 +138,30 @@ describe('server rack front layout', () => {
 
     expect(layout.slots.filter((slot) => slot.serverItemId === 'server-a').map((slot) => slot.u))
       .toEqual([3, 4, 5, 6]);
-    expect(layout.servers[0]?.fragments).toHaveLength(1);
-    expect(layout.servers[0]?.fragments[0]?.height).toBeCloseTo(layout.slotHeight * 4);
+    expect(layout.servers[0]?.body).toEqual(expect.objectContaining({
+      columnIndex: 0,
+      startU: 3,
+      endU: 6,
+      height: expect.closeTo(layout.slotHeight * 4),
+    }));
+    expect(layout.servers[0]).not.toHaveProperty('fragments');
   });
 
-  it('splits only the drawing fragment when a continuous U range crosses a visual column', () => {
-    const base = createServerRackFrontLayout({ totalU: 60, bounds: rackBounds });
-    const columnEnd = base.columns[0]!.endU;
-    const layout = createServerRackFrontLayout({
+  it('rejects an installed server that crosses a physical installation-bay boundary', () => {
+    expect(() => createServerRackFrontLayout({
       totalU: 60,
+      installationBayCapacityU: 30,
       bounds: rackBounds,
-      installedServers: [{ serverItemId: 'server-a', startU: columnEnd, requiredU: 2 }],
-    });
-
-    expect(layout.servers[0]?.occupiedUs).toEqual([columnEnd, columnEnd + 1]);
-    expect(layout.servers[0]?.fragments).toHaveLength(2);
+      installedServers: [{ serverItemId: 'server-a', startU: 19, requiredU: 24 }],
+    })).toThrow("Invalid installed server 'server-a' rack range: crosses-installation-bay.");
   });
 
   it('maps a pointer inside a slot to its one-based startU and rejects column gaps', () => {
-    const layout = createServerRackFrontLayout({ totalU: 60, bounds: rackBounds });
+    const layout = createServerRackFrontLayout({
+      totalU: 60,
+      installationBayCapacityU: 30,
+      bounds: rackBounds,
+    });
     const slot = layout.slots.find((candidate) => candidate.u === 42)!;
     const first = layout.columns[0]!;
     const second = layout.columns[1]!;
@@ -156,6 +204,26 @@ describe('server rack placement validation', () => {
     expect(getAvailableServerRackStartUs(12, 3, installed)).toEqual([6]);
   });
 
+  it('enumerates starts only within each physical installation bay', () => {
+    expect(getAvailableServerRackStartUs(60, 24, [], undefined, 30)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+      31, 32, 33, 34, 35, 36, 37,
+    ]);
+    expect(validateServerRackPlacement({
+      totalU: 60,
+      installationBayCapacityU: 30,
+      startU: 19,
+      requiredU: 24,
+      installedServers: [],
+    })).toEqual({
+      valid: false,
+      reason: 'crosses-installation-bay',
+      startU: 19,
+      endU: 42,
+      conflictingServerItemIds: [],
+    });
+  });
+
   it('returns an invalid drop candidate without losing the pointer-derived startU', () => {
     const layout = createServerRackFrontLayout({ totalU: 12, bounds: rackBounds });
     const slot = layout.slots.find((candidate) => candidate.u === 4)!;
@@ -193,6 +261,31 @@ describe('server rack placement validation', () => {
       conflictingServerItemIds: [],
     });
   });
+
+  it('rejects a drop candidate that would split one server across installation bays', () => {
+    const layout = createServerRackFrontLayout({
+      totalU: 60,
+      installationBayCapacityU: 30,
+      bounds: rackBounds,
+    });
+    const slot = layout.slots.find((candidate) => candidate.u === 19)!;
+
+    const candidate = getServerRackDropCandidate({
+      layout,
+      point: { x: slot.x + 1, y: slot.y + 1 },
+      requiredU: 24,
+      installedServers: [],
+    });
+
+    expect(candidate).toEqual({
+      valid: false,
+      reason: 'crosses-installation-bay',
+      startU: 19,
+      endU: 42,
+      conflictingServerItemIds: [],
+    });
+    expect(getServerRackDropPreviewSlots(layout, candidate)).toEqual([]);
+  });
 });
 
 describe('server rack unified right list layout', () => {
@@ -212,6 +305,11 @@ describe('server rack unified right list layout', () => {
   }
 
   const viewport = { x: 640, y: 150, width: 320, height: 280 } as const;
+
+  it('keeps labeled metric cards compact without a compatibility row', () => {
+    expect(SERVER_RACK_RIGHT_LIST_LAYOUT.cardHeight).toBe(60);
+    expect(SERVER_RACK_RIGHT_LIST_LAYOUT.wheelStep).toBe(68);
+  });
 
   it('keeps one clipped list, clamps scrolling, and places its thumb at the bounded offset', () => {
     const top = createServerRackRightListLayout({ viewport, entries: entries(3), requestedScrollOffset: -100 });
@@ -260,6 +358,26 @@ describe('server rack unified right list layout', () => {
 });
 
 describe('server rack inspector chrome', () => {
+  it('reserves non-overlapping title, metric, preview, and action regions', () => {
+    const bounds = { x: 94, y: 472, width: 572, height: 126 } as const;
+    const layout = createServerRackInspectorContentLayout(bounds);
+
+    expect(layout).toEqual({
+      preview: { x: 106, y: 485, width: 76, height: 72 },
+      title: { x: 198, y: 490, width: 452, height: 16 },
+      metrics: { x: 198, y: 516, width: 452, height: 24 },
+      actions: {
+        remove: { x: 474, y: 560, width: 72, height: 30 },
+        sell: { x: 556, y: 560, width: 72, height: 30 },
+      },
+    });
+    expect(layout.metrics.y + layout.metrics.height).toBeLessThan(layout.actions.remove.y);
+    expect(layout.preview.y + layout.preview.height).toBeLessThan(layout.actions.remove.y);
+    expect(layout.actions.remove.x + layout.actions.remove.width).toBeLessThan(layout.actions.sell.x);
+    expect(layout.actions.sell.x + layout.actions.sell.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    expect(layout.actions.sell.y + layout.actions.sell.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+  });
+
   it('shows only the popup title without a capacity subtitle', () => {
     expect(createServerRackPopupChromePresentation({
       title: '서버 설치',

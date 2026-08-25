@@ -1,3 +1,9 @@
+import {
+  getServerRackInstallationBayCapacityU,
+  isServerRackUIntervalWithinSingleInstallationBay,
+  type ServerRackDefinition,
+} from '../game/domain/ServerOperations';
+
 export interface ServerRackRectangle {
   readonly x: number;
   readonly y: number;
@@ -18,9 +24,7 @@ export interface ServerRackInstalledRange {
 
 export const SERVER_RACK_FRONT_LAYOUT = {
   maximumSlotHeight: 44,
-  minimumSlotHeightBeforeWrapping: 8,
   maximumColumnWidth: 220,
-  minimumColumnWidthBeforeScaling: 72,
   columnGap: 8,
 } as const;
 
@@ -36,7 +40,7 @@ export const SERVER_RACK_RIGHT_LIST_LAYOUT = {
   scrollbarInset: 2,
   scrollbarContentGap: 10,
   minimumThumbHeight: 32,
-  wheelStep: 72,
+  wheelStep: 68,
 } as const;
 
 const SERVER_RACK_POPUP_LAYOUT_METRICS = {
@@ -58,6 +62,24 @@ const SERVER_RACK_POPUP_LAYOUT_METRICS = {
   rightListBottomInset: 36,
 } as const;
 
+const SERVER_RACK_INSPECTOR_CONTENT_METRICS = {
+  previewLeftInset: 12,
+  previewTopInset: 13,
+  previewWidth: 76,
+  previewHeight: 72,
+  contentLeftInset: 104,
+  contentRightInset: 16,
+  titleTopInset: 18,
+  titleHeight: 16,
+  metricsTopInset: 44,
+  metricsHeight: 24,
+  actionRightInset: 38,
+  actionBottomInset: 8,
+  actionWidth: 72,
+  actionHeight: 30,
+  actionGap: 10,
+} as const;
+
 export interface ServerRackPopupLayout {
   readonly panel: ServerRackRectangle;
   readonly rackViewport: ServerRackRectangle;
@@ -66,6 +88,16 @@ export interface ServerRackPopupLayout {
   readonly dividerX: number;
   readonly dividerBottom: number;
   readonly bodyTop: number;
+}
+
+export interface ServerRackInspectorContentLayout {
+  readonly preview: ServerRackRectangle;
+  readonly title: ServerRackRectangle;
+  readonly metrics: ServerRackRectangle;
+  readonly actions: {
+    readonly remove: ServerRackRectangle;
+    readonly sell: ServerRackRectangle;
+  };
 }
 
 export function createServerRackPopupLayout(input: {
@@ -125,6 +157,67 @@ export function createServerRackPopupLayout(input: {
   };
 }
 
+export function createServerRackInspectorContentLayout(
+  bounds: ServerRackRectangle,
+): ServerRackInspectorContentLayout {
+  assertRectangle(bounds, 'server rack inspector bounds');
+  const metrics = SERVER_RACK_INSPECTOR_CONTENT_METRICS;
+  const contentWidth = bounds.width - metrics.contentLeftInset - metrics.contentRightInset;
+  const sell = {
+    x: bounds.x + bounds.width - metrics.actionRightInset - metrics.actionWidth,
+    y: bounds.y + bounds.height - metrics.actionBottomInset - metrics.actionHeight,
+    width: metrics.actionWidth,
+    height: metrics.actionHeight,
+  };
+  const remove = {
+    ...sell,
+    x: sell.x - metrics.actionGap - metrics.actionWidth,
+  };
+  const layout = {
+    preview: {
+      x: bounds.x + metrics.previewLeftInset,
+      y: bounds.y + metrics.previewTopInset,
+      width: metrics.previewWidth,
+      height: metrics.previewHeight,
+    },
+    title: {
+      x: bounds.x + metrics.contentLeftInset,
+      y: bounds.y + metrics.titleTopInset,
+      width: contentWidth,
+      height: metrics.titleHeight,
+    },
+    metrics: {
+      x: bounds.x + metrics.contentLeftInset,
+      y: bounds.y + metrics.metricsTopInset,
+      width: contentWidth,
+      height: metrics.metricsHeight,
+    },
+    actions: { remove, sell },
+  } satisfies ServerRackInspectorContentLayout;
+
+  assertRectangle(layout.preview, 'server rack inspector preview');
+  assertRectangle(layout.title, 'server rack inspector title');
+  assertRectangle(layout.metrics, 'server rack inspector metrics');
+  assertRectangle(layout.actions.remove, 'server rack inspector remove action');
+  assertRectangle(layout.actions.sell, 'server rack inspector sell action');
+  return layout;
+}
+
+export function getServerRackFrontViewport(
+  layout: Pick<ServerRackPopupLayout, 'rackViewport' | 'inspector'>,
+  inspectorVisible: boolean,
+): ServerRackRectangle {
+  if (inspectorVisible) return layout.rackViewport;
+
+  const leftAreaBottom = layout.inspector.y + layout.inspector.height;
+  return {
+    ...layout.rackViewport,
+    x: layout.inspector.x + (layout.inspector.width - layout.rackViewport.width) / 2,
+    y: layout.rackViewport.y
+      + (leftAreaBottom - layout.rackViewport.y - layout.rackViewport.height) / 2,
+  };
+}
+
 export function getServerRackPopupOpenOverlayState(_input: {
   readonly socialFeedState: 'closed' | 'open';
   readonly socialFeedScrollOffset: number;
@@ -174,7 +267,7 @@ export interface ServerRackColumnLayout extends ServerRackRectangle {
   readonly endU: number;
 }
 
-export interface ServerRackServerFragmentLayout extends ServerRackRectangle {
+export interface ServerRackServerBodyLayout extends ServerRackRectangle {
   readonly columnIndex: number;
   readonly startU: number;
   readonly endU: number;
@@ -186,13 +279,14 @@ export interface ServerRackServerLayout {
   readonly endU: number;
   readonly requiredU: number;
   readonly occupiedUs: readonly number[];
-  readonly fragments: readonly ServerRackServerFragmentLayout[];
+  readonly body: ServerRackServerBodyLayout;
 }
 
 export interface ServerRackFrontLayout {
   readonly bounds: ServerRackRectangle;
   readonly rackBounds: ServerRackRectangle;
   readonly totalU: number;
+  readonly installationBayCapacityU: number;
   readonly slotHeight: number;
   readonly rowsPerColumn: number;
   readonly columns: readonly ServerRackColumnLayout[];
@@ -202,6 +296,7 @@ export interface ServerRackFrontLayout {
 
 export interface CreateServerRackFrontLayoutInput {
   readonly totalU: number;
+  readonly installationBayCapacityU?: number;
   readonly bounds: ServerRackRectangle;
   readonly installedServers?: readonly ServerRackInstalledRange[];
 }
@@ -210,25 +305,22 @@ export function createServerRackFrontLayout(input: CreateServerRackFrontLayoutIn
   assertPositiveInteger(input.totalU, 'rack totalU');
   assertRectangle(input.bounds, 'rack layout bounds');
 
-  const maximumRowsBeforeWrapping = Math.max(
-    1,
-    Math.floor(input.bounds.height / SERVER_RACK_FRONT_LAYOUT.minimumSlotHeightBeforeWrapping),
-  );
-  const columnsNeededBeforeScaling = Math.ceil(input.totalU / maximumRowsBeforeWrapping);
-  const maximumColumnsBeforeHorizontalScaling = Math.max(1, Math.floor(
-    (input.bounds.width + SERVER_RACK_FRONT_LAYOUT.columnGap)
-      / (SERVER_RACK_FRONT_LAYOUT.minimumColumnWidthBeforeScaling + SERVER_RACK_FRONT_LAYOUT.columnGap),
-  ));
-  const columnCount = Math.max(1, Math.min(columnsNeededBeforeScaling, maximumColumnsBeforeHorizontalScaling));
-  const rowsPerColumn = Math.ceil(input.totalU / columnCount);
+  const rackDefinition = createLayoutRackDefinition(input.totalU, input.installationBayCapacityU);
+  const installationBayCapacityU = getServerRackInstallationBayCapacityU(rackDefinition);
+  const columnCount = input.totalU / installationBayCapacityU;
+  const rowsPerColumn = installationBayCapacityU;
   const slotHeight = Math.min(
     SERVER_RACK_FRONT_LAYOUT.maximumSlotHeight,
     input.bounds.height / rowsPerColumn,
   );
+  const columnGap = columnCount === 1 ? 0 : Math.min(
+    SERVER_RACK_FRONT_LAYOUT.columnGap,
+    input.bounds.width / (columnCount * 2),
+  );
   const maximumRackWidth = columnCount * SERVER_RACK_FRONT_LAYOUT.maximumColumnWidth
-    + (columnCount - 1) * SERVER_RACK_FRONT_LAYOUT.columnGap;
+    + (columnCount - 1) * columnGap;
   const rackWidth = Math.min(input.bounds.width, maximumRackWidth);
-  const columnWidth = (rackWidth - (columnCount - 1) * SERVER_RACK_FRONT_LAYOUT.columnGap) / columnCount;
+  const columnWidth = (rackWidth - (columnCount - 1) * columnGap) / columnCount;
   const rackHeight = rowsPerColumn * slotHeight;
   const rackX = input.bounds.x + (input.bounds.width - rackWidth) / 2;
   const rackY = input.bounds.y + input.bounds.height - rackHeight;
@@ -241,7 +333,7 @@ export function createServerRackFrontLayout(input: CreateServerRackFrontLayoutIn
     const endU = Math.min(input.totalU, startU + rowsPerColumn - 1);
     if (startU > input.totalU) break;
     const slotCount = endU - startU + 1;
-    const x = rackX + columnIndex * (columnWidth + SERVER_RACK_FRONT_LAYOUT.columnGap);
+    const x = rackX + columnIndex * (columnWidth + columnGap);
     const columnY = rackBottom - slotCount * slotHeight;
     columns.push({
       index: columnIndex,
@@ -270,6 +362,7 @@ export function createServerRackFrontLayout(input: CreateServerRackFrontLayoutIn
   for (const installed of installedServers) {
     const validation = validateServerRackPlacement({
       totalU: input.totalU,
+      installationBayCapacityU,
       startU: installed.startU,
       requiredU: installed.requiredU,
       installedServers,
@@ -303,7 +396,7 @@ export function createServerRackFrontLayout(input: CreateServerRackFrontLayoutIn
       endU,
       requiredU: installed.requiredU,
       occupiedUs: occupiedSlots.map((slot) => slot.u),
-      fragments: createServerFragments(occupiedSlots),
+      body: createServerBody(occupiedSlots),
     };
   });
 
@@ -311,6 +404,7 @@ export function createServerRackFrontLayout(input: CreateServerRackFrontLayoutIn
     bounds: input.bounds,
     rackBounds: { x: rackX, y: rackY, width: rackWidth, height: rackHeight },
     totalU: input.totalU,
+    installationBayCapacityU,
     slotHeight,
     rowsPerColumn,
     columns,
@@ -319,34 +413,26 @@ export function createServerRackFrontLayout(input: CreateServerRackFrontLayoutIn
   };
 }
 
-function createServerFragments(
+function createServerBody(
   slots: readonly ServerRackSlotLayout[],
-): readonly ServerRackServerFragmentLayout[] {
-  const fragments: ServerRackServerFragmentLayout[] = [];
-  for (const slot of slots) {
-    const previous = fragments[fragments.length - 1];
-    if (previous !== undefined
-      && previous.columnIndex === slot.columnIndex
-      && previous.endU + 1 === slot.u) {
-      fragments[fragments.length - 1] = {
-        ...previous,
-        y: slot.y,
-        height: previous.height + slot.height,
-        endU: slot.u,
-      };
-      continue;
-    }
-    fragments.push({
-      columnIndex: slot.columnIndex,
-      startU: slot.u,
-      endU: slot.u,
-      x: slot.x,
-      y: slot.y,
-      width: slot.width,
-      height: slot.height,
-    });
+): ServerRackServerBodyLayout {
+  const first = slots[0];
+  const last = slots[slots.length - 1];
+  if (first === undefined || last === undefined) {
+    throw new Error('A server body must occupy at least one rack U.');
   }
-  return fragments;
+  if (slots.some((slot) => slot.columnIndex !== first.columnIndex)) {
+    throw new Error('A server body cannot cross an installation-bay boundary.');
+  }
+  return {
+    columnIndex: first.columnIndex,
+    startU: first.u,
+    endU: last.u,
+    x: first.x,
+    y: last.y,
+    width: first.width,
+    height: slots.reduce((height, slot) => height + slot.height, 0),
+  };
 }
 
 export type ServerRackPlacementFailureReason =
@@ -354,6 +440,7 @@ export type ServerRackPlacementFailureReason =
   | 'invalid-start-u'
   | 'invalid-required-u'
   | 'out-of-rack'
+  | 'crosses-installation-bay'
   | 'overlap'
   | 'unchanged';
 
@@ -371,6 +458,7 @@ export type ServerRackPlacementValidation = {
 
 export interface ValidateServerRackPlacementInput {
   readonly totalU: number;
+  readonly installationBayCapacityU?: number;
   readonly startU: number;
   readonly requiredU: number;
   readonly installedServers: readonly ServerRackInstalledRange[];
@@ -385,6 +473,15 @@ export function validateServerRackPlacement(
   if (!isPositiveInteger(input.startU)) return invalidPlacement('invalid-start-u', input.startU, endU);
   if (!isPositiveInteger(input.requiredU)) return invalidPlacement('invalid-required-u', input.startU, endU);
   if (endU > input.totalU) return invalidPlacement('out-of-rack', input.startU, endU);
+  const rackDefinition = createLayoutRackDefinition(input.totalU, input.installationBayCapacityU);
+  try {
+    getServerRackInstallationBayCapacityU(rackDefinition);
+  } catch {
+    return invalidPlacement('invalid-rack-u', input.startU, endU);
+  }
+  if (!isServerRackUIntervalWithinSingleInstallationBay(rackDefinition, input.startU, endU)) {
+    return invalidPlacement('crosses-installation-bay', input.startU, endU);
+  }
 
   const conflictingServerItemIds = input.installedServers
     .filter((installed) => installed.serverItemId !== input.ignoreServerItemId)
@@ -414,6 +511,7 @@ export function getAvailableServerRackStartUs(
   requiredU: number,
   installedServers: readonly ServerRackInstalledRange[],
   ignoreServerItemId?: string,
+  installationBayCapacityU?: number,
 ): readonly number[] {
   if (!isPositiveInteger(totalU) || !isPositiveInteger(requiredU) || requiredU > totalU) return [];
   const starts: number[] = [];
@@ -424,6 +522,7 @@ export function getAvailableServerRackStartUs(
       requiredU,
       installedServers,
       ignoreServerItemId,
+      ...(installationBayCapacityU === undefined ? {} : { installationBayCapacityU }),
     }).valid) starts.push(startU);
   }
   return starts;
@@ -442,7 +541,7 @@ export function getServerRackStartUAtPoint(
 }
 
 export function getServerRackDropCandidate(input: {
-  readonly layout: Pick<ServerRackFrontLayout, 'slots' | 'totalU'>;
+  readonly layout: Pick<ServerRackFrontLayout, 'slots' | 'totalU' | 'installationBayCapacityU'>;
   readonly point: ServerRackPoint;
   readonly requiredU: number;
   readonly installedServers: readonly ServerRackInstalledRange[];
@@ -456,11 +555,21 @@ export function getServerRackDropCandidate(input: {
   }
   return validateServerRackPlacement({
     totalU: input.layout.totalU,
+    installationBayCapacityU: input.layout.installationBayCapacityU,
     startU,
     requiredU: input.requiredU,
     installedServers: input.installedServers,
     ignoreServerItemId: input.ignoreServerItemId,
   });
+}
+
+export function getServerRackDropPreviewSlots(
+  layout: Pick<ServerRackFrontLayout, 'slots'>,
+  candidate: ServerRackPlacementValidation | null,
+): readonly ServerRackSlotLayout[] {
+  if (candidate === null
+    || (candidate.valid === false && candidate.reason === 'crosses-installation-bay')) return [];
+  return layout.slots.filter((slot) => slot.u >= candidate.startU && slot.u <= candidate.endU);
 }
 
 export type ServerRackRightListEntryKind = 'section-header' | 'owned-server' | 'purchase-option';
@@ -635,6 +744,17 @@ function clampScrollOffset(offset: number, maxOffset: number): number {
 
 function rangesOverlap(firstStart: number, firstEnd: number, secondStart: number, secondEnd: number): boolean {
   return firstStart <= secondEnd && secondStart <= firstEnd;
+}
+
+function createLayoutRackDefinition(
+  totalU: number,
+  installationBayCapacityU: number | undefined,
+): ServerRackDefinition {
+  return {
+    definitionId: 'server-rack-layout',
+    totalU,
+    ...(installationBayCapacityU === undefined ? {} : { installationBayCapacityU }),
+  };
 }
 
 function assertRectangle(rectangle: ServerRackRectangle, label: string): void {
