@@ -1,4 +1,8 @@
-import type { InventoryItemKind } from '../game/domain/Facilities';
+import type {
+  FurnitureOrientation,
+  InventoryItemKind,
+  TileCoordinate,
+} from '../game/domain/Facilities';
 import type { ManagementTab } from '../ui/OverlayUiPresentation';
 
 export const FURNITURE_PLACEMENT_COMPLETED_EVENT = 'furniture-placement-completed';
@@ -11,6 +15,56 @@ export interface FurniturePlacementCompletion {
 export interface FurniturePlacementWorkspaceRestore {
   readonly completion: FurniturePlacementCompletion;
   readonly managementScroll: number;
+}
+
+export interface FurnitureMovePlacementStart {
+  readonly mode: 'move';
+  readonly itemId: string;
+  readonly definitionId: string;
+  readonly orientation: FurnitureOrientation;
+  readonly candidateOrigin: TileCoordinate;
+}
+
+export function createFurniturePlacementHoverUpdate(
+  placement: {
+    readonly mode: 'purchase' | 'move';
+    readonly candidateOrigin: TileCoordinate | null;
+  },
+  hoveredTile: TileCoordinate,
+): {
+  readonly candidateOrigin: TileCoordinate | null;
+  readonly hoveredTile: TileCoordinate;
+} | null {
+  if (placement.mode === 'purchase' && placement.candidateOrigin !== null) return null;
+  return {
+    candidateOrigin: placement.mode === 'move' ? { ...hoveredTile } : null,
+    hoveredTile: { ...hoveredTile },
+  };
+}
+
+export function createFurnitureMovePlacementStart(input: {
+  readonly itemId: string;
+  readonly definitionId: string;
+  readonly kind: InventoryItemKind;
+  readonly canMove: boolean;
+  readonly orientation: FurnitureOrientation;
+  readonly origin: TileCoordinate;
+}): FurnitureMovePlacementStart | null {
+  if ((input.kind !== 'furniture' && input.kind !== 'server-rack') || !input.canMove) return null;
+  return {
+    mode: 'move',
+    itemId: input.itemId,
+    definitionId: input.definitionId,
+    orientation: input.orientation,
+    candidateOrigin: { ...input.origin },
+  };
+}
+
+export function reconcileFurniturePlacementWithPlacedItems<
+  TPlacement extends { readonly mode: 'purchase' | 'move'; readonly itemId: string },
+>(placement: TPlacement | null, placedItemIds: readonly string[]): TPlacement | null {
+  if (placement === null || placement.mode === 'purchase') return placement;
+  return placedItemIds.includes(placement.itemId) ? placement : null;
 }
 
 export function createFurniturePlacementItemId(input: {

@@ -3,6 +3,7 @@ import { SCENE_KEYS } from '../game/config';
 import { UI_THEME } from '../ui/UiTheme';
 import { resolveAssetResolution, resolveRuntimeAssetFailure, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { assertSha256, assertTextSha256 } from '../game/assets/RuntimeAssetIntegrity';
+import { createTutorialAiTutorLogoPreloadPlan } from '../game/assets/TutorialAiTutorLogoPackage';
 import {
   BRIDGE_BAY_RUNTIME_BOOTSTRAP,
   createBridgeBayPreloadPlan,
@@ -176,6 +177,9 @@ export class BootScene extends Phaser.Scene {
         this.load.binary(image.binaryKey, image.url);
       }
     }
+    const tutorialTutorLogo = createTutorialAiTutorLogoPreloadPlan(this.resolution);
+    this.load.image(tutorialTutorLogo.key, tutorialTutorLogo.url);
+    this.load.binary(tutorialTutorLogo.binaryKey, tutorialTutorLogo.url);
     const cachedManifest = this.cache.text.get(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY) as string | undefined;
     if (cachedManifest !== undefined) {
       this.queueVisualProductionAssets(cachedManifest);
@@ -389,6 +393,7 @@ export class BootScene extends Phaser.Scene {
       const characterThumbnails = await this.validateCharacterThumbnailPackage();
       const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
       const monitorMeta = await this.validateMonitorMetaPackage();
+      await this.validateTutorialAiTutorLogo();
       this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
       this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
       this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
@@ -794,6 +799,16 @@ export class BootScene extends Phaser.Scene {
       return [source.width, source.height];
     });
     return runtimePackage;
+  }
+
+  private async validateTutorialAiTutorLogo(): Promise<void> {
+    const image = createTutorialAiTutorLogoPreloadPlan(this.resolution);
+    await this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key);
+    if (!this.textures.exists(image.key)) throw new Error(`Missing tutorial AI tutor logo texture '${image.key}'.`);
+    const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
+    if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) {
+      throw new Error(`${image.key} dimensions do not match the tutorial AI tutor logo package.`);
+    }
   }
 
   private async assertRequiredBinarySha256(binaryKey: string, sha256: string, label: string): Promise<void> {

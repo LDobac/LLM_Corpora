@@ -73,7 +73,7 @@ describe('S2 engine shadow contract', () => {
       contract: { centerPixels1x: [128, 160], radiusPixels1x: [54, 7], softRadiusPixels1x: 3, alpha: 0.19 },
     },
     {
-      name: 'expansion rack', supportCenterX: 129.5, supportBottomY: 156,
+      name: 'expansion rack', supportCenterX: 138, supportBottomY: 156,
       contract: { centerPixels1x: [129, 171.772703], radiusPixels1x: [64, 7.04], softRadiusPixels1x: 3, alpha: 0.19 },
     },
     {

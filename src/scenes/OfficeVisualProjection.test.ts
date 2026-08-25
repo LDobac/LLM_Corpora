@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CHARACTER_VISUAL_STATES,
   FIRST_PASS_RESEARCH_SEAT_ACTOR_CONFIG,
+  SERVER_FACEPLATE_APPEARANCES,
+  SERVER_FACEPLATE_VISUAL_KEYS,
+  SERVER_RACK_FRONT_PROJECTION_CONFIG,
   createAmbientOfficeProjection,
   createApprovedResearchSeatComposition,
   createAssignedResearchSeatActorProjections,
@@ -12,8 +15,11 @@ import {
   createProductionPlaceableProjection,
   createFounderWorkstationActorProjection,
   createResearchSeatActorPresentation,
+  createServerFaceplatePresentation,
   createServerModuleProjections,
+  createServerRackFrontBandPresentation,
   findSafeFootprintOrigin,
+  resolveServerFaceplateAppearance,
 } from './OfficeVisualProjection';
 
 const rectangularTiles = (width: number, height: number) => Array.from(
@@ -281,5 +287,100 @@ describe('office visual projection', () => {
 
     expect(project(6).offsetY).toBe(0);
     expect(project(12).offsetY).toBe(6);
+  });
+
+  it('mirrors installed-server projections with an o090 rack front', () => {
+    const [projection] = createServerModuleProjections({
+      placedItems: [{
+        itemId: 'rack',
+        visualKey: 'basic-rack',
+        origin: { x: 2, y: 1 },
+        footprint: { width: 1, height: 2 },
+        orientation: 'o090',
+      }],
+      racks: [{ itemId: 'rack', totalU: 12 }],
+      serverTemplates: [{ definitionId: 'efficient-server', visualKey: 'efficient-server-art', requiredU: 2 }],
+      installedServers: [{ serverItemId: 'server', rackItemId: 'rack', definitionId: 'efficient-server', startU: 1 }],
+    });
+
+    expect(projection).toMatchObject({
+      rackOrientation: 'o090',
+      offsetX: -4,
+    });
+  });
+
+  it('keeps dense-rack faceplates proportional to a single 60U mount axis without overlaps', () => {
+    const project = (startU: number, requiredU: number) => createServerFaceplatePresentation({
+      visualKey: 'compute-server-v3',
+      startU,
+      requiredU,
+      totalU: 60,
+    });
+    const twoU = project(1, 2);
+    const fourU = project(3, 4);
+    const twentyFourU = project(7, 24);
+    const topTwentyFourU = project(37, 24);
+
+    expect(twoU.mountBand.height).toBeCloseTo(2.4);
+    expect(fourU.mountBand.height).toBeCloseTo(4.8);
+    expect(twentyFourU.mountBand.height).toBeCloseTo(28.8);
+    expect(twoU.faceplate.height).toBeCloseTo(
+      2.4 - SERVER_RACK_FRONT_PROJECTION_CONFIG.faceplateVerticalGap1x,
+    );
+    expect(fourU.faceplate.height).toBeCloseTo(
+      4.8 - SERVER_RACK_FRONT_PROJECTION_CONFIG.faceplateVerticalGap1x,
+    );
+    expect(twentyFourU.faceplate.height).toBeCloseTo(
+      28.8 - SERVER_RACK_FRONT_PROJECTION_CONFIG.faceplateVerticalGap1x,
+    );
+
+    expect(twoU.mountBand.bottomY).toBe(SERVER_RACK_FRONT_PROJECTION_CONFIG.bottomEdgeOffsetY1x);
+    expect(topTwentyFourU.mountBand.topY).toBe(SERVER_RACK_FRONT_PROJECTION_CONFIG.topEdgeOffsetY1x);
+    expect(twoU.faceplate.topY).toBeGreaterThan(fourU.faceplate.bottomY);
+    expect(fourU.faceplate.topY).toBeGreaterThan(twentyFourU.faceplate.bottomY);
+  });
+
+  it('keeps the neutral rack-front backplate, rails, and modules in fixed logical 1x coordinates', () => {
+    const band = createServerRackFrontBandPresentation();
+    const module = createServerFaceplatePresentation({
+      visualKey: 'efficient-server',
+      startU: 1,
+      requiredU: 2,
+      totalU: 60,
+    });
+
+    expect(band).toEqual({
+      backplate: { x: -13, y: -60, width: 34, height: 72 },
+      leftRail: { x: -13, y: -60, width: 2, height: 72 },
+      rightRail: { x: 19, y: -60, width: 2, height: 72 },
+    });
+    expect(module).toEqual(expect.objectContaining({
+      centerY: 10.8,
+      mountBand: { x: -10, topY: 9.6, bottomY: 12, width: 28, height: 2.4 },
+      faceplate: { x: -10, topY: 9.8, bottomY: 11.8, width: 28, height: 2 },
+    }));
+  });
+
+  it('resolves a centralized warning-free appearance for every current server visualKey', () => {
+    const expectedPlateAndAccent = {
+      'efficient-server': [0x496f7c, 0x78c6b3],
+      'basic-server': [0x596b78, 0x9aa9b4],
+      'compute-server': [0x3f6385, 0x70b5e8],
+      'efficient-server-v2': [0x3f747a, 0x62c8b2],
+      'efficient-server-v3': [0x306c70, 0x50d5b5],
+      'balanced-server-v2': [0x625f82, 0xa7a0e6],
+      'balanced-server-v3': [0x514f7c, 0x918ce8],
+      'compute-server-v2': [0x365b86, 0x59a6dd],
+      'compute-server-v3': [0x2f537f, 0x4b9fe0],
+    } as const;
+
+    expect(SERVER_FACEPLATE_VISUAL_KEYS).toEqual(Object.keys(expectedPlateAndAccent));
+    expect(Object.keys(SERVER_FACEPLATE_APPEARANCES)).toEqual(SERVER_FACEPLATE_VISUAL_KEYS);
+    for (const visualKey of SERVER_FACEPLATE_VISUAL_KEYS) {
+      const appearance = resolveServerFaceplateAppearance(visualKey);
+      expect([appearance.plateColor, appearance.accentColor]).toEqual(expectedPlateAndAccent[visualKey]);
+      expect(appearance).toBe(SERVER_FACEPLATE_APPEARANCES[visualKey]);
+    }
+    expect(() => resolveServerFaceplateAppearance('unknown-server')).toThrow(/appearance.*unknown-server/i);
   });
 });

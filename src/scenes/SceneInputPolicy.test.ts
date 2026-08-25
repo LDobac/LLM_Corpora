@@ -15,15 +15,15 @@ import {
 } from './SceneInputPolicy';
 
 describe('scene input priority', () => {
-  it('routes one matching secondary-button press to furniture context without triggering primary selection', () => {
+  it('routes one matching secondary-button press to furniture rearrangement without triggering primary selection', () => {
     type Pointer = { readonly id: number; readonly downTime: number; readonly button: number; readonly wasCanceled: boolean };
     const handlers = new Map<string, (pointer: Pointer) => void>();
     const primary: Pointer[] = [];
-    const context: Pointer[] = [];
+    const rearrangement: Pointer[] = [];
     bindOfficeObjectInput(
       { on: (event, handler) => { handlers.set(event, handler); } },
       (pointer) => primary.push(pointer),
-      (pointer) => context.push(pointer),
+      (pointer) => rearrangement.push(pointer),
     );
 
     const secondary = { id: 0, downTime: 100, button: 2, wasCanceled: false } as const;
@@ -31,7 +31,7 @@ describe('scene input priority', () => {
     handlers.get('pointerup')?.(secondary);
     handlers.get('pointerup')?.(secondary);
 
-    expect(context).toEqual([secondary]);
+    expect(rearrangement).toEqual([secondary]);
     expect(primary).toEqual([]);
   });
 
@@ -39,11 +39,11 @@ describe('scene input priority', () => {
     type Pointer = { readonly id: number; readonly downTime: number; readonly button: number; readonly wasCanceled: boolean };
     const handlers = new Map<string, (pointer: Pointer) => void>();
     const primary: Pointer[] = [];
-    const context: Pointer[] = [];
+    const rearrangement: Pointer[] = [];
     bindOfficeObjectInput(
       { on: (event, handler) => { handlers.set(event, handler); } },
       (pointer) => primary.push(pointer),
-      (pointer) => context.push(pointer),
+      (pointer) => rearrangement.push(pointer),
     );
 
     handlers.get('pointerdown')?.({ id: 1, downTime: 200, button: 2, wasCanceled: false });
@@ -53,7 +53,7 @@ describe('scene input priority', () => {
     const left = { id: 1, downTime: 203, button: 0, wasCanceled: false } as const;
     handlers.get('pointerup')?.(left);
 
-    expect(context).toEqual([]);
+    expect(rearrangement).toEqual([]);
     expect(primary).toEqual([left]);
   });
 

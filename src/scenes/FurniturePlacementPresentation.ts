@@ -22,11 +22,10 @@ export const FURNITURE_PLACEMENT_CONTROL_LAYOUT = Object.freeze({
   borderColor: 0xd8e1e8,
 });
 
-export type FurniturePlacementAction = 'rotate' | 'cancel' | 'confirm';
-export type FurnitureContextAction = 'rotate' | 'sell' | 'move';
+export type FurniturePlacementAction = 'rotate' | 'cancel' | 'confirm' | 'sell';
 
-export interface FurnitureContextActionPresentation {
-  readonly action: FurnitureContextAction;
+export interface FurniturePlacementActionPresentation {
+  readonly action: FurniturePlacementAction;
   readonly enabled: boolean;
 }
 
@@ -34,12 +33,7 @@ export const FURNITURE_PLACEMENT_ACTION_COLORS: Readonly<Record<FurniturePlaceme
   rotate: 0x3b82f6,
   cancel: 0xdc3545,
   confirm: 0x2f9f68,
-});
-
-export const FURNITURE_CONTEXT_ACTION_COLORS: Readonly<Record<FurnitureContextAction, number>> = Object.freeze({
-  rotate: FURNITURE_PLACEMENT_ACTION_COLORS.rotate,
-  sell: FURNITURE_PLACEMENT_ACTION_COLORS.cancel,
-  move: FURNITURE_PLACEMENT_ACTION_COLORS.confirm,
+  sell: 0xdc3545,
 });
 
 export function getFurniturePreviewVisibleTop(input: {
@@ -54,24 +48,11 @@ export function createFurniturePlacementControlLayout(input: {
   readonly centerX: number;
   readonly furnitureTop: number;
   readonly worldToScreenScale: number;
-  readonly actions: readonly FurniturePlacementAction[];
+  readonly actions: readonly FurniturePlacementActionPresentation[];
 }) {
   return createFurnitureControlLayout({
     ...input,
-    actions: input.actions.map((action) => ({ action, enabled: true })),
     colors: FURNITURE_PLACEMENT_ACTION_COLORS,
-  });
-}
-
-export function createFurnitureContextControlLayout(input: {
-  readonly centerX: number;
-  readonly furnitureTop: number;
-  readonly worldToScreenScale: number;
-  readonly actions: readonly FurnitureContextActionPresentation[];
-}) {
-  return createFurnitureControlLayout({
-    ...input,
-    colors: FURNITURE_CONTEXT_ACTION_COLORS,
   });
 }
 
@@ -102,51 +83,53 @@ function createFurnitureControlLayout<TAction extends string>(input: {
   };
 }
 
-export function createFurnitureContextPresentation(input: {
-  readonly kind: InventoryItemKind;
-  readonly canMove: boolean;
-  readonly canSell: boolean;
-  readonly canRotate: boolean;
-  readonly sellBlocked: boolean;
-}): { readonly actions: readonly FurnitureContextActionPresentation[] } | null {
-  if (input.kind !== 'furniture' || !input.canMove) return null;
-  return {
-    actions: [
-      { action: 'rotate', enabled: input.canRotate },
-      { action: 'sell', enabled: input.canSell && !input.sellBlocked },
-      { action: 'move', enabled: input.canMove },
-    ],
-  };
-}
-
 export function placementClickBehavior(input: {
   readonly mode: 'purchase' | 'move';
   readonly itemKind: InventoryItemKind;
 }): 'select-candidate' | 'commit' {
-  return input.itemKind === 'furniture' || input.itemKind === 'server-rack' ? 'select-candidate' : 'commit';
+  return input.mode === 'purchase'
+    && (input.itemKind === 'furniture' || input.itemKind === 'server-rack')
+    ? 'select-candidate'
+    : 'commit';
 }
 
 export function createFurniturePlacementPresentation(input: {
+  readonly mode: 'purchase' | 'move';
+  readonly itemKind: InventoryItemKind;
   readonly origin: TileCoordinate;
   readonly validOrigins: readonly TileCoordinate[];
   readonly candidateSelected: boolean;
   readonly canRotate: boolean;
+  readonly canSell: boolean;
+  readonly sellBlocked: boolean;
 }): {
   readonly canPlace: boolean;
   readonly tint: number;
   readonly overlayFill: number;
   readonly overlayStroke: number;
-  readonly actions: readonly FurniturePlacementAction[];
+  readonly actions: readonly FurniturePlacementActionPresentation[];
 } {
   const canPlace = input.validOrigins.some((origin) => origin.x === input.origin.x && origin.y === input.origin.y);
   const colors = canPlace ? FURNITURE_PLACEMENT_COLORS.valid : FURNITURE_PLACEMENT_COLORS.invalid;
+  let actions: readonly FurniturePlacementActionPresentation[] = [];
+  if (input.candidateSelected) {
+    actions = input.mode === 'move'
+      && (input.itemKind === 'furniture' || input.itemKind === 'server-rack')
+      ? [
+          { action: 'rotate', enabled: input.canRotate },
+          { action: 'cancel', enabled: true },
+          { action: 'confirm', enabled: canPlace },
+          { action: 'sell', enabled: input.canSell && !input.sellBlocked },
+        ]
+      : [
+          ...(input.canRotate ? [{ action: 'rotate' as const, enabled: true }] : []),
+          { action: 'cancel', enabled: true },
+          ...(canPlace ? [{ action: 'confirm' as const, enabled: true }] : []),
+        ];
+  }
   return {
     canPlace,
     ...colors,
-    actions: input.candidateSelected
-      ? canPlace
-        ? input.canRotate ? ['rotate', 'cancel', 'confirm'] : ['cancel', 'confirm']
-        : input.canRotate ? ['rotate', 'cancel'] : ['cancel']
-      : [],
+    actions,
   };
 }
