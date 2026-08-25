@@ -62,6 +62,17 @@ describe('createOfficeGameRuntime', () => {
     expectTypeOf<Extract<OfficeGameCommand, { type: 'facility/release' }>>().toEqualTypeOf<never>();
   });
 
+  it('exposes an atomic server purchase-and-install command payload', () => {
+    expectTypeOf<Extract<OfficeGameCommand, { type: 'server/purchase-and-install' }>>().toEqualTypeOf<{
+      readonly type: 'server/purchase-and-install';
+      readonly definitionId: string;
+      readonly serverItemId: string;
+      readonly rackItemId: string;
+      readonly startU: number;
+      readonly confirmed?: boolean;
+    }>();
+  });
+
   it('persists player-wide promotion tutorial progress independently from game state', async () => {
     const savedSettings: unknown[] = [];
     const runtime = createOfficeGameRuntime({
@@ -725,6 +736,97 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.dispatch({ type: 'server/install', serverItemId: 'server-1', rackItemId: 'home-compact-rack', startU: 1 })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().server.installed).toContainEqual(expect.objectContaining({ serverItemId: 'server-1', startU: 1 }));
     expect(runtime.getDisplayModel().server.totalCapacityPerDay).toBe(35);
+  });
+
+  it('purchases and installs a server through one runtime command without leaving it in inventory', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: { ...initial, cash: createCashState(5_000) },
+      random: () => 0,
+    });
+    const cost = INITIAL_FACILITY_CATALOG.costs.amountsByContentId['equipment/efficient-server']!;
+
+    expect(runtime.dispatch({
+      type: 'server/purchase-and-install',
+      definitionId: 'efficient-server',
+      serverItemId: 'server-atomic',
+      rackItemId: 'home-compact-rack',
+      startU: 3,
+    })).toEqual({ accepted: true });
+
+    expect(runtime.getDisplayModel()).toMatchObject({
+      cash: 5_000 - cost,
+      server: {
+        installed: expect.arrayContaining([expect.objectContaining({
+          serverItemId: 'server-atomic',
+          definitionId: 'efficient-server',
+          rackItemId: 'home-compact-rack',
+          startU: 3,
+        })]),
+      },
+    });
+    expect(runtime.getDisplayModel().inventory).not.toContainEqual(expect.objectContaining({ id: 'server-atomic' }));
+  });
+
+  it('keeps cash, inventory, and rack state unchanged when an atomic runtime install is rejected', () => {
+    const initial = createInitialGameState();
+    const runtime = createOfficeGameRuntime({
+      initialState: { ...initial, cash: createCashState(5_000) },
+      random: () => 0,
+    });
+    const before = runtime.getDisplayModel();
+
+    expect(runtime.dispatch({
+      type: 'server/purchase-and-install',
+      definitionId: 'efficient-server',
+      serverItemId: 'server-rejected',
+      rackItemId: 'home-compact-rack',
+      startU: 99,
+    })).toEqual({ accepted: false, reason: 'invalid-rack-u-range' });
+
+    const after = runtime.getDisplayModel();
+    expect(after.cash).toBe(before.cash);
+    expect(after.inventory).toEqual(before.inventory);
+    expect(after.server.installed).toEqual(before.server.installed);
+    expect(after.server.racks).toEqual(before.server.racks);
+  });
+
+  it('allows the atomic server command at the tutorial purchase step while preserving the old two-step path', () => {
+    const initial = createInitialGameState();
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        cash: createCashState(5_000),
+        time: { ...initial.time, speed: 0 },
+        tutorial: { status: 'active', step: 'purchase-server', resumeOnExit: true },
+        research: {
+          ...initial.research,
+          completedResearchIds: [tutorial.basicResearchId],
+        },
+      },
+      random: () => 0,
+    });
+
+    expect(runtime.dispatch({
+      type: 'server/purchase-and-install',
+      definitionId: tutorial.serverDefinitionId,
+      serverItemId: 'tutorial-server-atomic',
+      rackItemId: 'home-compact-rack',
+      startU: 1,
+    })).toEqual({ accepted: true });
+
+    expect(runtime.getDisplayModel()).toMatchObject({
+      tutorial: { status: 'active', step: 'start-next-research' },
+      server: {
+        installed: expect.arrayContaining([expect.objectContaining({
+          serverItemId: 'tutorial-server-atomic',
+          definitionId: tutorial.serverDefinitionId,
+          rackItemId: 'home-compact-rack',
+          startU: 1,
+        })]),
+      },
+    });
   });
 
   it('moves an installed server between racks and sells it directly through server commands', () => {

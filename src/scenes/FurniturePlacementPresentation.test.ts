@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FURNITURE_PLACEMENT_ACTION_COLORS,
+  FURNITURE_PLACEMENT_CONTEXT_STYLE,
   FURNITURE_PLACEMENT_CONTROL_LAYOUT,
   FURNITURE_PLACEMENT_COLORS,
   createFurniturePlacementControlLayout,
@@ -24,6 +25,14 @@ const furnitureMoveInput = {
 };
 
 describe('furniture placement confirmation presentation', () => {
+  it('dims existing world objects without fading the floor or placement preview', () => {
+    expect(FURNITURE_PLACEMENT_CONTEXT_STYLE).toEqual({
+      worldObjectAlpha: 0.38,
+      floorAlpha: 1,
+      previewAlpha: 1,
+    });
+  });
+
   it('keeps furniture and rack purchases as a candidate until explicit confirmation', () => {
     expect(placementClickBehavior({ mode: 'purchase', itemKind: 'furniture' })).toBe('select-candidate');
     expect(placementClickBehavior({ mode: 'purchase', itemKind: 'server-rack' })).toBe('select-candidate');
@@ -186,10 +195,37 @@ describe('furniture placement confirmation presentation', () => {
         { action: 'confirm', enabled: true },
       ],
     });
-    const buttonBottom = layout.centerY + FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter / 2;
+    const buttonBottom = layout.centerY + layout.buttons[0]!.radius;
 
     expect(visibleTop).toBe(370);
     expect((visibleTop - buttonBottom) * 1.5).toBeCloseTo(16);
+  });
+
+  it.each([0.36, 1, 1.65])('keeps visual controls and a 44-pixel hit target at zoom %s', (worldToScreenScale) => {
+    const layout = createFurniturePlacementControlLayout({
+      centerX: 300,
+      furnitureTop: 200,
+      worldToScreenScale,
+      actions: [
+        { action: 'cancel', enabled: true },
+        { action: 'confirm', enabled: true },
+      ],
+    });
+    const [cancel, confirm] = layout.buttons;
+
+    expect(cancel!.radius * 2 * worldToScreenScale)
+      .toBeCloseTo(FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter);
+    expect(cancel!.hitRadius * 2 * worldToScreenScale)
+      .toBeCloseTo(FURNITURE_PLACEMENT_CONTROL_LAYOUT.hitTargetDiameter);
+    expect(cancel!.iconSize * worldToScreenScale)
+      .toBeCloseTo(FURNITURE_PLACEMENT_CONTROL_LAYOUT.iconSize);
+    expect((confirm!.x - cancel!.x) * worldToScreenScale)
+      .toBeCloseTo(
+        FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter
+          + FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonGap,
+      );
+    expect((200 - (layout.centerY + cancel!.radius)) * worldToScreenScale)
+      .toBeCloseTo(FURNITURE_PLACEMENT_CONTROL_LAYOUT.gapAboveFurniture);
   });
 
   it('colors an invalid hover preview red without showing controls before a candidate is selected', () => {

@@ -85,6 +85,22 @@ describe('UI scene tutorial integration', () => {
     expect(tutorialOverlay).not.toContain("interactionTargetKey === 'world:server-rack'");
   });
 
+  it('targets the newly placed tutorial research seat instead of the whole office', () => {
+    const placementCompletion = sourceBetween(
+      'private readonly handleFurniturePlacementCompleted',
+      'private readonly handleSeatedCharacterHover',
+    );
+    const tutorialOverlay = sourceBetween(
+      'private renderTutorialOverlay(',
+      'private renderPromotionTutorialOverlay(',
+    );
+
+    expect(placementCompletion).toContain('this.tutorialResearchSeatItemId = completion.itemId');
+    expect(tutorialOverlay).toContain("if (presentation.interactionTargetKeys.includes('world:research-seat'))");
+    expect(tutorialOverlay).toContain('office.getPlacedItemLogicalScreenBounds(this.tutorialResearchSeatItemId)');
+    expect(tutorialOverlay).not.toContain("interactionTargetKey === 'world:research-seat'");
+  });
+
   it('exposes authored visible placed-item bounds instead of transparent texture bounds', () => {
     expect(officeSceneSource).toContain('getPlacedItemLogicalScreenBounds(itemId: string)');
     expect(officeSceneSource).toContain('this.placedItemVisibleWorldBounds.get(itemId)');

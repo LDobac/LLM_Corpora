@@ -8,6 +8,7 @@ import {
   capturesManagementWheel,
   canClaimOfficePointer,
   completeOfficePointerGesture,
+  createOfficeWorldInputPolicy,
   enablesOfficeObjectSelection,
   isOfficeWorldClick,
   moveOfficeCameraGesture,
@@ -90,6 +91,19 @@ describe('scene input priority', () => {
   it('gives floor tiles priority over object selection during placement', () => {
     expect(enablesOfficeObjectSelection(false)).toBe(true);
     expect(enablesOfficeObjectSelection(true)).toBe(false);
+  });
+
+  it('isolates placement input from placed objects and seated-character hover', () => {
+    expect(createOfficeWorldInputPolicy(false)).toEqual({
+      objectSelectionEnabled: true,
+      seatedCharacterHoverEnabled: true,
+      placementSurfaceEnabled: false,
+    });
+    expect(createOfficeWorldInputPolicy(true)).toEqual({
+      objectSelectionEnabled: false,
+      seatedCharacterHoverEnabled: false,
+      placementSurfaceEnabled: true,
+    });
   });
 
   it('queues placement on pointerdown after hover reconstruction', () => {

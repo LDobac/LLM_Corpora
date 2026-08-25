@@ -13,8 +13,17 @@ export const FURNITURE_PLACEMENT_COLORS = Object.freeze({
   }),
 });
 
+export const FURNITURE_PLACEMENT_CONTEXT_STYLE = Object.freeze({
+  worldObjectAlpha: 0.38,
+  floorAlpha: 1,
+  previewAlpha: 1,
+});
+
 export const FURNITURE_PLACEMENT_CONTROL_LAYOUT = Object.freeze({
+  // Logical screen pixels. createFurniturePlacementControlLayout projects them
+  // back into world units so camera zoom never shrinks the controls.
   buttonDiameter: 32,
+  hitTargetDiameter: 44,
   buttonGap: 8,
   gapAboveFurniture: 16,
   iconSize: 16,
@@ -63,10 +72,22 @@ function createFurnitureControlLayout<TAction extends string>(input: {
   readonly actions: readonly { readonly action: TAction; readonly enabled: boolean }[];
   readonly colors: Readonly<Record<TAction, number>>;
 }) {
-  const radius = FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter / 2;
-  const gapInWorldPixels = FURNITURE_PLACEMENT_CONTROL_LAYOUT.gapAboveFurniture / input.worldToScreenScale;
+  if (!Number.isFinite(input.worldToScreenScale) || input.worldToScreenScale <= 0) {
+    throw new RangeError('worldToScreenScale must be a finite positive number');
+  }
+  const worldUnitsPerScreenPixel = 1 / input.worldToScreenScale;
+  const radius = FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter
+    * worldUnitsPerScreenPixel / 2;
+  const hitRadius = FURNITURE_PLACEMENT_CONTROL_LAYOUT.hitTargetDiameter
+    * worldUnitsPerScreenPixel / 2;
+  const iconSize = FURNITURE_PLACEMENT_CONTROL_LAYOUT.iconSize * worldUnitsPerScreenPixel;
+  const gapInWorldPixels = FURNITURE_PLACEMENT_CONTROL_LAYOUT.gapAboveFurniture
+    * worldUnitsPerScreenPixel;
   const centerY = input.furnitureTop - gapInWorldPixels - radius;
-  const pitch = FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter + FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonGap;
+  const pitch = (
+    FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonDiameter
+      + FURNITURE_PLACEMENT_CONTROL_LAYOUT.buttonGap
+  ) * worldUnitsPerScreenPixel;
   const firstX = input.centerX - ((input.actions.length - 1) * pitch) / 2;
   return {
     centerY,
@@ -78,6 +99,8 @@ function createFurnitureControlLayout<TAction extends string>(input: {
       x: firstX + index * pitch,
       y: centerY,
       radius,
+      hitRadius,
+      iconSize,
       backgroundColor: FURNITURE_PLACEMENT_CONTROL_LAYOUT.backgroundColor,
     })),
   };

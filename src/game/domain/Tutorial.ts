@@ -160,7 +160,12 @@ export function canDispatchDuringTutorial(
     return command.type === 'tutorial/acknowledge-server-shortage';
   }
   if (step === 'purchase-server') {
-    return command.type === 'facility/purchase-item' && command.definitionId === definition.serverDefinitionId;
+    if (command.definitionId !== definition.serverDefinitionId) return false;
+    if (command.type === 'facility/purchase-item') return true;
+    return command.type === 'server/purchase-and-install'
+      && state.facilities.facilities.some((facility) => facility.placedItems.some((item) => (
+        item.itemId === command.rackItemId && item.definitionId === definition.starterRackDefinitionId
+      )));
   }
   if (step === 'install-server') {
     const serverItem = state.facilities.inventory.find((item) => item.id === command.serverItemId);

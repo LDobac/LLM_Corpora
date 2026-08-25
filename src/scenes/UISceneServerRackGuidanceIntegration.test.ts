@@ -31,8 +31,33 @@ describe('UI scene server rack guidance integration', () => {
     expect(inventoryRenderer).toContain('if (clipped !== null) {');
     expect(inventoryRenderer).not.toContain('clipped !== null && ownedServer.canInstall');
     expect(inventoryRenderer).toContain('this.bindServerRackDrag(root, target, {');
-    expect(dragBinder).toContain('dropCandidate?.valid === true ? dropCandidate : null');
-    expect(dragBinder).toContain('if (acceptedCandidate !== null) input.onDrop(acceptedCandidate.startU);');
+    expect(dragBinder).toContain('bindServerRackDragInput(target, {');
+    expect(dragBinder).toContain('onDrag: (pointer: Phaser.Input.Pointer) => {');
+    expect(dragBinder).toContain('onDrop: input.onDrop,');
+  });
+
+  it('lets a purchase card drag purchase and install atomically while retaining buy-to-inventory', () => {
+    const inventoryRenderer = sourceBetween(
+      'private renderServerRackInventoryAndPurchaseList(',
+      'private renderServerRackMoveDestinationList(',
+    );
+
+    expect(inventoryRenderer).toContain("type: 'server/purchase-and-install'");
+    expect(inventoryRenderer).toContain('definitionId: purchaseServer.definitionId');
+    expect(inventoryRenderer).toContain('rackItemId: presentation.rack.itemId');
+    expect(inventoryRenderer).toContain('startU,');
+    expect(inventoryRenderer).toContain("type: 'facility/purchase-item'");
+  });
+
+  it('opens a newly purchased rack immediately after placement completion', () => {
+    const placementCompletion = sourceBetween(
+      'private readonly handleFurniturePlacementCompleted',
+      'private readonly handleSeatedCharacterHover',
+    );
+
+    expect(placementCompletion).toContain("completion.itemKind === 'server-rack'");
+    expect(placementCompletion).toContain("completion.mode === 'purchase'");
+    expect(placementCompletion).toContain('this.openServerRackPopup(completion.itemId');
   });
 
   it('renders concise rack metrics without current-rack compatibility guidance', () => {
@@ -62,9 +87,13 @@ describe('UI scene server rack guidance integration', () => {
       'private readonly handleOfficeSelection',
       'private readonly handleFurniturePlacementCompleted',
     );
+    const rackPopupHelper = sourceBetween(
+      'private openServerRackPopup(',
+      'private readonly handleSeatedCharacterHover',
+    );
 
     expect(officeSelectionHandler).toContain('selection.serverItemId');
-    expect(officeSelectionHandler).toContain('this.selectedInstalledServerItemId =');
+    expect(rackPopupHelper).toContain('this.selectedInstalledServerItemId =');
   });
 
   it('keeps a primary press selected when rack dragging starts from tiny pointer movement', () => {

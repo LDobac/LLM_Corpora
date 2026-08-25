@@ -66,6 +66,21 @@ export type ServerPurchaseResult =
       readonly cash: CashState;
     };
 
+export type ServerPurchaseAndInstallResult =
+  | {
+      readonly status: 'success';
+      readonly facilities: FacilityManagementState;
+      readonly cash: CashState;
+      readonly operations: ServerOperationsState;
+    }
+  | {
+      readonly status: 'rejected';
+      readonly reason: string;
+      readonly facilities: FacilityManagementState;
+      readonly cash: CashState;
+      readonly operations: ServerOperationsState;
+    };
+
 export type ServerSaleResult =
   | {
       readonly status: 'success';
@@ -471,6 +486,49 @@ export function purchaseServer(
   return result.status === 'success'
     ? { status: 'success', facilities: result.state, cash: result.cash }
     : { status: 'rejected', reason: result.reason, facilities: result.state, cash: result.cash };
+}
+
+/**
+ * Purchases and installs a server as one transaction. A rejected rack target
+ * discards the pure purchase result so cash, inventory, and rack state all
+ * retain their original references.
+ */
+export function purchaseAndInstallServer(
+  facilities: FacilityManagementState,
+  cash: CashState,
+  operations: ServerOperationsState,
+  facilityCatalog: FacilityCatalog,
+  serverCatalog: ServerCatalog,
+  command: {
+    readonly serverItemId: string;
+    readonly definitionId: string;
+    readonly rackItemId: string;
+    readonly startU: number;
+    readonly date: GameDate;
+  },
+): ServerPurchaseAndInstallResult {
+  assertValidServerOperationsState(facilities, operations, serverCatalog);
+  if (operations.installedServers.some((item) => item.serverItemId === command.serverItemId)) {
+    return { status: 'rejected', reason: 'server-already-installed', facilities, cash, operations };
+  }
+  const purchased = purchaseServer(facilities, cash, facilityCatalog, serverCatalog, {
+    itemId: command.serverItemId,
+    definitionId: command.definitionId,
+    date: command.date,
+  });
+  if (purchased.status === 'rejected') {
+    return { status: 'rejected', reason: purchased.reason, facilities, cash, operations };
+  }
+
+  const installed = installServerInRack(purchased.facilities, operations, serverCatalog, command);
+  return installed.status === 'success'
+    ? {
+        status: 'success',
+        facilities: installed.facilities,
+        cash: purchased.cash,
+        operations: installed.operations,
+      }
+    : { status: 'rejected', reason: installed.reason, facilities, cash, operations };
 }
 
 /** Purchases a catalogued server rack through the same central cost boundary as servers. */

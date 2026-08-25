@@ -26,7 +26,7 @@ import { createGameController, type CommandResult, type GameController } from '.
 import { createInitialGameState, type GameState } from '../domain/GameState';
 import { executeGameSimulationCommand, getGameResearchProgressDisplay } from '../domain/GameSimulation';
 import { contractFacility, DEFAULT_FURNITURE_ORIENTATION, getOrientedFootprint, getPlaceableInventoryItemDefinition, getValidFacilityPlacementOrigins, getValidFacilityPlacementOriginsForDefinition, isRotatableEquipmentKind, movePlacedInventoryItem, placeInventoryItem, purchaseAndPlaceEquipment, purchaseInventoryItem, removePlacedInventoryItem, sellInventoryItem, sellPlacedEquipment, type FacilityAmbientEffect, type FacilityBackgroundGradient, type FacilityManagementState, type FacilitySelectorIconId, type FurnitureOrientation, type InventoryItemKind, type InventoryItemRenderDefinition, type PlacementPolicy, type TileCoordinate, type WorkforceEffectDefinition } from '../domain/Facilities';
-import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, moveServerBetweenRacks, removeServerFromRack, sellServer } from '../domain/ServerOperations';
+import { getCompanyServerCapacityPerDay, getRackCapacity, installServerInRack, moveServerBetweenRacks, purchaseAndInstallServer, removeServerFromRack, sellServer } from '../domain/ServerOperations';
 import { dismissResearcherAtSeat, hireResearcherAtSeat, rerollRecruitmentCandidates, getResearcherHiringCapacity, getTotalResearchPower, getWorkforceResearchPowerBreakdown } from '../domain/Workforce';
 import { completeActiveResearchImmediately, completeAllResearchExceptImmediately, completeResearchImmediately, getResearchEndingDefinition, getResearchStartConfirmationDisplay, getResearchTreeDisplay, startResearch } from '../domain/Research';
 import { addModelSubBlock, applyEditingModel, connectModelSubBlock, getMaximumResearchModelPerformance, getModelGraphDisplay, getServiceModelPerformance, moveModelSubBlock, placeModelBlock, removeModelBlock, removeModelSubBlock, type ModelCanvasPosition } from '../domain/ModelGraph';
@@ -80,6 +80,7 @@ export type OfficeGameCommand =
   | { readonly type: 'facility/remove-item'; readonly facilityId: string; readonly itemId: string; readonly confirmed?: boolean }
   | { readonly type: 'facility/sell-item'; readonly itemId: string }
   | { readonly type: 'facility/sell-placed-item'; readonly itemId: string; readonly confirmed?: boolean; readonly saleConfirmationAccepted?: boolean }
+  | { readonly type: 'server/purchase-and-install'; readonly definitionId: string; readonly serverItemId: string; readonly rackItemId: string; readonly startU: number; readonly confirmed?: boolean }
   | { readonly type: 'server/install'; readonly serverItemId: string; readonly rackItemId: string; readonly startU: number; readonly confirmed?: boolean }
   | { readonly type: 'server/remove'; readonly serverItemId: string; readonly confirmed?: boolean }
   | { readonly type: 'server/move'; readonly serverItemId: string; readonly rackItemId: string; readonly startU: number; readonly confirmed?: boolean }
@@ -625,6 +626,24 @@ function createHandlers(
         return reject('confirmation-required');
       }
       return guardContract(state, { ...state, facilities: result.state, cash: result.cash, servers: result.operations, workforce: result.workforce }, command.confirmed === true);
+    },
+    'server/purchase-and-install': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/purchase-and-install' }>) => {
+      const result = purchaseAndInstallServer(
+        state.facilities,
+        state.cash,
+        state.servers,
+        INITIAL_FACILITY_CATALOG,
+        INITIAL_SERVER_CATALOG,
+        { ...command, date: dateOf(state) },
+      );
+      return result.status === 'success'
+        ? guardContract(state, {
+            ...state,
+            facilities: result.facilities,
+            cash: result.cash,
+            servers: result.operations,
+          }, command.confirmed === true)
+        : reject(result.reason);
     },
     'server/install': (state: GameState, command: Extract<OfficeGameCommand, { type: 'server/install' }>) => {
       const result = installServerInRack(state.facilities, state.servers, INITIAL_SERVER_CATALOG, command);

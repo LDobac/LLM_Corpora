@@ -28,7 +28,7 @@ import {
   bindPlacementTileInput,
   canClaimOfficePointer,
   completeOfficePointerGesture,
-  enablesOfficeObjectSelection,
+  createOfficeWorldInputPolicy,
   isOfficeWorldClick,
   moveOfficeCameraGesture,
   nextFurniturePlacementOrientation,
@@ -133,6 +133,7 @@ import {
 } from './SceneRenderQuality';
 import {
   FURNITURE_PLACEMENT_CONTROL_LAYOUT,
+  FURNITURE_PLACEMENT_CONTEXT_STYLE,
   createFurniturePlacementControlLayout,
   createFurniturePlacementPresentation,
   getFurniturePreviewVisibleTop,
@@ -140,6 +141,7 @@ import {
   type FurniturePlacementAction,
   type FurniturePlacementActionPresentation,
 } from './FurniturePlacementPresentation';
+import { bindPointerClaimedAction } from '../ui/PointerClaimedAction';
 import {
   FURNITURE_PLACEMENT_COMPLETED_EVENT,
   createFurnitureMovePlacementStart,
@@ -182,6 +184,7 @@ const CHARACTER_SHADOW = {
   ringCount: 8,
 };
 const OFFICE_CAMERA_MAX_INTERACTIVE_ZOOM = 1.65;
+const FURNITURE_PLACEMENT_OVERLAY_DEPTH = 1_000_000;
 export const OFFICE_FOCUS_RESEARCHER_EVENT = 'office-focus-researcher';
 
 type EndingTargetGameObject = Phaser.GameObjects.Container | Phaser.GameObjects.Graphics | Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
@@ -208,6 +211,7 @@ interface RegisteredEndingTarget {
 export class OfficeScene extends Phaser.Scene {
   private runtime!: OfficeGameRuntime;
   private rendered?: Phaser.GameObjects.Container;
+  private placementRendered?: Phaser.GameObjects.Container;
   private background?: Phaser.GameObjects.Graphics;
   private backgroundGradient?: FacilityBackgroundGradient;
   private backgroundAmbientEffect?: OfficeGameDisplayModel['facilities'][number]['ambientEffect'];
@@ -231,7 +235,7 @@ export class OfficeScene extends Phaser.Scene {
   private framedFacilityId: string | null = null;
   private unsubscribe?: () => void;
   private readonly endingTargets = new Map<string, RegisteredEndingTarget>();
-  private readonly placedItemVisibleWorldBounds = new Map<string, WorldRectangle>();
+  private readonly placedItemVisibleWorldBounds = new Map<string, readonly WorldRectangle[]>();
   private lastRenderedProjection?: OfficeProjectionIdentity;
   private endingMode = false;
   private endingPlaybackStarted = false;
@@ -244,6 +248,7 @@ export class OfficeScene extends Phaser.Scene {
 
   init(data: InGameEntryTransitionData = {}): void {
     this.rendered = undefined;
+    this.placementRendered = undefined;
     this.background = undefined;
     this.backgroundGradient = undefined;
     this.backgroundAmbientEffect = undefined;
@@ -314,7 +319,7 @@ export class OfficeScene extends Phaser.Scene {
     const camera = this.cameras.main;
     const profile = getSceneRenderQuality(this);
     return projectWorldRectanglesToLogicalScreen({
-      worldRectangles: [visibleWorldBounds],
+      worldRectangles: visibleWorldBounds,
       camera: {
         scrollX: camera.scrollX,
         scrollY: camera.scrollY,
@@ -516,6 +521,7 @@ export class OfficeScene extends Phaser.Scene {
     this.unsubscribe = undefined;
     this.lastRenderedProjection = undefined;
     this.rendered = undefined;
+    this.placementRendered = undefined;
     this.background = undefined;
     this.backgroundGradient = undefined;
     this.backgroundAmbientEffect = undefined;
@@ -562,6 +568,7 @@ export class OfficeScene extends Phaser.Scene {
         profile,
       );
       this.renderBackground();
+      this.renderFurniturePlacementOverlay();
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (pointer.button === 0 && pointer.leftButtonDown() && canClaimOfficePointer(this.cameraDrag, pointer)) {
@@ -590,6 +597,8 @@ export class OfficeScene extends Phaser.Scene {
     this.endingTargets.clear();
     this.placedItemVisibleWorldBounds.clear();
     this.disposeMorningLightTweens();
+    this.placementRendered?.destroy(true);
+    this.placementRendered = undefined;
     this.rendered?.destroy(true);
     const root = this.add.container(0, 0);
     this.rendered = root;
@@ -597,7 +606,8 @@ export class OfficeScene extends Phaser.Scene {
     const facility = display.facilities.find((candidate) => candidate.id === this.activeFacilityId) ?? display.facilities[0];
     if (facility === undefined) return;
     this.activeFacilityId = facility.id;
-    const objectSelectionEnabled = enablesOfficeObjectSelection(this.placement !== null);
+    const inputPolicy = createOfficeWorldInputPolicy(this.placement !== null);
+    const objectSelectionEnabled = inputPolicy.objectSelectionEnabled;
     const runtimeResolution = (this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) ?? '1x') as RuntimeAssetResolution;
     const visualProductionPackage = this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined;
     const facilityTilePackage = this.registry.get(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY) as FacilityTileAtlasPackage | undefined;
@@ -607,60 +617,6 @@ export class OfficeScene extends Phaser.Scene {
     ) as PersonalPcDeskR03ProvisionalActivation | undefined;
     const characterAppearancePool = this.registry.get(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY) as CharacterAppearancePoolPackage | undefined;
     const characterAppearanceResearchSeat = this.registry.get(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY) as CharacterAppearanceResearchSeatPackage | undefined;
-    const placement = this.placement;
-    const placementPreviewOrigin = placement === null
-      ? null
-      : placement.candidateOrigin ?? this.hoveredTile;
-    const selectedPlacementItem = placement === null
-      ? undefined
-      : display.purchasableItems.find((item) => item.definitionId === placement.definitionId);
-    const movingPlacedItem = placement?.mode === 'move'
-      ? display.facilities
-          .flatMap((candidate) => candidate.placedItems)
-          .find((item) => item.itemId === placement.itemId)
-      : undefined;
-    const placementFootprint = placement === null || selectedPlacementItem === undefined
-      ? undefined
-      : getOrientedFootprint(selectedPlacementItem.footprint, placement.orientation);
-    const placementValidOrigins = placement === null
-      ? []
-      : placement.mode === 'purchase'
-        ? facility.validPlacementOriginsByDefinitionIdAndOrientation[placement.definitionId]?.[placement.orientation] ?? []
-        : facility.validPlacementOriginsByItemIdAndOrientation[placement.itemId]?.[placement.orientation] ?? [];
-    const placementPresentation = placement === null
-      || placementPreviewOrigin === null
-      || selectedPlacementItem === undefined
-      ? null
-      : createFurniturePlacementPresentation({
-        mode: placement.mode,
-        itemKind: selectedPlacementItem.kind,
-        origin: placementPreviewOrigin,
-        validOrigins: placementValidOrigins,
-        candidateSelected: placement.candidateOrigin !== null,
-        canRotate: isRotatableEquipmentKind(selectedPlacementItem.kind),
-        canSell: movingPlacedItem?.canSell === true,
-        sellBlocked: display.workforce.researchers.some(
-          (researcher) => researcher.assignment?.seatItemId === movingPlacedItem?.itemId,
-        ) || display.server.installed.some(
-          (server) => server.rackItemId === movingPlacedItem?.itemId,
-        ),
-      });
-    const selectedWorkforceEffect = selectedPlacementItem?.workforceEffect;
-    const furnitureBonusPreview = placement === null
-      || placementPreviewOrigin === null
-      || placementFootprint === undefined
-      || placementPresentation === null
-      || selectedWorkforceEffect?.type !== 'research-bonus'
-      ? null
-      : createFurnitureBonusPreview({
-        floorTiles: facility.floorTiles,
-        candidate: {
-          origin: placementPreviewOrigin,
-          footprint: placementFootprint,
-          distance: selectedWorkforceEffect.distance,
-          rangeTiles: selectedWorkforceEffect.rangeTiles,
-        },
-      });
     const facilityTileAtlas = facilityTilePackage === undefined
       ? undefined
       : resolveFacilityTileAtlasProjection(facilityTilePackage, facility.visualKey, runtimeResolution);
@@ -688,6 +644,7 @@ export class OfficeScene extends Phaser.Scene {
         )
           .setDisplayOrigin(facilityTileAtlas.nativeDisplayOrigin[0], facilityTileAtlas.nativeDisplayOrigin[1])
           .setScale(facilityTileAtlas.displayScale)
+          .setAlpha(FURNITURE_PLACEMENT_CONTEXT_STYLE.floorAlpha)
       )));
     }
     this.renderWindowMorningLight(
@@ -696,7 +653,9 @@ export class OfficeScene extends Phaser.Scene {
       facilityTileLayout.rear,
       facilityTileAtlas?.asset.layoutStyle.rightWallWindowPairs[0],
     );
-    const fallbackFloor = facilityTileAtlas === undefined ? this.add.graphics() : undefined;
+    const fallbackFloor = facilityTileAtlas === undefined
+      ? this.add.graphics().setAlpha(FURNITURE_PLACEMENT_CONTEXT_STYLE.floorAlpha)
+      : undefined;
     if (fallbackFloor !== undefined) root.add(fallbackFloor);
     for (const tile of facility.floorTiles) {
       const point = tileToIso(tile.x, tile.y, FLOOR_ORIGIN);
@@ -722,7 +681,7 @@ export class OfficeScene extends Phaser.Scene {
           if (hoverUpdate === null) return;
           this.placement = { ...this.placement, candidateOrigin: hoverUpdate.candidateOrigin };
           this.hoveredTile = hoverUpdate.hoveredTile;
-          this.render();
+          this.renderFurniturePlacementOverlay();
         },
         (pointer) => {
           if (this.placement !== null && canClaimOfficePointer(this.cameraDrag, pointer)) {
@@ -732,12 +691,16 @@ export class OfficeScene extends Phaser.Scene {
       );
       root.add(zone);
     }
-    if (furnitureBonusPreview !== null) {
-      this.renderFurnitureBonusRange(root, furnitureBonusPreview.rangeTiles);
-    }
     const shadowPass = this.add.graphics();
+    shadowPass.setAlpha(inputPolicy.placementSurfaceEnabled
+      ? FURNITURE_PLACEMENT_CONTEXT_STYLE.worldObjectAlpha
+      : 1);
     root.add(shadowPass);
-    const worldEntries: { readonly key: WorldDepthKey; readonly object: WorldEntryGameObject }[] = [];
+    const worldEntries: {
+      readonly key: WorldDepthKey;
+      readonly object: WorldEntryGameObject;
+      readonly dimDuringPlacement: boolean;
+    }[] = [];
     if (facilityTileAtlas !== undefined) {
       for (const module of facilityTileLayout.front) {
         if (module.depthAnchor === undefined) throw new Error(`Front facility module '${module.frame}' is missing its depth anchor.`);
@@ -751,7 +714,7 @@ export class OfficeScene extends Phaser.Scene {
           .setScale(facilityTileAtlas.displayScale);
         const key = createWorldDepthKey(module.depthAnchor, `facility-front:${module.tile.x},${module.tile.y}:${module.frame}`);
         image.setDepth(key.quantizedY);
-        worldEntries.push({ key, object: image });
+        worldEntries.push({ key, object: image, dimDuringPlacement: false });
       }
     }
     const runtimePackage = this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined;
@@ -841,14 +804,16 @@ export class OfficeScene extends Phaser.Scene {
             founderActorPresentation.nativeDisplayOrigin[0],
             founderActorPresentation.nativeDisplayOrigin[1],
           )
-          .setScale(founderActorPresentation.displayScale)
-          .setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
-        this.bindSeatedCharacterHover(actorObject, {
-          kind: 'founder',
-          displayName: display.workforce.founderDisplayName,
-          appearanceProfileId: display.workforce.founderAppearanceProfileId,
-          researchPower: display.workforce.founderResearchPower,
-        });
+          .setScale(founderActorPresentation.displayScale);
+        if (inputPolicy.seatedCharacterHoverEnabled) {
+          actorObject.setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
+          this.bindSeatedCharacterHover(actorObject, {
+            kind: 'founder',
+            displayName: display.workforce.founderDisplayName,
+            appearanceProfileId: display.workforce.founderAppearanceProfileId,
+            researchPower: display.workforce.founderResearchPower,
+          });
+        }
         const animation = founderAppearance === undefined
           ? createPersonalPcDeskR03ActorAnimationConfig(presentation)
           : {
@@ -893,7 +858,7 @@ export class OfficeScene extends Phaser.Scene {
           x: presentation.worldCompositionDepthAnchor.x,
           y: presentation.worldCompositionDepthAnchor.y,
         }, furnitureLayerObjects);
-        worldEntries.push({ key, object: composition });
+        worldEntries.push({ key, object: composition, dimDuringPlacement: true });
         continue;
       }
       if (item.fixtureRole === 'founder-workstation' && personalPcDeskPackage !== undefined) {
@@ -945,14 +910,16 @@ export class OfficeScene extends Phaser.Scene {
               actorPresentation.nativeDisplayOrigin[0],
               actorPresentation.nativeDisplayOrigin[1],
             )
-            .setScale(actorPresentation.displayScale)
-            .setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
-          this.bindSeatedCharacterHover(actorObject, {
-            kind: 'founder',
-            displayName: display.workforce.founderDisplayName,
-            appearanceProfileId: display.workforce.founderAppearanceProfileId,
-            researchPower: display.workforce.founderResearchPower,
-          });
+            .setScale(actorPresentation.displayScale);
+          if (inputPolicy.seatedCharacterHoverEnabled) {
+            actorObject.setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
+            this.bindSeatedCharacterHover(actorObject, {
+              kind: 'founder',
+              displayName: display.workforce.founderDisplayName,
+              appearanceProfileId: display.workforce.founderAppearanceProfileId,
+              researchPower: display.workforce.founderResearchPower,
+            });
+          }
           actorObject.play(createCharacterAnimationKey(
             characterLayer.representation.textureKey,
             actorPresentation.direction,
@@ -986,7 +953,7 @@ export class OfficeScene extends Phaser.Scene {
           x: projection.worldDepthAnchor.x,
           y: projection.worldDepthAnchor.y,
         }, furnitureLayerObjects);
-        worldEntries.push({ key, object: composition });
+        worldEntries.push({ key, object: composition, dimDuringPlacement: true });
         continue;
       }
       if (isResearchSeatItem(item) && runtimePackage !== undefined) {
@@ -1064,20 +1031,22 @@ export class OfficeScene extends Phaser.Scene {
                 if (!this.anims.exists(animation.key)) this.anims.create({ ...animation, frames: animation.frames.map((frame) => ({ ...frame })) });
                 sprite.play(animation.key);
               }
-              const bounds = presentation.nativeHitArea;
-              sprite.setInteractive(
-                new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height),
-                Phaser.Geom.Rectangle.Contains,
-              );
-              sprite.input!.cursor = 'pointer';
-              this.bindSeatedCharacterHover(sprite, {
-                kind: 'researcher',
-                displayName: researcher.displayName,
-                appearanceProfileId: researcher.appearanceProfileId,
-                rank: researcher.rank,
-                researchPower: researcher.researchPower,
-                monthlySalary: researcher.monthlySalary,
-              });
+              if (inputPolicy.seatedCharacterHoverEnabled) {
+                const bounds = presentation.nativeHitArea;
+                sprite.setInteractive(
+                  new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height),
+                  Phaser.Geom.Rectangle.Contains,
+                );
+                sprite.input!.cursor = 'pointer';
+                this.bindSeatedCharacterHover(sprite, {
+                  kind: 'researcher',
+                  displayName: researcher.displayName,
+                  appearanceProfileId: researcher.appearanceProfileId,
+                  rank: researcher.rank,
+                  researchPower: researcher.researchPower,
+                  monthlySalary: researcher.monthlySalary,
+                });
+              }
               if (objectSelectionEnabled) {
                 this.bindOfficeObjectSelection(sprite, {
                   kind: 'researcher',
@@ -1105,6 +1074,13 @@ export class OfficeScene extends Phaser.Scene {
             }
           }
         }
+        this.placedItemVisibleWorldBounds.set(item.itemId, layers.map((layer) => (
+          createAnchoredVisibleWorldRectangle({
+            worldAnchor: position,
+            pixelAuthoritativeOrigin1x: layer.metadata.pixelAuthoritativeOrigin1x,
+            visibleBoundsPixels1x: layer.metadata.visibleBoundsPixels1x,
+          })
+        )));
         const layerObjects = createApprovedResearchSeatComposition([
           { component: layers[0].component, value: furnitureLayerObjects[0]! },
           { component: layers[1].component, value: furnitureLayerObjects[1]! },
@@ -1122,7 +1098,7 @@ export class OfficeScene extends Phaser.Scene {
           x: compositionDepthAnchor.x,
           y: compositionDepthAnchor.y,
         }, furnitureLayerObjects);
-        worldEntries.push({ key, object: composition });
+        worldEntries.push({ key, object: composition, dimDuringPlacement: true });
         continue;
       }
 
@@ -1147,11 +1123,11 @@ export class OfficeScene extends Phaser.Scene {
         const image = this.add.image(position.x, position.y, layer.representation.texture_key)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(layer.displayScale);
-        this.placedItemVisibleWorldBounds.set(item.itemId, createAnchoredVisibleWorldRectangle({
+        this.placedItemVisibleWorldBounds.set(item.itemId, [createAnchoredVisibleWorldRectangle({
           worldAnchor: position,
           pixelAuthoritativeOrigin1x: layer.metadata.pixelAuthoritativeOrigin1x,
           visibleBoundsPixels1x: layer.metadata.visibleBoundsPixels1x,
-        }));
+        })]);
         if (objectSelectionEnabled) {
           const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
           image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
@@ -1199,7 +1175,7 @@ export class OfficeScene extends Phaser.Scene {
           x: projection.worldDepthAnchor.x,
           y: projection.worldDepthAnchor.y,
         }, image);
-        worldEntries.push({ key, object: itemContainer });
+        worldEntries.push({ key, object: itemContainer, dimDuringPlacement: true });
         continue;
       }
 
@@ -1220,11 +1196,11 @@ export class OfficeScene extends Phaser.Scene {
         const image = this.add.image(position.x, position.y, layer.representation.textureKey)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(layer.displayScale);
-        this.placedItemVisibleWorldBounds.set(item.itemId, createAnchoredVisibleWorldRectangle({
+        this.placedItemVisibleWorldBounds.set(item.itemId, [createAnchoredVisibleWorldRectangle({
           worldAnchor: position,
           pixelAuthoritativeOrigin1x: layer.orientation.origin1x,
           visibleBoundsPixels1x: layer.orientation.visibleBoundsPixels1x,
-        }));
+        })]);
         if (objectSelectionEnabled) {
           this.bindTextureAlphaOfficeObjectSelection([image], {
             kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label,
@@ -1271,7 +1247,7 @@ export class OfficeScene extends Phaser.Scene {
           x: projection.worldDepthAnchor.x,
           y: projection.worldDepthAnchor.y,
         }, image);
-        worldEntries.push({ key, object: itemContainer });
+        worldEntries.push({ key, object: itemContainer, dimDuringPlacement: true });
         continue;
       }
 
@@ -1312,13 +1288,17 @@ export class OfficeScene extends Phaser.Scene {
         x: base[2].x,
         y: base[2].y,
       }, itemContainer);
-      worldEntries.push({ key, object: itemContainer });
+      worldEntries.push({ key, object: itemContainer, dimDuringPlacement: true });
     }
 
     if (visualProductionPackage !== undefined && ambientProjection !== undefined && characterLayer !== undefined) {
       for (const character of ambientProjection.characters) {
         const point = tileToIso(character.tile.x, character.tile.y, FLOOR_ORIGIN);
-        const characterShadow = this.add.graphics().setPosition(point.x, point.y);
+        const characterShadow = this.add.graphics()
+          .setPosition(point.x, point.y)
+          .setAlpha(inputPolicy.placementSurfaceEnabled
+            ? FURNITURE_PLACEMENT_CONTEXT_STYLE.worldObjectAlpha
+            : 1);
         drawCharacterShadow(characterShadow, { x: 0, y: 0 });
         root.add(characterShadow);
         const sprite = this.add.sprite(point.x, point.y, characterLayer.representation.textureKey)
@@ -1365,7 +1345,7 @@ export class OfficeScene extends Phaser.Scene {
           x: point.x,
           y: point.y,
         }, [characterShadow, characterContainer]);
-        worldEntries.push({ key, object: characterContainer });
+        worldEntries.push({ key, object: characterContainer, dimDuringPlacement: true });
       }
     } else {
       for (const researcher of display.workforce.researchers) {
@@ -1383,16 +1363,18 @@ export class OfficeScene extends Phaser.Scene {
             FALLBACK_RESEARCHER_PRESENTATION.stroke.width,
             FALLBACK_RESEARCHER_PRESENTATION.stroke.color,
             FALLBACK_RESEARCHER_PRESENTATION.stroke.alpha,
-          )
-          .setInteractive({ useHandCursor: true });
-        this.bindSeatedCharacterHover(employee, {
-          kind: 'researcher',
-          displayName: researcher.displayName,
-          appearanceProfileId: researcher.appearanceProfileId,
-          rank: researcher.rank,
-          researchPower: researcher.researchPower,
-          monthlySalary: researcher.monthlySalary,
-        });
+          );
+        if (inputPolicy.seatedCharacterHoverEnabled) {
+          employee.setInteractive({ useHandCursor: true });
+          this.bindSeatedCharacterHover(employee, {
+            kind: 'researcher',
+            displayName: researcher.displayName,
+            appearanceProfileId: researcher.appearanceProfileId,
+            rank: researcher.rank,
+            researchPower: researcher.researchPower,
+            monthlySalary: researcher.monthlySalary,
+          });
+        }
         if (objectSelectionEnabled) {
           this.bindOfficeObjectSelection(employee, { kind: 'researcher', facilityId: facility.id, itemId: researcher.assignment?.seatItemId, researcherId: researcher.id, label: researcher.displayName });
         }
@@ -1417,65 +1399,126 @@ export class OfficeScene extends Phaser.Scene {
           x: depthAnchor.x,
           y: depthAnchor.y,
         }, employeeContainer);
-        worldEntries.push({ key, object: employeeContainer });
+        worldEntries.push({ key, object: employeeContainer, dimDuringPlacement: true });
       }
     }
 
     worldEntries.sort((left, right) => compareWorldDepth(left.key, right.key));
-    root.add(worldEntries.map((entry) => entry.object));
+    const worldObjectAlpha = inputPolicy.placementSurfaceEnabled
+      ? FURNITURE_PLACEMENT_CONTEXT_STYLE.worldObjectAlpha
+      : 1;
+    root.add(worldEntries.map((entry) => entry.object.setAlpha(
+      entry.dimDuringPlacement ? worldObjectAlpha : 1,
+    )));
 
-    let furniturePlacementControls: {
-      readonly footprintPolygon: readonly IsoPoint[];
-      readonly previewObjects: readonly FurniturePlacementPreviewObject[];
-      readonly actions: readonly FurniturePlacementActionPresentation[];
-    } | null = null;
-    if (placement !== null
-      && placementPreviewOrigin !== null
-      && selectedPlacementItem !== undefined
-      && placementFootprint !== undefined
-      && placementPresentation !== null) {
-      const footprintPolygon = getIsometricFootprintPolygon(placementPreviewOrigin, placementFootprint, FLOOR_ORIGIN);
-      const marker = this.add.graphics();
-      marker.fillStyle(placementPresentation.overlayFill, 0.62);
-      fillPolygon(marker, footprintPolygon);
-      marker.lineStyle(2, placementPresentation.overlayStroke, 0.9);
-      strokePolygon(marker, footprintPolygon);
-      root.add(marker);
-
-      if (selectedPlacementItem.kind === 'furniture' || selectedPlacementItem.kind === 'server-rack') {
-        const previewObjects = this.createFurniturePlacementPreview({
-          item: selectedPlacementItem,
-          origin: placementPreviewOrigin,
-          orientation: placement.orientation,
-          footprint: placementFootprint,
-          tint: placementPresentation.tint,
-          runtimeResolution,
-          runtimePackage,
-          standaloneRuntimePackages,
-          visualProductionPackage,
-        });
-        root.add(previewObjects.map((preview) => preview.object));
-        if (placementPresentation.actions.length > 0) {
-          furniturePlacementControls = {
-            footprintPolygon,
-            previewObjects,
-            actions: placementPresentation.actions,
-          };
-        }
-      }
-    }
     this.renderFurnitureBonusIndicators(root, createFurnitureBonusIndicatorPresentation({
       boostedResearcherIds: display.workforce.nearbyFurnitureBoostedResearcherIds,
       anchors: [...bonusIndicatorAnchorByResearcherId.values()],
       hiddenResearcherIds: [...this.endingRemovedPersonIds],
     }));
-    if (furniturePlacementControls !== null) {
-      this.renderFurniturePlacementControls(
-        root,
-        furniturePlacementControls.footprintPolygon,
-        furniturePlacementControls.previewObjects,
-        furniturePlacementControls.actions,
-      );
+    applyTextRenderQuality(root, getSceneRenderQuality(this));
+    this.renderFurniturePlacementOverlay(display, facility);
+  }
+
+  private renderFurniturePlacementOverlay(
+    display = this.runtime.getDisplayModel(),
+    renderedFacility?: OfficeGameDisplayModel['facilities'][number],
+  ): void {
+    this.placementRendered?.destroy(true);
+    this.placementRendered = undefined;
+    if (this.endingMode || this.placement === null) return;
+
+    const facility = renderedFacility
+      ?? display.facilities.find((candidate) => candidate.id === this.activeFacilityId)
+      ?? display.facilities[0];
+    if (facility === undefined) return;
+    const placement = this.placement;
+    const placementPreviewOrigin = placement.candidateOrigin ?? this.hoveredTile;
+    const selectedPlacementItem = display.purchasableItems.find(
+      (item) => item.definitionId === placement.definitionId,
+    );
+    if (placementPreviewOrigin === null || selectedPlacementItem === undefined) return;
+
+    const movingPlacedItem = placement.mode === 'move'
+      ? display.facilities
+          .flatMap((candidate) => candidate.placedItems)
+          .find((item) => item.itemId === placement.itemId)
+      : undefined;
+    const placementFootprint = getOrientedFootprint(
+      selectedPlacementItem.footprint,
+      placement.orientation,
+    );
+    const validOrigins = placement.mode === 'purchase'
+      ? facility.validPlacementOriginsByDefinitionIdAndOrientation[placement.definitionId]?.[placement.orientation] ?? []
+      : facility.validPlacementOriginsByItemIdAndOrientation[placement.itemId]?.[placement.orientation] ?? [];
+    const placementPresentation = createFurniturePlacementPresentation({
+      mode: placement.mode,
+      itemKind: selectedPlacementItem.kind,
+      origin: placementPreviewOrigin,
+      validOrigins,
+      candidateSelected: placement.candidateOrigin !== null,
+      canRotate: isRotatableEquipmentKind(selectedPlacementItem.kind),
+      canSell: movingPlacedItem?.canSell === true,
+      sellBlocked: display.workforce.researchers.some(
+        (researcher) => researcher.assignment?.seatItemId === movingPlacedItem?.itemId,
+      ) || display.server.installed.some(
+        (server) => server.rackItemId === movingPlacedItem?.itemId,
+      ),
+    });
+    const root = this.add.container(0, 0).setDepth(FURNITURE_PLACEMENT_OVERLAY_DEPTH);
+    this.placementRendered = root;
+
+    const selectedWorkforceEffect = selectedPlacementItem.workforceEffect;
+    if (selectedWorkforceEffect?.type === 'research-bonus') {
+      const furnitureBonusPreview = createFurnitureBonusPreview({
+        floorTiles: facility.floorTiles,
+        candidate: {
+          origin: placementPreviewOrigin,
+          footprint: placementFootprint,
+          distance: selectedWorkforceEffect.distance,
+          rangeTiles: selectedWorkforceEffect.rangeTiles,
+        },
+      });
+      this.renderFurnitureBonusRange(root, furnitureBonusPreview.rangeTiles);
+    }
+
+    const footprintPolygon = getIsometricFootprintPolygon(
+      placementPreviewOrigin,
+      placementFootprint,
+      FLOOR_ORIGIN,
+    );
+    const marker = this.add.graphics().setAlpha(FURNITURE_PLACEMENT_CONTEXT_STYLE.previewAlpha);
+    marker.fillStyle(placementPresentation.overlayFill, 0.62);
+    fillPolygon(marker, footprintPolygon);
+    marker.lineStyle(2, placementPresentation.overlayStroke, 0.9);
+    strokePolygon(marker, footprintPolygon);
+    root.add(marker);
+
+    if (selectedPlacementItem.kind === 'furniture' || selectedPlacementItem.kind === 'server-rack') {
+      const runtimeResolution = (this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) ?? '1x') as RuntimeAssetResolution;
+      const previewObjects = this.createFurniturePlacementPreview({
+        item: selectedPlacementItem,
+        origin: placementPreviewOrigin,
+        orientation: placement.orientation,
+        footprint: placementFootprint,
+        tint: placementPresentation.tint,
+        runtimeResolution,
+        runtimePackage: this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined,
+        standaloneRuntimePackages: this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined,
+        visualProductionPackage: this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined,
+      });
+      for (const preview of previewObjects) {
+        preview.object.setAlpha(FURNITURE_PLACEMENT_CONTEXT_STYLE.previewAlpha);
+      }
+      root.add(previewObjects.map((preview) => preview.object));
+      if (placementPresentation.actions.length > 0) {
+        this.renderFurniturePlacementControls(
+          root,
+          footprintPolygon,
+          previewObjects,
+          placementPresentation.actions,
+        );
+      }
     }
     applyTextRenderQuality(root, getSceneRenderQuality(this));
   }
@@ -1967,21 +2010,30 @@ export class OfficeScene extends Phaser.Scene {
         button.action,
         button.x,
         button.y,
-        layout.iconSize,
+        button.iconSize,
         button.iconColor,
       );
+      const hitTarget = this.add.circle(
+        button.x,
+        button.y,
+        button.hitRadius,
+        0x000000,
+        0.001,
+      ).setInteractive(button.enabled ? { useHandCursor: true } : undefined);
+      const consumePointer = (
+        _pointer: Phaser.Input.Pointer,
+        _localX: number,
+        _localY: number,
+        event: { stopPropagation(): void },
+      ): void => {
+        event.stopPropagation();
+        this.cameraDrag = null;
+        this.pendingPlacement = null;
+      };
+      hitTarget.on('pointerdown', consumePointer);
+      hitTarget.on('pointerup', consumePointer);
       if (button.enabled) {
-        background.setInteractive({ useHandCursor: true });
-        background.on('pointerdown', (
-          pointer: Phaser.Input.Pointer,
-          _localX: number,
-          _localY: number,
-          event: { stopPropagation(): void },
-        ) => {
-          event.stopPropagation();
-          if (pointer.button !== 0) return;
-          this.cameraDrag = null;
-          this.pendingPlacement = null;
+        bindPointerClaimedAction(hitTarget, () => {
           if (button.action === 'rotate') this.rotateFurniturePlacement(false);
           else if (button.action === 'cancel') this.cancelFurniturePlacement();
           else if (button.action === 'sell') this.sellFurnitureDuringPlacement();
@@ -1991,7 +2043,7 @@ export class OfficeScene extends Phaser.Scene {
         background.setAlpha(0.42);
         icon.setAlpha(0.42);
       }
-      root.add([background, icon]);
+      root.add([background, icon, hitTarget]);
     });
   }
 
@@ -2050,7 +2102,7 @@ export class OfficeScene extends Phaser.Scene {
     if (selected !== undefined && placementClickBehavior({ mode: this.placement.mode, itemKind: selected.kind }) === 'select-candidate') {
       this.placement = { ...this.placement, candidateOrigin: { ...origin } };
       this.hoveredTile = { ...origin };
-      this.render();
+      this.renderFurniturePlacementOverlay();
       return;
     }
     this.placeAt(origin);
@@ -2067,7 +2119,7 @@ export class OfficeScene extends Phaser.Scene {
     });
     if (next === this.placement.orientation) return;
     this.placement = { ...this.placement, orientation: next };
-    this.render();
+    this.renderFurniturePlacementOverlay();
   }
 
   private cancelFurniturePlacement(): void {
@@ -2150,6 +2202,8 @@ export class OfficeScene extends Phaser.Scene {
       itemKind,
       mode: placement.mode,
       itemId: placement.itemId,
+      definitionId: placement.definitionId,
+      facilityId: this.activeFacilityId,
     });
     this.events.emit('placement-select', null);
     if (completion !== null) this.events.emit(FURNITURE_PLACEMENT_COMPLETED_EVENT, completion);

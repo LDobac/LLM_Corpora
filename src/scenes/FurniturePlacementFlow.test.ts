@@ -110,30 +110,64 @@ describe('furniture placement completion flow', () => {
     });
   });
 
-  it('reports completion only after a furniture placement command succeeds', () => {
+  it('reports the placed equipment identity after furniture or rack placement succeeds', () => {
     expect(createFurniturePlacementCompletion({
       accepted: true,
       itemKind: 'furniture',
       mode: 'purchase',
       itemId: 'seat-1',
-    })).toEqual({ mode: 'purchase', itemId: 'seat-1' });
+      definitionId: 'research-seat',
+      facilityId: 'home',
+    })).toEqual({
+      mode: 'purchase',
+      itemKind: 'furniture',
+      itemId: 'seat-1',
+      definitionId: 'research-seat',
+      facilityId: 'home',
+    });
     expect(createFurniturePlacementCompletion({
       accepted: true,
       itemKind: 'furniture',
       mode: 'move',
       itemId: 'sofa-1',
-    })).toEqual({ mode: 'move', itemId: 'sofa-1' });
-    expect(createFurniturePlacementCompletion({
-      accepted: false,
+      definitionId: 'office-sofa',
+      facilityId: 'starter-office-1',
+    })).toEqual({
+      mode: 'move',
       itemKind: 'furniture',
-      mode: 'purchase',
-      itemId: 'seat-1',
-    })).toBeNull();
+      itemId: 'sofa-1',
+      definitionId: 'office-sofa',
+      facilityId: 'starter-office-1',
+    });
     expect(createFurniturePlacementCompletion({
       accepted: true,
       itemKind: 'server-rack',
       mode: 'purchase',
       itemId: 'rack-1',
+      definitionId: 'basic-rack',
+      facilityId: 'home',
+    })).toEqual({
+      mode: 'purchase',
+      itemKind: 'server-rack',
+      itemId: 'rack-1',
+      definitionId: 'basic-rack',
+      facilityId: 'home',
+    });
+    expect(createFurniturePlacementCompletion({
+      accepted: false,
+      itemKind: 'furniture',
+      mode: 'purchase',
+      itemId: 'seat-1',
+      definitionId: 'research-seat',
+      facilityId: 'home',
+    })).toBeNull();
+    expect(createFurniturePlacementCompletion({
+      accepted: true,
+      itemKind: 'server',
+      mode: 'purchase',
+      itemId: 'server-1',
+      definitionId: 'server-v1',
+      facilityId: 'home',
     })).toBeNull();
   });
 
@@ -153,7 +187,13 @@ describe('furniture placement completion flow', () => {
     });
     expect(getFurniturePlacementCompletionTransition({
       restore,
-      completion: { mode: 'purchase', itemId: 'seat-1' },
+      completion: {
+        mode: 'purchase',
+        itemKind: 'furniture',
+        itemId: 'seat-1',
+        definitionId: 'research-seat',
+        facilityId: 'home',
+      },
     })).toEqual({
       open: true,
       tab: 'facility',
@@ -183,7 +223,25 @@ describe('furniture placement completion flow', () => {
         completion: { mode: 'purchase', itemId: 'seat-1' },
         managementScroll: 288,
       },
-      completion: { mode: 'move', itemId: 'seat-1' },
+      completion: {
+        mode: 'move',
+        itemKind: 'furniture',
+        itemId: 'seat-1',
+        definitionId: 'research-seat',
+        facilityId: 'home',
+      },
+    })).toBeNull();
+  });
+
+  it('suppresses workspace restoration for the tutorial research-seat placement', () => {
+    expect(createFurniturePlacementWorkspaceRestore({
+      workspaceOpen: true,
+      tab: 'facility',
+      managementScroll: 288,
+      itemKind: 'furniture',
+      mode: 'purchase',
+      itemId: 'seat-1',
+      restoreOnCompletion: false,
     })).toBeNull();
   });
 });

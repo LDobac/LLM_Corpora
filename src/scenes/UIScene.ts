@@ -231,6 +231,7 @@ import {
 import { UI_THEME } from '../ui/UiTheme';
 import { UI_LAYER_DEPTH } from '../ui/UiLayerDepth';
 import { WorkspaceActionButton } from '../ui/WorkspaceActionButton';
+import { bindServerRackDragInput } from './ServerRackDragInput';
 import {
   createInsufficientCashAlertPresentation,
   getActionAlertLayout,
@@ -605,6 +606,7 @@ export class UIScene extends Phaser.Scene {
     });
   });
   private furniturePlacementWorkspaceRestore: FurniturePlacementWorkspaceRestore | null = null;
+  private tutorialResearchSeatItemId: string | null = null;
   private calendarOpen = false;
   private calendarMonth: CalendarMonth | null = null;
   private modelStatusInteractionState: ModelStatusInteractionState = createModelStatusInteractionState();
@@ -737,6 +739,7 @@ export class UIScene extends Phaser.Scene {
     this.bankruptcyFinalizationRunToken += 1;
     this.pauseMenu = 'closed';
     this.furniturePlacementWorkspaceRestore = null;
+    this.tutorialResearchSeatItemId = null;
     this.calendarOpen = false;
     this.calendarMonth = null;
     this.modelStatusInteractionState = createModelStatusInteractionState();
@@ -2247,26 +2250,7 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     if (item?.kind === 'server-rack') {
-      this.researcherSeatPopupItemId = null;
-      this.researcherSeatPopupFailure = null;
-      this.closeServerRackPopup(false);
-      const overlayState = getServerRackPopupOpenOverlayState({
-        socialFeedState: this.customerSocialFeedState,
-        socialFeedScrollOffset: this.customerSocialFeedScrollOffset,
-      });
-      this.customerSocialFeedState = overlayState.socialFeedState;
-      this.customerSocialFeedScrollOffset = overlayState.socialFeedScrollOffset;
-      this.serverRackPopupItemId = item.itemId;
-      if (selection.serverItemId !== undefined) {
-        this.selectedInstalledServerItemId = requireServerRackProjectionReference(
-          view.server.installed.find((server) => (
-            server.serverItemId === selection.serverItemId && server.rackItemId === item.itemId
-          )),
-          `world-selected installed server '${selection.serverItemId}' for rack '${item.itemId}'`,
-        ).serverItemId;
-      }
-      this.managementScroll = 0;
-      this.renderAfterWorkspaceClose();
+      this.openServerRackPopup(item.itemId, selection.serverItemId);
       return;
     }
     this.researcherSeatPopupItemId = null;
@@ -2282,6 +2266,23 @@ export class UIScene extends Phaser.Scene {
   };
 
   private readonly handleFurniturePlacementCompleted = (completion: FurniturePlacementCompletion): void => {
+    const view = this.runtime.getDisplayModel();
+    if (completion.itemKind === 'server-rack' && completion.mode === 'purchase') {
+      this.furniturePlacementWorkspaceRestore = null;
+      this.openServerRackPopup(completion.itemId);
+      return;
+    }
+    if (completion.itemKind === 'furniture'
+      && completion.mode === 'purchase'
+      && completion.definitionId === view.tutorialDefinition.researchSeatDefinitionId
+      && view.tutorial.status === 'active'
+      && view.tutorial.step === 'hire-researcher') {
+      this.tutorialResearchSeatItemId = completion.itemId;
+      this.furniturePlacementWorkspaceRestore = null;
+      this.closeWorkspaceImmediately();
+      this.render();
+      return;
+    }
     const transition = getFurniturePlacementCompletionTransition({
       restore: this.furniturePlacementWorkspaceRestore,
       completion,
@@ -2295,6 +2296,36 @@ export class UIScene extends Phaser.Scene {
     this.managementScroll = transition.managementScroll;
     this.render();
   };
+
+  private openServerRackPopup(itemId: string, serverItemId?: string): void {
+    const view = this.runtime.getDisplayModel();
+    const rack = requireServerRackProjectionReference(
+      view.facilities
+        .flatMap((facility) => facility.placedItems)
+        .find((item) => item.itemId === itemId && item.kind === 'server-rack'),
+      `server-rack popup item '${itemId}'`,
+    );
+    this.researcherSeatPopupItemId = null;
+    this.researcherSeatPopupFailure = null;
+    this.closeServerRackPopup(false);
+    const overlayState = getServerRackPopupOpenOverlayState({
+      socialFeedState: this.customerSocialFeedState,
+      socialFeedScrollOffset: this.customerSocialFeedScrollOffset,
+    });
+    this.customerSocialFeedState = overlayState.socialFeedState;
+    this.customerSocialFeedScrollOffset = overlayState.socialFeedScrollOffset;
+    this.serverRackPopupItemId = rack.itemId;
+    if (serverItemId !== undefined) {
+      this.selectedInstalledServerItemId = requireServerRackProjectionReference(
+        view.server.installed.find((server) => (
+          server.serverItemId === serverItemId && server.rackItemId === rack.itemId
+        )),
+        `world-selected installed server '${serverItemId}' for rack '${rack.itemId}'`,
+      ).serverItemId;
+    }
+    this.managementScroll = 0;
+    this.renderAfterWorkspaceClose();
+  }
 
   private readonly handleSeatedCharacterHover = (payload: SeatedCharacterHoverEventPayload): void => {
     const thumbnails = this.registry.get(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY) as CharacterThumbnailPackage | undefined;
@@ -2516,16 +2547,29 @@ export class UIScene extends Phaser.Scene {
       serverRackPopupOpen: this.serverRackPopupItemId !== null,
     });
     if (presentation === null) return;
+    const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
     if (presentation.interactionTargetKeys.includes('world:server-rack')) {
-      const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
       this.tutorialTargets.set('world:server-rack', resolveStarterRackTutorialTarget({
         racks: view.server.racks,
         starterRackDefinitionId: view.tutorialDefinition.starterRackDefinitionId,
         getPlacedItemLogicalScreenBounds: (itemId) => office.getPlacedItemLogicalScreenBounds(itemId),
       }));
     }
+    if (presentation.interactionTargetKeys.includes('world:research-seat')) {
+      this.tutorialResearchSeatItemId ??= [...view.facilities]
+        .flatMap((facility) => facility.placedItems)
+        .reverse()
+        .find((item) => (
+          item.definitionId === view.tutorialDefinition.researchSeatDefinitionId
+          && item.workforceEffect?.type === 'research-seat'
+        ))?.itemId ?? null;
+      if (this.tutorialResearchSeatItemId !== null) {
+        const researchSeatBounds = office.getPlacedItemLogicalScreenBounds(this.tutorialResearchSeatItemId);
+        if (researchSeatBounds !== null) this.tutorialTargets.set('world:research-seat', researchSeatBounds);
+      }
+    }
     for (const interactionTargetKey of presentation.interactionTargetKeys) {
-      if (interactionTargetKey === 'world:placement' || interactionTargetKey === 'world:research-seat') {
+      if (interactionTargetKey === 'world:placement') {
         this.tutorialTargets.set(interactionTargetKey, { x: 88, y: 82, width: GAME_WIDTH - 98, height: GAME_HEIGHT - 168 });
       }
     }
@@ -6083,57 +6127,56 @@ export class UIScene extends Phaser.Scene {
     this.input.setDraggable(target);
     let ghost: Phaser.GameObjects.Container | null = null;
     let candidateGraphics: Phaser.GameObjects.Graphics | null = null;
-    let dropCandidate: ReturnType<typeof getServerRackDropCandidate> = null;
     const cleanup = (): void => {
       ghost?.destroy(true);
       candidateGraphics?.destroy();
       ghost = null;
       candidateGraphics = null;
     };
-    target.on('dragstart', (pointer: Phaser.Input.Pointer) => {
-      const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-      const ghostBackground = this.add.graphics()
-        .fillStyle(UI_THEME.color.chrome900, 0.96)
-        .fillRoundedRect(-76, -22, 152, 44, 9)
-        .lineStyle(1, UI_THEME.color.accentCyan, 0.9)
-        .strokeRoundedRect(-76, -22, 152, 44, 9);
-      ghost = this.add.container(logicalPointer.x, logicalPointer.y, [
-        ghostBackground,
-        this.add.text(0, -6, input.label, {
-          fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.onDark, fontStyle: 'bold',
-        }).setOrigin(0.5),
-        this.add.text(0, 10, `${input.requiredU}U`, {
-          fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.mutedDark,
-        }).setOrigin(0.5),
-      ]).setDepth(90).setAlpha(0.96);
-      candidateGraphics = this.add.graphics().setDepth(89);
-      root.add([candidateGraphics, ghost]);
-    });
-    target.on('drag', (pointer: Phaser.Input.Pointer) => {
-      const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-      ghost?.setPosition(logicalPointer.x, logicalPointer.y);
-      dropCandidate = getServerRackDropCandidate({
-        layout: input.rackLayout,
-        point: logicalPointer,
-        requiredU: input.requiredU,
-        installedServers: input.installedRanges,
-        ...(input.ignoreServerItemId === undefined ? {} : { ignoreServerItemId: input.ignoreServerItemId }),
-        ...(input.currentStartU === undefined ? {} : { currentStartU: input.currentStartU }),
-      });
-      candidateGraphics?.clear();
-      if (dropCandidate === null || candidateGraphics === null) return;
-      const color = dropCandidate.valid ? SERVER_RACK_DROP_COLORS.valid : SERVER_RACK_DROP_COLORS.invalid;
-      const occupiedSlots = getServerRackDropPreviewSlots(input.rackLayout, dropCandidate);
-      for (const slot of occupiedSlots) {
-        candidateGraphics.fillStyle(color, 0.28).fillRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(1, slot.height - 2));
-        candidateGraphics.lineStyle(2, color, 0.95).strokeRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(1, slot.height - 2));
-      }
-    });
-    target.on('dragend', () => {
-      const acceptedCandidate = dropCandidate?.valid === true ? dropCandidate : null;
-      cleanup();
-      if (acceptedCandidate !== null) input.onDrop(acceptedCandidate.startU);
-      this.render(true);
+    bindServerRackDragInput(target, {
+      onStart: (pointer: Phaser.Input.Pointer) => {
+        const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+        const ghostBackground = this.add.graphics()
+          .fillStyle(UI_THEME.color.chrome900, 0.96)
+          .fillRoundedRect(-76, -22, 152, 44, 9)
+          .lineStyle(1, UI_THEME.color.accentCyan, 0.9)
+          .strokeRoundedRect(-76, -22, 152, 44, 9);
+        ghost = this.add.container(logicalPointer.x, logicalPointer.y, [
+          ghostBackground,
+          this.add.text(0, -6, input.label, {
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.onDark, fontStyle: 'bold',
+          }).setOrigin(0.5),
+          this.add.text(0, 10, `${input.requiredU}U`, {
+            fontFamily: UI_THEME.typography.fontFamily, fontSize: '9px', color: UI_THEME.text.mutedDark,
+          }).setOrigin(0.5),
+        ]).setDepth(90).setAlpha(0.96);
+        candidateGraphics = this.add.graphics().setDepth(89);
+        root.add([candidateGraphics, ghost]);
+      },
+      onDrag: (pointer: Phaser.Input.Pointer) => {
+        const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
+        ghost?.setPosition(logicalPointer.x, logicalPointer.y);
+        const dropCandidate = getServerRackDropCandidate({
+          layout: input.rackLayout,
+          point: logicalPointer,
+          requiredU: input.requiredU,
+          installedServers: input.installedRanges,
+          ...(input.ignoreServerItemId === undefined ? {} : { ignoreServerItemId: input.ignoreServerItemId }),
+          ...(input.currentStartU === undefined ? {} : { currentStartU: input.currentStartU }),
+        });
+        candidateGraphics?.clear();
+        if (dropCandidate === null || candidateGraphics === null) return dropCandidate;
+        const color = dropCandidate.valid ? SERVER_RACK_DROP_COLORS.valid : SERVER_RACK_DROP_COLORS.invalid;
+        const occupiedSlots = getServerRackDropPreviewSlots(input.rackLayout, dropCandidate);
+        for (const slot of occupiedSlots) {
+          candidateGraphics.fillStyle(color, 0.28).fillRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(1, slot.height - 2));
+          candidateGraphics.lineStyle(2, color, 0.95).strokeRect(slot.x + 1, slot.y + 1, slot.width - 2, Math.max(1, slot.height - 2));
+        }
+        return dropCandidate;
+      },
+      onFinishVisuals: cleanup,
+      onDrop: input.onDrop,
+      onComplete: () => this.render(true),
     });
   }
 
@@ -6434,6 +6477,57 @@ export class UIScene extends Phaser.Scene {
             width: actionWidth,
             height: SERVER_RACK_CARD_LAYOUT.actionHeight,
           });
+        }
+        const dragWidth = actionLeft - item.x;
+        const dragCenter = { x: item.x + dragWidth / 2, y: item.y + item.height / 2 };
+        const clipped = getClippedLocalRectangle({ ...dragCenter, width: dragWidth, height: item.height }, {
+          left: viewport.x, right: viewport.x + viewport.width, top: viewport.y, bottom: viewport.y + viewport.height,
+        });
+        if (clipped !== null && view.cash >= purchaseServer.cost) {
+          const purchaseDragTarget = this.add.rectangle(
+            dragCenter.x + clipped.x,
+            dragCenter.y + clipped.y,
+            clipped.width,
+            clipped.height,
+            0x000000,
+            0.001,
+          ).setInteractive({ cursor: 'grab' });
+          this.bindServerRackDrag(root, purchaseDragTarget, {
+            label: purchaseServer.label,
+            requiredU: purchaseServer.requiredU,
+            rackLayout,
+            installedRanges: presentation.installedServers.map((installed) => ({
+              serverItemId: installed.serverItemId,
+              startU: installed.startU,
+              requiredU: installed.requiredU,
+            })),
+            onDrop: (startU) => {
+              const generatedItemId = createFurniturePlacementItemId({
+                definitionId: purchaseServer.definitionId,
+                startSequence: this.nextGeneratedId,
+                usedItemIds: [
+                  ...view.inventory.map((inventoryItem) => inventoryItem.id),
+                  ...view.server.installed.map((installed) => installed.serverItemId),
+                ],
+              });
+              const tutorialPurchase = view.tutorial.status === 'active'
+                && view.tutorial.step === 'purchase-server';
+              const result = this.runtime.dispatch({
+                type: 'server/purchase-and-install',
+                definitionId: purchaseServer.definitionId,
+                serverItemId: generatedItemId.itemId,
+                rackItemId: presentation.rack.itemId,
+                startU,
+              });
+              if (result.accepted) {
+                this.nextGeneratedId = generatedItemId.nextSequence;
+                if (tutorialPurchase) this.closeServerRackPopup(true);
+              } else if (this.runtime.getDisplayModel().cash < purchaseServer.cost) {
+                this.showInsufficientCashAlert();
+              }
+            },
+          });
+          listRoot.add(purchaseDragTarget);
         }
         listRoot.add(new WorkspaceActionButton(this, actionX, item.y + item.height / 2, {
           label: GAME_TEXT.workspace.serverPurchaseAction(purchaseServer.cost),
@@ -8151,8 +8245,14 @@ export class UIScene extends Phaser.Scene {
     this.facilityTransition?.start(id);
   }
   private selectPurchasePlacement(definitionId: string, itemId: string): void {
-    const itemKind = this.runtime.getDisplayModel().purchasableItems
+    const view = this.runtime.getDisplayModel();
+    const itemKind = view.purchasableItems
       .find((item) => item.definitionId === definitionId)?.kind;
+    const tutorialResearchSeatPlacement = view.tutorial.status === 'active'
+      && (view.tutorial.step === 'start-research-seat-placement'
+        || view.tutorial.step === 'place-research-seat')
+      && definitionId === view.tutorialDefinition.researchSeatDefinitionId;
+    if (tutorialResearchSeatPlacement) this.tutorialResearchSeatItemId = itemId;
     this.furniturePlacementWorkspaceRestore = createFurniturePlacementWorkspaceRestore({
       workspaceOpen: this.workspaceOpen,
       tab: this.tab,
@@ -8160,6 +8260,7 @@ export class UIScene extends Phaser.Scene {
       itemKind,
       mode: 'purchase',
       itemId,
+      restoreOnCompletion: !tutorialResearchSeatPlacement,
     });
     this.requestWorkspaceClose(() => {
       this.scene.get(SCENE_KEYS.office).events.emit('placement-select', { mode: 'purchase', definitionId, itemId });

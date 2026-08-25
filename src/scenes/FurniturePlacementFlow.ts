@@ -7,13 +7,19 @@ import type { ManagementTab } from '../ui/OverlayUiPresentation';
 
 export const FURNITURE_PLACEMENT_COMPLETED_EVENT = 'furniture-placement-completed';
 
-export interface FurniturePlacementCompletion {
+export interface FurniturePlacementIdentity {
   readonly mode: 'purchase' | 'move';
   readonly itemId: string;
 }
 
+export interface FurniturePlacementCompletion extends FurniturePlacementIdentity {
+  readonly itemKind: 'furniture' | 'server-rack';
+  readonly definitionId: string;
+  readonly facilityId: string;
+}
+
 export interface FurniturePlacementWorkspaceRestore {
-  readonly completion: FurniturePlacementCompletion;
+  readonly completion: FurniturePlacementIdentity;
   readonly managementScroll: number;
 }
 
@@ -86,10 +92,17 @@ export function createFurniturePlacementCompletion(input: {
   readonly itemKind: InventoryItemKind | undefined;
   readonly mode: FurniturePlacementCompletion['mode'];
   readonly itemId: string;
+  readonly definitionId: string;
+  readonly facilityId: string;
 }): FurniturePlacementCompletion | null {
-  return input.accepted && input.itemKind === 'furniture'
-    ? { mode: input.mode, itemId: input.itemId }
-    : null;
+  if (!input.accepted || (input.itemKind !== 'furniture' && input.itemKind !== 'server-rack')) return null;
+  return {
+    mode: input.mode,
+    itemId: input.itemId,
+    itemKind: input.itemKind,
+    definitionId: input.definitionId,
+    facilityId: input.facilityId,
+  };
 }
 
 export function createFurniturePlacementWorkspaceRestore(input: {
@@ -99,8 +112,12 @@ export function createFurniturePlacementWorkspaceRestore(input: {
   readonly itemKind: InventoryItemKind | undefined;
   readonly mode: FurniturePlacementCompletion['mode'];
   readonly itemId: string;
+  readonly restoreOnCompletion?: boolean;
 }): FurniturePlacementWorkspaceRestore | null {
-  return input.workspaceOpen && input.tab === 'facility' && input.itemKind === 'furniture'
+  return input.restoreOnCompletion !== false
+    && input.workspaceOpen
+    && input.tab === 'facility'
+    && input.itemKind === 'furniture'
     ? {
         completion: { mode: input.mode, itemId: input.itemId },
         managementScroll: input.managementScroll,

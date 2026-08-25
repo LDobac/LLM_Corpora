@@ -178,8 +178,31 @@ export function captureWheelInBounds(
   return true;
 }
 
+export interface OfficeWorldInputPolicy {
+  readonly objectSelectionEnabled: boolean;
+  readonly seatedCharacterHoverEnabled: boolean;
+  readonly placementSurfaceEnabled: boolean;
+}
+
+const OFFICE_WORLD_INPUT_POLICY = Object.freeze({
+  browse: Object.freeze<OfficeWorldInputPolicy>({
+    objectSelectionEnabled: true,
+    seatedCharacterHoverEnabled: true,
+    placementSurfaceEnabled: false,
+  }),
+  placement: Object.freeze<OfficeWorldInputPolicy>({
+    objectSelectionEnabled: false,
+    seatedCharacterHoverEnabled: false,
+    placementSurfaceEnabled: true,
+  }),
+});
+
+export function createOfficeWorldInputPolicy(placementActive: boolean): OfficeWorldInputPolicy {
+  return placementActive ? OFFICE_WORLD_INPUT_POLICY.placement : OFFICE_WORLD_INPUT_POLICY.browse;
+}
+
 export function enablesOfficeObjectSelection(placementActive: boolean): boolean {
-  return !placementActive;
+  return createOfficeWorldInputPolicy(placementActive).objectSelectionEnabled;
 }
 
 export function bindOfficeObjectInput<TPointer extends {

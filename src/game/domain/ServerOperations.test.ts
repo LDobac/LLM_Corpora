@@ -12,6 +12,7 @@ import {
   installServerInRack,
   isServerRackUIntervalWithinSingleInstallationBay,
   moveServerBetweenRacks,
+  purchaseAndInstallServer,
   purchaseServer,
   purchaseServerRack,
   removeServerRack,
@@ -630,6 +631,224 @@ describe('server operations', () => {
 
     expect(success).toEqual(expect.objectContaining({ status: 'success', cash: expect.objectContaining({ current: 600 }), facilities: expect.objectContaining({ inventory: [{ id: 'server-1', definitionId: 'beginner-server' }] }) }));
     expect(failure).toEqual(expect.objectContaining({ status: 'rejected', reason: 'insufficient-cash', facilities, cash: createCashState(899) }));
+  });
+
+  it('purchases and installs a server at the requested rack U as one atomic operation', () => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+    const operations = createServerOperationsState();
+
+    const result = purchaseAndInstallServer(
+      facilities,
+      createCashState(1_500),
+      operations,
+      facilityCatalog,
+      catalog,
+      {
+        serverItemId: 'server-atomic',
+        definitionId: 'beginner-server',
+        rackItemId: 'rack-1',
+        startU: 5,
+        date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+      },
+    );
+
+    expect(result).toEqual(expect.objectContaining({
+      status: 'success',
+      facilities: expect.objectContaining({ inventory: [] }),
+      cash: expect.objectContaining({ current: 600 }),
+      operations: {
+        installedServers: [{
+          serverItemId: 'server-atomic',
+          definitionId: 'beginner-server',
+          rackItemId: 'rack-1',
+          startU: 5,
+        }],
+      },
+    }));
+  });
+
+  it.each([
+    { label: 'invalid U', rackItemId: 'rack-1', startU: 0, reason: 'invalid-rack-u-range' },
+    { label: 'rack overflow', rackItemId: 'rack-1', startU: 10, reason: 'invalid-rack-u-range' },
+    { label: 'missing rack', rackItemId: 'missing-rack', startU: 1, reason: 'rack-not-placed' },
+  ])('rolls back the purchase when installation is rejected for $label', ({ rackItemId, startU, reason }) => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+    const cash = createCashState(1_500);
+    const operations = createServerOperationsState();
+
+    const result = purchaseAndInstallServer(facilities, cash, operations, facilityCatalog, catalog, {
+      serverItemId: 'server-rejected',
+      definitionId: 'beginner-server',
+      rackItemId,
+      startU,
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+    });
+
+    expect(result).toEqual({ status: 'rejected', reason, facilities, cash, operations });
+    expect(result.facilities).toBe(facilities);
+    expect(result.cash).toBe(cash);
+    expect(result.operations).toBe(operations);
+  });
+
+  it('rolls back the purchase when the requested rack U overlaps an installed server', () => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+    const cash = createCashState(1_500);
+    const operations = {
+      installedServers: [{
+        serverItemId: 'server-installed',
+        definitionId: 'beginner-server',
+        rackItemId: 'rack-1',
+        startU: 5,
+      }],
+    };
+
+    const result = purchaseAndInstallServer(facilities, cash, operations, facilityCatalog, catalog, {
+      serverItemId: 'server-rejected',
+      definitionId: 'beginner-server',
+      rackItemId: 'rack-1',
+      startU: 7,
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+    });
+
+    expect(result).toEqual({ status: 'rejected', reason: 'rack-u-overlap', facilities, cash, operations });
+    expect(result.facilities).toBe(facilities);
+    expect(result.cash).toBe(cash);
+    expect(result.operations).toBe(operations);
+  });
+
+  it('rejects an atomic purchase that reuses an installed server item id before creating purchase state', () => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+    const cash = createCashState(1_500);
+    const operations = {
+      installedServers: [{
+        serverItemId: 'server-installed',
+        definitionId: 'beginner-server',
+        rackItemId: 'rack-1',
+        startU: 5,
+      }],
+    };
+
+    const result = purchaseAndInstallServer(facilities, cash, operations, facilityCatalog, catalog, {
+      serverItemId: 'server-installed',
+      definitionId: 'beginner-server',
+      rackItemId: 'rack-1',
+      startU: 1,
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+    });
+
+    expect(result).toEqual({ status: 'rejected', reason: 'server-already-installed', facilities, cash, operations });
+    expect(result.facilities).toBe(facilities);
+    expect(result.cash).toBe(cash);
+    expect(result.operations).toBe(operations);
+  });
+
+  it('rolls back the purchase when the requested U interval crosses a rack installation bay', () => {
+    const facilities = bayFacilities;
+    const cash = createCashState(1_500);
+    const operations = createServerOperationsState();
+
+    const result = purchaseAndInstallServer(facilities, cash, operations, bayFacilityCatalog, bayCatalog, {
+      serverItemId: 'bay-server-rejected',
+      definitionId: 'rack-server',
+      rackItemId: 'rack-1',
+      startU: 19,
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+    });
+
+    expect(result).toEqual({
+      status: 'rejected',
+      reason: 'rack-installation-bay-boundary',
+      facilities,
+      cash,
+      operations,
+    });
+    expect(result.facilities).toBe(facilities);
+    expect(result.cash).toBe(cash);
+    expect(result.operations).toBe(operations);
+  });
+
+  it('does not change facilities or rack state when an atomic server purchase cannot be paid', () => {
+    const facilities = {
+      facilities: [{
+        id: 'home',
+        definitionId: 'home',
+        placedItems: [{
+          itemId: 'rack-1',
+          definitionId: 'server-rack',
+          origin: { x: 0, y: 0 },
+          orientation: 'o000' as const,
+          placementPolicy: 'player-managed' as const,
+        }],
+      }],
+      inventory: [],
+    };
+    const cash = createCashState(899);
+    const operations = createServerOperationsState();
+
+    const result = purchaseAndInstallServer(facilities, cash, operations, facilityCatalog, catalog, {
+      serverItemId: 'server-unaffordable',
+      definitionId: 'beginner-server',
+      rackItemId: 'rack-1',
+      startU: 1,
+      date: { year: 2026, month: 1, day: 3, weekday: 'saturday' },
+    });
+
+    expect(result).toEqual({ status: 'rejected', reason: 'insufficient-cash', facilities, cash, operations });
+    expect(result.facilities).toBe(facilities);
+    expect(result.cash).toBe(cash);
+    expect(result.operations).toBe(operations);
   });
 
   it('purchases a catalogued rack only when it can pay its central cost', () => {
