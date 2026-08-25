@@ -17,6 +17,14 @@ describe('tutorial overlay presentation', () => {
     expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: 'research/start', selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('confirmation:confirm');
   });
 
+  it('routes the next-research step through the same deliberate selection and confirmation path', () => {
+    const state = { status: 'active', step: 'start-next-research', resumeOnExit: true } as const;
+
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'overview', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('menu:research');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('research:start');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: 'research/start', selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('confirmation:confirm');
+  });
+
   it('keeps the starter model card and its fixed destination slot actionable during drag-and-drop', () => {
     const state = { status: 'active', step: 'place-starter-model', resumeOnExit: true } as const;
     const nextModelPlacement = { slotId: 'core-architecture', blockId: 'starter-core' };
@@ -99,7 +107,68 @@ describe('tutorial overlay presentation', () => {
     });
   });
 
-  it.each(['wait-basic-research', 'wait-server-pressure'] as const)(
+  it('presents the server shortage explanation as a read-only server-usage focus with a next action', () => {
+    const state = {
+      status: 'active',
+      step: 'explain-server-shortage',
+      resumeOnExit: true,
+    } as const;
+
+    expect(createTutorialOverlayPresentation({
+      state,
+      workspaceOpen: false,
+      tab: 'overview',
+      pendingConfirmationType: null,
+      selectedModelMainSlotId: null,
+      nextModelPlacement: null,
+    })).toMatchObject({
+      step: 'explain-server-shortage',
+      targetKey: null,
+      interactionTargetKeys: [],
+      focusTargetKeys: ['status:server-usage'],
+      showNext: true,
+      finish: false,
+    });
+  });
+
+  it('explains the researcher benefit against the running research before advancing by its named action', () => {
+    const state = { status: 'active', step: 'explain-researcher-need', resumeOnExit: true } as const;
+
+    expect(createTutorialOverlayPresentation({
+      state,
+      workspaceOpen: true,
+      tab: 'research',
+      pendingConfirmationType: null,
+      selectedModelMainSlotId: null,
+      nextModelPlacement: null,
+    })).toMatchObject({
+      targetKey: null,
+      interactionTargetKeys: [],
+      focusTargetKeys: ['research:progress'],
+      nextCommandType: 'tutorial/acknowledge-researcher-need',
+    });
+  });
+
+  it.each(['resume-next-research-funds', 'resume-research-team-funds'] as const)(
+    'keeps time controls actionable and cash visible during %s',
+    (step) => {
+      const state = { status: 'active', step, resumeOnExit: true } as const;
+
+      expect(createTutorialOverlayPresentation({
+        state,
+        workspaceOpen: false,
+        tab: 'overview',
+        pendingConfirmationType: null,
+        selectedModelMainSlotId: null,
+        nextModelPlacement: null,
+      })).toMatchObject({
+        targetKey: 'time-controls',
+        focusTargetKeys: ['status:cash'],
+      });
+    },
+  );
+
+  it.each(['wait-basic-research', 'wait-server-pressure', 'wait-next-research-funds', 'wait-research-team-funds'] as const)(
     'removes the tutorial layer during the passive %s step',
     (step) => {
       const state = { status: 'active', step, resumeOnExit: true } as const;

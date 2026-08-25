@@ -293,6 +293,13 @@ describe('workforce', () => {
     expect(rerolled.state.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([5, 5]);
   });
 
+  it('can preserve an explicitly guided rank during a tutorial-owned reroll', () => {
+    const guided = createWorkforceState(catalog, () => 1, [1]);
+    const rerolled = rerollRecruitmentCandidates(guided, catalog, 24, () => 1, [1]);
+
+    expect(rerolled.state.recruitment.candidates.map((candidate) => candidate.rank)).toEqual([1, 5]);
+  });
+
   it('keeps the founder outside rank, salary, seating, and furniture bonuses', () => {
     const state = createWorkforceState(catalog, () => 0);
 

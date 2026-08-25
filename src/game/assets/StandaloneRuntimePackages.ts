@@ -29,7 +29,13 @@ export interface StandaloneRuntimeBootstrap {
   readonly index: RuntimeFilePointer;
   readonly manifest: RuntimeFilePointer;
   readonly metadata: readonly (RuntimeFilePointer & { readonly orientation: 'o000' | 'o090' })[];
-  readonly images: readonly RuntimeImagePointer[];
+  readonly images: readonly StandaloneRuntimeImagePointer[];
+}
+
+export type StandaloneRuntimeImageLayer = 'body' | 'foreground-frame';
+
+export interface StandaloneRuntimeImagePointer extends RuntimeImagePointer {
+  readonly layer?: StandaloneRuntimeImageLayer;
 }
 
 export interface StandaloneRuntimePackageSource {
@@ -45,8 +51,38 @@ export interface ParsedStandaloneRuntimePackage {
   readonly payloadRevision: string;
   readonly rotationPolicy: StandaloneRuntimeBootstrap['rotationPolicy'];
   readonly authoritySemantics: typeof AUTHORITY_SEMANTICS;
-  readonly manifest: ParsedRuntimeManifest;
-  readonly metadataByOrientation: Readonly<Record<'o000' | 'o090', RuntimeOrientationMetadata>>;
+  readonly manifest: ParsedStandaloneRuntimeManifest;
+  readonly metadataByOrientation: Readonly<Record<'o000' | 'o090', StandaloneRuntimeOrientationMetadata>>;
+}
+
+export interface StandaloneRackMountBay1x {
+  readonly bayIndex: number;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface StandaloneRackMountMetadata {
+  readonly capacityU: number;
+  readonly coordinateSpace: 'logical-1x-top-left-offset-from-rack-world-origin';
+  readonly mountBays1x: readonly StandaloneRackMountBay1x[];
+}
+
+export interface StandaloneRuntimeOrientationMetadata extends RuntimeOrientationMetadata {
+  readonly rackMount?: StandaloneRackMountMetadata;
+}
+
+export interface ParsedStandaloneRuntimeManifest {
+  readonly schemaVersion: '1.0.0' | '1.1.0';
+  readonly stableAssetId: string;
+  readonly packageRevision: string;
+  readonly candidateKey: string;
+  readonly visualKey?: string;
+  readonly defaultResolution: RuntimeAssetResolution;
+  readonly representations: readonly StandaloneRuntimeImagePointer[];
+  readonly foregroundRepresentations: readonly StandaloneRuntimeImagePointer[];
+  readonly layerCompositionOrder?: readonly ['body', 'mounted-servers', 'foreground-frame'];
 }
 
 export interface ParsedStandaloneRuntimePackages {
@@ -67,7 +103,7 @@ export interface StandaloneRuntimePreloadPlan {
 
 const sofaBase = '/assets/runtime/furniture/sofa/c1-r02p02';
 const coffeeBase = '/assets/runtime/furniture/coffee-machine/c2-b-r01p02';
-const rackBase = '/assets/runtime/equipment/compact-rack/c3-b-r01p02';
+const rackBase = '/assets/runtime/equipment/compact-rack/c3-b-r02p01';
 const dataCenterHvacBase = '/assets/runtime/furniture/data-center-hvac/facility-fixture-r01';
 const dataCenterVentBase = '/assets/runtime/furniture/data-center-vent/facility-fixture-r01';
 const oceanSupportColumnBase = '/assets/runtime/furniture/ocean-support-column/facility-fixture-r01';
@@ -105,20 +141,22 @@ export const STANDALONE_RUNTIME_BOOTSTRAPS: readonly StandaloneRuntimeBootstrap[
       '4E44A9F2D842A3BC1189C9C74515E8A5BF3D8D70354859D842F3ED8CC84E3F76',
     ],
   }),
-  bootstrap({
-    visualKey: 'compact-rack', stableAssetId: 'equipment/compact-rack', acceptanceRevision: 'c3-b-r01p02', payloadRevision: 'c3-b-r01p02',
-    logicalFootprint: [1, 1], rotationPolicy: 'furniture-orientations', base: rackBase,
-    acceptanceSha256: 'ABAFA3015B35310627B6365F72E70E3A14031DA0958E261C91922457AFE2035D',
-    authoritySyncSha256: '36737D530ED2A2CFB30D2D626618AF5C5F71F5B1165CB50A13AAA73210C43F55',
-    indexSha256: '1C93FC48E3A07BA99E647CBC4075515BAAD05E463CC269FB00CED82FDBC5927D',
-    manifestSha256: '587B395218D785CB6DCE0FBBF37A1182B0F12B03A6E1E6D9304E7D6CCE7EE84E',
-    fileStem: 'equipment_compact-rack',
-    metadataHashes: ['AAE22C125AE6C5B4E1237E4CB99C86FD1BEB5D96A2A56BBADE9B7CDD456FCE6F', '34A9732214B41C5B4A969118487EABE65F6037DD5CB5C9521AA858F6D4146B1F'],
+  layeredCompactRackBootstrap({
+    base: rackBase,
+    acceptanceSha256: 'D3235CB496BE7636267BD8ED766F4FFE6742CE6F4BD03D8CA58B5DCFE4B80C27',
+    authoritySyncSha256: '34B27C45285B4F2D1904A93C2E90B68DB46337E354595E5A9F9F54A0DB497346',
+    indexSha256: '1EF92FC679C01790CC19A20399458BCD920A77F83D72E55C9C6A2FFAF04B7CDE',
+    manifestSha256: '4E6F4F3768031B961F6BDDC389EC41DB1EF0D2A7B186607B15FE4B057FBA35AC',
+    metadataHashes: ['18167D75149F6F8C6AF8C70C2C001172C85E32705D48EE066BF29B6326A81399', '76E9356B6D20448A00C8C691CA5B7AD7EC75E3366650601D74C6DC59F20E511F'],
     imageHashes: [
-      '1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000',
-      '9CEF70913399A9B3E79EE61AE089B75B9E51F1FE31AD21D23F74D2A959D33CB4',
-      'ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093',
-      'BB11ABED496E86377B41160E06C1AFF78A2C111086E4294C2D74C8CB9C699E41',
+      '8AC544F4A72903ACA63A7128C4043DC11891E5E40D62CD322505FDD4890A5F77',
+      '902EAC71417AD58F2A086CDFFA68347C263B8BF15DD90BBD72FB5150CCF23C39',
+      '05506E389F7AFB7D233595938B9E72E67EAE5DC7F125235DCCD3F82A10942C1F',
+      '5DF00C63001E87CAB0773173F9B47846D6E2741E01B49D4DEB07626E1352D9CD',
+      'E1EAECF166FED99C7B05EB495E4F2E51CCBD95ACD080582CF679CE70804D2157',
+      'DD7FBD7D8C09C82B50881B68C7FF016F5D3DF291170EE0F75BDE6DA0C9A4AE7C',
+      '1ECDF7DE89123F0CA49EDB36275F7B29862DB7AA2971364623CF649768D23D21',
+      'EB4D3A29B2A59A1FB803DCD75B1DD92CFE7085E95C5D6F46A890C3BB9DD8BE50',
     ],
   }),
   bootstrap({
@@ -228,16 +266,19 @@ export function parseStandaloneRuntimePackages(sources: readonly StandaloneRunti
     requireAcceptanceHash(acceptance.lockedFiles, bootstrap.index.sha256, 'runtime index');
     requireAcceptanceHash(acceptance.lockedFiles, bootstrap.manifest.sha256, 'runtime manifest');
 
-    const manifest = parseRuntimeManifest(source.manifest);
+    const manifest = isLayeredStandaloneManifest(source.manifest)
+      ? parseLayeredRackManifest(source.manifest, bootstrap)
+      : normalizeLegacyManifest(parseRuntimeManifest(source.manifest));
     if (manifest.stableAssetId !== bootstrap.stableAssetId || manifest.packageRevision !== bootstrap.payloadRevision) {
       throw new Error(`Immutable payload identity mismatch for '${bootstrap.stableAssetId}'.`);
     }
-    if (manifest.representations.length !== bootstrap.images.length || manifest.representations.some((representation) => !bootstrap.images.some((image) => sameImagePointer(image, representation)))) {
+    const manifestImages = [...manifest.representations, ...manifest.foregroundRepresentations];
+    if (manifestImages.length !== bootstrap.images.length || manifestImages.some((representation) => !bootstrap.images.some((image) => sameImagePointer(image, representation)))) {
       throw new Error(`Manifest representations for '${bootstrap.stableAssetId}' do not match the accepted bootstrap.`);
     }
 
-    const o000 = parseStandaloneMetadata(source.metadataByOrientation.o000, 'o000');
-    const o090 = parseStandaloneMetadata(source.metadataByOrientation.o090, 'o090');
+    const o000 = parseStandaloneMetadata(source.metadataByOrientation.o000, 'o000', manifest);
+    const o090 = parseStandaloneMetadata(source.metadataByOrientation.o090, 'o090', manifest);
     for (const metadata of [o000, o090]) {
       if (metadata.stableAssetId !== bootstrap.stableAssetId || metadata.packageRevision !== bootstrap.payloadRevision || metadata.candidateKey !== manifest.candidateKey) {
         throw new Error(`Metadata identity mismatch for '${bootstrap.stableAssetId}'.`);
@@ -246,6 +287,7 @@ export function parseStandaloneRuntimePackages(sources: readonly StandaloneRunti
         throw new Error(`${metadata.orientation} logical footprint does not match the accepted package.`);
       }
     }
+    assertLayeredRackMetadataMatchesManifest(manifest, { o000, o090 });
     byVisualKey[bootstrap.visualKey] = {
       visualKey: bootstrap.visualKey,
       stableAssetId: bootstrap.stableAssetId,
@@ -266,25 +308,107 @@ export function resolveStandaloneRuntimeProjection(
   resolution: RuntimeAssetResolution,
 ): {
   readonly orientation: 'o000' | 'o090';
-  readonly representation: RuntimeImagePointer;
-  readonly metadata: RuntimeOrientationMetadata;
+  readonly representation: StandaloneRuntimeImagePointer;
+  readonly metadata: StandaloneRuntimeOrientationMetadata;
+  readonly rackMount?: StandaloneRackMountMetadata;
   readonly displayScale: number;
 } {
   const runtimePackage = packages.byVisualKey[visualKey];
   if (runtimePackage === undefined) throw new Error(`No accepted standalone runtime package for '${visualKey}'.`);
   const orientation = runtimePackage.rotationPolicy === 'fixed-o000' ? 'o000' : requestedOrientation;
   const representation = runtimePackage.manifest.representations.find((image) => image.texture_key.endsWith(`::${orientation}::${resolution}`));
-  if (representation === undefined) throw new Error(`Missing ${orientation} ${resolution} representation for '${visualKey}'.`);
+  const layeredRepresentation = runtimePackage.manifest.representations.find((image) => (
+    image.texture_key.endsWith(`::${orientation}::body::${resolution}`)
+  ));
+  const resolvedRepresentation = representation ?? layeredRepresentation;
+  if (resolvedRepresentation === undefined) throw new Error(`Missing ${orientation} ${resolution} body representation for '${visualKey}'.`);
   return {
     orientation,
-    representation,
+    representation: resolvedRepresentation,
     metadata: runtimePackage.metadataByOrientation[orientation],
-    displayScale: 1 / representation.pixel_scale,
+    rackMount: runtimePackage.metadataByOrientation[orientation].rackMount,
+    displayScale: 1 / resolvedRepresentation.pixel_scale,
   };
+}
+
+export function resolveStandaloneRackForegroundProjection(
+  packages: ParsedStandaloneRuntimePackages,
+  visualKey: string,
+  requestedOrientation: 'o000' | 'o090',
+  resolution: RuntimeAssetResolution,
+): {
+  readonly orientation: 'o000' | 'o090';
+  readonly representation: StandaloneRuntimeImagePointer;
+  readonly displayScale: number;
+} {
+  const runtimePackage = packages.byVisualKey[visualKey];
+  if (runtimePackage === undefined) throw new Error(`No accepted standalone runtime package for '${visualKey}'.`);
+  const orientation = runtimePackage.rotationPolicy === 'fixed-o000' ? 'o000' : requestedOrientation;
+  const representation = runtimePackage.manifest.foregroundRepresentations.find((image) => (
+    image.texture_key.endsWith(`::${orientation}::foreground-frame::${resolution}`)
+  ));
+  if (representation === undefined) {
+    throw new Error(`Standalone rack '${visualKey}' is missing its ${orientation} ${resolution} foreground frame.`);
+  }
+  return { orientation, representation, displayScale: 1 / representation.pixel_scale };
 }
 
 export function resolveStandaloneRuntimeFailure(options: { readonly production: boolean; readonly explicitDevelopmentFallback: boolean }): 'fail-closed' | 'graphics-fallback' {
   return resolveRuntimeAssetFailure(options);
+}
+
+function layeredCompactRackBootstrap(input: {
+  readonly base: string;
+  readonly acceptanceSha256: string;
+  readonly authoritySyncSha256: string;
+  readonly indexSha256: string;
+  readonly manifestSha256: string;
+  readonly metadataHashes: readonly [string, string];
+  readonly imageHashes: readonly [string, string, string, string, string, string, string, string];
+}): StandaloneRuntimeBootstrap {
+  const stableAssetId = 'equipment/compact-rack';
+  const visualKey = 'compact-rack';
+  const revision = 'c3-b-r02p01';
+  const prefix = `standalone.runtime::${stableAssetId}::${revision}`;
+  const fileStem = 'equipment_compact-rack';
+  const metadata = (['o000', 'o090'] as const).map((orientation, index) => ({
+    orientation,
+    key: `${prefix}::metadata::${orientation}`,
+    url: `${input.base}/${fileStem}_${orientation}_${revision}.metadata.json`,
+    sha256: input.metadataHashes[index],
+  }));
+  const images = (['o000', 'o090'] as const).flatMap((orientation, orientationIndex) => (
+    (['body', 'foreground-frame'] as const).flatMap((layer, layerIndex) => (
+      (['1x', '2x'] as const).map((resolution, resolutionIndex): StandaloneRuntimeImagePointer => {
+        const pixelScale = resolution === '1x' ? 1 : 2;
+        const hashIndex = orientationIndex * 4 + layerIndex * 2 + resolutionIndex;
+        return {
+          layer,
+          resolution,
+          pixel_scale: pixelScale,
+          texture_key: `llm.asset::${stableAssetId}::${revision}::${orientation}::${layer}::${resolution}`,
+          public_url: `${input.base}/${fileStem}_${orientation}_${revision}_${layer.replace('-', '_')}_${resolution}.png`,
+          sha256: input.imageHashes[hashIndex],
+          dimensions: resolution === '1x' ? [256, 205] : [512, 410],
+        };
+      })
+    ))
+  ));
+  return Object.freeze({
+    visualKey,
+    stableAssetId,
+    acceptanceRevision: revision,
+    payloadRevision: revision,
+    logicalFootprint: [1, 1] as const,
+    rotationPolicy: 'furniture-orientations',
+    authoritySemantics: AUTHORITY_SEMANTICS,
+    acceptance: { key: `${prefix}::acceptance`, url: `${input.base}/acceptance.json`, sha256: input.acceptanceSha256 },
+    authoritySync: { key: `${prefix}::authority-sync`, url: `${input.base}/authority-sync.json`, sha256: input.authoritySyncSha256 },
+    index: { key: `${prefix}::index`, url: `${input.base}/runtime-index.json`, sha256: input.indexSha256 },
+    manifest: { key: `${prefix}::manifest`, url: `${input.base}/manifest.json`, sha256: input.manifestSha256 },
+    metadata,
+    images,
+  });
 }
 
 function bootstrap(input: {
@@ -340,9 +464,159 @@ function bootstrap(input: {
   });
 }
 
-function parseStandaloneMetadata(value: unknown, expectedOrientation: 'o000' | 'o090'): RuntimeOrientationMetadata {
-  const record = object(value, `metadata.${expectedOrientation}`);
+function isLayeredStandaloneManifest(value: unknown): boolean {
+  return object(value, 'manifest').schema_version === '1.1.0';
+}
+
+function normalizeLegacyManifest(manifest: ParsedRuntimeManifest): ParsedStandaloneRuntimeManifest {
+  return {
+    ...manifest,
+    representations: manifest.representations,
+    foregroundRepresentations: [],
+  };
+}
+
+function parseLayeredRackManifest(
+  value: unknown,
+  bootstrap: StandaloneRuntimeBootstrap,
+): ParsedStandaloneRuntimeManifest {
+  const record = object(value, 'layered rack manifest');
   exactKeys(record, [
+    'schema_version', 'record_type', 'stable_asset_id', 'visual_key', 'package_revision', 'candidate_key',
+    'status', 'logical_pixel_unit', 'tile_basis_1x', 'logical_footprint', 'default_resolution',
+    'master_runtime_allowed', 'layer_composition_order', 'orientations',
+  ], 'layered rack manifest');
+  literal(record.schema_version, '1.1.0', 'layered rack manifest.schema_version');
+  literal(record.record_type, 'runtime-package-manifest', 'layered rack manifest.record_type');
+  literal(record.stable_asset_id, bootstrap.stableAssetId, 'layered rack manifest.stable_asset_id');
+  literal(record.visual_key, bootstrap.visualKey, 'layered rack manifest.visual_key');
+  literal(record.package_revision, bootstrap.payloadRevision, 'layered rack manifest.package_revision');
+  const candidateKey = nonEmptyString(record.candidate_key, 'layered rack manifest.candidate_key');
+  literal(candidateKey, `${bootstrap.stableAssetId}.${bootstrap.payloadRevision}`, 'layered rack manifest.candidate_key');
+  literal(record.status, 'accepted', 'layered rack manifest.status');
+  literal(record.logical_pixel_unit, '1x-pixel', 'layered rack manifest.logical_pixel_unit');
+  if (JSON.stringify(record.tile_basis_1x) !== '[64,32]') throw new Error('Layered rack manifest must preserve the 64x32 tile basis.');
+  const logicalFootprint = positiveIntegerTuple(record.logical_footprint, 'layered rack manifest.logical_footprint');
+  if (!closePoint(logicalFootprint, bootstrap.logicalFootprint)) throw new Error('Layered rack manifest logical footprint does not match its bootstrap.');
+  literal(record.default_resolution, '1x', 'layered rack manifest.default_resolution');
+  literal(record.master_runtime_allowed, false, 'layered rack manifest.master_runtime_allowed');
+  const layerCompositionOrder = parseLayerCompositionOrder(record.layer_composition_order, 'layered rack manifest.layer_composition_order');
+
+  const orientationValues = array(record.orientations, 'layered rack manifest.orientations');
+  if (orientationValues.length !== 2) throw new Error('Layered rack manifest must provide exactly o000 and o090.');
+  const representations: StandaloneRuntimeImagePointer[] = [];
+  const foregroundRepresentations: StandaloneRuntimeImagePointer[] = [];
+  const found = new Set<string>();
+  for (const [index, value] of orientationValues.entries()) {
+    const orientationRecord = object(value, `layered rack manifest.orientations[${index}]`);
+    exactKeys(orientationRecord, ['orientation', 'metadata_public_url', 'representations', 'foreground_representations'], `layered rack manifest.orientations[${index}]`);
+    const orientation = nonEmptyString(orientationRecord.orientation, `layered rack manifest.orientations[${index}].orientation`);
+    if (orientation !== 'o000' && orientation !== 'o090') throw new Error(`Layered rack manifest orientation '${orientation}' is unsupported.`);
+    if (found.has(orientation)) throw new Error(`Duplicate layered rack orientation '${orientation}'.`);
+    found.add(orientation);
+    const expectedMetadataUrl = bootstrap.metadata.find((pointer) => pointer.orientation === orientation)?.url;
+    literal(orientationRecord.metadata_public_url, expectedMetadataUrl, `layered rack ${orientation} metadata_public_url`);
+    representations.push(...parseLayeredRepresentations(
+      orientationRecord.representations,
+      bootstrap.stableAssetId,
+      bootstrap.payloadRevision,
+      orientation,
+      'body',
+    ));
+    foregroundRepresentations.push(...parseLayeredRepresentations(
+      orientationRecord.foreground_representations,
+      bootstrap.stableAssetId,
+      bootstrap.payloadRevision,
+      orientation,
+      'foreground-frame',
+    ));
+  }
+  for (const orientation of ['o000', 'o090'] as const) {
+    if (!found.has(orientation)) throw new Error(`Layered rack manifest is missing ${orientation}.`);
+  }
+  return {
+    schemaVersion: '1.1.0',
+    stableAssetId: bootstrap.stableAssetId,
+    visualKey: bootstrap.visualKey,
+    packageRevision: bootstrap.payloadRevision,
+    candidateKey,
+    defaultResolution: '1x',
+    representations,
+    foregroundRepresentations,
+    layerCompositionOrder,
+  };
+}
+
+function parseLayeredRepresentations(
+  value: unknown,
+  stableAssetId: string,
+  packageRevision: string,
+  orientation: 'o000' | 'o090',
+  layer: StandaloneRuntimeImageLayer,
+): readonly StandaloneRuntimeImagePointer[] {
+  const values = array(value, `${orientation}.${layer} representations`);
+  if (values.length !== 2) throw new Error(`${orientation} ${layer} must provide exactly 1x and 2x representations.`);
+  const parsed = values.map((entry, index) => {
+    const record = object(entry, `${orientation}.${layer}[${index}]`);
+    exactKeys(record, ['layer', 'resolution', 'pixel_scale', 'texture_key', 'public_url', 'sha256', 'dimensions'], `${orientation}.${layer}[${index}]`);
+    literal(record.layer, layer, `${orientation}.${layer}[${index}].layer`);
+    const resolutionValue = nonEmptyString(record.resolution, `${orientation}.${layer}[${index}].resolution`);
+    if (resolutionValue !== '1x' && resolutionValue !== '2x') throw new Error(`Unsupported layered rack resolution '${resolutionValue}'.`);
+    const resolution: RuntimeAssetResolution = resolutionValue;
+    const pixelScale = integer(record.pixel_scale, `${orientation}.${layer}[${index}].pixel_scale`);
+    const expectedScale = resolution === '1x' ? 1 : 2;
+    if (pixelScale !== expectedScale) throw new Error(`${orientation} ${layer} ${resolution} pixel scale must be ${expectedScale}.`);
+    const textureKey = nonEmptyString(record.texture_key, `${orientation}.${layer}[${index}].texture_key`);
+    const expectedTextureKey = `llm.asset::${stableAssetId}::${packageRevision}::${orientation}::${layer}::${resolution}`;
+    if (textureKey !== expectedTextureKey) throw new Error(`Invalid layered rack texture key '${textureKey}'.`);
+    const publicUrl = nonEmptyString(record.public_url, `${orientation}.${layer}[${index}].public_url`);
+    if (!publicUrl.startsWith('/assets/runtime/') || publicUrl.includes('..') || publicUrl.includes('master')) {
+      throw new Error(`Invalid layered rack public URL '${publicUrl}'.`);
+    }
+    const dimensions = positiveIntegerTuple(record.dimensions, `${orientation}.${layer}[${index}].dimensions`);
+    const expectedDimensions: readonly [number, number] = resolution === '1x' ? [256, 205] : [512, 410];
+    if (!closePoint(dimensions, expectedDimensions)) {
+      throw new Error(`${orientation} ${layer} ${resolution} must use the full rack canvas.`);
+    }
+    return {
+      layer,
+      resolution,
+      pixel_scale: pixelScale as 1 | 2,
+      texture_key: textureKey,
+      public_url: publicUrl,
+      sha256: uppercaseSha256(record.sha256, `${orientation}.${layer}[${index}].sha256`),
+      dimensions,
+    };
+  });
+  if (!parsed.some((entry) => entry.resolution === '1x') || !parsed.some((entry) => entry.resolution === '2x')) {
+    throw new Error(`${orientation} ${layer} must provide both 1x and 2x representations.`);
+  }
+  return parsed;
+}
+
+function parseLayerCompositionOrder(
+  value: unknown,
+  label: string,
+): readonly ['body', 'mounted-servers', 'foreground-frame'] {
+  if (JSON.stringify(value) !== '["body","mounted-servers","foreground-frame"]') {
+    throw new Error(`${label} must be body, mounted-servers, foreground-frame.`);
+  }
+  return ['body', 'mounted-servers', 'foreground-frame'];
+}
+
+function parseStandaloneMetadata(
+  value: unknown,
+  expectedOrientation: 'o000' | 'o090',
+  manifest: ParsedStandaloneRuntimeManifest,
+): StandaloneRuntimeOrientationMetadata {
+  const record = object(value, `metadata.${expectedOrientation}`);
+  const layeredRack = manifest.schemaVersion === '1.1.0';
+  exactKeys(record, layeredRack ? [
+    'schema_version', 'record_type', 'stable_asset_id', 'visual_key', 'package_revision', 'candidate_key', 'orientation',
+    'logical_footprint', 'canvas_pixels_1x', 'pixel_authoritative_origin_1x', 'runtime_footprint_polygon_1x',
+    'ground_contact', 'alpha_geometry', 'depth_anchor', 'occlusion', 'shadow', 'axis_mapping', 'rack_mount',
+    'layer_composition', 'source_metadata',
+  ] : [
     'schema_version', 'record_type', 'stable_asset_id', 'package_revision', 'candidate_key', 'orientation',
     'logical_footprint', 'canvas_pixels_1x', 'pixel_authoritative_origin_1x', 'runtime_footprint_polygon_1x',
     'ground_contact', 'alpha_geometry', 'depth_anchor', 'occlusion', 'shadow', 'axis_mapping', 'source_metadata',
@@ -367,7 +641,14 @@ function parseStandaloneMetadata(value: unknown, expectedOrientation: 'o000' | '
   if (!closePoint(anchor.pixels1x, depthAnchorPixels1x)) throw new Error('Occlusion anchor must match the depth anchor.');
   const shadow = parseS2Shadow(record.shadow);
   parseAxisMapping(record.axis_mapping);
-  parseSourceMetadata(record.source_metadata);
+  parseSourceMetadata(record.source_metadata, layeredRack);
+  const rackMount = layeredRack
+    ? parseStandaloneRackMount(record.rack_mount, pixelAuthoritativeOrigin1x, canvasPixels1x)
+    : undefined;
+  if (layeredRack) {
+    literal(record.visual_key, manifest.visualKey, 'metadata.visual_key');
+    parseMetadataLayerComposition(record.layer_composition, manifest, expectedOrientation);
+  }
   return {
     stableAssetId,
     packageRevision,
@@ -382,6 +663,7 @@ function parseStandaloneMetadata(value: unknown, expectedOrientation: 'o000' | '
     depthAnchorPixels1x,
     occlusion: { strategy: 'single-anchor', anchors: [anchor] },
     shadow,
+    ...(rackMount === undefined ? {} : { rackMount }),
   };
 }
 
@@ -464,11 +746,104 @@ function parseAxisMapping(value: unknown): void {
   literal(record.changes_global_projection, false, 'axis_mapping.changes_global_projection');
 }
 
-function parseSourceMetadata(value: unknown): void {
+function parseStandaloneRackMount(
+  value: unknown,
+  origin1x: readonly [number, number],
+  canvas1x: readonly [number, number],
+): StandaloneRackMountMetadata {
+  const record = object(value, 'rack_mount');
+  exactKeys(record, ['capacity_u', 'coordinate_space', 'mount_bays_1x'], 'rack_mount');
+  const capacityU = integer(record.capacity_u, 'rack_mount.capacity_u');
+  if (capacityU !== 6) throw new Error('Compact rack mount capacity must be exactly 6U.');
+  literal(
+    record.coordinate_space,
+    'logical-1x-top-left-offset-from-rack-world-origin',
+    'rack_mount.coordinate_space',
+  );
+  const values = array(record.mount_bays_1x, 'rack_mount.mount_bays_1x');
+  if (values.length !== 1) throw new Error('Compact rack must provide exactly one authored mount bay.');
+  const mountBays1x = values.map((entry, index) => {
+    const bay = object(entry, `rack_mount.mount_bays_1x[${index}]`);
+    exactKeys(bay, ['bay_index', 'x', 'y', 'width', 'height'], `rack_mount.mount_bays_1x[${index}]`);
+    const bayIndex = integer(bay.bay_index, `rack_mount.mount_bays_1x[${index}].bay_index`);
+    if (bayIndex !== index) throw new Error('Compact rack mount bay indexes must be contiguous from zero.');
+    const result = {
+      bayIndex,
+      x: finiteNumber(bay.x, `rack_mount.mount_bays_1x[${index}].x`),
+      y: finiteNumber(bay.y, `rack_mount.mount_bays_1x[${index}].y`),
+      width: finiteNumber(bay.width, `rack_mount.mount_bays_1x[${index}].width`),
+      height: finiteNumber(bay.height, `rack_mount.mount_bays_1x[${index}].height`),
+    };
+    if (result.width <= 0 || result.height <= 0) throw new Error('Compact rack mount bay dimensions must be positive.');
+    const canvasX = origin1x[0] + result.x;
+    const canvasY = origin1x[1] + result.y;
+    if (canvasX < 0 || canvasY < 0 || canvasX + result.width > canvas1x[0] || canvasY + result.height > canvas1x[1]) {
+      throw new Error('Compact rack mount bay must stay inside the full rack canvas.');
+    }
+    return result;
+  });
+  return {
+    capacityU,
+    coordinateSpace: 'logical-1x-top-left-offset-from-rack-world-origin',
+    mountBays1x,
+  };
+}
+
+function parseMetadataLayerComposition(
+  value: unknown,
+  manifest: ParsedStandaloneRuntimeManifest,
+  orientation: 'o000' | 'o090',
+): void {
+  const record = object(value, 'metadata.layer_composition');
+  exactKeys(record, ['order', 'body_representations', 'foreground_representations'], 'metadata.layer_composition');
+  parseLayerCompositionOrder(record.order, 'metadata.layer_composition.order');
+  const body = parseLayeredRepresentations(
+    record.body_representations,
+    manifest.stableAssetId,
+    manifest.packageRevision,
+    orientation,
+    'body',
+  );
+  const foreground = parseLayeredRepresentations(
+    record.foreground_representations,
+    manifest.stableAssetId,
+    manifest.packageRevision,
+    orientation,
+    'foreground-frame',
+  );
+  const manifestBody = manifest.representations.filter((entry) => entry.texture_key.includes(`::${orientation}::body::`));
+  const manifestForeground = manifest.foregroundRepresentations.filter((entry) => entry.texture_key.includes(`::${orientation}::foreground-frame::`));
+  if (!sameImagePointerSet(body, manifestBody) || !sameImagePointerSet(foreground, manifestForeground)) {
+    throw new Error(`Metadata ${orientation} layer representations do not match the layered rack manifest.`);
+  }
+}
+
+function assertLayeredRackMetadataMatchesManifest(
+  manifest: ParsedStandaloneRuntimeManifest,
+  metadataByOrientation: Readonly<Record<'o000' | 'o090', StandaloneRuntimeOrientationMetadata>>,
+): void {
+  if (manifest.schemaVersion === '1.0.0') {
+    if (manifest.foregroundRepresentations.length !== 0 || Object.values(metadataByOrientation).some((metadata) => metadata.rackMount !== undefined)) {
+      throw new Error('Legacy standalone packages cannot declare layered rack metadata.');
+    }
+    return;
+  }
+  if (manifest.foregroundRepresentations.length !== 4 || manifest.layerCompositionOrder === undefined) {
+    throw new Error('Layered rack package must preserve four foreground representations and its composition order.');
+  }
+  for (const orientation of ['o000', 'o090'] as const) {
+    if (metadataByOrientation[orientation].rackMount === undefined) {
+      throw new Error(`Layered rack package is missing ${orientation} mount metadata.`);
+    }
+  }
+}
+
+function parseSourceMetadata(value: unknown, layeredRack: boolean): void {
   const record = object(value, 'source_metadata');
-  exactKeys(record, ['path', 'sha256'], 'source_metadata');
+  exactKeys(record, layeredRack ? ['path', 'sha256', 'successor_of'] : ['path', 'sha256'], 'source_metadata');
   nonEmptyString(record.path, 'source_metadata.path');
   uppercaseSha256(record.sha256, 'source_metadata.sha256');
+  if (layeredRack) literal(record.successor_of, 'equipment/compact-rack.c3-b-r01p02', 'source_metadata.successor_of');
 }
 
 function validateFootprintPolygon(origin: readonly [number, number], footprint: readonly [number, number], polygon: readonly (readonly [number, number])[]): void {
@@ -510,6 +885,14 @@ function sameImagePointer(left: RuntimeImagePointer, right: RuntimeImagePointer)
     && left.sha256 === right.sha256
     && left.dimensions[0] === right.dimensions[0]
     && left.dimensions[1] === right.dimensions[1];
+}
+
+function sameImagePointerSet(
+  left: readonly RuntimeImagePointer[],
+  right: readonly RuntimeImagePointer[],
+): boolean {
+  return left.length === right.length
+    && left.every((entry) => right.some((candidate) => sameImagePointer(entry, candidate)));
 }
 
 function exactKeys(record: Record<string, unknown>, allowed: readonly string[], label: string): void {

@@ -10,6 +10,8 @@ import {
   createVisualProductionPreloadPlan,
   parseVisualProductionPackage,
   resolvePlaceableProjection,
+  resolvePlaceableRackForegroundProjection,
+  resolveServerRackFaceplateProjection,
   type CharacterAnimationManifestEntry,
   type VisualProductionRepresentation,
   type VisualProductionManifest,
@@ -28,7 +30,7 @@ describe('visual production package', () => {
       'visual-production-r01 manifest',
     )).resolves.toBeUndefined();
     const parsed = parseVisualProductionPackage(JSON.parse(productionManifestRaw) as unknown);
-    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(15);
+    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(39);
     expect(createVisualProductionPreloadPlan(parsed, '2x').spriteSheets[0]?.endFrame).toBe(95);
   });
 
@@ -91,7 +93,18 @@ describe('visual production package', () => {
     expect(parsed.character.animations.flatMap((animation) => animation.frames)).toHaveLength(96);
     expect(parsed.character.framePixels1x).toEqual([128, 128]);
     expect(parsed.placeablesByVisualKey['basic-rack']?.orientations.map((entry) => entry.orientation)).toEqual(['o000', 'o090']);
+    expect(parsed.placeablesByVisualKey['basic-rack']?.orientations.every((entry) => entry.mountBays1x?.length === 1)).toBe(true);
+    expect(parsed.placeablesByVisualKey['high-density-rack']?.orientations.every((entry) => entry.mountBays1x?.length === 2)).toBe(true);
+    expect(parsed.placeablesByVisualKey['personal-pc-station']?.orientations[0]).not.toHaveProperty('mountBays1x');
     expect(resolvePlaceableProjection(parsed, 'basic-rack', 'o090', '1x').orientation.orientation).toBe('o090');
+    expect(resolvePlaceableRackForegroundProjection(parsed, 'basic-rack', 'o090', '2x')).toMatchObject({
+      orientation: 'o090',
+      displayScale: 0.5,
+    });
+    expect(resolveServerRackFaceplateProjection(parsed, 'compute-server-v3', 'o090', '2x')).toMatchObject({
+      orientation: 'o090',
+      displayScale: 0.5,
+    });
     expect(resolvePlaceableProjection(parsed, 'personal-pc-station', 'o090', '1x').orientation.orientation).toBe('o000');
   });
 
@@ -100,14 +113,14 @@ describe('visual production package', () => {
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(15);
+    expect(oneX.images).toHaveLength(39);
     expect(oneX.spriteSheets).toHaveLength(1);
-    expect(twoX.images).toHaveLength(15);
+    expect(twoX.images).toHaveLength(39);
     expect(twoX.spriteSheets).toHaveLength(1);
     expect(oneX.images.every((asset) => asset.displayScale === 1)).toBe(true);
     expect(twoX.images.every((asset) => asset.displayScale === 0.5)).toBe(true);
     expect(twoX.spriteSheets[0]).toMatchObject({ frameWidth: 256, frameHeight: 256, endFrame: 95, displayScale: 0.5 });
-    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(16);
+    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(40);
     expect(oneX.images.every((asset) => !asset.key.includes('/facility/') && !asset.key.includes('-shell'))).toBe(true);
     expect(oneX.images.some((asset) => asset.key.includes('/personal-pc-station::'))).toBe(false);
     expect([...oneX.images, ...oneX.spriteSheets].some((asset) => asset.url.includes('master'))).toBe(false);
@@ -245,6 +258,19 @@ function makeManifest(): VisualProductionManifest {
           bakedIntoBody: false as const,
         },
         representations: representations(`equipment/${visualKey}`, [256, 205], orientation),
+        ...(visualKey === 'personal-pc-station' ? {} : {
+          mountBays1x: visualKey === 'high-density-rack'
+            ? [
+                { bayIndex: 0, x: -34, y: -74, width: 30, height: 78 },
+                { bayIndex: 1, x: 4, y: -74, width: 30, height: 78 },
+              ]
+            : [{ bayIndex: 0, x: -30, y: -70, width: 60, height: 72 }],
+          foregroundRepresentations: representations(
+            `equipment/${visualKey}/foreground-frame`,
+            [256, 205],
+            orientation,
+          ),
+        }),
       }));
       return {
         visualKey,
@@ -258,6 +284,10 @@ function makeManifest(): VisualProductionManifest {
       visualKey,
       stableAssetId: `server/${visualKey}`,
       representations: representations(`server/${visualKey}`, [128, 64]),
+      rackFaceplates: (['o000', 'o090'] as const).map((orientation) => ({
+        orientation,
+        representations: representations(`server/${visualKey}/rack-faceplate`, [128, 64], orientation),
+      })),
     })),
     character: {
       stableAssetId: 'character/staff-c',

@@ -14,6 +14,7 @@ import { createResearchState, type ResearchState } from './Research';
 import { createWorkforceState, type WorkforceState } from './Workforce';
 import type { TutorialState } from './Tutorial';
 import { createDemandEventState, type DemandEventState } from './DemandEvents';
+import { createCustomerSocialReviewState, type CustomerSocialReviewState } from './CustomerSocialReviews';
 
 export type GameStatus = 'active' | 'bankruptcy-pending' | 'ending' | 'completed' | 'bankrupt';
 export type GameEndReason = 'singularity' | 'bankruptcy';
@@ -46,6 +47,7 @@ export interface GameState {
   readonly modelGraph: ModelGraphState;
   readonly customers: GeneralCustomerState;
   readonly demandEvents: DemandEventState;
+  readonly customerSocialReviews: CustomerSocialReviewState;
   readonly promotionCampaign: PromotionCampaignState;
   readonly companyContracts: CompanyContractState;
   readonly economy: EconomyState;
@@ -82,6 +84,7 @@ export function createInitialGameState(
     modelGraph: createModelGraphState(),
     customers: createGeneralCustomerState(content.customerCatalog),
     demandEvents: createDemandEventState(content.demandEventCatalog),
+    customerSocialReviews: createCustomerSocialReviewState(),
     promotionCampaign: createPromotionCampaignState(),
     companyContracts: createCompanyContractState(content.companyContractCatalog),
     economy: createEconomyState(),

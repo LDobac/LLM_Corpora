@@ -57,6 +57,10 @@ describe('createInitialGameState', () => {
         nextPublicEventSequence: 0,
         history: [],
       },
+      customerSocialReviews: {
+        nextOccurrenceSequence: 0,
+        history: [],
+      },
       promotionCampaign: { activeCampaign: null },
       companyContracts: {
         board: {

@@ -209,11 +209,33 @@ describe('createOfficeGameRuntime', () => {
       if (tutorialState.status !== 'active' || tutorialState.step !== 'wait-server-pressure') break;
       runtime.dispatch({ type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000 });
     }
-    expect(runtime.getDisplayModel()).toMatchObject({ speed: 0, tutorial: { step: 'purchase-server' } });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      speed: 0,
+      tutorial: { step: 'explain-server-shortage' },
+    });
+    expect(runtime.getDisplayModel().customers.unprocessedRequestsPerDay).toBeGreaterThan(0);
+    expect(runtime.dispatch({
+      type: 'facility/purchase-item',
+      definitionId: tutorial.serverDefinitionId,
+      itemId: 'blocked-before-explanation',
+    })).toEqual({ accepted: false, reason: 'tutorial-input-blocked' });
+    expect(runtime.dispatch({ type: 'tutorial/acknowledge-server-shortage' }))
+      .toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      speed: 0,
+      tutorial: { step: 'purchase-server' },
+    });
 
     expect(runtime.dispatch({ type: 'facility/purchase-item', definitionId: tutorial.serverDefinitionId, itemId: 'tutorial-server' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'install-server' });
     expect(runtime.dispatch({ type: 'server/install', serverItemId: 'tutorial-server', rackItemId: 'home-compact-rack', startU: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'start-next-research' });
+
+    expect(runtime.dispatch({ type: 'research/start', researchId: tutorial.nextResearchId }))
+      .toEqual({ accepted: false, reason: 'confirmation-required' });
+    expect(runtime.confirmPending()).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'explain-researcher-need' });
+    expect(runtime.dispatch({ type: 'tutorial/acknowledge-researcher-need' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'start-research-seat-placement' });
 
     runtime.dispatch({ type: 'tutorial/start-research-seat-placement' });
@@ -238,6 +260,144 @@ describe('createOfficeGameRuntime', () => {
     expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'finish-office-explanation' });
     expect(runtime.dispatch({ type: 'tutorial/finish' })).toEqual({ accepted: true });
     expect(runtime.getDisplayModel()).toMatchObject({ speed: 1, tutorial: { status: 'completed' } });
+  });
+
+  it('earns the configured next-research and staffing budgets before enabling their purchases', () => {
+    const initial = createInitialGameState();
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+    const runtime = createOfficeGameRuntime({
+      developmentCheatsEnabled: true,
+      random: () => 0,
+      initialState: {
+        ...initial,
+        cash: createCashState(100),
+        time: { ...initial.time, speed: 0 },
+        tutorial: { status: 'active', step: 'install-server', resumeOnExit: true },
+        research: {
+          ...initial.research,
+          completedResearchIds: [tutorial.basicResearchId],
+        },
+        facilities: {
+          ...initial.facilities,
+          inventory: [{ id: 'tutorial-server', definitionId: tutorial.serverDefinitionId }],
+        },
+      },
+    });
+
+    expect(runtime.dispatch({
+      type: 'server/install',
+      serverItemId: 'tutorial-server',
+      rackItemId: 'home-compact-rack',
+      startU: 1,
+    })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      cash: 100,
+      speed: 0,
+      tutorial: { step: 'resume-next-research-funds' },
+    });
+
+    expect(runtime.dispatch({ type: 'time/set-speed', speed: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'wait-next-research-funds' });
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 499 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({ cash: 599, tutorial: { step: 'wait-next-research-funds' } });
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({ cash: 600, speed: 0, tutorial: { step: 'start-next-research' } });
+
+    expect(runtime.dispatch({ type: 'research/start', researchId: tutorial.nextResearchId }))
+      .toEqual({ accepted: false, reason: 'confirmation-required' });
+    expect(runtime.getDisplayModel()).toMatchObject({ cash: 600, tutorial: { step: 'start-next-research' } });
+    expect(runtime.confirmPending()).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      cash: 0,
+      speed: 0,
+      tutorial: { step: 'explain-researcher-need' },
+      research: { progress: expect.objectContaining({ researchId: tutorial.nextResearchId }) },
+    });
+
+    expect(runtime.dispatch({ type: 'tutorial/acknowledge-researcher-need' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'resume-research-team-funds' });
+    expect(runtime.dispatch({ type: 'time/set-speed', speed: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'wait-research-team-funds' });
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 449 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({ cash: 449, tutorial: { step: 'wait-research-team-funds' } });
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      cash: 450,
+      speed: 0,
+      tutorial: { step: 'start-research-seat-placement' },
+    });
+  });
+
+  it('keeps a different active research running until the configured tutorial research can start', () => {
+    const initial = createInitialGameState();
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+    const runtime = createOfficeGameRuntime({
+      developmentCheatsEnabled: true,
+      initialState: {
+        ...initial,
+        cash: createCashState(599),
+        time: { ...initial.time, speed: 1 },
+        tutorial: { status: 'active', step: 'wait-next-research-funds', resumeOnExit: true },
+        research: {
+          ...initial.research,
+          completedResearchIds: [tutorial.basicResearchId],
+          activeResearch: { researchId: 'starter-input-refinement', progress: 0 },
+        },
+      },
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      cash: 600,
+      speed: 1,
+      tutorial: { step: 'wait-next-research-funds' },
+      research: { progress: expect.objectContaining({ researchId: 'starter-input-refinement' }) },
+    });
+
+    expect(runtime.dispatch({ type: 'cheat/complete-active-research' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      speed: 0,
+      tutorial: { step: 'start-next-research' },
+    });
+  });
+
+  it('keeps the guided rank-one candidate available when recruitment is rerolled during funding', () => {
+    const initial = createInitialGameState();
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+    const runtime = createOfficeGameRuntime({
+      developmentCheatsEnabled: true,
+      random: () => 0.999999,
+      initialState: {
+        ...initial,
+        cash: createCashState(149),
+        time: { ...initial.time, speed: 1, elapsedGameHours: 24 },
+        tutorial: { status: 'active', step: 'wait-research-team-funds', resumeOnExit: true },
+        facilities: {
+          ...initial.facilities,
+          facilities: initial.facilities.facilities.map((facility) => facility.id === 'home'
+            ? {
+                ...facility,
+                placedItems: [...facility.placedItems, {
+                  itemId: 'tutorial-seat',
+                  definitionId: tutorial.researchSeatDefinitionId,
+                  origin: { x: 3, y: 0 },
+                  orientation: 'o000' as const,
+                  placementPolicy: 'player-managed' as const,
+                }],
+              }
+            : facility),
+        },
+      },
+    });
+
+    expect(runtime.dispatch({ type: 'workforce/reroll' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().workforce.candidates.some(({ rank }) => rank === tutorial.researcherRank)).toBe(true);
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      cash: 150,
+      speed: 0,
+      tutorial: { step: 'hire-researcher' },
+    });
   });
 
   it('resumes after the passive wait when the guided server was installed during free operation', () => {
@@ -265,7 +425,7 @@ describe('createOfficeGameRuntime', () => {
 
     expect(runtime.getDisplayModel()).toMatchObject({
       speed: 0,
-      tutorial: { status: 'active', step: 'start-research-seat-placement' },
+      tutorial: { status: 'active', step: 'resume-next-research-funds' },
     });
   });
 
@@ -429,6 +589,34 @@ describe('createOfficeGameRuntime', () => {
       demandMultiplier: 2,
       socialPost: { handle: '@trend_desk' },
     });
+  });
+
+  it('projects persisted customer SNS occurrences without rebuilding them from current metrics', () => {
+    const initial = createInitialGameState();
+    const occurrence = {
+      occurrenceId: 'customer-social-review-1',
+      sequence: 0,
+      definitionId: 'customer-review-answer',
+      kind: 'answer' as const,
+      postedAt: { year: 2026, month: 1, day: 3, weekday: 'saturday' as const, hour: 9 },
+      socialPost: {
+        displayName: '서윤아',
+        handle: '@yuna_notes',
+        body: '그때 작성된 후기 본문',
+        appearanceProfileId: 'researcher-seo-yuna',
+      },
+    };
+    const runtime = createOfficeGameRuntime({
+      initialState: {
+        ...initial,
+        customerSocialReviews: {
+          nextOccurrenceSequence: 1,
+          history: [occurrence],
+        },
+      },
+    });
+
+    expect(runtime.getDisplayModel().customerSocialReviews).toEqual([occurrence]);
   });
 
   it('projects the starter desk and compact rack as fixed fixtures without granting a server', () => {

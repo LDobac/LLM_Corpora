@@ -12,6 +12,7 @@ import type {
   FacilitySelectorIconId,
 } from '../game/domain/Facilities';
 import {
+  resolveStandaloneRackForegroundProjection,
   resolveStandaloneRuntimeProjection,
   type ParsedStandaloneRuntimePackages,
 } from '../game/assets/StandaloneRuntimePackages';
@@ -21,6 +22,7 @@ import {
 } from '../game/assets/PersonalPcDeskPackage';
 import {
   resolveCharacterProjection,
+  resolvePlaceableRackForegroundProjection,
   resolvePlaceableProjection,
   resolveServerAssetProjection,
   type CharacterAnimationDirection,
@@ -186,21 +188,39 @@ export function createEquipmentCardPreview(
 
   if (runtimePackages.standalone?.byVisualKey[visualKey] !== undefined) {
     const projection = resolveStandaloneRuntimeProjection(runtimePackages.standalone, visualKey, 'o000', resolution);
-    return fitRepresentations([{
+    const representations = [{
       textureKey: projection.representation.texture_key,
       displayScale: projection.displayScale,
       dimensions: projection.representation.dimensions,
-    }], bounds);
+    }];
+    if (runtimePackages.standalone.byVisualKey[visualKey]!.manifest.foregroundRepresentations.length > 0) {
+      const foreground = resolveStandaloneRackForegroundProjection(runtimePackages.standalone, visualKey, 'o000', resolution);
+      representations.push({
+        textureKey: foreground.representation.texture_key,
+        displayScale: foreground.displayScale,
+        dimensions: foreground.representation.dimensions,
+      });
+    }
+    return fitRepresentations(representations, bounds);
   }
 
   const production = runtimePackages.visualProduction;
   if (production?.placeablesByVisualKey[visualKey] !== undefined) {
     const projection = resolvePlaceableProjection(production, visualKey, 'o000', resolution);
-    return fitRepresentations([{
+    const representations = [{
       textureKey: projection.representation.textureKey,
       displayScale: projection.displayScale,
       dimensions: projection.representation.dimensions,
-    }], bounds);
+    }];
+    if (projection.orientation.foregroundRepresentations !== undefined) {
+      const foreground = resolvePlaceableRackForegroundProjection(production, visualKey, 'o000', resolution);
+      representations.push({
+        textureKey: foreground.representation.textureKey,
+        displayScale: foreground.displayScale,
+        dimensions: foreground.representation.dimensions,
+      });
+    }
+    return fitRepresentations(representations, bounds);
   }
   if (production?.serverAssetsByVisualKey[visualKey] !== undefined) {
     return createServerCardPreview(runtimePackages, visualKey, resolution, bounds);

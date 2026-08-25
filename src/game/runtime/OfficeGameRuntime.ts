@@ -1,6 +1,7 @@
 import {
   INITIAL_GAME_CONTENT,
   INITIAL_COMPANY_CONTRACT_CATALOG,
+  INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
   INITIAL_FACILITY_CATALOG,
   INITIAL_GENERAL_CUSTOMER_CATALOG,
   INITIAL_DEMAND_EVENT_CATALOG,
@@ -66,6 +67,8 @@ export type OfficeGameCommand =
   | { readonly type: 'simulation/advance-real-time'; readonly elapsedRealMilliseconds: number }
   | { readonly type: 'tutorial/start' }
   | { readonly type: 'tutorial/skip' }
+  | { readonly type: 'tutorial/acknowledge-server-shortage' }
+  | { readonly type: 'tutorial/acknowledge-researcher-need' }
   | { readonly type: 'tutorial/start-research-seat-placement' }
   | { readonly type: 'tutorial/open-office-overview' }
   | { readonly type: 'tutorial/finish' }
@@ -193,6 +196,7 @@ export interface OfficeGameDisplayModel {
   readonly customers: ReturnType<typeof getGeneralCustomerDisplay>;
   readonly customerHistory: GameState['customers']['history'];
   readonly customerDemandHistory: GameState['customers']['hourlyDemandHistory'];
+  readonly customerSocialReviews: GameState['customerSocialReviews']['history'];
   readonly demandEvents: {
     readonly currentDemandMultiplier: number;
     readonly active: GameState['demandEvents']['activePublicEvent'];
@@ -572,6 +576,8 @@ function createHandlers(
   return {
     'tutorial/start': (state: GameState) => accept(beginTutorial(state, INITIAL_GAME_CONTENT.tutorial, INITIAL_GAME_CONTENT)),
     'tutorial/skip': (state: GameState) => accept(skipTutorial(state)),
+    'tutorial/acknowledge-server-shortage': (state: GameState) => accept(state),
+    'tutorial/acknowledge-researcher-need': (state: GameState) => accept(state),
     'tutorial/start-research-seat-placement': (state: GameState) => accept(state),
     'tutorial/open-office-overview': (state: GameState) => accept(state),
     'tutorial/finish': (state: GameState) => accept(completeTutorial(state)),
@@ -638,7 +644,15 @@ function createHandlers(
         ? guardContract(state, { ...state, facilities: result.facilities, cash: result.cash, servers: result.operations }, command.confirmed === true)
         : reject(result.reason);
     },
-    'workforce/reroll': (state: GameState, _command: Extract<OfficeGameCommand, { type: 'workforce/reroll' }>, dependencies: { readonly random: { next(): number } }) => resultToState(state, rerollRecruitmentCandidates(state.workforce, INITIAL_WORKFORCE_CATALOG, state.time.elapsedGameHours, dependencies.random.next)),
+    'workforce/reroll': (state: GameState, _command: Extract<OfficeGameCommand, { type: 'workforce/reroll' }>, dependencies: { readonly random: { next(): number } }) => resultToState(state, rerollRecruitmentCandidates(
+      state.workforce,
+      INITIAL_WORKFORCE_CATALOG,
+      state.time.elapsedGameHours,
+      dependencies.random.next,
+      state.tutorial.status === 'pending' || state.tutorial.status === 'active'
+        ? [INITIAL_GAME_CONTENT.tutorial.researcherRank]
+        : [],
+    )),
     'workforce/dismiss-at-seat': (state: GameState, command: Extract<OfficeGameCommand, { type: 'workforce/dismiss-at-seat' }>) => {
       const result = dismissResearcherAtSeat(state.workforce, state.facilities, INITIAL_FACILITY_CATALOG, { ...command, confirmed: command.confirmed === true });
       if (result.status === 'confirmation-required') return reject('confirmation-required');
@@ -743,6 +757,7 @@ const simulationCatalogs = {
   serverCatalog: INITIAL_SERVER_CATALOG,
   loanCatalog: INITIAL_LOAN_CATALOG,
   customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+  customerSocialReviewCatalog: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
   demandEventCatalog: INITIAL_DEMAND_EVENT_CATALOG,
   modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
   modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG,
@@ -946,6 +961,7 @@ function toDisplayModel(
     ),
     customerHistory: state.customers.history,
     customerDemandHistory: state.customers.hourlyDemandHistory,
+    customerSocialReviews: state.customerSocialReviews.history,
     demandEvents: {
       currentDemandMultiplier,
       active: state.demandEvents.activePublicEvent,

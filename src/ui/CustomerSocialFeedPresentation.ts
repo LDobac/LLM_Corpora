@@ -1,9 +1,7 @@
 import { GAME_TEXT } from '../game/content/GameText';
-import type { GeneralCustomerDisplay } from '../game/domain/CustomerOperations';
-import type { CustomerSocialReviewCatalog } from '../game/domain/CustomerSocialReviews';
+import type { CustomerSocialReviewOccurrence } from '../game/domain/CustomerSocialReviews';
 import type { PublicDemandEventDisplay } from '../game/domain/DemandEvents';
-import type { GameDateTime } from '../game/domain/GameTime';
-import type { ModelPerformanceDisplay } from '../game/domain/ModelGraph';
+import { getGameDateTimeOrdinalHours, type GameDateTime } from '../game/domain/GameTime';
 
 export const CUSTOMER_SOCIAL_LAUNCHER_MARGIN = 20;
 export const CUSTOMER_SOCIAL_FEED_HISTORY_LIMIT = 30;
@@ -40,12 +38,8 @@ export interface CustomerSocialFeedPost {
 }
 
 export interface CustomerSocialFeedInput {
+  readonly customerReviews: readonly CustomerSocialReviewOccurrence[];
   readonly publicDemandEvents: readonly PublicDemandEventDisplay[];
-  readonly dateTime: GameDateTime;
-  readonly serviceModelPerformance: ModelPerformanceDisplay | null;
-  readonly customers: GeneralCustomerDisplay;
-  readonly customerServerDemandPerDay: number;
-  readonly availableServerCapacityPerDay: number;
 }
 
 export interface CustomerSocialRectangle {
@@ -197,24 +191,13 @@ export function createCustomerSocialFeedPresentation(
 
 export function createCustomerSocialFeedHistory(
   input: CustomerSocialFeedInput,
-  reviewCatalog: CustomerSocialReviewCatalog,
 ): readonly CustomerSocialFeedPost[] {
-  const currentCustomerReviews = createCurrentCustomerReviews(input, reviewCatalog);
-  const maximumEventPosts = CUSTOMER_SOCIAL_FEED_HISTORY_LIMIT - currentCustomerReviews.length;
-  const eventHistory = [...input.publicDemandEvents].reverse().slice(0, maximumEventPosts).map((event) => ({
-    id: event.occurrenceId,
-    kind: 'public-demand-event' as const,
-    displayName: event.socialPost.displayName,
-    handle: event.socialPost.handle,
-    body: event.socialPost.body,
-    relativeTime: GAME_TEXT.customerSocial.eventOccurredAt(
-      event.startedAt.month,
-      event.startedAt.day,
-      event.startedAt.hour,
-    ),
-    appearanceProfileId: event.socialPost.appearanceProfileId,
-  }));
-  return [...eventHistory, ...currentCustomerReviews];
+  const sortablePosts: SortableCustomerSocialFeedPost[] = [
+    ...input.customerReviews.map(createSortableCustomerReview),
+    ...input.publicDemandEvents.map(createSortablePublicDemandEvent),
+  ];
+  sortablePosts.sort(compareCustomerSocialFeedPosts);
+  return capCustomerSocialFeedHistory(sortablePosts.map(({ post }) => post));
 }
 
 export function capCustomerSocialFeedHistory(
@@ -223,137 +206,81 @@ export function capCustomerSocialFeedHistory(
   return history.slice(0, CUSTOMER_SOCIAL_FEED_HISTORY_LIMIT);
 }
 
-function createCurrentCustomerReviews(
-  input: CustomerSocialFeedInput,
-  reviewCatalog: CustomerSocialReviewCatalog,
-): readonly CustomerSocialFeedPost[] {
-  const performance = input.serviceModelPerformance;
-  if (performance === null || !Number.isFinite(input.customers.customerCount) || input.customers.customerCount <= 0) {
-    return [];
-  }
-  const postedAt = GAME_TEXT.customerSocial.reviewPostedAt(
-    input.dateTime.month,
-    input.dateTime.day,
-    input.dateTime.hour,
-  );
-  const answer = reviewCatalog.reviews.answer;
-  const conversation = reviewCatalog.reviews.conversation;
-  const service = reviewCatalog.reviews.service;
+interface SortableCustomerSocialFeedPost {
+  readonly post: CustomerSocialFeedPost;
+  readonly occurredAt: GameDateTime;
+  readonly source: 'customer-review' | 'public-demand-event';
+  readonly reviewKind: CustomerSocialReviewOccurrence['kind'] | null;
+  readonly sequence: number;
+}
 
-  return [
-    {
-      id: answer.id,
+const CUSTOMER_REVIEW_KIND_ORDER: Readonly<Record<CustomerSocialReviewOccurrence['kind'], number>> = {
+  answer: 0,
+  conversation: 1,
+  service: 2,
+};
+
+function createSortableCustomerReview(
+  occurrence: CustomerSocialReviewOccurrence,
+): SortableCustomerSocialFeedPost {
+  return {
+    occurredAt: occurrence.postedAt,
+    source: 'customer-review',
+    reviewKind: occurrence.kind,
+    sequence: occurrence.sequence,
+    post: {
+      id: occurrence.occurrenceId,
       kind: 'customer-review',
-      ...answer.author,
-      relativeTime: postedAt,
-      body: createAnswerReview(performance, reviewCatalog),
+      ...occurrence.socialPost,
+      relativeTime: GAME_TEXT.customerSocial.reviewPostedAt(
+        occurrence.postedAt.month,
+        occurrence.postedAt.day,
+        occurrence.postedAt.hour,
+      ),
     },
-    {
-      id: conversation.id,
-      kind: 'customer-review',
-      ...conversation.author,
-      relativeTime: postedAt,
-      body: createConversationReview(performance, reviewCatalog),
+  };
+}
+
+function createSortablePublicDemandEvent(
+  occurrence: PublicDemandEventDisplay,
+): SortableCustomerSocialFeedPost {
+  return {
+    occurredAt: occurrence.startedAt,
+    source: 'public-demand-event',
+    reviewKind: null,
+    sequence: -1,
+    post: {
+      id: occurrence.occurrenceId,
+      kind: 'public-demand-event',
+      ...occurrence.socialPost,
+      relativeTime: GAME_TEXT.customerSocial.eventOccurredAt(
+        occurrence.startedAt.month,
+        occurrence.startedAt.day,
+        occurrence.startedAt.hour,
+      ),
     },
-    {
-      id: service.id,
-      kind: 'customer-review',
-      ...service.author,
-      relativeTime: postedAt,
-      body: createServiceReview(input, reviewCatalog),
-    },
-  ];
+  };
 }
 
-function createAnswerReview(
-  performance: ModelPerformanceDisplay,
-  catalog: CustomerSocialReviewCatalog,
-): string {
-  const quality = performance.quality;
-  const hallucination = performance.hallucinationRate;
-  if (quality >= catalog.thresholds.quality.positive
-    && hallucination <= catalog.thresholds.hallucinationRate.positive) {
-    return catalog.copy.answer.highQualityAccurate;
-  }
-  if (quality <= catalog.thresholds.quality.negative
-    && hallucination >= catalog.thresholds.hallucinationRate.negative) {
-    return catalog.copy.answer.lowQualityHallucinating;
-  }
-  if (hallucination >= catalog.thresholds.hallucinationRate.negative) {
-    return catalog.copy.answer.hallucinationConcern;
-  }
-  if (quality <= catalog.thresholds.quality.negative) {
-    return catalog.copy.answer.lowQuality;
-  }
-  if (quality >= catalog.thresholds.quality.positive) {
-    return catalog.copy.answer.highQuality;
-  }
-  if (hallucination <= catalog.thresholds.hallucinationRate.positive) {
-    return catalog.copy.answer.accurate;
-  }
-  return catalog.copy.answer.neutral;
-}
+function compareCustomerSocialFeedPosts(
+  left: SortableCustomerSocialFeedPost,
+  right: SortableCustomerSocialFeedPost,
+): number {
+  const timeDifference = getGameDateTimeOrdinalHours(right.occurredAt)
+    - getGameDateTimeOrdinalHours(left.occurredAt);
+  if (timeDifference !== 0) return timeDifference;
 
-function createConversationReview(
-  performance: ModelPerformanceDisplay,
-  catalog: CustomerSocialReviewCatalog,
-): string {
-  const speed = performance.generationSpeed;
-  const context = performance.contextWindow;
-  if (speed >= catalog.thresholds.generationSpeed.positive
-    && context >= catalog.thresholds.contextWindow.positive) {
-    return catalog.copy.conversation.fastLongContext;
+  if (left.source !== right.source) {
+    return left.source === 'public-demand-event' ? -1 : 1;
   }
-  if (speed <= catalog.thresholds.generationSpeed.negative
-    && context <= catalog.thresholds.contextWindow.negative) {
-    return catalog.copy.conversation.slowShortContext;
+  if (left.reviewKind !== null && right.reviewKind !== null) {
+    const kindDifference = CUSTOMER_REVIEW_KIND_ORDER[left.reviewKind]
+      - CUSTOMER_REVIEW_KIND_ORDER[right.reviewKind];
+    if (kindDifference !== 0) return kindDifference;
+    const sequenceDifference = right.sequence - left.sequence;
+    if (sequenceDifference !== 0) return sequenceDifference;
   }
-  if (speed <= catalog.thresholds.generationSpeed.negative) {
-    return catalog.copy.conversation.slow;
-  }
-  if (context <= catalog.thresholds.contextWindow.negative) {
-    return catalog.copy.conversation.shortContext;
-  }
-  if (speed >= catalog.thresholds.generationSpeed.positive) {
-    return catalog.copy.conversation.fast;
-  }
-  if (context >= catalog.thresholds.contextWindow.positive) {
-    return catalog.copy.conversation.longContext;
-  }
-  return catalog.copy.conversation.neutral;
-}
-
-function createServiceReview(
-  input: CustomerSocialFeedInput,
-  catalog: CustomerSocialReviewCatalog,
-): string {
-  const demand = positiveFinite(input.customers.demandRequestsPerDay);
-  const unprocessed = positiveFinite(input.customers.unprocessedRequestsPerDay);
-  const unprocessedRatio = demand === 0 ? 0 : unprocessed / demand;
-  const serverDemand = positiveFinite(input.customerServerDemandPerDay);
-  const serverCapacity = positiveFinite(input.availableServerCapacityPerDay);
-  const serverUsageRatio = serverCapacity === 0
-    ? (serverDemand === 0 ? 0 : Number.POSITIVE_INFINITY)
-    : serverDemand / serverCapacity;
-
-  if (input.customers.overloadStage !== 'normal'
-    || unprocessedRatio >= catalog.thresholds.severeUnprocessedRatio) {
-    return catalog.copy.service.overloaded;
-  }
-  if (serverUsageRatio > catalog.thresholds.congestedServerUsageRatio) {
-    return catalog.copy.service.congested;
-  }
-  if (input.customers.trust >= catalog.thresholds.trust.positive) {
-    return catalog.copy.service.trusted;
-  }
-  if (input.customers.trust <= catalog.thresholds.trust.negative) {
-    return catalog.copy.service.untrusted;
-  }
-  return catalog.copy.service.neutral;
-}
-
-function positiveFinite(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, value) : 0;
+  return right.post.id.localeCompare(left.post.id);
 }
 
 export function getCustomerSocialFeedScrollOffsetAfterWheel(
@@ -396,7 +323,18 @@ export function getNextCustomerSocialFeedState(
 }
 
 export function getCustomerSocialFeedPostReadKey(post: CustomerSocialFeedPost): string {
-  return `${post.kind}:${post.id}:${post.body}`;
+  return `${post.kind}:${post.id}`;
+}
+
+export function getReconciledCustomerSocialFeedReadKeys(
+  posts: readonly CustomerSocialFeedPost[],
+  readPostKeys: ReadonlySet<string>,
+  markVisiblePostsRead: boolean,
+): ReadonlySet<string> {
+  const currentPostKeys = posts.map(getCustomerSocialFeedPostReadKey);
+  if (markVisiblePostsRead) return new Set(currentPostKeys);
+  const currentPostKeySet = new Set(currentPostKeys);
+  return new Set([...readPostKeys].filter((key) => currentPostKeySet.has(key)));
 }
 
 export function hasUnreadCustomerSocialFeedPosts(

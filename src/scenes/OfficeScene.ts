@@ -39,14 +39,18 @@ import { createGroundAttachmentShadowRings, type EllipseShadowContract } from '.
 import { compareWorldDepth, createWorldDepthKey, type WorldDepthKey } from './WorldDepth';
 import {
   STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
+  resolveStandaloneRackForegroundProjection,
   resolveStandaloneRuntimeProjection,
   type ParsedStandaloneRuntimePackages,
 } from '../game/assets/StandaloneRuntimePackages';
 import {
   VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
   resolveCharacterProjection,
+  resolvePlaceableRackForegroundProjection,
   resolvePlaceableProjection,
+  resolveServerRackFaceplateProjection,
   type PlaceableOrientationManifestEntry,
+  type RackMountBayManifestEntry,
   type VisualProductionPackage,
 } from '../game/assets/VisualProductionPackage';
 import {
@@ -87,13 +91,11 @@ import {
   createFounderWorkstationComposition,
   createProductionPlaceableProjection,
   createResearchSeatActorPresentation,
-  createServerFaceplatePresentation,
   createServerModuleProjections,
-  createServerRackFrontBandPresentation,
   isResearchSeatItem,
-  SERVER_RACK_FRONT_PROJECTION_CONFIG,
   type ServerModuleProjection,
 } from './OfficeVisualProjection';
+import { createRackMountedServerPresentation } from './RackMountedServerPresentation';
 import { OFFICE_CAMERA_FRAME_CONFIG, createOfficeCameraFocusScroll, createOfficeCameraFrame, shouldFrameFacility } from './OfficeCameraPresentation';
 import type { ResearcherOfficeTarget } from '../ui/ResearcherOfficeNavigation';
 import { createOfficeBackgroundPresentation } from './OfficeBackgroundPresentation';
@@ -153,6 +155,12 @@ import {
   type FurnitureBonusIndicatorAnchor,
 } from './FurnitureBonusPreviewPresentation';
 import { shouldEnableOfficeInputAfterEntry } from './OfficeSceneInputPolicy';
+import {
+  createAnchoredVisibleWorldRectangle,
+  projectWorldRectanglesToLogicalScreen,
+  type LogicalScreenRectangle,
+  type WorldRectangle,
+} from './OfficeTutorialTargetPresentation';
 
 const FLOOR_ORIGIN = { x: 525, y: 150 };
 const FIRST_PASS_CHARACTER_GROUND_LINE_RATIO = 0.875;
@@ -223,6 +231,7 @@ export class OfficeScene extends Phaser.Scene {
   private framedFacilityId: string | null = null;
   private unsubscribe?: () => void;
   private readonly endingTargets = new Map<string, RegisteredEndingTarget>();
+  private readonly placedItemVisibleWorldBounds = new Map<string, WorldRectangle>();
   private lastRenderedProjection?: OfficeProjectionIdentity;
   private endingMode = false;
   private endingPlaybackStarted = false;
@@ -247,6 +256,7 @@ export class OfficeScene extends Phaser.Scene {
     this.pendingResearcherFocus = null;
     this.framedFacilityId = null;
     this.endingTargets.clear();
+    this.placedItemVisibleWorldBounds.clear();
     this.lastRenderedProjection = undefined;
     this.endingMode = false;
     this.endingPlaybackStarted = false;
@@ -295,6 +305,25 @@ export class OfficeScene extends Phaser.Scene {
   /** Snapshot of the current facility's visual-only ending registry. */
   getEndingTargetSources(): readonly EndingTargetSource[] {
     return [...this.endingTargets.values()].map((target) => target.source);
+  }
+
+  /** Read-only logical screen bounds for one currently rendered placed-item projection. */
+  getPlacedItemLogicalScreenBounds(itemId: string): LogicalScreenRectangle | null {
+    const visibleWorldBounds = this.placedItemVisibleWorldBounds.get(itemId);
+    if (visibleWorldBounds === undefined) return null;
+    const camera = this.cameras.main;
+    const profile = getSceneRenderQuality(this);
+    return projectWorldRectanglesToLogicalScreen({
+      worldRectangles: [visibleWorldBounds],
+      camera: {
+        scrollX: camera.scrollX,
+        scrollY: camera.scrollY,
+        width: camera.width,
+        height: camera.height,
+        zoom: camera.zoom,
+      },
+      renderScale: profile.renderScale,
+    });
   }
 
   /** Plays only projection tweens; it never mutates placed items, servers, or workforce state. */
@@ -493,6 +522,7 @@ export class OfficeScene extends Phaser.Scene {
     this.cameraDrag = null;
     this.pendingPlacement = null;
     this.pendingResearcherFocus = null;
+    this.placedItemVisibleWorldBounds.clear();
     this.endingMode = false;
     this.endingPlaybackStarted = false;
     this.endingRemovedPersonIds.clear();
@@ -558,6 +588,7 @@ export class OfficeScene extends Phaser.Scene {
     if (this.endingMode && !endingFacilityRebuild) return;
     this.events.emit(SEATED_CHARACTER_HOVER_CLEAR_EVENT);
     this.endingTargets.clear();
+    this.placedItemVisibleWorldBounds.clear();
     this.disposeMorningLightTweens();
     this.rendered?.destroy(true);
     const root = this.add.container(0, 0);
@@ -1116,24 +1147,49 @@ export class OfficeScene extends Phaser.Scene {
         const image = this.add.image(position.x, position.y, layer.representation.texture_key)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(layer.displayScale);
+        this.placedItemVisibleWorldBounds.set(item.itemId, createAnchoredVisibleWorldRectangle({
+          worldAnchor: position,
+          pixelAuthoritativeOrigin1x: layer.metadata.pixelAuthoritativeOrigin1x,
+          visibleBoundsPixels1x: layer.metadata.visibleBoundsPixels1x,
+        }));
         if (objectSelectionEnabled) {
           const hitArea = new Phaser.Geom.Polygon(projection.nativeHitPolygon.flatMap(([x, y]) => [x, y]));
           image.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
           image.input!.cursor = 'pointer';
           this.bindOfficeObjectSelection(image, { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label });
         }
-        const itemContainer = this.add.container(0, 0, [
+        const rackSelection = objectSelectionEnabled
+          ? { kind: 'item' as const, facilityId: facility.id, itemId: item.itemId, label: item.label }
+          : undefined;
+        const foregroundLayer = item.kind === 'server-rack'
+          ? resolveStandaloneRackForegroundProjection(
+              standaloneRuntimePackages,
+              item.visualKey,
+              item.orientation,
+              runtimeResolution,
+            )
+          : undefined;
+        const foregroundImage = foregroundLayer === undefined
+          ? undefined
+          : this.add.image(position.x, position.y, foregroundLayer.representation.texture_key)
+              .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+              .setScale(foregroundLayer.displayScale);
+        const itemLayers: Phaser.GameObjects.Image[] = [
           image,
-          ...this.createServerModuleGraphics(
+          ...this.createServerModuleImages(
             position,
             item.itemId,
             item.orientation,
             serverModuleProjections,
-            objectSelectionEnabled
-              ? { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }
-              : undefined,
+            layer.rackMount?.mountBays1x ?? [],
+            layer.rackMount?.capacityU,
+            visualProductionPackage,
+            runtimeResolution,
+            rackSelection,
           ),
-        ]);
+        ];
+        if (foregroundImage !== undefined) itemLayers.push(foregroundImage);
+        const itemContainer = this.add.container(0, 0, itemLayers);
         const key = createWorldDepthKey(projection.worldDepthAnchor, `item:${item.itemId}:standalone-runtime`);
         itemContainer.setDepth(key.quantizedY);
         this.registerEndingTarget({
@@ -1163,23 +1219,48 @@ export class OfficeScene extends Phaser.Scene {
         const image = this.add.image(position.x, position.y, layer.representation.textureKey)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(layer.displayScale);
+        this.placedItemVisibleWorldBounds.set(item.itemId, createAnchoredVisibleWorldRectangle({
+          worldAnchor: position,
+          pixelAuthoritativeOrigin1x: layer.orientation.origin1x,
+          visibleBoundsPixels1x: layer.orientation.visibleBoundsPixels1x,
+        }));
         if (objectSelectionEnabled) {
           this.bindTextureAlphaOfficeObjectSelection([image], {
             kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label,
           });
         }
-        const itemContainer = this.add.container(0, 0, [
+        const rackSelection = objectSelectionEnabled
+          ? { kind: 'item' as const, facilityId: facility.id, itemId: item.itemId, label: item.label }
+          : undefined;
+        const foregroundLayer = item.kind === 'server-rack'
+          ? resolvePlaceableRackForegroundProjection(
+              visualProductionPackage,
+              item.visualKey,
+              item.orientation,
+              runtimeResolution,
+            )
+          : undefined;
+        const foregroundImage = foregroundLayer === undefined
+          ? undefined
+          : this.add.image(position.x, position.y, foregroundLayer.representation.textureKey)
+              .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+              .setScale(foregroundLayer.displayScale);
+        const itemLayers: Phaser.GameObjects.Image[] = [
           image,
-          ...this.createServerModuleGraphics(
+          ...this.createServerModuleImages(
             position,
             item.itemId,
             item.orientation,
             serverModuleProjections,
-            objectSelectionEnabled
-              ? { kind: 'item', facilityId: facility.id, itemId: item.itemId, label: item.label }
-              : undefined,
+            layer.orientation.mountBays1x ?? [],
+            undefined,
+            visualProductionPackage,
+            runtimeResolution,
+            rackSelection,
           ),
-        ]);
+        ];
+        if (foregroundImage !== undefined) itemLayers.push(foregroundImage);
+        const itemContainer = this.add.container(0, 0, itemLayers);
         const key = createWorldDepthKey(projection.worldDepthAnchor, `item:${item.itemId}:visual-production`);
         itemContainer.setDepth(key.quantizedY);
         this.registerEndingTarget({
@@ -1522,84 +1603,62 @@ export class OfficeScene extends Phaser.Scene {
     this.spaceStarfield = undefined;
   }
 
-  private createServerModuleGraphics(
+  private createServerModuleImages(
     rackPosition: IsoPoint,
     rackItemId: string,
     rackOrientation: FurnitureOrientation,
     modules: readonly ServerModuleProjection[],
+    mountBays1x: readonly RackMountBayManifestEntry[],
+    authoredMountCapacityU: number | undefined,
+    visualProductionPackage: VisualProductionPackage | undefined,
+    runtimeResolution: RuntimeAssetResolution,
     rackSelection?: OfficeObjectSelection,
-  ): Phaser.GameObjects.Graphics[] {
+  ): Phaser.GameObjects.Image[] {
     const rackModules = modules.filter((module) => module.rackItemId === rackItemId);
     if (rackModules.length === 0) return [];
+    if (visualProductionPackage === undefined) {
+      throw new Error(`Rack '${rackItemId}' cannot render installed servers without the visual-production package.`);
+    }
+    if (mountBays1x.length === 0) {
+      throw new Error(`Rack '${rackItemId}' has installed servers but no authored mount bay.`);
+    }
 
-    const band = createServerRackFrontBandPresentation();
-    const orientationScaleX = rackOrientation === 'o090' ? -1 : 1;
-    const backplate = this.add.graphics()
-      .setPosition(rackPosition.x, rackPosition.y)
-      .setScale(orientationScaleX, 1);
-    backplate.fillStyle(
-      SERVER_RACK_FRONT_PROJECTION_CONFIG.backplateColor,
-      SERVER_RACK_FRONT_PROJECTION_CONFIG.backplateAlpha,
-    );
-    backplate.fillRect(
-      band.backplate.x,
-      band.backplate.y,
-      band.backplate.width,
-      band.backplate.height,
-    );
-    backplate.fillStyle(
-      SERVER_RACK_FRONT_PROJECTION_CONFIG.railColor,
-      SERVER_RACK_FRONT_PROJECTION_CONFIG.railAlpha,
-    );
-    backplate.fillRect(band.leftRail.x, band.leftRail.y, band.leftRail.width, band.leftRail.height);
-    backplate.fillRect(band.rightRail.x, band.rightRail.y, band.rightRail.width, band.rightRail.height);
-
-    const graphics = [backplate];
+    const images: Phaser.GameObjects.Image[] = [];
     for (const module of rackModules) {
-      const presentation = createServerFaceplatePresentation(module);
-      const moduleGraphic = this.add.graphics()
-        .setPosition(rackPosition.x, rackPosition.y)
-        .setScale(orientationScaleX, 1);
-      moduleGraphic.fillStyle(presentation.appearance.frameColor, 1);
-      moduleGraphic.fillRect(
-        presentation.mountBand.x,
-        presentation.mountBand.topY,
-        presentation.mountBand.width,
-        presentation.mountBand.height,
+      if (module.rackOrientation !== rackOrientation) {
+        throw new Error(`Installed server '${module.serverItemId}' orientation does not match its rack.`);
+      }
+      const presentation = createRackMountedServerPresentation({
+        visualKey: module.visualKey,
+        orientation: rackOrientation,
+        startU: module.startU,
+        requiredU: module.requiredU,
+        totalU: module.totalU,
+        installationBayCapacityU: module.installationBayCapacityU,
+        authoredMountCapacityU,
+        mountBays1x,
+      });
+      const faceplateLayer = resolveServerRackFaceplateProjection(
+        visualProductionPackage,
+        module.visualKey,
+        rackOrientation,
+        runtimeResolution,
       );
-      moduleGraphic.fillStyle(presentation.appearance.plateColor, 1);
-      moduleGraphic.fillRect(
-        presentation.faceplate.x,
-        presentation.faceplate.topY,
-        presentation.faceplate.width,
-        presentation.faceplate.height,
-      );
-      moduleGraphic.fillStyle(presentation.appearance.accentColor, 1);
-      moduleGraphic.fillRect(
-        presentation.accent.x,
-        presentation.accent.y,
-        presentation.accent.width,
-        presentation.accent.height,
-      );
-      moduleGraphic.fillStyle(presentation.appearance.indicatorColor, 1);
-      moduleGraphic.fillRect(
-        presentation.indicator.x,
-        presentation.indicator.y,
-        presentation.indicator.width,
-        presentation.indicator.height,
+      const faceplate = this.add.image(
+        rackPosition.x + presentation.center1x.x,
+        rackPosition.y + presentation.center1x.y,
+        faceplateLayer.representation.textureKey,
+      ).setDisplaySize(
+        presentation.displaySize1x.width,
+        presentation.displaySize1x.height,
       );
       if (rackSelection !== undefined) {
-        moduleGraphic.setInteractive(
-          new Phaser.Geom.Rectangle(
-            presentation.mountBand.x,
-            presentation.mountBand.topY,
-            presentation.mountBand.width,
-            presentation.mountBand.height,
-          ),
-          Phaser.Geom.Rectangle.Contains,
-        );
-        moduleGraphic.input!.cursor = 'pointer';
-        this.bindOfficeObjectSelection(moduleGraphic, {
+        faceplate.setInteractive({
+          pixelPerfect: true,
+          alphaTolerance: FURNITURE_SELECTION_VISIBLE_ALPHA_THRESHOLD,
+          cursor: 'pointer',
+        });
+        this.bindOfficeObjectSelection(faceplate, {
           ...rackSelection,
           serverItemId: module.serverItemId,
         });
@@ -1607,12 +1666,12 @@ export class OfficeScene extends Phaser.Scene {
       this.registerEndingTarget({
         id: `server:${module.serverItemId}`,
         kind: 'server',
-        x: rackPosition.x + module.offsetX,
-        y: rackPosition.y + module.offsetY,
-      }, moduleGraphic);
-      graphics.push(moduleGraphic);
+        x: rackPosition.x + presentation.center1x.x,
+        y: rackPosition.y + presentation.center1x.y,
+      }, faceplate);
+      images.push(faceplate);
     }
-    return graphics;
+    return images;
   }
 
   private bindSeatedCharacterHover(
@@ -1805,14 +1864,24 @@ export class OfficeScene extends Phaser.Scene {
       const image = tintPreview(this.add.image(position.x, position.y, layer.representation.texture_key)
         .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
         .setScale(layer.displayScale));
-      return [{
-        object: image,
-        top: getFurniturePreviewVisibleTop({
-          worldAnchorY: position.y,
-          pixelAuthoritativeOriginY1x: layer.metadata.pixelAuthoritativeOrigin1x[1],
-          visibleBoundsY1x: layer.metadata.visibleBoundsPixels1x.y,
-        }),
-      }];
+      const previewImages = [image];
+      if (input.item.kind === 'server-rack') {
+        const foregroundLayer = resolveStandaloneRackForegroundProjection(
+          input.standaloneRuntimePackages,
+          input.item.visualKey,
+          input.orientation,
+          input.runtimeResolution,
+        );
+        previewImages.push(tintPreview(this.add.image(position.x, position.y, foregroundLayer.representation.texture_key)
+          .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+          .setScale(foregroundLayer.displayScale)));
+      }
+      const top = getFurniturePreviewVisibleTop({
+        worldAnchorY: position.y,
+        pixelAuthoritativeOriginY1x: layer.metadata.pixelAuthoritativeOrigin1x[1],
+        visibleBoundsY1x: layer.metadata.visibleBoundsPixels1x.y,
+      });
+      return previewImages.map((object) => ({ object, top }));
     }
 
     if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined) {
@@ -1830,14 +1899,24 @@ export class OfficeScene extends Phaser.Scene {
       const image = tintPreview(this.add.image(position.x, position.y, layer.representation.textureKey)
         .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
         .setScale(layer.displayScale));
-      return [{
-        object: image,
-        top: getFurniturePreviewVisibleTop({
-          worldAnchorY: position.y,
-          pixelAuthoritativeOriginY1x: layer.orientation.origin1x[1],
-          visibleBoundsY1x: layer.orientation.visibleBoundsPixels1x.y,
-        }),
-      }];
+      const previewImages = [image];
+      if (input.item.kind === 'server-rack') {
+        const foregroundLayer = resolvePlaceableRackForegroundProjection(
+          input.visualProductionPackage,
+          input.item.visualKey,
+          input.orientation,
+          input.runtimeResolution,
+        );
+        previewImages.push(tintPreview(this.add.image(position.x, position.y, foregroundLayer.representation.textureKey)
+          .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
+          .setScale(foregroundLayer.displayScale)));
+      }
+      const top = getFurniturePreviewVisibleTop({
+        worldAnchorY: position.y,
+        pixelAuthoritativeOriginY1x: layer.orientation.origin1x[1],
+        visibleBoundsY1x: layer.orientation.visibleBoundsPixels1x.y,
+      });
+      return previewImages.map((object) => ({ object, top }));
     }
 
     const base = getIsometricFootprintPolygon(input.origin, input.footprint, FLOOR_ORIGIN);

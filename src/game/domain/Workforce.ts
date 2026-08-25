@@ -210,14 +210,25 @@ export function rerollRecruitmentCandidates(
   catalog: WorkforceCatalog,
   elapsedGameHours: number,
   random: () => number,
+  guidedCandidateRanks: readonly ResearcherRank[] = [],
 ): WorkforceResult {
   if (elapsedGameHours < state.recruitment.nextRerollAtElapsedGameHours) return reject(state, 'recruitment-reroll-on-cooldown');
+  if (guidedCandidateRanks.length > catalog.candidateCount
+    || guidedCandidateRanks.some((rank) => !isResearcherRank(rank))) {
+    throw new Error('Invalid guided reroll candidate ranks.');
+  }
   return {
     status: 'success',
     state: {
       ...state,
       recruitment: {
-        candidates: generateCandidates(catalog, state.recruitment.nextCandidateSequence, random, catalog.candidateCount),
+        candidates: generateCandidates(
+          catalog,
+          state.recruitment.nextCandidateSequence,
+          random,
+          catalog.candidateCount,
+          guidedCandidateRanks,
+        ),
         nextRerollAtElapsedGameHours: elapsedGameHours + catalog.rerollCooldownGameHours,
         nextCandidateSequence: state.recruitment.nextCandidateSequence + catalog.candidateCount,
       },

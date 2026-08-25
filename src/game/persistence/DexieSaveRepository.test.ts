@@ -16,6 +16,7 @@ import { takeLoan } from '../domain/Economy';
 import { startDeveloperBankruptcyCrisis } from '../domain/Bankruptcy';
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
+  INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
   INITIAL_DEMAND_EVENT_CATALOG,
   INITIAL_GENERAL_CUSTOMER_CATALOG,
   INITIAL_LOAN_CATALOG,
@@ -23,8 +24,10 @@ import {
   INITIAL_MODEL_OPERATIONS_CATALOG,
   INITIAL_PROMOTION_CAMPAIGN_CATALOG,
   INITIAL_RESEARCH_CATALOG,
+  INITIAL_TUTORIAL_DEFINITION,
   INITIAL_WORKFORCE_CATALOG,
 } from '../content/InitialGameContent';
+import { createOfficeGameRuntime } from '../runtime/OfficeGameRuntime';
 import { DexieSaveRepository, SAVE_DATABASE_NAME } from './DexieSaveRepository';
 
 afterEach(async () => {
@@ -59,9 +62,23 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v29');
   await Dexie.delete('office-tycoon-v30');
   await Dexie.delete('office-tycoon-v31');
+  await Dexie.delete('office-tycoon-v32');
 });
 
 describe('DexieSaveRepository', () => {
+  it('starts empty instead of loading v32 saves without accumulated customer SNS history', async () => {
+    const legacy = new Dexie('office-tycoon-v32');
+    legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
+    const { customerSocialReviews: _customerSocialReviews, ...legacyState } = createInitialGameState();
+    await legacy.table('slots').put({
+      id: 'slot-1',
+      savedGame: { state: legacyState, lastSavedAt: 1000 },
+    });
+
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
+    expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
+  });
+
   it('starts empty instead of loading v31 contracted facilities without fixed fixtures', async () => {
     const legacy = new Dexie('office-tycoon-v31');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
@@ -83,7 +100,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -106,7 +123,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -135,7 +152,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -147,7 +164,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -178,7 +195,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -194,7 +211,7 @@ describe('DexieSaveRepository', () => {
       settings: { tutorialCompleted: true, promotionTutorial: { status: 'completed' } },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -208,7 +225,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -220,7 +237,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -232,7 +249,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -247,7 +264,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -275,7 +292,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -284,7 +301,7 @@ describe('DexieSaveRepository', () => {
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -300,7 +317,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v32');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v33');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -522,6 +539,87 @@ describe('DexieSaveRepository', () => {
     await expect(repository.loadPlayerSettings()).resolves.toEqual(DEFAULT_PLAYER_SETTINGS);
   });
 
+  it('round-trips the active server-shortage explanation and resumes its next action', async () => {
+    const repository = new DexieSaveRepository();
+    const initial = createInitialGameState();
+    const explaining = {
+      ...initial,
+      time: executeGameTimeCommand(initial.time, { type: 'time/pause' }),
+      tutorial: {
+        status: 'active' as const,
+        step: 'explain-server-shortage' as const,
+        resumeOnExit: true,
+      },
+      facilities: {
+        ...initial.facilities,
+        inventory: [{ id: 'tutorial-server', definitionId: INITIAL_TUTORIAL_DEFINITION.serverDefinitionId }],
+      },
+    };
+
+    await repository.saveSlot('slot-1', explaining, 1_000);
+    const restored = await repository.loadSlot('slot-1');
+
+    expect(restored).toMatchObject({
+      state: {
+        time: { speed: 0 },
+        tutorial: { status: 'active', step: 'explain-server-shortage', resumeOnExit: true },
+      },
+      lastSavedAt: 1_000,
+    });
+    if (restored === null) throw new Error('Expected the active tutorial save to be restored.');
+    const runtime = createOfficeGameRuntime({ initialState: restored.state });
+    expect(runtime.dispatch({ type: 'tutorial/acknowledge-server-shortage' })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ status: 'active', step: 'install-server' });
+  });
+
+  it('round-trips the passive research-team funding wait and resumes at the data-defined budget', async () => {
+    const repository = new DexieSaveRepository();
+    const initial = createInitialGameState();
+    const waiting = {
+      ...initial,
+      cash: createCashState(0),
+      tutorial: {
+        status: 'active' as const,
+        step: 'wait-research-team-funds' as const,
+        resumeOnExit: true,
+      },
+      research: {
+        ...initial.research,
+        completedResearchIds: [INITIAL_TUTORIAL_DEFINITION.basicResearchId],
+        activeResearch: { researchId: INITIAL_TUTORIAL_DEFINITION.nextResearchId, progress: 0 },
+      },
+      servers: {
+        ...initial.servers,
+        installedServers: [{
+          serverItemId: 'tutorial-server',
+          rackItemId: 'home-compact-rack',
+          definitionId: INITIAL_TUTORIAL_DEFINITION.serverDefinitionId,
+          startU: 1,
+        }],
+      },
+    };
+
+    await repository.saveSlot('slot-1', waiting, 1_000);
+    const restored = await repository.loadSlot('slot-1');
+
+    expect(restored).toMatchObject({
+      state: {
+        cash: { current: 0 },
+        tutorial: { status: 'active', step: 'wait-research-team-funds', resumeOnExit: true },
+      },
+      lastSavedAt: 1_000,
+    });
+    if (restored === null) throw new Error('Expected the research-team funding wait to be restored.');
+    const runtime = createOfficeGameRuntime({ initialState: restored.state, developmentCheatsEnabled: true });
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 449 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel().tutorial).toMatchObject({ step: 'wait-research-team-funds' });
+    expect(runtime.dispatch({ type: 'cheat/add-cash', amount: 1 })).toEqual({ accepted: true });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      speed: 0,
+      tutorial: { status: 'active', step: 'start-research-seat-placement' },
+    });
+  });
+
   it('round-trips independently placed equipment for every facility', async () => {
     const repository = new DexieSaveRepository();
     const state = {
@@ -598,6 +696,7 @@ describe('DexieSaveRepository', () => {
       serverCatalog,
       loanCatalog: INITIAL_LOAN_CATALOG,
       customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      customerSocialReviewCatalog: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
       demandEventCatalog: INITIAL_DEMAND_EVENT_CATALOG,
       modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
       modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG,
@@ -714,6 +813,36 @@ describe('DexieSaveRepository', () => {
     await repository.saveSlot('slot-1', state, 1000);
 
     expect(await repository.loadSlot('slot-1')).toMatchObject({ state: { customers: state.customers } });
+  });
+
+  it('round-trips accumulated customer SNS occurrence history and its monotonic sequence', async () => {
+    const repository = new DexieSaveRepository();
+    const initial = createInitialGameState();
+    const state = {
+      ...initial,
+      customerSocialReviews: {
+        nextOccurrenceSequence: 1,
+        history: [{
+          occurrenceId: 'customer-social-review-1',
+          sequence: 0,
+          definitionId: 'customer-review-answer',
+          kind: 'answer' as const,
+          postedAt: { year: 2026, month: 1, day: 4, weekday: 'sunday' as const, hour: 9 },
+          socialPost: {
+            displayName: '서윤아',
+            handle: '@yuna_notes',
+            body: '저장 시점에 확정된 실제 후기입니다.',
+            appearanceProfileId: 'researcher-seo-yuna',
+          },
+        }],
+      },
+    };
+
+    await repository.saveSlot('slot-1', state, 1000);
+
+    expect(await repository.loadSlot('slot-1')).toMatchObject({
+      state: { customerSocialReviews: state.customerSocialReviews },
+    });
   });
 
   it('round-trips active and historical public demand events', async () => {

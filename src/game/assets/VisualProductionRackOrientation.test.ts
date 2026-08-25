@@ -20,6 +20,8 @@ describe('visual-production rack orientations', () => {
           readonly orientation: string;
           readonly visibleBoundsPixels1x?: unknown;
           readonly representations?: readonly unknown[];
+          readonly mountBays1x?: readonly unknown[];
+          readonly foregroundRepresentations?: readonly unknown[];
         }[];
       }[];
     };
@@ -29,7 +31,10 @@ describe('visual-production rack orientations', () => {
       expect(rack?.rotationPolicy).toBe('furniture-orientations');
       expect(rack?.orientations?.map((entry) => entry.orientation)).toEqual(['o000', 'o090']);
       expect(rack?.orientations?.every((entry) => (
-        entry.visibleBoundsPixels1x !== undefined && entry.representations?.length === 2
+        entry.visibleBoundsPixels1x !== undefined
+        && entry.representations?.length === 2
+        && entry.mountBays1x !== undefined
+        && entry.foregroundRepresentations?.length === 2
       ))).toBe(true);
     }
   });
@@ -43,7 +48,7 @@ describe('visual-production rack orientations', () => {
       resolution: RuntimeAssetResolution,
     ) => { readonly orientation: { readonly orientation: 'o000' | 'o090' }; readonly representation: { readonly textureKey: string } };
 
-    expect(createVisualProductionPreloadPlan(runtimePackage, '1x').images).toHaveLength(15);
+    expect(createVisualProductionPreloadPlan(runtimePackage, '1x').images).toHaveLength(39);
     for (const visualKey of RACK_VISUAL_KEYS) {
       const o000 = resolveByOrientation(runtimePackage, visualKey, 'o000', '1x');
       const o090 = resolveByOrientation(runtimePackage, visualKey, 'o090', '1x');

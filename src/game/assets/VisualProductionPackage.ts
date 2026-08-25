@@ -3,7 +3,7 @@ import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 export const VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY = 'visual-production-package';
 export const VISUAL_PRODUCTION_MANIFEST_URL = '/assets/runtime/visual-production/r01/visual-production-r01.manifest.json';
 export const VISUAL_PRODUCTION_MANIFEST_CACHE_KEY = 'visual-production::r01::manifest';
-export const VISUAL_PRODUCTION_MANIFEST_SHA256 = 'E0F2317D8E00808C2C9D95A2ED6D0154BA9239A1CF9D1BAFAC35CC12C8BA2358';
+export const VISUAL_PRODUCTION_MANIFEST_SHA256 = 'CCA066B69A356BFFFFFA9F5589C95B7B5480ECA5519CEAAB6FC188703C91B665';
 export const CANONICAL_VISUAL_AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 
 export const REQUIRED_FACILITY_VISUAL_KEYS = [
@@ -100,12 +100,28 @@ export interface PlaceableOrientationManifestEntry {
   };
   readonly shadow: PlaceableShadowManifest;
   readonly representations: readonly VisualProductionRepresentation[];
+  readonly mountBays1x?: readonly RackMountBayManifestEntry[];
+  readonly foregroundRepresentations?: readonly VisualProductionRepresentation[];
+}
+
+export interface RackMountBayManifestEntry {
+  readonly bayIndex: number;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ServerRackFaceplateManifestEntry {
+  readonly orientation: PlaceableOrientation;
+  readonly representations: readonly VisualProductionRepresentation[];
 }
 
 export interface ServerAssetManifestEntry {
   readonly visualKey: string;
   readonly stableAssetId: string;
   readonly representations: readonly VisualProductionRepresentation[];
+  readonly rackFaceplates: readonly ServerRackFaceplateManifestEntry[];
 }
 
 export interface CharacterAnimationManifestEntry {
@@ -257,13 +273,20 @@ export function createVisualProductionPreloadPlan(
 ): VisualProductionPreloadPlan {
   const images = [
     ...PRELOADED_PLACEABLE_VISUAL_KEYS.flatMap((visualKey) => (
-      runtimePackage.placeablesByVisualKey[visualKey]!.orientations.map((orientation) => (
-        preloadAsset(resolveRepresentation(orientation.representations, resolution))
-      ))
+      runtimePackage.placeablesByVisualKey[visualKey]!.orientations.flatMap((orientation) => [
+        preloadAsset(resolveRepresentation(orientation.representations, resolution)),
+        preloadAsset(resolveRepresentation(
+          requiredRackForegroundRepresentations(orientation, visualKey),
+          resolution,
+        )),
+      ])
     )),
-    ...Object.values(runtimePackage.serverAssetsByVisualKey).map((asset) => (
-      preloadAsset(resolveRepresentation(asset.representations, resolution))
-    )),
+    ...Object.values(runtimePackage.serverAssetsByVisualKey).flatMap((asset) => [
+      preloadAsset(resolveRepresentation(asset.representations, resolution)),
+      ...asset.rackFaceplates.map((faceplate) => (
+        preloadAsset(resolveRepresentation(faceplate.representations, resolution))
+      )),
+    ]),
   ];
   const characterRepresentation = resolveRepresentation(runtimePackage.character.representations, resolution);
   const frameScale = characterRepresentation.pixelScale;
@@ -310,8 +333,39 @@ export function resolvePlaceableProjection(
   return { asset, orientation: orientationEntry, representation, displayScale: 1 / representation.pixelScale };
 }
 
+export function resolvePlaceableRackForegroundProjection(
+  runtimePackage: VisualProductionPackage,
+  visualKey: string,
+  orientation: PlaceableOrientation,
+  resolution: RuntimeAssetResolution,
+) {
+  const projection = resolvePlaceableProjection(runtimePackage, visualKey, orientation, resolution);
+  const representations = requiredRackForegroundRepresentations(projection.orientation, visualKey);
+  const representation = resolveRepresentation(representations, resolution);
+  return {
+    asset: projection.asset,
+    orientation: projection.orientation.orientation,
+    representation,
+    displayScale: 1 / representation.pixelScale,
+  };
+}
+
 export function resolveServerAssetProjection(runtimePackage: VisualProductionPackage, visualKey: string, resolution: RuntimeAssetResolution) {
   return resolveProjection(runtimePackage.serverAssetsByVisualKey, visualKey, resolution, 'server asset');
+}
+
+export function resolveServerRackFaceplateProjection(
+  runtimePackage: VisualProductionPackage,
+  visualKey: string,
+  orientation: PlaceableOrientation,
+  resolution: RuntimeAssetResolution,
+) {
+  const asset = runtimePackage.serverAssetsByVisualKey[visualKey];
+  if (asset === undefined) throw new Error(`No visual-production server asset for '${visualKey}'.`);
+  const faceplate = asset.rackFaceplates.find((candidate) => candidate.orientation === orientation);
+  if (faceplate === undefined) throw new Error(`Visual-production server asset '${visualKey}' is missing ${orientation} rack faceplate.`);
+  const representation = resolveRepresentation(faceplate.representations, resolution);
+  return { asset, orientation, representation, displayScale: 1 / representation.pixelScale };
 }
 
 export function resolveCharacterProjection(runtimePackage: VisualProductionPackage, resolution: RuntimeAssetResolution) {
@@ -426,7 +480,10 @@ function parsePlaceableOrientation(
 ): PlaceableOrientationManifestEntry {
   const label = `placeable '${visualKey}' ${expectedOrientation}`;
   const record = object(value, label);
-  exactKeys(record, ['orientation', 'origin1x', 'hitPolygon1x', 'depthAnchor1x', 'visibleBoundsPixels1x', 'shadow', 'representations'], label);
+  const isRack = visualKey !== 'personal-pc-station';
+  exactKeys(record, isRack
+    ? ['orientation', 'origin1x', 'hitPolygon1x', 'depthAnchor1x', 'visibleBoundsPixels1x', 'shadow', 'representations', 'mountBays1x', 'foregroundRepresentations']
+    : ['orientation', 'origin1x', 'hitPolygon1x', 'depthAnchor1x', 'visibleBoundsPixels1x', 'shadow', 'representations'], label);
   literal(record.orientation, expectedOrientation, `${label} orientation`);
   const origin1x = point(record.origin1x, `${label} origin1x`);
   const hitPolygon1x = points(record.hitPolygon1x, 3, `${label} hitPolygon1x`);
@@ -447,6 +504,21 @@ function parsePlaceableOrientation(
   for (const pointValue of hitPolygon1x) assertPointInsideCanvas(pointValue, canvas1x, `${label} hitPolygon1x`);
   assertPointInsideCanvas(shadow.centerPixels1x, canvas1x, `${label} shadow centerPixels1x`);
   assertVisibleBoundsInsideCanvas(visibleBoundsPixels1x, canvas1x, label);
+  const mountBays1x = isRack
+    ? parseRackMountBays(record.mountBays1x, origin1x, canvas1x, `${label} mountBays1x`)
+    : undefined;
+  const foregroundRepresentations = isRack
+    ? parseRepresentations(
+        record.foregroundRepresentations,
+        `${stableAssetId}/foreground-frame`,
+        textureKeys,
+        publicUrls,
+        expectedOrientation,
+      )
+    : undefined;
+  if (foregroundRepresentations !== undefined && !sameTuple(requireOneXDimensions(foregroundRepresentations), canvas1x)) {
+    throw new Error(`${label} foreground frame must use the same full canvas as the rack body.`);
+  }
   return {
     orientation: expectedOrientation,
     origin1x,
@@ -455,7 +527,39 @@ function parsePlaceableOrientation(
     visibleBoundsPixels1x,
     shadow,
     representations,
+    ...(mountBays1x === undefined ? {} : { mountBays1x }),
+    ...(foregroundRepresentations === undefined ? {} : { foregroundRepresentations }),
   };
+}
+
+function parseRackMountBays(
+  value: unknown,
+  origin1x: PointTuple,
+  canvas1x: readonly [number, number],
+  label: string,
+): readonly RackMountBayManifestEntry[] {
+  const values = array(value, label);
+  if (values.length === 0) throw new Error(`${label} must contain at least one rack mount bay.`);
+  return values.map((entry, index) => {
+    const record = object(entry, `${label}[${index}]`);
+    exactKeys(record, ['bayIndex', 'x', 'y', 'width', 'height'], `${label}[${index}]`);
+    const bayIndex = integer(record.bayIndex, `${label}[${index}].bayIndex`);
+    if (bayIndex !== index) throw new Error(`${label} bayIndex values must be contiguous from zero.`);
+    const result = {
+      bayIndex,
+      x: finiteNumber(record.x, `${label}[${index}].x`),
+      y: finiteNumber(record.y, `${label}[${index}].y`),
+      width: finiteNumber(record.width, `${label}[${index}].width`),
+      height: finiteNumber(record.height, `${label}[${index}].height`),
+    };
+    if (result.width <= 0 || result.height <= 0) throw new Error(`${label}[${index}] must have positive dimensions.`);
+    const canvasX = origin1x[0] + result.x;
+    const canvasY = origin1x[1] + result.y;
+    if (canvasX < 0 || canvasY < 0 || canvasX + result.width > canvas1x[0] || canvasY + result.height > canvas1x[1]) {
+      throw new Error(`${label}[${index}] must stay inside the rack canvas after applying its world origin.`);
+    }
+    return result;
+  });
 }
 
 function parseShadow(value: unknown): PlaceableShadowManifest {
@@ -490,15 +594,50 @@ function parseServerAsset(
   publicUrls: Set<string>,
 ): ServerAssetManifestEntry {
   const record = object(value, `server asset '${expectedVisualKey}'`);
-  exactKeys(record, ['visualKey', 'stableAssetId', 'representations'], `server asset '${expectedVisualKey}'`);
+  exactKeys(record, ['visualKey', 'stableAssetId', 'representations', 'rackFaceplates'], `server asset '${expectedVisualKey}'`);
   literal(record.visualKey, expectedVisualKey, 'server asset visualKey');
   const stableAssetId = parseStableAssetId(record.stableAssetId, 'server asset stableAssetId');
   const representations = parseRepresentations(record.representations, stableAssetId, textureKeys, publicUrls);
   if (!sameTuple(requireOneXDimensions(representations), [128, 64])) throw new Error(`Server asset '${expectedVisualKey}' must use the 128x64 1x canvas.`);
+  const faceplateValues = array(record.rackFaceplates, `server asset '${expectedVisualKey}' rackFaceplates`);
+  if (faceplateValues.length !== PLACEABLE_ORIENTATIONS.length) {
+    throw new Error(`Server asset '${expectedVisualKey}' must provide o000 and o090 rack faceplates.`);
+  }
+  const rawByOrientation = new Map<string, unknown>();
+  for (const [index, value] of faceplateValues.entries()) {
+    const faceplateRecord = object(value, `server asset '${expectedVisualKey}' rackFaceplates[${index}]`);
+    const orientation = nonEmptyString(faceplateRecord.orientation, `server asset '${expectedVisualKey}' rackFaceplates[${index}].orientation`);
+    if (rawByOrientation.has(orientation)) throw new Error(`Duplicate server rack faceplate orientation '${orientation}'.`);
+    rawByOrientation.set(orientation, value);
+  }
+  for (const orientation of rawByOrientation.keys()) {
+    if (!PLACEABLE_ORIENTATIONS.includes(orientation as PlaceableOrientation)) {
+      throw new Error(`Server asset '${expectedVisualKey}' has unsupported rack faceplate orientation '${orientation}'.`);
+    }
+  }
+  const rackFaceplates = PLACEABLE_ORIENTATIONS.map((orientation) => {
+    const faceplateValue = rawByOrientation.get(orientation);
+    if (faceplateValue === undefined) throw new Error(`Server asset '${expectedVisualKey}' is missing ${orientation} rack faceplate.`);
+    const faceplateRecord = object(faceplateValue, `server asset '${expectedVisualKey}' ${orientation} rack faceplate`);
+    exactKeys(faceplateRecord, ['orientation', 'representations'], `server asset '${expectedVisualKey}' ${orientation} rack faceplate`);
+    literal(faceplateRecord.orientation, orientation, `server asset '${expectedVisualKey}' rack faceplate orientation`);
+    const faceplateRepresentations = parseRepresentations(
+      faceplateRecord.representations,
+      `${stableAssetId}/rack-faceplate`,
+      textureKeys,
+      publicUrls,
+      orientation,
+    );
+    if (!sameTuple(requireOneXDimensions(faceplateRepresentations), [128, 64])) {
+      throw new Error(`Server asset '${expectedVisualKey}' ${orientation} rack faceplate must use the 128x64 1x canvas.`);
+    }
+    return { orientation, representations: faceplateRepresentations };
+  });
   return {
     visualKey: expectedVisualKey,
     stableAssetId,
     representations,
+    rackFaceplates,
   };
 }
 
@@ -631,6 +770,16 @@ function resolveProjection<T extends { readonly representations: readonly Visual
   if (asset === undefined) throw new Error(`No visual-production ${label} for '${visualKey}'.`);
   const representation = resolveRepresentation(asset.representations, resolution);
   return { asset, representation, displayScale: 1 / representation.pixelScale };
+}
+
+function requiredRackForegroundRepresentations(
+  orientation: PlaceableOrientationManifestEntry,
+  visualKey: string,
+): readonly VisualProductionRepresentation[] {
+  if (orientation.foregroundRepresentations === undefined) {
+    throw new Error(`Visual-production rack '${visualKey}' ${orientation.orientation} is missing its foreground frame.`);
+  }
+  return orientation.foregroundRepresentations;
 }
 
 function requireOneXDimensions(representations: readonly VisualProductionRepresentation[]): readonly [number, number] {

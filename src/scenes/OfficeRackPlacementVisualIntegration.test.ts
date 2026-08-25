@@ -62,7 +62,8 @@ describe('OfficeScene rack placement visual integration', () => {
       '.setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])',
     );
     expect(productionBranch).toContain('.setScale(layer.displayScale)');
-    expect(productionBranch).toContain('return [{');
+    expect(productionBranch).toContain('resolvePlaceableRackForegroundProjection(');
+    expect(productionBranch).toContain('previewImages.push(tintPreview(this.add.image(');
     expect(productionBranch).not.toContain('this.add.graphics()');
     expect(productionBranch).not.toContain('getIsometricFootprintPolygon(');
   });
@@ -82,7 +83,7 @@ describe('OfficeScene rack placement visual integration', () => {
     expect(genericPrismStart).toBeGreaterThan(productionBranchStart);
     const productionBranch = previewHelper.slice(productionBranchStart, genericPrismStart);
 
-    expect(productionBranch).toContain('top: getFurniturePreviewVisibleTop({');
+    expect(productionBranch).toContain('const top = getFurniturePreviewVisibleTop({');
     expect(productionBranch).toContain(
       'pixelAuthoritativeOriginY1x: layer.orientation.origin1x[1]',
     );
@@ -91,9 +92,26 @@ describe('OfficeScene rack placement visual integration', () => {
     );
   });
 
-  it('passes rack orientation to every installed-server graphics projection', () => {
+  it('composes the standalone compact rack placement preview with its foreground frame', () => {
+    const previewHelper = sourceBetween(
+      'private createFurniturePlacementPreview(input: {',
+      '\n  private renderFurniturePlacementControls(',
+    );
+    const standaloneStart = previewHelper.indexOf(
+      'if (input.standaloneRuntimePackages?.byVisualKey[input.item.visualKey] !== undefined)',
+    );
+    const productionStart = previewHelper.indexOf(
+      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined)',
+    );
+    const standaloneBranch = previewHelper.slice(standaloneStart, productionStart);
+
+    expect(standaloneBranch).toContain('resolveStandaloneRackForegroundProjection(');
+    expect(standaloneBranch).toContain('previewImages.push(tintPreview(this.add.image(');
+  });
+
+  it('passes rack orientation to every installed-server image projection', () => {
     const orientationAwareCalls = officeSceneSource.match(
-      /this\.createServerModuleGraphics\(\s*position,\s*item\.itemId,\s*item\.orientation,\s*serverModuleProjections,/g,
+      /this\.createServerModuleImages\(\s*position,\s*item\.itemId,\s*item\.orientation,\s*serverModuleProjections,/g,
     ) ?? [];
 
     expect(orientationAwareCalls).toHaveLength(2);

@@ -84,6 +84,29 @@ describe('GAME_TEXT', () => {
     expect('loanEvent' in GAME_TEXT.calendar).toBe(false);
   });
 
+  it('explains the server shortage before asking the player to expand capacity', () => {
+    const instruction = (GAME_TEXT.tutorial.steps as Record<string, { instruction: string }>)[
+      'explain-server-shortage'
+    ]?.instruction;
+
+    expect(instruction).toMatch(/수요.*처리 용량.*(?:넘|초과)/);
+    expect(instruction).toMatch(/미처리 요청.*매출.*(?:발생하지|없)/);
+    expect(instruction).toMatch(/지연.*장애.*고객 이탈.*신뢰도 하락/);
+    expect(instruction).toMatch(/서버.*(?:증설|처리 용량.*늘)/);
+  });
+
+  it('connects the post-server research, researcher, seat, and funding steps causally', () => {
+    const steps = GAME_TEXT.tutorial.steps as Record<string, { title: string; instruction: string }>;
+
+    expect(steps['resume-next-research-funds']?.instruction).toMatch(/서버.*(?:증설|용량).*(?:끝|해결)/);
+    expect(steps['resume-next-research-funds']?.instruction).toMatch(/다음 연구.*연구비/);
+    expect(steps['start-next-research']?.instruction).toMatch(/다음 연구.*시작/);
+    expect(steps['explain-researcher-need']?.instruction).toMatch(/창업자.*혼자.*(?:느리|오래)/);
+    expect(steps['explain-researcher-need']?.instruction).toMatch(/연구원.*연구력.*(?:늘|높)/);
+    expect(steps['explain-researcher-need']?.instruction).toMatch(/연구 좌석/);
+    expect(steps['resume-research-team-funds']?.instruction).toMatch(/좌석.*고용비.*자금/);
+  });
+
   it('uses the approved loan-source labels in tutorial and calendar copy', () => {
     expect(GAME_TEXT.financeTabTutorial.loans.steps.availability.instruction)
       .toBe('지역 신용조합·시중은행·기업전문금융사의 대출 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.');

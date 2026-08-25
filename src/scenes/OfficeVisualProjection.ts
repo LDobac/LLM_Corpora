@@ -1,5 +1,4 @@
 import { FOUNDER_PERSON_ID } from '../game/domain/Workforce';
-import { REQUIRED_SERVER_VISUAL_KEYS } from '../game/assets/VisualProductionPackage';
 
 export interface OfficeVisualTile {
   readonly x: number;
@@ -73,51 +72,12 @@ export interface ServerModuleProjection {
   readonly serverItemId: string;
   readonly rackItemId: string;
   readonly visualKey: string;
-  readonly rackOrigin: OfficeVisualTile;
+  readonly rackVisualKey: string;
   readonly startU: number;
   readonly requiredU: number;
   readonly totalU: number;
+  readonly installationBayCapacityU: number;
   readonly rackOrientation: ResearchSeatVisualOrientation;
-  readonly offsetX: number;
-  readonly offsetY: number;
-}
-
-export const SERVER_FACEPLATE_VISUAL_KEYS = REQUIRED_SERVER_VISUAL_KEYS;
-
-export type ServerFaceplateVisualKey = typeof SERVER_FACEPLATE_VISUAL_KEYS[number];
-
-export interface ServerFaceplateAppearance {
-  readonly frameColor: number;
-  readonly plateColor: number;
-  readonly accentColor: number;
-  readonly indicatorColor: number;
-}
-
-export interface ServerRackFrontBandPresentation {
-  readonly backplate: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-  readonly leftRail: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-  readonly rightRail: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-}
-
-export interface ServerFaceplatePresentation {
-  readonly appearance: ServerFaceplateAppearance;
-  readonly centerY: number;
-  readonly mountBand: {
-    readonly x: number;
-    readonly topY: number;
-    readonly bottomY: number;
-    readonly width: number;
-    readonly height: number;
-  };
-  readonly faceplate: {
-    readonly x: number;
-    readonly topY: number;
-    readonly bottomY: number;
-    readonly width: number;
-    readonly height: number;
-  };
-  readonly accent: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-  readonly indicator: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 }
 
 export interface ProductionPlaceableProjection {
@@ -174,121 +134,6 @@ export const FIRST_PASS_RESEARCH_SEAT_ACTOR_CONFIG = {
     o090: { direction: 'left', offset1x: { x: 2, y: 13 } },
   },
 } as const;
-
-/** Logical 1x geometry of the visible server-rack front. */
-export const SERVER_RACK_FRONT_PROJECTION_CONFIG = {
-  centerOffsetX1x: 4,
-  topEdgeOffsetY1x: -60,
-  bottomEdgeOffsetY1x: 12,
-  backplateWidth1x: 34,
-  railWidth1x: 2,
-  faceplateWidth1x: 28,
-  faceplateVerticalGap1x: 0.4,
-  accentInsetX1x: 2,
-  accentReservedIndicatorWidth1x: 5,
-  accentMaxHeight1x: 0.5,
-  indicatorInsetRight1x: 1.4,
-  indicatorMaxSize1x: 0.8,
-  backplateColor: 0x17242e,
-  backplateAlpha: 0.88,
-  railColor: 0x61717e,
-  railAlpha: 0.96,
-} as const;
-
-const COMMON_SERVER_FACEPLATE_COLORS = {
-  frameColor: 0x1d2e39,
-  indicatorColor: 0xa7e8ed,
-} as const;
-
-/** World faceplate colors stay independent from the full 3D catalog thumbnails used by shop UI. */
-export const SERVER_FACEPLATE_APPEARANCES = {
-  'efficient-server': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x496f7c, accentColor: 0x78c6b3 },
-  'basic-server': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x596b78, accentColor: 0x9aa9b4 },
-  'compute-server': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x3f6385, accentColor: 0x70b5e8 },
-  'efficient-server-v2': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x3f747a, accentColor: 0x62c8b2 },
-  'efficient-server-v3': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x306c70, accentColor: 0x50d5b5 },
-  'balanced-server-v2': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x625f82, accentColor: 0xa7a0e6 },
-  'balanced-server-v3': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x514f7c, accentColor: 0x918ce8 },
-  'compute-server-v2': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x365b86, accentColor: 0x59a6dd },
-  'compute-server-v3': { ...COMMON_SERVER_FACEPLATE_COLORS, plateColor: 0x2f537f, accentColor: 0x4b9fe0 },
-} as const satisfies Readonly<Record<ServerFaceplateVisualKey, ServerFaceplateAppearance>>;
-
-export function resolveServerFaceplateAppearance(visualKey: string): ServerFaceplateAppearance {
-  const appearance = SERVER_FACEPLATE_APPEARANCES[visualKey as ServerFaceplateVisualKey];
-  if (appearance === undefined) throw new Error(`Missing server faceplate appearance for '${visualKey}'.`);
-  return appearance;
-}
-
-/** Fixed logical 1x rack-front support that keeps every module visually attached to its rack. */
-export function createServerRackFrontBandPresentation(): ServerRackFrontBandPresentation {
-  const config = SERVER_RACK_FRONT_PROJECTION_CONFIG;
-  const height = config.bottomEdgeOffsetY1x - config.topEdgeOffsetY1x;
-  const x = config.centerOffsetX1x - config.backplateWidth1x / 2;
-  return {
-    backplate: { x, y: config.topEdgeOffsetY1x, width: config.backplateWidth1x, height },
-    leftRail: { x, y: config.topEdgeOffsetY1x, width: config.railWidth1x, height },
-    rightRail: {
-      x: x + config.backplateWidth1x - config.railWidth1x,
-      y: config.topEdgeOffsetY1x,
-      width: config.railWidth1x,
-      height,
-    },
-  };
-}
-
-/** Converts one 1-based occupied U range into a flush, logical-1x rack-front faceplate. */
-export function createServerFaceplatePresentation(input: {
-  readonly visualKey: string;
-  readonly startU: number;
-  readonly requiredU: number;
-  readonly totalU: number;
-}): ServerFaceplatePresentation {
-  assertValidServerMountRange(input);
-  const config = SERVER_RACK_FRONT_PROJECTION_CONFIG;
-  const rackFrontHeight = config.bottomEdgeOffsetY1x - config.topEdgeOffsetY1x;
-  const mountHeight = (input.requiredU / input.totalU) * rackFrontHeight;
-  const mountBottomY = config.bottomEdgeOffsetY1x
-    - ((input.startU - 1) / input.totalU) * rackFrontHeight;
-  const mountTopY = mountBottomY - mountHeight;
-  const centerY = (mountTopY + mountBottomY) / 2;
-  const faceplateHeight = mountHeight - config.faceplateVerticalGap1x;
-  if (faceplateHeight <= 0) throw new Error('Server faceplate gap must be smaller than its proportional U band.');
-  const faceplateTopY = centerY - faceplateHeight / 2;
-  const faceplateBottomY = centerY + faceplateHeight / 2;
-  const x = config.centerOffsetX1x - config.faceplateWidth1x / 2;
-  const accentHeight = Math.min(config.accentMaxHeight1x, faceplateHeight / 3);
-  const indicatorSize = Math.min(config.indicatorMaxSize1x, faceplateHeight / 2);
-  return {
-    appearance: resolveServerFaceplateAppearance(input.visualKey),
-    centerY,
-    mountBand: {
-      x,
-      topY: mountTopY,
-      bottomY: mountBottomY,
-      width: config.faceplateWidth1x,
-      height: mountHeight,
-    },
-    faceplate: {
-      x,
-      topY: faceplateTopY,
-      bottomY: faceplateBottomY,
-      width: config.faceplateWidth1x,
-      height: faceplateHeight,
-    },
-    accent: {
-      x: x + config.accentInsetX1x,
-      y: centerY - accentHeight / 2,
-      width: config.faceplateWidth1x - config.accentInsetX1x - config.accentReservedIndicatorWidth1x,
-      height: accentHeight,
-    },
-    indicator: {
-      x: x + config.faceplateWidth1x - config.indicatorInsetRight1x - indicatorSize,
-      y: centerY - indicatorSize / 2,
-      width: indicatorSize,
-      height: indicatorSize,
-    },
-  };
-}
 
 function assertValidServerMountRange(input: {
   readonly startU: number;
@@ -538,12 +383,13 @@ export function createProductionPlaceableProjection(
   };
 }
 
-/** Maps domain-installed servers to small rack-front visual indicators only. */
+/** Maps domain-installed servers to the data needed for authored rack-faceplate placement. */
 export function createServerModuleProjections(input: {
   readonly placedItems: readonly OfficeVisualPlacedItem[];
   readonly racks: readonly {
     readonly itemId: string;
     readonly totalU: number;
+    readonly installationBayCapacityU: number;
   }[];
   readonly serverTemplates: readonly {
     readonly definitionId: string;
@@ -592,24 +438,17 @@ export function createServerModuleProjections(input: {
     } catch {
       throw new Error(`Installed server '${server.serverItemId}' has an invalid rack U range.`);
     }
-    const occupiedCenterFromBottomU = (server.startU - 1) + serverTemplate.requiredU / 2;
     const rackOrientation = rackItem.orientation ?? 'o000';
-    const rackFrontHeight = SERVER_RACK_FRONT_PROJECTION_CONFIG.bottomEdgeOffsetY1x
-      - SERVER_RACK_FRONT_PROJECTION_CONFIG.topEdgeOffsetY1x;
     projections.push({
       serverItemId: server.serverItemId,
       rackItemId: server.rackItemId,
       visualKey: serverTemplate.visualKey,
-      rackOrigin: rackItem.origin,
+      rackVisualKey: rackItem.visualKey,
       startU: server.startU,
       requiredU: serverTemplate.requiredU,
       totalU: rackDisplay.totalU,
+      installationBayCapacityU: rackDisplay.installationBayCapacityU,
       rackOrientation,
-      offsetX: rackOrientation === 'o090'
-        ? -SERVER_RACK_FRONT_PROJECTION_CONFIG.centerOffsetX1x
-        : SERVER_RACK_FRONT_PROJECTION_CONFIG.centerOffsetX1x,
-      offsetY: SERVER_RACK_FRONT_PROJECTION_CONFIG.bottomEdgeOffsetY1x
-        - (occupiedCenterFromBottomU / rackDisplay.totalU) * rackFrontHeight,
     });
   }
   return projections;

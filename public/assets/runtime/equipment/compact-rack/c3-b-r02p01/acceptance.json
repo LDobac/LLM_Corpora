@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-acceptance",
+  "status": "accepted",
+  "stable_asset_id": "equipment/compact-rack",
+  "package_revision": "c3-b-r02p01",
+  "candidate_key": "equipment/compact-rack.c3-b-r02p01",
+  "accepted_at": "2026-08-25T18:00:00+09:00",
+  "authority": "runtime-package-promotion-authority",
+  "contract_decisions": {
+    "identity_resolution": "A3-revisioned-key-1x-default-explicit-2x-tier",
+    "depth_shadow": "shared-world-depth-Y-X-stable-ID-and-S2-eight-ring-shadow",
+    "schema_acceptance": "strict-production-fail-closed-explicit-dev-fallback-detached-hash-lock"
+  },
+  "locked_files": [
+    {
+      "role": "canonical-production-material-authority",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+      "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+      "runtime_deployed": false
+    },
+    {
+      "role": "runtime-authority-sync",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/authority-sync.json",
+      "sha256": "34B27C45285B4F2D1904A93C2E90B68DB46337E354595E5A9F9F54A0DB497346",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-index",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/runtime-index.json",
+      "sha256": "1EF92FC679C01790CC19A20399458BCD920A77F83D72E55C9C6A2FFAF04B7CDE",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-manifest",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/manifest.json",
+      "sha256": "4E6F4F3768031B961F6BDDC389EC41DB1EF0D2A7B186607B15FE4B057FBA35AC",
+      "runtime_deployed": true
+    },
+    {
+      "role": "orientation-metadata/o000",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01.metadata.json",
+      "sha256": "18167D75149F6F8C6AF8C70C2C001172C85E32705D48EE066BF29B6326A81399",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o000/body/1x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01_body_1x.png",
+      "sha256": "8AC544F4A72903ACA63A7128C4043DC11891E5E40D62CD322505FDD4890A5F77",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o000/body/2x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01_body_2x.png",
+      "sha256": "902EAC71417AD58F2A086CDFFA68347C263B8BF15DD90BBD72FB5150CCF23C39",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o000/foreground-frame/1x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01_foreground_frame_1x.png",
+      "sha256": "05506E389F7AFB7D233595938B9E72E67EAE5DC7F125235DCCD3F82A10942C1F",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o000/foreground-frame/2x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01_foreground_frame_2x.png",
+      "sha256": "5DF00C63001E87CAB0773173F9B47846D6E2741E01B49D4DEB07626E1352D9CD",
+      "runtime_deployed": true
+    },
+    {
+      "role": "orientation-metadata/o090",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01.metadata.json",
+      "sha256": "76E9356B6D20448A00C8C691CA5B7AD7EC75E3366650601D74C6DC59F20E511F",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o090/body/1x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01_body_1x.png",
+      "sha256": "E1EAECF166FED99C7B05EB495E4F2E51CCBD95ACD080582CF679CE70804D2157",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o090/body/2x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01_body_2x.png",
+      "sha256": "DD7FBD7D8C09C82B50881B68C7FF016F5D3DF291170EE0F75BDE6DA0C9A4AE7C",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o090/foreground-frame/1x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01_foreground_frame_1x.png",
+      "sha256": "1ECDF7DE89123F0CA49EDB36275F7B29862DB7AA2971364623CF649768D23D21",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-image/o090/foreground-frame/2x",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01_foreground_frame_2x.png",
+      "sha256": "EB4D3A29B2A59A1FB803DCD75B1DD92CFE7085E95C5D6F46A890C3BB9DD8BE50",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-validation",
+      "path": "/assets/runtime/equipment/compact-rack/c3-b-r02p01/validation.json",
+      "sha256": "0F0ED410BB9D40D99456ACE032485C9DB01BF3A6349C755D73ABC213F6D9E735",
+      "runtime_deployed": true
+    },
+    {
+      "role": "authoring-source/blend",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-b-r02p01_layered.blend",
+      "sha256": "E0792731C33D1F4780440A346F9F8E38928608E946A2C0E2BAB8D062C517E18E",
+      "runtime_deployed": false
+    }
+  ],
+  "immutability": "any-locked-byte-or-contract-semantic-change-requires-new-package-revision"
+}

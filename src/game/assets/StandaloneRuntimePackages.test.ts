@@ -3,6 +3,7 @@ import {
   STANDALONE_RUNTIME_BOOTSTRAPS,
   createStandaloneRuntimePreloadPlan,
   parseStandaloneRuntimePackages,
+  resolveStandaloneRackForegroundProjection,
   resolveStandaloneRuntimeProjection,
   resolveStandaloneRuntimeFailure,
   type StandaloneRuntimeBootstrap,
@@ -16,10 +17,10 @@ import coffeeAcceptance from '../../../public/assets/runtime/furniture/coffee-ma
 import coffeeManifest from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/manifest.json?raw';
 import coffeeO000 from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o000_c2-b-r01p02.metadata.json?raw';
 import coffeeO090 from '../../../public/assets/runtime/furniture/coffee-machine/c2-b-r01p02/furniture_coffee-machine_o090_c2-b-r01p02.metadata.json?raw';
-import rackAcceptance from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/acceptance.json?raw';
-import rackManifest from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/manifest.json?raw';
-import rackO000 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/equipment_compact-rack_o000_c3-b-r01p02.metadata.json?raw';
-import rackO090 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r01p02/equipment_compact-rack_o090_c3-b-r01p02.metadata.json?raw';
+import rackAcceptance from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r02p01/acceptance.json?raw';
+import rackManifest from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r02p01/manifest.json?raw';
+import rackO000 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01.metadata.json?raw';
+import rackO090 from '../../../public/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01.metadata.json?raw';
 import hvacAcceptance from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/acceptance.json?raw';
 import hvacManifest from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/manifest.json?raw';
 import hvacO000 from '../../../public/assets/runtime/furniture/data-center-hvac/facility-fixture-r01/furniture_data-center-hvac_o000_facility-fixture-r01.metadata.json?raw';
@@ -79,8 +80,8 @@ describe('standalone runtime packages', () => {
         authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
       },
       {
-        visualKey: 'compact-rack', acceptanceRevision: 'c3-b-r01p02', payloadRevision: 'c3-b-r01p02',
-        acceptanceSha256: 'ABAFA3015B35310627B6365F72E70E3A14031DA0958E261C91922457AFE2035D',
+        visualKey: 'compact-rack', acceptanceRevision: 'c3-b-r02p01', payloadRevision: 'c3-b-r02p01',
+        acceptanceSha256: 'D3235CB496BE7636267BD8ED766F4FFE6742CE6F4BD03D8CA58B5DCFE4B80C27',
         authoritySemantics: 'compatibility-allowlist-not-individual-asset-assignment',
       },
       {
@@ -105,15 +106,17 @@ describe('standalone runtime packages', () => {
     const oneX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '1x');
     const twoX = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, '2x');
 
-    expect(oneX.images).toHaveLength(9);
-    expect(twoX.images).toHaveLength(9);
+    expect(oneX.images).toHaveLength(11);
+    expect(twoX.images).toHaveLength(11);
     expect(oneX.images.every((image) => image.displayScale === 1)).toBe(true);
     expect(twoX.images.every((image) => image.displayScale === 0.5)).toBe(true);
     expect([...oneX.texts.map((file) => file.url), ...oneX.images.map((image) => image.url)].some((url) => url.includes('master'))).toBe(false);
     expect(new Set(oneX.images.map((image) => image.key)).size).toBe(oneX.images.length);
     expect(oneX.images.filter((image) => image.key.includes('equipment/compact-rack')).map((image) => image.key)).toEqual([
-      'llm.asset::equipment/compact-rack::c3-b-r01p02::o000::1x',
-      'llm.asset::equipment/compact-rack::c3-b-r01p02::o090::1x',
+      'llm.asset::equipment/compact-rack::c3-b-r02p01::o000::body::1x',
+      'llm.asset::equipment/compact-rack::c3-b-r02p01::o000::foreground-frame::1x',
+      'llm.asset::equipment/compact-rack::c3-b-r02p01::o090::body::1x',
+      'llm.asset::equipment/compact-rack::c3-b-r02p01::o090::foreground-frame::1x',
     ]);
   });
 
@@ -142,6 +145,11 @@ describe('standalone runtime packages', () => {
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.logicalFootprint).toEqual([2, 2]);
     expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o000.logicalFootprint).toEqual([1, 1]);
     expect(parsed.byVisualKey['compact-rack']?.metadataByOrientation.o000.shadow.ringCount).toBe(8);
+    expect(parsed.byVisualKey['compact-rack']?.metadataByOrientation.o000.rackMount).toEqual({
+      capacityU: 6,
+      coordinateSpace: 'logical-1x-top-left-offset-from-rack-world-origin',
+      mountBays1x: [{ bayIndex: 0, x: 3.392, y: -61.403, width: 17.92, height: 62.261 }],
+    });
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.hitPolygonPixels1x.length).toBeGreaterThanOrEqual(3);
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.depthAnchorPixels1x).toEqual([128, 128]);
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 96, y: 64, width: 64, height: 96 });
@@ -170,6 +178,8 @@ describe('standalone runtime packages', () => {
     expect(parsed.byVisualKey.sofa?.metadataByOrientation.o000.visibleBoundsPixels1x).toEqual({ x: 58, y: 31, width: 107, height: 112 });
     expect(parsed.byVisualKey['coffee-machine']?.metadataByOrientation.o090.orientation).toBe('o090');
     expect(parsed.byVisualKey['compact-rack']?.rotationPolicy).toBe('furniture-orientations');
+    expect(parsed.byVisualKey['compact-rack']?.manifest.layerCompositionOrder).toEqual(['body', 'mounted-servers', 'foreground-frame']);
+    expect(parsed.byVisualKey['compact-rack']?.manifest.foregroundRepresentations).toHaveLength(4);
     expect(parsed.byVisualKey['data-center-hvac']?.rotationPolicy).toBe('fixed-o000');
     expect(parsed.byVisualKey['ocean-support-column']?.metadataByOrientation.o000.logicalFootprint).toEqual([1, 1]);
   });
@@ -179,10 +189,14 @@ describe('standalone runtime packages', () => {
     const sofa = resolveStandaloneRuntimeProjection(parsed, 'sofa', 'o090', '2x');
     const coffee = resolveStandaloneRuntimeProjection(parsed, 'coffee-machine', 'o090', '1x');
     const rack = resolveStandaloneRuntimeProjection(parsed, 'compact-rack', 'o090', '2x');
+    const rackForeground = resolveStandaloneRackForegroundProjection(parsed, 'compact-rack', 'o090', '2x');
 
     expect([sofa.orientation, sofa.displayScale, sofa.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::furniture/sofa::c1-r02p02::o090::2x']);
     expect(coffee.orientation).toBe('o090');
-    expect([rack.orientation, rack.displayScale, rack.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r01p02::o090::2x']);
+    expect([rack.orientation, rack.displayScale, rack.representation.texture_key]).toEqual(['o090', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r02p01::o090::body::2x']);
+    expect([rackForeground.orientation, rackForeground.displayScale, rackForeground.representation.texture_key]).toEqual([
+      'o090', 0.5, 'llm.asset::equipment/compact-rack::c3-b-r02p01::o090::foreground-frame::2x',
+    ]);
   });
 
   it('projects fixed fixtures through o000 even when a rotated orientation is requested', () => {
@@ -253,6 +267,23 @@ function makeAcceptance(bootstrap: StandaloneRuntimeBootstrap) {
 }
 
 function makeManifest(bootstrap: StandaloneRuntimeBootstrap) {
+  const layeredRack = bootstrap.images.some((image) => image.layer !== undefined);
+  if (layeredRack) {
+    return {
+      schema_version: '1.1.0', record_type: 'runtime-package-manifest', stable_asset_id: bootstrap.stableAssetId,
+      visual_key: bootstrap.visualKey, package_revision: bootstrap.payloadRevision,
+      candidate_key: `${bootstrap.stableAssetId}.${bootstrap.payloadRevision}`,
+      status: 'accepted', logical_pixel_unit: '1x-pixel', tile_basis_1x: [64, 32],
+      logical_footprint: bootstrap.logicalFootprint, default_resolution: '1x', master_runtime_allowed: false,
+      layer_composition_order: ['body', 'mounted-servers', 'foreground-frame'],
+      orientations: (['o000', 'o090'] as const).map((orientation) => ({
+        orientation,
+        metadata_public_url: bootstrap.metadata.find((pointer) => pointer.orientation === orientation)!.url,
+        representations: bootstrap.images.filter((image) => image.layer === 'body' && image.texture_key.includes(`::${orientation}::`)),
+        foreground_representations: bootstrap.images.filter((image) => image.layer === 'foreground-frame' && image.texture_key.includes(`::${orientation}::`)),
+      })),
+    };
+  }
   return {
     schema_version: '1.0.0', record_type: 'runtime-package-manifest', stable_asset_id: bootstrap.stableAssetId,
     package_revision: bootstrap.payloadRevision, candidate_key: `${bootstrap.stableAssetId}.${bootstrap.payloadRevision}`,
@@ -269,8 +300,12 @@ function makeManifest(bootstrap: StandaloneRuntimeBootstrap) {
 function makeMetadata(bootstrap: StandaloneRuntimeBootstrap, orientation: 'o000' | 'o090') {
   const [width, height] = bootstrap.logicalFootprint;
   const origin = [128, 128] as const;
+  const layeredRack = bootstrap.images.some((image) => image.layer !== undefined);
+  const bodyRepresentations = bootstrap.images.filter((image) => image.layer === 'body' && image.texture_key.includes(`::${orientation}::`));
+  const foregroundRepresentations = bootstrap.images.filter((image) => image.layer === 'foreground-frame' && image.texture_key.includes(`::${orientation}::`));
   return {
     schema_version: '1.0.0', record_type: 'runtime-orientation-metadata', stable_asset_id: bootstrap.stableAssetId,
+    ...(layeredRack ? { visual_key: bootstrap.visualKey } : {}),
     package_revision: bootstrap.payloadRevision, candidate_key: `${bootstrap.stableAssetId}.${bootstrap.payloadRevision}`,
     orientation, logical_footprint: [width, height], canvas_pixels_1x: [256, 205],
     pixel_authoritative_origin_1x: origin,
@@ -293,6 +328,24 @@ function makeMetadata(bootstrap: StandaloneRuntimeBootstrap, orientation: 'o000'
       source_basis: [[32, -16], [-32, -16]], runtime_basis: [[32, 16], [-32, 16]],
       source_world_to_runtime_grid_formula: 'runtime_x=1.5-source_y; runtime_y=1.5-source_x', changes_global_projection: false,
     },
-    source_metadata: { path: 'C:\\Workspace\\source.blend', sha256: 'A'.repeat(64) },
+    ...(layeredRack ? {
+      rack_mount: {
+        capacity_u: 6,
+        coordinate_space: 'logical-1x-top-left-offset-from-rack-world-origin',
+        mount_bays_1x: [orientation === 'o000'
+          ? { bay_index: 0, x: 3.392, y: -61.403, width: 17.92, height: 62.261 }
+          : { bay_index: 0, x: -21.312, y: -61.403, width: 17.92, height: 62.261 }],
+      },
+      layer_composition: {
+        order: ['body', 'mounted-servers', 'foreground-frame'],
+        body_representations: bodyRepresentations,
+        foreground_representations: foregroundRepresentations,
+      },
+    } : {}),
+    source_metadata: {
+      path: 'C:\\Workspace\\source.blend',
+      sha256: 'A'.repeat(64),
+      ...(layeredRack ? { successor_of: 'equipment/compact-rack.c3-b-r01p02' } : {}),
+    },
   };
 }

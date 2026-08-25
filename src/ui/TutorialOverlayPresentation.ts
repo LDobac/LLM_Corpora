@@ -11,6 +11,7 @@ export type TutorialTargetKey = PromotionTutorialTargetKey
   | 'research:progress'
   | 'research:start'
   | 'status:customers'
+  | 'status:server-usage'
   | 'status:cash'
   | 'confirmation:confirm'
   | `model:slot:${string}`
@@ -38,8 +39,14 @@ export interface TutorialOverlayPresentation {
   readonly targetKey: TutorialTargetKey | null;
   readonly interactionTargetKeys: readonly TutorialTargetKey[];
   readonly focusTargetKeys: readonly TutorialTargetKey[];
+  readonly showNext: boolean;
+  readonly nextCommandType: TutorialNextCommandType | null;
   readonly finish: boolean;
 }
+
+export type TutorialNextCommandType =
+  | 'tutorial/acknowledge-server-shortage'
+  | 'tutorial/acknowledge-researcher-need';
 
 export const TUTORIAL_SPOTLIGHT_PULSE = Object.freeze({
   cycleMilliseconds: 1_600,
@@ -70,12 +77,15 @@ export function createTutorialOverlayPresentation(input: TutorialOverlayInput): 
   if (isTutorialPassiveWaitStep(step)) return null;
   const copy = GAME_TEXT.tutorial.steps[step];
   const targetKey = getTargetKey(input, step);
+  const nextCommandType = getNextCommandType(step);
   return {
     step,
     ...copy,
     targetKey,
     interactionTargetKeys: getInteractionTargetKeys(input, step, targetKey),
     focusTargetKeys: getFocusTargetKeys(step),
+    showNext: nextCommandType !== null,
+    nextCommandType,
     finish: step === 'finish-office-explanation',
   };
 }
@@ -107,15 +117,27 @@ function getFocusTargetKeys(step: TutorialStep): readonly TutorialTargetKey[] {
   if (step === 'resume-customer-growth') {
     return ['status:customers', 'status:cash'];
   }
+  if (step === 'explain-server-shortage') {
+    return ['status:server-usage'];
+  }
+  if (step === 'resume-next-research-funds' || step === 'resume-research-team-funds') {
+    return ['status:cash'];
+  }
+  if (step === 'explain-researcher-need') return ['research:progress'];
   return [];
 }
 
 function getTargetKey(input: TutorialOverlayInput, step: TutorialStep): TutorialTargetKey | null {
-  if (step === 'start-basic-research') {
+  if (step === 'start-basic-research' || step === 'start-next-research') {
     if (input.pendingConfirmationType === 'research/start') return 'confirmation:confirm';
     return input.workspaceOpen && input.tab === 'research' ? 'research:start' : 'menu:research';
   }
-  if (step === 'resume-basic-research' || step === 'resume-customer-growth') return 'time-controls';
+  if (
+    step === 'resume-basic-research'
+    || step === 'resume-customer-growth'
+    || step === 'resume-next-research-funds'
+    || step === 'resume-research-team-funds'
+  ) return 'time-controls';
   if (step === 'place-starter-model') {
     if (!input.workspaceOpen || input.tab !== 'model') return 'menu:model';
     if (input.nextModelPlacement === null) return null;
@@ -130,6 +152,12 @@ function getTargetKey(input: TutorialOverlayInput, step: TutorialStep): Tutorial
   if (step === 'place-research-seat') return 'world:placement';
   if (step === 'hire-researcher') return input.researcherSeatPopupOpen ? 'workforce:hire' : 'world:research-seat';
   if (step === 'open-office-overview') return 'menu:facility';
+  return null;
+}
+
+function getNextCommandType(step: TutorialStep): TutorialNextCommandType | null {
+  if (step === 'explain-server-shortage') return 'tutorial/acknowledge-server-shortage';
+  if (step === 'explain-researcher-need') return 'tutorial/acknowledge-researcher-need';
   return null;
 }
 

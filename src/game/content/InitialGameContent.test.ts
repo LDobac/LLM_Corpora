@@ -248,6 +248,18 @@ describe('initial game content', () => {
     });
   });
 
+  it('derives both post-server tutorial funding targets from the configured research, seat, and researcher rank', () => {
+    const nextResearch = INITIAL_RESEARCH_CATALOG.definitionsById[INITIAL_TUTORIAL_DEFINITION.nextResearchId]!;
+    const seat = INITIAL_FACILITY_CATALOG.inventoryItemsById[INITIAL_TUTORIAL_DEFINITION.researchSeatDefinitionId]!;
+    const rank = INITIAL_WORKFORCE_CATALOG.ranksByRank[INITIAL_TUTORIAL_DEFINITION.researcherRank];
+    const nextResearchCost = INITIAL_COST_CATALOG.amountsByContentId[nextResearch.costContentId]!;
+    const staffingCost = INITIAL_COST_CATALOG.amountsByContentId[seat.purchaseCostContentId!]!
+      + INITIAL_COST_CATALOG.amountsByContentId[rank.hiringCostContentId]!;
+
+    expect(INITIAL_TUTORIAL_DEFINITION.nextResearchId).toBe('data-foundations');
+    expect({ nextResearchCost, staffingCost }).toEqual({ nextResearchCost: 600, staffingCost: 450 });
+  });
+
   it('keeps seven campaigns with a shared seven-day duration and tunable weekly costs and bonuses', () => {
     const campaigns = INITIAL_PROMOTION_CAMPAIGN_CATALOG.campaigns;
 

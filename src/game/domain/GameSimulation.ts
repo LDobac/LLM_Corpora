@@ -3,7 +3,12 @@ import { advanceGameTime, isFirstFriday, type GameTimeEvent } from './GameTime';
 import type { GameState } from './GameState';
 import { advanceResearch, getResearchEndingDefinition, getResearchProgressDisplay, type ResearchCatalog } from './Research';
 import { getTotalResearchPower, type WorkforceCatalog } from './Workforce';
-import { advanceGeneralCustomers, type GeneralCustomerCatalog } from './CustomerOperations';
+import {
+  advanceGeneralCustomers,
+  getGeneralCustomerDisplay,
+  getGeneralCustomerServerDemandPerDay,
+  type GeneralCustomerCatalog,
+} from './CustomerOperations';
 import { getServiceModelPerformance, type ModelBlockCatalog } from './ModelGraph';
 import type { ModelOperationsCatalog } from './ModelOperations';
 import { getCompanyServerCapacityPerDay, type ServerCatalog } from './ServerOperations';
@@ -18,6 +23,7 @@ import {
   type DemandEventCatalog,
   type DemandEventDomainEvent,
 } from './DemandEvents';
+import { advanceCustomerSocialReviews, type CustomerSocialReviewCatalog } from './CustomerSocialReviews';
 
 /** Complete validated inputs for every subsystem advanced by the shared clock. */
 export interface GameSimulationCatalogs {
@@ -26,6 +32,7 @@ export interface GameSimulationCatalogs {
   readonly workforceCatalog: Pick<WorkforceCatalog, 'researchPowerPolicy'>;
   readonly customerCatalog: GeneralCustomerCatalog;
   readonly demandEventCatalog: DemandEventCatalog;
+  readonly customerSocialReviewCatalog: CustomerSocialReviewCatalog;
   readonly modelBlockCatalog: ModelBlockCatalog;
   readonly modelOperationsCatalog: ModelOperationsCatalog;
   /** Required so installed-server capacity and monthly electricity cannot be bypassed. */
@@ -96,6 +103,7 @@ export function executeGameSimulationCommand(
   let research = state.research;
   let customers = state.customers;
   let demandEvents = state.demandEvents;
+  let customerSocialReviews = state.customerSocialReviews;
   let cash = state.cash;
   let promotionCampaign = state.promotionCampaign;
   let companyContracts = state.companyContracts;
@@ -128,6 +136,7 @@ export function executeGameSimulationCommand(
             research,
             customers,
             demandEvents,
+            customerSocialReviews,
             cash,
             promotionCampaign,
             companyContracts,
@@ -165,6 +174,7 @@ export function executeGameSimulationCommand(
           research,
           customers,
           demandEvents,
+          customerSocialReviews,
           cash,
           promotionCampaign,
           companyContracts,
@@ -222,6 +232,42 @@ export function executeGameSimulationCommand(
     companyContracts = contractResult.state;
     cash = contractResult.cash;
     if (contractResult.trustChange !== 0) customers = { ...customers, trust: Math.max(0, customers.trust + contractResult.trustChange) };
+    customerSocialReviews = advanceCustomerSocialReviews(
+      customerSocialReviews,
+      catalogs.customerSocialReviewCatalog,
+      {
+        postedAt: event.dateTime,
+        serviceModelPerformance: serviceModel,
+        customers: getGeneralCustomerDisplay(
+          customers,
+          catalogs.customerCatalog,
+          getCampaignPromotionBonus(promotionCampaign, catalogs.promotionCampaignCatalog),
+        ),
+        customerServerDemandPerDay: getGeneralCustomerServerDemandPerDay(
+          customers,
+          catalogs.customerCatalog,
+          catalogs.modelOperationsCatalog,
+          serviceModel,
+          demandMultiplier,
+        ),
+        availableServerCapacityPerDay: Math.max(0, serverCapacityPerDay - reservation.serverCapacityPerDay),
+      },
+    );
   }
-  return { state: { ...state, status, time: timeResult.time, research, customers, demandEvents, cash, promotionCampaign, companyContracts, economy }, events: emittedEvents };
+  return {
+    state: {
+      ...state,
+      status,
+      time: timeResult.time,
+      research,
+      customers,
+      demandEvents,
+      customerSocialReviews,
+      cash,
+      promotionCampaign,
+      companyContracts,
+      economy,
+    },
+    events: emittedEvents,
+  };
 }

@@ -21,8 +21,8 @@ describe('generated visual-production manifest', () => {
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(15);
-    expect(twoX.images).toHaveLength(15);
+    expect(oneX.images).toHaveLength(39);
+    expect(twoX.images).toHaveLength(39);
     expect(oneX.spriteSheets).toHaveLength(1);
     expect(twoX.spriteSheets[0]).toMatchObject({
       frameWidth: 256,
@@ -123,6 +123,92 @@ describe('generated visual-production manifest', () => {
         expect(record.frontFacesUnobstructed).toBe(true);
       }
     }
+  });
+
+  it('publishes rack-native mount bays and transparent foreground layers instead of a common backplate', () => {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      placeables: Array<{
+        visualKey: string;
+        orientations: Array<{
+          orientation: 'o000' | 'o090';
+          representations: Array<{ resolution: '1x' | '2x'; dimensions: [number, number] }>;
+          mountBays1x?: Array<{ bayIndex: number; x: number; y: number; width: number; height: number }>;
+          foregroundRepresentations?: Array<{
+            resolution: '1x' | '2x';
+            dimensions: [number, number];
+            publicUrl: string;
+          }>;
+        }>;
+      }>;
+    };
+    const expectedBayCounts: Record<string, number> = {
+      'basic-rack': 1,
+      'expansion-rack': 1,
+      'high-density-rack': 2,
+    };
+
+    for (const rack of manifest.placeables.filter((entry) => entry.visualKey in expectedBayCounts)) {
+      for (const orientation of rack.orientations) {
+        expect(orientation.mountBays1x).toHaveLength(expectedBayCounts[rack.visualKey]);
+        expect(orientation.mountBays1x?.map((bay) => bay.bayIndex)).toEqual(
+          Array.from({ length: expectedBayCounts[rack.visualKey]! }, (_, index) => index),
+        );
+        for (const bay of orientation.mountBays1x ?? []) {
+          expect(Number.isFinite(bay.x)).toBe(true);
+          expect(Number.isFinite(bay.y)).toBe(true);
+          expect(bay.width).toBeGreaterThan(0);
+          expect(bay.height).toBeGreaterThan(0);
+          expect([Math.round(bay.width), Math.round(bay.height)]).not.toEqual([34, 72]);
+        }
+        expect(orientation.foregroundRepresentations?.map((entry) => entry.resolution)).toEqual(['1x', '2x']);
+        expect(orientation.foregroundRepresentations?.map((entry) => entry.dimensions)).toEqual(
+          orientation.representations.map((entry) => entry.dimensions),
+        );
+        expect(orientation.foregroundRepresentations?.every((entry) => (
+          entry.publicUrl.includes(`${rack.visualKey}_foreground`)
+        ))).toBe(true);
+      }
+    }
+  });
+
+  it('publishes two shallow transparent rack faceplates for every server visual key', () => {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      serverAssets: Array<{
+        visualKey: string;
+        rackFaceplates?: Array<{
+          orientation: 'o000' | 'o090';
+          representations: Array<{
+            resolution: '1x' | '2x';
+            dimensions: [number, number];
+            publicUrl: string;
+          }>;
+        }>;
+      }>;
+    };
+    const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
+      checks: {
+        rackLayerAssetsComplete?: boolean;
+        rackMountBayMetadataExact?: boolean;
+        serverRackFaceplatesComplete?: boolean;
+        serverRackFaceplatesHaveTransparentCorners?: boolean;
+        noCommonRackBackplateConcept?: boolean;
+      };
+    };
+
+    expect(manifest.serverAssets).toHaveLength(9);
+    for (const server of manifest.serverAssets) {
+      expect(server.rackFaceplates?.map((entry) => entry.orientation)).toEqual(['o000', 'o090']);
+      for (const faceplate of server.rackFaceplates ?? []) {
+        expect(faceplate.representations.map((entry) => entry.resolution)).toEqual(['1x', '2x']);
+        expect(faceplate.representations.map((entry) => entry.dimensions)).toEqual([[128, 64], [256, 128]]);
+        expect(faceplate.representations.every((entry) => entry.publicUrl.includes('_faceplate'))).toBe(true);
+      }
+    }
+    expect(validation.checks.rackLayerAssetsComplete).toBe(true);
+    expect(validation.checks.rackMountBayMetadataExact).toBe(true);
+    expect(validation.checks.serverRackFaceplatesComplete).toBe(true);
+    expect(validation.checks.serverRackFaceplatesHaveTransparentCorners).toBe(true);
+    expect(validation.checks.noCommonRackBackplateConcept).toBe(true);
   });
 
   it('records deterministic world-space assembly for the shared character mesh', () => {

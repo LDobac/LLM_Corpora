@@ -7,6 +7,18 @@ import {
 } from './InitialGameContent';
 
 describe('createGameContent', () => {
+  it('requires the configured next tutorial research to exist and follow the basic tutorial research directly', () => {
+    expect(() => createGameContent({
+      ...INITIAL_GAME_CONTENT,
+      tutorial: { ...INITIAL_GAME_CONTENT.tutorial, nextResearchId: 'missing-research' },
+    })).toThrow("Unknown tutorial next research 'missing-research'");
+
+    expect(() => createGameContent({
+      ...INITIAL_GAME_CONTENT,
+      tutorial: { ...INITIAL_GAME_CONTENT.tutorial, nextResearchId: 'production-mastery' },
+    })).toThrow("Tutorial next research 'production-mastery' must follow the basic tutorial research directly");
+  });
+
   it('requires setup and workforce to share the canonical founder person id', () => {
     expect(() => createGameContent({
       ...INITIAL_GAME_CONTENT,

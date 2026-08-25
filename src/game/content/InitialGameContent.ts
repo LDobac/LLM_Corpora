@@ -42,6 +42,7 @@ export const INITIAL_GENERAL_CUSTOMER_CATALOG = createGeneralCustomerCatalog({
 
 /** Player-facing customer review authors, evaluation thresholds, and copy variants. */
 export const INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG = createCustomerSocialReviewCatalog({
+  historyLimit: 30,
   reviews: {
     answer: {
       id: 'customer-review-answer',
@@ -1362,8 +1363,8 @@ export const INITIAL_GAME_SETUP = {
 
 export const INITIAL_TUTORIAL_DEFINITION = createTutorialDefinition({
   startDelayMilliseconds: 2_500,
-  serverPressureThresholdRatio: 0.8,
   basicResearchId: 'tutorial-basic',
+  nextResearchId: 'data-foundations',
   starterModelPlacements: [
     { slotId: 'input-representation', blockId: 'starter-input' },
     { slotId: 'core-architecture', blockId: 'starter-core' },

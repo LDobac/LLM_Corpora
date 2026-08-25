@@ -118,6 +118,17 @@ function validateTutorialReferences(content: GameContent): void {
   if (tutorialResearch === undefined) {
     throw new Error(`Unknown tutorial research '${tutorial.basicResearchId}'.`);
   }
+  const nextTutorialResearch = content.researchCatalog.definitionsById[tutorial.nextResearchId];
+  if (nextTutorialResearch === undefined) {
+    throw new Error(`Unknown tutorial next research '${tutorial.nextResearchId}'.`);
+  }
+  if (
+    nextTutorialResearch.id === tutorialResearch.id
+    || nextTutorialResearch.prerequisiteIds.length === 0
+    || nextTutorialResearch.prerequisiteIds.some((researchId) => researchId !== tutorialResearch.id)
+  ) {
+    throw new Error(`Tutorial next research '${tutorial.nextResearchId}' must follow the basic tutorial research directly.`);
+  }
   for (const placement of tutorial.starterModelPlacements) {
     const slot = content.modelBlockCatalog.slotsById[placement.slotId];
     const block = content.modelBlockCatalog.blocksById[placement.blockId];

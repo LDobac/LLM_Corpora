@@ -66,6 +66,13 @@ PLACEABLES: tuple[dict[str, Any], ...] = (
 )
 
 PLACEABLE_ORIENTATIONS = ("o000", "o090")
+RACK_BAY_COUNTS = {
+    "basic-rack": 1,
+    "expansion-rack": 1,
+    "high-density-rack": 2,
+}
+RACK_BODY_CANVAS_1X = (256, 205)
+SERVER_FACEPLATE_CANVAS_1X = (128, 64)
 
 SERVERS: tuple[dict[str, Any], ...] = (
     {"visualKey": "efficient-server", "family": "efficient", "grade": 1},
@@ -94,6 +101,8 @@ ANIMATION_STATES = (
 
 RACK_READABLE_FRONT_ROLE = "rack-readable-front"
 RACK_AUXILIARY_ROLE = "rack-auxiliary"
+RACK_MOUNT_BAY_ROLE = "rack-mount-bay"
+RACK_FOREGROUND_ROLE = "rack-foreground-frame-and-rails"
 PNG_WRITE_METHOD = "temporary-render-and-staged-replace-v1"
 
 
@@ -567,6 +576,16 @@ def placeable_asset_paths(visual_key: str, orientation: str) -> tuple[Path, Path
     return asset_paths("equipment", file_stem)
 
 
+def rack_foreground_asset_paths(visual_key: str, orientation: str) -> tuple[Path, Path]:
+    orientation_segment = "" if orientation == "o000" else f"_{orientation}"
+    return asset_paths("equipment", f"{visual_key}_foreground{orientation_segment}")
+
+
+def server_faceplate_asset_paths(visual_key: str, orientation: str) -> tuple[Path, Path]:
+    orientation_segment = "" if orientation == "o000" else f"_{orientation}"
+    return asset_paths("server", f"{visual_key}_faceplate{orientation_segment}")
+
+
 def build_facility(
     scene: bpy.types.Scene,
     definition: dict[str, Any],
@@ -627,42 +646,168 @@ def build_facility(
     return collection
 
 
-def rack_cabinet(
-    collection: bpy.types.Collection,
-    root: bpy.types.Object,
+def rack_shell(
+    body_collection: bpy.types.Collection,
+    foreground_collection: bpy.types.Collection,
+    body_root: bpy.types.Object,
+    foreground_root: bpy.types.Object,
     prefix: str,
     center: tuple[float, float],
     size: tuple[float, float],
     height: float,
-    module_count: int,
     palette: dict[str, bpy.types.Material],
-    density: int,
+    bay_index: int,
 ) -> None:
+    """Build a genuinely empty rack shell plus a separately rendered front frame.
+
+    The body layer owns the recessed cavity, side/top panels, and plinth.  The
+    foreground layer owns only thin posts, rails, tick marks, and fasteners so
+    runtime-installed server faceplates can sit between the two renders.
+    """
+
     cx, cy = center
     sx, sy = size
     front_y = cy + sy / 2.0
-    add_box(collection, f"{prefix}_Plinth", (cx, cy, 0.06), (sx + 0.08, sy + 0.08, 0.12), palette["steel"], 0.022, root)
-    add_box(collection, f"{prefix}_Carcass", (cx, cy + 0.02, height / 2 + 0.10), (sx, sy, height), palette["steel"], 0.028, root)
-    front_center = (cx, front_y + 0.018, height / 2 + 0.10)
-    front_size = (sx - 0.16, 0.035, height - 0.20)
-    front_inset = add_box(collection, f"{prefix}_Front_Inset", front_center, front_size, palette["graphite"], 0.010, root)
-    mark_rack_readability_box(front_inset, RACK_READABLE_FRONT_ROLE, front_center, front_size)
-    usable = height - 0.28
-    gap = 0.035
-    module_height = (usable - (module_count - 1) * gap) / module_count
-    first_z = 0.10 + 0.14 + module_height / 2
-    for index in range(module_count):
-        z = first_z + index * (module_height + gap)
-        face = palette["blue"] if (index + density) % 3 == 0 else palette["graphite"]
-        add_box(collection, f"{prefix}_Module_{index:02d}", (cx, front_y + 0.043, z), (sx - 0.22, 0.055, module_height * 0.78), face, 0.009, root)
-        led_count = 1 + (density - 1) + (1 if index % 2 == 0 else 0)
-        for led in range(led_count):
-            x = cx + sx * 0.30 - led * 0.055
-            add_box(collection, f"{prefix}_LED_{index:02d}_{led:02d}", (x, front_y + 0.075, z), (0.026, 0.018, 0.026), palette["cyan"] if led == 0 else palette["cyan_dim"], 0.004, root)
-    add_box(collection, f"{prefix}_Top_Cap", (cx, cy, height + 0.12), (sx + 0.04, sy + 0.04, 0.09), palette["aluminum"], 0.018, root)
+    base_z = 0.10
+    cavity_bottom = base_z + 0.17
+    cavity_top = base_z + height - 0.13
+    cavity_height = cavity_top - cavity_bottom
+    cavity_width = sx - 0.20
+    panel_thickness = 0.10
+
+    add_box(
+        body_collection,
+        f"{prefix}_Plinth",
+        (cx, cy, 0.06),
+        (sx + 0.10, sy + 0.10, 0.12),
+        palette["steel"],
+        0.022,
+        body_root,
+    )
+    # A recessed back wall supplies depth without pretending that servers are
+    # installed.  No module rectangles or status LEDs are baked into this layer.
+    add_box(
+        body_collection,
+        f"{prefix}_RecessedBack",
+        (cx, cy - sy / 2.0 + 0.075, base_z + height / 2.0),
+        (cavity_width, 0.075, height - 0.18),
+        palette["graphite"],
+        0.008,
+        body_root,
+    )
+    for side, x in (("Left", cx - sx / 2.0 + panel_thickness / 2.0), ("Right", cx + sx / 2.0 - panel_thickness / 2.0)):
+        add_box(
+            body_collection,
+            f"{prefix}_{side}SidePanel",
+            (x, cy, base_z + height / 2.0),
+            (panel_thickness, sy, height),
+            palette["steel"],
+            0.018,
+            body_root,
+        )
+    add_box(
+        body_collection,
+        f"{prefix}_TopShell",
+        (cx, cy, base_z + height - 0.045),
+        (sx, sy, 0.09),
+        palette["aluminum"],
+        0.016,
+        body_root,
+    )
+    add_box(
+        body_collection,
+        f"{prefix}_BottomShelf",
+        (cx, cy, cavity_bottom - 0.035),
+        (sx - 0.10, sy, 0.07),
+        palette["steel"],
+        0.012,
+        body_root,
+    )
+
+    # Hidden geometry is the Blender-authored source of runtime mount metadata.
+    # It is a shallow volume instead of a painted pixel rectangle.
+    mount_center = (cx, front_y - 0.025, cavity_bottom + cavity_height / 2.0)
+    mount_size = (cavity_width, 0.018, cavity_height)
+    mount = add_box(
+        body_collection,
+        f"{prefix}_MountBay_{bay_index}",
+        mount_center,
+        mount_size,
+        palette["graphite"],
+        0.0,
+        body_root,
+    )
+    mount.hide_render = True
+    mount.display_type = "WIRE"
+    mount["rack_layer_role"] = RACK_MOUNT_BAY_ROLE
+    mount["rack_mount_bay_index"] = bay_index
+    mark_rack_readability_box(mount, RACK_READABLE_FRONT_ROLE, mount_center, mount_size)
+
+    frame_depth = 0.07
+    frame_y = front_y + 0.018
+    post_width = 0.075
+    for side, x in (("Left", cx - sx / 2.0 + 0.055), ("Right", cx + sx / 2.0 - 0.055)):
+        post = add_box(
+            foreground_collection,
+            f"{prefix}_{side}ForegroundPost",
+            (x, frame_y, base_z + height / 2.0),
+            (post_width, frame_depth, height - 0.10),
+            palette["aluminum"],
+            0.010,
+            foreground_root,
+        )
+        post["rack_layer_role"] = RACK_FOREGROUND_ROLE
+    for rail_name, z in (("Top", cavity_top + 0.045), ("Bottom", cavity_bottom - 0.045)):
+        rail = add_box(
+            foreground_collection,
+            f"{prefix}_{rail_name}ForegroundRail",
+            (cx, frame_y, z),
+            (sx - 0.08, frame_depth, 0.075),
+            palette["aluminum"],
+            0.009,
+            foreground_root,
+        )
+        rail["rack_layer_role"] = RACK_FOREGROUND_ROLE
+
+    # Small paired rack-unit ticks and fasteners make the overlay read as a
+    # physical rail system while leaving the bay center transparent.
+    tick_count = 12
+    for tick_index in range(tick_count):
+        z = cavity_bottom + (tick_index + 0.5) * cavity_height / tick_count
+        for side, x in (("L", cx - sx / 2.0 + 0.095), ("R", cx + sx / 2.0 - 0.095)):
+            tick = add_box(
+                foreground_collection,
+                f"{prefix}_UTick_{side}_{tick_index:02d}",
+                (x, frame_y + 0.040, z),
+                (0.040, 0.018, 0.022),
+                palette["blue"] if tick_index % 3 == 0 else palette["steel"],
+                0.003,
+                foreground_root,
+            )
+            tick["rack_layer_role"] = RACK_FOREGROUND_ROLE
+    for corner_index, (x, z) in enumerate((
+        (cx - sx / 2.0 + 0.055, cavity_bottom),
+        (cx + sx / 2.0 - 0.055, cavity_bottom),
+        (cx - sx / 2.0 + 0.055, cavity_top),
+        (cx + sx / 2.0 - 0.055, cavity_top),
+    )):
+        fastener = add_box(
+            foreground_collection,
+            f"{prefix}_Fastener_{corner_index}",
+            (x, frame_y + 0.052, z),
+            (0.026, 0.014, 0.026),
+            palette["cyan_dim"],
+            0.003,
+            foreground_root,
+        )
+        fastener["rack_layer_role"] = RACK_FOREGROUND_ROLE
 
 
-def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette: dict[str, bpy.types.Material]) -> bpy.types.Collection:
+def build_placeable(
+    scene: bpy.types.Scene,
+    definition: dict[str, Any],
+    palette: dict[str, bpy.types.Material],
+) -> tuple[bpy.types.Collection, bpy.types.Collection | None]:
     visual_key = definition["visualKey"]
     width, height = definition["footprint"]
     collection = make_collection(scene, f"PLACEABLE_{visual_key.upper().replace('-', '_')}")
@@ -681,13 +826,51 @@ def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette:
     root["logical_footprint_center"] = footprint_center
     root["logical_grid_to_source_world"] = "source=(-logicalY,-logicalX,logicalZ)"
 
+    foreground_collection: bpy.types.Collection | None = None
+    foreground_root: bpy.types.Object | None = None
     if definition["kind"] == "rack":
+        foreground_collection = make_collection(scene, f"RACK_FOREGROUND_{visual_key.upper().replace('-', '_')}")
+        foreground_root = bpy.data.objects.new(f"Placeable_{visual_key}_Foreground_Root", None)
+        foreground_collection.objects.link(foreground_root)
+        foreground_root.location = source_center
+        foreground_root.rotation_euler[2] = math.radians(90.0)
+        foreground_root.scale.x = -1.0
+        foreground_root["visual_key"] = visual_key
+        foreground_root["stable_asset_id"] = f"equipment/{visual_key}/foreground-frame"
+        foreground_root["orientation"] = "o000"
+        foreground_root["body_shadow_baked"] = False
+        foreground_root["domain_origin_logical"] = [0.0, 0.0, 0.0]
+        foreground_root["logical_footprint_center"] = footprint_center
+        foreground_root["logical_grid_to_source_world"] = "source=(-logicalY,-logicalX,logicalZ)"
+
+    if definition["kind"] == "rack":
+        assert foreground_collection is not None and foreground_root is not None
         if definition["tier"] == 1:
-            rack_cabinet(collection, root, "BasicRack", (-0.44, 0.0), (0.80, 0.72), 1.72, 5, palette, 1)
-            rack_cabinet(collection, root, "BasicRackB", (0.44, 0.0), (0.80, 0.72), 1.72, 5, palette, 1)
+            rack_shell(
+                collection,
+                foreground_collection,
+                root,
+                foreground_root,
+                "BasicRack",
+                (0.0, 0.0),
+                (1.72, 0.72),
+                1.72,
+                palette,
+                0,
+            )
         elif definition["tier"] == 2:
-            rack_cabinet(collection, root, "ExpansionRackA", (-0.46, -0.28), (0.82, 0.86), 1.82, 6, palette, 2)
-            rack_cabinet(collection, root, "ExpansionRackB", (0.46, -0.28), (0.82, 0.86), 1.82, 6, palette, 2)
+            rack_shell(
+                collection,
+                foreground_collection,
+                root,
+                foreground_root,
+                "ExpansionRack",
+                (0.0, -0.28),
+                (1.76, 0.86),
+                1.82,
+                palette,
+                0,
+            )
             bridge_center = (0.0, -0.76, 2.03)
             bridge_size = (1.76, 0.20, 0.20)
             service_bridge = add_box(
@@ -714,8 +897,19 @@ def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette:
                 )
                 mark_rack_readability_box(marker, RACK_AUXILIARY_ROLE, marker_center, marker_size)
         else:
-            for column, x in enumerate((-0.58, 0.0, 0.58)):
-                rack_cabinet(collection, root, f"HighDensityRack{column}", (x, -0.30), (0.52, 0.90), 1.96, 8, palette, 3)
+            for column, x in enumerate((-0.43, 0.43)):
+                rack_shell(
+                    collection,
+                    foreground_collection,
+                    root,
+                    foreground_root,
+                    f"HighDensityRack{column}",
+                    (x, -0.30),
+                    (0.80, 0.90),
+                    1.96,
+                    palette,
+                    column,
+                )
             spine_center = (0.90, -0.37, 2.25)
             spine_size = (0.12, 0.76, 0.20)
             cooling_spine = add_box(
@@ -757,7 +951,7 @@ def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette:
         add_box(collection, "PCStation_StoolBase", (0.0, 0.78, 0.12), (0.58, 0.48, 0.10), palette["steel"], 0.028, root)
         add_uv(collection, "PCStation_StoolSeat", (0.0, 0.76, 0.48), (0.62, 0.48, 0.18), palette["blue"], root)
         add_cylinder(collection, "PCStation_StoolPost", (0.0, 0.76, 0.30), 0.07, 0.34, palette["aluminum"], parent=root)
-    return collection
+    return collection, foreground_collection
 
 
 def placeable_orientations(definition: dict[str, Any]) -> tuple[str, ...]:
@@ -907,6 +1101,42 @@ def rack_front_readability_record(
     }
 
 
+def rack_mount_bay_records(
+    scene: bpy.types.Scene,
+    collection: bpy.types.Collection,
+    origin_1x: list[float],
+) -> list[dict[str, Any]]:
+    """Project authored bay volumes into rack-position-relative 1x rectangles."""
+
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    records: list[dict[str, Any]] = []
+    mount_objects = sorted(
+        (
+            obj for obj in collection.objects
+            if obj.get("rack_layer_role") == RACK_MOUNT_BAY_ROLE
+        ),
+        key=lambda obj: int(obj["rack_mount_bay_index"]),
+    )
+    for obj in mount_objects:
+        evaluated = obj.evaluated_get(depsgraph)
+        projected = [
+            project_1x(scene, evaluated.matrix_world @ Vector(corner))
+            for corner in evaluated.bound_box
+        ]
+        minimum_x = min(point[0] for point in projected)
+        maximum_x = max(point[0] for point in projected)
+        minimum_y = min(point[1] for point in projected)
+        maximum_y = max(point[1] for point in projected)
+        records.append({
+            "bayIndex": int(obj["rack_mount_bay_index"]),
+            "x": round(minimum_x - origin_1x[0], 6),
+            "y": round(minimum_y - origin_1x[1], 6),
+            "width": round(maximum_x - minimum_x, 6),
+            "height": round(maximum_y - minimum_y, 6),
+        })
+    return records
+
+
 def build_server(scene: bpy.types.Scene, definition: dict[str, Any], palette: dict[str, bpy.types.Material]) -> bpy.types.Collection:
     visual_key = definition["visualKey"]
     family = definition["family"]
@@ -939,6 +1169,139 @@ def build_server(scene: bpy.types.Scene, definition: dict[str, Any], palette: di
         add_box(collection, f"{visual_key}_LED_{index}", (-0.78 + index * 0.07, -base_depth / 2 - 0.065, 0.26), (0.025, 0.012, 0.025), palette["cyan" if index == 0 else "cyan_dim"], 0.003, root)
     add_box(collection, f"{visual_key}_TopRail", (0.0, 0.01, 0.37), (1.72, base_depth - 0.08, 0.045), palette["aluminum"], 0.010, root)
     return collection
+
+
+def build_server_faceplate(
+    scene: bpy.types.Scene,
+    definition: dict[str, Any],
+    palette: dict[str, bpy.types.Material],
+) -> bpy.types.Collection:
+    """Build a shallow, perforated server front with transparent open regions."""
+
+    visual_key = definition["visualKey"]
+    family = definition["family"]
+    grade = definition["grade"]
+    collection = make_collection(scene, f"SERVER_FACEPLATE_{visual_key.upper().replace('-', '_')}")
+    root = bpy.data.objects.new(f"ServerFaceplate_{visual_key}_Root", None)
+    collection.objects.link(root)
+    root["visual_key"] = visual_key
+    root["stable_asset_id"] = f"server/{visual_key}/rack-faceplate"
+    root["rack_layer_role"] = "server-faceplate"
+    root["orientation"] = "o000"
+    root.scale.x = -1.0
+
+    front_y = 0.055
+    full_width = 1.82
+    full_height = 0.34
+    rail_depth = 0.11
+    face_material = palette["blue"] if family == "efficient" else palette["steel"]
+
+    # Thin perimeter rails and ears imply a physical 1U chassis without a
+    # canvas-filling opaque plate.
+    for rail_name, z in (("Top", full_height - 0.035), ("Bottom", 0.035)):
+        add_box(
+            collection,
+            f"{visual_key}_Faceplate{rail_name}Rail",
+            (0.0, front_y, z),
+            (full_width - 0.20, rail_depth, 0.052),
+            palette["aluminum"],
+            0.006,
+            root,
+        )
+    for side, x in (("Left", -full_width / 2.0 + 0.055), ("Right", full_width / 2.0 - 0.055)):
+        add_box(
+            collection,
+            f"{visual_key}_Faceplate{side}Ear",
+            (x, front_y, full_height / 2.0),
+            (0.11, rail_depth + 0.025, full_height - 0.025),
+            face_material,
+            0.008,
+            root,
+        )
+        for fastener_index, z in enumerate((0.09, full_height - 0.09)):
+            add_box(
+                collection,
+                f"{visual_key}_{side}Fastener_{fastener_index}",
+                (x, front_y + 0.075, z),
+                (0.026, 0.014, 0.026),
+                palette["cyan_dim"],
+                0.003,
+                root,
+            )
+
+    control_on_left = family != "compute"
+    control_x = -0.69 if control_on_left else 0.69
+    add_box(
+        collection,
+        f"{visual_key}_ControlIsland",
+        (control_x, front_y + 0.016, full_height / 2.0),
+        (0.22 + grade * 0.025, rail_depth, 0.20),
+        palette["graphite"],
+        0.007,
+        root,
+    )
+    led_count = grade + (2 if family == "compute" else 1)
+    for led_index in range(led_count):
+        add_box(
+            collection,
+            f"{visual_key}_FaceplateLED_{led_index}",
+            (control_x - 0.070 + led_index * 0.050, front_y + 0.084, 0.22),
+            (0.024, 0.012, 0.024),
+            palette["cyan"] if led_index == 0 else palette["cyan_dim"],
+            0.003,
+            root,
+        )
+
+    # Vent blades are individually modelled so the faceplate retains alpha
+    # between them; family and grade alter density without changing the schema.
+    vent_min_x = -0.53 if control_on_left else -0.78
+    vent_max_x = 0.78 if control_on_left else 0.53
+    vent_columns = {"efficient": 7, "balanced": 9, "compute": 11}[family] + grade
+    vent_rows = 2 + (1 if grade >= 3 else 0)
+    vent_step_x = (vent_max_x - vent_min_x) / vent_columns
+    for row in range(vent_rows):
+        z = 0.105 + row * (0.13 / max(1, vent_rows - 1))
+        for column in range(vent_columns):
+            x = vent_min_x + (column + 0.5) * vent_step_x
+            add_box(
+                collection,
+                f"{visual_key}_FaceplateVent_{row}_{column}",
+                (x, front_y + 0.055, z),
+                (max(0.026, vent_step_x * 0.52), 0.018, 0.038),
+                palette["blue"] if (column + row + grade) % 5 == 0 else palette["steel"],
+                0.003,
+                root,
+            )
+
+    handle_x = 0.61 if control_on_left else -0.61
+    for z in (0.105, 0.235):
+        add_box(
+            collection,
+            f"{visual_key}_Handle_{z}",
+            (handle_x, front_y + 0.070, z),
+            (0.17, 0.024, 0.035),
+            palette["aluminum"],
+            0.004,
+            root,
+        )
+    return collection
+
+
+def configure_server_faceplate_orientation(
+    collection: bpy.types.Collection,
+    orientation: str,
+) -> None:
+    root = next(obj for obj in collection.objects if obj.name.startswith("ServerFaceplate_") and obj.name.endswith("_Root"))
+    if orientation == "o000":
+        source_rotation_degrees = 90.0
+    elif orientation == "o090":
+        source_rotation_degrees = 180.0
+    else:
+        raise ValueError(f"Unsupported server faceplate orientation: {orientation}")
+    root.location = (0.0, 0.0, 0.0)
+    root.rotation_euler[2] = math.radians(source_rotation_degrees)
+    root["orientation"] = orientation
+    bpy.context.view_layer.update()
 
 
 def assign_vertices_to_bone(obj: bpy.types.Object, bone_name: str) -> None:
@@ -1355,7 +1718,9 @@ def main() -> None:
     render_collections: list[bpy.types.Collection] = []
     facility_collections: dict[str, bpy.types.Collection] = {}
     placeable_collections: dict[str, bpy.types.Collection] = {}
+    rack_foreground_collections: dict[str, bpy.types.Collection] = {}
     server_collections: dict[str, bpy.types.Collection] = {}
+    server_faceplate_collections: dict[str, bpy.types.Collection] = {}
     rack_front_readability_records: dict[str, Any] = {}
 
     for definition in FACILITIES:
@@ -1363,13 +1728,19 @@ def main() -> None:
         facility_collections[definition["visualKey"]] = collection
         render_collections.append(collection)
     for definition in PLACEABLES:
-        collection = build_placeable(scene, definition, palette)
-        placeable_collections[definition["visualKey"]] = collection
-        render_collections.append(collection)
+        body_collection, foreground_collection = build_placeable(scene, definition, palette)
+        placeable_collections[definition["visualKey"]] = body_collection
+        render_collections.append(body_collection)
+        if foreground_collection is not None:
+            rack_foreground_collections[definition["visualKey"]] = foreground_collection
+            render_collections.append(foreground_collection)
     for definition in SERVERS:
         collection = build_server(scene, definition, palette)
         server_collections[definition["visualKey"]] = collection
         render_collections.append(collection)
+        faceplate_collection = build_server_faceplate(scene, definition, palette)
+        server_faceplate_collections[definition["visualKey"]] = faceplate_collection
+        render_collections.append(faceplate_collection)
     character_collection, character_mesh, character_rig = build_character(scene, palette)
     character_actions = create_character_actions(character_rig)
     render_collections.append(character_collection)
@@ -1438,6 +1809,9 @@ def main() -> None:
                 (width, height),
                 orientation,
             )
+            foreground_collection = rack_foreground_collections.get(visual_key)
+            if foreground_collection is not None:
+                configure_placeable_orientation(foreground_collection, (width, height), orientation)
             one_x, two_x = placeable_asset_paths(visual_key, orientation)
             footprint_center = ((oriented_width - 1) / 2.0, (oriented_height - 1) / 2.0)
             camera_target = tuple(logical_grid_to_source_world((footprint_center[0], footprint_center[1], 0.90)))
@@ -1450,10 +1824,45 @@ def main() -> None:
                 one_x,
                 two_x,
             )
+            origin = project_1x(scene, logical_grid_to_source_world((0.0, 0.0, 0.0)))
+            mount_bays_1x: list[dict[str, Any]] | None = None
+            foreground_representations: list[dict[str, Any]] | None = None
+            if foreground_collection is not None:
+                mount_bays_1x = rack_mount_bay_records(
+                    scene,
+                    placeable_collections[visual_key],
+                    origin,
+                )
+                foreground_one_x, foreground_two_x = rack_foreground_asset_paths(visual_key, orientation)
+                render_pair(
+                    scene,
+                    foreground_collection,
+                    render_collections,
+                    RACK_BODY_CANVAS_1X,
+                    camera_target,
+                    foreground_one_x,
+                    foreground_two_x,
+                )
+                foreground_stable_id = f"equipment/{visual_key}/foreground-frame"
+                foreground_representations = [
+                    representation(
+                        foreground_stable_id,
+                        "1x",
+                        foreground_one_x,
+                        RACK_BODY_CANVAS_1X,
+                        orientation,
+                    ),
+                    representation(
+                        foreground_stable_id,
+                        "2x",
+                        foreground_two_x,
+                        (RACK_BODY_CANVAS_1X[0] * 2, RACK_BODY_CANVAS_1X[1] * 2),
+                        orientation,
+                    ),
+                ]
             readability_record = rack_front_readability_record(scene, placeable_collections[visual_key])
             if readability_record is not None:
                 readability_by_orientation[orientation] = readability_record
-            origin = project_1x(scene, logical_grid_to_source_world((0.0, 0.0, 0.0)))
             support = [
                 project_1x(scene, logical_grid_to_source_world((-0.5, -0.5, 0.0))),
                 project_1x(scene, logical_grid_to_source_world((oriented_width - 0.5, -0.5, 0.0))),
@@ -1463,7 +1872,7 @@ def main() -> None:
             depth = support[2]
             xs = [point[0] for point in support]
             ys = [point[1] for point in support]
-            orientation_records.append({
+            orientation_record: dict[str, Any] = {
                 "orientation": orientation,
                 "origin1x": origin,
                 "hitPolygon1x": support,
@@ -1483,10 +1892,16 @@ def main() -> None:
                     representation(stable_id, "1x", one_x, (256, 205), orientation),
                     representation(stable_id, "2x", two_x, (512, 410), orientation),
                 ],
-            })
+            }
+            if mount_bays_1x is not None and foreground_representations is not None:
+                orientation_record["mountBays1x"] = mount_bays_1x
+                orientation_record["foregroundRepresentations"] = foreground_representations
+            orientation_records.append(orientation_record)
         if readability_by_orientation:
             rack_front_readability_records[visual_key] = readability_by_orientation
         configure_placeable_orientation(placeable_collections[visual_key], (width, height), "o000")
+        if visual_key in rack_foreground_collections:
+            configure_placeable_orientation(rack_foreground_collections[visual_key], (width, height), "o000")
         manifest["placeables"].append({
             "visualKey": visual_key,
             "stableAssetId": stable_id,
@@ -1500,6 +1915,40 @@ def main() -> None:
         one_x, two_x = asset_paths("server", visual_key)
         render_pair(scene, server_collections[visual_key], render_collections, (128, 64), (0.0, 0.0, 0.22), one_x, two_x)
         stable_id = f"server/{visual_key}"
+        rack_faceplates: list[dict[str, Any]] = []
+        faceplate_stable_id = f"server/{visual_key}/rack-faceplate"
+        for orientation in PLACEABLE_ORIENTATIONS:
+            configure_server_faceplate_orientation(server_faceplate_collections[visual_key], orientation)
+            faceplate_one_x, faceplate_two_x = server_faceplate_asset_paths(visual_key, orientation)
+            render_pair(
+                scene,
+                server_faceplate_collections[visual_key],
+                render_collections,
+                SERVER_FACEPLATE_CANVAS_1X,
+                (0.0, 0.0, 0.17),
+                faceplate_one_x,
+                faceplate_two_x,
+            )
+            rack_faceplates.append({
+                "orientation": orientation,
+                "representations": [
+                    representation(
+                        faceplate_stable_id,
+                        "1x",
+                        faceplate_one_x,
+                        SERVER_FACEPLATE_CANVAS_1X,
+                        orientation,
+                    ),
+                    representation(
+                        faceplate_stable_id,
+                        "2x",
+                        faceplate_two_x,
+                        (SERVER_FACEPLATE_CANVAS_1X[0] * 2, SERVER_FACEPLATE_CANVAS_1X[1] * 2),
+                        orientation,
+                    ),
+                ],
+            })
+        configure_server_faceplate_orientation(server_faceplate_collections[visual_key], "o000")
         manifest["serverAssets"].append({
             "visualKey": visual_key,
             "stableAssetId": stable_id,
@@ -1507,6 +1956,7 @@ def main() -> None:
                 representation(stable_id, "1x", one_x, (128, 64)),
                 representation(stable_id, "2x", two_x, (256, 128)),
             ],
+            "rackFaceplates": rack_faceplates,
         })
 
     frame_paths_2x: list[Path] = []
@@ -1578,9 +2028,19 @@ def main() -> None:
         for representation in asset["representations"]
     ] + [
         representation
+        for asset in manifest["serverAssets"]
+        for faceplate in asset["rackFaceplates"]
+        for representation in faceplate["representations"]
+    ] + [
+        representation
         for asset in manifest["placeables"]
         for orientation in asset["orientations"]
         for representation in orientation["representations"]
+    ] + [
+        representation
+        for asset in manifest["placeables"]
+        for orientation in asset["orientations"]
+        for representation in orientation.get("foregroundRepresentations", [])
     ] + list(manifest["character"]["representations"])
     for record in representation_records:
         path = REPO_ROOT / "public" / record["publicUrl"].lstrip("/")
@@ -1601,13 +2061,27 @@ def main() -> None:
     character_slot_hashes = slot_hashes(sheet_1x, (128, 128), 12, 8)
     character_collection_meshes = [obj for obj in character_collection.objects if obj.type == "MESH"]
     character_collection_armatures = [obj for obj in character_collection.objects if obj.type == "ARMATURE"]
+    rack_entries = [entry for entry in manifest["placeables"] if entry["visualKey"] in RACK_BAY_COUNTS]
+    rack_layer_urls = {
+        representation["publicUrl"]
+        for rack in rack_entries
+        for orientation in rack["orientations"]
+        for representation in orientation["foregroundRepresentations"]
+    }
+    server_faceplate_urls = {
+        representation["publicUrl"]
+        for server in manifest["serverAssets"]
+        for faceplate in server["rackFaceplates"]
+        for representation in faceplate["representations"]
+    }
+    alpha_by_url = {item["publicUrl"]: item["alpha"] for item in image_records}
     checks = {
         "allRepresentationPathsExist": all(item["exists"] for item in image_records),
         "allPngRgba": all(item["rgba"] for item in image_records),
         "allDimensionsMatch": all(item["dimensionsMatch"] for item in image_records),
         "allHashesMatchManifest": all(item["manifestSha256Match"] for item in image_records),
         "allAlphaCornersTransparent": all(item["alpha"]["transparentCorners"] for item in image_records),
-        "allOneXTwoXPairsPresent": len(representation_records) == 46,
+        "allOneXTwoXPairsPresent": len(representation_records) == 94,
         "facilityRuntimeBasisExact": all(
             all(
                 abs(measured - expected) <= 0.001
@@ -1622,6 +2096,70 @@ def main() -> None:
             [orientation["orientation"] for orientation in entry["orientations"]] == ["o000", "o090"]
             for entry in manifest["placeables"]
             if entry["rotationPolicy"] == "furniture-orientations"
+        ),
+        "rackLayerAssetsComplete": (
+            {entry["visualKey"] for entry in rack_entries} == set(RACK_BAY_COUNTS)
+            and all(
+                [orientation["orientation"] for orientation in entry["orientations"]] == ["o000", "o090"]
+                and all(
+                    [record["resolution"] for record in orientation["foregroundRepresentations"]] == ["1x", "2x"]
+                    and [record["dimensions"] for record in orientation["foregroundRepresentations"]] == [[256, 205], [512, 410]]
+                    for orientation in entry["orientations"]
+                )
+                for entry in rack_entries
+            )
+        ),
+        "rackMountBayMetadataExact": all(
+            all(
+                len(orientation["mountBays1x"]) == RACK_BAY_COUNTS[entry["visualKey"]]
+                and [bay["bayIndex"] for bay in orientation["mountBays1x"]]
+                    == list(range(RACK_BAY_COUNTS[entry["visualKey"]]))
+                and all(
+                    all(math.isfinite(float(bay[key])) for key in ("x", "y", "width", "height"))
+                    and bay["width"] > 0.0
+                    and bay["height"] > 0.0
+                    and [round(bay["width"]), round(bay["height"])] != [34, 72]
+                    for bay in orientation["mountBays1x"]
+                )
+                for orientation in entry["orientations"]
+            )
+            for entry in rack_entries
+        ),
+        "rackForegroundLayersHaveTransparentCorners": (
+            len(rack_layer_urls) == 12
+            and all(alpha_by_url[url]["transparentCorners"] for url in rack_layer_urls)
+        ),
+        "serverRackFaceplatesComplete": (
+            len(manifest["serverAssets"]) == len(SERVERS)
+            and all(
+                [faceplate["orientation"] for faceplate in entry["rackFaceplates"]] == ["o000", "o090"]
+                and all(
+                    [record["resolution"] for record in faceplate["representations"]] == ["1x", "2x"]
+                    and [record["dimensions"] for record in faceplate["representations"]] == [[128, 64], [256, 128]]
+                    for faceplate in entry["rackFaceplates"]
+                )
+                for entry in manifest["serverAssets"]
+            )
+        ),
+        "serverRackFaceplatesHaveTransparentCorners": (
+            len(server_faceplate_urls) == 36
+            and all(alpha_by_url[url]["transparentCorners"] for url in server_faceplate_urls)
+        ),
+        "serverRackFaceplatesRemainPerforated": all(
+            alpha_by_url[url]["nonTransparentPixels"]
+                < image_dimensions(REPO_ROOT / "public" / url.lstrip("/"))[0]
+                * image_dimensions(REPO_ROOT / "public" / url.lstrip("/"))[1]
+                * 0.35
+            for url in server_faceplate_urls
+        ),
+        "noCommonRackBackplateConcept": (
+            "backplate" not in json.dumps(manifest, sort_keys=True).lower()
+            and all(
+                [round(bay["width"]), round(bay["height"])] != [34, 72]
+                for entry in rack_entries
+                for orientation in entry["orientations"]
+                for bay in orientation["mountBays1x"]
+            )
         ),
         "rackFrontFacesUnobstructed": (
             set(rack_front_readability_records) == {"expansion-rack", "high-density-rack"}
@@ -1696,7 +2234,7 @@ def main() -> None:
 
 - Six integrated facility shells built as visual-only projections with floor grid, rear walls, inner corner, low front cutaway plinth, frames, and restrained facility accent variants.
 - Four missing placeables built on the shared 256×205 / 512×410 canvas with direction metadata and engine-separated shadow definitions; the three player-managed racks provide `o000` and `o090` while the legacy PC station remains `fixed-o000`.
-- Nine server modules built from one graphite/steel-blue chassis language; grade is expressed through bay, vent, and status-light density.
+- Nine server UI thumbnails plus direction-specific shallow rack faceplates built from one graphite/steel-blue chassis language; grade is expressed through vent, control, handle, and status-light density.
 
 ## CP-03 — Character animation production
 
@@ -1730,7 +2268,7 @@ def main() -> None:
 ## CP-07 — Rack-front readability correction
 
 - The expansion rack's opaque front slab was replaced by a shallow raised rear service bridge, preserving the blue service identity without covering either server fascia.
-- The high-density rack's opaque front slab was replaced by a raised slim louvered side cooling spine, leaving all three dense server fascias readable in both rack orientations.
+- The high-density rack's opaque front slab was replaced by a raised slim louvered side cooling spine, leaving both physical server bays readable in both rack orientations.
 - Build-time geometry validation projects evaluated world bounds through the common camera and rejects any closer service or cooling auxiliary whose screen hull overlaps a readable rack front.
 
 ## CP-08 — Player-managed rack orientation completion
@@ -1739,11 +2277,18 @@ def main() -> None:
 - Every direction records its own origin, footprint hit polygon, depth anchor, visible alpha bounds, shadow, and 1x/2x representation.
 - Runtime texture keys carry the direction and build validation requires complete pairs plus readable expansion/high-density fronts in both views.
 
+## CP-09 — Physical rack-layer composition correction
+
+- Static painted module fronts were removed. Basic and expansion racks now expose one empty recessed physical bay; high-density exposes exactly two.
+- Each rack orientation records Blender-projected, rack-position-relative `mountBays1x` rectangles and a transparent full-canvas `foregroundRepresentations` pair containing only the physical frame, rails, U ticks, and fasteners.
+- All nine server visual keys provide perforated shallow 3D-authored `rackFaceplates` for `o000` and `o090` at 1x/2x while retaining their original UI-thumbnail representations.
+- Runtime composition is explicitly `empty rack body → installed server faceplates → foreground frame/rails`; no common 34×72 backplate asset or metadata field exists.
+
 ## First-pass design assumptions for later review
 
 - Facility-specific colors are restrained derived accents, not new gameplay distinctions.
 - Facility doors, windows, and connection topology remain decorative shell details; gameplay topology is unchanged.
-- Rack module counts and server face densities are readability tiers, not literal U-count or balance data.
+- Rack bay count is physical (`1 / 1 / 2` for basic / expansion / high-density); rack U capacity remains domain data and is not baked into pixels.
 - `personal-pc-station` includes an integrated stool as a visual completeness assumption; it does not create an additional placeable.
 - Character face/clothing identity is a production-friendly first pass derived from approved Character C proportions; final identity art review may revise surface details without changing rig, scale, or animation layout.
 - Sit/work poses target generic desk ergonomics because a specific runtime seat/desk attachment contract was not supplied for these global animations.

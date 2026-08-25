@@ -1,17 +1,13 @@
-import type { GameContent } from '../content/GameContent';
-import { getCompanyContractReservation } from './CompanyContracts';
-import { getGeneralCustomerServerDemandPerDay } from './CustomerOperations';
 import type { GameState } from './GameState';
-import { executeGameTimeCommand, getCurrentGameDateTime } from './GameTime';
-import { getCurrentDemandMultiplier } from './DemandEvents';
-import { getServiceModelPerformance } from './ModelGraph';
-import { getCompanyServerCapacityPerDay } from './ServerOperations';
-import { isResearcherRank, type ResearcherRank } from './Workforce';
+import { executeGameTimeCommand } from './GameTime';
+import type { FacilityCatalog } from './Facilities';
+import type { ResearchCatalog } from './Research';
+import { isResearcherRank, type ResearcherRank, type WorkforceCatalog } from './Workforce';
 
 export interface TutorialDefinition {
   readonly startDelayMilliseconds: number;
-  readonly serverPressureThresholdRatio: number;
   readonly basicResearchId: string;
+  readonly nextResearchId: string;
   readonly starterModelPlacements: readonly {
     readonly slotId: string;
     readonly blockId: string;
@@ -22,6 +18,12 @@ export interface TutorialDefinition {
   readonly researcherRank: ResearcherRank;
 }
 
+export interface TutorialProgressionCatalogs {
+  readonly researchCatalog: ResearchCatalog;
+  readonly facilityCatalog: FacilityCatalog;
+  readonly workforceCatalog: WorkforceCatalog;
+}
+
 export type TutorialStep =
   | 'start-basic-research'
   | 'resume-basic-research'
@@ -30,8 +32,15 @@ export type TutorialStep =
   | 'apply-starter-model'
   | 'resume-customer-growth'
   | 'wait-server-pressure'
+  | 'explain-server-shortage'
   | 'purchase-server'
   | 'install-server'
+  | 'resume-next-research-funds'
+  | 'wait-next-research-funds'
+  | 'start-next-research'
+  | 'explain-researcher-need'
+  | 'resume-research-team-funds'
+  | 'wait-research-team-funds'
   | 'start-research-seat-placement'
   | 'place-research-seat'
   | 'hire-researcher'
@@ -39,7 +48,10 @@ export type TutorialStep =
   | 'finish-office-explanation';
 
 export function isTutorialPassiveWaitStep(step: TutorialStep): boolean {
-  return step === 'wait-basic-research' || step === 'wait-server-pressure';
+  return step === 'wait-basic-research'
+    || step === 'wait-server-pressure'
+    || step === 'wait-next-research-funds'
+    || step === 'wait-research-team-funds';
 }
 
 export type TutorialState =
@@ -56,12 +68,8 @@ export function createTutorialDefinition(input: TutorialDefinition): TutorialDef
   if (!Number.isFinite(input.startDelayMilliseconds) || input.startDelayMilliseconds < 0) {
     throw new Error('Invalid tutorial start delay.');
   }
-  if (!Number.isFinite(input.serverPressureThresholdRatio)
-    || input.serverPressureThresholdRatio <= 0
-    || input.serverPressureThresholdRatio > 1) {
-    throw new Error('Invalid tutorial server pressure threshold.');
-  }
   if (input.basicResearchId.trim() === ''
+    || input.nextResearchId.trim() === ''
     || input.serverDefinitionId.trim() === ''
     || input.starterRackDefinitionId.trim() === ''
     || input.researchSeatDefinitionId.trim() === '') {
@@ -88,7 +96,7 @@ export function createTutorialDefinition(input: TutorialDefinition): TutorialDef
 export function beginTutorial(
   state: GameState,
   definition: TutorialDefinition,
-  content: GameContent,
+  catalogs?: TutorialProgressionCatalogs,
 ): GameState {
   if (state.tutorial.status !== 'pending') return state;
   const resumeOnExit = state.time.speed !== 0;
@@ -96,7 +104,7 @@ export function beginTutorial(
   return reconcileTutorialState({
     ...paused,
     tutorial: { status: 'active', step: 'start-basic-research', resumeOnExit },
-  }, definition, content);
+  }, definition, catalogs);
 }
 
 export function skipTutorial(state: GameState): GameState {
@@ -137,6 +145,9 @@ export function canDispatchDuringTutorial(
   if (step === 'resume-basic-research' || step === 'resume-customer-growth') {
     return isTimeCommand(command);
   }
+  if (step === 'resume-next-research-funds' || step === 'resume-research-team-funds') {
+    return isTimeCommand(command);
+  }
   if (step === 'place-starter-model') {
     const next = getNextMissingModelPlacement(state, definition);
     return command.type === 'model/place-block'
@@ -145,6 +156,9 @@ export function canDispatchDuringTutorial(
       && command.blockId === next.blockId;
   }
   if (step === 'apply-starter-model') return command.type === 'model/apply';
+  if (step === 'explain-server-shortage') {
+    return command.type === 'tutorial/acknowledge-server-shortage';
+  }
   if (step === 'purchase-server') {
     return command.type === 'facility/purchase-item' && command.definitionId === definition.serverDefinitionId;
   }
@@ -155,6 +169,12 @@ export function canDispatchDuringTutorial(
       && state.facilities.facilities.some((facility) => facility.placedItems.some((item) => (
         item.itemId === command.rackItemId && item.definitionId === definition.starterRackDefinitionId
       )));
+  }
+  if (step === 'start-next-research') {
+    return command.type === 'research/start' && command.researchId === definition.nextResearchId;
+  }
+  if (step === 'explain-researcher-need') {
+    return command.type === 'tutorial/acknowledge-researcher-need';
   }
   if (step === 'start-research-seat-placement') return command.type === 'tutorial/start-research-seat-placement';
   if (step === 'place-research-seat') {
@@ -177,7 +197,7 @@ export function advanceTutorialAfterAcceptedCommand(
   nextState: GameState,
   command: TutorialCommand,
   definition: TutorialDefinition,
-  content: GameContent,
+  catalogs?: TutorialProgressionCatalogs,
 ): GameState {
   if (previousState.tutorial.status !== 'active') return nextState;
   if (nextState.tutorial.status !== 'active') return nextState;
@@ -211,23 +231,66 @@ export function advanceTutorialAfterAcceptedCommand(
       break;
     case 'wait-server-pressure':
       if (hasInstalledTutorialServer(nextState, definition)) {
-        state = withStep(state, getNextStepAfterInstalledServer(nextState, definition), true);
-      } else if (hasTutorialServerInInventory(nextState, definition)) {
-        state = withStep(state, 'install-server', true);
-      } else if (hasReachedServerPressure(nextState, definition, content)) {
-        state = withStep(state, 'purchase-server', true);
+        state = withStep(state, getNextStepAfterInstalledServer(nextState, definition, requireProgressionCatalogs(catalogs)), true);
+      } else if (hasUnprocessedCustomerDemand(nextState)) {
+        state = withStep(state, 'explain-server-shortage', true);
+      }
+      break;
+    case 'explain-server-shortage':
+      if (command.type === 'tutorial/acknowledge-server-shortage') {
+        if (hasInstalledTutorialServer(nextState, definition)) {
+          state = withStep(state, getNextStepAfterInstalledServer(nextState, definition, requireProgressionCatalogs(catalogs)), true);
+        } else {
+          state = withStep(
+            state,
+            hasTutorialServerInInventory(nextState, definition) ? 'install-server' : 'purchase-server',
+            true,
+          );
+        }
       }
       break;
     case 'purchase-server':
       if (hasInstalledTutorialServer(nextState, definition)) {
-        state = withStep(state, getNextStepAfterInstalledServer(nextState, definition), true);
+        state = withStep(state, getNextStepAfterInstalledServer(nextState, definition, requireProgressionCatalogs(catalogs)), true);
       } else if (hasTutorialServerInInventory(nextState, definition)) {
         state = withStep(state, 'install-server', true);
       }
       break;
     case 'install-server':
       if (hasInstalledTutorialServer(nextState, definition)) {
-        state = withStep(state, getNextStepAfterInstalledServer(nextState, definition), true);
+        state = withStep(state, getNextStepAfterInstalledServer(nextState, definition, requireProgressionCatalogs(catalogs)), true);
+      }
+      break;
+    case 'resume-next-research-funds':
+      if (nextState.time.speed !== 0) state = withStep(state, 'wait-next-research-funds', false);
+      break;
+    case 'wait-next-research-funds':
+      if (hasStartedNextResearch(nextState, definition)) {
+        state = withStep(state, getNextStepAfterStartedNextResearch(nextState, definition), true);
+      } else if (canStartNextResearch(nextState, definition, requireProgressionCatalogs(catalogs))) {
+        state = withStep(state, 'start-next-research', true);
+      }
+      break;
+    case 'start-next-research':
+      if (hasStartedNextResearch(nextState, definition)) {
+        state = withStep(state, getNextStepAfterStartedNextResearch(nextState, definition), true);
+      }
+      break;
+    case 'explain-researcher-need':
+      if (command.type === 'tutorial/acknowledge-researcher-need') {
+        state = withStep(
+          state,
+          getNextStepAfterResearcherExplanation(nextState, definition, requireProgressionCatalogs(catalogs)),
+          true,
+        );
+      }
+      break;
+    case 'resume-research-team-funds':
+      if (nextState.time.speed !== 0) state = withStep(state, 'wait-research-team-funds', false);
+      break;
+    case 'wait-research-team-funds':
+      if (hasResearchTeamFunds(nextState, definition, requireProgressionCatalogs(catalogs))) {
+        state = withStep(state, getNextStepAfterResearchTeamFunds(nextState, definition), true);
       }
       break;
     case 'start-research-seat-placement':
@@ -250,10 +313,23 @@ export function advanceTutorialAfterAcceptedCommand(
   return state;
 }
 
-function reconcileTutorialState(state: GameState, definition: TutorialDefinition, content: GameContent): GameState {
+function reconcileTutorialState(
+  state: GameState,
+  definition: TutorialDefinition,
+  catalogs?: TutorialProgressionCatalogs,
+): GameState {
   if (state.research.completedResearchIds.includes(definition.basicResearchId)) {
     if (state.modelGraph.service !== null) {
-      if (hasReachedServerPressure(state, definition, content)) return withStep(state, 'purchase-server', true);
+      if (hasInstalledTutorialServer(state, definition)) {
+        return withStep(
+          state,
+          catalogs === undefined
+            ? getNextStepAfterInstalledServerWithoutFundingReconciliation(state, definition)
+            : getNextStepAfterInstalledServer(state, definition, catalogs),
+          true,
+        );
+      }
+      if (hasUnprocessedCustomerDemand(state)) return withStep(state, 'explain-server-shortage', true);
       return withStep(state, 'resume-customer-growth', true);
     }
     if (getNextMissingModelPlacement(state, definition) === null) return withStep(state, 'apply-starter-model', true);
@@ -289,29 +365,8 @@ export function getNextMissingModelPlacement(
   ))) ?? null;
 }
 
-export function hasReachedServerPressure(
-  state: GameState,
-  definition: TutorialDefinition,
-  content: GameContent,
-): boolean {
-  const serviceModel = getServiceModelPerformance(state.modelGraph, content.modelBlockCatalog);
-  const dateTime = getCurrentGameDateTime(state.time);
-  const demand = getGeneralCustomerServerDemandPerDay(
-    state.customers,
-    content.customerCatalog,
-    content.modelOperationsCatalog,
-    serviceModel,
-    getCurrentDemandMultiplier(state.demandEvents, content.demandEventCatalog, dateTime.hour),
-  );
-  const capacity = getCompanyServerCapacityPerDay(
-    state.facilities,
-    state.servers,
-    content.serverCatalog,
-    state.research.permanentBonuses,
-  );
-  const reserved = getCompanyContractReservation(state.companyContracts, content.companyContractCatalog).serverCapacityPerDay;
-  const available = Math.max(0, capacity - reserved);
-  return available > 0 && demand / available >= definition.serverPressureThresholdRatio;
+function hasUnprocessedCustomerDemand(state: GameState): boolean {
+  return state.customers.lastUnprocessedRequestsPerDay > 0;
 }
 
 function hasTutorialServerInInventory(state: GameState, definition: TutorialDefinition): boolean {
@@ -342,13 +397,99 @@ function hasAssignedTutorialResearcher(state: GameState, definition: TutorialDef
   ));
 }
 
-function getNextStepAfterInstalledServer(state: GameState, definition: TutorialDefinition): TutorialStep {
-  return hasPlacedResearchSeat(state, definition)
-    ? getNextStepAfterResearchSeat(state, definition)
-    : 'start-research-seat-placement';
+function getNextStepAfterInstalledServer(
+  state: GameState,
+  definition: TutorialDefinition,
+  catalogs: TutorialProgressionCatalogs,
+): TutorialStep {
+  if (hasStartedNextResearch(state, definition)) return getNextStepAfterStartedNextResearch(state, definition);
+  return canStartNextResearch(state, definition, catalogs)
+    ? 'start-next-research'
+    : 'resume-next-research-funds';
+}
+
+function getNextStepAfterInstalledServerWithoutFundingReconciliation(
+  state: GameState,
+  definition: TutorialDefinition,
+): TutorialStep {
+  if (hasStartedNextResearch(state, definition)) return getNextStepAfterStartedNextResearch(state, definition);
+  return 'resume-next-research-funds';
+}
+
+function getNextStepAfterStartedNextResearch(state: GameState, definition: TutorialDefinition): TutorialStep {
+  return hasAssignedTutorialResearcher(state, definition) ? 'open-office-overview' : 'explain-researcher-need';
+}
+
+function getNextStepAfterResearcherExplanation(
+  state: GameState,
+  definition: TutorialDefinition,
+  catalogs: TutorialProgressionCatalogs,
+): TutorialStep {
+  if (!hasResearchTeamFunds(state, definition, catalogs)) return 'resume-research-team-funds';
+  return getNextStepAfterResearchTeamFunds(state, definition);
+}
+
+function getNextStepAfterResearchTeamFunds(state: GameState, definition: TutorialDefinition): TutorialStep {
+  if (hasAssignedTutorialResearcher(state, definition)) return 'open-office-overview';
+  return hasPlacedResearchSeat(state, definition) ? 'hire-researcher' : 'start-research-seat-placement';
 }
 
 function getNextStepAfterResearchSeat(state: GameState, definition: TutorialDefinition): TutorialStep {
   if (hasAssignedTutorialResearcher(state, definition)) return 'open-office-overview';
   return 'hire-researcher';
+}
+
+function hasStartedNextResearch(state: GameState, definition: TutorialDefinition): boolean {
+  return state.research.activeResearch?.researchId === definition.nextResearchId
+    || state.research.completedResearchIds.includes(definition.nextResearchId);
+}
+
+function hasNextResearchFunds(
+  state: GameState,
+  definition: TutorialDefinition,
+  catalogs: TutorialProgressionCatalogs,
+): boolean {
+  const research = catalogs.researchCatalog.definitionsById[definition.nextResearchId];
+  if (research === undefined) throw new Error(`Unknown tutorial next research '${definition.nextResearchId}'.`);
+  return state.cash.current >= requireCost(catalogs.researchCatalog.costs, research.costContentId);
+}
+
+function canStartNextResearch(
+  state: GameState,
+  definition: TutorialDefinition,
+  catalogs: TutorialProgressionCatalogs,
+): boolean {
+  return state.research.activeResearch === null && hasNextResearchFunds(state, definition, catalogs);
+}
+
+function hasResearchTeamFunds(
+  state: GameState,
+  definition: TutorialDefinition,
+  catalogs: TutorialProgressionCatalogs,
+): boolean {
+  if (hasAssignedTutorialResearcher(state, definition)) return true;
+  const rank = catalogs.workforceCatalog.ranksByRank[definition.researcherRank];
+  if (rank === undefined) throw new Error(`Unknown tutorial researcher rank '${definition.researcherRank}'.`);
+  let requiredCash = requireCost(catalogs.workforceCatalog.costs, rank.hiringCostContentId);
+  if (!hasPlacedResearchSeat(state, definition)) {
+    const seat = catalogs.facilityCatalog.inventoryItemsById[definition.researchSeatDefinitionId];
+    if (seat?.purchaseCostContentId === undefined) {
+      throw new Error(`Tutorial research seat '${definition.researchSeatDefinitionId}' is not purchasable.`);
+    }
+    requiredCash += requireCost(catalogs.facilityCatalog.costs, seat.purchaseCostContentId);
+  }
+  return state.cash.current >= requiredCash;
+}
+
+function requireCost(catalog: { readonly amountsByContentId: Readonly<Record<string, number>> }, contentId: string): number {
+  const amount = catalog.amountsByContentId[contentId];
+  if (amount === undefined) throw new Error(`Missing tutorial cost '${contentId}'.`);
+  return amount;
+}
+
+function requireProgressionCatalogs(
+  catalogs: TutorialProgressionCatalogs | undefined,
+): TutorialProgressionCatalogs {
+  if (catalogs === undefined) throw new Error('Tutorial progression catalogs are required after server installation.');
+  return catalogs;
 }

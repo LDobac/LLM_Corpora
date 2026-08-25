@@ -61,7 +61,10 @@ describe('UI asset preview presentation', () => {
       ],
     });
     const rackPreview = createRackCardPreview(runtimePackages, 'basic-rack', '1x', bounds);
-    expect(rackPreview?.layers[0]?.textureKey).toBe('rack-basic-o000-1x');
+    expect(rackPreview?.layers.map((layer) => layer.textureKey)).toEqual([
+      'rack-basic-o000-1x',
+      'rack-basic-foreground-o000-1x',
+    ]);
     expect(rackPreview).not.toHaveProperty('facilityTheme');
     expect(createServerCardPreview(runtimePackages, 'basic-server', '1x', bounds)?.layers[0]?.textureKey).toBe('server-basic-1x');
   });
@@ -88,7 +91,10 @@ describe('UI asset preview presentation', () => {
       ],
     });
     expect(createEquipmentCardPreview(runtimePackages, 'sofa', '2x', bounds)?.layers[0]?.textureKey).toBe('standalone::sofa::o000::2x');
-    expect(createRackCardPreview(runtimePackages, 'compact-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('standalone::compact-rack::o000::1x');
+    expect(createRackCardPreview(runtimePackages, 'compact-rack', '1x', bounds)?.layers.map((layer) => layer.textureKey)).toEqual([
+      'standalone::compact-rack::o000::body::1x',
+      'standalone::compact-rack::o000::foreground-frame::1x',
+    ]);
     expect(createEquipmentCardPreview(runtimePackages, 'basic-rack', '1x', bounds)?.layers[0]?.textureKey).toBe('rack-basic-o000-1x');
     expect(createEquipmentCardPreview(runtimePackages, 'basic-server', '1x', bounds)?.layers[0]?.textureKey).toBe('server-basic-1x');
   });
@@ -241,12 +247,18 @@ function makePackage(): VisualProductionPackage {
       visibleBoundsPixels1x: { x: 88, y: 45, width: 81, height: 106 },
       shadow: { enabled: true, centerPixels1x: [128, 148] as const, radiusPixels1x: [32, 6] as const, softRadiusPixels1x: 3, alpha: 0.19, color: '#0B1722' as const, ringCount: 8 as const, bakedIntoBody: false as const },
       representations: representations(`rack-basic-${orientation}`, [256, 205]),
+      mountBays1x: [{ bayIndex: 0, x: -20, y: -60, width: 40, height: 72 }],
+      foregroundRepresentations: representations(`rack-basic-foreground-${orientation}`, [256, 205]),
     })),
   };
   const server = {
     visualKey: 'basic-server',
     stableAssetId: 'server/basic-server',
     representations: representations('server-basic', [128, 64]),
+    rackFaceplates: (['o000', 'o090'] as const).map((orientation) => ({
+      orientation,
+      representations: representations(`server-basic-rack-${orientation}`, [128, 64]),
+    })),
   };
   const animations = [
     { direction: 'front' as const, state: 'idle' as const, frames: [0, 1, 2, 3], fps: 4 as const, repeat: -1 as const },
@@ -297,7 +309,12 @@ function makeStandalonePackages(): ParsedStandaloneRuntimePackages {
   const make = (visualKey: string) => ({
     visualKey,
     rotationPolicy: 'furniture-orientations' as const,
-    manifest: { representations: runtimeRepresentations(`standalone::${visualKey}`, [192, 160]) },
+    manifest: visualKey === 'compact-rack'
+      ? {
+          representations: layeredRuntimeRepresentations('body'),
+          foregroundRepresentations: layeredRuntimeRepresentations('foreground-frame'),
+        }
+      : { representations: runtimeRepresentations(`standalone::${visualKey}`, [192, 160]), foregroundRepresentations: [] },
     metadataByOrientation: { o000: runtimeMetadata([192, 160]), o090: runtimeMetadata([192, 160], 'o090') },
   });
   return {
@@ -307,6 +324,20 @@ function makeStandalonePackages(): ParsedStandaloneRuntimePackages {
       'compact-rack': make('compact-rack'),
     },
   } as unknown as ParsedStandaloneRuntimePackages;
+}
+
+function layeredRuntimeRepresentations(layer: 'body' | 'foreground-frame'): readonly RuntimeImagePointer[] {
+  return (['o000', 'o090'] as const).flatMap((orientation) => (['1x', '2x'] as const).map((resolution) => {
+    const pixelScale = resolution === '1x' ? 1 : 2;
+    return {
+      resolution,
+      pixel_scale: pixelScale as 1 | 2,
+      texture_key: `standalone::compact-rack::${orientation}::${layer}::${resolution}`,
+      public_url: `/${orientation}-${layer}-${resolution}.png`,
+      sha256: 'C'.repeat(64),
+      dimensions: [192 * pixelScale, 160 * pixelScale] as const,
+    };
+  }));
 }
 
 function runtimeRepresentations(prefix: string, dimensions1x: readonly [number, number]): readonly RuntimeImagePointer[] {

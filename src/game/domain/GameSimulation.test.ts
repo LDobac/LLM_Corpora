@@ -12,9 +12,11 @@ import { createServerCatalog } from './ServerOperations';
 import { getCampaignPromotionBonus, startPromotionCampaign } from './PromotionCampaign';
 import { createCompanyContractCatalog } from './CompanyContracts';
 import { createDemandEventCatalog, createDemandEventState } from './DemandEvents';
+import { createCustomerSocialReviewCatalog } from './CustomerSocialReviews';
 import { takeLoan } from './Economy';
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
+  INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
   INITIAL_DEMAND_EVENT_CATALOG,
   INITIAL_GENERAL_CUSTOMER_CATALOG,
   INITIAL_LOAN_CATALOG,
@@ -42,6 +44,7 @@ const coreSimulationCatalogs = {
   loanCatalog: INITIAL_LOAN_CATALOG,
   customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
   demandEventCatalog: INITIAL_DEMAND_EVENT_CATALOG,
+  customerSocialReviewCatalog: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
   modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
   modelOperationsCatalog: INITIAL_MODEL_OPERATIONS_CATALOG,
   promotionCampaignCatalog: INITIAL_PROMOTION_CAMPAIGN_CATALOG,
@@ -53,6 +56,7 @@ describe('game simulation catalog boundary', () => {
   it('requires every catalog used by a simulation subsystem', () => {
     expectTypeOf<GameSimulationCatalogs['customerCatalog']>().toEqualTypeOf<NonNullable<GameSimulationCatalogs['customerCatalog']>>();
     expectTypeOf<GameSimulationCatalogs['demandEventCatalog']>().toEqualTypeOf<NonNullable<GameSimulationCatalogs['demandEventCatalog']>>();
+    expectTypeOf<GameSimulationCatalogs['customerSocialReviewCatalog']>().toEqualTypeOf<NonNullable<GameSimulationCatalogs['customerSocialReviewCatalog']>>();
     expectTypeOf<GameSimulationCatalogs['modelBlockCatalog']>().toEqualTypeOf<NonNullable<GameSimulationCatalogs['modelBlockCatalog']>>();
     expectTypeOf<GameSimulationCatalogs['modelOperationsCatalog']>().toEqualTypeOf<NonNullable<GameSimulationCatalogs['modelOperationsCatalog']>>();
     expectTypeOf<GameSimulationCatalogs['promotionCampaignCatalog']>().toEqualTypeOf<NonNullable<GameSimulationCatalogs['promotionCampaignCatalog']>>();
@@ -316,6 +320,16 @@ describe('game simulation research command', () => {
     }));
     expect(result.state.demandEvents.activePublicEvent?.definitionId).toBe('surge');
     expect(result.state.customers.lastDemandRequestsPerDay).toBe(20);
+    expect(result.state.customerSocialReviews.history).toHaveLength(3);
+    expect(result.state.customerSocialReviews.history.map((occurrence) => occurrence.kind)).toEqual([
+      'answer',
+      'conversation',
+      'service',
+    ]);
+    expect(result.state.customerSocialReviews.history[2]).toMatchObject({
+      postedAt: expect.objectContaining({ hour: 1 }),
+      socialPost: { body: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.service.overloaded },
+    });
 
     const batched = executeGameSimulationCommand(serving, {
       ...coreSimulationCatalogs,
@@ -345,6 +359,61 @@ describe('game simulation research command', () => {
       demandEventCatalog,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0 });
     expect(paused.state.demandEvents).toBe(pausedServing.demandEvents);
+    expect(paused.state.customerSocialReviews).toBe(pausedServing.customerSocialReviews);
+  });
+
+  it('publishes three customer-review occurrences after every eligible one-hour tick and keeps the configured newest history', () => {
+    const customerSocialReviewCatalog = createCustomerSocialReviewCatalog({
+      ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
+      historyLimit: 6,
+    });
+    const initial = createInitialGameState();
+    const serving: GameState = {
+      ...initial,
+      customers: { ...initial.customers, customerCount: 10 },
+      modelGraph: {
+        ...initial.modelGraph,
+        service: {
+          installations: [
+            { slotId: 'input-representation', blockId: 'starter-input' },
+            { slotId: 'core-architecture', blockId: 'starter-core' },
+            { slotId: 'output-generation', blockId: 'starter-output' },
+          ],
+          subBlocks: [], subConnections: [], enhancementSnapshotByContentId: {},
+        },
+      },
+    };
+    const catalogs = {
+      ...coreSimulationCatalogs,
+      customerSocialReviewCatalog,
+      customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
+      modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
+    };
+
+    const batched = executeGameSimulationCommand(serving, catalogs, {
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 3 * 1_250, reservedForContracts: 0,
+    });
+    let sequential = serving;
+    for (let hour = 0; hour < 3; hour += 1) {
+      sequential = executeGameSimulationCommand(sequential, catalogs, {
+        type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
+      }).state;
+    }
+
+    expect(batched.state).toEqual(sequential);
+    expect(batched.state.customerSocialReviews.nextOccurrenceSequence).toBe(9);
+    expect(batched.state.customerSocialReviews.history).toHaveLength(6);
+    expect(batched.state.customerSocialReviews.history.map((occurrence) => occurrence.occurrenceId)).toEqual([
+      'customer-social-review-4',
+      'customer-social-review-5',
+      'customer-social-review-6',
+      'customer-social-review-7',
+      'customer-social-review-8',
+      'customer-social-review-9',
+    ]);
+    expect(batched.state.customerSocialReviews.history.map((occurrence) => occurrence.postedAt.hour)).toEqual([
+      2, 2, 2, 3, 3, 3,
+    ]);
   });
 
   it('keeps campaign duration paused, applies its promotion to customer inflow, and removes it after game-time expiry', () => {

@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
-import { INITIAL_GAME_CONTENT } from '../game/content/InitialGameContent';
 import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import {
@@ -52,7 +51,7 @@ import {
   createCustomerSocialControlsVisibility,
   createCustomerSocialFeedHistory,
   createCustomerSocialFeedPresentation,
-  getCustomerSocialFeedPostReadKey,
+  getReconciledCustomerSocialFeedReadKeys,
   getNextCustomerSocialFeedState,
   hasUnreadCustomerSocialFeedPosts,
   shouldCloseCustomerSocialFeedFromEmptyPointer,
@@ -319,6 +318,7 @@ import {
   type InGameEntryTransitionData,
 } from './MonitorPresentation';
 import type { OfficeScene } from './OfficeScene';
+import { resolveStarterRackTutorialTarget } from './OfficeTutorialTargetPresentation';
 import { LatestFrameRenderRequest } from './LatestFrameRenderRequest';
 import { PointerSafeRenderGate } from './PointerSafeRenderGate';
 import { RuntimeHudLayers } from './RuntimeHudLayers';
@@ -1071,14 +1071,8 @@ export class UIScene extends Phaser.Scene {
     );
   }
 
-  private render(force = false): void {
-    const view = this.runtime.getDisplayModel();
-    if (view.status !== 'active') this.clearFixedCostWarningNotifications();
-    if (view.status !== 'active' && this.modelBlockUnlockPresentation !== null) {
-      this.clearModelBlockUnlockPopup();
-    }
-    const previousStatus = this.lastRenderedStatus;
-    const tutorialGuidanceActive = isTutorialTutorGuidanceActive({
+  private isBlockingTutorialGuidanceActive(view: OfficeGameDisplayModel): boolean {
+    return isTutorialTutorGuidanceActive({
       gameplayActive: view.status === 'active',
       startTutorialActive: view.tutorial.status === 'active'
         && !isTutorialPassiveWaitStep(view.tutorial.step),
@@ -1088,6 +1082,22 @@ export class UIScene extends Phaser.Scene {
       financeTutorialActive: this.workspaceOpen
         && isFinanceTabTutorialActive(this.tab, view.financeTabTutorials),
     });
+  }
+
+  private render(force = false): void {
+    const view = this.runtime.getDisplayModel();
+    if (view.status !== 'active') this.clearFixedCostWarningNotifications();
+    if (view.status !== 'active' && this.modelBlockUnlockPresentation !== null) {
+      this.clearModelBlockUnlockPopup();
+    }
+    const previousStatus = this.lastRenderedStatus;
+    const tutorialGuidanceActive = this.isBlockingTutorialGuidanceActive(view);
+    if (tutorialGuidanceActive && isCustomerStatusDetailsVisible(this.customerStatusInteractionState)) {
+      this.customerStatusInteractionState = updateCustomerStatusInteractionState(
+        this.customerStatusInteractionState,
+        { type: 'dismiss-details' },
+      );
+    }
     if (this.workspaceOpen || this.researcherSeatPopupItemId !== null || this.serverRackPopupItemId !== null || this.pauseMenu !== 'closed' || view.pendingConfirmation !== null) {
       this.clearSeatedCharacterHover();
     }
@@ -1266,6 +1276,9 @@ export class UIScene extends Phaser.Scene {
       this.clearSeatedCharacterHover();
       if (view.tutorial.status === 'active' && view.tutorial.step === 'start-basic-research') {
         this.selectedResearchId = view.tutorialDefinition.basicResearchId;
+      }
+      if (view.tutorial.status === 'active' && view.tutorial.step === 'start-next-research') {
+        this.selectedResearchId = view.tutorialDefinition.nextResearchId;
       }
     }
     this.render();
@@ -2453,6 +2466,9 @@ export class UIScene extends Phaser.Scene {
 
   private alignTutorialWorkspace(view: OfficeGameDisplayModel): void {
     if (view.tutorial.status !== 'active') return;
+    if (view.tutorial.step === 'start-next-research') {
+      this.selectedResearchId = view.tutorialDefinition.nextResearchId;
+    }
     if (view.tutorial.step === 'resume-basic-research') {
       this.prepareWorkspaceOpen();
       this.workspaceOpen = true;
@@ -2500,8 +2516,16 @@ export class UIScene extends Phaser.Scene {
       serverRackPopupOpen: this.serverRackPopupItemId !== null,
     });
     if (presentation === null) return;
+    if (presentation.interactionTargetKeys.includes('world:server-rack')) {
+      const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
+      this.tutorialTargets.set('world:server-rack', resolveStarterRackTutorialTarget({
+        racks: view.server.racks,
+        starterRackDefinitionId: view.tutorialDefinition.starterRackDefinitionId,
+        getPlacedItemLogicalScreenBounds: (itemId) => office.getPlacedItemLogicalScreenBounds(itemId),
+      }));
+    }
     for (const interactionTargetKey of presentation.interactionTargetKeys) {
-      if (interactionTargetKey === 'world:placement' || interactionTargetKey === 'world:research-seat' || interactionTargetKey === 'world:server-rack') {
+      if (interactionTargetKey === 'world:placement' || interactionTargetKey === 'world:research-seat') {
         this.tutorialTargets.set(interactionTargetKey, { x: 88, y: 82, width: GAME_WIDTH - 98, height: GAME_HEIGHT - 168 });
       }
     }
@@ -2603,6 +2627,14 @@ export class UIScene extends Phaser.Scene {
         width: 154,
         height: TUTORIAL_TUTOR_PANEL.actionHeight,
         onClick: () => this.runtime.dispatch({ type: 'tutorial/finish' }),
+      }));
+    }
+    if (presentation.nextCommandType !== null) {
+      root.add(new WorkspaceActionButton(this, panelX + panelWidth / 2 - 260, actionCenterY, {
+        label: GAME_TEXT.common.next,
+        width: 154,
+        height: TUTORIAL_TUTOR_PANEL.actionHeight,
+        onClick: () => this.runtime.dispatch({ type: presentation.nextCommandType! }),
       }));
     }
     root.add(new WorkspaceActionButton(this, panelX + panelWidth / 2 - 91, actionCenterY, {
@@ -3859,6 +3891,12 @@ export class UIScene extends Phaser.Scene {
       });
     }
     const base = STATUS_BAR_CUSTOMER_BASE_BOUNDS;
+    this.registerTutorialTarget('status:server-usage', root, {
+      x: usageBar.left,
+      y: usageBar.centerY - usageBar.height / 2,
+      width: usageBar.width,
+      height: usageBar.height,
+    });
     this.registerTutorialTarget(
       'status:customers',
       root,
@@ -4608,7 +4646,12 @@ export class UIScene extends Phaser.Scene {
   }
 
   private handleCustomerStatusPointerMove(pointer: Phaser.Input.Pointer): void {
-    if (this.workspaceMotion.activeMode !== null || this.endingActive || this.pauseMenu !== 'closed') return;
+    if (
+      this.workspaceMotion.activeMode !== null
+      || this.endingActive
+      || this.pauseMenu !== 'closed'
+      || this.isBlockingTutorialGuidanceActive(this.runtime.getDisplayModel())
+    ) return;
     const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
     const targets = getCustomerStatusPointerTargets(logicalPointer, {
       base: STATUS_BAR_CUSTOMER_BASE_BOUNDS,
@@ -7683,16 +7726,16 @@ export class UIScene extends Phaser.Scene {
   private renderCustomerSocialFeed(root: Phaser.GameObjects.Container): void {
     const view = this.runtime.getDisplayModel();
     const posts = createCustomerSocialFeedHistory({
+      customerReviews: view.customerSocialReviews,
       publicDemandEvents: view.demandEvents.history,
-      dateTime: view.dateTime,
-      serviceModelPerformance: view.model.service?.performance ?? null,
-      customers: view.customers,
-      customerServerDemandPerDay: view.server.generalCustomerDemandPerDay,
-      availableServerCapacityPerDay: view.server.availableToGeneralCustomersPerDay,
-    }, INITIAL_GAME_CONTENT.customerSocialReviewCatalog);
-    if (this.customerSocialFeedState === 'open') {
-      posts.forEach((post) => this.readCustomerSocialPostKeys.add(getCustomerSocialFeedPostReadKey(post)));
-    }
+    });
+    const reconciledReadKeys = getReconciledCustomerSocialFeedReadKeys(
+      posts,
+      this.readCustomerSocialPostKeys,
+      this.customerSocialFeedState === 'open',
+    );
+    this.readCustomerSocialPostKeys.clear();
+    reconciledReadKeys.forEach((key) => this.readCustomerSocialPostKeys.add(key));
     const presentation = createCustomerSocialFeedPresentation(
       GAME_WIDTH,
       GAME_HEIGHT,
