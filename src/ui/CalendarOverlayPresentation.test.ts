@@ -16,9 +16,9 @@ const date = (
 ): GameDate => ({ year, month, day, weekday });
 
 const loanProductsById = {
-  small: { label: '소액 대출' },
-  medium: { label: '중액 대출' },
-  large: { label: '대액 대출' },
+  small: { label: '지역 신용조합' },
+  medium: { label: '시중은행' },
+  large: { label: '기업전문금융사' },
 } as const;
 
 describe('calendar overlay presentation', () => {
@@ -120,7 +120,7 @@ describe('calendar overlay presentation', () => {
       ],
       loanProductsById: {
         ...loanProductsById,
-        small: { label: '소액 대출', termMonths: 12 },
+        small: { label: '지역 신용조합', termMonths: 12 },
       },
     } as const;
 
@@ -135,12 +135,12 @@ describe('calendar overlay presentation', () => {
     });
     expect(previous.weeks.flat().find((cell) => cell?.day === 3)?.events).toContainEqual({
       kind: 'loan-interest',
-      label: '소액 대출 이자일',
+      label: '지역 신용조합 이자일',
       loanProductId: 'small',
     });
     expect(current.weeks.flat().find((cell) => cell?.day === 1)?.events).toContainEqual({
       kind: 'loan-interest',
-      label: '소액 대출 이자일',
+      label: '지역 신용조합 이자일',
       loanProductId: 'small',
     });
     expect(future.weeks.flat().find((cell) => cell?.day === 5)?.events).toContainEqual({
@@ -149,15 +149,15 @@ describe('calendar overlay presentation', () => {
     });
     expect(future.weeks.flat().find((cell) => cell?.day === 5)?.events).toContainEqual({
       kind: 'loan-interest',
-      label: '소액 대출 이자일',
+      label: '지역 신용조합 이자일',
       loanProductId: 'small',
     });
     expect(maturity.weeks.flat().find((cell) => cell?.day === 1)?.events).toEqual([
       { kind: 'monthly-upkeep', label: '고정비 납부일' },
-      { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
+      { kind: 'loan-interest', label: '지역 신용조합 이자일', loanProductId: 'small' },
     ]);
     expect(maturity.weeks.flat().find((cell) => cell?.day === 31)?.events).toEqual([
-      { kind: 'loan-maturity', label: '소액 대출 상환일', loanProductId: 'small' },
+      { kind: 'loan-maturity', label: '지역 신용조합 상환일', loanProductId: 'small' },
     ]);
   });
 
@@ -223,7 +223,7 @@ describe('calendar overlay presentation', () => {
           ],
         },
       ],
-      loanProductsById: { ...loanProductsById, small: { label: '소액 대출', termMonths: 12 } },
+      loanProductsById: { ...loanProductsById, small: { label: '지역 신용조합', termMonths: 12 } },
     } as const;
 
     const interestMonth = createCalendarOverlayPresentation(input);
@@ -234,15 +234,15 @@ describe('calendar overlay presentation', () => {
 
     expect(interestMonth.weeks.flat().find((cell) => cell?.day === 3)?.events).toContainEqual({
       kind: 'loan-interest',
-      label: '소액 대출 이자일',
+      label: '지역 신용조합 이자일',
       loanProductId: 'small',
     });
     expect(repaymentMonth.weeks.flat().find((cell) => cell?.day === 1)?.events).toEqual([
-      { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
+      { kind: 'loan-interest', label: '지역 신용조합 이자일', loanProductId: 'small' },
     ]);
     expect(repaymentMonth.weeks.flat().find((cell) => cell?.day === 31)?.events).toEqual([
-      { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
-      { kind: 'loan-maturity', label: '소액 대출 상환일', loanProductId: 'small' },
+      { kind: 'loan-interest', label: '지역 신용조합 이자일', loanProductId: 'small' },
+      { kind: 'loan-maturity', label: '지역 신용조합 상환일', loanProductId: 'small' },
     ]);
   });
 
@@ -270,16 +270,16 @@ describe('calendar overlay presentation', () => {
       },
       loanProductsById: {
         ...loanProductsById,
-        small: { label: '소액 대출' },
-        medium: { label: '중액 대출' },
+        small: { label: '지역 신용조합' },
+        medium: { label: '시중은행' },
       },
     });
 
     const eventDay = presentation.weeks.flat().find((cell) => cell?.day === 6);
     expect(eventDay?.events).toEqual([
       { kind: 'monthly-upkeep', label: '고정비 납부일' },
-      { kind: 'loan-interest', label: '소액 대출 이자일', loanProductId: 'small' },
-      { kind: 'loan-maturity', label: '소액 대출 상환일', loanProductId: 'small' },
+      { kind: 'loan-interest', label: '지역 신용조합 이자일', loanProductId: 'small' },
+      { kind: 'loan-maturity', label: '지역 신용조합 상환일', loanProductId: 'small' },
     ]);
     expect(presentation.weeks.flat().filter((cell) => cell !== null && cell.events.length !== 0)).toHaveLength(1);
   });

@@ -8,5 +8,6 @@ describe('UI layer depth', () => {
     expect(UI_LAYER_DEPTH.researchCompletionNotification).toBeGreaterThan(UI_LAYER_DEPTH.modelBlockUnlockPopup);
     expect(UI_LAYER_DEPTH.researchCompletionNotification).toBeGreaterThan(UI_LAYER_DEPTH.actionAlert);
     expect(UI_LAYER_DEPTH.researchCompletionNotification).toBeGreaterThan(UI_LAYER_DEPTH.contextualOverlay);
+    expect(UI_LAYER_DEPTH.fixedCostWarningNotification).toBeGreaterThan(UI_LAYER_DEPTH.researchCompletionNotification);
   });
 });

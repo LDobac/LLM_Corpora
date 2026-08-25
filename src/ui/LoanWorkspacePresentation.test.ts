@@ -3,9 +3,9 @@ import type { ActiveLoan, LoanProductDefinition } from '../game/domain/Economy';
 import { createLoanWorkspacePresentation } from './LoanWorkspacePresentation';
 
 const products: readonly LoanProductDefinition[] = [
-  { id: 'small', label: '소액 대출', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
-  { id: 'medium', label: '중액 대출', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
-  { id: 'large', label: '대액 대출', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
+  { id: 'small', label: '지역 신용조합', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
+  { id: 'medium', label: '시중은행', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'large', label: '기업전문금융사', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
 ];
 
 const waitingLoan: ActiveLoan & { readonly repaymentAvailable: boolean } = {

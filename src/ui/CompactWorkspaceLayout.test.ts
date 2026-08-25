@@ -4,6 +4,7 @@ import { getSystemWorkspaceContentGrid } from './SystemWorkspaceLayout';
 import { UI_THEME } from './UiTheme';
 import {
   COMPACT_WORKSPACE_SCREEN_RATIO,
+  OVERVIEW_WORKSPACE_LAYOUT,
   getCompactWorkspaceBounds,
   getCompactWorkspaceContentLayout,
   getFinanceHistoryRowLayout,
@@ -44,8 +45,8 @@ describe('compact workspace layout', () => {
     expect(layout.overviewChart).toMatchObject({ left: 56, width: 604, topOffset: 0 });
     expect(layout.overviewStatus.left).toBe(56);
     expect(layout.overviewStatus.width).toBe(604);
-    expect(layout.overviewStatus.topOffset).toBeGreaterThan(
-      layout.overviewChart.topOffset + layout.overviewChart.height,
+    expect(layout.overviewStatus.topOffset).toBe(
+      layout.overviewChart.topOffset + layout.overviewChart.height + OVERVIEW_WORKSPACE_LAYOUT.sectionGap,
     );
     for (const columns of [1, 2]) {
       const grid = getSystemWorkspaceContentGrid(640, columns);
@@ -55,13 +56,16 @@ describe('compact workspace layout', () => {
     }
   });
 
-  it('reserves separate vertical space for finance and operating summaries', () => {
-    const status = getCompactWorkspaceContentLayout(640).overviewStatus;
+  it('flows directly from the chart through one integrated 326px status card to cash flow', () => {
+    const layout = getCompactWorkspaceContentLayout(640);
+    const status = layout.overviewStatus;
 
-    expect(status.operatingTopOffset).toBeGreaterThanOrEqual(
-      status.summaryTopOffset + status.summaryHeight + 8,
+    expect(status.height).toBe(326);
+    expect(layout.cashFlowTitleTopOffset).toBe(
+      status.topOffset + status.height + OVERVIEW_WORKSPACE_LAYOUT.cashFlowTitleGap,
     );
-    expect(status.operatingTopOffset + status.operatingHeight).toBeLessThanOrEqual(status.height);
+    expect(layout).not.toHaveProperty('riskTopOffset');
+    expect(OVERVIEW_WORKSPACE_LAYOUT).not.toHaveProperty('riskHeight');
   });
 
   it('rounds the shared body fill at both bottom corners', () => {
@@ -141,8 +145,14 @@ describe('compact workspace layout', () => {
   it('includes stacked overview sections and every history row in scroll height', () => {
     const layout = getCompactWorkspaceContentLayout(640);
 
-    expect(getOverviewWorkspaceContentHeight(3)).toBeGreaterThan(
-      layout.cashFlowRowsTopOffset + 3 * layout.cashFlowRowPitch,
+    expect(getOverviewWorkspaceContentHeight(0)).toBe(
+      layout.cashFlowRowsTopOffset + OVERVIEW_WORKSPACE_LAYOUT.bottomRevealPadding,
+    );
+    expect(getOverviewWorkspaceContentHeight(3)).toBe(
+      layout.cashFlowRowsTopOffset
+        + 2 * layout.cashFlowRowPitch
+        + OVERVIEW_WORKSPACE_LAYOUT.cashFlowRowHeight
+        + OVERVIEW_WORKSPACE_LAYOUT.bottomRevealPadding,
     );
   });
 });

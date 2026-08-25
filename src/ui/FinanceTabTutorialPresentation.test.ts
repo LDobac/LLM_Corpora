@@ -3,6 +3,7 @@ import { createFinanceTabTutorialsState, startFinanceTabTutorial } from '../game
 import {
   createFinanceTabTutorialPresentation,
   getFinanceTabTutorialCommandForTabEntry,
+  getFinanceTabTutorialPanelLayout,
 } from './FinanceTabTutorialPresentation';
 
 describe('finance tab tutorial presentation', () => {
@@ -10,6 +11,7 @@ describe('finance tab tutorial presentation', () => {
     const availability = startFinanceTabTutorial(createFinanceTabTutorialsState(), 'loans');
     expect(createFinanceTabTutorialPresentation('loans', availability)).toMatchObject({
       tutorial: 'loans',
+      step: 'availability',
       targetKey: 'loans:products',
       action: 'next',
     });
@@ -33,5 +35,30 @@ describe('finance tab tutorial presentation', () => {
     expect(createFinanceTabTutorialPresentation('loans', pending)).toBeNull();
     expect(createFinanceTabTutorialPresentation('overview', loans)).toBeNull();
     expect(createFinanceTabTutorialPresentation('campaign', loans)).toBeNull();
+  });
+
+  it('places the tutorial panel beside the highlighted loan products when horizontal room is available', () => {
+    const target = { x: 90, y: 234, width: 604, height: 374 };
+    const layout = getFinanceTabTutorialPanelLayout({
+      viewport: { width: 1280, height: 720 },
+      target,
+      instructionHeight: 48,
+    });
+
+    expect(layout.panel.left).toBeGreaterThanOrEqual(target.x + target.width + 20);
+    expect(layout.panel.right).toBeLessThanOrEqual(1260);
+    expect(layout.panel.top).toBeGreaterThanOrEqual(20);
+    expect(layout.panel.bottom).toBeLessThanOrEqual(700);
+  });
+
+  it.each([16, 32, 48])('reserves a gap between a %ipx instruction and the action row', (instructionHeight) => {
+    const layout = getFinanceTabTutorialPanelLayout({
+      viewport: { width: 1280, height: 720 },
+      target: { x: 90, y: 234, width: 604, height: 374 },
+      instructionHeight,
+    });
+
+    expect(layout.actions.top - (layout.instruction.top + instructionHeight)).toBeGreaterThanOrEqual(12);
+    expect(layout.panel.bottom - layout.actions.bottom).toBeGreaterThanOrEqual(13);
   });
 });

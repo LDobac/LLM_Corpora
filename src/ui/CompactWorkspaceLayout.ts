@@ -2,6 +2,7 @@ import {
   MANAGEMENT_CONTENT_ORIGIN_X,
   SYSTEM_WORKSPACE_CONTENT_INSET,
 } from './SystemWorkspaceLayout';
+import { FINANCE_OVERVIEW_STATUS_LAYOUT_CONFIG } from './FinanceOverviewStatusLayout';
 
 export const COMPACT_WORKSPACE_SCREEN_RATIO = 0.5;
 export const COMPACT_WORKSPACE_CONTENT_GAP = 16;
@@ -30,12 +31,7 @@ export const RESEARCH_INSPECTOR_DETAILS_LAYOUT = {
 
 export const OVERVIEW_WORKSPACE_LAYOUT = {
   chartHeight: 202,
-  statusHeight: 168,
-  statusSummaryTopOffset: 42,
-  statusSummaryHeight: 74,
-  statusOperatingTopOffset: 124,
-  statusOperatingHeight: 38,
-  riskHeight: 124,
+  statusHeight: FINANCE_OVERVIEW_STATUS_LAYOUT_CONFIG.cardHeight,
   sectionGap: 16,
   cashFlowTitleGap: 20,
   cashFlowTitleHeight: 24,
@@ -83,11 +79,8 @@ export function getCompactWorkspaceContentLayout(workspaceWidth: number) {
   const contentWidth = workspaceWidth - SYSTEM_WORKSPACE_CONTENT_INSET * 2;
   const twoColumnWidth = (contentWidth - COMPACT_WORKSPACE_CONTENT_GAP) / 2;
   const overviewStatusTopOffset = OVERVIEW_WORKSPACE_LAYOUT.chartHeight + OVERVIEW_WORKSPACE_LAYOUT.sectionGap;
-  const riskTopOffset = overviewStatusTopOffset
+  const cashFlowTitleTopOffset = overviewStatusTopOffset
     + OVERVIEW_WORKSPACE_LAYOUT.statusHeight
-    + OVERVIEW_WORKSPACE_LAYOUT.sectionGap;
-  const cashFlowTitleTopOffset = riskTopOffset
-    + OVERVIEW_WORKSPACE_LAYOUT.riskHeight
     + OVERVIEW_WORKSPACE_LAYOUT.cashFlowTitleGap;
   const cashFlowRowsTopOffset = cashFlowTitleTopOffset + OVERVIEW_WORKSPACE_LAYOUT.cashFlowTitleHeight + 6;
   const inspectorWidth = Math.min(
@@ -110,12 +103,7 @@ export function getCompactWorkspaceContentLayout(workspaceWidth: number) {
       width: contentWidth,
       topOffset: overviewStatusTopOffset,
       height: OVERVIEW_WORKSPACE_LAYOUT.statusHeight,
-      summaryTopOffset: OVERVIEW_WORKSPACE_LAYOUT.statusSummaryTopOffset,
-      summaryHeight: OVERVIEW_WORKSPACE_LAYOUT.statusSummaryHeight,
-      operatingTopOffset: OVERVIEW_WORKSPACE_LAYOUT.statusOperatingTopOffset,
-      operatingHeight: OVERVIEW_WORKSPACE_LAYOUT.statusOperatingHeight,
     },
-    riskTopOffset,
     cashFlowTitleTopOffset,
     cashFlowRowsTopOffset,
     cashFlowRowPitch: OVERVIEW_WORKSPACE_LAYOUT.cashFlowRowPitch,

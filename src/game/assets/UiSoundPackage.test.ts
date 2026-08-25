@@ -21,7 +21,7 @@ if (nodeRuntime?.getBuiltinModule === undefined) {
 const { readFileSync } = nodeRuntime.getBuiltinModule('node:fs') as { readonly readFileSync: ReadFileSync };
 
 describe('UI sound package', () => {
-  it('maps stable game cues to one coherent UI SFX Zen pack', () => {
+  it('maps stable game cues while retaining Zen as the primary UI SFX pack', () => {
     expect(UI_SOUND_PACKAGE).toMatchObject({
       library: 'UI SFX',
       version: '0.4.0',
@@ -33,6 +33,7 @@ describe('UI sound package', () => {
       ['activate', 'press'],
       ['navigate', 'select'],
       ['warning', 'warning'],
+      ['fixed-cost-warning', 'warning'],
       ['furniture-delete', 'delete'],
       ['placement-check', 'check'],
       ['save-slot-expand', 'expand'],
@@ -40,6 +41,32 @@ describe('UI sound package', () => {
       ['model-service-checkout', 'checkout'],
     ]);
     expect(licenseText).toContain('CC0 1.0 Universal Public Domain Dedication');
+  });
+
+  it('keeps the shared warning on Zen and gives fixed-cost warnings a louder Minimal cue', () => {
+    const sharedWarning = UI_SOUND_PACKAGE.definitions.find(({ cue }) => cue === 'warning');
+    const fixedCostWarning = UI_SOUND_PACKAGE.definitions.find(
+      ({ cue }) => cue === 'fixed-cost-warning',
+    );
+
+    expect(sharedWarning).toMatchObject({
+      pack: 'zen',
+      key: 'ui-sfx.v0.4.0.zen.warning',
+      volume: 0.22,
+    });
+    expect(sharedWarning?.sources.ogg.url).toContain('/zen/warning.ogg');
+    expect(sharedWarning?.sources.mp3.url).toContain('/zen/warning.mp3');
+
+    expect(fixedCostWarning).toMatchObject({
+      cue: 'fixed-cost-warning',
+      semanticCue: 'warning',
+      pack: 'minimal',
+      key: 'ui-sfx.v0.4.0.minimal.fixed-cost-warning',
+      volume: 0.33,
+      cooldownMs: 500,
+    });
+    expect(fixedCostWarning?.sources.ogg.url).toContain('/minimal/warning.ogg');
+    expect(fixedCostWarning?.sources.mp3.url).toContain('/minimal/warning.mp3');
   });
 
   it('provides unique cache keys with Ogg-first and MP3 fallback sources', () => {
@@ -72,10 +99,15 @@ describe('UI sound package', () => {
 
     for (const definition of UI_SOUND_PACKAGE.definitions) {
       const source = upstream.assets.find(
-        ({ pack, cue }) => pack === UI_SOUND_PACKAGE.pack && cue === definition.semanticCue,
+        ({ pack, cue }) => pack === definition.pack && cue === definition.semanticCue,
       );
       expect(source).toBeDefined();
-      expect(source).toMatchObject({ loop: false, defaultVolume: definition.volume });
+      expect(source).toMatchObject({ loop: false });
+      expect(definition.volume).toBe(
+        definition.cue === 'fixed-cost-warning'
+          ? source!.defaultVolume * 1.5
+          : source!.defaultVolume,
+      );
       await expectDefinitionFilesToMatch(definition, source!.files);
     }
   });
@@ -89,9 +121,9 @@ async function expectDefinitionFilesToMatch(
     const publicUrl = definition.sources[format].url;
     const bytes = readFileSync(new URL(`../../../public${publicUrl}`, import.meta.url));
     expect(files[format].path).toBe(
-      `sounds/${UI_SOUND_PACKAGE.pack}/${definition.semanticCue}.${format}`,
+      `sounds/${definition.pack}/${definition.semanticCue}.${format}`,
     );
-    expect(publicUrl.endsWith(`/${UI_SOUND_PACKAGE.pack}/${definition.semanticCue}.${format}`)).toBe(true);
+    expect(publicUrl.endsWith(`/${definition.pack}/${definition.semanticCue}.${format}`)).toBe(true);
     expect(bytes.byteLength).toBe(files[format].bytes);
     await expect(sha256Hex(bytes)).resolves.toBe(definition.sources[format].sha256);
   }

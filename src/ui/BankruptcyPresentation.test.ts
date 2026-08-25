@@ -13,9 +13,9 @@ import {
 } from './BankruptcyPresentation';
 
 const products: readonly LoanProductDefinition[] = [
-  { id: 'small', label: '소액 대출', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
-  { id: 'medium', label: '중액 대출', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
-  { id: 'large', label: '대액 대출', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
+  { id: 'small', label: '지역 신용조합', principal: 3_000, monthlyInterestRate: 0.02, termMonths: 6, minimumRepaymentMonths: 1 },
+  { id: 'medium', label: '시중은행', principal: 15_000, monthlyInterestRate: 0.03, termMonths: 12, minimumRepaymentMonths: 3 },
+  { id: 'large', label: '기업전문금융사', principal: 60_000, monthlyInterestRate: 0.04, termMonths: 12, minimumRepaymentMonths: 6 },
 ];
 
 describe('bankruptcy presentation gate', () => {
@@ -79,12 +79,12 @@ describe('bankruptcy copy and choices', () => {
     expect(presentation.obligation).toEqual({ label: '미납 의무액', value: '2,500 C' });
     expect(presentation.loanSelection.products.map((product) => product.id)).toEqual(['small', 'medium', 'large']);
     expect(presentation.loanSelection.products[0]).toMatchObject({
-      label: '소액 대출',
+      label: '지역 신용조합',
       availabilityDescription: '이미 이용 중인 상품입니다.',
       action: { label: '이 대출로 계속', enabled: false },
     });
     expect(presentation.loanSelection.products[1]).toMatchObject({
-      label: '중액 대출',
+      label: '시중은행',
       principal: { label: '대출금', value: '15,000 C' },
       interest: { label: '월 이자', value: '3.0%' },
       term: { label: '상환 기간', value: '12개월' },

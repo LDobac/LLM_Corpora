@@ -3,6 +3,10 @@ import { bindPointerClaimedAction } from './PointerClaimedAction';
 import { UI_THEME } from './UiTheme';
 import { getClippedLocalRectangle, type ViewportRectangle } from './ViewportClipping';
 import { playUiSound, type UiSoundCue } from './UiSound';
+import {
+  createWorkspaceActionButtonInteraction,
+  triggerWorkspaceActionButtonInteraction,
+} from './WorkspaceActionButtonInteraction';
 
 export class WorkspaceActionButton extends Phaser.GameObjects.Container {
   constructor(
@@ -13,6 +17,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
       readonly label: string;
       readonly subLabel?: string;
       readonly onClick: () => void;
+      readonly onDisabledClick?: () => void;
       readonly width?: number;
       readonly height?: number;
       readonly enabled?: boolean;
@@ -29,6 +34,7 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
     const width = options.width ?? 220;
     const height = options.height ?? 42;
     const enabled = options.enabled !== false;
+    const interaction = createWorkspaceActionButtonInteraction(enabled, options.onDisabledClick !== undefined);
     const tone = options.tone ?? 'primary';
     const soundCue = options.soundCue ?? (tone === 'danger' ? 'warning' : tone === 'ghost' ? 'navigate' : 'activate');
     const background = scene.add.graphics();
@@ -55,14 +61,20 @@ export class WorkspaceActionButton extends Phaser.GameObjects.Container {
     const hitTarget = hitArea === null
       ? null
       : scene.add.rectangle(hitArea.x, hitArea.y, hitArea.width, hitArea.height, 0x000000, 0.001);
-    if (enabled && hitTarget !== null) {
-      hitTarget.setInteractive({ useHandCursor: true });
-      hitTarget.on('pointerover', () => draw(true));
-      hitTarget.on('pointerout', () => draw(false));
+    if (interaction.interactive && hitTarget !== null) {
+      hitTarget.setInteractive(interaction.kind === 'enabled'
+        ? { useHandCursor: true }
+        : { cursor: interaction.cursor });
+      if (interaction.kind === 'enabled') {
+        hitTarget.on('pointerover', () => draw(true));
+        hitTarget.on('pointerout', () => draw(false));
+      }
       bindPointerClaimedAction(
         hitTarget,
-        () => options.onClick(),
-        soundCue === false ? undefined : () => { playUiSound(scene, soundCue); },
+        () => triggerWorkspaceActionButtonInteraction(interaction, options),
+        interaction.kind !== 'enabled' || soundCue === false
+          ? undefined
+          : () => { playUiSound(scene, soundCue); },
       );
     }
     const label = scene.add.text(0, options.subLabel === undefined ? 0 : -7, options.label, {

@@ -2,6 +2,7 @@ export type UiSoundCue =
   | 'activate'
   | 'navigate'
   | 'warning'
+  | 'fixed-cost-warning'
   | 'furniture-delete'
   | 'placement-check'
   | 'save-slot-expand'
@@ -15,6 +16,7 @@ export interface UiSoundSource {
 
 export interface UiSoundDefinition {
   readonly cue: UiSoundCue;
+  readonly pack: 'zen' | 'minimal';
   readonly semanticCue:
     | 'press'
     | 'select'
@@ -36,7 +38,7 @@ export interface UiSoundPreloadItem {
   readonly instances: number;
 }
 
-const UI_SOUND_BASE_URL = '/assets/runtime/audio/third-party/uisfx/v0.4.0/zen';
+const UI_SOUND_BASE_URL = '/assets/runtime/audio/third-party/uisfx/v0.4.0';
 const UI_SOUND_HTML5_INSTANCES = 4;
 
 export const UI_SOUND_PACKAGE = Object.freeze({
@@ -72,6 +74,16 @@ export const UI_SOUND_PACKAGE = Object.freeze({
       cooldownMs: 180,
       oggSha256: '3E378E9EBBF171DC896F00280AC4DAFF2D867E4FB8F70A7F1626E9BF6839A436',
       mp3Sha256: '5EC4D697C5FF0873182471D80F446BF57BFD2AD0872EB0A4E3BF5009C85B7B6A',
+    }),
+    definition({
+      cue: 'fixed-cost-warning',
+      semanticCue: 'warning',
+      pack: 'minimal',
+      cacheKeyCue: 'fixed-cost-warning',
+      volume: 0.33,
+      cooldownMs: 500,
+      oggSha256: 'B163569E8805040A5BBBC66D1C01B3BCF86087705690EF48140AA89ACEDD46D5',
+      mp3Sha256: '61157399C2F92CABC0F891D3007EE6EF031F90C4164D9AD8AE960F6532A4921B',
     }),
     definition({
       cue: 'furniture-delete',
@@ -152,16 +164,20 @@ export function createUiSoundPreloadPlan(): readonly UiSoundPreloadItem[] {
 function definition(input: {
   readonly cue: UiSoundCue;
   readonly semanticCue: UiSoundDefinition['semanticCue'];
+  readonly pack?: UiSoundDefinition['pack'];
+  readonly cacheKeyCue?: string;
   readonly volume: number;
   readonly cooldownMs: number;
   readonly oggSha256: string;
   readonly mp3Sha256: string;
 }): UiSoundDefinition {
-  const fileBase = `${UI_SOUND_BASE_URL}/${input.semanticCue}`;
+  const pack = input.pack ?? 'zen';
+  const fileBase = `${UI_SOUND_BASE_URL}/${pack}/${input.semanticCue}`;
   return Object.freeze({
     cue: input.cue,
+    pack,
     semanticCue: input.semanticCue,
-    key: `ui-sfx.v0.4.0.zen.${input.semanticCue}`,
+    key: `ui-sfx.v0.4.0.${pack}.${input.cacheKeyCue ?? input.semanticCue}`,
     volume: input.volume,
     cooldownMs: input.cooldownMs,
     sources: Object.freeze({
