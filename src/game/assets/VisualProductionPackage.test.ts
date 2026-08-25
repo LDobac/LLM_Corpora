@@ -5,18 +5,18 @@ import {
   REQUIRED_FACILITY_VISUAL_KEYS,
   REQUIRED_PLACEABLE_VISUAL_KEYS,
   REQUIRED_SERVER_VISUAL_KEYS,
-  PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X,
   VISUAL_PRODUCTION_MANIFEST_SHA256,
   assertVisualProductionTextureDimensions,
   createVisualProductionPreloadPlan,
   parseVisualProductionPackage,
-  resolvePlaceableGroundAttachmentSupport1x,
+  resolvePlaceableProjection,
   type CharacterAnimationManifestEntry,
   type VisualProductionRepresentation,
   type VisualProductionManifest,
 } from './VisualProductionPackage';
 import { assertTextSha256 } from './RuntimeAssetIntegrity';
 import productionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
+import productionValidationRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.technical-validation.json?raw';
 
 const AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 
@@ -28,8 +28,57 @@ describe('visual production package', () => {
       'visual-production-r01 manifest',
     )).resolves.toBeUndefined();
     const parsed = parseVisualProductionPackage(JSON.parse(productionManifestRaw) as unknown);
-    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(12);
+    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(15);
     expect(createVisualProductionPreloadPlan(parsed, '2x').spriteSheets[0]?.endFrame).toBe(95);
+  });
+
+  it('pins the generated camera-space rack-front readability gate', () => {
+    const validation = JSON.parse(productionValidationRaw) as {
+      checks: { rackFrontFacesUnobstructed?: boolean };
+      rackFrontReadability?: Record<string, Record<'o000' | 'o090', {
+          projectionMethod: string;
+          frontFaceCount: number;
+          auxiliaryCount: number;
+          blockingAuxiliaryNames: string[];
+          frontFacesUnobstructed: boolean;
+        }>>;
+    };
+
+    expect(validation.checks.rackFrontFacesUnobstructed).toBe(true);
+    expect(Object.keys(validation.rackFrontReadability ?? {})).toEqual([
+      'expansion-rack',
+      'high-density-rack',
+    ]);
+    for (const byOrientation of Object.values(validation.rackFrontReadability ?? {})) {
+      expect(Object.keys(byOrientation)).toEqual(['o000', 'o090']);
+      for (const record of Object.values(byOrientation)) {
+        expect(record.projectionMethod).toBe('evaluated-world-bounds-through-common-camera');
+        expect(record.frontFaceCount).toBeGreaterThan(0);
+        expect(record.auxiliaryCount).toBeGreaterThan(0);
+        expect(record.blockingAuxiliaryNames).toEqual([]);
+        expect(record.frontFacesUnobstructed).toBe(true);
+      }
+    }
+  });
+
+  it('pins deterministic assembly for the generated shared character mesh', () => {
+    const validation = JSON.parse(productionValidationRaw) as {
+      character?: { assemblyMethod?: string };
+    };
+
+    expect(validation.character?.assemblyMethod).toBe(
+      'deterministic-quantized-topology-concatenation-v2',
+    );
+  });
+
+  it('pins staged PNG writes for repeatable Windows regeneration', () => {
+    const validation = JSON.parse(productionValidationRaw) as {
+      source?: { pngWriteMethod?: string };
+    };
+
+    expect(validation.source?.pngWriteMethod).toBe(
+      'temporary-render-and-staged-replace-v1',
+    );
   });
 
   it('strictly accepts the complete first-pass facility, placeable, server, and animated-character contract', () => {
@@ -41,14 +90,9 @@ describe('visual production package', () => {
     expect(parsed.character.animations).toHaveLength(16);
     expect(parsed.character.animations.flatMap((animation) => animation.frames)).toHaveLength(96);
     expect(parsed.character.framePixels1x).toEqual([128, 128]);
-    expect(PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X).toEqual({
-      'basic-rack': [128, 158],
-      'expansion-rack': [129.5, 156],
-      'high-density-rack': [129, 159],
-      'personal-pc-station': [126.5, 157],
-    });
-    expect(resolvePlaceableGroundAttachmentSupport1x('expansion-rack')).toEqual([129.5, 156]);
-    expect(() => resolvePlaceableGroundAttachmentSupport1x('unknown-rack')).toThrow(/ground attachment support/i);
+    expect(parsed.placeablesByVisualKey['basic-rack']?.orientations.map((entry) => entry.orientation)).toEqual(['o000', 'o090']);
+    expect(resolvePlaceableProjection(parsed, 'basic-rack', 'o090', '1x').orientation.orientation).toBe('o090');
+    expect(resolvePlaceableProjection(parsed, 'personal-pc-station', 'o090', '1x').orientation.orientation).toBe('o000');
   });
 
   it('creates one collision-free representation per asset for the selected 1x or 2x tier', () => {
@@ -56,14 +100,14 @@ describe('visual production package', () => {
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(12);
+    expect(oneX.images).toHaveLength(15);
     expect(oneX.spriteSheets).toHaveLength(1);
-    expect(twoX.images).toHaveLength(12);
+    expect(twoX.images).toHaveLength(15);
     expect(twoX.spriteSheets).toHaveLength(1);
     expect(oneX.images.every((asset) => asset.displayScale === 1)).toBe(true);
     expect(twoX.images.every((asset) => asset.displayScale === 0.5)).toBe(true);
     expect(twoX.spriteSheets[0]).toMatchObject({ frameWidth: 256, frameHeight: 256, endFrame: 95, displayScale: 0.5 });
-    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(13);
+    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(16);
     expect(oneX.images.every((asset) => !asset.key.includes('/facility/') && !asset.key.includes('-shell'))).toBe(true);
     expect(oneX.images.some((asset) => asset.key.includes('/personal-pc-station::'))).toBe(false);
     expect([...oneX.images, ...oneX.spriteSheets].some((asset) => asset.url.includes('master'))).toBe(false);
@@ -97,7 +141,12 @@ describe('visual production package', () => {
     expect(() => parseVisualProductionPackage({ ...manifest, projection: { ...manifest.projection, tileBasis1x: [32, 16] } })).toThrow(/64x32/i);
     expect(() => parseVisualProductionPackage({
       ...manifest,
-      placeables: manifest.placeables.map((asset, index) => index === 0 ? { ...asset, shadow: { ...asset.shadow, bakedIntoBody: true } } : asset),
+      placeables: manifest.placeables.map((asset, index) => index === 0 ? {
+        ...asset,
+        orientations: asset.orientations.map((orientation, orientationIndex) => orientationIndex === 0
+          ? { ...orientation, shadow: { ...orientation.shadow, bakedIntoBody: true } }
+          : orientation),
+      } : asset),
     })).toThrow(/baked/i);
     expect(() => parseVisualProductionPackage({
       ...manifest,
@@ -108,13 +157,23 @@ describe('visual production package', () => {
     expect(() => parseVisualProductionPackage({
       ...manifest,
       placeables: manifest.placeables.map((asset, index) => index === 0
-        ? { ...asset, hitPolygon1x: [[999, 999], ...asset.hitPolygon1x.slice(1)] }
+        ? {
+            ...asset,
+            orientations: asset.orientations.map((orientation, orientationIndex) => orientationIndex === 0
+              ? { ...orientation, hitPolygon1x: [[999, 999], ...orientation.hitPolygon1x.slice(1)] }
+              : orientation),
+          }
         : asset),
     })).toThrow(/hitPolygon.*canvas/i);
     expect(() => parseVisualProductionPackage({
       ...manifest,
       placeables: manifest.placeables.map((asset, index) => index === 0
-        ? { ...asset, shadow: { ...asset.shadow, radiusPixels1x: [-1, 6] } }
+        ? {
+            ...asset,
+            orientations: asset.orientations.map((orientation, orientationIndex) => orientationIndex === 0
+              ? { ...orientation, shadow: { ...orientation.shadow, radiusPixels1x: [-1, 6] } }
+              : orientation),
+          }
         : asset),
     })).toThrow(/shadow.*radius/i);
     expect(() => parseVisualProductionPackage({
@@ -162,26 +221,39 @@ function makeManifest(): VisualProductionManifest {
       origin1x: [320, 150],
       representations: representations(`facility/${visualKey}-shell`, [640, 400]),
     })),
-    placeables: REQUIRED_PLACEABLE_VISUAL_KEYS.map((visualKey, index) => ({
-      visualKey,
-      stableAssetId: `equipment/${visualKey}`,
-      footprint: ([[2, 1], [2, 2], [2, 2], [2, 2]] as const)[index]!,
-      orientation: 'o000',
-      origin1x: [128, 128],
-      hitPolygon1x: [[88, 150], [128, 45], [168, 150]],
-      depthAnchor1x: [128, 144],
-      shadow: {
-        enabled: true,
-        centerPixels1x: [128, 148],
-        radiusPixels1x: [32, 6],
-        softRadiusPixels1x: 3,
-        alpha: 0.19,
-        color: '#0B1722',
-        ringCount: 8,
-        bakedIntoBody: false,
-      },
-      representations: representations(`equipment/${visualKey}`, [256, 205]),
-    })),
+    placeables: REQUIRED_PLACEABLE_VISUAL_KEYS.map((visualKey, index) => {
+      const rotationPolicy = visualKey === 'personal-pc-station'
+        ? 'fixed-o000' as const
+        : 'furniture-orientations' as const;
+      const orientationIds: readonly ('o000' | 'o090')[] = rotationPolicy === 'furniture-orientations'
+        ? ['o000', 'o090']
+        : ['o000'];
+      const orientations = orientationIds.map((orientation) => ({
+        orientation,
+        origin1x: [128, 128] as const,
+        hitPolygon1x: [[88, 150], [128, 45], [168, 150]] as const,
+        depthAnchor1x: [128, 144] as const,
+        visibleBoundsPixels1x: { x: 88, y: 45, width: 81, height: 106 },
+        shadow: {
+          enabled: true,
+          centerPixels1x: [128, 148] as const,
+          radiusPixels1x: [32, 6] as const,
+          softRadiusPixels1x: 3,
+          alpha: 0.19,
+          color: '#0B1722' as const,
+          ringCount: 8 as const,
+          bakedIntoBody: false as const,
+        },
+        representations: representations(`equipment/${visualKey}`, [256, 205], orientation),
+      }));
+      return {
+        visualKey,
+        stableAssetId: `equipment/${visualKey}`,
+        footprint: ([[2, 1], [2, 2], [2, 2], [2, 2]] as const)[index]!,
+        rotationPolicy,
+        orientations,
+      };
+    }),
     serverAssets: REQUIRED_SERVER_VISUAL_KEYS.map((visualKey) => ({
       visualKey,
       stableAssetId: `server/${visualKey}`,
@@ -199,14 +271,20 @@ function makeManifest(): VisualProductionManifest {
   };
 }
 
-function representations(stableAssetId: string, dimensions1x: readonly [number, number]): readonly VisualProductionRepresentation[] {
+function representations(
+  stableAssetId: string,
+  dimensions1x: readonly [number, number],
+  orientation?: 'o000' | 'o090',
+): readonly VisualProductionRepresentation[] {
   return (['1x', '2x'] as const).map((resolution) => {
     const pixelScale = resolution === '1x' ? 1 : 2;
+    const orientationSegment = orientation === undefined ? '' : `${orientation}::`;
+    const orientationFileSegment = orientation === undefined ? '' : `_${orientation}`;
     return {
       resolution,
       pixelScale: pixelScale as 1 | 2,
-      textureKey: `llm.visual::${stableAssetId}::visual-production-r01::${resolution}`,
-      publicUrl: `/assets/runtime/visual-production/r01/${stableAssetId.replaceAll('/', '_')}_${resolution}.png`,
+      textureKey: `llm.visual::${stableAssetId}::visual-production-r01::${orientationSegment}${resolution}`,
+      publicUrl: `/assets/runtime/visual-production/r01/${stableAssetId.replaceAll('/', '_')}${orientationFileSegment}_${resolution}.png`,
       sha256: (resolution === '1x' ? 'A' : 'B').repeat(64),
       dimensions: [dimensions1x[0] * pixelScale, dimensions1x[1] * pixelScale] as const,
     };

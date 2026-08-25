@@ -10,14 +10,16 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import sys
+import time
 from array import array
 from pathlib import Path
 from typing import Any, Iterable
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 SCRIPT_PATH = Path(__file__).resolve()
@@ -28,7 +30,7 @@ LOOKDEV_DIR = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "common-lookdev-
 if str(LOOKDEV_DIR) not in sys.path:
     sys.path.insert(0, str(LOOKDEV_DIR))
 
-from common_lookdev_blender import normalize_rgba_png, write_png_rgba8  # noqa: E402
+from common_lookdev_blender import write_png_rgba8 as write_png_rgba8_canonical  # noqa: E402
 
 
 PACKAGE_REVISION = "visual-production-r01"
@@ -57,11 +59,13 @@ FACILITIES: tuple[dict[str, Any], ...] = (
 )
 
 PLACEABLES: tuple[dict[str, Any], ...] = (
-    {"visualKey": "basic-rack", "footprint": (2, 1), "kind": "rack", "tier": 1},
-    {"visualKey": "expansion-rack", "footprint": (2, 2), "kind": "rack", "tier": 2},
-    {"visualKey": "high-density-rack", "footprint": (2, 2), "kind": "rack", "tier": 3},
-    {"visualKey": "personal-pc-station", "footprint": (2, 2), "kind": "pc", "tier": 1},
+    {"visualKey": "basic-rack", "footprint": (2, 1), "kind": "rack", "tier": 1, "rotationPolicy": "furniture-orientations"},
+    {"visualKey": "expansion-rack", "footprint": (2, 2), "kind": "rack", "tier": 2, "rotationPolicy": "furniture-orientations"},
+    {"visualKey": "high-density-rack", "footprint": (2, 2), "kind": "rack", "tier": 3, "rotationPolicy": "furniture-orientations"},
+    {"visualKey": "personal-pc-station", "footprint": (2, 2), "kind": "pc", "tier": 1, "rotationPolicy": "fixed-o000"},
 )
+
+PLACEABLE_ORIENTATIONS = ("o000", "o090")
 
 SERVERS: tuple[dict[str, Any], ...] = (
     {"visualKey": "efficient-server", "family": "efficient", "grade": 1},
@@ -88,6 +92,10 @@ ANIMATION_STATES = (
     ("work", 8, 8),
 )
 
+RACK_READABLE_FRONT_ROLE = "rack-readable-front"
+RACK_AUXILIARY_ROLE = "rack-auxiliary"
+PNG_WRITE_METHOD = "temporary-render-and-staged-replace-v1"
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -101,6 +109,52 @@ def stable_hash(value: Any) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     ).hexdigest().upper()
+
+
+def write_bytes_staged(path: Path, payload: bytes) -> None:
+    """Prefer atomic replacement, with a bounded in-place Windows fallback."""
+
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.stage")
+    try:
+        temporary.write_bytes(payload)
+        for attempt in range(6):
+            try:
+                temporary.replace(path)
+                return
+            except OSError as replacement_error:
+                try:
+                    path.write_bytes(payload)
+                    return
+                except OSError:
+                    if attempt == 5:
+                        raise replacement_error
+                    time.sleep(0.05 * (attempt + 1))
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def write_png_rgba8(path: Path, width: int, height: int, pixels_linear: array) -> None:
+    """Encode canonical PNG bytes away from the destination before replacing it."""
+
+    encoded = path.with_name(f".{path.name}.{os.getpid()}.encoded")
+    try:
+        write_png_rgba8_canonical(encoded, width, height, pixels_linear)
+        write_bytes_staged(path, encoded.read_bytes())
+    finally:
+        encoded.unlink(missing_ok=True)
+
+
+def normalize_rgba_png(path: Path) -> None:
+    """Normalize a Blender render after releasing its image datablock handle."""
+
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        width, height = image.size
+        pixels = array("f", [0.0]) * (width * height * 4)
+        image.pixels.foreach_get(pixels)
+    finally:
+        bpy.data.images.remove(image)
+    write_png_rgba8(path, width, height, pixels)
 
 
 def downsample_rgba(source_path: Path, target_path: Path, factor: int = 2) -> None:
@@ -294,6 +348,26 @@ def add_box(
     return obj
 
 
+def mark_rack_readability_box(
+    obj: bpy.types.Object,
+    role: str,
+    center: Iterable[float],
+    size: Iterable[float],
+) -> bpy.types.Object:
+    center_values = tuple(float(value) for value in center)
+    size_values = tuple(float(value) for value in size)
+    obj["rack_readability_role"] = role
+    obj["rack_readability_bounds"] = [
+        center_values[0] - size_values[0] / 2.0,
+        center_values[0] + size_values[0] / 2.0,
+        center_values[1] - size_values[1] / 2.0,
+        center_values[1] + size_values[1] / 2.0,
+        center_values[2] - size_values[2] / 2.0,
+        center_values[2] + size_values[2] / 2.0,
+    ]
+    return obj
+
+
 def add_uv(
     collection: bpy.types.Collection,
     name: str,
@@ -453,18 +527,30 @@ def render_pair(
 ) -> None:
     hide_all(render_collections, collection)
     configure_camera(scene, scene.camera, dimensions_1x, target)
-    scene.render.filepath = str(two_x)
-    bpy.ops.render.render(write_still=True)
-    normalize_rgba_png(two_x)
+    render_output = two_x.with_name(f".{two_x.stem}.{os.getpid()}.render{two_x.suffix}")
+    try:
+        scene.render.filepath = str(render_output)
+        bpy.ops.render.render(write_still=True)
+        normalize_rgba_png(render_output)
+        write_bytes_staged(two_x, render_output.read_bytes())
+    finally:
+        render_output.unlink(missing_ok=True)
     downsample_rgba(two_x, one_x, factor=2)
 
 
-def representation(stable_asset_id: str, resolution: str, path: Path, dimensions: tuple[int, int]) -> dict[str, Any]:
+def representation(
+    stable_asset_id: str,
+    resolution: str,
+    path: Path,
+    dimensions: tuple[int, int],
+    orientation: str | None = None,
+) -> dict[str, Any]:
     relative = path.relative_to(REPO_ROOT / "public").as_posix()
+    orientation_segment = f"{orientation}::" if orientation is not None else ""
     return {
         "resolution": resolution,
         "pixelScale": 1 if resolution == "1x" else 2,
-        "textureKey": f"llm.visual::{stable_asset_id}::{PACKAGE_REVISION}::{resolution}",
+        "textureKey": f"llm.visual::{stable_asset_id}::{PACKAGE_REVISION}::{orientation_segment}{resolution}",
         "publicUrl": f"/{relative}",
         "sha256": sha256(path),
         "dimensions": [dimensions[0], dimensions[1]],
@@ -474,6 +560,11 @@ def representation(stable_asset_id: str, resolution: str, path: Path, dimensions
 def asset_paths(category: str, visual_key: str) -> tuple[Path, Path]:
     directory = PUBLIC_ROOT / category
     return directory / f"{visual_key}_1x.png", directory / f"{visual_key}_2x.png"
+
+
+def placeable_asset_paths(visual_key: str, orientation: str) -> tuple[Path, Path]:
+    file_stem = visual_key if orientation == "o000" else f"{visual_key}_{orientation}"
+    return asset_paths("equipment", file_stem)
 
 
 def build_facility(
@@ -552,7 +643,10 @@ def rack_cabinet(
     front_y = cy + sy / 2.0
     add_box(collection, f"{prefix}_Plinth", (cx, cy, 0.06), (sx + 0.08, sy + 0.08, 0.12), palette["steel"], 0.022, root)
     add_box(collection, f"{prefix}_Carcass", (cx, cy + 0.02, height / 2 + 0.10), (sx, sy, height), palette["steel"], 0.028, root)
-    add_box(collection, f"{prefix}_Front_Inset", (cx, front_y + 0.018, height / 2 + 0.10), (sx - 0.16, 0.035, height - 0.20), palette["graphite"], 0.010, root)
+    front_center = (cx, front_y + 0.018, height / 2 + 0.10)
+    front_size = (sx - 0.16, 0.035, height - 0.20)
+    front_inset = add_box(collection, f"{prefix}_Front_Inset", front_center, front_size, palette["graphite"], 0.010, root)
+    mark_rack_readability_box(front_inset, RACK_READABLE_FRONT_ROLE, front_center, front_size)
     usable = height - 0.28
     gap = 0.035
     module_height = (usable - (module_count - 1) * gap) / module_count
@@ -594,15 +688,59 @@ def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette:
         elif definition["tier"] == 2:
             rack_cabinet(collection, root, "ExpansionRackA", (-0.46, -0.28), (0.82, 0.86), 1.82, 6, palette, 2)
             rack_cabinet(collection, root, "ExpansionRackB", (0.46, -0.28), (0.82, 0.86), 1.82, 6, palette, 2)
-            add_box(collection, "ExpansionRack_ServiceCore", (0.0, 0.48, 0.94), (1.72, 0.52, 1.52), palette["blue"], 0.028, root)
-            for index in range(3):
-                add_box(collection, f"ExpansionRack_ServiceVent_{index}", (-0.42 + index * 0.42, 0.755, 0.55 + index * 0.22), (0.25, 0.025, 0.08), palette["graphite"], 0.008, root)
+            bridge_center = (0.0, -0.76, 2.03)
+            bridge_size = (1.76, 0.20, 0.20)
+            service_bridge = add_box(
+                collection,
+                "ExpansionRack_RearServiceBridge",
+                bridge_center,
+                bridge_size,
+                palette["blue"],
+                0.025,
+                root,
+            )
+            mark_rack_readability_box(service_bridge, RACK_AUXILIARY_ROLE, bridge_center, bridge_size)
+            for index, x in enumerate((-0.48, 0.0, 0.48)):
+                marker_center = (x, -0.648, 2.035)
+                marker_size = (0.24, 0.024, 0.07)
+                marker = add_box(
+                    collection,
+                    f"ExpansionRack_ServiceBridgeVent_{index}",
+                    marker_center,
+                    marker_size,
+                    palette["graphite"],
+                    0.006,
+                    root,
+                )
+                mark_rack_readability_box(marker, RACK_AUXILIARY_ROLE, marker_center, marker_size)
         else:
             for column, x in enumerate((-0.58, 0.0, 0.58)):
                 rack_cabinet(collection, root, f"HighDensityRack{column}", (x, -0.30), (0.52, 0.90), 1.96, 8, palette, 3)
-            add_box(collection, "HighDensityRack_CoolingSpine", (0.0, 0.53, 0.99), (1.72, 0.46, 1.72), palette["aluminum"], 0.028, root)
-            for index in range(5):
-                add_box(collection, f"HighDensityRack_CoolingSlot_{index}", (-0.62 + index * 0.31, 0.772, 1.05), (0.18, 0.026, 0.66), palette["glass"], 0.008, root)
+            spine_center = (0.90, -0.37, 2.25)
+            spine_size = (0.12, 0.76, 0.20)
+            cooling_spine = add_box(
+                collection,
+                "HighDensityRack_RaisedSideCoolingSpine",
+                spine_center,
+                spine_size,
+                palette["aluminum"],
+                0.024,
+                root,
+            )
+            mark_rack_readability_box(cooling_spine, RACK_AUXILIARY_ROLE, spine_center, spine_size)
+            for index, y in enumerate((-0.63, -0.50, -0.37, -0.24, -0.11)):
+                slot_center = (0.972, y, 2.25)
+                slot_size = (0.024, 0.08, 0.08)
+                slot = add_box(
+                    collection,
+                    f"HighDensityRack_RaisedSideCoolingSlot_{index}",
+                    slot_center,
+                    slot_size,
+                    palette["glass"],
+                    0.006,
+                    root,
+                )
+                mark_rack_readability_box(slot, RACK_AUXILIARY_ROLE, slot_center, slot_size)
     else:
         add_box(collection, "PCStation_DeskTop", (0.0, 0.05, 0.78), (1.72, 0.86, 0.12), palette["concrete"], 0.028, root)
         for x in (-0.70, 0.70):
@@ -620,6 +758,153 @@ def build_placeable(scene: bpy.types.Scene, definition: dict[str, Any], palette:
         add_uv(collection, "PCStation_StoolSeat", (0.0, 0.76, 0.48), (0.62, 0.48, 0.18), palette["blue"], root)
         add_cylinder(collection, "PCStation_StoolPost", (0.0, 0.76, 0.30), 0.07, 0.34, palette["aluminum"], parent=root)
     return collection
+
+
+def placeable_orientations(definition: dict[str, Any]) -> tuple[str, ...]:
+    if definition["rotationPolicy"] == "furniture-orientations":
+        return PLACEABLE_ORIENTATIONS
+    return ("o000",)
+
+
+def configure_placeable_orientation(
+    collection: bpy.types.Collection,
+    footprint: tuple[int, int],
+    orientation: str,
+) -> tuple[int, int]:
+    root = next(obj for obj in collection.objects if obj.name.startswith("Placeable_") and obj.name.endswith("_Root"))
+    width, height = footprint
+    if orientation == "o000":
+        oriented_footprint = (width, height)
+        source_rotation_degrees = 90.0
+    elif orientation == "o090":
+        oriented_footprint = (height, width)
+        # Runtime o090 is the rigid logical transform (x,y)->(y,width-1-x).
+        # Conjugating that -90 degree turn through source=(-logicalY,-logicalX)
+        # produces a +90 degree source-space turn from the o000 root.
+        source_rotation_degrees = 180.0
+    else:
+        raise ValueError(f"Unsupported placeable orientation: {orientation}")
+    oriented_center = (
+        (oriented_footprint[0] - 1) / 2.0,
+        (oriented_footprint[1] - 1) / 2.0,
+    )
+    root.location = logical_grid_to_source_world((oriented_center[0], oriented_center[1], 0.0))
+    root.rotation_euler[2] = math.radians(source_rotation_degrees)
+    root["orientation"] = orientation
+    root["logical_footprint_center"] = oriented_center
+    bpy.context.view_layer.update()
+    return oriented_footprint
+
+
+def convex_hull_2d(points: Iterable[tuple[float, float]]) -> list[tuple[float, float]]:
+    unique = sorted(set(points))
+    if len(unique) <= 1:
+        return unique
+
+    def cross(
+        origin: tuple[float, float],
+        first: tuple[float, float],
+        second: tuple[float, float],
+    ) -> float:
+        return (
+            (first[0] - origin[0]) * (second[1] - origin[1])
+            - (first[1] - origin[1]) * (second[0] - origin[0])
+        )
+
+    lower: list[tuple[float, float]] = []
+    for point in unique:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], point) <= 0.0:
+            lower.pop()
+        lower.append(point)
+    upper: list[tuple[float, float]] = []
+    for point in reversed(unique):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], point) <= 0.0:
+            upper.pop()
+        upper.append(point)
+    return lower[:-1] + upper[:-1]
+
+
+def projected_readability_box(
+    scene: bpy.types.Scene,
+    obj: bpy.types.Object,
+    depsgraph: bpy.types.Depsgraph,
+) -> dict[str, Any]:
+    evaluated = obj.evaluated_get(depsgraph)
+    screen_points: list[tuple[float, float]] = []
+    camera_depths: list[float] = []
+    for corner in evaluated.bound_box:
+        world_corner = evaluated.matrix_world @ Vector(corner)
+        projected = world_to_camera_view(scene, scene.camera, world_corner)
+        screen_points.append((float(projected.x), float(projected.y)))
+        camera_depths.append(float(projected.z))
+    return {
+        "screenHull": convex_hull_2d(screen_points),
+        "minimumCameraDepth": min(camera_depths),
+        "maximumCameraDepth": max(camera_depths),
+    }
+
+
+def convex_polygons_overlap(first: list[tuple[float, float]], second: list[tuple[float, float]]) -> bool:
+    tolerance = 0.0000001
+    for polygon in (first, second):
+        for index, start in enumerate(polygon):
+            end = polygon[(index + 1) % len(polygon)]
+            axis = (-(end[1] - start[1]), end[0] - start[0])
+            first_projection = [point[0] * axis[0] + point[1] * axis[1] for point in first]
+            second_projection = [point[0] * axis[0] + point[1] * axis[1] for point in second]
+            if (
+                max(first_projection) <= min(second_projection) + tolerance
+                or max(second_projection) <= min(first_projection) + tolerance
+            ):
+                return False
+    return True
+
+
+def rack_front_readability_record(
+    scene: bpy.types.Scene,
+    collection: bpy.types.Collection,
+) -> dict[str, Any] | None:
+    readable_fronts = [
+        obj for obj in collection.objects
+        if obj.get("rack_readability_role") == RACK_READABLE_FRONT_ROLE
+    ]
+    auxiliaries = [
+        obj for obj in collection.objects
+        if obj.get("rack_readability_role") == RACK_AUXILIARY_ROLE
+    ]
+    if not readable_fronts or not auxiliaries:
+        return None
+
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    projected_fronts = [
+        (obj, projected_readability_box(scene, obj, depsgraph))
+        for obj in readable_fronts
+    ]
+    projected_auxiliaries = [
+        (obj, projected_readability_box(scene, obj, depsgraph))
+        for obj in auxiliaries
+    ]
+    blocking_names: set[str] = set()
+    for auxiliary, auxiliary_projection in projected_auxiliaries:
+        for _readable_front, front_projection in projected_fronts:
+            auxiliary_reaches_camera_side = (
+                auxiliary_projection["minimumCameraDepth"]
+                < front_projection["maximumCameraDepth"] - 0.000001
+            )
+            overlaps_front_on_screen = convex_polygons_overlap(
+                auxiliary_projection["screenHull"],
+                front_projection["screenHull"],
+            )
+            if auxiliary_reaches_camera_side and overlaps_front_on_screen:
+                blocking_names.add(auxiliary.name)
+
+    return {
+        "projectionMethod": "evaluated-world-bounds-through-common-camera",
+        "frontFaceCount": len(readable_fronts),
+        "auxiliaryCount": len(auxiliaries),
+        "blockingAuxiliaryNames": sorted(blocking_names),
+        "frontFacesUnobstructed": not blocking_names,
+    }
 
 
 def build_server(scene: bpy.types.Scene, definition: dict[str, Any], palette: dict[str, bpy.types.Material]) -> bpy.types.Collection:
@@ -668,17 +953,99 @@ def character_part(obj: bpy.types.Object, bone_name: str) -> bpy.types.Object:
 
 
 def join_character_parts(parts: list[bpy.types.Object]) -> bpy.types.Object:
-    bpy.ops.object.select_all(action="DESELECT")
+    if not parts:
+        raise ValueError("Character assembly requires at least one mesh part")
+
+    target_collection = parts[0].users_collection[0]
+    vertices: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, ...]] = []
+    polygon_attributes: list[tuple[int, bool]] = []
+    material_slots: list[bpy.types.Material] = []
+    material_indices: dict[str, int] = {}
+    bone_vertex_indices: dict[str, list[int]] = {}
+
     for part in parts:
-        part.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
-    bpy.ops.object.join()
-    mesh = bpy.context.object
-    mesh.name = "Character_C_Canonical_Mesh"
-    mesh.data.name = "Character_C_Canonical_Mesh_Data"
+        if part.parent is not None:
+            raise RuntimeError(f"Character part {part.name} must be unparented during assembly")
+        part_transform = Matrix.LocRotScale(
+            part.location,
+            part.rotation_euler.to_quaternion(),
+            part.scale,
+        )
+        transformed_vertices = []
+        for vertex in part.data.vertices:
+            transformed = part_transform @ vertex.co
+            transformed_vertices.append(tuple(
+                0.0 if (quantized := round(float(value), 7)) == 0.0 else quantized
+                for value in transformed
+            ))
+        if len(set(transformed_vertices)) != len(transformed_vertices):
+            raise RuntimeError(f"Character part {part.name} has duplicate canonical vertices")
+        canonical_old_indices = sorted(
+            range(len(transformed_vertices)),
+            key=lambda index: transformed_vertices[index],
+        )
+        canonical_index_by_old = {
+            old_index: canonical_index
+            for canonical_index, old_index in enumerate(canonical_old_indices)
+        }
+        canonical_vertices = [transformed_vertices[index] for index in canonical_old_indices]
+        vertex_offset = len(vertices)
+        vertices.extend(canonical_vertices)
+
+        local_material_indices: dict[int, int] = {}
+        for local_index, material in enumerate(part.data.materials):
+            if material.name not in material_indices:
+                material_indices[material.name] = len(material_slots)
+                material_slots.append(material)
+            local_material_indices[local_index] = material_indices[material.name]
+        canonical_polygons: list[tuple[tuple[int, ...], int, bool]] = []
+        for polygon in part.data.polygons:
+            mapped = tuple(canonical_index_by_old[index] for index in polygon.vertices)
+            rotations = [mapped[index:] + mapped[:index] for index in range(len(mapped))]
+            canonical_polygons.append((
+                min(rotations),
+                local_material_indices[polygon.material_index],
+                polygon.use_smooth,
+            ))
+        canonical_polygons.sort(key=lambda record: (record[0], record[1], record[2]))
+        for polygon_vertices, material_index, use_smooth in canonical_polygons:
+            faces.append(tuple(vertex_offset + index for index in polygon_vertices))
+            polygon_attributes.append((material_index, use_smooth))
+
+        bone_name = str(part.get("deform_bone", ""))
+        if not bone_name:
+            raise RuntimeError(f"Character part {part.name} has no deform bone")
+        bone_vertex_indices.setdefault(bone_name, []).extend(
+            range(vertex_offset, vertex_offset + len(canonical_vertices))
+        )
+
+    mesh_data = bpy.data.meshes.new("Character_C_Canonical_Mesh_Data")
+    mesh_data.from_pydata(vertices, [], faces)
+    mesh_data.update(calc_edges=True)
+    for material in material_slots:
+        mesh_data.materials.append(material)
+    for polygon, (material_index, use_smooth) in zip(mesh_data.polygons, polygon_attributes):
+        polygon.material_index = material_index
+        polygon.use_smooth = use_smooth
+
+    mesh = bpy.data.objects.new("Character_C_Canonical_Mesh", mesh_data)
+    target_collection.objects.link(mesh)
+    for bone_name, indices in bone_vertex_indices.items():
+        group = mesh.vertex_groups.new(name=bone_name)
+        group.add(indices, 1.0, "REPLACE")
+
+    source_meshes = [part.data for part in parts]
+    for part in parts:
+        bpy.data.objects.remove(part, do_unlink=True)
+    for source_mesh in source_meshes:
+        if source_mesh.users == 0:
+            bpy.data.meshes.remove(source_mesh)
+
     mesh["stable_asset_id"] = "character/staff-c"
     mesh["canonical_mesh"] = True
     mesh["direction_specific_mesh_edit"] = False
+    mesh["assembly_method"] = "deterministic-quantized-topology-concatenation-v2"
     return mesh
 
 
@@ -877,6 +1244,33 @@ def alpha_summary(path: Path) -> dict[str, Any]:
     return summary
 
 
+def alpha_visible_bounds_1x(path: Path, threshold: float = 0.001) -> dict[str, int]:
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        width, height = image.size
+        pixels = array("f", [0.0]) * (width * height * 4)
+        image.pixels.foreach_get(pixels)
+    finally:
+        bpy.data.images.remove(image)
+    visible_coordinates = [
+        (pixel_index % width, height - 1 - pixel_index // width)
+        for pixel_index, alpha in enumerate(pixels[3::4])
+        if alpha > threshold
+    ]
+    if not visible_coordinates:
+        raise RuntimeError(f"Placeable render has no visible pixels: {path}")
+    xs = [coordinate[0] for coordinate in visible_coordinates]
+    ys = [coordinate[1] for coordinate in visible_coordinates]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    return {
+        "x": min_x,
+        "y": min_y,
+        "width": max_x - min_x + 1,
+        "height": max_y - min_y + 1,
+    }
+
+
 def slot_hashes(path: Path, frame_size: tuple[int, int], columns: int, rows: int) -> list[str]:
     image = bpy.data.images.load(str(path), check_existing=False)
     width, height = image.size
@@ -920,28 +1314,35 @@ def armature_signature(rig: bpy.types.Object) -> str:
 
 
 def placeable_runtime_metadata_matches(entry: dict[str, Any], tolerance: float = 0.001) -> bool:
-    width, height = entry["footprint"]
-    origin_x, origin_y = entry["origin1x"]
-    logical_corners = (
-        (-0.5, -0.5),
-        (width - 0.5, -0.5),
-        (width - 0.5, height - 0.5),
-        (-0.5, height - 0.5),
-    )
-    expected = [
-        [origin_x + x * 32.0 - y * 32.0, origin_y + x * 16.0 + y * 16.0]
-        for x, y in logical_corners
-    ]
-    polygon_matches = all(
-        abs(actual_value - expected_value) <= tolerance
-        for actual, expected_point in zip(entry["hitPolygon1x"], expected)
-        for actual_value, expected_value in zip(actual, expected_point)
-    )
-    depth_matches = all(
-        abs(actual - expected_value) <= tolerance
-        for actual, expected_value in zip(entry["depthAnchor1x"], expected[2])
-    )
-    return polygon_matches and depth_matches
+    canonical_width, canonical_height = entry["footprint"]
+    for orientation_entry in entry["orientations"]:
+        if orientation_entry["orientation"] == "o000":
+            width, height = canonical_width, canonical_height
+        else:
+            width, height = canonical_height, canonical_width
+        origin_x, origin_y = orientation_entry["origin1x"]
+        logical_corners = (
+            (-0.5, -0.5),
+            (width - 0.5, -0.5),
+            (width - 0.5, height - 0.5),
+            (-0.5, height - 0.5),
+        )
+        expected = [
+            [origin_x + x * 32.0 - y * 32.0, origin_y + x * 16.0 + y * 16.0]
+            for x, y in logical_corners
+        ]
+        polygon_matches = all(
+            abs(actual_value - expected_value) <= tolerance
+            for actual, expected_point in zip(orientation_entry["hitPolygon1x"], expected)
+            for actual_value, expected_value in zip(actual, expected_point)
+        )
+        depth_matches = all(
+            abs(actual - expected_value) <= tolerance
+            for actual, expected_value in zip(orientation_entry["depthAnchor1x"], expected[2])
+        )
+        if not polygon_matches or not depth_matches:
+            return False
+    return True
 
 
 def main() -> None:
@@ -955,6 +1356,7 @@ def main() -> None:
     facility_collections: dict[str, bpy.types.Collection] = {}
     placeable_collections: dict[str, bpy.types.Collection] = {}
     server_collections: dict[str, bpy.types.Collection] = {}
+    rack_front_readability_records: dict[str, Any] = {}
 
     for definition in FACILITIES:
         collection = build_facility(scene, definition, palette)
@@ -1027,43 +1429,70 @@ def main() -> None:
     for definition in PLACEABLES:
         visual_key = definition["visualKey"]
         width, height = definition["footprint"]
-        one_x, two_x = asset_paths("equipment", visual_key)
-        footprint_center = ((width - 1) / 2.0, (height - 1) / 2.0)
-        camera_target = tuple(logical_grid_to_source_world((footprint_center[0], footprint_center[1], 0.90)))
-        render_pair(scene, placeable_collections[visual_key], render_collections, (256, 205), camera_target, one_x, two_x)
-        origin = project_1x(scene, logical_grid_to_source_world((0.0, 0.0, 0.0)))
-        support = [
-            project_1x(scene, logical_grid_to_source_world((-0.5, -0.5, 0.0))),
-            project_1x(scene, logical_grid_to_source_world((width - 0.5, -0.5, 0.0))),
-            project_1x(scene, logical_grid_to_source_world((width - 0.5, height - 0.5, 0.0))),
-            project_1x(scene, logical_grid_to_source_world((-0.5, height - 0.5, 0.0))),
-        ]
-        depth = support[2]
-        xs = [point[0] for point in support]
-        ys = [point[1] for point in support]
         stable_id = f"equipment/{visual_key}"
+        orientation_records: list[dict[str, Any]] = []
+        readability_by_orientation: dict[str, Any] = {}
+        for orientation in placeable_orientations(definition):
+            oriented_width, oriented_height = configure_placeable_orientation(
+                placeable_collections[visual_key],
+                (width, height),
+                orientation,
+            )
+            one_x, two_x = placeable_asset_paths(visual_key, orientation)
+            footprint_center = ((oriented_width - 1) / 2.0, (oriented_height - 1) / 2.0)
+            camera_target = tuple(logical_grid_to_source_world((footprint_center[0], footprint_center[1], 0.90)))
+            render_pair(
+                scene,
+                placeable_collections[visual_key],
+                render_collections,
+                (256, 205),
+                camera_target,
+                one_x,
+                two_x,
+            )
+            readability_record = rack_front_readability_record(scene, placeable_collections[visual_key])
+            if readability_record is not None:
+                readability_by_orientation[orientation] = readability_record
+            origin = project_1x(scene, logical_grid_to_source_world((0.0, 0.0, 0.0)))
+            support = [
+                project_1x(scene, logical_grid_to_source_world((-0.5, -0.5, 0.0))),
+                project_1x(scene, logical_grid_to_source_world((oriented_width - 0.5, -0.5, 0.0))),
+                project_1x(scene, logical_grid_to_source_world((oriented_width - 0.5, oriented_height - 0.5, 0.0))),
+                project_1x(scene, logical_grid_to_source_world((-0.5, oriented_height - 0.5, 0.0))),
+            ]
+            depth = support[2]
+            xs = [point[0] for point in support]
+            ys = [point[1] for point in support]
+            orientation_records.append({
+                "orientation": orientation,
+                "origin1x": origin,
+                "hitPolygon1x": support,
+                "depthAnchor1x": depth,
+                "visibleBoundsPixels1x": alpha_visible_bounds_1x(one_x),
+                "shadow": {
+                    "enabled": True,
+                    "centerPixels1x": [round((min(xs) + max(xs)) / 2 + 1, 6), round(max(ys) + 2, 6)],
+                    "radiusPixels1x": [round((max(xs) - min(xs)) / 2, 6), round(max(3.0, (max(ys) - min(ys)) * 0.11), 6)],
+                    "softRadiusPixels1x": 3.0,
+                    "alpha": 0.19,
+                    "color": "#0B1722",
+                    "ringCount": 8,
+                    "bakedIntoBody": False,
+                },
+                "representations": [
+                    representation(stable_id, "1x", one_x, (256, 205), orientation),
+                    representation(stable_id, "2x", two_x, (512, 410), orientation),
+                ],
+            })
+        if readability_by_orientation:
+            rack_front_readability_records[visual_key] = readability_by_orientation
+        configure_placeable_orientation(placeable_collections[visual_key], (width, height), "o000")
         manifest["placeables"].append({
             "visualKey": visual_key,
             "stableAssetId": stable_id,
             "footprint": [width, height],
-            "orientation": "o000",
-            "origin1x": origin,
-            "hitPolygon1x": support,
-            "depthAnchor1x": depth,
-            "shadow": {
-                "enabled": True,
-                "centerPixels1x": [round((min(xs) + max(xs)) / 2 + 1, 6), round(max(ys) + 2, 6)],
-                "radiusPixels1x": [round((max(xs) - min(xs)) / 2, 6), round(max(3.0, (max(ys) - min(ys)) * 0.11), 6)],
-                "softRadiusPixels1x": 3.0,
-                "alpha": 0.19,
-                "color": "#0B1722",
-                "ringCount": 8,
-                "bakedIntoBody": False,
-            },
-            "representations": [
-                representation(stable_id, "1x", one_x, (256, 205)),
-                representation(stable_id, "2x", two_x, (512, 410)),
-            ],
+            "rotationPolicy": definition["rotationPolicy"],
+            "orientations": orientation_records,
         })
 
     for definition in SERVERS:
@@ -1144,9 +1573,14 @@ def main() -> None:
     image_records = []
     representation_records = [
         representation
-        for catalog in (manifest["facilityShells"], manifest["placeables"], manifest["serverAssets"])
+        for catalog in (manifest["facilityShells"], manifest["serverAssets"])
         for asset in catalog
         for representation in asset["representations"]
+    ] + [
+        representation
+        for asset in manifest["placeables"]
+        for orientation in asset["orientations"]
+        for representation in orientation["representations"]
     ] + list(manifest["character"]["representations"])
     for record in representation_records:
         path = REPO_ROOT / "public" / record["publicUrl"].lstrip("/")
@@ -1173,7 +1607,7 @@ def main() -> None:
         "allDimensionsMatch": all(item["dimensionsMatch"] for item in image_records),
         "allHashesMatchManifest": all(item["manifestSha256Match"] for item in image_records),
         "allAlphaCornersTransparent": all(item["alpha"]["transparentCorners"] for item in image_records),
-        "allOneXTwoXPairsPresent": len(representation_records) == 40,
+        "allOneXTwoXPairsPresent": len(representation_records) == 46,
         "facilityRuntimeBasisExact": all(
             all(
                 abs(measured - expected) <= 0.001
@@ -1184,6 +1618,19 @@ def main() -> None:
         ),
         "facilityOriginsRecorded": len(facility_basis_records) == 6 and all(len(record["origin1x"]) == 2 for record in facility_basis_records.values()),
         "placeableDomainOriginsAndRuntimeFootprintsExact": all(placeable_runtime_metadata_matches(entry) for entry in manifest["placeables"]),
+        "rackOrientationPairsComplete": all(
+            [orientation["orientation"] for orientation in entry["orientations"]] == ["o000", "o090"]
+            for entry in manifest["placeables"]
+            if entry["rotationPolicy"] == "furniture-orientations"
+        ),
+        "rackFrontFacesUnobstructed": (
+            set(rack_front_readability_records) == {"expansion-rack", "high-density-rack"}
+            and all(
+                set(by_orientation) == {"o000", "o090"}
+                and all(record["frontFacesUnobstructed"] for record in by_orientation.values())
+                for by_orientation in rack_front_readability_records.values()
+            )
+        ),
         "serverAndCharacterSingleAttachmentsUnaffected": all("footprint" not in entry for entry in manifest["serverAssets"]) and "footprint" not in manifest["character"],
         "characterFrameCount96": frame_cursor == 96,
         "characterStandingHeight80": abs(character_projected_height_1x - 80.0) <= 0.001,
@@ -1193,7 +1640,11 @@ def main() -> None:
         "characterOneArmature": len(character_collection_armatures) == 1 and character_collection_armatures[0] == character_rig,
         "characterRootOnlyOrientation": [rotation for _, rotation in DIRECTIONS] == [0.0, 90.0, 180.0, 270.0],
         "characterCommonActions": sorted(action["state"] for action in character_actions.values()) == ["idle", "sit-idle", "walk", "work"],
-        "bodyShadowsNotBaked": manifest["projection"]["bodyShadowBaked"] is False and all(not item["shadow"]["bakedIntoBody"] for item in manifest["placeables"]),
+        "bodyShadowsNotBaked": manifest["projection"]["bodyShadowBaked"] is False and all(
+            not orientation["shadow"]["bakedIntoBody"]
+            for item in manifest["placeables"]
+            for orientation in item["orientations"]
+        ),
         "blendPreserved": BLEND_PATH.exists(),
         "canonicalAuthorityRecorded": manifest["authoritySha256"] == AUTHORITY_SHA256,
     }
@@ -1205,7 +1656,9 @@ def main() -> None:
         "checks": checks,
         "summary": {"passed": sum(1 for value in checks.values() if value), "failed": sum(1 for value in checks.values() if not value), "total": len(checks)},
         "facilityProjection": facility_basis_records,
+        "rackFrontReadability": rack_front_readability_records,
         "character": {
+            "assemblyMethod": character_mesh["assembly_method"],
             "frameCount": frame_cursor,
             "standingHeightMeasured1x": character_projected_height_1x,
             "uniqueSlotHashes": len(set(character_slot_hashes)),
@@ -1218,6 +1671,7 @@ def main() -> None:
         },
         "images": image_records,
         "source": {
+            "pngWriteMethod": PNG_WRITE_METHOD,
             "blendFile": str(BLEND_PATH),
             "blendSha256": sha256(BLEND_PATH),
             "scriptFile": str(SCRIPT_PATH),
@@ -1241,7 +1695,7 @@ def main() -> None:
 ## CP-02 — Deterministic 3D production
 
 - Six integrated facility shells built as visual-only projections with floor grid, rear walls, inner corner, low front cutaway plinth, frames, and restrained facility accent variants.
-- Four missing placeables built on the shared 256×205 / 512×410 canvas with o000 metadata and engine-separated shadow definitions.
+- Four missing placeables built on the shared 256×205 / 512×410 canvas with direction metadata and engine-separated shadow definitions; the three player-managed racks provide `o000` and `o090` while the legacy PC station remains `fixed-o000`.
 - Nine server modules built from one graphite/steel-blue chassis language; grade is expressed through bay, vent, and status-light density.
 
 ## CP-03 — Character animation production
@@ -1265,6 +1719,25 @@ def main() -> None:
 - Facility walls were moved to logical low-edge rear boundaries and cutaway plinths to logical high-edge front boundaries before projection.
 - Placeable origin metadata now represents domain tile `(0,0)` center, and hit/depth polygons use cell boundaries `[-0.5, width-0.5] × [-0.5, height-0.5]` in the runtime basis.
 - Server thumbnails and the character sheet remain single-attachment assets without logical grid footprints and required no coordinate remap.
+
+## CP-06 — Runtime authority and UI completion correction
+
+- Bridge Bay authoring package was re-audited: all six interaction states remain `runtime_supported=false`, and the package remains `runtime_registered=false` / `production_approved=false`.
+- Runtime preload and Office rendering now use only the approved empty-seat `static + chair-in` layers for o000/o090; unsupported state textures remain preserved on disk but are not registered or rendered.
+- Assigned researchers use the independent R01 Staff C work animation with named first-pass attachments `o000=(-2,+13,right)` and `o090=(+2,+13,left)` in `static → actor → chair-in` order.
+- Facility, furniture, rack, server, and character management cards resolve accepted Bridge, standalone, or R01 representations through one layered preview contract.
+
+## CP-07 — Rack-front readability correction
+
+- The expansion rack's opaque front slab was replaced by a shallow raised rear service bridge, preserving the blue service identity without covering either server fascia.
+- The high-density rack's opaque front slab was replaced by a raised slim louvered side cooling spine, leaving all three dense server fascias readable in both rack orientations.
+- Build-time geometry validation projects evaluated world bounds through the common camera and rejects any closer service or cooling auxiliary whose screen hull overlaps a readable rack front.
+
+## CP-08 — Player-managed rack orientation completion
+
+- Basic, expansion, and high-density racks now render distinct rigid `o000` and `o090` views from the same procedural geometry.
+- Every direction records its own origin, footprint hit polygon, depth anchor, visible alpha bounds, shadow, and 1x/2x representation.
+- Runtime texture keys carry the direction and build validation requires complete pairs plus readable expansion/high-density fronts in both views.
 
 ## First-pass design assumptions for later review
 

@@ -21,8 +21,8 @@ describe('generated visual-production manifest', () => {
     const oneX = createVisualProductionPreloadPlan(parsed, '1x');
     const twoX = createVisualProductionPreloadPlan(parsed, '2x');
 
-    expect(oneX.images).toHaveLength(19);
-    expect(twoX.images).toHaveLength(19);
+    expect(oneX.images).toHaveLength(15);
+    expect(twoX.images).toHaveLength(15);
     expect(oneX.spriteSheets).toHaveLength(1);
     expect(twoX.spriteSheets[0]).toMatchObject({
       frameWidth: 256,
@@ -51,33 +51,97 @@ describe('generated visual-production manifest', () => {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
       placeables: Array<{
         footprint: [number, number];
-        origin1x: [number, number];
-        hitPolygon1x: Array<[number, number]>;
-        depthAnchor1x: [number, number];
+        rotationPolicy: 'furniture-orientations' | 'fixed-o000';
+        orientations: Array<{
+          orientation: 'o000' | 'o090';
+          origin1x: [number, number];
+          hitPolygon1x: Array<[number, number]>;
+          depthAnchor1x: [number, number];
+          visibleBoundsPixels1x: { x: number; y: number; width: number; height: number };
+        }>;
       }>;
     };
 
     for (const placeable of manifest.placeables) {
-      const [width, height] = placeable.footprint;
-      const [originX, originY] = placeable.origin1x;
-      const logicalCorners: Array<[number, number]> = [
-        [-0.5, -0.5],
-        [width - 0.5, -0.5],
-        [width - 0.5, height - 0.5],
-        [-0.5, height - 0.5],
-      ];
-      const expected = logicalCorners.map(([x, y]) => [
-        originX + x * 32 - y * 32,
-        originY + x * 16 + y * 16,
-      ]);
+      expect(placeable.orientations.map((entry) => entry.orientation)).toEqual(
+        placeable.rotationPolicy === 'furniture-orientations' ? ['o000', 'o090'] : ['o000'],
+      );
+      for (const orientation of placeable.orientations) {
+        const [canonicalWidth, canonicalHeight] = placeable.footprint;
+        const [width, height] = orientation.orientation === 'o000'
+          ? [canonicalWidth, canonicalHeight]
+          : [canonicalHeight, canonicalWidth];
+        const [originX, originY] = orientation.origin1x;
+        const logicalCorners: Array<[number, number]> = [
+          [-0.5, -0.5],
+          [width - 0.5, -0.5],
+          [width - 0.5, height - 0.5],
+          [-0.5, height - 0.5],
+        ];
+        const expected = logicalCorners.map(([x, y]) => [
+          originX + x * 32 - y * 32,
+          originY + x * 16 + y * 16,
+        ]);
 
-      expect(placeable.hitPolygon1x).toHaveLength(4);
-      placeable.hitPolygon1x.forEach((point, index) => {
-        expect(point[0]).toBeCloseTo(expected[index][0], 3);
-        expect(point[1]).toBeCloseTo(expected[index][1], 3);
-      });
-      expect(placeable.depthAnchor1x[0]).toBeCloseTo(expected[2][0], 3);
-      expect(placeable.depthAnchor1x[1]).toBeCloseTo(expected[2][1], 3);
+        expect(orientation.hitPolygon1x).toHaveLength(4);
+        orientation.hitPolygon1x.forEach((point, index) => {
+          expect(point[0]).toBeCloseTo(expected[index]![0], 3);
+          expect(point[1]).toBeCloseTo(expected[index]![1], 3);
+        });
+        expect(orientation.depthAnchor1x[0]).toBeCloseTo(expected[2]![0], 3);
+        expect(orientation.depthAnchor1x[1]).toBeCloseTo(expected[2]![1], 3);
+        expect(orientation.visibleBoundsPixels1x.width).toBeGreaterThan(0);
+        expect(orientation.visibleBoundsPixels1x.height).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it('keeps rack service and cooling modules clear of the readable cabinet fronts', () => {
+    const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
+      checks: { rackFrontFacesUnobstructed?: boolean };
+      rackFrontReadability?: Record<string, Record<'o000' | 'o090', {
+          projectionMethod: string;
+          frontFaceCount: number;
+          auxiliaryCount: number;
+          blockingAuxiliaryNames: string[];
+          frontFacesUnobstructed: boolean;
+        }>>;
+    };
+
+    expect(validation.checks.rackFrontFacesUnobstructed).toBe(true);
+    expect(Object.keys(validation.rackFrontReadability ?? {})).toEqual([
+      'expansion-rack',
+      'high-density-rack',
+    ]);
+    for (const byOrientation of Object.values(validation.rackFrontReadability ?? {})) {
+      expect(Object.keys(byOrientation)).toEqual(['o000', 'o090']);
+      for (const record of Object.values(byOrientation)) {
+        expect(record.projectionMethod).toBe('evaluated-world-bounds-through-common-camera');
+        expect(record.frontFaceCount).toBeGreaterThan(0);
+        expect(record.auxiliaryCount).toBeGreaterThan(0);
+        expect(record.blockingAuxiliaryNames).toEqual([]);
+        expect(record.frontFacesUnobstructed).toBe(true);
+      }
+    }
+  });
+
+  it('records deterministic world-space assembly for the shared character mesh', () => {
+    const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
+      character?: { assemblyMethod?: string };
+    };
+
+    expect(validation.character?.assemblyMethod).toBe(
+      'deterministic-quantized-topology-concatenation-v2',
+    );
+  });
+
+  it('records staged PNG writes for repeatable Windows regeneration', () => {
+    const validation = JSON.parse(readFileSync(validationPath, 'utf8')) as {
+      source?: { pngWriteMethod?: string };
+    };
+
+    expect(validation.source?.pngWriteMethod).toBe(
+      'temporary-render-and-staged-replace-v1',
+    );
   });
 });

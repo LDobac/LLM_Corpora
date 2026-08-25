@@ -3,7 +3,7 @@ import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 export const VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY = 'visual-production-package';
 export const VISUAL_PRODUCTION_MANIFEST_URL = '/assets/runtime/visual-production/r01/visual-production-r01.manifest.json';
 export const VISUAL_PRODUCTION_MANIFEST_CACHE_KEY = 'visual-production::r01::manifest';
-export const VISUAL_PRODUCTION_MANIFEST_SHA256 = '8F5077AA365EF9B82A0B3E1F1E39C5A260C0D4D1CA9F7957DD0E37573B154CC6';
+export const VISUAL_PRODUCTION_MANIFEST_SHA256 = 'E0F2317D8E00808C2C9D95A2ED6D0154BA9239A1CF9D1BAFAC35CC12C8BA2358';
 export const CANONICAL_VISUAL_AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 
 export const REQUIRED_FACILITY_VISUAL_KEYS = [
@@ -42,9 +42,13 @@ export const REQUIRED_SERVER_VISUAL_KEYS = [
 
 export const CHARACTER_ANIMATION_DIRECTIONS = ['front', 'right', 'back', 'left'] as const;
 export const CHARACTER_ANIMATION_STATES = ['idle', 'walk', 'sit-idle', 'work'] as const;
+export const PLACEABLE_ORIENTATIONS = ['o000', 'o090'] as const;
+export const PLACEABLE_ROTATION_POLICIES = ['furniture-orientations', 'fixed-o000'] as const;
 
 export type CharacterAnimationDirection = typeof CHARACTER_ANIMATION_DIRECTIONS[number];
 export type CharacterAnimationState = typeof CHARACTER_ANIMATION_STATES[number];
+export type PlaceableOrientation = typeof PLACEABLE_ORIENTATIONS[number];
+export type PlaceableRotationPolicy = typeof PLACEABLE_ROTATION_POLICIES[number];
 export type PointTuple = readonly [number, number];
 
 export interface VisualProductionRepresentation {
@@ -79,10 +83,21 @@ export interface PlaceableManifestEntry {
   readonly visualKey: string;
   readonly stableAssetId: string;
   readonly footprint: readonly [number, number];
-  readonly orientation: 'o000';
+  readonly rotationPolicy: PlaceableRotationPolicy;
+  readonly orientations: readonly PlaceableOrientationManifestEntry[];
+}
+
+export interface PlaceableOrientationManifestEntry {
+  readonly orientation: PlaceableOrientation;
   readonly origin1x: PointTuple;
   readonly hitPolygon1x: readonly PointTuple[];
   readonly depthAnchor1x: PointTuple;
+  readonly visibleBoundsPixels1x: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
   readonly shadow: PlaceableShadowManifest;
   readonly representations: readonly VisualProductionRepresentation[];
 }
@@ -176,32 +191,19 @@ const EXPECTED_PLACEABLE_FOOTPRINTS: Readonly<Record<typeof REQUIRED_PLACEABLE_V
   'personal-pc-station': [2, 2],
 };
 
-/**
- * Alpha-bounds center X and exclusive bottom Y measured from the immutable,
- * hash-pinned 1x production textures. The manifest does not expose bounds.
- */
-export const PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X: Readonly<Record<
+const EXPECTED_PLACEABLE_ROTATION_POLICIES: Readonly<Record<
   typeof REQUIRED_PLACEABLE_VISUAL_KEYS[number],
-  readonly [number, number]
->> = Object.freeze({
-  'basic-rack': [128, 158],
-  'expansion-rack': [129.5, 156],
-  'high-density-rack': [129, 159],
-  'personal-pc-station': [126.5, 157],
-});
-
-export function resolvePlaceableGroundAttachmentSupport1x(visualKey: string): readonly [number, number] {
-  if (!Object.hasOwn(PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X, visualKey)) {
-    throw new Error(`Missing ground attachment support for placeable '${visualKey}'.`);
-  }
-  return PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X[
-    visualKey as keyof typeof PLACEABLE_GROUND_ATTACHMENT_SUPPORT_1X
-  ];
-}
+  PlaceableRotationPolicy
+>> = {
+  'basic-rack': 'furniture-orientations',
+  'expansion-rack': 'furniture-orientations',
+  'high-density-rack': 'furniture-orientations',
+  'personal-pc-station': 'fixed-o000',
+};
 
 const SHA256 = /^[A-F0-9]{64}$/;
 const STABLE_ASSET_ID = /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+$/;
-const TEXTURE_KEY = /^llm\.visual::[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+::visual-production-r01::(?:1x|2x)$/;
+const TEXTURE_KEY = /^llm\.visual::[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+::visual-production-r01::(?:(?:o000|o090)::)?(?:1x|2x)$/;
 const PUBLIC_URL = /^\/assets\/runtime\/visual-production\/r01\/[a-z0-9/_\.-]+\.png$/;
 
 export function parseVisualProductionPackage(value: unknown): VisualProductionPackage {
@@ -254,9 +256,15 @@ export function createVisualProductionPreloadPlan(
   resolution: RuntimeAssetResolution,
 ): VisualProductionPreloadPlan {
   const images = [
-    ...PRELOADED_PLACEABLE_VISUAL_KEYS.map((visualKey) => runtimePackage.placeablesByVisualKey[visualKey]),
-    ...Object.values(runtimePackage.serverAssetsByVisualKey),
-  ].map((asset) => preloadAsset(resolveRepresentation(asset.representations, resolution)));
+    ...PRELOADED_PLACEABLE_VISUAL_KEYS.flatMap((visualKey) => (
+      runtimePackage.placeablesByVisualKey[visualKey]!.orientations.map((orientation) => (
+        preloadAsset(resolveRepresentation(orientation.representations, resolution))
+      ))
+    )),
+    ...Object.values(runtimePackage.serverAssetsByVisualKey).map((asset) => (
+      preloadAsset(resolveRepresentation(asset.representations, resolution))
+    )),
+  ];
   const characterRepresentation = resolveRepresentation(runtimePackage.character.representations, resolution);
   const frameScale = characterRepresentation.pixelScale;
   const spriteSheets = [{
@@ -285,8 +293,21 @@ export function resolveFacilityShellProjection(runtimePackage: VisualProductionP
   return resolveProjection(runtimePackage.facilityShellsByVisualKey, visualKey, resolution, 'facility shell');
 }
 
-export function resolvePlaceableProjection(runtimePackage: VisualProductionPackage, visualKey: string, resolution: RuntimeAssetResolution) {
-  return resolveProjection(runtimePackage.placeablesByVisualKey, visualKey, resolution, 'placeable');
+export function resolvePlaceableProjection(
+  runtimePackage: VisualProductionPackage,
+  visualKey: string,
+  orientation: PlaceableOrientation,
+  resolution: RuntimeAssetResolution,
+) {
+  const asset = runtimePackage.placeablesByVisualKey[visualKey];
+  if (asset === undefined) throw new Error(`No visual-production placeable for '${visualKey}'.`);
+  const effectiveOrientation = asset.rotationPolicy === 'fixed-o000' ? 'o000' : orientation;
+  const orientationEntry = asset.orientations.find((candidate) => candidate.orientation === effectiveOrientation);
+  if (orientationEntry === undefined) {
+    throw new Error(`Visual-production placeable '${visualKey}' is missing ${effectiveOrientation}.`);
+  }
+  const representation = resolveRepresentation(orientationEntry.representations, resolution);
+  return { asset, orientation: orientationEntry, representation, displayScale: 1 / representation.pixelScale };
 }
 
 export function resolveServerAssetProjection(runtimePackage: VisualProductionPackage, visualKey: string, resolution: RuntimeAssetResolution) {
@@ -346,31 +367,92 @@ function parsePlaceable(
   publicUrls: Set<string>,
 ): PlaceableManifestEntry {
   const record = object(value, `placeable '${expectedVisualKey}'`);
-  exactKeys(record, ['visualKey', 'stableAssetId', 'footprint', 'orientation', 'origin1x', 'hitPolygon1x', 'depthAnchor1x', 'shadow', 'representations'], `placeable '${expectedVisualKey}'`);
+  exactKeys(record, ['visualKey', 'stableAssetId', 'footprint', 'rotationPolicy', 'orientations'], `placeable '${expectedVisualKey}'`);
   literal(record.visualKey, expectedVisualKey, 'placeable visualKey');
-  literal(record.orientation, 'o000', 'placeable orientation');
   const stableAssetId = parseStableAssetId(record.stableAssetId, 'placeable stableAssetId');
   const footprint = positiveIntegerTuple(record.footprint, 'placeable footprint');
   if (!sameTuple(footprint, EXPECTED_PLACEABLE_FOOTPRINTS[expectedVisualKey])) throw new Error(`Placeable '${expectedVisualKey}' footprint does not match game content.`);
-  const origin1x = point(record.origin1x, 'placeable origin1x');
-  const hitPolygon1x = points(record.hitPolygon1x, 3, 'placeable hitPolygon1x');
-  const depthAnchor1x = point(record.depthAnchor1x, 'placeable depthAnchor1x');
-  const shadow = parseShadow(record.shadow);
-  const representations = parseRepresentations(record.representations, stableAssetId, textureKeys, publicUrls);
-  const canvas1x = requireOneXDimensions(representations);
-  if (!sameTuple(canvas1x, [256, 205])) throw new Error(`Placeable '${expectedVisualKey}' must use the 256x205 1x canvas.`);
-  assertPointInsideCanvas(origin1x, canvas1x, 'placeable origin1x');
-  assertPointInsideCanvas(depthAnchor1x, canvas1x, 'placeable depthAnchor1x');
-  for (const pointValue of hitPolygon1x) assertPointInsideCanvas(pointValue, canvas1x, 'placeable hitPolygon1x');
-  assertPointInsideCanvas(shadow.centerPixels1x, canvas1x, 'placeable shadow centerPixels1x');
+  const rotationPolicy = oneOf(record.rotationPolicy, PLACEABLE_ROTATION_POLICIES, 'placeable rotationPolicy');
+  if (rotationPolicy !== EXPECTED_PLACEABLE_ROTATION_POLICIES[expectedVisualKey]) {
+    throw new Error(`Placeable '${expectedVisualKey}' rotation policy does not match its runtime role.`);
+  }
+  const expectedOrientations = rotationPolicy === 'furniture-orientations' ? PLACEABLE_ORIENTATIONS : ['o000'] as const;
+  const orientationValues = array(record.orientations, `placeable '${expectedVisualKey}' orientations`);
+  if (orientationValues.length !== expectedOrientations.length) {
+    throw new Error(`Placeable '${expectedVisualKey}' must provide ${expectedOrientations.join(' and ')} orientations.`);
+  }
+  const rawByOrientation = new Map<string, unknown>();
+  for (const [index, entry] of orientationValues.entries()) {
+    const orientation = nonEmptyString(
+      object(entry, `placeable '${expectedVisualKey}' orientations[${index}]`).orientation,
+      `placeable '${expectedVisualKey}' orientations[${index}].orientation`,
+    );
+    if (rawByOrientation.has(orientation)) throw new Error(`Duplicate placeable orientation '${orientation}'.`);
+    rawByOrientation.set(orientation, entry);
+  }
+  for (const orientation of rawByOrientation.keys()) {
+    if (!expectedOrientations.includes(orientation as 'o000')) {
+      throw new Error(`Placeable '${expectedVisualKey}' has unsupported orientation '${orientation}'.`);
+    }
+  }
+  const orientations = expectedOrientations.map((orientation) => {
+    const orientationValue = rawByOrientation.get(orientation);
+    if (orientationValue === undefined) throw new Error(`Placeable '${expectedVisualKey}' is missing ${orientation}.`);
+    return parsePlaceableOrientation(
+      orientationValue,
+      expectedVisualKey,
+      stableAssetId,
+      orientation,
+      textureKeys,
+      publicUrls,
+    );
+  });
   return {
     visualKey: expectedVisualKey,
     stableAssetId,
     footprint,
-    orientation: 'o000',
+    rotationPolicy,
+    orientations,
+  };
+}
+
+function parsePlaceableOrientation(
+  value: unknown,
+  visualKey: typeof REQUIRED_PLACEABLE_VISUAL_KEYS[number],
+  stableAssetId: string,
+  expectedOrientation: PlaceableOrientation,
+  textureKeys: Set<string>,
+  publicUrls: Set<string>,
+): PlaceableOrientationManifestEntry {
+  const label = `placeable '${visualKey}' ${expectedOrientation}`;
+  const record = object(value, label);
+  exactKeys(record, ['orientation', 'origin1x', 'hitPolygon1x', 'depthAnchor1x', 'visibleBoundsPixels1x', 'shadow', 'representations'], label);
+  literal(record.orientation, expectedOrientation, `${label} orientation`);
+  const origin1x = point(record.origin1x, `${label} origin1x`);
+  const hitPolygon1x = points(record.hitPolygon1x, 3, `${label} hitPolygon1x`);
+  const depthAnchor1x = point(record.depthAnchor1x, `${label} depthAnchor1x`);
+  const visibleBoundsPixels1x = parseVisibleBounds(record.visibleBoundsPixels1x, `${label} visibleBoundsPixels1x`);
+  const shadow = parseShadow(record.shadow);
+  const representations = parseRepresentations(
+    record.representations,
+    stableAssetId,
+    textureKeys,
+    publicUrls,
+    expectedOrientation,
+  );
+  const canvas1x = requireOneXDimensions(representations);
+  if (!sameTuple(canvas1x, [256, 205])) throw new Error(`${label} must use the 256x205 1x canvas.`);
+  assertPointInsideCanvas(origin1x, canvas1x, `${label} origin1x`);
+  assertPointInsideCanvas(depthAnchor1x, canvas1x, `${label} depthAnchor1x`);
+  for (const pointValue of hitPolygon1x) assertPointInsideCanvas(pointValue, canvas1x, `${label} hitPolygon1x`);
+  assertPointInsideCanvas(shadow.centerPixels1x, canvas1x, `${label} shadow centerPixels1x`);
+  assertVisibleBoundsInsideCanvas(visibleBoundsPixels1x, canvas1x, label);
+  return {
+    orientation: expectedOrientation,
     origin1x,
     hitPolygon1x,
     depthAnchor1x,
+    visibleBoundsPixels1x,
     shadow,
     representations,
   };
@@ -473,7 +555,13 @@ function parseAnimations(value: unknown, frameCapacity: number): readonly Charac
   return [...byKey.values()];
 }
 
-function parseRepresentations(value: unknown, stableId: string, textureKeys: Set<string>, publicUrls: Set<string>): readonly VisualProductionRepresentation[] {
+function parseRepresentations(
+  value: unknown,
+  stableId: string,
+  textureKeys: Set<string>,
+  publicUrls: Set<string>,
+  orientation?: PlaceableOrientation,
+): readonly VisualProductionRepresentation[] {
   const values = array(value, `${stableId}.representations`);
   if (values.length !== 2) throw new Error(`${stableId} must provide exactly 1x and 2x representations.`);
   const representations = values.map((entry, index) => {
@@ -485,7 +573,8 @@ function parseRepresentations(value: unknown, stableId: string, textureKeys: Set
     if (pixelScale !== expectedScale) throw new Error(`${stableId} ${resolution} pixelScale must be ${expectedScale}.`);
     const textureKey = nonEmptyString(record.textureKey, 'representation.textureKey');
     if (textureKeys.has(textureKey)) throw new Error(`Runtime texture key collision '${textureKey}'.`);
-    if (!TEXTURE_KEY.test(textureKey) || textureKey !== `llm.visual::${stableId}::visual-production-r01::${resolution}`) throw new Error(`Invalid visual-production texture key '${textureKey}'.`);
+    const expectedTextureKey = `llm.visual::${stableId}::visual-production-r01::${orientation === undefined ? '' : `${orientation}::`}${resolution}`;
+    if (!TEXTURE_KEY.test(textureKey) || textureKey !== expectedTextureKey) throw new Error(`Invalid visual-production texture key '${textureKey}'.`);
     textureKeys.add(textureKey);
     const publicUrl = nonEmptyString(record.publicUrl, 'representation.publicUrl');
     if (!PUBLIC_URL.test(publicUrl) || publicUrl.includes('..') || publicUrl.includes('master')) throw new Error(`Invalid runtime public URL '${publicUrl}'.`);
@@ -548,6 +637,31 @@ function requireOneXDimensions(representations: readonly VisualProductionReprese
   const representation = representations.find((candidate) => candidate.resolution === '1x');
   if (representation === undefined) throw new Error('Missing 1x visual-production representation.');
   return representation.dimensions;
+}
+
+function parseVisibleBounds(value: unknown, label: string): PlaceableOrientationManifestEntry['visibleBoundsPixels1x'] {
+  const record = object(value, label);
+  exactKeys(record, ['x', 'y', 'width', 'height'], label);
+  const bounds = {
+    x: finiteNumber(record.x, `${label}.x`),
+    y: finiteNumber(record.y, `${label}.y`),
+    width: finiteNumber(record.width, `${label}.width`),
+    height: finiteNumber(record.height, `${label}.height`),
+  };
+  if (bounds.x < 0 || bounds.y < 0 || bounds.width <= 0 || bounds.height <= 0) {
+    throw new Error(`${label} must be a positive rectangle inside its canvas.`);
+  }
+  return bounds;
+}
+
+function assertVisibleBoundsInsideCanvas(
+  bounds: PlaceableOrientationManifestEntry['visibleBoundsPixels1x'],
+  canvas: readonly [number, number],
+  label: string,
+): void {
+  if (bounds.x + bounds.width > canvas[0] || bounds.y + bounds.height > canvas[1]) {
+    throw new Error(`${label} visible bounds must stay inside the ${canvas[0]}x${canvas[1]} canvas.`);
+  }
 }
 
 function assertPointInsideCanvas(pointValue: PointTuple, canvas: readonly [number, number], label: string): void {

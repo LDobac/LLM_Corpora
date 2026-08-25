@@ -258,70 +258,156 @@
         2,
         1
       ],
-      "orientation": "o000",
-      "origin1x": [
-        111.999985,
-        129.772707
-      ],
-      "hitPolygon1x": [
-        [
-          111.999985,
-          113.772704
-        ],
-        [
-          175.999985,
-          145.772704
-        ],
-        [
-          143.999985,
-          161.772704
-        ],
-        [
-          79.999977,
-          129.772707
-        ]
-      ],
-      "depthAnchor1x": [
-        143.999985,
-        161.772704
-      ],
-      "shadow": {
-        "enabled": true,
-        "centerPixels1x": [
-          128.999981,
-          163.772704
-        ],
-        "radiusPixels1x": [
-          48.000004,
-          5.28
-        ],
-        "softRadiusPixels1x": 3.0,
-        "alpha": 0.19,
-        "color": "#0B1722",
-        "ringCount": 8,
-        "bakedIntoBody": false
-      },
-      "representations": [
+      "rotationPolicy": "furniture-orientations",
+      "orientations": [
         {
-          "resolution": "1x",
-          "pixelScale": 1,
-          "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::1x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_1x.png",
-          "sha256": "C59AA3DA246A5CA8867CFEDD59822F02EEEBA32DB9F426A5D55825D112816D5E",
-          "dimensions": [
-            256,
-            205
+          "orientation": "o000",
+          "origin1x": [
+            111.999985,
+            129.772707
+          ],
+          "hitPolygon1x": [
+            [
+              111.999985,
+              113.772704
+            ],
+            [
+              175.999985,
+              145.772704
+            ],
+            [
+              143.999985,
+              161.772704
+            ],
+            [
+              79.999977,
+              129.772707
+            ]
+          ],
+          "depthAnchor1x": [
+            143.999985,
+            161.772704
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 87,
+            "y": 44,
+            "width": 82,
+            "height": 114
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              128.999981,
+              163.772704
+            ],
+            "radiusPixels1x": [
+              48.000004,
+              5.28
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::o000::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_1x.png",
+              "sha256": "C59AA3DA246A5CA8867CFEDD59822F02EEEBA32DB9F426A5D55825D112816D5E",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::o000::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_2x.png",
+              "sha256": "FED46224543B7CB7FF479DA2BD9B48500622E32BD71A511CA3050B4402CEFCEA",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         },
         {
-          "resolution": "2x",
-          "pixelScale": 2,
-          "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::2x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_2x.png",
-          "sha256": "FED46224543B7CB7FF479DA2BD9B48500622E32BD71A511CA3050B4402CEFCEA",
-          "dimensions": [
-            512,
-            410
+          "orientation": "o090",
+          "origin1x": [
+            144.000046,
+            129.772689
+          ],
+          "hitPolygon1x": [
+            [
+              144.000046,
+              113.772692
+            ],
+            [
+              176.000046,
+              129.772689
+            ],
+            [
+              112.000046,
+              161.772692
+            ],
+            [
+              80.000053,
+              145.772698
+            ]
+          ],
+          "depthAnchor1x": [
+            112.000046,
+            161.772692
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 87,
+            "y": 44,
+            "width": 82,
+            "height": 114
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              129.000049,
+              163.772692
+            ],
+            "radiusPixels1x": [
+              47.999997,
+              5.28
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::o090::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_o090_1x.png",
+              "sha256": "776C4721896FA86381A1BA41CAF695F8FB782396028EF2EC8E79216E535F46A7",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/basic-rack::visual-production-r01::o090::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/basic-rack_o090_2x.png",
+              "sha256": "3B9078DCE7B5AD80A1291084521A536D81767ADBC0C8A0AD35B365A02493A9AA",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         }
       ]
@@ -333,70 +419,156 @@
         2,
         2
       ],
-      "orientation": "o000",
-      "origin1x": [
-        128.0,
-        121.772703
-      ],
-      "hitPolygon1x": [
-        [
-          128.0,
-          105.772706
-        ],
-        [
-          192.0,
-          137.772706
-        ],
-        [
-          128.0,
-          169.772703
-        ],
-        [
-          64.0,
-          137.772706
-        ]
-      ],
-      "depthAnchor1x": [
-        128.0,
-        169.772703
-      ],
-      "shadow": {
-        "enabled": true,
-        "centerPixels1x": [
-          129.0,
-          171.772703
-        ],
-        "radiusPixels1x": [
-          64.0,
-          7.04
-        ],
-        "softRadiusPixels1x": 3.0,
-        "alpha": 0.19,
-        "color": "#0B1722",
-        "ringCount": 8,
-        "bakedIntoBody": false
-      },
-      "representations": [
+      "rotationPolicy": "furniture-orientations",
+      "orientations": [
         {
-          "resolution": "1x",
-          "pixelScale": 1,
-          "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::1x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_1x.png",
-          "sha256": "1B0EE9FFE9CDF8CA6F78C9DD1672A13F183DA0BC477CDCB1E9E2F1184B90F330",
-          "dimensions": [
-            256,
-            205
+          "orientation": "o000",
+          "origin1x": [
+            128.0,
+            121.772703
+          ],
+          "hitPolygon1x": [
+            [
+              128.0,
+              105.772706
+            ],
+            [
+              192.0,
+              137.772706
+            ],
+            [
+              128.0,
+              169.772703
+            ],
+            [
+              64.0,
+              137.772706
+            ]
+          ],
+          "depthAnchor1x": [
+            128.0,
+            169.772703
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 92,
+            "y": 26,
+            "width": 92,
+            "height": 130
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              129.0,
+              171.772703
+            ],
+            "radiusPixels1x": [
+              64.0,
+              7.04
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::o000::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_1x.png",
+              "sha256": "AA7EA670BF8F66D6771BC92DC76C101CCD294CCEE370A0D3DEA58BA260632289",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::o000::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_2x.png",
+              "sha256": "97EB8E557415F9EBDFA549ED3F42269EA75EA4082A075996423133FA8C4CF4CA",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         },
         {
-          "resolution": "2x",
-          "pixelScale": 2,
-          "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::2x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_2x.png",
-          "sha256": "9144391A3A8A770CF4B2B94D7B46C5FE96DF376B9F9DFAF10D1E8508B08DAAFB",
-          "dimensions": [
-            512,
-            410
+          "orientation": "o090",
+          "origin1x": [
+            128.0,
+            121.772703
+          ],
+          "hitPolygon1x": [
+            [
+              128.0,
+              105.772706
+            ],
+            [
+              192.0,
+              137.772706
+            ],
+            [
+              128.0,
+              169.772703
+            ],
+            [
+              64.0,
+              137.772706
+            ]
+          ],
+          "depthAnchor1x": [
+            128.0,
+            169.772703
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 72,
+            "y": 26,
+            "width": 92,
+            "height": 130
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              129.0,
+              171.772703
+            ],
+            "radiusPixels1x": [
+              64.0,
+              7.04
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::o090::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_o090_1x.png",
+              "sha256": "026C09449490F796BCFFB363F212D85197AAA18453109CC67C30BE276559E29B",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/expansion-rack::visual-production-r01::o090::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/expansion-rack_o090_2x.png",
+              "sha256": "5A42420572B31A5058B23A624685A2A464AB442304962A9410CB762BA5305B2B",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         }
       ]
@@ -408,70 +580,156 @@
         2,
         2
       ],
-      "orientation": "o000",
-      "origin1x": [
-        128.0,
-        121.772703
-      ],
-      "hitPolygon1x": [
-        [
-          128.0,
-          105.772706
-        ],
-        [
-          192.0,
-          137.772706
-        ],
-        [
-          128.0,
-          169.772703
-        ],
-        [
-          64.0,
-          137.772706
-        ]
-      ],
-      "depthAnchor1x": [
-        128.0,
-        169.772703
-      ],
-      "shadow": {
-        "enabled": true,
-        "centerPixels1x": [
-          129.0,
-          171.772703
-        ],
-        "radiusPixels1x": [
-          64.0,
-          7.04
-        ],
-        "softRadiusPixels1x": 3.0,
-        "alpha": 0.19,
-        "color": "#0B1722",
-        "ringCount": 8,
-        "bakedIntoBody": false
-      },
-      "representations": [
+      "rotationPolicy": "furniture-orientations",
+      "orientations": [
         {
-          "resolution": "1x",
-          "pixelScale": 1,
-          "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::1x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_1x.png",
-          "sha256": "CC07CE2D3F9CA3B0B1BA62266075D9FCF7864A90B7F15AAD53AE09F40BBDC5A7",
-          "dimensions": [
-            256,
-            205
+          "orientation": "o000",
+          "origin1x": [
+            128.0,
+            121.772703
+          ],
+          "hitPolygon1x": [
+            [
+              128.0,
+              105.772706
+            ],
+            [
+              192.0,
+              137.772706
+            ],
+            [
+              128.0,
+              169.772703
+            ],
+            [
+              64.0,
+              137.772706
+            ]
+          ],
+          "depthAnchor1x": [
+            128.0,
+            169.772703
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 93,
+            "y": 28,
+            "width": 90,
+            "height": 127
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              129.0,
+              171.772703
+            ],
+            "radiusPixels1x": [
+              64.0,
+              7.04
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::o000::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_1x.png",
+              "sha256": "056BC226423555E9886D8E45830A9A5A83AC13AE7E7DF169CFD8605DEEE147D2",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::o000::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_2x.png",
+              "sha256": "4C01B8F24D6F287FC4104AE0573C4D1EB3C0B02C289F138E86B305D6C0C80734",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         },
         {
-          "resolution": "2x",
-          "pixelScale": 2,
-          "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::2x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_2x.png",
-          "sha256": "2BBA52BE8B55F9D678BDE6CB8965F0743EEB943E8E2C88365B88339331EDBFE8",
-          "dimensions": [
-            512,
-            410
+          "orientation": "o090",
+          "origin1x": [
+            128.0,
+            121.772703
+          ],
+          "hitPolygon1x": [
+            [
+              128.0,
+              105.772706
+            ],
+            [
+              192.0,
+              137.772706
+            ],
+            [
+              128.0,
+              169.772703
+            ],
+            [
+              64.0,
+              137.772706
+            ]
+          ],
+          "depthAnchor1x": [
+            128.0,
+            169.772703
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 74,
+            "y": 18,
+            "width": 89,
+            "height": 137
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              129.0,
+              171.772703
+            ],
+            "radiusPixels1x": [
+              64.0,
+              7.04
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::o090::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_o090_1x.png",
+              "sha256": "6406332E4CB0DB226087BEBCF54957A86749544D924D95F788567D9A83958C20",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/high-density-rack::visual-production-r01::o090::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/high-density-rack_o090_2x.png",
+              "sha256": "5C84BB099DFAE80DE4AF578EA16BAB8881F408338199559C8B80A28C5C49D84A",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         }
       ]
@@ -483,70 +741,81 @@
         2,
         2
       ],
-      "orientation": "o000",
-      "origin1x": [
-        128.0,
-        121.772703
-      ],
-      "hitPolygon1x": [
-        [
-          128.0,
-          105.772706
-        ],
-        [
-          192.0,
-          137.772706
-        ],
-        [
-          128.0,
-          169.772703
-        ],
-        [
-          64.0,
-          137.772706
-        ]
-      ],
-      "depthAnchor1x": [
-        128.0,
-        169.772703
-      ],
-      "shadow": {
-        "enabled": true,
-        "centerPixels1x": [
-          129.0,
-          171.772703
-        ],
-        "radiusPixels1x": [
-          64.0,
-          7.04
-        ],
-        "softRadiusPixels1x": 3.0,
-        "alpha": 0.19,
-        "color": "#0B1722",
-        "ringCount": 8,
-        "bakedIntoBody": false
-      },
-      "representations": [
+      "rotationPolicy": "fixed-o000",
+      "orientations": [
         {
-          "resolution": "1x",
-          "pixelScale": 1,
-          "textureKey": "llm.visual::equipment/personal-pc-station::visual-production-r01::1x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/personal-pc-station_1x.png",
-          "sha256": "C692E4402A8D8F2A156A542AADD7723CD11AAF3B72CE611725B8CCCC7C883140",
-          "dimensions": [
-            256,
-            205
-          ]
-        },
-        {
-          "resolution": "2x",
-          "pixelScale": 2,
-          "textureKey": "llm.visual::equipment/personal-pc-station::visual-production-r01::2x",
-          "publicUrl": "/assets/runtime/visual-production/r01/equipment/personal-pc-station_2x.png",
-          "sha256": "5B83BB4598E872CCC9B87586E6CCBDB3C3B82A285797C7829A66EA491D3CBEDF",
-          "dimensions": [
-            512,
-            410
+          "orientation": "o000",
+          "origin1x": [
+            128.0,
+            121.772703
+          ],
+          "hitPolygon1x": [
+            [
+              128.0,
+              105.772706
+            ],
+            [
+              192.0,
+              137.772706
+            ],
+            [
+              128.0,
+              169.772703
+            ],
+            [
+              64.0,
+              137.772706
+            ]
+          ],
+          "depthAnchor1x": [
+            128.0,
+            169.772703
+          ],
+          "visibleBoundsPixels1x": {
+            "x": 85,
+            "y": 70,
+            "width": 83,
+            "height": 87
+          },
+          "shadow": {
+            "enabled": true,
+            "centerPixels1x": [
+              129.0,
+              171.772703
+            ],
+            "radiusPixels1x": [
+              64.0,
+              7.04
+            ],
+            "softRadiusPixels1x": 3.0,
+            "alpha": 0.19,
+            "color": "#0B1722",
+            "ringCount": 8,
+            "bakedIntoBody": false
+          },
+          "representations": [
+            {
+              "resolution": "1x",
+              "pixelScale": 1,
+              "textureKey": "llm.visual::equipment/personal-pc-station::visual-production-r01::o000::1x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/personal-pc-station_1x.png",
+              "sha256": "C692E4402A8D8F2A156A542AADD7723CD11AAF3B72CE611725B8CCCC7C883140",
+              "dimensions": [
+                256,
+                205
+              ]
+            },
+            {
+              "resolution": "2x",
+              "pixelScale": 2,
+              "textureKey": "llm.visual::equipment/personal-pc-station::visual-production-r01::o000::2x",
+              "publicUrl": "/assets/runtime/visual-production/r01/equipment/personal-pc-station_2x.png",
+              "sha256": "5B83BB4598E872CCC9B87586E6CCBDB3C3B82A285797C7829A66EA491D3CBEDF",
+              "dimensions": [
+                512,
+                410
+              ]
+            }
           ]
         }
       ]
@@ -821,7 +1090,7 @@
         "pixelScale": 1,
         "textureKey": "llm.visual::character/staff-c::visual-production-r01::1x",
         "publicUrl": "/assets/runtime/visual-production/r01/character/staff-c_1x.png",
-        "sha256": "5353569AD569506666A3B6E2E9F1A6393638742E56F5F0123D3E9F04E6247FCD",
+        "sha256": "FBF6DB24857D2B3425B7A9CE95CB230D96375062470E198252A82073BF7DBCF6",
         "dimensions": [
           1536,
           1024
@@ -832,7 +1101,7 @@
         "pixelScale": 2,
         "textureKey": "llm.visual::character/staff-c::visual-production-r01::2x",
         "publicUrl": "/assets/runtime/visual-production/r01/character/staff-c_2x.png",
-        "sha256": "00EA34C1670D608D02655E67993B5165277CBFD5C448ABCD089F92B06D6BB866",
+        "sha256": "80C1AED2F6EC8B23DC93D3D90C5BBE4776C1B8F6FE40532B57401A5652AF0B95",
         "dimensions": [
           3072,
           2048

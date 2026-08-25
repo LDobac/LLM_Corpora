@@ -14,6 +14,7 @@ REPO_ROOT = SCRIPT_DIR.parents[1]
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "visual-production" / "r01"
 MANIFEST_PATH = PUBLIC_ROOT / "visual-production-r01.manifest.json"
 VALIDATION_PATH = PUBLIC_ROOT / "visual-production-r01.technical-validation.json"
+BUILD_SCRIPT_PATH = SCRIPT_DIR / "build_visual_production_r01.py"
 AUTHORITY_SHA256 = "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
 
 
@@ -30,11 +31,16 @@ def png_ihdr(path: Path) -> tuple[int, int, int]:
 
 
 def representation_paths(manifest: dict) -> list[tuple[dict, Path]]:
-    assets = manifest["facilityShells"] + manifest["placeables"] + manifest["serverAssets"] + [manifest["character"]]
+    single_orientation_assets = manifest["facilityShells"] + manifest["serverAssets"] + [manifest["character"]]
     return [
         (representation, REPO_ROOT / "public" / representation["publicUrl"].lstrip("/"))
-        for asset in assets
+        for asset in single_orientation_assets
         for representation in asset["representations"]
+    ] + [
+        (representation, REPO_ROOT / "public" / representation["publicUrl"].lstrip("/"))
+        for asset in manifest["placeables"]
+        for orientation in asset["orientations"]
+        for representation in orientation["representations"]
     ]
 
 
@@ -49,7 +55,44 @@ def main() -> None:
         errors.append("manifest status")
     if manifest["authoritySha256"] != AUTHORITY_SHA256:
         errors.append("canonical authority")
-    if len(records) != 40:
+    rack_readability = prior.get("rackFrontReadability", {})
+    if set(rack_readability) != {"expansion-rack", "high-density-rack"}:
+        errors.append("rack front readability records")
+    if prior.get("checks", {}).get("rackFrontFacesUnobstructed") is not True:
+        errors.append("rack front readability check")
+    for visual_key, by_orientation in rack_readability.items():
+        if set(by_orientation) != {"o000", "o090"}:
+            errors.append(f"rack front orientation records {visual_key}")
+        for orientation, record in by_orientation.items():
+            if (
+                record.get("projectionMethod") != "evaluated-world-bounds-through-common-camera"
+                or
+                record.get("frontFaceCount", 0) <= 0
+                or record.get("auxiliaryCount", 0) <= 0
+                or record.get("blockingAuxiliaryNames") != []
+                or record.get("frontFacesUnobstructed") is not True
+            ):
+                errors.append(f"blocked rack front {visual_key} {orientation}")
+    rack_placeables = [entry for entry in manifest["placeables"] if entry["rotationPolicy"] == "furniture-orientations"]
+    if {entry["visualKey"] for entry in rack_placeables} != {"basic-rack", "expansion-rack", "high-density-rack"}:
+        errors.append("player-managed rack catalog")
+    for rack in rack_placeables:
+        if [entry["orientation"] for entry in rack["orientations"]] != ["o000", "o090"]:
+            errors.append(f"rack orientation pair {rack['visualKey']}")
+    validation_source = prior.get("source", {})
+    if validation_source.get("manifestSha256") != sha256(MANIFEST_PATH):
+        errors.append("validation manifest source hash")
+    if validation_source.get("scriptSha256") != sha256(BUILD_SCRIPT_PATH):
+        errors.append("validation build-script source hash")
+    blend_value = validation_source.get("blendFile")
+    blend_path = Path(blend_value) if isinstance(blend_value, str) else None
+    if (
+        blend_path is None
+        or not blend_path.exists()
+        or validation_source.get("blendSha256") != sha256(blend_path)
+    ):
+        errors.append("validation blend source hash")
+    if len(records) != 46:
         errors.append(f"representation count {len(records)}")
     sha_pattern = re.compile(r"^[A-F0-9]{64}$")
     by_asset: dict[str, list[dict]] = {}
@@ -64,16 +107,16 @@ def main() -> None:
             errors.append(f"dimension mismatch {path}")
         if sha256(path) != representation["sha256"] or not sha_pattern.fullmatch(representation["sha256"]):
             errors.append(f"hash mismatch {path}")
-        stable_id = representation["textureKey"].split("::")[1]
-        by_asset.setdefault(stable_id, []).append(representation)
-    for stable_id, representations in by_asset.items():
+        pair_key = "::".join(representation["textureKey"].split("::")[:-1])
+        by_asset.setdefault(pair_key, []).append(representation)
+    for pair_key, representations in by_asset.items():
         if {entry["resolution"] for entry in representations} != {"1x", "2x"}:
-            errors.append(f"resolution pair {stable_id}")
+            errors.append(f"resolution pair {pair_key}")
             continue
         one_x = next(entry for entry in representations if entry["resolution"] == "1x")
         two_x = next(entry for entry in representations if entry["resolution"] == "2x")
         if two_x["dimensions"] != [one_x["dimensions"][0] * 2, one_x["dimensions"][1] * 2]:
-            errors.append(f"2x pair dimensions {stable_id}")
+            errors.append(f"2x pair dimensions {pair_key}")
     frames = [frame for animation in manifest["character"]["animations"] for frame in animation["frames"]]
     if sorted(frames) != list(range(96)):
         errors.append("character frame mapping")
