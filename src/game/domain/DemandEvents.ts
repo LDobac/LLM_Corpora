@@ -16,19 +16,12 @@ export interface PublicDemandEventSocialPost {
   readonly appearanceProfileId: string;
 }
 
-export interface PublicDemandEventSocialPostDefinition {
-  readonly displayName: string;
-  readonly handle: string;
-  readonly bodyVariants: readonly string[];
-  readonly appearanceProfileId: string;
-}
-
 export interface PublicDemandEventDefinition {
   readonly id: string;
   readonly label: string;
   readonly durationGameHours: number;
   readonly demandMultiplier: number;
-  readonly socialPost: PublicDemandEventSocialPostDefinition;
+  readonly socialPostVariants: readonly PublicDemandEventSocialPost[];
 }
 
 export interface DemandEventCatalog {
@@ -103,29 +96,28 @@ export function createDemandEventCatalog(input: Omit<DemandEventCatalog, 'public
   if (input.publicEvents.length === 0) throw new Error('At least one public demand event is required.');
   const publicEventsById: Record<string, PublicDemandEventDefinition> = {};
   const publicEvents = input.publicEvents.map((event) => {
-    const post = event.socialPost;
-    const hasValidBodyVariants = Array.isArray(post.bodyVariants)
-      && post.bodyVariants.length > 0
-      && post.bodyVariants.every((body) => typeof body === 'string' && body.trim() !== '')
-      && new Set(post.bodyVariants.map((body) => body.trim())).size === post.bodyVariants.length;
+    const posts = event.socialPostVariants;
+    const hasValidPosts = Array.isArray(posts)
+      && posts.length > 0
+      && posts.every(isValidPublicDemandEventSocialPost);
+    const hasUniqueBodies = hasValidPosts
+      && new Set(posts.map((post) => post.body.trim())).size === posts.length;
+    const hasUniquePosts = hasValidPosts
+      && new Set(posts.map(getSocialPostIdentity)).size === posts.length;
     if (event.id.trim() === ''
       || publicEventsById[event.id] !== undefined
       || event.label.trim() === ''
       || !isPositiveInteger(event.durationGameHours)
       || !isPositiveFinite(event.demandMultiplier)
       || event.demandMultiplier === BASE_DEMAND_MULTIPLIER
-      || post.displayName.trim() === ''
-      || !post.handle.startsWith('@')
-      || !hasValidBodyVariants
-      || post.appearanceProfileId.trim() === '') {
+      || !hasValidPosts
+      || !hasUniqueBodies
+      || !hasUniquePosts) {
       throw new Error(`Invalid public demand event '${event.id}'.`);
     }
     const frozen = Object.freeze({
       ...event,
-      socialPost: Object.freeze({
-        ...post,
-        bodyVariants: Object.freeze([...post.bodyVariants]),
-      }),
+      socialPostVariants: Object.freeze(posts.map((post) => Object.freeze({ ...post }))),
     });
     publicEventsById[event.id] = frozen;
     return frozen;
@@ -215,15 +207,10 @@ function advanceDemandEventsForHour(
 
   const definition = catalog.publicEvents[state.nextPublicEventSequence % catalog.publicEvents.length]!;
   const definitionRecurrenceSequence = Math.floor(state.nextPublicEventSequence / catalog.publicEvents.length);
-  const body = definition.socialPost.bodyVariants[
-    definitionRecurrenceSequence % definition.socialPost.bodyVariants.length
+  const selectedSocialPost = definition.socialPostVariants[
+    definitionRecurrenceSequence % definition.socialPostVariants.length
   ]!;
-  const socialPost = Object.freeze({
-    displayName: definition.socialPost.displayName,
-    handle: definition.socialPost.handle,
-    body,
-    appearanceProfileId: definition.socialPost.appearanceProfileId,
-  });
+  const socialPost = Object.freeze({ ...selectedSocialPost });
   const occurrence: PublicDemandEventOccurrence = {
     occurrenceId: `public-demand-event-${state.nextPublicEventSequence + 1}`,
     definitionId: definition.id,
@@ -279,6 +266,30 @@ function getPublicEventDefinition(catalog: DemandEventCatalog, definitionId: str
   const definition = catalog.publicEventsById[definitionId];
   if (definition === undefined) throw new Error(`Unknown public demand event '${definitionId}'.`);
   return definition;
+}
+
+function isValidPublicDemandEventSocialPost(value: unknown): value is PublicDemandEventSocialPost {
+  if (typeof value !== 'object' || value === null) return false;
+  const post = value as Partial<PublicDemandEventSocialPost>;
+  return isNonBlankString(post.displayName)
+    && isNonBlankString(post.handle)
+    && post.handle.trim().startsWith('@')
+    && post.handle.trim().length > 1
+    && isNonBlankString(post.body)
+    && isNonBlankString(post.appearanceProfileId);
+}
+
+function getSocialPostIdentity(post: PublicDemandEventSocialPost): string {
+  return JSON.stringify([
+    post.displayName.trim(),
+    post.handle.trim(),
+    post.body.trim(),
+    post.appearanceProfileId.trim(),
+  ]);
+}
+
+function isNonBlankString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
 }
 
 function isPositiveInteger(value: number): boolean {

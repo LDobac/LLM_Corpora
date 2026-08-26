@@ -28,18 +28,64 @@ import {
 const date = { year: 2026, month: 1, day: 3, weekday: 'saturday' } as const;
 
 describe('initial game content', () => {
-  it('provides at least three distinct copy variants for every customer-review state', () => {
+  it('schedules one or two customer posts at distinct hours on every weekday', () => {
+    const postingHoursByWeekday = INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.postingHoursByWeekday;
+    const weekdaySchedules = Object.values(postingHoursByWeekday);
+    const allPostingHours = weekdaySchedules.flat();
+
+    expect(Object.keys(postingHoursByWeekday).sort()).toEqual([
+      'friday',
+      'monday',
+      'saturday',
+      'sunday',
+      'thursday',
+      'tuesday',
+      'wednesday',
+    ]);
+    expect(weekdaySchedules.every((hours) => hours.length >= 1 && hours.length <= 2)).toBe(true);
+    expect(allPostingHours.every((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24)).toBe(true);
+    expect(new Set(allPostingHours).size).toBe(allPostingHours.length);
+  });
+
+  it('provides at least twelve distinct customer personas using every appearance profile', () => {
+    const { personas } = INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG;
+    const appearanceProfileIds = INITIAL_WORKFORCE_CATALOG.researcherAppearanceProfiles.map(({ id }) => id);
+
+    expect(personas.length).toBeGreaterThanOrEqual(12);
+    expect(new Set(personas.map(({ id }) => id)).size).toBe(personas.length);
+    expect(new Set(personas.map(({ displayName }) => displayName)).size).toBe(personas.length);
+    expect(new Set(personas.map(({ handle }) => handle)).size).toBe(personas.length);
+    expect(personas.every(({ displayName, handle }) => displayName.trim() !== '' && handle.startsWith('@'))).toBe(true);
+    expect(new Set(personas.map(({ appearanceProfileId }) => appearanceProfileId))).toEqual(new Set(appearanceProfileIds));
+    expect(personas.every((persona, index) => (
+      index === 0 || persona.appearanceProfileId !== personas[index - 1]?.appearanceProfileId
+    ))).toBe(true);
+  });
+
+  it('keeps customer-review kinds separate from the persona pool', () => {
+    const reviews = Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.reviews);
+
+    expect(reviews).toHaveLength(3);
+    expect(new Set(reviews.map(({ id }) => id)).size).toBe(reviews.length);
+    expect(reviews.every((review) => Object.keys(review).sort().join(',') === 'id')).toBe(true);
+  });
+
+  it('provides at least seven distinct copy variants for every customer-review state', () => {
     const variantPools = [
       ...Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.answer),
       ...Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.conversation),
       ...Object.values(INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.service),
     ];
+    const allBodies = variantPools.flat();
 
+    expect(variantPools).toHaveLength(19);
     expect(variantPools.every((variants) => (
-      variants.length >= 3
+      variants.length >= 7
       && variants.every((body) => body.trim() !== '')
       && new Set(variants).size === variants.length
     ))).toBe(true);
+    expect(allBodies.length).toBeGreaterThanOrEqual(133);
+    expect(new Set(allBodies).size).toBe(allBodies.length);
   });
 
   it('stores four direct model stats and keeps operating coefficients independently tunable', () => {
@@ -76,15 +122,22 @@ describe('initial game content', () => {
       'digital-detox-wave',
     ]);
     expect(INITIAL_DEMAND_EVENT_CATALOG.publicEvents.map((event) => event.demandMultiplier)).toEqual([2, 0.5]);
-    expect(INITIAL_DEMAND_EVENT_CATALOG.publicEvents.every((event) => (
-      event.label.trim() !== ''
-      && event.durationGameHours > 0
-      && event.socialPost.handle.startsWith('@')
-      && event.socialPost.bodyVariants.length >= 3
-      && event.socialPost.bodyVariants.every((body) => body.trim() !== '')
-      && new Set(event.socialPost.bodyVariants).size === event.socialPost.bodyVariants.length
-      && event.socialPost.appearanceProfileId.startsWith('researcher-')
-    ))).toBe(true);
+    expect(INITIAL_DEMAND_EVENT_CATALOG.publicEvents.every((event) => {
+      const variants = event.socialPostVariants;
+
+      return event.label.trim() !== ''
+        && event.durationGameHours > 0
+        && variants.length >= 6
+        && variants.every(({ displayName, handle, body, appearanceProfileId }) => (
+          displayName.trim() !== ''
+          && handle.startsWith('@')
+          && body.trim() !== ''
+          && appearanceProfileId.startsWith('researcher-')
+        ))
+        && new Set(variants.map(({ displayName }) => displayName)).size >= 3
+        && new Set(variants.map(({ handle }) => handle)).size >= 3
+        && new Set(variants.map(({ body }) => body)).size === variants.length;
+    })).toBe(true);
   });
 
   it('keeps six facilities, four racks, and nine servers connected through data definitions', () => {

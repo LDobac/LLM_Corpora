@@ -1,5 +1,6 @@
 import type { SaveSlotDisplayModel } from '../game/domain/SaveSlotService';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import { UI_SOUND_PACKAGE } from '../game/assets/UiSoundPackage';
 import { MONITOR_TITLE_RETURN_TIMING } from './MonitorPresentation';
 
 export interface AssetQualityOption {
@@ -59,10 +60,13 @@ const ASSET_QUALITY_LABELS: Readonly<Record<RuntimeAssetResolution, string>> = {
 
 const MAIN_MENU_CREDITS: readonly MainMenuCredit[] = [
   { label: 'PROJECT', value: 'LLM Corpora' },
-  { label: 'ENGINE', value: 'Phaser 4.2.1' },
-  { label: 'ASSET PIPELINE', value: 'Blender 5.1 · 3D → 2D' },
-  { label: 'TOOLCHAIN', value: 'TypeScript · Vite' },
-  { label: 'INTERFACE', value: 'Procedural code-native UI' },
+  { label: 'RUNTIME', value: 'Phaser 4.2.1 (MIT) · Dexie 4.4.4 (Apache-2.0)' },
+  { label: 'ASSET PIPELINE', value: 'Blender 5.1 (GPL-2.0-or-later) · 3D → 2D' },
+  { label: 'TOOLCHAIN', value: 'TypeScript 5.9.3 (Apache-2.0) · Vite 7.3.6 (MIT)' },
+  {
+    label: 'AUDIO',
+    value: `${UI_SOUND_PACKAGE.library} ${UI_SOUND_PACKAGE.version} (${UI_SOUND_PACKAGE.license})`,
+  },
 ];
 
 const SLOT_STATUS_LABELS: Readonly<Record<SaveSlotDisplayModel['status'], string>> = {

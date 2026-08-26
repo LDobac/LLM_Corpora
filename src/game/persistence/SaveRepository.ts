@@ -3,6 +3,8 @@ import type { SavedGame } from '../domain/SavedGame';
 import type { SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 
+export type PlayerSettingsUpdater = (settings: PlayerSettings) => PlayerSettings;
+
 export interface SaveRepository {
   loadSlot(slotId: SaveSlotId): Promise<SavedGame | null>;
   saveSlot(slotId: SaveSlotId, data: SaveData, lastSavedAt: number): Promise<void>;
@@ -11,4 +13,5 @@ export interface SaveRepository {
   resetAllProgress(): Promise<void>;
   loadPlayerSettings(): Promise<PlayerSettings>;
   savePlayerSettings(settings: PlayerSettings): Promise<void>;
+  updatePlayerSettings(updater: PlayerSettingsUpdater): Promise<PlayerSettings>;
 }

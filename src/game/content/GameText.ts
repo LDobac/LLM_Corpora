@@ -127,18 +127,11 @@ export const GAME_TEXT = {
     back: '뒤로가기',
     activeSlot: '현재 사용 중',
     reloadSlot: '선택하여 다시 적재',
-    controlHints: {
-      zoom: '카메라 줌',
-      pan: '화면 이동',
-      rotate: '배치 회전',
-      closePanel: '패널 닫기',
-    },
-    controlInputs: {
-      zoom: '휠',
-      pan: '좌클릭 드래그',
-    },
+    soundVolume: '마스터 사운드',
     qualityReloadNotice: '품질 변경 시 백버퍼를 전환하고 런타임 에셋을 다시 적재합니다.',
     messages: {
+      soundVolumeLoadFailed: '사운드 설정을 불러오지 못했습니다. 기본 볼륨을 사용합니다.',
+      soundVolumeSaveFailed: '사운드 설정을 저장하지 못했습니다. 이전 볼륨으로 되돌렸습니다.',
       reloadSlots: '세이브 슬롯을 다시 불러와 주세요.',
       completedGameUnavailable: '종료된 게임은 계속할 수 없습니다.',
       emptySlot: '비어 있는 슬롯입니다.',
@@ -419,8 +412,28 @@ export const GAME_TEXT = {
       data: '데이터',
     },
     pause: {
-      controls: '조작 설정',
-      shortcutHint: 'ESC  닫기   ·   SPACE  시간 정지/재개   ·   R  배치 회전',
+      controls: '게임 중 기본 조작',
+      controlGroups: {
+        keyboard: {
+          label: '키보드',
+          items: [
+            { input: 'ESC', action: '창 닫기 / 일시 정지 메뉴 열기' },
+            { input: 'SPACE', action: '시간 정지 / 재개' },
+            { input: '1~4', action: '연구 / 시설 / 모델 / 재정' },
+            { input: 'R', action: '배치 중 회전' },
+          ],
+        },
+        mouse: {
+          label: '마우스',
+          items: [
+            { input: '좌클릭', action: '대상 선택 / 상호작용' },
+            { input: '좌드래그', action: '월드 / 캔버스 이동' },
+            { input: '휠', action: '확대·축소 / 목록 스크롤' },
+            { input: '우클릭', action: '관리 가능한 가구·서버 랙 이동' },
+            { input: '드래그 앤 드롭', action: '모델 블럭 배치 / 서버 설치' },
+          ],
+        },
+      },
       continueGame: '게임 계속하기',
       leaveForMainMenu: '메인 메뉴로 가기',
       confirmLeaveForMainMenu: '메인 메뉴로 이동',

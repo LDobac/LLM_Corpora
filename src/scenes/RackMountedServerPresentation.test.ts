@@ -11,6 +11,34 @@ const COMPACT_RACK_MOUNTS = {
 const HIGH_DENSITY_O090_MOUNT_BAYS = readProductionMountBays('high-density-rack', 'o090');
 
 describe('rack-mounted server presentation', () => {
+  it('preserves the isometric mounting-plane span and apportions only vertical rail travel across U slots', () => {
+    const bay = { bayIndex: 0, x: 0, y: -60, width: 20, height: 60 };
+    const expectedBounds = {
+      x: 0,
+      y: -43.333333333333336,
+      width: 20,
+      height: 43.333333333333336,
+    };
+    const presentation = createRackMountedServerPresentation({
+      visualKey: 'basic-server',
+      rackVisualKey: 'compact-rack',
+      orientation: 'o000',
+      startU: 1,
+      requiredU: 4,
+      totalU: 6,
+      installationBayCapacityU: 6,
+      mountBays1x: [bay],
+      faceplateProfile: profile({
+        rackVisualKey: 'compact-rack',
+        authoredRequiredU: 4,
+        referenceBayCapacityU: 6,
+        referenceOccupiedBounds1x: expectedBounds,
+      }),
+    });
+
+    expect(presentation.bounds1x).toEqual(expectedBounds);
+  });
+
   it.each(['o000', 'o090'] as const)('keeps a compact-rack basic server in U1-U4 and leaves U5-U6 empty above it for %s', (orientation) => {
     const rackMount = COMPACT_RACK_MOUNTS[orientation];
     const bay = rackMount.mountBays1x[0]!;
@@ -31,11 +59,12 @@ describe('rack-mounted server presentation', () => {
     expect(presentation.rackVisualKey).toBe('compact-rack');
     expect(presentation.orientation).toBe(orientation);
     expect(presentation.bayIndex).toBe(0);
-    expect(presentation.bounds1x.x).toBeCloseTo(bay.x);
-    expect(presentation.bounds1x.y).toBeCloseTo(-40.649333);
-    expect(presentation.bounds1x.width).toBeCloseTo(17.92);
-    expect(presentation.bounds1x.height).toBeCloseTo(41.507333);
-    expect(presentation.bounds1x.y - bay.y).toBeCloseTo(20.753667);
+    const expectedBounds = occupiedBoundsForStartU(bay, 0, 4, 6);
+    expect(presentation.bounds1x.x).toBeCloseTo(expectedBounds.x);
+    expect(presentation.bounds1x.y).toBeCloseTo(expectedBounds.y);
+    expect(presentation.bounds1x.width).toBeCloseTo(expectedBounds.width);
+    expect(presentation.bounds1x.height).toBeCloseTo(expectedBounds.height);
+    expect(presentation.bounds1x.y - bay.y).toBeCloseTo(expectedBounds.y - bay.y);
     expect(presentation.imageTopLeft1x.x).toBeCloseTo(
       presentation.bounds1x.x + faceplateProfile.imageOffsetFromOccupiedBounds1x[0],
     );
@@ -59,10 +88,11 @@ describe('rack-mounted server presentation', () => {
       faceplateProfile,
     });
 
-    expect(presentation.bounds1x.x).toBeCloseTo(3.392);
-    expect(presentation.bounds1x.y).toBeCloseTo(-61.403);
-    expect(presentation.bounds1x.width).toBeCloseTo(17.92);
-    expect(presentation.bounds1x.height).toBeCloseTo(20.753667);
+    const expectedBounds = occupiedBoundsForStartU(rackMount.mountBays1x[0]!, 4, 2, 6);
+    expect(presentation.bounds1x.x).toBeCloseTo(expectedBounds.x);
+    expect(presentation.bounds1x.y).toBeCloseTo(expectedBounds.y);
+    expect(presentation.bounds1x.width).toBeCloseTo(expectedBounds.width);
+    expect(presentation.bounds1x.height).toBeCloseTo(expectedBounds.height);
     expect(presentation.imageTopLeft1x.x).toBeCloseTo(
       presentation.bounds1x.x + faceplateProfile.imageOffsetFromOccupiedBounds1x[0],
     );
@@ -86,10 +116,11 @@ describe('rack-mounted server presentation', () => {
     });
 
     expect(presentation.bayIndex).toBe(1);
-    expect(presentation.bounds1x.x).toBeCloseTo(7.871994);
-    expect(presentation.bounds1x.y).toBeCloseTo(-54.474968);
-    expect(presentation.displaySize1x.width).toBeCloseTo(19.776001);
-    expect(presentation.displaySize1x.height).toBeCloseTo(59.957172);
+    const expectedBounds = occupiedBoundsForStartU(HIGH_DENSITY_O090_MOUNT_BAYS[1]!, 0, 24, 30);
+    expect(presentation.bounds1x.x).toBeCloseTo(expectedBounds.x);
+    expect(presentation.bounds1x.y).toBeCloseTo(expectedBounds.y);
+    expect(presentation.displaySize1x.width).toBeCloseTo(expectedBounds.width);
+    expect(presentation.displaySize1x.height).toBeCloseTo(expectedBounds.height);
     expect(presentation.imageTopLeft1x.x).toBeCloseTo(
       presentation.bounds1x.x + faceplateProfile.imageOffsetFromOccupiedBounds1x[0],
     );
@@ -114,7 +145,11 @@ describe('rack-mounted server presentation', () => {
       mountBays1x: [{ bayIndex: 0, x: -35, y: -78, width: 30, height: 82 }],
       faceplateProfile: profile({
         rackVisualKey: 'high-density-rack', authoredRequiredU: 24, referenceBayCapacityU: 30,
-        referenceOccupiedBounds1x: { x: -35, y: -61.6, width: 30, height: 65.6 },
+        referenceOccupiedBounds1x: occupiedBoundsAtStartU1(
+          { bayIndex: 0, x: -35, y: -78, width: 30, height: 82 },
+          24,
+          30,
+        ),
       }),
     })).toThrow(/two.*mount bays/i);
 
@@ -128,7 +163,11 @@ describe('rack-mounted server presentation', () => {
       ],
       faceplateProfile: profile({
         rackVisualKey: 'high-density-rack', authoredRequiredU: 24, referenceBayCapacityU: 30,
-        referenceOccupiedBounds1x: { x: -35, y: -61.6, width: 30, height: 65.6 },
+        referenceOccupiedBounds1x: occupiedBoundsAtStartU1(
+          { bayIndex: 0, x: -35, y: -78, width: 30, height: 82 },
+          24,
+          30,
+        ),
       }),
     })).toThrow(/crosses.*bay/i);
   });
@@ -315,6 +354,19 @@ function occupiedBoundsAtStartU1(
   requiredU: number,
   capacityU: number,
 ) {
-  const height = bay.height * requiredU / capacityU;
-  return { x: bay.x, y: bay.y + bay.height - height, width: bay.width, height };
+  return occupiedBoundsForStartU(bay, 0, requiredU, capacityU);
+}
+
+function occupiedBoundsForStartU(
+  bay: RackMountFixture['mountBays1x'][number],
+  localStartU: number,
+  requiredU: number,
+  capacityU: number,
+) {
+  const planarSpan = bay.width * 0.5;
+  const verticalRailSpan = bay.height - planarSpan;
+  const verticalPixelsPerU = verticalRailSpan / capacityU;
+  const height = planarSpan + requiredU * verticalPixelsPerU;
+  const bottomY = bay.y + bay.height - localStartU * verticalPixelsPerU;
+  return { x: bay.x, y: bottomY - height, width: bay.width, height };
 }

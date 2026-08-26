@@ -24,7 +24,10 @@ export function createSlotBoundOfficeGameRuntime(options: {
     developmentCheatsEnabled: options.developmentCheatsEnabled,
     initialPlayerSettings: options.initialPlayerSettings ?? DEFAULT_PLAYER_SETTINGS,
     playerSettingsPersistence: {
-      save: (settings) => options.repository.savePlayerSettings(settings),
+      save: (settings) => options.repository.updatePlayerSettings((latest) => ({
+        ...settings,
+        soundVolume: latest.soundVolume,
+      })).then(() => undefined),
     },
     autoSavePersistence: persistence,
     endStatePersistence: persistence,

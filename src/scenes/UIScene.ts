@@ -271,6 +271,7 @@ import {
   PAUSE_MENU_LAYOUT,
   createPauseMenuSession,
   getEscapeAction,
+  getPauseMenuLayout,
   returnToMainMenuWithoutSaving,
   shouldHandleEscapeShortcut,
   type PauseMenuState,
@@ -1943,14 +1944,23 @@ export class UIScene extends Phaser.Scene {
     const root = configureLogicalViewportLayer(this.add.container(0, 0));
     this.root = root;
     const display = this.runtime.getDisplayModel();
+    const founderFacility = display.facilities.find((facility) => (
+      facility.placedItems.some((item) => item.fixtureRole === 'founder-workstation')
+    ));
+    if (founderFacility === undefined) {
+      throw new Error('Singularity ending requires a facility containing the founder workstation.');
+    }
     const facilityVisitOrder = createEndingFacilityVisitOrder(
       this.activeFacilityId,
       display.facilities.map((facility) => facility.id),
+      founderFacility.id,
     );
     this.endingFacilitySequence = new EndingFacilitySequenceController({
+      getCurrentFacilityId: () => this.activeFacilityId,
       getCurrentTargets: () => office.getEndingTargetSources(),
       playPeople: (presentation) => office.playEndingTargetSequence(presentation),
       wait: (durationMs, complete) => this.scheduleEndingCallback(durationMs, complete),
+      transitionDurationMs: FACILITY_MOVE_TRANSITION.fadeOutMs + FACILITY_MOVE_TRANSITION.fadeInMs,
       transitionTo: (facilityId, removedPersonIds, complete) => {
         this.transitionEndingFacility(office, facilityId, removedPersonIds, complete);
       },
@@ -8174,30 +8184,109 @@ export class UIScene extends Phaser.Scene {
       return;
     }
 
-    const { width, height } = PAUSE_MENU_LAYOUT.menu;
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;
-    root.add(new OverlaySurface(this, centerX, centerY, width, height, 'workspace'));
-    root.add(createUiIcon(this, 'pause', centerX, centerY - 100, 26, UI_THEME.color.primary600));
-    root.add(this.add.text(centerX, centerY - 66, PAUSE_MENU_HEADER.title, {
-      fontFamily: UI_THEME.typography.fontFamily, fontSize: '24px', color: UI_THEME.text.strong, fontStyle: 'bold', align: 'center',
+    const layout = getPauseMenuLayout(centerX, centerY);
+    root.add(new OverlaySurface(
+      this,
+      layout.menu.centerX,
+      layout.menu.centerY,
+      layout.menu.width,
+      layout.menu.height,
+      'workspace',
+    ));
+    root.add(createUiIcon(
+      this,
+      'pause',
+      layout.headerIcon.centerX,
+      layout.headerIcon.centerY,
+      layout.headerIcon.size,
+      UI_THEME.color.primary600,
+    ));
+    root.add(this.add.text(layout.headerTitle.centerX, layout.headerTitle.centerY, PAUSE_MENU_HEADER.title, {
+      fontFamily: UI_THEME.typography.fontFamily,
+      fontSize: `${PAUSE_MENU_LAYOUT.header.titleFontSize}px`,
+      color: UI_THEME.text.strong,
+      fontStyle: 'bold',
+      align: 'center',
     }).setOrigin(0.5));
 
     const info = this.add.graphics();
-    info.fillStyle(UI_THEME.color.surface200, 1).fillRoundedRect(centerX - 180, centerY - 35, 360, 68, UI_THEME.radius.control);
-    info.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(centerX - 180, centerY - 35, 360, 68, UI_THEME.radius.control);
+    info.fillStyle(UI_THEME.color.surface200, 1).fillRoundedRect(
+      layout.guide.left,
+      layout.guide.top,
+      layout.guide.width,
+      layout.guide.height,
+      PAUSE_MENU_LAYOUT.guide.cornerRadius,
+    );
+    info.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(
+      layout.guide.left,
+      layout.guide.top,
+      layout.guide.width,
+      layout.guide.height,
+      PAUSE_MENU_LAYOUT.guide.cornerRadius,
+    );
+    info.lineStyle(1, UI_THEME.color.surface300, 1).lineBetween(
+      layout.divider.x,
+      layout.divider.top,
+      layout.divider.x,
+      layout.divider.bottom,
+    );
+    for (const group of layout.groups) {
+      for (const row of group.rows) {
+        info.fillStyle(UI_THEME.color.primarySoft, 1).fillRoundedRect(
+          row.badge.left,
+          row.badge.top,
+          row.badge.width,
+          row.badge.height,
+          PAUSE_MENU_LAYOUT.guide.row.badgeCornerRadius,
+        );
+        info.lineStyle(1, UI_THEME.color.primary600, 0.35).strokeRoundedRect(
+          row.badge.left,
+          row.badge.top,
+          row.badge.width,
+          row.badge.height,
+          PAUSE_MENU_LAYOUT.guide.row.badgeCornerRadius,
+        );
+      }
+    }
     root.add(info);
-    root.add(this.add.text(centerX, centerY - 19, GAME_TEXT.workspace.pause.controls, {
-      fontFamily: UI_THEME.typography.fontFamily, fontSize: '11px', color: UI_THEME.text.primary, fontStyle: 'bold', align: 'center',
+    root.add(this.add.text(layout.guideTitle.centerX, layout.guideTitle.centerY, GAME_TEXT.workspace.pause.controls, {
+      fontFamily: UI_THEME.typography.fontFamily,
+      fontSize: `${PAUSE_MENU_LAYOUT.guide.titleFontSize}px`,
+      color: UI_THEME.text.primary,
+      fontStyle: 'bold',
+      align: 'center',
     }).setOrigin(0.5));
-    root.add(this.add.text(centerX, centerY + 6, GAME_TEXT.workspace.pause.shortcutHint, {
-      fontFamily: UI_THEME.typography.fontFamily, fontSize: '12px', color: UI_THEME.text.body, align: 'center',
-    }).setOrigin(0.5));
+    for (const group of layout.groups) {
+      root.add(this.add.text(group.titleX, group.titleY, group.group.label, {
+        fontFamily: UI_THEME.typography.fontFamily,
+        fontSize: `${PAUSE_MENU_LAYOUT.guide.groupTitleFontSize}px`,
+        color: UI_THEME.text.strong,
+        fontStyle: 'bold',
+      }).setOrigin(0, 0.5));
+      for (const row of group.rows) {
+        root.add(this.add.text(row.badge.centerX, row.badge.centerY, row.item.input, {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: `${PAUSE_MENU_LAYOUT.guide.row.badgeFontSize}px`,
+          color: UI_THEME.text.primary,
+          fontStyle: 'bold',
+          align: 'center',
+        }).setOrigin(0.5));
+        root.add(this.add.text(row.actionX, row.centerY, row.item.action, {
+          fontFamily: UI_THEME.typography.fontFamily,
+          fontSize: `${PAUSE_MENU_LAYOUT.guide.row.actionFontSize}px`,
+          color: UI_THEME.text.body,
+          lineSpacing: PAUSE_MENU_LAYOUT.guide.row.actionLineSpacing,
+          wordWrap: { width: row.actionWidth },
+        }).setOrigin(0, 0.5));
+      }
+    }
 
-    root.add(new WorkspaceActionButton(this, centerX, centerY + 72, {
+    root.add(new WorkspaceActionButton(this, layout.buttons[0].centerX, layout.buttons[0].centerY, {
       label: GAME_TEXT.workspace.pause.continueGame, width: PAUSE_MENU_LAYOUT.button.width, height: PAUSE_MENU_LAYOUT.button.height, onClick: () => this.closePauseMenu(),
     }));
-    root.add(new WorkspaceActionButton(this, centerX, centerY + 72 + PAUSE_MENU_LAYOUT.button.gap, {
+    root.add(new WorkspaceActionButton(this, layout.buttons[1].centerX, layout.buttons[1].centerY, {
       label: GAME_TEXT.workspace.pause.leaveForMainMenu, width: PAUSE_MENU_LAYOUT.button.width, height: PAUSE_MENU_LAYOUT.button.height, tone: 'danger',
       onClick: () => { this.pauseMenu = 'main-menu-confirmation'; this.render(); },
     }));

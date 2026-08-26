@@ -1,10 +1,11 @@
 import type { GeneralCustomerDisplay } from './CustomerOperations';
-import type { GameDateTime } from './GameTime';
+import type { GameDateTime, Weekday } from './GameTime';
 import type { ModelBlockStats } from './ModelGraph';
 
 export type CustomerSocialReviewKind = 'answer' | 'conversation' | 'service';
 
-export interface CustomerSocialReviewAuthorDefinition {
+export interface CustomerSocialReviewPersonaDefinition {
+  readonly id: string;
   readonly displayName: string;
   readonly handle: string;
   readonly appearanceProfileId: string;
@@ -12,7 +13,6 @@ export interface CustomerSocialReviewAuthorDefinition {
 
 export interface CustomerSocialReviewDefinition {
   readonly id: string;
-  readonly author: CustomerSocialReviewAuthorDefinition;
 }
 
 export interface CustomerSocialReviewThresholdPair {
@@ -23,6 +23,8 @@ export interface CustomerSocialReviewThresholdPair {
 export interface CustomerSocialReviewCatalog {
   readonly historyLimit: number;
   readonly reviews: Readonly<Record<CustomerSocialReviewKind, CustomerSocialReviewDefinition>>;
+  readonly personas: readonly CustomerSocialReviewPersonaDefinition[];
+  readonly postingHoursByWeekday: Readonly<Record<Weekday, readonly number[]>>;
   readonly thresholds: {
     readonly quality: CustomerSocialReviewThresholdPair;
     readonly hallucinationRate: CustomerSocialReviewThresholdPair;
@@ -102,7 +104,22 @@ const CUSTOMER_SOCIAL_REVIEW_KINDS: readonly CustomerSocialReviewKind[] = [
   'service',
 ];
 
-/** Validates and freezes all tunable customer-review authors, thresholds, and copy. */
+const CUSTOMER_SOCIAL_REVIEW_WEEKDAYS: readonly Weekday[] = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
+
+const MINIMUM_CUSTOMER_SOCIAL_REVIEW_PERSONAS = 3;
+const MINIMUM_POSTING_HOURS_PER_WEEKDAY = 1;
+const MAXIMUM_POSTING_HOURS_PER_WEEKDAY = 2;
+const HOURS_PER_DAY = 24;
+
+/** Validates and freezes all tunable customer-review personas, schedules, thresholds, and copy. */
 export function createCustomerSocialReviewCatalog(
   input: CustomerSocialReviewCatalog,
 ): CustomerSocialReviewCatalog {
@@ -110,6 +127,8 @@ export function createCustomerSocialReviewCatalog(
     throw new Error('Invalid customer social review history limit.');
   }
   validateReviews(input.reviews);
+  validatePersonas(input.personas);
+  validatePostingHours(input.postingHoursByWeekday);
   validateThresholds(input.thresholds);
   validateCopy(input.copy);
 
@@ -120,6 +139,13 @@ export function createCustomerSocialReviewCatalog(
       conversation: freezeReview(input.reviews.conversation),
       service: freezeReview(input.reviews.service),
     }),
+    personas: Object.freeze(input.personas.map((persona) => Object.freeze({ ...persona }))),
+    postingHoursByWeekday: Object.freeze(Object.fromEntries(
+      CUSTOMER_SOCIAL_REVIEW_WEEKDAYS.map((weekday) => [
+        weekday,
+        Object.freeze([...input.postingHoursByWeekday[weekday]]),
+      ]),
+    )) as Readonly<Record<Weekday, readonly number[]>>,
     thresholds: Object.freeze({
       ...input.thresholds,
       quality: Object.freeze({ ...input.thresholds.quality }),
@@ -140,7 +166,7 @@ export function createCustomerSocialReviewState(): CustomerSocialReviewState {
   return { nextOccurrenceSequence: 0, history: [] };
 }
 
-/** Appends one answer/conversation/service occurrence batch for an eligible customer tick. */
+/** Appends one scheduled customer-review occurrence for an eligible customer tick. */
 export function advanceCustomerSocialReviews(
   state: CustomerSocialReviewState,
   catalog: CustomerSocialReviewCatalog,
@@ -153,33 +179,36 @@ export function advanceCustomerSocialReviews(
     return state;
   }
 
-  const batchOccurrenceCount = Math.floor(
-    state.nextOccurrenceSequence / CUSTOMER_SOCIAL_REVIEW_KINDS.length,
-  );
-  const bodies: Readonly<Record<CustomerSocialReviewKind, string>> = {
-    answer: selectCopyVariant(createAnswerReview(performance, catalog), batchOccurrenceCount),
-    conversation: selectCopyVariant(createConversationReview(performance, catalog), batchOccurrenceCount),
-    service: selectCopyVariant(createServiceReview(input, catalog), batchOccurrenceCount),
-  };
-  const occurrences = CUSTOMER_SOCIAL_REVIEW_KINDS.map((kind, batchIndex) => {
-    const sequence = state.nextOccurrenceSequence + batchIndex;
-    const definition = catalog.reviews[kind];
-    return {
-      occurrenceId: `customer-social-review-${sequence + 1}`,
-      sequence,
-      definitionId: definition.id,
-      kind,
-      postedAt: { ...input.postedAt },
-      socialPost: {
-        ...definition.author,
-        body: bodies[kind],
-      },
-    } satisfies CustomerSocialReviewOccurrence;
-  });
+  const postingHours = catalog.postingHoursByWeekday[input.postedAt.weekday];
+  if (!postingHours.includes(input.postedAt.hour)) return state;
+
+  const sequence = state.nextOccurrenceSequence;
+  const kind = CUSTOMER_SOCIAL_REVIEW_KINDS[sequence % CUSTOMER_SOCIAL_REVIEW_KINDS.length]!;
+  const kindOccurrenceCount = Math.floor(sequence / CUSTOMER_SOCIAL_REVIEW_KINDS.length);
+  const definition = catalog.reviews[kind];
+  const persona = selectPersona(catalog.personas, sequence);
+  const copyPool = kind === 'answer'
+    ? createAnswerReview(performance, catalog)
+    : kind === 'conversation'
+      ? createConversationReview(performance, catalog)
+      : createServiceReview(input, catalog);
+  const occurrence = {
+    occurrenceId: `customer-social-review-${sequence + 1}`,
+    sequence,
+    definitionId: definition.id,
+    kind,
+    postedAt: { ...input.postedAt },
+    socialPost: {
+      displayName: persona.displayName,
+      handle: persona.handle,
+      appearanceProfileId: persona.appearanceProfileId,
+      body: selectCopyVariant(copyPool, kindOccurrenceCount),
+    },
+  } satisfies CustomerSocialReviewOccurrence;
 
   return {
-    nextOccurrenceSequence: state.nextOccurrenceSequence + occurrences.length,
-    history: [...state.history, ...occurrences].slice(-catalog.historyLimit),
+    nextOccurrenceSequence: sequence + 1,
+    history: [...state.history, occurrence].slice(-catalog.historyLimit),
   };
 }
 
@@ -276,9 +305,24 @@ function positiveFinite(value: number): number {
 
 function selectCopyVariant(
   variants: readonly string[],
-  batchOccurrenceCount: number,
+  kindOccurrenceCount: number,
 ): string {
-  return variants[batchOccurrenceCount % variants.length] as string;
+  return variants[kindOccurrenceCount % variants.length] as string;
+}
+
+/**
+ * Uses every persona once per cycle, then rotates the next cycle's starting
+ * offset. This keeps exposure balanced without permanently pairing a persona
+ * with one of the three review kinds.
+ */
+function selectPersona(
+  personas: readonly CustomerSocialReviewPersonaDefinition[],
+  sequence: number,
+): CustomerSocialReviewPersonaDefinition {
+  const cycle = Math.floor(sequence / personas.length);
+  const positionInCycle = sequence % personas.length;
+  const personaIndex = (positionInCycle + cycle) % personas.length;
+  return personas[personaIndex]!;
 }
 
 function validateReviews(
@@ -290,11 +334,48 @@ function validateReviews(
     if (!isNonEmptyText(review.id)) throw new Error(`Invalid customer social review '${kind}'.`);
     if (ids.has(review.id)) throw new Error(`Duplicate customer social review id '${review.id}'.`);
     ids.add(review.id);
-    if (!isNonEmptyText(review.author.displayName)
-      || !isNonEmptyText(review.author.handle)
-      || !review.author.handle.startsWith('@')
-      || !isNonEmptyText(review.author.appearanceProfileId)) {
-      throw new Error(`Invalid customer social review author '${kind}'.`);
+  }
+}
+
+function validatePersonas(personas: readonly CustomerSocialReviewPersonaDefinition[]): void {
+  if (!Array.isArray(personas) || personas.length < MINIMUM_CUSTOMER_SOCIAL_REVIEW_PERSONAS) {
+    throw new Error('Expected at least three customer social review personas.');
+  }
+
+  const uniqueValues: Readonly<Record<'id' | 'displayName' | 'handle', Set<string>>> = {
+    id: new Set<string>(),
+    displayName: new Set<string>(),
+    handle: new Set<string>(),
+  };
+  for (const persona of personas) {
+    if (!isNonEmptyText(persona.id)
+      || !isNonEmptyText(persona.displayName)
+      || !isNonEmptyText(persona.handle)
+      || !persona.handle.startsWith('@')
+      || !isNonEmptyText(persona.appearanceProfileId)) {
+      throw new Error('Invalid customer social review persona.');
+    }
+    for (const field of ['id', 'displayName', 'handle'] as const) {
+      const normalizedValue = persona[field].trim();
+      if (uniqueValues[field].has(normalizedValue)) {
+        throw new Error(`Duplicate customer social review persona ${field} '${normalizedValue}'.`);
+      }
+      uniqueValues[field].add(normalizedValue);
+    }
+  }
+}
+
+function validatePostingHours(
+  postingHoursByWeekday: Readonly<Record<Weekday, readonly number[]>>,
+): void {
+  for (const weekday of CUSTOMER_SOCIAL_REVIEW_WEEKDAYS) {
+    const hours = postingHoursByWeekday[weekday];
+    if (!Array.isArray(hours)
+      || hours.length < MINIMUM_POSTING_HOURS_PER_WEEKDAY
+      || hours.length > MAXIMUM_POSTING_HOURS_PER_WEEKDAY
+      || hours.some((hour) => !Number.isInteger(hour) || hour < 0 || hour >= HOURS_PER_DAY)
+      || new Set(hours).size !== hours.length) {
+      throw new Error(`Invalid customer social review posting hours for '${weekday}'.`);
     }
   }
 }
@@ -354,10 +435,7 @@ function freezeCopyGroup<T extends object>(copy: T): T {
 }
 
 function freezeReview(review: CustomerSocialReviewDefinition): CustomerSocialReviewDefinition {
-  return Object.freeze({
-    ...review,
-    author: Object.freeze({ ...review.author }),
-  });
+  return Object.freeze({ ...review });
 }
 
 function isNonEmptyText(value: unknown): value is string {

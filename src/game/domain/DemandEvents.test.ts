@@ -22,28 +22,38 @@ const catalog = createDemandEventCatalog({
       label: '수요 폭증',
       durationGameHours: 2,
       demandMultiplier: 2,
-      socialPost: {
-        displayName: '트렌드 데스크',
-        handle: '@trend_desk',
-        bodyVariants: [
-          '요청이 크게 늘고 있습니다.',
-          '새로운 관심사가 빠르게 번지고 있습니다.',
-          '관련 문의가 다시 급증하는 흐름입니다.',
-        ],
-        appearanceProfileId: 'researcher-seo-yuna',
-      },
+      socialPostVariants: [
+        {
+          displayName: '트렌드 데스크',
+          handle: '@trend_desk',
+          body: '요청이 크게 늘고 있습니다.',
+          appearanceProfileId: 'researcher-seo-yuna',
+        },
+        {
+          displayName: 'AI 실무 레이더',
+          handle: '@ai_work_radar',
+          body: '새로운 관심사가 빠르게 번지고 있습니다.',
+          appearanceProfileId: 'researcher-lee-doyun',
+        },
+        {
+          displayName: '업무 혁신 브리핑',
+          handle: '@workflow_brief',
+          body: '관련 문의가 다시 급증하는 흐름입니다.',
+          appearanceProfileId: 'operator-kim-minseo',
+        },
+      ],
     },
     {
       id: 'drop',
       label: '수요 감소',
       durationGameHours: 1,
       demandMultiplier: 0.5,
-      socialPost: {
+      socialPostVariants: [{
         displayName: '시장 관측소',
         handle: '@market_watch',
-        bodyVariants: ['요청이 줄고 있습니다.'],
+        body: '요청이 줄고 있습니다.',
         appearanceProfileId: 'researcher-lee-doyun',
-      },
+      }],
     },
   ],
 });
@@ -190,13 +200,20 @@ describe('demand events', () => {
       dateTime: at(3, 13),
     });
 
-    expect(result.state.history
+    const surgePosts = result.state.history
       .filter((occurrence) => occurrence.definitionId === 'surge')
-      .map((occurrence) => occurrence.socialPost.body)).toEqual([
+      .map((occurrence) => occurrence.socialPost);
+    expect(surgePosts.map((post) => post.body)).toEqual([
       '요청이 크게 늘고 있습니다.',
       '새로운 관심사가 빠르게 번지고 있습니다.',
       '관련 문의가 다시 급증하는 흐름입니다.',
       '요청이 크게 늘고 있습니다.',
+    ]);
+    expect(surgePosts.map((post) => post.displayName)).toEqual([
+      '트렌드 데스크',
+      'AI 실무 레이더',
+      '업무 혁신 브리핑',
+      '트렌드 데스크',
     ]);
     expect(result.events.map((event) => event.occurrence)).toEqual(result.state.history);
   });
@@ -214,11 +231,12 @@ describe('demand events', () => {
             ...definition,
             label: '편집된 수요 폭증',
             demandMultiplier: 3,
-            socialPost: {
-              ...definition.socialPost,
+            socialPostVariants: [{
               displayName: '편집된 계정',
-              bodyVariants: ['나중에 편집된 본문'],
-            },
+              handle: '@edited_account',
+              body: '나중에 편집된 본문',
+              appearanceProfileId: 'operator-kim-minseo',
+            }],
           }
         : definition),
     });
@@ -278,45 +296,60 @@ describe('demand events', () => {
     })).toThrow('surge');
   });
 
-  it('rejects empty, blank, and duplicate social-post variant pools', () => {
-    for (const bodyVariants of [[], ['정상 문구', '   '], ['중복 문구', '중복 문구']]) {
+  it('rejects empty pools, invalid post fields, duplicate bodies, and fully duplicate posts', () => {
+    const validPost = catalog.publicEvents[0]!.socialPostVariants[0]!;
+    const invalidPools = [
+      [],
+      [{ ...validPost, displayName: '   ' }],
+      [{ ...validPost, handle: 'trend_desk' }],
+      [{ ...validPost, body: '   ' }],
+      [{ ...validPost, appearanceProfileId: '   ' }],
+      [validPost, { ...validPost, displayName: '다른 작성자' }],
+      [validPost, { ...validPost }],
+    ];
+
+    for (const socialPostVariants of invalidPools) {
       expect(() => createDemandEventCatalog({
         ...catalog,
-        publicEvents: [{
-          ...catalog.publicEvents[0]!,
-          socialPost: { ...catalog.publicEvents[0]!.socialPost, bodyVariants },
-        }],
-      })).toThrow('surge');
+        publicEvents: [{ ...catalog.publicEvents[0]!, socialPostVariants }],
+      })).toThrow("Invalid public demand event 'surge'.");
     }
   });
 
   it('rejects malformed social-post variant pools with the catalog validation error', () => {
-    for (const bodyVariants of [undefined, [42]] as const) {
+    for (const socialPostVariants of [undefined, [42], [null]] as const) {
       expect(() => createDemandEventCatalog({
         ...catalog,
         publicEvents: [{
           ...catalog.publicEvents[0]!,
-          socialPost: {
-            ...catalog.publicEvents[0]!.socialPost,
-            bodyVariants: bodyVariants as never,
-          },
+          socialPostVariants: socialPostVariants as never,
         }],
       })).toThrow("Invalid public demand event 'surge'.");
     }
   });
 
-  it('copies and freezes a valid social-post variant pool while allowing one variant', () => {
-    const bodyVariants = ['단일 문구'];
+  it('deeply copies and freezes a valid social-post variant pool while allowing one variant', () => {
+    const post = {
+      displayName: '단일 계정',
+      handle: '@single_account',
+      body: '단일 문구',
+      appearanceProfileId: 'researcher-seo-yuna',
+    };
+    const socialPostVariants = [post];
     const copiedCatalog = createDemandEventCatalog({
       ...catalog,
-      publicEvents: [{
-        ...catalog.publicEvents[0]!,
-        socialPost: { ...catalog.publicEvents[0]!.socialPost, bodyVariants },
-      }],
+      publicEvents: [{ ...catalog.publicEvents[0]!, socialPostVariants }],
     });
-    bodyVariants[0] = '외부에서 변조된 문구';
+    post.body = '외부에서 변조된 문구';
+    socialPostVariants.push({ ...post });
 
-    expect(copiedCatalog.publicEvents[0]!.socialPost.bodyVariants).toEqual(['단일 문구']);
-    expect(Object.isFrozen(copiedCatalog.publicEvents[0]!.socialPost.bodyVariants)).toBe(true);
+    expect(copiedCatalog.publicEvents[0]!.socialPostVariants).toEqual([{
+      displayName: '단일 계정',
+      handle: '@single_account',
+      body: '단일 문구',
+      appearanceProfileId: 'researcher-seo-yuna',
+    }]);
+    expect(Object.isFrozen(copiedCatalog.publicEvents[0]!.socialPostVariants)).toBe(true);
+    expect(Object.isFrozen(copiedCatalog.publicEvents[0]!.socialPostVariants[0])).toBe(true);
   });
 });

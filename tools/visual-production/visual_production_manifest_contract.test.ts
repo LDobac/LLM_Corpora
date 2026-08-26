@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
   createVisualProductionPreloadPlan,
@@ -272,6 +273,37 @@ describe('generated visual-production manifest', () => {
     expect(validation.checks.serverRackFaceplateProfilesComplete).toBe(true);
     expect(validation.checks.serverRackFaceplatesNativeScaleExact).toBe(true);
     expect(validation.checks.obsoleteGenericFaceplatesRemoved).toBe(true);
+  });
+
+  it('projects compact-rack server fronts onto the same directional mounting plane as the accepted rack', () => {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      serverAssets: Array<{
+        rackFaceplateProfiles: Array<{
+          rackVisualKey: string;
+          orientation: 'o000' | 'o090';
+          representations: Array<{
+            resolution: '1x' | '2x';
+            publicUrl: string;
+          }>;
+        }>;
+      }>;
+    };
+    const expectedSlopeDirection = { o000: -1, o090: 1 } as const;
+    const compactProfiles = manifest.serverAssets.flatMap((server) => (
+      server.rackFaceplateProfiles.filter((profile) => profile.rackVisualKey === 'compact-rack')
+    ));
+
+    expect(compactProfiles.length).toBeGreaterThan(0);
+    for (const profile of compactProfiles) {
+      const representation = profile.representations.find((candidate) => candidate.resolution === '1x');
+      expect(representation).toBeDefined();
+      if (representation === undefined) continue;
+      const png = decodeRgbaPng(readFileSync(new URL(`../../public${representation.publicUrl}`, import.meta.url)));
+      const slope = visibleAlphaCentroidSlope(png, 13);
+
+      expect(Math.abs(slope)).toBeGreaterThan(0.25);
+      expect(Math.sign(slope)).toBe(expectedSlopeDirection[profile.orientation]);
+    }
   });
 
   it('records one coherent chassis and one localized source-backed status LED per rack profile', () => {
@@ -552,3 +584,115 @@ describe('generated visual-production manifest', () => {
     }
   });
 });
+
+interface DecodedPng {
+  readonly width: number;
+  readonly height: number;
+  readonly rgba: Uint8Array;
+}
+
+function visibleAlphaCentroidSlope(png: DecodedPng, alphaThreshold: number): number {
+  const columns: Array<{ readonly x: number; readonly meanY: number }> = [];
+  for (let x = 0; x < png.width; x += 1) {
+    let visibleCount = 0;
+    let yTotal = 0;
+    for (let y = 0; y < png.height; y += 1) {
+      if (png.rgba[(y * png.width + x) * 4 + 3]! < alphaThreshold) continue;
+      visibleCount += 1;
+      yTotal += y;
+    }
+    if (visibleCount > 0) columns.push({ x, meanY: yTotal / visibleCount });
+  }
+  if (columns.length < 2) throw new Error('Faceplate needs at least two visible columns for projection validation.');
+  const meanX = columns.reduce((sum, point) => sum + point.x, 0) / columns.length;
+  const meanY = columns.reduce((sum, point) => sum + point.meanY, 0) / columns.length;
+  const covariance = columns.reduce((sum, point) => sum + (point.x - meanX) * (point.meanY - meanY), 0);
+  const varianceX = columns.reduce((sum, point) => sum + (point.x - meanX) ** 2, 0);
+  return covariance / varianceX;
+}
+
+function decodeRgbaPng(bytes: Uint8Array): DecodedPng {
+  if (!equalBytes(bytes.subarray(0, 8), new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    throw new Error('Visual-production faceplate is not a PNG.');
+  }
+  let width = 0;
+  let height = 0;
+  const compressed: Uint8Array[] = [];
+  for (let offset = 8; offset < bytes.length;) {
+    const length = uint32Be(bytes, offset);
+    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+    const data = bytes.subarray(offset + 8, offset + 8 + length);
+    if (type === 'IHDR') {
+      width = uint32Be(data, 0);
+      height = uint32Be(data, 4);
+      const [bitDepth, colorType, compression, filter, interlace] = data.subarray(8, 13);
+      if (bitDepth !== 8 || colorType !== 6 || compression !== 0 || filter !== 0 || interlace !== 0) {
+        throw new Error('Visual-production faceplates must be non-interlaced RGBA8 PNGs.');
+      }
+    } else if (type === 'IDAT') {
+      compressed.push(data);
+    } else if (type === 'IEND') {
+      break;
+    }
+    offset += length + 12;
+  }
+  if (width <= 0 || height <= 0 || compressed.length === 0) throw new Error('Visual-production faceplate PNG is incomplete.');
+  const scanlines = inflateSync(concatBytes(compressed));
+  const stride = width * 4;
+  if (scanlines.length !== (stride + 1) * height) throw new Error('Visual-production faceplate PNG scanline length is invalid.');
+  const rgba = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y += 1) {
+    const filter = scanlines[y * (stride + 1)]!;
+    const sourceOffset = y * (stride + 1) + 1;
+    const targetOffset = y * stride;
+    for (let x = 0; x < stride; x += 1) {
+      const raw = scanlines[sourceOffset + x]!;
+      const left = x >= 4 ? rgba[targetOffset + x - 4]! : 0;
+      const up = y > 0 ? rgba[targetOffset + x - stride]! : 0;
+      const upLeft = y > 0 && x >= 4 ? rgba[targetOffset + x - stride - 4]! : 0;
+      rgba[targetOffset + x] = unfilter(raw, filter, left, up, upLeft);
+    }
+  }
+  return { width, height, rgba };
+}
+
+function concatBytes(chunks: readonly Uint8Array[]): Uint8Array {
+  const result = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return result;
+}
+
+function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function uint32Be(bytes: Uint8Array, offset: number): number {
+  return ((bytes[offset]! * 0x1000000)
+    + (bytes[offset + 1]! << 16)
+    + (bytes[offset + 2]! << 8)
+    + bytes[offset + 3]!) >>> 0;
+}
+
+function unfilter(raw: number, filter: number, left: number, up: number, upLeft: number): number {
+  switch (filter) {
+    case 0: return raw;
+    case 1: return (raw + left) & 0xff;
+    case 2: return (raw + up) & 0xff;
+    case 3: return (raw + Math.floor((left + up) / 2)) & 0xff;
+    case 4: return (raw + paeth(left, up, upLeft)) & 0xff;
+    default: throw new Error(`Unsupported PNG filter '${filter}'.`);
+  }
+}
+
+function paeth(left: number, up: number, upLeft: number): number {
+  const estimate = left + up - upLeft;
+  const leftDistance = Math.abs(estimate - left);
+  const upDistance = Math.abs(estimate - up);
+  const diagonalDistance = Math.abs(estimate - upLeft);
+  if (leftDistance <= upDistance && leftDistance <= diagonalDistance) return left;
+  return upDistance <= diagonalDistance ? up : upLeft;
+}

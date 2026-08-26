@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createCashState } from '../domain/Cash';
 import { createInitialGameState } from '../domain/GameState';
+import { DEFAULT_PLAYER_SETTINGS, type PlayerSettings } from '../domain/PlayerSettings';
 import { InMemorySaveRepository } from '../testing/InMemorySaveRepository';
 import { createFixedDomainDependencies } from '../testing/builders';
 import { createMainMenuRuntime } from './MainMenuRuntime';
@@ -10,7 +11,15 @@ describe('createMainMenuRuntime', () => {
     const repository = new InMemorySaveRepository();
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies({ now: 1_234 }));
 
-    expect(runtime.getDisplayModel()).toEqual({ screen: 'main', busy: false, slots: [], message: null, confirmingDeleteSlotId: null });
+    expect(runtime.getDisplayModel()).toEqual({
+      screen: 'main',
+      busy: false,
+      slots: [],
+      message: null,
+      confirmingDeleteSlotId: null,
+      soundVolume: 1,
+      soundVolumeMessage: null,
+    });
     await runtime.openSaveSlots();
     expect(runtime.getDisplayModel()).toEqual({
       screen: 'slots',
@@ -22,6 +31,8 @@ describe('createMainMenuRuntime', () => {
       ],
       message: null,
       confirmingDeleteSlotId: null,
+      soundVolume: 1,
+      soundVolumeMessage: null,
     });
 
     const selected = await runtime.selectSaveSlot('slot-2');
@@ -129,6 +140,8 @@ describe('createMainMenuRuntime', () => {
       ],
       message: '세이브 파일 2를 삭제했습니다.',
       confirmingDeleteSlotId: null,
+      soundVolume: 1,
+      soundVolumeMessage: null,
     });
 
     expect(runtime.requestDeleteSaveSlot('slot-3')).toEqual({ ok: true });
@@ -202,6 +215,262 @@ describe('createMainMenuRuntime', () => {
       ],
       message: '세이브 파일 2는 삭제됐지만 슬롯 목록을 새로 불러오지 못했습니다. 슬롯 화면을 다시 열어 주세요.',
       confirmingDeleteSlotId: null,
+      soundVolume: 1,
+      soundVolumeMessage: null,
+    });
+  });
+
+  it('loads the player-wide sound volume during initialization and exposes it to options presentation', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      soundVolume: 0.35,
+      tutorialCompleted: true,
+    });
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+
+    await runtime.initialize();
+
+    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.35 });
+  });
+
+  it('updates sound volume immediately and persists the complete player settings', async () => {
+    class DeferredSettingsRepository extends InMemorySaveRepository {
+      savedSettings: PlayerSettings | null = null;
+      releaseSave: (() => void) | null = null;
+
+      override async updatePlayerSettings(
+        updater: (settings: PlayerSettings) => PlayerSettings,
+      ): Promise<PlayerSettings> {
+        const settings = updater(await this.loadPlayerSettings());
+        this.savedSettings = settings;
+        await new Promise<void>((resolve) => { this.releaseSave = resolve; });
+        await super.savePlayerSettings(settings);
+        return settings;
+      }
+    }
+    const repository = new DeferredSettingsRepository();
+    await InMemorySaveRepository.prototype.savePlayerSettings.call(repository, {
+      ...DEFAULT_PLAYER_SETTINGS,
+      tutorialCompleted: true,
+      promotionTutorial: { status: 'completed' },
+    });
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+    await runtime.initialize();
+
+    const saving = runtime.setSoundVolume(0.4);
+
+    expect(runtime.getDisplayModel().soundVolume).toBe(0.4);
+    await vi.waitFor(() => {
+      expect(repository.savedSettings).toEqual({
+        ...DEFAULT_PLAYER_SETTINGS,
+        tutorialCompleted: true,
+        promotionTutorial: { status: 'completed' },
+        soundVolume: 0.4,
+      });
+    });
+    repository.releaseSave?.();
+    await saving;
+    await expect(repository.loadPlayerSettings()).resolves.toEqual(repository.savedSettings);
+  });
+
+  it('serializes consecutive volume saves so an older write cannot overwrite the newest value', async () => {
+    class OrderedSettingsRepository extends InMemorySaveRepository {
+      readonly startedVolumes: number[] = [];
+      readonly releases: Array<() => void> = [];
+
+      override async updatePlayerSettings(
+        updater: (settings: PlayerSettings) => PlayerSettings,
+      ): Promise<PlayerSettings> {
+        const settings = updater(await this.loadPlayerSettings());
+        this.startedVolumes.push(settings.soundVolume);
+        await new Promise<void>((resolve) => { this.releases.push(resolve); });
+        await super.savePlayerSettings(settings);
+        return settings;
+      }
+    }
+    const repository = new OrderedSettingsRepository();
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+    await runtime.initialize();
+
+    const firstSave = runtime.setSoundVolume(0.2);
+    const secondSave = runtime.setSoundVolume(0.8);
+
+    expect(runtime.getDisplayModel().soundVolume).toBe(0.8);
+    await vi.waitFor(() => { expect(repository.startedVolumes).toEqual([0.2]); });
+    repository.releases[0]?.();
+    await firstSave;
+    await vi.waitFor(() => { expect(repository.startedVolumes).toEqual([0.2, 0.8]); });
+    repository.releases[1]?.();
+    await secondSave;
+    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ soundVolume: 0.8 });
+  });
+
+  it('does not notify or save when the normalized sound volume is unchanged', async () => {
+    class CountingSettingsRepository extends InMemorySaveRepository {
+      saves = 0;
+
+      override async updatePlayerSettings(
+        updater: (settings: PlayerSettings) => PlayerSettings,
+      ): Promise<PlayerSettings> {
+        this.saves += 1;
+        return super.updatePlayerSettings(updater);
+      }
+    }
+    const repository = new CountingSettingsRepository();
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+    await runtime.initialize();
+    let notifications = 0;
+    runtime.subscribe(() => { notifications += 1; });
+
+    await runtime.setSoundVolume(1);
+
+    expect(repository.saves).toBe(0);
+    expect(notifications).toBe(0);
+  });
+
+  it('preserves stored settings when sound volume changes before explicit initialization completes', async () => {
+    const repository = new InMemorySaveRepository();
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      soundVolume: 0.65,
+      tutorialCompleted: true,
+      promotionTutorial: { status: 'completed' },
+    });
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+
+    const saving = runtime.setSoundVolume(0.25);
+
+    expect(runtime.getDisplayModel().soundVolume).toBe(0.25);
+    await saving;
+    await expect(repository.loadPlayerSettings()).resolves.toEqual({
+      ...DEFAULT_PLAYER_SETTINGS,
+      soundVolume: 0.25,
+      tutorialCompleted: true,
+      promotionTutorial: { status: 'completed' },
+    });
+  });
+
+  it('preserves settings written by another runtime when atomically changing only sound volume', async () => {
+    const repository = new InMemorySaveRepository();
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+    await runtime.initialize();
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      tutorialCompleted: true,
+      promotionTutorial: { status: 'completed' },
+    });
+
+    await runtime.setSoundVolume(0.46);
+
+    await expect(repository.loadPlayerSettings()).resolves.toEqual({
+      ...DEFAULT_PLAYER_SETTINGS,
+      soundVolume: 0.46,
+      tutorialCompleted: true,
+      promotionTutorial: { status: 'completed' },
+    });
+  });
+
+  it('rolls back the latest failed volume, reports the failure, and clears it after a successful retry', async () => {
+    class FailFirstSettingsUpdateRepository extends InMemorySaveRepository {
+      attempts = 0;
+
+      override async updatePlayerSettings(
+        updater: (settings: PlayerSettings) => PlayerSettings,
+      ): Promise<PlayerSettings> {
+        this.attempts += 1;
+        if (this.attempts === 1) throw new Error('save failed');
+        return super.updatePlayerSettings(updater);
+      }
+    }
+    const repository = new FailFirstSettingsUpdateRepository();
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.6 });
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+    await runtime.initialize();
+
+    const failed = runtime.setSoundVolume(0.2);
+    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.2, soundVolumeMessage: null });
+    await expect(failed).resolves.toBeUndefined();
+    expect(runtime.getDisplayModel()).toMatchObject({
+      soundVolume: 0.6,
+      soundVolumeMessage: '사운드 설정을 저장하지 못했습니다. 이전 볼륨으로 되돌렸습니다.',
+    });
+
+    await runtime.setSoundVolume(0.4);
+
+    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.4, soundVolumeMessage: null });
+    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ soundVolume: 0.4 });
+  });
+
+  it('does not roll back a newer pending volume when an older queued save fails', async () => {
+    class DeferredFailureRepository extends InMemorySaveRepository {
+      calls = 0;
+      rejectFirst: (() => void) | null = null;
+      releaseSecond: (() => void) | null = null;
+
+      override async updatePlayerSettings(
+        updater: (settings: PlayerSettings) => PlayerSettings,
+      ): Promise<PlayerSettings> {
+        this.calls += 1;
+        if (this.calls === 1) {
+          await new Promise<void>((_resolve, reject) => {
+            this.rejectFirst = () => reject(new Error('first save failed'));
+          });
+        } else {
+          await new Promise<void>((resolve) => { this.releaseSecond = resolve; });
+        }
+        return super.updatePlayerSettings(updater);
+      }
+    }
+    const repository = new DeferredFailureRepository();
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+    await runtime.initialize();
+
+    const firstSave = runtime.setSoundVolume(0.2);
+    const secondSave = runtime.setSoundVolume(0.8);
+    await Promise.resolve();
+    repository.rejectFirst?.();
+    await firstSave;
+    await Promise.resolve();
+
+    expect(repository.calls).toBe(2);
+    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.8, soundVolumeMessage: null });
+    repository.releaseSecond?.();
+    await secondSave;
+    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ soundVolume: 0.8 });
+  });
+
+  it('handles an initial settings load failure and can later save volume atomically', async () => {
+    class FailFirstSettingsLoadRepository extends InMemorySaveRepository {
+      loadAttempts = 0;
+
+      override async loadPlayerSettings(): Promise<PlayerSettings> {
+        this.loadAttempts += 1;
+        if (this.loadAttempts === 1) throw new Error('load failed');
+        return super.loadPlayerSettings();
+      }
+    }
+    const repository = new FailFirstSettingsLoadRepository();
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      soundVolume: 0.7,
+      tutorialCompleted: true,
+    });
+    const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
+
+    await expect(runtime.initialize()).resolves.toBeUndefined();
+    expect(runtime.getDisplayModel()).toMatchObject({
+      soundVolume: 1,
+      soundVolumeMessage: '사운드 설정을 불러오지 못했습니다. 기본 볼륨을 사용합니다.',
+    });
+
+    await runtime.setSoundVolume(0.3);
+
+    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.3, soundVolumeMessage: null });
+    await expect(repository.loadPlayerSettings()).resolves.toEqual({
+      ...DEFAULT_PLAYER_SETTINGS,
+      soundVolume: 0.3,
+      tutorialCompleted: true,
     });
   });
 });

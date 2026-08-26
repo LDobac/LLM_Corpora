@@ -5,6 +5,7 @@ import {
   createCustomerSocialReviewState,
   type CustomerSocialReviewCatalog,
   type CustomerSocialReviewGenerationInput,
+  type CustomerSocialReviewState,
 } from './CustomerSocialReviews';
 
 function variants(base: string): readonly string[] {
@@ -14,18 +15,23 @@ function variants(base: string): readonly string[] {
 const validCatalog: CustomerSocialReviewCatalog = {
   historyLimit: 6,
   reviews: {
-    answer: {
-      id: 'review-answer',
-      author: { displayName: '답변 고객', handle: '@answer', appearanceProfileId: 'appearance-answer' },
-    },
-    conversation: {
-      id: 'review-conversation',
-      author: { displayName: '대화 고객', handle: '@conversation', appearanceProfileId: 'appearance-conversation' },
-    },
-    service: {
-      id: 'review-service',
-      author: { displayName: '서비스 고객', handle: '@service', appearanceProfileId: 'appearance-service' },
-    },
+    answer: { id: 'review-answer' },
+    conversation: { id: 'review-conversation' },
+    service: { id: 'review-service' },
+  },
+  personas: [
+    { id: 'persona-1', displayName: '민서', handle: '@minseo', appearanceProfileId: 'appearance-1' },
+    { id: 'persona-2', displayName: '지훈', handle: '@jihoon', appearanceProfileId: 'appearance-2' },
+    { id: 'persona-3', displayName: '하윤', handle: '@hayoon', appearanceProfileId: 'appearance-3' },
+  ],
+  postingHoursByWeekday: {
+    sunday: [4],
+    monday: [9, 18],
+    tuesday: [11],
+    wednesday: [8, 20],
+    thursday: [14],
+    friday: [10, 22],
+    saturday: [1, 13],
   },
   thresholds: {
     quality: { positive: 6, negative: 2 },
@@ -65,57 +71,6 @@ const validCatalog: CustomerSocialReviewCatalog = {
   },
 };
 
-describe('customer social review catalog', () => {
-  it('accepts and deeply freezes a positive history limit, authors, thresholds, and player-facing copy', () => {
-    const catalog = createCustomerSocialReviewCatalog(validCatalog);
-
-    expect(catalog).toEqual(validCatalog);
-    expect(Object.isFrozen(catalog)).toBe(true);
-    expect(Object.isFrozen(catalog.reviews.answer.author)).toBe(true);
-    expect(Object.isFrozen(catalog.thresholds.quality)).toBe(true);
-    expect(Object.isFrozen(catalog.copy.service)).toBe(true);
-    expect(Object.isFrozen(catalog.copy.answer.highQualityAccurate)).toBe(true);
-    expect(catalog.copy.answer.highQualityAccurate).not.toBe(validCatalog.copy.answer.highQualityAccurate);
-  });
-
-  it('rejects duplicate post ids, malformed authors, invalid threshold order, and missing copy', () => {
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      historyLimit: 0,
-    })).toThrow('Invalid customer social review history limit');
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      reviews: {
-        ...validCatalog.reviews,
-        conversation: { ...validCatalog.reviews.conversation, id: validCatalog.reviews.answer.id },
-      },
-    })).toThrow('Duplicate customer social review id');
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      reviews: {
-        ...validCatalog.reviews,
-        answer: { ...validCatalog.reviews.answer, author: { ...validCatalog.reviews.answer.author, handle: 'answer' } },
-      },
-    })).toThrow('Invalid customer social review author');
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      thresholds: { ...validCatalog.thresholds, quality: { positive: 1, negative: 2 } },
-    })).toThrow('Invalid customer social review thresholds');
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: [] } },
-    })).toThrow('Invalid customer social review copy');
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: ['valid', '  '] } },
-    })).toThrow('Invalid customer social review copy');
-    expect(() => createCustomerSocialReviewCatalog({
-      ...validCatalog,
-      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: ['same', ' same '] } },
-    })).toThrow('Invalid customer social review copy');
-  });
-});
-
 const reviewInput: CustomerSocialReviewGenerationInput = {
   postedAt: { year: 2026, month: 1, day: 3, weekday: 'saturday', hour: 1 },
   serviceModelPerformance: {
@@ -135,6 +90,123 @@ const reviewInput: CustomerSocialReviewGenerationInput = {
   availableServerCapacityPerDay: 20,
 };
 
+function publishRepeatedly(
+  count: number,
+  catalog: CustomerSocialReviewCatalog = validCatalog,
+): CustomerSocialReviewState {
+  let state = createCustomerSocialReviewState();
+  for (let index = 0; index < count; index += 1) {
+    state = advanceCustomerSocialReviews(state, catalog, reviewInput);
+  }
+  return state;
+}
+
+describe('customer social review catalog', () => {
+  it('deeply copies and freezes stable review ids, personas, schedules, thresholds, and copy', () => {
+    const mutablePersonas = validCatalog.personas.map((persona) => ({ ...persona }));
+    const mutableSaturdayHours = [1, 13];
+    const catalog = createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      personas: mutablePersonas,
+      postingHoursByWeekday: {
+        ...validCatalog.postingHoursByWeekday,
+        saturday: mutableSaturdayHours,
+      },
+    });
+
+    mutablePersonas[0]!.displayName = '외부 변경';
+    mutableSaturdayHours[0] = 7;
+
+    expect(catalog.reviews.answer).toEqual({ id: 'review-answer' });
+    expect(catalog.personas[0]?.displayName).toBe('민서');
+    expect(catalog.postingHoursByWeekday.saturday).toEqual([1, 13]);
+    expect(Object.isFrozen(catalog)).toBe(true);
+    expect(Object.isFrozen(catalog.reviews.answer)).toBe(true);
+    expect(Object.isFrozen(catalog.personas)).toBe(true);
+    expect(Object.isFrozen(catalog.personas[0])).toBe(true);
+    expect(Object.isFrozen(catalog.postingHoursByWeekday)).toBe(true);
+    expect(Object.isFrozen(catalog.postingHoursByWeekday.saturday)).toBe(true);
+    expect(Object.isFrozen(catalog.thresholds.quality)).toBe(true);
+    expect(Object.isFrozen(catalog.copy.answer.highQualityAccurate)).toBe(true);
+  });
+
+  it('requires at least three valid personas with unique ids, names, and handles', () => {
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      personas: validCatalog.personas.slice(0, 2),
+    })).toThrow('at least three customer social review personas');
+
+    for (const [field, value] of [
+      ['id', validCatalog.personas[0]!.id],
+      ['displayName', validCatalog.personas[0]!.displayName],
+      ['handle', validCatalog.personas[0]!.handle],
+    ] as const) {
+      expect(() => createCustomerSocialReviewCatalog({
+        ...validCatalog,
+        personas: validCatalog.personas.map((persona, index) => index === 1
+          ? { ...persona, [field]: value }
+          : persona),
+      })).toThrow(`Duplicate customer social review persona ${field}`);
+    }
+
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      personas: validCatalog.personas.map((persona, index) => index === 0
+        ? { ...persona, handle: 'minseo' }
+        : persona),
+    })).toThrow('Invalid customer social review persona');
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      personas: validCatalog.personas.map((persona, index) => index === 0
+        ? { ...persona, appearanceProfileId: '  ' }
+        : persona),
+    })).toThrow('Invalid customer social review persona');
+  });
+
+  it('requires all seven weekdays to contain one or two unique whole posting hours', () => {
+    const { sunday: _sunday, ...missingSunday } = validCatalog.postingHoursByWeekday;
+    const invalidHours = [[], [1, 2, 3], [1, 1], [-1], [24], [1.5]];
+
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      postingHoursByWeekday: missingSunday as CustomerSocialReviewCatalog['postingHoursByWeekday'],
+    })).toThrow('Invalid customer social review posting hours');
+    for (const hours of invalidHours) {
+      expect(() => createCustomerSocialReviewCatalog({
+        ...validCatalog,
+        postingHoursByWeekday: { ...validCatalog.postingHoursByWeekday, monday: hours },
+      })).toThrow('Invalid customer social review posting hours');
+    }
+  });
+
+  it('rejects malformed ids and thresholds but permits a one-item copy pool', () => {
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      reviews: {
+        ...validCatalog.reviews,
+        conversation: { id: validCatalog.reviews.answer.id },
+      },
+    })).toThrow('Duplicate customer social review id');
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      thresholds: { ...validCatalog.thresholds, quality: { positive: 1, negative: 2 } },
+    })).toThrow('Invalid customer social review thresholds');
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: [] } },
+    })).toThrow('Invalid customer social review copy');
+    expect(() => createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: ['same', ' same '] } },
+    })).toThrow('Invalid customer social review copy');
+
+    expect(createCustomerSocialReviewCatalog({
+      ...validCatalog,
+      copy: { ...validCatalog.copy, service: { ...validCatalog.copy.service, neutral: ['single'] } },
+    }).copy.service.neutral).toEqual(['single']);
+  });
+});
+
 describe('customer social review history', () => {
   it('starts as an empty serializable occurrence stream', () => {
     const state = createCustomerSocialReviewState();
@@ -143,122 +215,108 @@ describe('customer social review history', () => {
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 
-  it('appends answer, conversation, and service occurrences with immutable time, author, and copy snapshots', () => {
-    const result = advanceCustomerSocialReviews(
-      createCustomerSocialReviewState(),
-      validCatalog,
-      reviewInput,
-    );
+  it('publishes nothing outside the weekday slots and exactly one occurrence in a slot', () => {
+    const initial = createCustomerSocialReviewState();
 
-    expect(result.nextOccurrenceSequence).toBe(3);
-    expect(result.history).toEqual([
-      {
-        occurrenceId: 'customer-social-review-1',
-        sequence: 0,
-        definitionId: 'review-answer',
-        kind: 'answer',
-        postedAt: reviewInput.postedAt,
-        socialPost: {
-          ...validCatalog.reviews.answer.author,
-          body: validCatalog.copy.answer.highQualityAccurate[0],
-        },
+    expect(advanceCustomerSocialReviews(initial, validCatalog, {
+      ...reviewInput,
+      postedAt: { ...reviewInput.postedAt, hour: 2 },
+    })).toBe(initial);
+
+    const result = advanceCustomerSocialReviews(initial, validCatalog, reviewInput);
+    expect(result.nextOccurrenceSequence).toBe(1);
+    expect(result.history).toHaveLength(1);
+    expect(result.history[0]).toEqual({
+      occurrenceId: 'customer-social-review-1',
+      sequence: 0,
+      definitionId: 'review-answer',
+      kind: 'answer',
+      postedAt: reviewInput.postedAt,
+      socialPost: {
+        displayName: '민서',
+        handle: '@minseo',
+        appearanceProfileId: 'appearance-1',
+        body: validCatalog.copy.answer.highQualityAccurate[0],
       },
-      {
-        occurrenceId: 'customer-social-review-2',
-        sequence: 1,
-        definitionId: 'review-conversation',
-        kind: 'conversation',
-        postedAt: reviewInput.postedAt,
-        socialPost: {
-          ...validCatalog.reviews.conversation.author,
-          body: validCatalog.copy.conversation.fastLongContext[0],
-        },
-      },
-      {
-        occurrenceId: 'customer-social-review-3',
-        sequence: 2,
-        definitionId: 'review-service',
-        kind: 'service',
-        postedAt: reviewInput.postedAt,
-        socialPost: {
-          ...validCatalog.reviews.service.author,
-          body: validCatalog.copy.service.trusted[0],
-        },
-      },
-    ]);
+    });
     expect(result.history[0]?.postedAt).not.toBe(reviewInput.postedAt);
-    expect(result.history[0]?.socialPost).not.toBe(validCatalog.reviews.answer.author);
+    expect(result.history[0]?.socialPost).not.toBe(validCatalog.personas[0]);
+  });
 
+  it('uses the schedule belonging to the current weekday', () => {
+    const initial = createCustomerSocialReviewState();
+    const sundayInput = {
+      ...reviewInput,
+      postedAt: { year: 2026, month: 1, day: 4, weekday: 'sunday', hour: 4 } as const,
+    };
+
+    expect(advanceCustomerSocialReviews(initial, validCatalog, sundayInput).history).toHaveLength(1);
+    expect(advanceCustomerSocialReviews(initial, validCatalog, {
+      ...sundayInput,
+      postedAt: { ...sundayInput.postedAt, hour: 1 },
+    })).toBe(initial);
+  });
+
+  it('rotates kinds and each kind copy independently while rotating persona permutation offsets', () => {
+    const state = publishRepeatedly(10, { ...validCatalog, historyLimit: 20 });
+
+    expect(state.history.map(({ kind }) => kind)).toEqual([
+      'answer', 'conversation', 'service',
+      'answer', 'conversation', 'service',
+      'answer', 'conversation', 'service',
+      'answer',
+    ]);
+    expect(state.history.filter(({ kind }) => kind === 'answer').map(({ socialPost }) => socialPost.body)).toEqual([
+      'answer-high-accurate-0', 'answer-high-accurate-1', 'answer-high-accurate-2', 'answer-high-accurate-0',
+    ]);
+    expect(state.history.filter(({ kind }) => kind === 'conversation').map(({ socialPost }) => socialPost.body)).toEqual([
+      'conversation-fast-long-0', 'conversation-fast-long-1', 'conversation-fast-long-2',
+    ]);
+    expect(state.history.filter(({ kind }) => kind === 'service').map(({ socialPost }) => socialPost.body)).toEqual([
+      'service-trusted-0', 'service-trusted-1', 'service-trusted-2',
+    ]);
+    expect(state.history.map(({ socialPost }) => socialPost.handle)).toEqual([
+      '@minseo', '@jihoon', '@hayoon',
+      '@jihoon', '@hayoon', '@minseo',
+      '@hayoon', '@minseo', '@jihoon',
+      '@minseo',
+    ]);
+
+    const minseoPosts = state.history.filter(({ socialPost }) => socialPost.handle === '@minseo');
+    expect(minseoPosts.map(({ kind }) => kind)).toEqual(['answer', 'service', 'conversation', 'answer']);
+    expect(new Set(minseoPosts.map(({ socialPost }) => socialPost.body)).size).toBeGreaterThan(1);
+  });
+
+  it('preserves author and body snapshots after catalog definitions change', () => {
+    const result = publishRepeatedly(1);
     const changedCatalog = createCustomerSocialReviewCatalog({
       ...validCatalog,
-      reviews: {
-        ...validCatalog.reviews,
-        answer: {
-          ...validCatalog.reviews.answer,
-          author: { ...validCatalog.reviews.answer.author, displayName: '변경된 작성자' },
-        },
-      },
+      personas: validCatalog.personas.map((persona, index) => index === 0
+        ? { ...persona, displayName: '변경된 이름', handle: '@changed' }
+        : persona),
       copy: {
         ...validCatalog.copy,
         answer: { ...validCatalog.copy.answer, highQualityAccurate: ['변경된 문구'] },
       },
     });
-    expect(changedCatalog.reviews.answer.author.displayName).toBe('변경된 작성자');
+
+    expect(changedCatalog.personas[0]?.displayName).toBe('변경된 이름');
     expect(result.history[0]?.socialPost).toEqual({
-      ...validCatalog.reviews.answer.author,
-      body: validCatalog.copy.answer.highQualityAccurate[0],
+      displayName: '민서',
+      handle: '@minseo',
+      appearanceProfileId: 'appearance-1',
+      body: 'answer-high-accurate-0',
     });
-  });
-
-  it('rotates copy variants once per review batch and wraps while preserving prior snapshots', () => {
-    let state = createCustomerSocialReviewState();
-    for (let hour = 1; hour <= 4; hour += 1) {
-      state = advanceCustomerSocialReviews(state, { ...validCatalog, historyLimit: 12 }, {
-        ...reviewInput,
-        postedAt: { ...reviewInput.postedAt, hour },
-      });
-    }
-
-    expect(state.history.filter(({ kind }) => kind === 'answer').map(({ socialPost }) => socialPost.body)).toEqual([
-      validCatalog.copy.answer.highQualityAccurate[0],
-      validCatalog.copy.answer.highQualityAccurate[1],
-      validCatalog.copy.answer.highQualityAccurate[2],
-      validCatalog.copy.answer.highQualityAccurate[0],
-    ]);
-    expect(state.history.filter(({ kind }) => kind === 'conversation').map(({ socialPost }) => socialPost.body)).toEqual([
-      validCatalog.copy.conversation.fastLongContext[0],
-      validCatalog.copy.conversation.fastLongContext[1],
-      validCatalog.copy.conversation.fastLongContext[2],
-      validCatalog.copy.conversation.fastLongContext[0],
-    ]);
-    expect(state.history.filter(({ kind }) => kind === 'service').map(({ socialPost }) => socialPost.body)).toEqual([
-      validCatalog.copy.service.trusted[0],
-      validCatalog.copy.service.trusted[1],
-      validCatalog.copy.service.trusted[2],
-      validCatalog.copy.service.trusted[0],
-    ]);
   });
 
   it('caps oldest occurrences while keeping sequences and ids monotonic', () => {
-    let state = createCustomerSocialReviewState();
-    state = advanceCustomerSocialReviews(state, validCatalog, reviewInput);
-    state = advanceCustomerSocialReviews(state, validCatalog, {
-      ...reviewInput,
-      postedAt: { ...reviewInput.postedAt, hour: 2 },
-    });
-    state = advanceCustomerSocialReviews(state, validCatalog, {
-      ...reviewInput,
-      postedAt: { ...reviewInput.postedAt, hour: 3 },
-    });
+    const state = publishRepeatedly(5, { ...validCatalog, historyLimit: 3 });
 
-    expect(state.nextOccurrenceSequence).toBe(9);
+    expect(state.nextOccurrenceSequence).toBe(5);
     expect(state.history.map(({ occurrenceId, sequence }) => ({ occurrenceId, sequence }))).toEqual([
+      { occurrenceId: 'customer-social-review-3', sequence: 2 },
       { occurrenceId: 'customer-social-review-4', sequence: 3 },
       { occurrenceId: 'customer-social-review-5', sequence: 4 },
-      { occurrenceId: 'customer-social-review-6', sequence: 5 },
-      { occurrenceId: 'customer-social-review-7', sequence: 6 },
-      { occurrenceId: 'customer-social-review-8', sequence: 7 },
-      { occurrenceId: 'customer-social-review-9', sequence: 8 },
     ]);
   });
 
@@ -273,5 +331,32 @@ describe('customer social review history', () => {
       ...reviewInput,
       customers: { ...reviewInput.customers, customerCount: 0 },
     })).toBe(initial);
+  });
+
+  it('keeps answer, conversation, and service performance-state selection behavior', () => {
+    const publishAtSequence = (
+      nextOccurrenceSequence: number,
+      input: CustomerSocialReviewGenerationInput,
+    ) => advanceCustomerSocialReviews(
+      { nextOccurrenceSequence, history: [] },
+      validCatalog,
+      input,
+    ).history[0]?.socialPost.body;
+
+    expect(publishAtSequence(0, reviewInput)).toBe('answer-high-accurate-0');
+    expect(publishAtSequence(0, {
+      ...reviewInput,
+      serviceModelPerformance: { ...reviewInput.serviceModelPerformance!, quality: 1, hallucinationRate: 2 },
+    })).toBe('answer-low-hallucinating-0');
+    expect(publishAtSequence(1, reviewInput)).toBe('conversation-fast-long-0');
+    expect(publishAtSequence(1, {
+      ...reviewInput,
+      serviceModelPerformance: { ...reviewInput.serviceModelPerformance!, generationSpeed: -1, contextWindow: 0 },
+    })).toBe('conversation-slow-short-0');
+    expect(publishAtSequence(2, reviewInput)).toBe('service-trusted-0');
+    expect(publishAtSequence(2, {
+      ...reviewInput,
+      customers: { ...reviewInput.customers, overloadStage: 'severe-overload' },
+    })).toBe('service-overloaded-0');
   });
 });

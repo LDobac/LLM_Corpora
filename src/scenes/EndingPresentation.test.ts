@@ -41,9 +41,9 @@ describe('singularity ending sequence presentation', () => {
 
     expect(repeated).toEqual(presentation);
     expect(presentation.targets.map((target) => target.id)).toEqual([
-      'character:founder',
       'ambient-character:researcher-b',
       'character:researcher-a',
+      'character:founder',
     ]);
     expect(presentation.targets.every((target) => target.kind === 'seated-character' || target.kind === 'ambient-character')).toBe(true);
     expect(presentation.targets.every((target, index, all) => index === 0 || target.startMs > all[index - 1]!.startMs)).toBe(true);
@@ -76,11 +76,18 @@ describe('singularity ending sequence presentation', () => {
     expect(presentation.timeline.totalDurationMs + ENDING_PRESENTATION_TIMING.titleStaticFadeInDurationMs).toBe(41_150);
   });
 
-  it('visits the active facility first and every remaining facility in display order, including empty offices', () => {
-    expect(createEndingFacilityVisitOrder('office-b', ['home', 'office-b', 'office-c'])).toEqual([
-      'office-b', 'home', 'office-c',
+  it('visits the active non-founder facility first, then leaves the founder facility until last', () => {
+    expect(createEndingFacilityVisitOrder('office-b', ['home', 'office-b', 'office-c'], 'home')).toEqual([
+      'office-b', 'office-c', 'home',
     ]);
-    expect(createEndingFacilityVisitOrder(null, ['home', 'office-a'])).toEqual(['home', 'office-a']);
+    expect(createEndingFacilityVisitOrder(null, ['home', 'office-a'], 'home')).toEqual(['office-a', 'home']);
+    expect(createEndingFacilityVisitOrder('home', ['home', 'office-a', 'office-b'], 'home')).toEqual([
+      'office-a', 'office-b', 'home',
+    ]);
+    expect(createEndingFacilityVisitOrder('home', ['home'], 'home')).toEqual(['home']);
+    expect(() => createEndingFacilityVisitOrder('office-a', ['office-a'], 'home')).toThrow(
+      "Ending final facility 'home' is not available.",
+    );
   });
 
   it('excludes people already removed in an earlier facility and gives each remaining person a full sequential cue', () => {

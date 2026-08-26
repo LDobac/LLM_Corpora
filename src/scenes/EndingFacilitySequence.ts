@@ -5,9 +5,11 @@ import {
 } from './EndingPresentation';
 
 interface EndingFacilitySequencePorts {
+  readonly getCurrentFacilityId: () => string | null;
   readonly getCurrentTargets: () => readonly EndingTargetSource[];
   readonly playPeople: (presentation: EndingPersonSequencePresentation) => boolean;
   readonly wait: (durationMs: number, complete: () => void) => void;
+  readonly transitionDurationMs: number;
   readonly transitionTo: (facilityId: string, removedPersonIds: ReadonlySet<string>, complete: () => void) => void;
   readonly complete: () => void;
 }
@@ -28,10 +30,22 @@ export class EndingFacilitySequenceController {
     if (!Number.isFinite(finalHoldMs) || finalHoldMs < 0) {
       throw new Error('Ending facility final hold must be a non-negative finite number.');
     }
+    if (!Number.isFinite(this.ports.transitionDurationMs) || this.ports.transitionDurationMs < 0) {
+      throw new Error('Ending facility transition duration must be a non-negative finite number.');
+    }
     this.active = true;
     this.removedPersonIds.clear();
     const token = ++this.runToken;
-    this.visit(facilityIds, 0, initialDelayMs, finalHoldMs, token);
+    const firstFacilityId = facilityIds[0]!;
+    if (this.ports.getCurrentFacilityId() === firstFacilityId) {
+      this.visit(facilityIds, 0, initialDelayMs, finalHoldMs, token);
+    } else {
+      const remainingInitialDelayMs = Math.max(0, initialDelayMs - this.ports.transitionDurationMs);
+      this.ports.transitionTo(firstFacilityId, new Set(), () => {
+        if (!this.isCurrent(token)) return;
+        this.visit(facilityIds, 0, remainingInitialDelayMs, finalHoldMs, token);
+      });
+    }
     return true;
   }
 

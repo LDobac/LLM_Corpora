@@ -1071,12 +1071,12 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": 3.392,
-            "y": -19.895667,
+            "y": -25.869,
             "width": 17.92,
-            "height": 20.753667
+            "height": 26.727
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -2.04,
+            -1.04,
             -1.0
           ],
           "representations": [
@@ -1085,10 +1085,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/compact-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_compact-rack_o000_1x.png",
-              "sha256": "796752731A093B32CF6EC28E5FB32C73B3A0692F7EED4CCA4BB3B37D72D32A29",
+              "sha256": "EEEC39EDF9C173DA6C70BA6D1FE1C857DA4B2787A268318CBCA435AB84DA70E7",
               "dimensions": [
                 21,
-                22
+                28
               ]
             },
             {
@@ -1096,10 +1096,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/compact-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_compact-rack_o000_2x.png",
-              "sha256": "968582444FE11B3FC426285B197532C1C04F3FAA86D1CB776C0E334C1159C00E",
+              "sha256": "15D3A5F75D95AAD3C6FA07D0910CBCEFF0E300814B6C4CA42E7E78A9F5329BBB",
               "dimensions": [
                 42,
-                44
+                56
               ]
             }
           ]
@@ -1113,12 +1113,12 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.312,
-            "y": -19.895667,
+            "y": -25.869,
             "width": 17.92,
-            "height": 20.753667
+            "height": 26.727
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.04,
+            -2.04,
             -1.0
           ],
           "representations": [
@@ -1127,10 +1127,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/compact-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_compact-rack_o090_1x.png",
-              "sha256": "CF14E45B6E15B16617442C0FA0BDEB3CCDA51C0A2AEC07A96D16ECB3ACB896A3",
+              "sha256": "27849083A21D4C1FA89538372A093ED1F926CBD33AFC5F7224A98B98721AF5FA",
               "dimensions": [
                 21,
-                22
+                28
               ]
             },
             {
@@ -1138,10 +1138,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/compact-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_compact-rack_o090_2x.png",
-              "sha256": "DAA1DE403DD6390DC230AB84BDDD95A34BD45098145BCAA825ACD0C1776A3D7D",
+              "sha256": "919A73A19EA3A80348836122C2A35980513883DA055E87151EF1BD89D60E3A7C",
               "dimensions": [
                 42,
-                44
+                56
               ]
             }
           ]
@@ -1155,13 +1155,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -19.328011,
-            "y": 1.705461,
+            "y": -18.80121,
             "width": 49.216011,
-            "height": 13.376734
+            "height": 33.883405
           },
           "imageOffsetFromOccupiedBounds1x": [
             -0.891994,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -1169,10 +1169,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_basic-rack_o000_1x.png",
-              "sha256": "23072D7BF4D875F596F0F54EAA6538333E605C8F1DB20F761B360C1AC7251818",
+              "sha256": "655EE26F050641B1D30DDEA81FFE930023FE5ED666C9A05CE8601C604D8EF4F1",
               "dimensions": [
                 52,
-                29
+                36
               ]
             },
             {
@@ -1180,10 +1180,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_basic-rack_o000_2x.png",
-              "sha256": "53C33DC699D21577F80A6D58EFEDF24253FA45975716FB71665119E69DB54100",
+              "sha256": "6876476A07C5C44D9E43566BC33CA972A4A47B34C6271B845770E6BBD5E29FD6",
               "dimensions": [
                 104,
-                58
+                72
               ]
             }
           ]
@@ -1197,13 +1197,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -29.888008,
-            "y": 1.70547,
+            "y": -18.801201,
             "width": 49.216011,
-            "height": 13.376736
+            "height": 33.883408
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.891994,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -1211,10 +1211,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_basic-rack_o090_1x.png",
-              "sha256": "CE95B131757E6C9654F23D8C8FD1DF3F7424E1DA979599FF5EF4A7BFDD3439F5",
+              "sha256": "1CC40D429DDF67407EB5BFE8285FD3E87CE1F46FEFD2E21BD062944ABA2FFE50",
               "dimensions": [
                 52,
-                28
+                36
               ]
             },
             {
@@ -1222,10 +1222,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_basic-rack_o090_2x.png",
-              "sha256": "10AE28D3AC2AEA55901CBDC15A08A9AA4FB925E47A8E085B6B6AA08FC41FC291",
+              "sha256": "67C557653754D3F9C72BB51EE5B7CCB62B77C7A2F349209634F10494029AB120",
               "dimensions": [
                 104,
-                56
+                72
               ]
             }
           ]
@@ -1239,13 +1239,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": 15.330004,
+            "y": -8.515335,
             "width": 50.49601,
-            "height": 4.7122
+            "height": 28.557538
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -1253,10 +1253,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "DE8AF0AD07B5CDD633AEB111977B595AA7DCE430FF18898F0100CC49E1D36286",
+              "sha256": "746E747F95674B3B1FC63762800CEC905042EFE1F6C2ACECAEA9435CCE6B863A",
               "dimensions": [
                 53,
-                29
+                30
               ]
             },
             {
@@ -1264,10 +1264,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "33724BCEA2B5E7B373555F726827C0905F72332C1F076618C8323991771F718E",
+              "sha256": "4B3A37B688D8058AB007CDE89B69141DA492D98D592FAB278938E1E63D65BAE1",
               "dimensions": [
                 106,
-                58
+                60
               ]
             }
           ]
@@ -1281,13 +1281,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": 15.330003,
+            "y": -8.515331,
             "width": 50.496002,
-            "height": 4.7122
+            "height": 28.557534
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -1295,10 +1295,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "C50EF47623D07CDC6ED2EC30483A3D94ECE31D5D66BA298EA2776F0C3E53BB48",
+              "sha256": "E2ECFBFFD986E5AB129A3C00C8FC940FC0BE685CC9B0B30F366DDB8ADB51B875",
               "dimensions": [
                 53,
-                29
+                30
               ]
             },
             {
@@ -1306,10 +1306,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "F8924A0FA1A08193C2BEDAF412ABB002C8F93F40BEEB681B104F6D1F56DEBCE6",
+              "sha256": "0D9228DB481E487DA06054F51A333791E2402CFA8C75FB97003D0E277935F08A",
               "dimensions": [
                 106,
-                58
+                60
               ]
             }
           ]
@@ -1323,13 +1323,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": 0.485774,
+            "y": -8.74303,
             "width": 19.776008,
-            "height": 4.99643
+            "height": 14.225234
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.611996,
-            -1.0
+            -2.111996,
+            -2.0
           ],
           "representations": [
             {
@@ -1337,10 +1337,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "5EE4478C7ED542657BCFA1500B9A225AE4F3DC26A1CFB55DCCC7B6E7BB53EC4F",
+              "sha256": "C89AA7C12EEB623AFAF5A94608315CB6FB8CA299340BE6B8F20DAE1ABD8666F9",
               "dimensions": [
                 23,
-                13
+                17
               ]
             },
             {
@@ -1348,10 +1348,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "EDCFA8059D0C835C0BC74D7A963C5460A20FCA834B1D0C8F8EC390529B95DFA4",
+              "sha256": "3FD22015FA043735B03D5EF5F8954483B2A5CC6B65A9915D5DE25367BD326505",
               "dimensions": [
                 46,
-                26
+                34
               ]
             }
           ]
@@ -1365,13 +1365,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": 14.245773,
+            "y": 5.016973,
             "width": 19.776001,
-            "height": 4.996431
+            "height": 14.225231
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -1379,10 +1379,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "3A9B14C5E7E4F05C03869B5D8B7F4A77D8DE1E5F3B11735673EA597360C31763",
+              "sha256": "FB1F29A4B4183D946C43D37F2EE24C3E38025D6398B830DB4573AE868E8A8878",
               "dimensions": [
                 22,
-                14
+                16
               ]
             },
             {
@@ -1390,10 +1390,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "F4ED042B0796D035E59FD370463371581B4B05E49A85D10C82B9F3951E7C26C6",
+              "sha256": "6CDA330260F305F3EBABCA13116BFF3662D7D69540FFD2D831652960775D5537",
               "dimensions": [
                 44,
-                28
+                32
               ]
             }
           ]
@@ -1437,12 +1437,12 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": 3.392,
-            "y": -40.649333,
+            "y": -43.636,
             "width": 17.92,
-            "height": 41.507333
+            "height": 44.494
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -2.04,
+            -1.04,
             -1.0
           ],
           "representations": [
@@ -1451,10 +1451,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/compact-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_compact-rack_o000_1x.png",
-              "sha256": "948E215546BE9525C5FE4DE88F18FC015D316223DEC4BB1AD8A3735DDB6B03EB",
+              "sha256": "F1B22025F97CCD3F27FC37E85B4E64031F18C4C693FFB90340ED08AC0ED12C55",
               "dimensions": [
                 21,
-                43
+                46
               ]
             },
             {
@@ -1462,10 +1462,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/compact-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_compact-rack_o000_2x.png",
-              "sha256": "415A0B5810CF5097FA27A9E0A6E1EC3EC35EFBF4247A6AFAD710746E9268A185",
+              "sha256": "654FDB53BF28C33FE08EEA89771D4791E14798E9D02D51B4F22F9A36F3FDBFA3",
               "dimensions": [
                 42,
-                86
+                92
               ]
             }
           ]
@@ -1479,12 +1479,12 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.312,
-            "y": -40.649333,
+            "y": -43.636,
             "width": 17.92,
-            "height": 41.507333
+            "height": 44.494
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.04,
+            -2.04,
             -1.0
           ],
           "representations": [
@@ -1493,10 +1493,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/compact-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_compact-rack_o090_1x.png",
-              "sha256": "C0445F1A4C73F75223035EEB0D3FCB8028074BF3FA5F5B974F078D6F611F19EA",
+              "sha256": "9193EE82F39C40E6E40C19EF2A552D49BB6F644BC89617E9B1CBB5F93027D887",
               "dimensions": [
                 21,
-                43
+                46
               ]
             },
             {
@@ -1504,10 +1504,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/compact-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_compact-rack_o090_2x.png",
-              "sha256": "4A46C7C4DFE809C62B61A0C23109CA5CC891AAFE9F33286FFF2056F048CE6164",
+              "sha256": "65B6E75ACDA3C1662B4B8CEFD36A0DEFB468BAD01F2E8B2A055D1452D3C5FF4A",
               "dimensions": [
                 42,
-                86
+                92
               ]
             }
           ]
@@ -1521,13 +1521,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -19.328011,
-            "y": -11.671272,
+            "y": -28.076609,
             "width": 49.216011,
-            "height": 26.753467
+            "height": 43.158804
           },
           "imageOffsetFromOccupiedBounds1x": [
             -0.891994,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -1535,10 +1535,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_basic-rack_o000_1x.png",
-              "sha256": "B3CECAB329C928530C3D5FE942D5E6F44A7E92D5D91E05E05AC62D68141870E8",
+              "sha256": "CD711F6054A9C3D4F52D7DE028B497D4E862D1EDEB10AF59F7DB7BF0A9E4547E",
               "dimensions": [
                 52,
-                29
+                45
               ]
             },
             {
@@ -1546,10 +1546,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_basic-rack_o000_2x.png",
-              "sha256": "7CD6E62DA0E8374833E4925AAFD96F2DA4EA29EC9749C40BA46447C188BE01FC",
+              "sha256": "E36470F66F011926BCE8172EF0CC0098ADAFE0D30AA37DC32548DAE117C82A91",
               "dimensions": [
                 104,
-                58
+                90
               ]
             }
           ]
@@ -1563,9 +1563,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -29.888008,
-            "y": -11.671266,
+            "y": -28.076603,
             "width": 49.216011,
-            "height": 26.753473
+            "height": 43.15881
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.891994,
@@ -1577,10 +1577,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_basic-rack_o090_1x.png",
-              "sha256": "0848C40281148F6A99031DA899C7143DCD90F843AECD7820742E749CF0BD13D2",
+              "sha256": "39F093862EA8A04A0348CEAA47CDC0D3B4B146A3AAC1DECA9DB9117FA673B9FE",
               "dimensions": [
                 52,
-                29
+                45
               ]
             },
             {
@@ -1588,10 +1588,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_basic-rack_o090_2x.png",
-              "sha256": "C5040AB26A3C4A82D060F50D3CC8648043DAB28519590DF9B85AF4B6F4E6F324",
+              "sha256": "1526F6BED036A381AEAEBCAB3473E9253F405DD2AAE96A7A40B8E4183ED5BA46",
               "dimensions": [
                 104,
-                58
+                90
               ]
             }
           ]
@@ -1605,13 +1605,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": 10.617804,
+            "y": -11.824867,
             "width": 50.49601,
-            "height": 9.424399
+            "height": 31.86707
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -1619,10 +1619,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "5EB23E2E3D2848281D632DEA76175BDB3E1069F18DB01C92DCA81BE66E6ED6C9",
+              "sha256": "B46BE66E36D6D57E28377D089D948B884C4693235A97BD9185A10191749A1235",
               "dimensions": [
                 53,
-                29
+                34
               ]
             },
             {
@@ -1630,10 +1630,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "D74FDB756F71F5B9307167D95A8A798B66BD060CFF769127B99668BD006F71A2",
+              "sha256": "176E0705963A66607D554833295EB66A8A81611C06ACE91111F633455D782ED6",
               "dimensions": [
                 106,
-                58
+                68
               ]
             }
           ]
@@ -1647,13 +1647,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": 10.617803,
+            "y": -11.824865,
             "width": 50.496002,
-            "height": 9.4244
+            "height": 31.867068
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -1661,10 +1661,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "03D5BE93C4277BA3E34542B5AAE040504515DE67A276CD1425F797B7FBC7BDF8",
+              "sha256": "6EEA134FAB5B20ECE942ED0955807D7091BF0516CB657A270E1F64CDD0182550",
               "dimensions": [
                 53,
-                29
+                34
               ]
             },
             {
@@ -1672,10 +1672,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "5F19E417650C94936789CE24265D3D5DFF9F88A3253E4BE43A98F493E297736B",
+              "sha256": "A8EEBF55F810D7FA29C3245FCFDB55DC7262E09A25424CC84AFCB532036E2A38",
               "dimensions": [
                 106,
-                58
+                68
               ]
             }
           ]
@@ -1689,13 +1689,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -4.510656,
+            "y": -13.08026,
             "width": 19.776008,
-            "height": 9.99286
+            "height": 18.562464
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.611996,
-            -2.0
+            -2.111996,
+            -1.0
           ],
           "representations": [
             {
@@ -1703,10 +1703,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "5264CFFAECB506DFDBCF1FFC132147DDB99A78C949D37A8E6BA57CFAC6DC35C4",
+              "sha256": "F70722AB6DEF1F6202F8AE2D3524D12CE9DADC95E3852CD5B77AFB15C698888B",
               "dimensions": [
                 23,
-                14
+                21
               ]
             },
             {
@@ -1714,10 +1714,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "815299DCE86ED5DD3B8AEAEF72AAE4E858A6842CAFCA0BF0B47BA77EDA250128",
+              "sha256": "82CBC591F425EFE84468AFC277213E708578B9E11F296EF16AFB7C9C180859B2",
               "dimensions": [
                 46,
-                28
+                42
               ]
             }
           ]
@@ -1731,13 +1731,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": 9.249343,
+            "y": 0.679743,
             "width": 19.776001,
-            "height": 9.992861
+            "height": 18.562462
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -1745,10 +1745,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "0A965CED68E7FBE34C600677C72A128CBF23A39626B8F965AA3F3EA2ABAFF7A1",
+              "sha256": "14641B7032A59CAD04438E635DA9D936A9D905857009E6FD40BA69B958353C66",
               "dimensions": [
                 22,
-                14
+                20
               ]
             },
             {
@@ -1756,10 +1756,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/basic-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/basic-server_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "4F7B9967E072C6CD2523DBB571BCAE9BBAB40465BAF23CDD00B1D5906E7ADF95",
+              "sha256": "4967EEDAA153506FA0FD55F58C9E99E15561BA9BA47774B6B069A4365B17B8C5",
               "dimensions": [
                 44,
-                28
+                40
               ]
             }
           ]
@@ -1808,7 +1808,7 @@
             "height": 62.261
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -2.04,
+            -1.04,
             -1.0
           ],
           "representations": [
@@ -1817,7 +1817,7 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/compact-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_compact-rack_o000_1x.png",
-              "sha256": "8ECA2D40F79306DC084D0D5F64F71D376D4E8E2DC6E5C1DFFF29217B531635DD",
+              "sha256": "ED451501567F46A5358B968203C713F6B886EB251FC6748C620A08ED8F772503",
               "dimensions": [
                 21,
                 63
@@ -1828,7 +1828,7 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/compact-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_compact-rack_o000_2x.png",
-              "sha256": "3AC75674E3819E61257557291A3C68D84FCA67794036CE877E7C688CB3F9754A",
+              "sha256": "530E29A7CA5EAA6A9BFBBA22BDCC79CF1F879333F79192E9E799854D70D5DF79",
               "dimensions": [
                 42,
                 126
@@ -1850,7 +1850,7 @@
             "height": 62.261
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.04,
+            -2.04,
             -1.0
           ],
           "representations": [
@@ -1859,7 +1859,7 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/compact-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_compact-rack_o090_1x.png",
-              "sha256": "8504C96D3EED0F87EBD2C952AB5E9FB0718D32FDDF6D5EFBB736FDD55AB2CB7F",
+              "sha256": "AF3CD522FC8C6DFFFB79CB29E7751B9ADC383644894368B37990C5F67F7DC124",
               "dimensions": [
                 21,
                 63
@@ -1870,7 +1870,7 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/compact-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_compact-rack_o090_2x.png",
-              "sha256": "095250C341B7B16B779C349C12370CA122C11F5C48A9F818DA6E56B9F4D9A2E9",
+              "sha256": "C3B6FBD0C89732A60C7D91C0F4507C1DB5891E1D6577C4A7990F5AEEE037109F",
               "dimensions": [
                 42,
                 126
@@ -1887,9 +1887,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -19.328011,
-            "y": -25.048006,
+            "y": -37.352008,
             "width": 49.216011,
-            "height": 40.130201
+            "height": 52.434203
           },
           "imageOffsetFromOccupiedBounds1x": [
             -0.891994,
@@ -1901,10 +1901,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_basic-rack_o000_1x.png",
-              "sha256": "14CB6AD8E05B912D038315241BCD0275DC9B1FDE8956A050F489670A35E1450D",
+              "sha256": "226F3420B5C26DE1959E86F8C1718C7A8B4AC08E1F5DC723B7D4B9C3218AD539",
               "dimensions": [
                 52,
-                42
+                54
               ]
             },
             {
@@ -1912,10 +1912,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_basic-rack_o000_2x.png",
-              "sha256": "727A459FF01E08B0CD02E9CC4B40146833DA4254477C73D5EDB674083E9E4384",
+              "sha256": "90AEBF74B9B0A4C481D5FC2CF3785F0CEF2354316C704572C2836A5BD59436A1",
               "dimensions": [
                 104,
-                84
+                108
               ]
             }
           ]
@@ -1929,9 +1929,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -29.888008,
-            "y": -25.048003,
+            "y": -37.352005,
             "width": 49.216011,
-            "height": 40.130209
+            "height": 52.434212
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.891994,
@@ -1943,10 +1943,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_basic-rack_o090_1x.png",
-              "sha256": "39AE6787AA4C54B61B0874702960A5BFD022AB1267C8E97D2F96D2FBE3E6DB40",
+              "sha256": "498D615BE9447D437A1EA07AB16CBB2DF8C3582E245849635447321F8C758A78",
               "dimensions": [
                 52,
-                42
+                54
               ]
             },
             {
@@ -1954,10 +1954,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_basic-rack_o090_2x.png",
-              "sha256": "70D58650F1E238E837C54B9A1CE5893FCF058FC1A795BF9DAACFA5CFBFDC0021",
+              "sha256": "EC3CD915E023C0F00C42FD9963B76F0E7206873C6A72AED7B2BA2AC4459B20BC",
               "dimensions": [
                 104,
-                84
+                108
               ]
             }
           ]
@@ -1971,9 +1971,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": 5.905605,
+            "y": -15.1344,
             "width": 50.49601,
-            "height": 14.136598
+            "height": 35.176603
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
@@ -1985,10 +1985,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "6DAF3088D67C380C2ABF71F5FD8F9FB52255ED8D7E40951586E06F01C6D20FAD",
+              "sha256": "47DB631B620C8F6EA3D858D7ED5E47CE8F57996C27709DB9E953AFD704EE9D3F",
               "dimensions": [
                 53,
-                29
+                37
               ]
             },
             {
@@ -1996,10 +1996,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "8E05DE95E92F5D6CE5366509907BF22FCB1EB26494089C9B28A937AE87341EA2",
+              "sha256": "A3847A086ADB69E5CBB18F14943C72213704743A25CF3DDD84119C1C2DE51674",
               "dimensions": [
                 106,
-                58
+                74
               ]
             }
           ]
@@ -2013,9 +2013,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": 5.905602,
+            "y": -15.134398,
             "width": 50.496002,
-            "height": 14.136601
+            "height": 35.176601
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
@@ -2027,10 +2027,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "30E7D7C7A7985CC74ACC0614E816FF66783213099B0B119E2AAE03FF3BF7696C",
+              "sha256": "F13A4D6036555C11807AD5732163F02F9B74F328B0FEB05B103A67AA6F16C248",
               "dimensions": [
                 53,
-                29
+                37
               ]
             },
             {
@@ -2038,10 +2038,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "F5DDEE3F790996D2A791955C1D1670A07584448D16DFC8A904816BFD68E5DC15",
+              "sha256": "B009B8847083105C8C19D48B72889DA73F5A9166DA3D346188DA1669E74EADE5",
               "dimensions": [
                 106,
-                58
+                74
               ]
             }
           ]
@@ -2055,9 +2055,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -9.507086,
+            "y": -17.41749,
             "width": 19.776008,
-            "height": 14.98929
+            "height": 22.899694
           },
           "imageOffsetFromOccupiedBounds1x": [
             -2.111996,
@@ -2069,10 +2069,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "0F1910AD1E618BE972E4576EBFB761F9375055574F8634E46786DF8979C0088C",
+              "sha256": "124B7473F8CC2A7204CE22D29509100045F87152C676A95778D9D7B56FE169B3",
               "dimensions": [
                 23,
-                17
+                24
               ]
             },
             {
@@ -2080,10 +2080,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "61FB2A42CD366C16E06861ACCC330FF4BE0E4B30A86C3E70429B62959CC8D11A",
+              "sha256": "DD82E1F4BCF169F156FB4338DCDACF26541A49AF28680023BBEBCCA18DDA1CBD",
               "dimensions": [
                 46,
-                34
+                48
               ]
             }
           ]
@@ -2097,13 +2097,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": 4.252912,
+            "y": -3.657488,
             "width": 19.776001,
-            "height": 14.989292
+            "height": 22.899692
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -2111,10 +2111,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "AD809683E42B532228A35370B6F32F939DAB994081DEA0B7E6FB4B3FA2D44D15",
+              "sha256": "F9C99777E18FB02021E3C8D2AFE75C8B42725B7A7BEAA86459EDB6FB01A484AE",
               "dimensions": [
                 22,
-                17
+                24
               ]
             },
             {
@@ -2122,10 +2122,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "7D8E51489FD1671B71B98446B760D165C754304E6B9C860FF8FBFC0EBFB8B2BF",
+              "sha256": "AFBC76E862246ACC44D0C6867F749E69C5C79748C4251A3FF978368AEAB0AFEC",
               "dimensions": [
                 44,
-                34
+                48
               ]
             }
           ]
@@ -2169,12 +2169,12 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": 3.392,
-            "y": -40.649333,
+            "y": -43.636,
             "width": 17.92,
-            "height": 41.507333
+            "height": 44.494
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -2.04,
+            -1.04,
             -1.0
           ],
           "representations": [
@@ -2183,10 +2183,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/compact-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_compact-rack_o000_1x.png",
-              "sha256": "47E83FF0C17F043F9F02294FD0BCEF306AA1BEE60017163D4EFF8A3D896381A0",
+              "sha256": "9CC82431B3F87120E3FB191D8283FBBA15478EE9F8EB87CB57BDDEDA0EC8A827",
               "dimensions": [
                 21,
-                43
+                46
               ]
             },
             {
@@ -2194,10 +2194,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/compact-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_compact-rack_o000_2x.png",
-              "sha256": "F69F6D8F605209D48C1D3B9A581A461A34D88B14F4348A41DCF1DBEDA22DFD86",
+              "sha256": "B8C65E9D09CF07DF07547AD28ADC2D59DF726415AB8ECCEE6DA4819CD558745A",
               "dimensions": [
                 42,
-                86
+                92
               ]
             }
           ]
@@ -2211,12 +2211,12 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.312,
-            "y": -40.649333,
+            "y": -43.636,
             "width": 17.92,
-            "height": 41.507333
+            "height": 44.494
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.04,
+            -2.04,
             -1.0
           ],
           "representations": [
@@ -2225,10 +2225,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/compact-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_compact-rack_o090_1x.png",
-              "sha256": "74C7E1146B95813983ABE198E476D48CD3D15338A803D2687BBC8031F6B8AEC6",
+              "sha256": "2A1F4D5FB7259B5617B473AAA56DAEEB20971B67EBBAA4F328DBBB9907A5D84F",
               "dimensions": [
                 21,
-                43
+                46
               ]
             },
             {
@@ -2236,10 +2236,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/compact-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_compact-rack_o090_2x.png",
-              "sha256": "00B75B9C529C723979F9232128B53251C7CF60756E316EB6295CA79BB5523C91",
+              "sha256": "C5D77ED12BBC611C26AA9FC164069C32E8D8F036E40765374496B9295AB3FAF6",
               "dimensions": [
                 42,
-                86
+                92
               ]
             }
           ]
@@ -2253,13 +2253,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -19.328011,
-            "y": -11.671272,
+            "y": -28.076609,
             "width": 49.216011,
-            "height": 26.753467
+            "height": 43.158804
           },
           "imageOffsetFromOccupiedBounds1x": [
             -0.891994,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -2267,10 +2267,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_basic-rack_o000_1x.png",
-              "sha256": "D083B34641C2FDB4B7873E1D3E50CED4C2A285CC35DAB05BC821E215A43A4E2F",
+              "sha256": "3CEBD45F8D0932664385D1D28B6A0F763FA12FDBDA020D953929295F69DCE840",
               "dimensions": [
                 52,
-                29
+                45
               ]
             },
             {
@@ -2278,10 +2278,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_basic-rack_o000_2x.png",
-              "sha256": "56B21F6E6BAEBDAD587BABF9AA7D5ADC25444CEED542DB0878669220BA5179A2",
+              "sha256": "269F92130654643DF05A9C1175693446E609A008CE684F641B9A06082DE81DF0",
               "dimensions": [
                 104,
-                58
+                90
               ]
             }
           ]
@@ -2295,9 +2295,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -29.888008,
-            "y": -11.671266,
+            "y": -28.076603,
             "width": 49.216011,
-            "height": 26.753473
+            "height": 43.15881
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.891994,
@@ -2309,10 +2309,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_basic-rack_o090_1x.png",
-              "sha256": "887E25767BCEF33D0977BE486C02FA0A0B425D9BCF6103D1F14AA9CFE4D249F4",
+              "sha256": "B4E1DDF5BC343DDDF23722A3B09042D4CCB0DD4A0FD154385F126AFD4ACF9236",
               "dimensions": [
                 52,
-                29
+                45
               ]
             },
             {
@@ -2320,10 +2320,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_basic-rack_o090_2x.png",
-              "sha256": "3348042F5993DC372B25F3DFD52235EE9D6D06AD8FB0084186F37C9527EB1F6E",
+              "sha256": "4C1ECF7CA01A285F31BA7431D04E171D62353E00BB3AC72A08D2EB42A6E4EABA",
               "dimensions": [
                 104,
-                58
+                90
               ]
             }
           ]
@@ -2337,13 +2337,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": 10.617804,
+            "y": -11.824867,
             "width": 50.49601,
-            "height": 9.424399
+            "height": 31.86707
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -2351,10 +2351,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "30E9730033990D756B7B4CC35ACAA0634632FCE82E6EF239269464A3FB0CA0FF",
+              "sha256": "5B07E4F40CC6EE3C5CCACC6113AC5A77BCF164B52DB08A8C47AFE73310E08F40",
               "dimensions": [
                 53,
-                29
+                34
               ]
             },
             {
@@ -2362,10 +2362,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "1ED21578A2B7A6B684749DAD8CB585C8680E1FEA8B0A67C79AC50B24A08B4DB2",
+              "sha256": "5F4FBACF0C031FD85DF2CFF417A7E5EFDF28224DF67AC28949EF76191C9D0029",
               "dimensions": [
                 106,
-                58
+                68
               ]
             }
           ]
@@ -2379,13 +2379,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": 10.617803,
+            "y": -11.824865,
             "width": 50.496002,
-            "height": 9.4244
+            "height": 31.867068
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -2393,10 +2393,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "403848C50CCB16345E5EBA19E933E3B42ABA4A9E427629CC08171D267F73FB96",
+              "sha256": "18B34E04033A21CC46FDABB349DC1BEA2801A49C17108AB79F5787478230F66A",
               "dimensions": [
                 53,
-                29
+                34
               ]
             },
             {
@@ -2404,10 +2404,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "F90D6CDAC6D14CB549471C490215451748CEE9C343F21BE8FF2F0B82EDA4F22F",
+              "sha256": "605EAE0163CC67ED2EE5CBA9E2BD4E9A3A3166C164A5CBD00E0B80615041E624",
               "dimensions": [
                 106,
-                58
+                68
               ]
             }
           ]
@@ -2421,13 +2421,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -4.510656,
+            "y": -13.08026,
             "width": 19.776008,
-            "height": 9.99286
+            "height": 18.562464
           },
           "imageOffsetFromOccupiedBounds1x": [
-            -1.611996,
-            -2.0
+            -2.111996,
+            -1.0
           ],
           "representations": [
             {
@@ -2435,10 +2435,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "B8AD7607EC3AF3A67D86B5530798A6DE6D0EFB60487BDBDB1CAAF933C2BEE46E",
+              "sha256": "73D7136993DBBCF95123F305A31EE967D136B87736AE441790FD61BBF506E1CF",
               "dimensions": [
                 23,
-                14
+                21
               ]
             },
             {
@@ -2446,10 +2446,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "4BA5053CBEE776A7CB580688A1DAF40EE154950677651FF3145903DE7F098F8A",
+              "sha256": "C5E2FD917EEF6AB9C5CC481AEEBA8FDE52C2C296B19F4DD29EBD87BA1979A3B9",
               "dimensions": [
                 46,
-                28
+                42
               ]
             }
           ]
@@ -2463,13 +2463,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": 9.249343,
+            "y": 0.679743,
             "width": 19.776001,
-            "height": 9.992861
+            "height": 18.562462
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -2477,10 +2477,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "7B6B63FFE5B188AEEF61288CD34AF383DB5C184DA8E11DEBED719F482A18AF1C",
+              "sha256": "7DE0BDF286B89A03A0325A1F57447C6774D0209DA00E3F54DE8FB8C9E0FE0725",
               "dimensions": [
                 22,
-                14
+                20
               ]
             },
             {
@@ -2488,10 +2488,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v2_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "10CEC789F77451E9B37C5CE510B4D469BDD13D2F647BCD0EB93EF90F42E51910",
+              "sha256": "7F5B56301E3ED5DC63E3F49DCA57DE64949337DE6573622B4654660CC36BDCA6",
               "dimensions": [
                 44,
-                28
+                40
               ]
             }
           ]
@@ -2535,9 +2535,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -19.328011,
-            "y": -38.424739,
+            "y": -46.627408,
             "width": 49.216011,
-            "height": 53.506934
+            "height": 61.709603
           },
           "imageOffsetFromOccupiedBounds1x": [
             -0.891994,
@@ -2549,10 +2549,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_basic-rack_o000_1x.png",
-              "sha256": "0092ACC79418D5589E3AE924B6A5E24319E4056AB1228623D56A5BA1944E88E3",
+              "sha256": "EA17FCBACEA216F33DE399171DD78EC9E89C552BCE0F5E7D376E2BBF8AB71762",
               "dimensions": [
                 52,
-                55
+                63
               ]
             },
             {
@@ -2560,10 +2560,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_basic-rack_o000_2x.png",
-              "sha256": "C7CDBF172071F4D60E3B6CF0EBCBC416C6A6710E94328672D46A83C1A2F08809",
+              "sha256": "EC73B8C3AA8BAC770790B98F37BB2B858769F43EBE8038CEB1AF2CF38BAADAE8",
               "dimensions": [
                 104,
-                110
+                126
               ]
             }
           ]
@@ -2577,9 +2577,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -29.888008,
-            "y": -38.424739,
+            "y": -46.627408,
             "width": 49.216011,
-            "height": 53.506946
+            "height": 61.709615
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.891994,
@@ -2591,10 +2591,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_basic-rack_o090_1x.png",
-              "sha256": "59B950946D8240A60B4EEE5A593416CFBE45BE82025827A3B36E37DC8B08499E",
+              "sha256": "3C679A5B3C1200868F8D122E0F3D8614FEF9F192567F665A5723930A962D5A42",
               "dimensions": [
                 52,
-                55
+                63
               ]
             },
             {
@@ -2602,10 +2602,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_basic-rack_o090_2x.png",
-              "sha256": "CEAC5B5BDD03634AB4490BA1CD4F532454039CE69B6E3B4F7193ACFAB17B3CA7",
+              "sha256": "EC2BCCA35E14105C30C9B394CB0B01CA4009F5551B70307E84EA60D2FDA7137E",
               "dimensions": [
                 104,
-                110
+                126
               ]
             }
           ]
@@ -2619,13 +2619,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": 1.193405,
+            "y": -18.443932,
             "width": 50.49601,
-            "height": 18.848798
+            "height": 38.486135
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -2633,10 +2633,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "7969C7566E09C500DAD26F37AD993F23C3D3DFF037073C5770A4BAD90D1FF803",
+              "sha256": "768856693E7BAE34E8A5F3F753B3270264EAC443ED02EB88EA37B86464237DB3",
               "dimensions": [
                 53,
-                29
+                40
               ]
             },
             {
@@ -2644,10 +2644,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "49121BE96D69FD0B22F037FF78A9CF534701E596C970C9FB486C1F8E1BAAB558",
+              "sha256": "4D32FDDACC61F9B3B8D783227FA2B824F3812F14637F5107289F23E800A4E7ED",
               "dimensions": [
                 106,
-                58
+                80
               ]
             }
           ]
@@ -2661,13 +2661,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": 1.193402,
+            "y": -18.443932,
             "width": 50.496002,
-            "height": 18.848801
+            "height": 38.486135
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -2675,10 +2675,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "15FBF8C89E4D72E708E6F0E72820BF83B54075A607CAEEA4A1ED21B5C7AAF8B7",
+              "sha256": "440973BDB6AA4A333118E10FAA77B63CB552D2A4818D157F5BD49F931B188073",
               "dimensions": [
                 53,
-                30
+                40
               ]
             },
             {
@@ -2686,10 +2686,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "72A63726504B815D913A848CB4B7897D7AB3157CCA4A56B6CDFA4AA1EBB02167",
+              "sha256": "F77A293C8149F8F7337E4805C7F0F8DE75D0A3DD8904A2071CC5DA1287F6E5E4",
               "dimensions": [
                 106,
-                60
+                80
               ]
             }
           ]
@@ -2703,9 +2703,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -14.503517,
+            "y": -21.754719,
             "width": 19.776008,
-            "height": 19.985721
+            "height": 27.236923
           },
           "imageOffsetFromOccupiedBounds1x": [
             -2.111996,
@@ -2717,10 +2717,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "27C4594DA4BC4E4CF9427D587AAD9CB5BE673FEF1C2D27A239137CC92499FB82",
+              "sha256": "192802EE0C4DAA158EBC250DEE94A4244E8560585852155E3DC6A16511E4B346",
               "dimensions": [
                 23,
-                22
+                28
               ]
             },
             {
@@ -2728,10 +2728,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "490B8A64C49701311FF020F6F3400B18CA895135BA393AF117174DCE2D78E294",
+              "sha256": "D96AC657166C0B81EA92EA388B45FDA1CD8AB591070E107F72274759E816FB52",
               "dimensions": [
                 46,
-                44
+                56
               ]
             }
           ]
@@ -2745,13 +2745,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": -0.743518,
+            "y": -7.994718,
             "width": 19.776001,
-            "height": 19.985722
+            "height": 27.236923
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -2759,10 +2759,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "EFD1EA557C4F9E2176EF211A160AC9BCEC9993A61082CDB244B8AE132980AF8C",
+              "sha256": "24FEC575116C11672326C57A81017F3ECAFA9C49A835D4CC36B35C27322147EC",
               "dimensions": [
                 22,
-                22
+                29
               ]
             },
             {
@@ -2770,10 +2770,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/efficient-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/efficient-server-v3_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "D02052AAFB525D0320D59D7EBDB9AAADB53A39FBA3346317740FF0CCA906B281",
+              "sha256": "CB567E96E661F54A1E636BB88277D8E181DE8B5BBC94913176ADFD4DEB3EF67B",
               "dimensions": [
                 44,
-                44
+                58
               ]
             }
           ]
@@ -2817,9 +2817,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -19.328011,
-            "y": -38.424739,
+            "y": -46.627408,
             "width": 49.216011,
-            "height": 53.506934
+            "height": 61.709603
           },
           "imageOffsetFromOccupiedBounds1x": [
             -0.891994,
@@ -2831,10 +2831,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_basic-rack_o000_1x.png",
-              "sha256": "660A47F35EAA1DF1E8B10C6B101B89615982F599393AC67151B48536BA4BB036",
+              "sha256": "7249F5D1D150C3E4AC135B7CDEC621C8DCC1B8A0ECCF99F2D40A24ECEB5BAC9D",
               "dimensions": [
                 52,
-                55
+                63
               ]
             },
             {
@@ -2842,10 +2842,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_basic-rack_o000_2x.png",
-              "sha256": "D7B62DB0CFAE4A7CF68953BDAE42B973B2B120CA1F949E194D894BF474F02D4D",
+              "sha256": "063EDE100C692EF20CED563A4803108DE37F9E48F2780CB304926ABA537D41C1",
               "dimensions": [
                 104,
-                110
+                126
               ]
             }
           ]
@@ -2859,9 +2859,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -29.888008,
-            "y": -38.424739,
+            "y": -46.627408,
             "width": 49.216011,
-            "height": 53.506946
+            "height": 61.709615
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.891994,
@@ -2873,10 +2873,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_basic-rack_o090_1x.png",
-              "sha256": "F74532787F0D568146DCC50EEF696251E3BEDB6D47F7EE073E65B4E8F66FD3FF",
+              "sha256": "293108A0BF8E2A311B0B936FBE3D74129E84D762BA0DCD612448AB657F7F2B9A",
               "dimensions": [
                 52,
-                55
+                63
               ]
             },
             {
@@ -2884,10 +2884,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_basic-rack_o090_2x.png",
-              "sha256": "AE846A3346CBA3CA12C82BF79623F202B835ED97E4080843961DE0E75749F685",
+              "sha256": "789E56F3883167E6B38C55A52A5260FA48CC4EC42551BC0079AF9A2749FC9AE6",
               "dimensions": [
                 104,
-                110
+                126
               ]
             }
           ]
@@ -2901,13 +2901,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": 1.193405,
+            "y": -18.443932,
             "width": 50.49601,
-            "height": 18.848798
+            "height": 38.486135
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -2915,10 +2915,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "8449964F2D4964473078435681DE7A77474350B61DCD7C724C8D0AAD5A794348",
+              "sha256": "43FCA9AEB20F8A96D7770EF950314E90D5D1A97811734C106CA97147E851F7BF",
               "dimensions": [
                 53,
-                29
+                40
               ]
             },
             {
@@ -2926,10 +2926,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "871252370FBBD10DD88A1D581B794599AE52F0893467BC713E642CF369780818",
+              "sha256": "B6B41402646ECBC3E14309F44ACCBF53093F603A6309A45FE4C461B23477F843",
               "dimensions": [
                 106,
-                58
+                80
               ]
             }
           ]
@@ -2943,13 +2943,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": 1.193402,
+            "y": -18.443932,
             "width": 50.496002,
-            "height": 18.848801
+            "height": 38.486135
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -2957,10 +2957,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "2DFB75518AAD6AF5AF711857441BF7EAB17886A1A7F8A91E494A6F89C4A53386",
+              "sha256": "5301DA6E6ECF601DC930260D3D1CF540DC0A7394831D43B92B249F250BAEAA61",
               "dimensions": [
                 53,
-                30
+                40
               ]
             },
             {
@@ -2968,10 +2968,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "5DC0931D23986F807ABBCB74DC6F36CBB525A379A335C524120E31B1D6803371",
+              "sha256": "4C9B9F1D1B61D64F4887F43CBDF4F4A92BB2155F30C27265F1E2BB16A9488727",
               "dimensions": [
                 106,
-                60
+                80
               ]
             }
           ]
@@ -2985,9 +2985,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -14.503517,
+            "y": -21.754719,
             "width": 19.776008,
-            "height": 19.985721
+            "height": 27.236923
           },
           "imageOffsetFromOccupiedBounds1x": [
             -2.111996,
@@ -2999,10 +2999,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "AA716C52307B570C29F5EC6D70EB92C5B8D695CF5B60311B753071A5946A6882",
+              "sha256": "1786E70F3E40DEB0CCE6DEC492A705C91BD1786BEFDB27745CDA0839E6E72756",
               "dimensions": [
                 23,
-                22
+                28
               ]
             },
             {
@@ -3010,10 +3010,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "EF5DF48C37696F37CD20EC895C08F68354E576ECABFD7E73E070AA2DE68BB049",
+              "sha256": "6117F9BE306BA593C3EC5C1ED7161A6F4AF49AC48D01856DB1E463A843CC135B",
               "dimensions": [
                 46,
-                44
+                56
               ]
             }
           ]
@@ -3027,13 +3027,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": -0.743518,
+            "y": -7.994718,
             "width": 19.776001,
-            "height": 19.985722
+            "height": 27.236923
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -3041,10 +3041,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "ED5D91D6F6CFBB248B6FD1D1186E950C310712A8B75EB47D08D370BD3E37B3F8",
+              "sha256": "F5F418B5049A5C166D66C2788B8C5F31AED4380DA17A3CDC9C468D858B7035F6",
               "dimensions": [
                 22,
-                22
+                29
               ]
             },
             {
@@ -3052,10 +3052,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v2_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "C1FCBCE0FE0AE67C9D7921D787A231397386041297B39F1D49B35B42DB8132D2",
+              "sha256": "2DFB2460F6322CCF201CA9DD6A2A9F566F6C92842DA3CA748F9F2ADE919F8911",
               "dimensions": [
                 44,
-                44
+                58
               ]
             }
           ]
@@ -3099,9 +3099,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": -17.655393,
+            "y": -31.682062,
             "width": 50.49601,
-            "height": 37.697596
+            "height": 51.724265
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
@@ -3113,10 +3113,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "2F7CB3EA30C85FB28B4524156219309C6A1A306F6DE6CA1B57FBDE979CC5FEFB",
+              "sha256": "E032237178325393B43E0191F5CB529246DC33A8E70115FC98E8E68A3A1541D0",
               "dimensions": [
                 53,
-                39
+                53
               ]
             },
             {
@@ -3124,10 +3124,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "C2D737581548B7405B09720D4CF35DBE7FFE3C1191B763A4E2A3C47344062ED6",
+              "sha256": "64F4DF1017FEE56108F64C3164085BAB071291B63BAD5F1E30D125B8E76C4CDA",
               "dimensions": [
                 106,
-                78
+                106
               ]
             }
           ]
@@ -3141,9 +3141,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": -17.655399,
+            "y": -31.682066,
             "width": 50.496002,
-            "height": 37.697602
+            "height": 51.724269
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
@@ -3155,10 +3155,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "D1FC50393A56B00F21C2014C472C903655A3B39024B93B58F41E3C4E64C2B047",
+              "sha256": "CBC1FB3B3E4F0B46A659FCBABB6644C7B3F8BEEFA756981A0A95C477AC65CF0B",
               "dimensions": [
                 53,
-                39
+                53
               ]
             },
             {
@@ -3166,10 +3166,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "07B21BECCFF7836D64638D3FB976A000C69BFF6F514D37090357A47E3F6AD1C4",
+              "sha256": "30F29B28DD8FF565534C18A2C4D3CF8D289858B385B4B154D21BBB6E8EF8FD50",
               "dimensions": [
                 106,
-                78
+                106
               ]
             }
           ]
@@ -3183,13 +3183,13 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -34.489237,
+            "y": -39.103639,
             "width": 19.776008,
-            "height": 39.971441
+            "height": 44.585843
           },
           "imageOffsetFromOccupiedBounds1x": [
             -2.111996,
-            -1.0
+            -2.0
           ],
           "representations": [
             {
@@ -3197,10 +3197,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "AF52F3C11B2D3D6131FD0B69DFA2CB4C50F9C236AA3FDE1AF71365113475385F",
+              "sha256": "99D000B91C2D87B2EB6A86F2F3E33B7ACC38444397E836D2FF99096B400AC7DB",
               "dimensions": [
                 23,
-                41
+                46
               ]
             },
             {
@@ -3208,10 +3208,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "2631011072DA6E646F4ACBE122538502ABFE0DB2E3FD0479B078F44C2FFE4869",
+              "sha256": "E70AD1DCAEB6B28F9185CC47CC9C46F79F1CE29180BD8A8D6019210F7A998A3B",
               "dimensions": [
                 46,
-                82
+                92
               ]
             }
           ]
@@ -3225,13 +3225,13 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": -20.72924,
+            "y": -25.34364,
             "width": 19.776001,
-            "height": 39.971444
+            "height": 44.585845
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
-            -2.0
+            -1.0
           ],
           "representations": [
             {
@@ -3239,10 +3239,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "F17EB8BC026095FE250612B47741F5DA936851BC1F38F15270E89B68E6DE330B",
+              "sha256": "A0F8AE1ABCCBE1839B29BAD5282837512244FF63B4B74D7FDE1BD56A1CD8A5F0",
               "dimensions": [
                 22,
-                42
+                46
               ]
             },
             {
@@ -3250,10 +3250,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/balanced-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/balanced-server-v3_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "0854B3275ACDB6E0CC51ACE4399797D7EFA23CB20AEBD3DFBF636FF518577B15",
+              "sha256": "D36CD6A1F26B1C110C6E00CE7AE93F240BAD8D804202023C8B61F4C7F809BCDC",
               "dimensions": [
                 44,
-                84
+                92
               ]
             }
           ]
@@ -3311,7 +3311,7 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_basic-rack_o000_1x.png",
-              "sha256": "50AD3D5568B8AECFF72F587D2E98B96BC72DF4041495CF749AD57173DA468428",
+              "sha256": "4C3AFA042DCA02CF177298425417D8B1FFF5BD44A18F957E9C0B91AEE0C53BC6",
               "dimensions": [
                 52,
                 81
@@ -3322,7 +3322,7 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_basic-rack_o000_2x.png",
-              "sha256": "5A2B8A91C79ED73E7C53A01EF973753890A1CCC1BFD81E53672D3F5DF221513A",
+              "sha256": "AA720E6645CE9F8CAD4C43C9E2BED2A440FF517BBB2FB86D15D4F0F77554A7FA",
               "dimensions": [
                 104,
                 162
@@ -3353,7 +3353,7 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_basic-rack_o090_1x.png",
-              "sha256": "316E5C9E64A2E80A3B988FF680E9F3E10C6F69F54D14E44A4EA78CDABABF5E69",
+              "sha256": "D59690383B2981A6FCBA100C2CEDE4E1201DAA297ADAEEB07402F5DEEDA37458",
               "dimensions": [
                 52,
                 81
@@ -3364,7 +3364,7 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/basic-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_basic-rack_o090_2x.png",
-              "sha256": "A997232628FFF5EE818AE7C0B3EDFA76955126F47D64DEFF8935EB2B18D1A654",
+              "sha256": "BCC39420E63022DC5E88A751F55CA217FEFB5518C5A2014408B0AF2664B6ADEE",
               "dimensions": [
                 104,
                 162
@@ -3381,9 +3381,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": -8.230994,
+            "y": -25.062997,
             "width": 50.49601,
-            "height": 28.273197
+            "height": 45.1052
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
@@ -3395,10 +3395,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "CCC7C515F7E0C771509DF1DBE5D0B7DD650628E540E446813F3786C565B2BBC9",
+              "sha256": "D5903B5DA45A4092DB4410121B4B7AC1487A343378A952C2762B955D7A6213C7",
               "dimensions": [
                 53,
-                31
+                47
               ]
             },
             {
@@ -3406,10 +3406,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "EDB61310509E6B1BB8F5279EC8362C5A9E711DD1BB50B3203F6E46CC10951503",
+              "sha256": "8FCAF33DFB652AA6C1255ECB0E7FB3BF1F90C591B295127A71D0C2139FDD4E31",
               "dimensions": [
                 106,
-                62
+                94
               ]
             }
           ]
@@ -3423,9 +3423,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": -8.230998,
+            "y": -25.062999,
             "width": 50.496002,
-            "height": 28.273201
+            "height": 45.105202
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
@@ -3437,10 +3437,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "8FCDDFAE7AE343DFC98432D387123472DA88ED3C289D3F805F7A33C9B3AAD4E4",
+              "sha256": "1E02F934115A5CCF7A459836BF357D7D4440D349DEC44A3C8CCCBF4565D7C00F",
               "dimensions": [
                 53,
-                31
+                47
               ]
             },
             {
@@ -3448,10 +3448,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "51C47F5A8AAE926E9273CEE909F0A733AAD8555EAFDBA07CBF00312C1BA7D9DD",
+              "sha256": "612FF973C11EA29C5EE4E8890C07D8E57908E7DB84342B05A700A20D1AF4AFD4",
               "dimensions": [
                 106,
-                62
+                94
               ]
             }
           ]
@@ -3465,9 +3465,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -24.496377,
+            "y": -30.429179,
             "width": 19.776008,
-            "height": 29.978581
+            "height": 35.911383
           },
           "imageOffsetFromOccupiedBounds1x": [
             -2.111996,
@@ -3479,10 +3479,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "144DAC7A622ADF4A7A0A7F445BEEBE482E3A68D291BFDD0EC399134D4F13565A",
+              "sha256": "82E9FD6BC8C3131DA8FCB9F04CFC1B7BE939D503A460CBB04E1ECB1106C47728",
               "dimensions": [
                 23,
-                31
+                37
               ]
             },
             {
@@ -3490,10 +3490,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "5C8EFA101992B257A773672B1B320EBC2A92D3FE5372F85A11CBA1E2B54C5D76",
+              "sha256": "AB5AFA02675B07078903EC697B1FDDAFA41A62481FEE62258A77743D18D94BF6",
               "dimensions": [
                 46,
-                62
+                74
               ]
             }
           ]
@@ -3507,9 +3507,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": -10.736379,
+            "y": -16.669179,
             "width": 19.776001,
-            "height": 29.978583
+            "height": 35.911383
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
@@ -3521,10 +3521,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "987E9B930D6A0B49A00BA7495D978C8B543A5FB5022039A26D69E4463128E5CA",
+              "sha256": "DA0EEDA0AA60FDB9FC6AE4B1C7270BE259844EAD3F04C95584C82B4D60B95C39",
               "dimensions": [
                 22,
-                31
+                37
               ]
             },
             {
@@ -3532,10 +3532,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v2/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v2_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "3C416CE62181C24DEEC1D033023919FEFB468987080021CC336E988A54D43323",
+              "sha256": "8F313D3732B6A8A550D6286FB80F8B9EE7F624F25FE6C03A4C44CFA526846C0E",
               "dimensions": [
                 44,
-                62
+                74
               ]
             }
           ]
@@ -3579,9 +3579,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -29.248009,
-            "y": -36.504191,
+            "y": -44.920193,
             "width": 50.49601,
-            "height": 56.546394
+            "height": 64.962396
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251995,
@@ -3593,10 +3593,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_expansion-rack_o000_1x.png",
-              "sha256": "BC7E508D0E14E026A6910130D17C42AE36FA89E84954FF1A56162A69EEAB6419",
+              "sha256": "2A0111718F884A61E4859BC72A80139F8D397D29AE63939840EC15DACC839380",
               "dimensions": [
                 53,
-                58
+                66
               ]
             },
             {
@@ -3604,10 +3604,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_expansion-rack_o000_2x.png",
-              "sha256": "295B8050B57D26467A9BA140A321059921C778CAA92935D395A90BDFF0EECE75",
+              "sha256": "B33A85EE58E26989CA60168E90F491A000F584F3BC466395342A77A469FFE871",
               "dimensions": [
                 106,
-                116
+                132
               ]
             }
           ]
@@ -3621,9 +3621,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -21.248001,
-            "y": -36.5042,
+            "y": -44.9202,
             "width": 50.496002,
-            "height": 56.546403
+            "height": 64.962403
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.251999,
@@ -3635,10 +3635,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_expansion-rack_o090_1x.png",
-              "sha256": "91C20802E9713964432818A6994D712396668461EFF5F8FFC878017AE148F7FA",
+              "sha256": "F5B28928224C479E5EC5C06B3EEB94830C9B44468442840CB72E3FFE7B9AFA47",
               "dimensions": [
                 53,
-                58
+                66
               ]
             },
             {
@@ -3646,10 +3646,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/expansion-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_expansion-rack_o090_2x.png",
-              "sha256": "7C92D01B55FCABD178BFACE95A607F5C0C1B42B07C86E0CF7E96BA2A66A34617",
+              "sha256": "C54FD5AA11AD930D636C2D6317A1F653320F31E34494A412C40AB61C5E2C5BD9",
               "dimensions": [
                 106,
-                116
+                132
               ]
             }
           ]
@@ -3663,9 +3663,9 @@
           "orientation": "o000",
           "referenceOccupiedBounds1x": {
             "x": -27.64801,
-            "y": -54.474958,
+            "y": -56.452558,
             "width": 19.776008,
-            "height": 59.957162
+            "height": 61.934762
           },
           "imageOffsetFromOccupiedBounds1x": [
             -2.111996,
@@ -3677,10 +3677,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_high-density-rack_o000_1x.png",
-              "sha256": "DB792C2F9A2A684A294A3329FCF750D7151E91CE932E3F64EC319DB1EB01B4D7",
+              "sha256": "1AC4A6FF723D1122286D678DB59456CA56A1D1DED644258F5B968023324DD783",
               "dimensions": [
                 23,
-                61
+                63
               ]
             },
             {
@@ -3688,10 +3688,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o000::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_high-density-rack_o000_2x.png",
-              "sha256": "73DEA97ECC419FA9CAB981CC4EB7CC6AC3A4D5FBD72B538892F47553EE8A0FA7",
+              "sha256": "F67EAC5679C94DECF5C21CFC131927C1092F85D5F455BEAF04383AB602E0EAC3",
               "dimensions": [
                 46,
-                122
+                126
               ]
             }
           ]
@@ -3705,9 +3705,9 @@
           "orientation": "o090",
           "referenceOccupiedBounds1x": {
             "x": -19.647995,
-            "y": -40.714962,
+            "y": -42.692563,
             "width": 19.776001,
-            "height": 59.957166
+            "height": 61.934767
           },
           "imageOffsetFromOccupiedBounds1x": [
             -1.111999,
@@ -3719,10 +3719,10 @@
               "pixelScale": 1,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::1x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_high-density-rack_o090_1x.png",
-              "sha256": "601767FB7A7D6F3676DE708C9C7632CD10FCF170922F98906EE80E8A7EFB8753",
+              "sha256": "5E7B75A06DA23BE036A9481519D5C0AD124401E342554BCA43FE306112593C9E",
               "dimensions": [
                 22,
-                61
+                63
               ]
             },
             {
@@ -3730,10 +3730,10 @@
               "pixelScale": 2,
               "textureKey": "llm.visual::server/compute-server-v3/rack-faceplate-profile/high-density-rack::visual-production-r01::o090::2x",
               "publicUrl": "/assets/runtime/visual-production/r01/server/compute-server-v3_faceplate_high-density-rack_o090_2x.png",
-              "sha256": "30880C4AE46B6B6252821F562E9337DCA6FA487FAF70AD3EC8AC51214AB6BEF4",
+              "sha256": "E91AA78783F51DBE59533568B38593E41290490F72D35931BC6960DD2C28E3D0",
               "dimensions": [
                 44,
-                122
+                126
               ]
             }
           ]

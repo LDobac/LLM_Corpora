@@ -283,11 +283,18 @@ describe('game simulation research command', () => {
       dailyDemandBands: [],
       publicEvents: [{
         id: 'surge', label: '수요 폭증', durationGameHours: 2, demandMultiplier: 2,
-        socialPost: {
-          displayName: '트렌드 데스크', handle: '@trend_desk', bodyVariants: ['요청이 늘고 있습니다.'],
+        socialPostVariants: [{
+          displayName: '트렌드 데스크', handle: '@trend_desk', body: '요청이 늘고 있습니다.',
           appearanceProfileId: 'researcher-seo-yuna',
-        },
+        }],
       }],
+    });
+    const customerSocialReviewCatalog = createCustomerSocialReviewCatalog({
+      ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
+      postingHoursByWeekday: {
+        ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.postingHoursByWeekday,
+        saturday: [1],
+      },
     });
     const initial = createInitialGameState();
     const serving: GameState = {
@@ -312,6 +319,7 @@ describe('game simulation research command', () => {
       customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
       modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
       demandEventCatalog,
+      customerSocialReviewCatalog,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 });
 
     expect(result.events).toContainEqual(expect.objectContaining({
@@ -319,16 +327,12 @@ describe('game simulation research command', () => {
       occurrence: expect.objectContaining({ definitionId: 'surge' }),
     }));
     expect(result.state.demandEvents.activePublicEvent?.definitionId).toBe('surge');
+    expect(result.state.demandEvents.history).toHaveLength(1);
     expect(result.state.customers.lastDemandRequestsPerDay).toBe(20);
-    expect(result.state.customerSocialReviews.history).toHaveLength(3);
-    expect(result.state.customerSocialReviews.history.map((occurrence) => occurrence.kind)).toEqual([
-      'answer',
-      'conversation',
-      'service',
-    ]);
-    expect(result.state.customerSocialReviews.history[2]).toMatchObject({
+    expect(result.state.customerSocialReviews.history).toHaveLength(1);
+    expect(result.state.customerSocialReviews.history[0]).toMatchObject({
+      kind: 'answer',
       postedAt: expect.objectContaining({ hour: 1 }),
-      socialPost: { body: INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG.copy.service.overloaded[0] },
     });
 
     const batched = executeGameSimulationCommand(serving, {
@@ -336,6 +340,7 @@ describe('game simulation research command', () => {
       customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
       modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
       demandEventCatalog,
+      customerSocialReviewCatalog,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 10 * 1_250, reservedForContracts: 0 });
     let tickByTick = serving;
     for (let hour = 0; hour < 10; hour += 1) {
@@ -344,6 +349,7 @@ describe('game simulation research command', () => {
         customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
         modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
         demandEventCatalog,
+        customerSocialReviewCatalog,
       }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0 }).state;
     }
     expect(batched.state).toEqual(tickByTick);
@@ -357,15 +363,16 @@ describe('game simulation research command', () => {
       customerCatalog: INITIAL_GENERAL_CUSTOMER_CATALOG,
       modelBlockCatalog: INITIAL_MODEL_BLOCK_CATALOG,
       demandEventCatalog,
+      customerSocialReviewCatalog,
     }, { type: 'simulation/advance-real-time', elapsedRealMilliseconds: 30_000, reservedForContracts: 0 });
     expect(paused.state.demandEvents).toBe(pausedServing.demandEvents);
     expect(paused.state.customerSocialReviews).toBe(pausedServing.customerSocialReviews);
   });
 
-  it('publishes three customer-review occurrences after every eligible one-hour tick and keeps the configured newest history', () => {
+  it('publishes one or two scheduled customer reviews per day and preserves batch equivalence', () => {
     const customerSocialReviewCatalog = createCustomerSocialReviewCatalog({
       ...INITIAL_CUSTOMER_SOCIAL_REVIEW_CATALOG,
-      historyLimit: 6,
+      historyLimit: 10,
     });
     const initial = createInitialGameState();
     const serving: GameState = {
@@ -391,29 +398,33 @@ describe('game simulation research command', () => {
     };
 
     const batched = executeGameSimulationCommand(serving, catalogs, {
-      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 3 * 1_250, reservedForContracts: 0,
+      type: 'simulation/advance-real-time', elapsedRealMilliseconds: 3 * 30_000, reservedForContracts: 0,
     });
     let sequential = serving;
-    for (let hour = 0; hour < 3; hour += 1) {
+    for (let hour = 0; hour < 3 * GAME_HOURS_PER_DAY; hour += 1) {
       sequential = executeGameSimulationCommand(sequential, catalogs, {
         type: 'simulation/advance-real-time', elapsedRealMilliseconds: 1_250, reservedForContracts: 0,
       }).state;
     }
 
     expect(batched.state).toEqual(sequential);
-    expect(batched.state.customerSocialReviews.nextOccurrenceSequence).toBe(9);
-    expect(batched.state.customerSocialReviews.history).toHaveLength(6);
-    expect(batched.state.customerSocialReviews.history.map((occurrence) => occurrence.occurrenceId)).toEqual([
-      'customer-social-review-4',
-      'customer-social-review-5',
-      'customer-social-review-6',
-      'customer-social-review-7',
-      'customer-social-review-8',
-      'customer-social-review-9',
+    expect(batched.state.customerSocialReviews.nextOccurrenceSequence).toBe(4);
+    expect(batched.state.customerSocialReviews.history).toHaveLength(4);
+    expect(batched.state.customerSocialReviews.history.map((occurrence) => ({
+      day: occurrence.postedAt.day,
+      hour: occurrence.postedAt.hour,
+    }))).toEqual([
+      { day: 3, hour: 14 },
+      { day: 4, hour: 10 },
+      { day: 4, hour: 20 },
+      { day: 5, hour: 13 },
     ]);
-    expect(batched.state.customerSocialReviews.history.map((occurrence) => occurrence.postedAt.hour)).toEqual([
-      2, 2, 2, 3, 3, 3,
+    expect(batched.state.customerSocialReviews.history.map((occurrence) => occurrence.kind)).toEqual([
+      'answer', 'conversation', 'service', 'answer',
     ]);
+    expect(new Set(batched.state.customerSocialReviews.history.map(
+      (occurrence) => occurrence.socialPost.displayName,
+    )).size).toBe(4);
   });
 
   it('keeps campaign duration paused, applies its promotion to customer inflow, and removes it after game-time expiry', () => {

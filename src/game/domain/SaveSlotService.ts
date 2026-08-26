@@ -59,7 +59,9 @@ export async function createNewGameInSlot(
   const state = createInitialGameState(playerSettings, () => dependencies.random.next());
   await repository.saveSlot(slotId, state, dependencies.clock.now());
   if (!playerSettings.tutorialCompleted) {
-    await repository.savePlayerSettings({ ...playerSettings, tutorialCompleted: true });
+    await repository.updatePlayerSettings((settings) => (
+      settings.tutorialCompleted ? settings : { ...settings, tutorialCompleted: true }
+    ));
   }
   return { ok: true, state };
 }

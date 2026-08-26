@@ -4,10 +4,10 @@ import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 import type { SavedGame } from '../domain/SavedGame';
 import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
-import type { SaveRepository } from './SaveRepository';
+import type { PlayerSettingsUpdater, SaveRepository } from './SaveRepository';
 
-/** Demand-event SNS snapshots make prior development saves incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v34';
+/** Player-wide sound volume makes prior development settings incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v35';
 
 interface SaveSlotRecord {
   id: SaveSlotId;
@@ -70,5 +70,14 @@ export class DexieSaveRepository implements SaveRepository {
 
   async savePlayerSettings(settings: PlayerSettings): Promise<void> {
     await this.database.playerSettings.put({ id: 'player-settings', settings });
+  }
+
+  async updatePlayerSettings(updater: PlayerSettingsUpdater): Promise<PlayerSettings> {
+    return this.database.transaction('rw', this.database.playerSettings, async () => {
+      const record = await this.database.playerSettings.get('player-settings');
+      const settings = updater(record?.settings ?? DEFAULT_PLAYER_SETTINGS);
+      await this.database.playerSettings.put({ id: 'player-settings', settings });
+      return settings;
+    });
   }
 }

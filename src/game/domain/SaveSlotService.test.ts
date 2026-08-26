@@ -187,6 +187,31 @@ describe('player-wide tutorial settings', () => {
     }));
   });
 
+  it('preserves a concurrent player-wide volume change when consuming the first-game tutorial flag', async () => {
+    class VolumeChangeDuringSlotSaveRepository extends InMemorySaveRepository {
+      override async saveSlot(
+        slotId: 'slot-1' | 'slot-2' | 'slot-3',
+        data: Parameters<InMemorySaveRepository['saveSlot']>[1],
+        lastSavedAt: number,
+      ): Promise<void> {
+        await super.saveSlot(slotId, data, lastSavedAt);
+        await this.savePlayerSettings({
+          ...await this.loadPlayerSettings(),
+          soundVolume: 0.37,
+        });
+      }
+    }
+    const repository = new VolumeChangeDuringSlotSaveRepository();
+
+    await createNewGameInSlot(repository, 'slot-1', dependencies);
+
+    await expect(repository.loadPlayerSettings()).resolves.toEqual({
+      ...DEFAULT_PLAYER_SETTINGS,
+      tutorialCompleted: true,
+      soundVolume: 0.37,
+    });
+  });
+
   it('keeps tutorial completion outside the save slot and suppresses a new tutorial', async () => {
     const repository = new InMemorySaveRepository();
     await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true });

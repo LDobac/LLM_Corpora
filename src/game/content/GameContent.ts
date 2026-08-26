@@ -97,17 +97,19 @@ function validateResearchEnding(research: ResearchCatalog): void {
 function validateDemandEventReferences(content: GameContent): void {
   const appearanceProfileIds = new Set(content.workforceCatalog.researcherAppearanceProfiles.map((profile) => profile.id));
   for (const event of content.demandEventCatalog.publicEvents) {
-    if (!appearanceProfileIds.has(event.socialPost.appearanceProfileId)) {
-      throw new Error(`Unknown demand event appearance '${event.id}:${event.socialPost.appearanceProfileId}'.`);
+    for (const post of event.socialPostVariants) {
+      if (!appearanceProfileIds.has(post.appearanceProfileId)) {
+        throw new Error(`Unknown demand event appearance '${event.id}:${post.appearanceProfileId}'.`);
+      }
     }
   }
 }
 
 function validateCustomerSocialReviewReferences(content: GameContent): void {
   const appearanceProfileIds = new Set(content.workforceCatalog.researcherAppearanceProfiles.map((profile) => profile.id));
-  for (const [kind, review] of Object.entries(content.customerSocialReviewCatalog.reviews)) {
-    if (!appearanceProfileIds.has(review.author.appearanceProfileId)) {
-      throw new Error(`Unknown customer social review appearance '${kind}:${review.author.appearanceProfileId}'.`);
+  for (const persona of content.customerSocialReviewCatalog.personas) {
+    if (!appearanceProfileIds.has(persona.appearanceProfileId)) {
+      throw new Error(`Unknown customer social review appearance '${persona.id}:${persona.appearanceProfileId}'.`);
     }
   }
 }

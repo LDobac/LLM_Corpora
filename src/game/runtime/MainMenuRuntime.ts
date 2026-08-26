@@ -2,6 +2,11 @@ import type { DomainDependencies } from '../domain/DomainDependencies';
 import { GAME_TEXT } from '../content/GameText';
 import type { GameState } from '../domain/GameState';
 import {
+  DEFAULT_PLAYER_SETTINGS,
+  setPlayerSoundVolume,
+  type PlayerSettings,
+} from '../domain/PlayerSettings';
+import {
   createNewGameInSlot,
   deleteGameFromSlot,
   listSaveSlots,
@@ -19,6 +24,8 @@ export interface MainMenuDisplayModel {
   readonly slots: readonly SaveSlotDisplayModel[];
   readonly message: string | null;
   readonly confirmingDeleteSlotId: SaveSlotId | null;
+  readonly soundVolume: number;
+  readonly soundVolumeMessage: string | null;
 }
 
 export type SelectSaveSlotResult =
@@ -36,6 +43,8 @@ export type ConfirmDeleteSaveSlotResult =
 export interface MainMenuRuntime {
   getDisplayModel(): MainMenuDisplayModel;
   subscribe(listener: () => void): () => void;
+  initialize(): Promise<void>;
+  setSoundVolume(soundVolume: number): Promise<void>;
   openSaveSlots(): Promise<void>;
   selectSaveSlot(slotId: SaveSlotId): Promise<SelectSaveSlotResult>;
   requestDeleteSaveSlot(slotId: SaveSlotId): RequestDeleteSaveSlotResult;
@@ -51,7 +60,21 @@ export function createMainMenuRuntime(
   dependencies: Pick<DomainDependencies, 'clock' | 'random'>,
 ): MainMenuRuntime {
   const listeners = new Set<() => void>();
-  let view: MainMenuDisplayModel = { screen: 'main', busy: false, slots: [], message: null, confirmingDeleteSlotId: null };
+  let playerSettings: PlayerSettings = DEFAULT_PLAYER_SETTINGS;
+  let initialization: Promise<void> | null = null;
+  let initialized = false;
+  let nextSoundVolumeRevision = 1;
+  let latestPendingSoundVolumeRevision: number | null = null;
+  let settingsSaveQueue = Promise.resolve();
+  let view: MainMenuDisplayModel = {
+    screen: 'main',
+    busy: false,
+    slots: [],
+    message: null,
+    confirmingDeleteSlotId: null,
+    soundVolume: playerSettings.soundVolume,
+    soundVolumeMessage: null,
+  };
 
   const update = (next: MainMenuDisplayModel) => {
     view = next;
@@ -60,7 +83,26 @@ export function createMainMenuRuntime(
 
   const refreshSlots = async (message: string | null = null) => {
     const slots = await listSaveSlots(repository);
-    update({ screen: 'slots', busy: false, slots, message, confirmingDeleteSlotId: null });
+    update({ ...view, screen: 'slots', busy: false, slots, message, confirmingDeleteSlotId: null });
+  };
+
+  const initialize = () => {
+    initialization ??= repository.loadPlayerSettings()
+      .then((settings) => {
+        playerSettings = settings;
+        initialized = true;
+        if (latestPendingSoundVolumeRevision === null && view.soundVolume !== settings.soundVolume) {
+          update({ ...view, soundVolume: settings.soundVolume });
+        }
+      })
+      .catch(() => {
+        initialized = true;
+        update({
+          ...view,
+          soundVolumeMessage: GAME_TEXT.mainMenu.messages.soundVolumeLoadFailed,
+        });
+      });
+    return initialization;
   };
 
   return {
@@ -68,6 +110,52 @@ export function createMainMenuRuntime(
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    initialize,
+    setSoundVolume(soundVolume) {
+      const nextSettings = setPlayerSoundVolume(playerSettings, soundVolume);
+      if (
+        initialized
+        && latestPendingSoundVolumeRevision === null
+        && view.soundVolumeMessage === null
+        && nextSettings === playerSettings
+      ) {
+        return Promise.resolve();
+      }
+
+      const revision = nextSoundVolumeRevision;
+      nextSoundVolumeRevision += 1;
+      latestPendingSoundVolumeRevision = revision;
+      if (view.soundVolume !== soundVolume) update({ ...view, soundVolume });
+      const saving = settingsSaveQueue.then(async () => {
+        if (!initialized) await initialize();
+        try {
+          playerSettings = await repository.updatePlayerSettings((settings) => (
+            setPlayerSoundVolume(settings, soundVolume)
+          ));
+          if (latestPendingSoundVolumeRevision === revision) {
+            latestPendingSoundVolumeRevision = null;
+            if (view.soundVolume !== playerSettings.soundVolume || view.soundVolumeMessage !== null) {
+              update({
+                ...view,
+                soundVolume: playerSettings.soundVolume,
+                soundVolumeMessage: null,
+              });
+            }
+          }
+        } catch {
+          if (latestPendingSoundVolumeRevision === revision) {
+            latestPendingSoundVolumeRevision = null;
+            update({
+              ...view,
+              soundVolume: playerSettings.soundVolume,
+              soundVolumeMessage: GAME_TEXT.mainMenu.messages.soundVolumeSaveFailed,
+            });
+          }
+        }
+      });
+      settingsSaveQueue = saving;
+      return saving;
     },
     async openSaveSlots() {
       if (view.busy) return;

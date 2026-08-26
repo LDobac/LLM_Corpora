@@ -65,6 +65,27 @@ describe('slot-bound office runtime', () => {
     expect(repository.writes).toHaveLength(0);
   });
 
+  it('preserves the latest player-wide sound volume while persisting tutorial progress', async () => {
+    const repository = new RecordingSaveRepository();
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.25 });
+    const runtime = createSlotBoundOfficeGameRuntime({
+      repository,
+      slotId: 'slot-1',
+      initialState: createInitialGameState(),
+      initialPlayerSettings: await repository.loadPlayerSettings(),
+    });
+    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.73 });
+
+    expect(runtime.dispatchPromotionTutorial({ type: 'promotion-tutorial/start' })).toEqual({ accepted: true });
+    await vi.waitFor(async () => {
+      expect(await repository.loadPlayerSettings()).toEqual({
+        ...DEFAULT_PLAYER_SETTINGS,
+        soundVolume: 0.73,
+        promotionTutorial: { status: 'active', step: 'customer-inflow' },
+      });
+    });
+  });
+
   it('debounces meaningful commands into one save containing the latest state', async () => {
     vi.useFakeTimers();
     const repository = new RecordingSaveRepository();

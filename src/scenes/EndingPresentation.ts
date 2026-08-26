@@ -1,4 +1,5 @@
 import type { GameStatus } from '../game/domain/GameState';
+import { FOUNDER_PERSON_ID } from '../game/domain/Workforce';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import {
   resolveMonitorMetaProjection,
@@ -219,15 +220,26 @@ export function createEndingMonitorSequencePresentation(startMs = 0): EndingSequ
   };
 }
 
-/** Visits the active facility first, then every other facility in display order. */
+/** Visits the active non-final facility first, preserves display order, and leaves the founder facility until last. */
 export function createEndingFacilityVisitOrder(
   activeFacilityId: string | null,
   facilityIds: readonly string[],
+  finalFacilityId: string,
 ): readonly string[] {
   const uniqueIds = new Set(facilityIds);
   if (uniqueIds.size !== facilityIds.length) throw new Error('Ending facility visit order requires unique facility ids.');
-  if (activeFacilityId === null || !uniqueIds.has(activeFacilityId)) return [...facilityIds];
-  return [activeFacilityId, ...facilityIds.filter((facilityId) => facilityId !== activeFacilityId)];
+  if (!uniqueIds.has(finalFacilityId)) {
+    throw new Error(`Ending final facility '${finalFacilityId}' is not available.`);
+  }
+  const precedingFacilityIds = facilityIds.filter((facilityId) => facilityId !== finalFacilityId);
+  if (activeFacilityId === null || !precedingFacilityIds.includes(activeFacilityId)) {
+    return [...precedingFacilityIds, finalFacilityId];
+  }
+  return [
+    activeFacilityId,
+    ...precedingFacilityIds.filter((facilityId) => facilityId !== activeFacilityId),
+    finalFacilityId,
+  ];
 }
 
 /** Selects only not-yet-removed people and assigns complete, non-overlapping disappearance cues. */
@@ -248,7 +260,7 @@ export function createEndingPersonSequencePresentation(
     seenPersonIds.add(source.personId);
     people.push(source);
   }
-  people.sort(compareEndingTargetSources);
+  people.sort(compareEndingPersonTargetSources);
   const targets = people.map((source, index): EndingPersonTargetCue => {
     const cueStartMs = startMs + ENDING_PRESENTATION_TIMING.targetStaggerMs * index;
     return {
@@ -315,8 +327,12 @@ export function shouldCompleteEndingAt(
   return Number.isFinite(elapsedMs) && elapsedMs >= presentation.timeline.completionAtMs;
 }
 
-function compareEndingTargetSources(left: EndingTargetSource, right: EndingTargetSource): number {
-  return left.y - right.y
+function compareEndingPersonTargetSources(
+  left: EndingPersonTargetSource,
+  right: EndingPersonTargetSource,
+): number {
+  return Number(left.personId === FOUNDER_PERSON_ID) - Number(right.personId === FOUNDER_PERSON_ID)
+    || left.y - right.y
     || left.x - right.x
     || KIND_SORT_ORDER[left.kind] - KIND_SORT_ORDER[right.kind]
     || compareStableId(left.id, right.id);

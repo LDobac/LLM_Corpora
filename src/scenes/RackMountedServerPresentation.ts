@@ -113,6 +113,7 @@ export function createRackMountedServerPresentation(input: {
 }
 
 const RACK_PROFILE_ALIGNMENT_EPSILON_1X = 0.001;
+const ISOMETRIC_MOUNT_PLANE_VERTICAL_PER_HORIZONTAL_1X = 0.5;
 
 function assertFaceplateProfileMatchesInstallation(input: {
   readonly rackVisualKey: string;
@@ -165,8 +166,17 @@ function createOccupiedBounds1x(
   requiredU: number,
   installationBayCapacityU: number,
 ): { readonly x: number; readonly y: number; readonly width: number; readonly height: number } {
-  const height = (requiredU / installationBayCapacityU) * bay.height;
-  const bottomY = bay.y + bay.height - (localStartU / installationBayCapacityU) * bay.height;
+  // The bay is an axis-aligned bound around an isometric vertical plane. Its
+  // diagonal top/bottom edge contributes one fixed planar span regardless of
+  // how many U are occupied; only the vertical rail span is divided into U.
+  const planarSpan = bay.width * ISOMETRIC_MOUNT_PLANE_VERTICAL_PER_HORIZONTAL_1X;
+  const verticalRailSpan = bay.height - planarSpan;
+  if (verticalRailSpan <= 0) {
+    throw new Error('Rack mount bay must retain a positive vertical rail span after isometric projection.');
+  }
+  const verticalPixelsPerU = verticalRailSpan / installationBayCapacityU;
+  const height = planarSpan + requiredU * verticalPixelsPerU;
+  const bottomY = bay.y + bay.height - localStartU * verticalPixelsPerU;
   return { x: bay.x, y: bottomY - height, width: bay.width, height };
 }
 

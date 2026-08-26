@@ -3,7 +3,7 @@ import { DEFAULT_PLAYER_SETTINGS } from '../domain/PlayerSettings';
 import type { SavedGame } from '../domain/SavedGame';
 import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
-import type { SaveRepository } from '../persistence/SaveRepository';
+import type { PlayerSettingsUpdater, SaveRepository } from '../persistence/SaveRepository';
 
 export class InMemorySaveRepository implements SaveRepository {
   private readonly slots = new Map<SaveSlotId, SavedGame>();
@@ -35,6 +35,12 @@ export class InMemorySaveRepository implements SaveRepository {
 
   async savePlayerSettings(settings: PlayerSettings): Promise<void> {
     this.settings = { ...settings };
+  }
+
+  async updatePlayerSettings(updater: PlayerSettingsUpdater): Promise<PlayerSettings> {
+    const updated = this.clone(updater(this.clone(this.settings)));
+    this.settings = updated;
+    return this.clone(updated);
   }
 
   private clone<Value>(value: Value): Value {

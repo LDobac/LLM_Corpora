@@ -302,11 +302,15 @@ describe('createGameContent', () => {
 
   it('rejects a public demand event whose SNS author has no character appearance', () => {
     const first = INITIAL_GAME_CONTENT.demandEventCatalog.publicEvents[0]!;
+    const firstPost = first.socialPostVariants[0]!;
     const demandEventCatalog = {
       ...INITIAL_GAME_CONTENT.demandEventCatalog,
       publicEvents: [{
         ...first,
-        socialPost: { ...first.socialPost, appearanceProfileId: 'missing-profile' },
+        socialPostVariants: [
+          { ...firstPost, appearanceProfileId: 'missing-profile' },
+          ...first.socialPostVariants.slice(1),
+        ],
       }],
     };
 
@@ -315,23 +319,18 @@ describe('createGameContent', () => {
     );
   });
 
-  it('rejects a customer review author whose appearance is absent from workforce content', () => {
+  it('rejects a customer review persona whose appearance is absent from workforce content', () => {
+    const firstPersona = INITIAL_GAME_CONTENT.customerSocialReviewCatalog.personas[0]!;
     const customerSocialReviewCatalog = {
       ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog,
-      reviews: {
-        ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.reviews,
-        answer: {
-          ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.reviews.answer,
-          author: {
-            ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.reviews.answer.author,
-            appearanceProfileId: 'missing-profile',
-          },
-        },
-      },
+      personas: [
+        { ...firstPersona, appearanceProfileId: 'missing-profile' },
+        ...INITIAL_GAME_CONTENT.customerSocialReviewCatalog.personas.slice(1),
+      ],
     };
 
     expect(() => createGameContent({ ...INITIAL_GAME_CONTENT, customerSocialReviewCatalog })).toThrow(
-      "Unknown customer social review appearance 'answer:missing-profile'",
+      `Unknown customer social review appearance '${firstPersona.id}:missing-profile'`,
     );
   });
 });

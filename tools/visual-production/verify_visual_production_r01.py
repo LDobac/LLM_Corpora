@@ -89,6 +89,8 @@ NATIVE_ONE_X_READABILITY_POLICY = {
     "strongBoundaryCountMin": 2,
 }
 SERVER_FACEPLATE_CROP_METHOD = "raw-rgba8-byte-preserving-v1"
+ISOMETRIC_MOUNT_PLANE_VERTICAL_PER_HORIZONTAL_1X = 0.5
+COMPACT_RACK_MOUNT_PLANE_MIN_ABS_SLOPE = 0.25
 STRICT_LED_LOCALIZATION_POLICY = {
     "maximumVisibleFraction": STRICT_LED_VISIBLE_FRACTION_MAX,
     "minimumPixelsPerPixelScaleSquared": 1,
@@ -454,6 +456,21 @@ def profile_pixel_summary(path: Path, pixel_scale: int) -> dict:
         not fraction_density_within_limit
         and tiny_native_density_fallback
     )
+    visible_columns: dict[int, list[int]] = {}
+    for x, top_y in visible_coordinates:
+        visible_columns.setdefault(x, []).append(top_y)
+    column_centroids = [
+        (x, sum(rows) / len(rows))
+        for x, rows in sorted(visible_columns.items())
+    ]
+    mean_x = sum(point[0] for point in column_centroids) / len(column_centroids)
+    mean_y = sum(point[1] for point in column_centroids) / len(column_centroids)
+    covariance = sum(
+        (x - mean_x) * (y - mean_y)
+        for x, y in column_centroids
+    )
+    variance_x = sum((x - mean_x) ** 2 for x, _y in column_centroids)
+    visible_alpha_centroid_slope = covariance / variance_x
     localized = (
         strict_count >= minimum_pixels
         and density_localized
@@ -466,6 +483,7 @@ def profile_pixel_summary(path: Path, pixel_scale: int) -> dict:
         "dimensions": [width, height],
         "visibleBounds": coordinate_bounds(visible_coordinates),
         "visiblePixelCount": visible_count,
+        "visibleAlphaCentroidSlope": visible_alpha_centroid_slope,
         "cyanPixelCount": strict_count,
         "cyanIndicatorsPresent": strict_count >= minimum_pixels,
         "strictLedPixelCount": strict_count,
@@ -568,7 +586,14 @@ def native_one_x_readability_record_errors(
 
 
 def occupied_bounds_for_required_u(bay: dict, required_u: int, capacity_u: int) -> dict:
-    height = float(bay["height"]) * required_u / capacity_u
+    planar_span = (
+        float(bay["width"])
+        * ISOMETRIC_MOUNT_PLANE_VERTICAL_PER_HORIZONTAL_1X
+    )
+    vertical_rail_span = float(bay["height"]) - planar_span
+    if vertical_rail_span <= 0.0:
+        raise RuntimeError("Rack mount bay has no positive projected vertical rail span")
+    height = planar_span + vertical_rail_span * required_u / capacity_u
     return {
         "x": float(bay["x"]),
         "y": float(bay["y"]) + float(bay["height"]) - height,
@@ -916,8 +941,7 @@ def main() -> None:
                 top = offset[1] + visible["y"] / pixel_scale
                 right = left + visible["width"] / pixel_scale
                 bottom = top + visible["height"] / pixel_scale
-                fraction = required_u / capacity_u
-                isometric_planar_allowance = occupied["width"] * 0.5 * (1.0 - fraction)
+                isometric_planar_allowance = 0.0
                 compact_bottom = (
                     rack_visual_key != "compact-rack"
                     or bottom <= occupied["height"] + PROFILE_COMPACT_BOTTOM_TOLERANCE_1X
@@ -934,6 +958,17 @@ def main() -> None:
                         f"[{left:.3f},{top:.3f},{right:.3f},{bottom:.3f}] vs "
                         f"[0,0,{occupied['width']:.3f},{occupied['height']:.3f}]"
                     )
+                if rack_visual_key == "compact-rack":
+                    slope = summary["visibleAlphaCentroidSlope"]
+                    expected_slope_direction = -1.0 if orientation == "o000" else 1.0
+                    if (
+                        abs(slope) <= COMPACT_RACK_MOUNT_PLANE_MIN_ABS_SLOPE
+                        or slope * expected_slope_direction <= 0.0
+                    ):
+                        errors.append(
+                            f"compact faceplate mounting-plane direction {label} "
+                            f"{representation['resolution']}: slope={slope:.6f}"
+                        )
                 if not summary["cyanIndicatorsPresent"]:
                     errors.append(f"missing localized cyan {label} {representation['resolution']}")
                 if not summary["strictLedLocalized"]:

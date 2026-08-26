@@ -50,4 +50,13 @@ describe('UI sound integration', () => {
   it('keeps the fixed-cost warning on its dedicated Minimal cue', () => {
     expect(uiSceneSource).toContain("playUiSound(this, 'fixed-cost-warning')");
   });
+
+  it('replaces the main-menu control hints with a persisted global volume slider', () => {
+    expect(mainMenuSceneSource).not.toContain('renderControlHint');
+    expect(mainMenuSceneSource).toContain('this.sound.volume = view.soundVolume');
+    expect(mainMenuSceneSource).toContain('getMainMenuSoundVolumeFromPointerX');
+    expect(mainMenuSceneSource).toContain('this.input.setDraggable');
+    expect(mainMenuSceneSource).toContain('this.menu.setSoundVolume');
+    expect(mainMenuSceneSource).toContain('view.soundVolumeMessage');
+  });
 });

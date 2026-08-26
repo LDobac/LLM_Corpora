@@ -54,6 +54,7 @@ RUNTIME_BASIS_1X = ((32, 16), (-32, 16))
 CAMERA_DIRECTION = Vector((-1.0, -1.0, 0.816496580927726)).normalized()
 TILE_PIXEL_DENOMINATOR = 32.0 * math.sqrt(2.0)
 VERTICAL_PIXELS_PER_WORLD_1X = TILE_PIXEL_DENOMINATOR * math.cos(math.radians(30.0))
+ISOMETRIC_MOUNT_PLANE_VERTICAL_PER_HORIZONTAL_1X = 0.5
 CHARACTER_STANDING_HEIGHT_WORLD = 80.0 / ((128.0 / (128.0 / TILE_PIXEL_DENOMINATOR)) * math.cos(math.radians(30.0)))
 
 FACILITIES: tuple[dict[str, Any], ...] = (
@@ -1726,7 +1727,16 @@ def build_server_faceplate_profile(
         16.0 * (cavity_width + rack_profile["cavityDepth"])
         + VERTICAL_PIXELS_PER_WORLD_1X * rack_profile["cavityHeight"]
     )
-    target_occupied_height_1x = full_bay_height_1x * required_u / capacity_u
+    full_bay_planar_span_1x = (
+        16.0 * (cavity_width + rack_profile["cavityDepth"])
+    )
+    full_bay_vertical_span_1x = (
+        full_bay_height_1x - full_bay_planar_span_1x
+    )
+    target_occupied_height_1x = (
+        full_bay_planar_span_1x
+        + full_bay_vertical_span_1x * required_u / capacity_u
+    )
     planar_height_1x = 16.0 * (facade_width + maximum_front_depth)
     fitted_world_height = max(
         0.025,
@@ -1889,8 +1899,8 @@ def build_server_faceplate_profile(
     # Give the physical source face a stable 2x sampling footprint in every
     # rack camera.  The semantic mip retains only its strongest one or two 1x
     # target blocks; this size avoids subpixel/disconnected 2x LEDs.
-    led_width = 0.040
-    led_height = 0.032
+    led_width = 0.032
+    led_height = 0.024
     add_box(
         collection,
         f"{visual_key}_{rack_visual_key}_LocalizedCyanIndicator",
@@ -2019,21 +2029,40 @@ def configure_server_faceplate_profile_orientation(
         if obj.name.startswith("ServerFaceplateProfile_") and obj.name.endswith("_Root")
     )
     width, height = RACK_PROFILES[rack_visual_key]["footprint"]
-    if orientation == "o000":
-        oriented_footprint = (width, height)
-        source_rotation_degrees = 90.0
-    elif orientation == "o090":
-        oriented_footprint = (height, width)
-        source_rotation_degrees = 180.0
+    if rack_visual_key == "compact-rack":
+        # The accepted standalone compact rack is authored directly in the
+        # common camera with roots 0/-90 degrees and its opening on local -Y.
+        # Reflect the profile across local Y so its +Y detail offsets remain
+        # camera-facing, then use the rack's exact directional root. Reusing
+        # the production-rack 90/180-degree adapter swaps the two projected
+        # mounting planes and makes the server look pasted onto the side.
+        root.scale.x = 1.0
+        root.scale.y = -1.0
+        if orientation == "o000":
+            oriented_footprint = (width, height)
+            source_rotation_degrees = 0.0
+        elif orientation == "o090":
+            oriented_footprint = (height, width)
+            source_rotation_degrees = -90.0
+        else:
+            raise ValueError(f"Unsupported server faceplate profile orientation: {orientation}")
     else:
-        raise ValueError(f"Unsupported server faceplate profile orientation: {orientation}")
+        root.scale.x = -1.0
+        root.scale.y = 1.0
+        if orientation == "o000":
+            oriented_footprint = (width, height)
+            source_rotation_degrees = 90.0
+        elif orientation == "o090":
+            oriented_footprint = (height, width)
+            source_rotation_degrees = 180.0
+        else:
+            raise ValueError(f"Unsupported server faceplate profile orientation: {orientation}")
     oriented_center = (
         (oriented_footprint[0] - 1) / 2.0,
         (oriented_footprint[1] - 1) / 2.0,
     )
     root.location = logical_grid_to_source_world((oriented_center[0], oriented_center[1], 0.0))
     root.rotation_euler[2] = math.radians(source_rotation_degrees)
-    root.scale.x = -1.0
     root["orientation"] = orientation
     bpy.context.view_layer.update()
     return oriented_footprint
@@ -2638,7 +2667,16 @@ def occupied_bounds_for_required_u(
     required_u: int,
     capacity_u: int,
 ) -> dict[str, float]:
-    occupied_height = float(bay["height"]) * required_u / capacity_u
+    planar_span = (
+        float(bay["width"])
+        * ISOMETRIC_MOUNT_PLANE_VERTICAL_PER_HORIZONTAL_1X
+    )
+    vertical_rail_span = float(bay["height"]) - planar_span
+    if vertical_rail_span <= 0.0:
+        raise RuntimeError("Rack mount bay has no positive projected vertical rail span")
+    occupied_height = (
+        planar_span + vertical_rail_span * required_u / capacity_u
+    )
     return {
         "x": round(float(bay["x"]), 6),
         "y": round(float(bay["y"]) + float(bay["height"]) - occupied_height, 6),
@@ -3981,7 +4019,9 @@ def main() -> None:
             profile_pairs_native_scale_exact.append(native_pair_exact)
             occupied = profile["referenceOccupiedBounds1x"]
             fraction = profile["authoredRequiredU"] / profile["referenceBayCapacityU"]
-            isometric_planar_allowance = occupied["width"] * 0.5 * (1.0 - fraction)
+            # Occupied bounds retain the mounting plane's fixed diagonal span;
+            # no extra AABB-ratio allowance is required after U projection.
+            isometric_planar_allowance = 0.0
             for representation_record in profile["representations"]:
                 url = representation_record["publicUrl"]
                 pixel_scale = int(representation_record["pixelScale"])
@@ -4453,7 +4493,7 @@ def main() -> None:
 - Every server is one coherent midtone neutral-slate chassis: strong horizontal top/bottom boundaries group one broad upper three-louver vent bank, one middle service shelf with a single three-caddy row, and one lower service/control band. Two short horizontal release tabs and one tiny localized cyan indicator remain shared chassis details. Dark pixels are limited to recesses and louver slots; there is no per-U repetition, dot mesh, bright vertical perimeter, vertical pull, or cyan panel. Grade changes finish and density, never chassis count.
 - Faceplate-only 2x→1x generation uses `{SERVER_FACEPLATE_DOWNSAMPLE_METHOD}`. Blender RGBA8 is normalized and cropped without changing visible bytes; ordinary blocks receive one explicit sRGB decode, one linear premultiplied box filter, and one encode. Only a sufficiently bright strict high-chroma rendered source sample can trigger localized status-light preservation, capped to the strongest connected one or two target blocks; non-retained candidate averages are moved just beyond the strict cyan predicate with linear luma and alpha preserved.
 - Native 1x readability uses `{SERVER_FACEPLATE_NATIVE_ONE_X_READABILITY_METHOD}` and independently requires a midtone-dominant facade, limited deep shadow, at least two broad horizontal equipment bands, and at least two strong row boundaries for compact basic o000/o090.
-- Build and independent verification require complete capacity-derived profile coverage, exact 1x/2x native scale, single-chassis topology, authored-U containment, compact basic U5–U6 clearance, high-density bay-0-to-bay-1 translation equivalence, strict right-half control-region LED localization with aligned 2x source correspondence, native-1x horizontal-equipment readability, and removal of the obsolete generic facade files.
+- Build and independent verification require complete capacity-derived profile coverage, exact 1x/2x native scale, single-chassis topology, authored-U containment, compact basic U5–U6 clearance, high-density bay-0-to-bay-1 translation equivalence, strict right-half control-region LED localization with aligned 2x source correspondence, native-1x horizontal-equipment readability, and removal of the obsolete generic facade files. LED connected-component grouping uses a one-logical-pixel scale-aware radius so adjacent 2x AA fragments from the same physical lamp contribute to the required source footprint.
 
 ## First-pass design assumptions for later review
 

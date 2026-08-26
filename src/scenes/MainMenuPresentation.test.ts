@@ -93,13 +93,13 @@ describe('main menu presentation', () => {
     ]);
   });
 
-  it('exposes concise credits without inventing contributors', () => {
+  it('omits the interface self-credit and presents factual third-party licenses', () => {
     expect(getMainMenuCredits()).toEqual([
       { label: 'PROJECT', value: 'LLM Corpora' },
-      { label: 'ENGINE', value: 'Phaser 4.2.1' },
-      { label: 'ASSET PIPELINE', value: 'Blender 5.1 · 3D → 2D' },
-      { label: 'TOOLCHAIN', value: 'TypeScript · Vite' },
-      { label: 'INTERFACE', value: 'Procedural code-native UI' },
+      { label: 'RUNTIME', value: 'Phaser 4.2.1 (MIT) · Dexie 4.4.4 (Apache-2.0)' },
+      { label: 'ASSET PIPELINE', value: 'Blender 5.1 (GPL-2.0-or-later) · 3D → 2D' },
+      { label: 'TOOLCHAIN', value: 'TypeScript 5.9.3 (Apache-2.0) · Vite 7.3.6 (MIT)' },
+      { label: 'AUDIO', value: 'UI SFX 0.4.0 (CC0-1.0)' },
     ]);
   });
 

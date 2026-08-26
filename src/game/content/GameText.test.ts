@@ -73,7 +73,11 @@ describe('GAME_TEXT', () => {
     expect(GAME_TEXT.status.fixedCost).toBe('고정비');
     expect(GAME_TEXT.workspace.operatingSummary('12', '30', '연구 없음', '홍보 없음', 1))
       .toBe('고객 12명 · 매출 30 C/일\n연구 없음 · 홍보 없음\n대출 1건');
-    expect(GAME_TEXT.mainMenu.controlInputs).toEqual({ zoom: '휠', pan: '좌클릭 드래그' });
+    expect(GAME_TEXT.mainMenu.soundVolume).toBe('마스터 사운드');
+    expect(GAME_TEXT.mainMenu.messages.soundVolumeLoadFailed).toContain('불러오지 못했습니다');
+    expect(GAME_TEXT.mainMenu.messages.soundVolumeSaveFailed).toContain('이전 볼륨');
+    expect('controlInputs' in GAME_TEXT.mainMenu).toBe(false);
+    expect('controlHints' in GAME_TEXT.mainMenu).toBe(false);
     expect(GAME_TEXT.research.blockUnlockRewardTitle('기초 연구', 2)).toBe('기초 연구 연구 보상 · 2개 블럭');
     expect(GAME_TEXT.research.blockStats({ quality: 1, hallucinationRate: -2, generationSpeed: 3, contextWindow: 4 }))
       .toBe('품질 1  ·  환각률 -2\n생성 속도 3  ·  문맥 4');
