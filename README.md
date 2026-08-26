@@ -17,6 +17,26 @@ Any change to a content field, supported content kind, ID reference rule, or
 add/remove procedure must update that guide in the same change. Keep runtime
 data, tests, and documentation synchronized.
 
+## Git LFS
+
+Install Git LFS before checking out this repository, then fetch the managed
+document-production assets:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+`LLM_Corpora_Docs` production sources (`.blend`, `.wav`, `.mp4`, and
+`.otf`) use Git LFS. Raster assets in that directory are added to LFS by
+exact path once they reach 1 MiB, so small images and all runtime inputs under
+`public/assets/runtime` remain in regular Git. When a tracked raster crosses
+that threshold, update `.gitattributes` and run
+`git add --renormalize -- <path>`.
+
+History migration with `git lfs migrate` rewrites commit IDs and must be
+coordinated separately before use.
+
 ## Docker + VS Code development
 
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
