@@ -53,7 +53,7 @@
 
 | 역할 | 원천 |
 | --- | --- |
-| 모니터 외장 | `C:\Workspace\LLM_Corpora\public\assets\runtime\monitor-meta\r01\monitor-meta-room_2x.png` |
+| 모니터 외장 | source commit `cabc0d00eff37770cb5759d36795c33a53ffbdb2`의 `public/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png` |
 | CRT 화면 규칙 | `C:\Workspace\LLM_Corpora\src\scenes\MonitorPresentation.ts` |
 | 타이틀 메뉴 | `C:\Workspace\LLM_Corpora\src\scenes\MainMenuScene.ts` |
 | 표시 문구 | `C:\Workspace\LLM_Corpora\src\game\content\GameText.ts` |
@@ -65,7 +65,7 @@
 
 ## 저장본과 검수
 
-스토어·런처 마케팅 산출물로서 권위 있는 현재 상태는 `approved`가 아닌 `review`다. 동일 바이트의 별도 `ui/startup-splash` 런타임 에셋만 아래의 한정된 시작 로딩 범위에서 승인되었다.
+스토어·런처 마케팅 산출물로서 권위 있는 현재 상태는 `approved`가 아닌 `review`다. 같은 시각 내용의 별도 `ui/startup-splash` 런타임 파생물만 아래의 한정된 시작 로딩 범위에서 승인되었다.
 
 - 본본: `../assets/work/review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.jpg`
 - 제작·레이아웃 기록: `../assets/work/review/marketing/store-thumbnail-r04/README.md`
@@ -86,7 +86,8 @@
 
 - 승인 범위: 최초 HTML bootstrap, `BootScene` bulk-loading·검증 배경, `MainMenuScene` 추가 preload 연속성
 - 승인본과 기록: `../assets/work/approved/ui/startup-splash-r01/`
-- 런타임 경로: `C:\Workspace\LLM_Corpora\public\assets\runtime\ui\startup-splash\r01\llm-corpora-startup-splash-r01.jpg`
-- 고정 계약: `1920×1080 JPEG`, `247,366 bytes`, SHA-256 `2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02`
+- 승인 source 계약: `1920×1080 JPEG`, `247,366 bytes`, SHA-256 `2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02`
+- 현재 런타임 경로: `public/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp`
+- 현재 런타임 계약: 시각·해상도·사용 범위를 보존한 deterministic WebP q92/method 6 파생물, `65,880 bytes`, SHA-256 `823E62F82755FAB6809DD97CE7063C8448003F862F58C2FF3CCEB44D7057A14C`
 
 이 범위 승인은 `marketing/store-thumbnail` R04 자체의 `review` 상태를 변경하지 않는다. Steam 캡슐 게시, 일반 마케팅 승인, 재색상·재저작이나 시작 로딩 외 게임플레이 사용은 승인되지 않았다.

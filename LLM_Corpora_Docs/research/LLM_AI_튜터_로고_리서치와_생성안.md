@@ -25,13 +25,13 @@
 - 종점: 다음 행동을 안내하는 앰버색 guide light
 - 색: deep navy `#171B2F`, cyan `#42D7E8`, mint `#8BE7B1`, amber `#FFB454`
 - 금지: 매듭, 4방향 sparkle, 방사형 잎, 접힌 리본처럼 기존 브랜드를 식별하게 하는 형태의 직접 복제
-- 런타임: `96×96` 1×와 `192×192` 2× 실제 알파 투명 PNG, UI 표시 크기 `40px`
+- 런타임 논리 캔버스: `96×96` 1×와 `192×192` 2×, UI 표시 크기 `40px`. 배포본은 실제 alpha bounds만 남긴 lossless WebP atlas page와 package에 내장된 trim/frame metadata를 사용한다.
 
 ## 생성 방식과 프롬프트
 
 - 방식: Codex 내장 `imagegen`의 이미지 생성 후 precise-object-edit
 - 생성 원본: `LLM_Corpora_Docs/assets/work/approved/ui/tutorial-ai-tutor-r01/tutorial-ai-tutor-logo-r01.png`
-- 런타임: `public/assets/runtime/ui/tutorial-ai-tutor/r01/tutorial-ai-tutor-logo_{1x|2x}.png`
+- 런타임: `public/assets/runtime/ui/tutorial-ai-tutor/r02/tutorial-ai-tutor-logo_{1x|2x}.webp` (`tutorial-ai-tutor-logo` frame, 별도 atlas JSON 요청 없음)
 
 최종 형태 편집 프롬프트:
 

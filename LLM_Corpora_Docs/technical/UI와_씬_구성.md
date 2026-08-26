@@ -2,7 +2,7 @@
 
 ## 문서 상태
 
-`밝고 따뜻한 시작 home 사무실 모니터 메타 프레임·새 게임 home 고정 장비 시각 연속성·엔딩 타임라인 확정 · 연구·시설·모델·재정 좌측 시스템 레일과 연구 책상 전용 연구원 관리 확정 · Status Bar 연구력·진행 연구명·진행률 계층 확정 · 시설 계약 후보 전용 Workspace와 보유 시설 원형 선택기 분리 확정 · 재정 Workspace의 기업 계약 UI 스펙아웃 확정 · 시설 타일 R10 다중 시설 재질·창문 쌍·고정 설비·우주 배경 확정`
+`밝고 따뜻한 시작 home 사무실 모니터 메타 프레임·새 게임 home 고정 장비 시각 연속성·엔딩 타임라인 확정 · 연구·시설·모델·재정 좌측 시스템 레일과 연구 책상 전용 연구원 관리 확정 · Status Bar 연구력·진행 연구명·진행률 계층 확정 · 시설 계약 후보 전용 Workspace와 보유 시설 원형 선택기 분리 확정 · 재정 Workspace의 기업 계약 UI 스펙아웃 확정 · 시설 타일 R10 다중 시설 재질·창문 쌍·고정 설비·우주 배경과 R11 공용 trimmed runtime atlas 확정`
 
 ## 게임 기획
 
@@ -95,7 +95,7 @@
 - 모델 블럭을 해금한 일반 연구는 기존 상단 연구 완료 알림을 유지하면서 독립 전체 화면 `새로운 모델 해금!` 팝업도 연다. 완료 알림 depth는 해금 팝업보다 높게 두어 둘이 함께 보이게 한다. 팝업 본문은 보상 순서별 페이지로 모델 그래프 노드 외형, 종류와 장착 위치, 네 직접 능력치 효과, 게임 내 역할 및 기술 설명을 표시한다. 전체 화면 interactive backdrop이 World와 다른 UI 포인터 입력을 차단하며, `Escape`·우측 상단 `×`·마지막 페이지 `닫기`가 팝업을 닫는다. 팝업 표시·탐색·닫기는 시간 도메인 명령을 호출하지 않아 시뮬레이션과 현재 배속을 그대로 유지한다.
 - 네 시스템 Workspace 헤더는 모두 한국어 메뉴 제목만 표시하고 별도 영문 Kicker와 제목 아래 설명 문구를 두지 않는다. 연구를 제외한 시설·모델·재정 Workspace는 공통 상황 요약 띠와 콘텐츠 영역을 공유한다. 재정 Workspace 내부 전환은 왼쪽 레일이 아니라 `운영 요약`, `홍보`, `대출` 가로 탭으로 구성한다. 홍보 목록의 각 항목은 공통 기간 `7일`, 유입 보너스와 `일일 비용`을 표시한다. `운영 요약`의 현금 흐름 목록은 같은 날짜의 모든 수입과 지출을 합산한 날짜별 단일 행만 표시하며 거래 사유명이나 원장 보존 안내 문구를 노출하지 않는다.
 - 시설 Workspace의 미계약 시설 후보·장비 구매 카드와 재정 `홍보` 탭의 캠페인 카드는 좌우 `18px` inset 사이의 `604px` 전체 폭을 사용하는 세로 1열로 재배치한다. 시설 Workspace에는 World에서 선택한 장비의 요약 행과 그 행의 이동·판매 행동을 두지 않는다. 카드 수에 따른 콘텐츠 높이와 최대 스크롤은 이 1열 배치에서 파생한다. 시설 상황 요약 띠의 긴 시설명 버튼은 `9px` 글자와 최대 `60px` 두 줄 wrapping을 사용해 인접 버튼과 겹치지 않게 한다.
-- 미계약 시설 후보 카드의 `76×60px` 썸네일은 R10의 `floor-a + rear-corner` 정적 조합을 유지하되, 시설 정의의 4-corner `backgroundGradient`를 지원되는 직사각형 gradient fill로 그리고 둥근 mask로 자른 뒤 `selectorIcon`을 어두운 고대비 배지로 겹친다. 계약 후보 표시 모델은 atlas 조회용 `visualKey`, 배경 네 색과 아이콘을 함께 전달하며, UI는 시설 ID로 색·아이콘을 선택하지 않는다. 같은 흰색 모던 재질과 팔레트를 공유하는 스타터·일반 사무실도 서로 다른 semantic 아이콘으로 즉시 구분한다.
+- 미계약 시설 후보 카드의 `76×60px` 썸네일은 R10 논리 profile의 `floor-a + rear-corner` 정적 조합을 R11 공용 atlas frame으로 투영하되, 시설 정의의 4-corner `backgroundGradient`를 지원되는 직사각형 gradient fill로 그리고 둥근 mask로 자른 뒤 `selectorIcon`을 어두운 고대비 배지로 겹친다. 계약 후보 표시 모델은 atlas 조회용 `visualKey`, 배경 네 색과 아이콘을 함께 전달하며, UI는 시설 ID로 색·아이콘을 선택하지 않는다. 같은 흰색 모던 재질과 팔레트를 공유하는 스타터·일반 사무실도 서로 다른 semantic 아이콘으로 즉시 구분한다.
 - 재정 `운영 요약`은 `604px` 전체 폭에서 일일 재정 변화 그래프 `202px` → 통합 재정 상태 카드 `326px` → 현금 흐름 이력 순으로 위→아래 쌓고 별도 위험 알림 카드는 만들지 않는다. 통합 카드 내부는 ① `재정 상태` 헤더와 `지급 가능` 또는 `주의 필요` badge, ② 주요 지표 3개, ③ `2×2` 운영 지표, ④ `재무 위험 알림` 영역 순으로 고정하며, 각 블록에 명명된 예약 높이와 블록 간 여백을 두어 텍스트·카드가 서로 겹치지 않게 한다. 재무 위험 알림은 다음 정기출금의 지급 가능/부족 상태와 모든 대출 만기 부족 항목의 날짜·금액을 유지한다. 현금 흐름 한 행의 날짜·수입·지출·순변동·마감 잔액은 고정 X 좌표 대신 사용 가능 폭을 `17%·19%·19%·21%·24%`로 나눈 비례 열을 사용한다.
 - 모델 Workspace의 `604px` 콘텐츠 폭은 위쪽 전체 폭 모델 Canvas, 그 아래 전체 폭 `구성 요소` 가로 카드 영역, 최하단 전체 폭 성능·적용 바로 세로 적층한다. 기존 `340px + 14px + 250px` 좌우 분할은 사용하지 않는다. Canvas 기본 이동값에서 입력·핵심·출력 고정 슬롯 전체와 두 자동 연결선을 동시에 표시하고, 입력·출력과 핵심 슬롯의 중심 Y 고저차는 `39px`로 둔다. 저장되는 기본 노드 좌표 월드는 기존 `1120×660`을 유지하며, pan clamp에는 X축 양쪽 `300px`·Y축 양쪽 `180px`의 대칭 overscan을 더해 초기 `0, 0`에서도 네 방향 이동을 허용한다. 같은 overscan 포함 확장 면적 `x=-300~1420`, `y=-180~840`을 서브 블럭 설치·이동 영역으로 사용하고, `180×84px` 서브 블럭이 완전히 노출되는 중심 좌표 `x=-210~1330`, `y=-138~798`을 설치와 이동에 동일하게 적용한다. `구성 요소` 카드는 내부 viewport에서 가로 스크롤하며, 다섯 성능 지표 슬롯은 좌우 inset·적용 버튼·버튼 간격을 제외한 남은 폭을 균등 분할해 파생한다. 영역 제목에 `보관함`·`블럭`을 넣지 않고 내부 드래그 가이드·빈 상태 안내 문구도 표시하지 않는다.
 - `연구원 관리 UI`의 빈 책상 상태는 높이 `580px` 안에 모집 후보 5명을 비교 가능한 세로 카드 목록으로 배치한다. 제목은 `연구원 관리`만 표시하고 책상명 서브텍스트와 빈 책상 안내 카드는 두지 않는다. `모집 후보` 제목 바로 아래에 재탐색 행동과 남은 시간을 표시하며, 사용 가능할 때 파란색 기본 버튼으로 전환한다. 각 카드는 초상·이름·랭크·연구력·월 급여·채용 행동을 중첩 없이 보존한다. 점유 책상 상태는 높이 `640px` 팝업의 위쪽에 현재 연구원 카드와 해고 행동을 두고, 그 아래에 같은 모집 제목·재탐색과 후보 5명 카드를 빈 영역 없이 이어 배치한다.
@@ -115,13 +115,14 @@
 
 ### 메인 메뉴와 게임 진입
 
-- 브라우저가 게임 번들을 내려받는 동안에는 HTML bootstrap 로딩 셸을 즉시 표시한다. 이 셸은 `ui/startup-splash`의 `startup-splash-r01` 이미지를 중앙 `contain` 방식으로 표시하며, 스크린 리더가 초기 로딩 상태로 인식할 수 있어야 하고 모션 감소 설정에서는 pulse 애니메이션을 정지한다.
+- 브라우저가 게임 번들을 내려받는 동안에는 HTML bootstrap 로딩 셸을 즉시 표시한다. 이 셸은 `ui/startup-splash`의 `startup-splash-r02` WebP 이미지를 중앙 `contain` 방식으로 표시하며, 스크린 리더가 초기 로딩 상태로 인식할 수 있어야 하고 모션 감소 설정에서는 pulse 애니메이션을 정지한다.
 - Phaser `BootScene`은 scene `pack`으로 같은 `ui/startup-splash` 텍스처를 bulk preload보다 먼저 준비하고, 같은 이미지가 포함된 첫 Canvas 프레임의 `POST_RENDER` 뒤에만 HTML 셸을 제거한다. `MainMenuScene`의 추가 preload가 끝날 때까지 같은 캐시 텍스처를 유지해 빈 화면이나 무관한 인게임 모델링 화면이 끼어들지 않게 한다.
 - `BootScene`은 스플래시 하단의 별도 패널에 Loader 전체 진행률을 `0~100%` 숫자와 수평 막대로 표시한다. manifest 완료 뒤 파일이 동적으로 추가되어 Loader 원시 진행률이 낮아져도 사용자 표시 진행률은 역행하지 않는다.
-- 에셋 다운로드가 끝난 뒤 SHA-256·텍스처 크기·frame contract 검증이 진행되는 동안에는 막대를 `100%`로 유지하고 `런타임 패키지를 검증하는 중...` 상태를 표시한다. `ui/startup-splash`는 승인된 `1920×1080`, `247,366 bytes`, SHA-256 `2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02` 계약도 검증하며, registry 등록이 완료된 뒤에만 메인 메뉴로 전환한다.
+- 에셋 다운로드가 끝난 뒤 SHA-256·텍스처 크기·frame contract 검증이 진행되는 동안에는 막대를 `100%`로 유지하고 `런타임 패키지를 검증하는 중...` 상태를 표시한다. `ui/startup-splash`는 원본의 `1920×1080` 논리 화면을 보존한 r02 WebP의 `65,880 bytes`, SHA-256 `823E62F82755FAB6809DD97CE7063C8448003F862F58C2FF3CCEB44D7057A14C` 계약을 검증하며, registry 등록이 완료된 뒤에만 메인 메뉴로 전환한다.
 - 게임 실행 시 인게임 운영 화면보다 메인 메뉴를 먼저 표시한다.
 - 메인 메뉴는 밝고 따뜻한 시작 `home` 사무실의 물리적 모니터 `close/live`를 배경으로 하며, 타이틀·메뉴·세이브 슬롯·옵션·크레딧은 모니터 발광면 안에 투영한다.
 - 타이틀의 `close/live`와 엔딩의 `close → mid → room-wide → black`은 같은 물리 모니터와 같은 밝고 따뜻한 시작 `home` 사무실 장면의 고정 카메라 정지점을 공유한다.
+- 배포 monitor package에는 실제 전환에서 사용하는 `close/live`, `mid/live`, `room-wide/live`, `room-wide/black`의 1×/2× 표현만 포함한다. `close/black`과 `mid/black`은 전환에 사용하지 않으므로 manifest와 `public`에 배포하지 않는다. 시작 단계는 `close/live`만 적재하고 나머지 엔딩 표현은 엔딩 준비 경계에서 적재한다.
 - 공유 장면의 주요 가구 구도는 새 게임 `home`의 고정 `home-personal-pc-desk`(`o000`, 기본 원점 `{x:0,y:0}`)와 `home-compact-rack`(`o000`, 기본 원점 `{x:0,y:2}`) 런타임 자산·인접 배치를 권위로 삼는다. 메타 공간은 이 아이소메트릭 자산을 그대로 복제하지 않고 게임 속 시작 사무실을 물리적 원근 공간으로 확장한다. 최종 authored 카메라 구도에서는 컴팩트 랙을 작업구의 화면 왼쪽에 두고, 사람 크기의 좁은 PC 책상·측면 데스크톱 타워·빈 의자와 데스크톱 타워보다 확실히 크고 높은 청회색 랙의 실루엣·배치 관계를 유지한다. 랙은 기존 바닥 접점·폭·깊이·화면 왼쪽 위치를 유지하고 전체 세로 부품 높이만 `1.42 → 1.846`으로 정확히 `1.3배` 늘리며, 카메라·장식·픽셀 단위 파인튜닝은 이 비율 변경에 포함하지 않는다.
 - 모니터 발광면에는 절차적 지지직 노이즈와 주사선을 계속 표시하되 버튼 가독성을 해치지 않는 제한된 밝기와 밀도를 사용한다.
 - 메인 메뉴는 `게임 시작`, `옵션 설정`, `크레딧` 항목을 제공한다.
@@ -137,6 +138,7 @@
 - 옵션은 자산 해상도와 백버퍼를 함께 결정하는 1×/2× 품질 tier와, 기존 조작키 영역을 대체하는 `0~100%` 마스터·BGM·효과음 볼륨 슬라이더를 표시한다. 세 값의 기본값은 모두 `100%`이며 드래그·클릭 preview부터 즉시 적용한다. 최종 실제 출력은 `마스터 볼륨 × 카테고리 볼륨 × 음원별 authored 볼륨`이며, 마스터는 Phaser 공용 Sound Manager, BGM·효과음은 각 retained 음악과 UI SFX cue의 개별 볼륨에 적용한다. 세 값은 세이브 슬롯과 무관한 플레이어 공통 설정으로 로컬 저장하고, 저장 실패 시 실패한 채널만 마지막 영속값으로 되돌린다. 인게임 설정·일시 정지의 단축키 안내는 유지한다.
 - BGM은 OpenGameArt의 Vitalezzz 제작 `Singularity` 중 `Calm` 버전을 사용한다. 해당 게시물의 `CC0-1.0` 표시, 원문 URL, 저자, 취득일, 원본·런타임 파일의 SHA-256과 변환 정보를 런타임 자산 옆 manifest·라이선스 기록으로 보존하고 크레딧에 `Singularity (Calm) · Vitalezzz (CC0-1.0)`을 표시한다. 음원별 authored 볼륨은 `30%`이며 Ogg를 우선하고 MP3를 fallback으로 적재한다.
 - `Singularity (Calm)`은 메인 메뉴에서 한 retained 재생 인스턴스를 만들고 일반 인게임 장면 전환 뒤에도 같은 위치에서 끊김 없이 반복한다. 브라우저 자동 재생 잠금 중에는 Phaser Sound Manager의 unlock 뒤 한 번만 시작하고, 장면 재시작·메뉴 복귀가 중복 인스턴스를 만들지 않게 한다. 기존 엔딩 명세의 음향 보류를 유지하므로 `ending` 진입에서는 이 일반 BGM을 일시 정지하고 타이틀 메뉴로 돌아오면 같은 인스턴스를 재개한다.
+- BGM은 타이틀 UI를 먼저 표시한 뒤 지원 포맷 하나의 bytes만 background 적재하고 SHA-256 검증 직후 binary cache를 해제한다. WebAudio의 임시 Blob URL은 decode 완료 후 즉시 회수하고, HTML5Audio의 URL은 touch unlock 이후에도 원본이 필요할 수 있으므로 game destroy 또는 명시 release까지 game-scoped lease가 소유한다. 메뉴에서 Office로 빠르게 전환해도 진행 중인 단일 load promise의 소유권을 유지하며, 실패는 메뉴·게임 진입을 막지 않는다.
 - 앱의 새 실행은 preBoot에서 고사양 `2×` tier를 명시적으로 선택해 2× 이미지, `1920×1080` 백버퍼, 렌더·텍스트 배율 `1.5`를 사용한다. 저사양 `1×` tier는 1× 이미지, `1280×720` 백버퍼, 렌더·텍스트 배율 `1`을 사용한다. 두 tier 모두 2× 이미지를 `0.5` 표시 배율로 투영하는 기존 자산 원칙과 `1280×720` 논리 좌표·원점·화면 크기를 유지한다. 패키지 A3의 `default_resolution=1x` 제작·manifest 계약과 사용자가 옵션에서 `1×`를 명시적으로 선택하는 경로는 유지한다. 크레딧은 실제 구조적 제작 기반과 실행 환경을 표시한다.
 
 ### 시작 튜토리얼 UI
@@ -194,6 +196,8 @@
 
 - `특이점` 연구 완료 이벤트가 발생하면 일반 운영 UI의 시간 진행과 관리 입력을 중단한다.
 - 엔딩 애니메이션은 `특이점` 승리 결과와 정상 완료로의 전환을 시각적으로 표현하는 연출이며 자체적으로 게임 규칙을 변경하지 않는다.
+- 연출 시작 전 replay 가능한 `ending` snapshot을 먼저 한 번 영속화한 뒤 엔딩 전용 monitor assets를 적재·검증한다. 저장 실패는 저장 재시도 화면으로, 저장 성공 뒤 에셋 실패는 에셋 전용 재시도 화면으로 구분하며 에셋 재시도에서는 이미 성공한 저장을 반복하지 않는다.
+- 엔딩 전용 파일은 시도별 staging key로 적재해 SHA-256·크기를 검증한 뒤 stable texture key로 승격한다. UI Scene 종료나 재시작 중에는 소유한 XHR·image decode를 취소하고 staging cache를 폐기해 구 시도의 늦은 완료가 다음 시도에 재유입되지 않게 한다.
 - 상단 상태 표시, 좌측 레일과 하단 Dock을 포함한 일반 UI는 `700ms`에 걸쳐 퇴장한다. 특이점 알림은 총 `2000ms` 표시하고, 첫 소거 대상은 알림 타이머의 절반 경계인 `1000ms`부터 시작한다.
 - 모든 비-`home` 시설을 먼저 방문한 뒤 `founder-workstation` 역할의 창업자 작업대가 있는 시작 `home` 시설을 마지막으로 방문한다. 엔딩 진입 당시 현재 시설이 비-`home`이면 그 시설을 첫 방문 대상으로 유지하고 나머지 비-`home`은 시설 목록 순서로 방문한다. 현재 시설이 시작 `home`이고 비-`home`이 하나 이상이면 알림 시작과 동시에 첫 비-`home`으로 `300ms` 페이드 아웃·`300ms` 페이드 인하고 남은 `400ms`를 기다려 첫 사람 소거는 같은 `1000ms` 경계에 시작한다. 시작 `home`만 있으면 전환 없이 `1000ms`를 기다린다.
 - 각 비-`home` 시설에서는 `seated-character`와 `ambient-character` 투영만 결정적 순서로 하나씩 축소·소거한다. 마지막 시작 `home`에서는 연구원 투영을 같은 결정적 순서로 먼저 소거하고 창업자 투영을 전체 사람 중 마지막으로 소거한다. 가구·랙·서버·장식은 계속 표시하고, 각 사람은 `700ms`를 전부 사용하며 두 사람의 소거 tween은 겹치지 않는다. 이미 소거한 사람 ID는 이후 시설을 다시 그릴 때 제외한다.
@@ -232,13 +236,13 @@
 - 이 조립은 Phaser `TilemapLayer` 전환을 뜻하지 않는다. 각 도메인 `floorTiles` 좌표에 바닥 atlas `Image`를 정확히 하나씩 생성하고, 같은 좌표의 인접 관계에서 rear/front boundary atlas `Image`를 추가하는 현재 구조를 유지한다.
 - R02부터 보행 가능한 한 칸의 상단 표면 알파는 최종 합성에서 해당 좌표의 floor frame만 배타적으로 소유한다. 표면 mask는 manifest origin과 64×32 basis의 canonical diamond에 AA 보호 여유(1× 1px, 2× 2px)를 더한 뒤 실제 floor alpha와 교차해 만든다. rear는 연결된 raw frame을 먼저 그리고 실제 floor Image를 그 위에 합성하며, front boundary frame은 이 mask와 불투명 픽셀이 한 픽셀도 겹치지 않는다. floor frame의 상단 diamond 바깥에 있는 노출 base 측면은 표면 mask가 아니므로 exterior boundary와의 겹침을 허용한다.
 - front boundary frame에서 바닥 표면 바깥에 남는 exterior 턱·하부·캡 픽셀은 제거하지 않는다. 이 픽셀은 기존과 같이 공용 world-depth 정렬에 참여하여 앞줄 가구·랙·서버·캐릭터를 자연스럽게 가린다. 즉 R02는 바닥과 boundary 사이의 알파 소유권만 분리하며 front의 World 오브젝트 occlusion 역할은 변경하지 않는다.
-- 기존 `facility-tile-atlas-r01`~`r04` 파일 및 해시는 회귀 이력으로 보존한다. R04의 승인 재질·비례·색공간을 유지하면서 바닥과 벽의 모듈 이음선, 두 장으로 갈라져 보이던 창문과 단순 foliage 블럭을 교정한 결과는 기존 PNG/JSON/manifest를 덮어쓰지 않고 새 `facility-tile-atlas-r05` 런타임 패키지 revision으로 발급한다.
+- 기존 `facility-tile-atlas-r01`~`r04`의 설계와 해시는 Docs·회귀 fixture에서 이력으로 보존한다. R04의 승인 재질·비례·색공간을 유지하면서 바닥과 벽의 모듈 이음선, 두 장으로 갈라져 보이던 창문과 단순 foliage 블럭을 교정한 결과는 당시 새 `facility-tile-atlas-r05` revision으로 발급했다. 과거 revision의 PNG/JSON/manifest를 현재 `public` 런타임에 함께 복사하지 않는다.
 - R05 `home` 바닥의 inset은 한 칸 폭에 대해 노출 cream seam 합계가 최대 `0.025 world`가 되게 확장한다. 직선 벽 본체·몰딩·패널은 타일 접선 방향으로 겹침 여유를 두고 모듈마다 반복되던 side trim을 제거하여 같은 벽 frame 사이에 빈 이음선이 생기지 않게 한다.
-- 기존 `facility-tile-atlas-r05`도 회귀 이력으로 보존한다. R06 오른쪽 중앙 창문의 좌·우 frame은 하나의 2-module 창을 상보적으로 나누며, sill·header·baseboard와 창밖 배경은 접합부까지 연속되어야 한다. 바깥쪽 세로 샷시는 쌍의 양 끝에만 두고 창 내부의 가로 rail과 세로 mullion은 `0`개로 유지한다.
+- 기존 `facility-tile-atlas-r05`도 Docs·회귀 fixture에서 이력으로 보존한다. R06 오른쪽 중앙 창문의 좌·우 frame은 하나의 2-module 창을 상보적으로 나누며, sill·header·baseboard와 창밖 배경은 접합부까지 연속되어야 한다. 바깥쪽 세로 샷시는 쌍의 양 끝에만 두고 창 내부의 가로 rail과 세로 mullion은 `0`개로 유지한다.
 - R06 창밖 전경의 줄기·가지·수관은 각 half의 유리 개구부 안에 완전히 포함되어 샷시 밖으로 돌출되지 않아야 한다. 기울기·굵기·높이가 다른 줄기와 가지, 크기·높이·회전·색이 다른 전경·원경 수관을 불규칙하게 겹쳐 자연스러운 다층 숲 풍경을 만든다.
-- 기존 `facility-tile-atlas-r06`도 회귀 이력으로 보존한다. R07 활성 `home` X/Y 벽은 각각 base frame 하나만 사용하고, 15-frame 호환 ID로 남는 accent·terracotta 벽 frame도 모두 같은 warm beige plaster로 렌더링한다. 녹색·terracotta 벽 surface는 정상 home atlas에 두지 않는다.
+- 기존 `facility-tile-atlas-r06`도 Docs·회귀 fixture에서 이력으로 보존한다. R07 활성 `home` X/Y 벽은 각각 base frame 하나만 사용하고, 15-frame 호환 ID로 남는 accent·terracotta 벽 frame도 모두 같은 warm beige plaster로 렌더링한다. 녹색·terracotta 벽 surface는 정상 home atlas에 두지 않는다.
 - R07 창문 좌·우 half의 top moulding은 일반 벽과 동일한 중심 높이 `2.32 world`·높이 `0.14 world`, baseboard는 중심 높이 `0.14 world`·높이 `0.20 world`를 사용한다. 두 half의 top·bottom과 쌍의 좌·우 외곽에는 `#F4EFE5` 흰색 샷시를 두되 공유 경계에는 지지대나 frame을 만들지 않는다.
-- 기존 `facility-tile-atlas-r07`도 회귀 이력으로 보존한다. R08 창밖 풍경은 창·벽 평면보다 뒤에 `foreground`, `midground`, `distant`, `sky`의 네 물리 깊이 층으로 배치하고, 원경일수록 낮은 대비와 밝은 색을 사용한다. 좌·우 half의 배경은 공유 경계에서 이어지며 모든 수목은 유리 개구부 안에 머물러야 한다. 창 하단에는 두 half를 잇는 지면색 배경을 두어 투명 또는 검정 빈 공간이 보이지 않게 한다.
+- 기존 `facility-tile-atlas-r07`도 Docs·회귀 fixture에서 이력으로 보존한다. R08 창밖 풍경은 창·벽 평면보다 뒤에 `foreground`, `midground`, `distant`, `sky`의 네 물리 깊이 층으로 배치하고, 원경일수록 낮은 대비와 밝은 색을 사용한다. 좌·우 half의 배경은 공유 경계에서 이어지며 모든 수목은 유리 개구부 안에 머물러야 한다. 창 하단에는 두 half를 잇는 지면색 배경을 두어 투명 또는 검정 빈 공간이 보이지 않게 한다.
 - R08 창문 안쪽에는 좌·우·상·하단 후퇴면을 두어 흰 외곽 샷시 뒤로 풍경이 들어가 보이게 한다. 일반 벽과 창문 벽의 top moulding은 모두 중심 높이 `2.28 world`·높이 `0.08 world`를 사용하고, 창문 sash·reveal·배경은 이 몰딩의 하단 경계보다 위로 돌출되지 않아야 한다. baseboard는 기존과 같이 중심 높이 `0.14 world`·높이 `0.20 world`를 유지한다.
 - R05 `home` 벽 높이는 R04의 `2.40 world`를 계승하고 캐릭터 기준 `2.041241... world`의 약 `117.6%`다. 1× 수직 투영 상승은 약 `94.06px`로 캐릭터 기준 `80px`보다 높아야 하며, 직선 벽·세 변형·코너·창문 좌우 half가 같은 높이 profile에서 파생되어야 한다.
 - R05 1× atlas는 R04와 동일하게 2× 렌더를 축소할 때 sRGB를 중복 변환하지 않는다. 완전 불투명 내부 픽셀의 1×/2× 평균 채널 차이는 테스트 허용치 안에 있어야 하고, terracotta와 sage 재질이 1×에서 흰색으로 탈색되거나 벽 내부에 매립되어 사라져서는 안 된다.
@@ -309,7 +313,7 @@
 | 생산 콘텐츠 검증 | [`GameContent.ts`](../../src/game/content/GameContent.ts) | 실제 게임에 조립되는 모든 시설에 `backgroundGradient`가 있는지 검사한다. |
 | 표시 모델 | [`OfficeGameRuntime.ts`](../../src/game/runtime/OfficeGameRuntime.ts) | 활성 시설 정의의 그라데이션을 `OfficeGameDisplayModel.facilities`에 포함한다. |
 | 계약 후보 표시 모델 | [`OfficeGameRuntime.ts`](../../src/game/runtime/OfficeGameRuntime.ts) | 미계약 시설의 `visualKey`, `selectorIcon`, `backgroundGradient`를 계약 카드까지 함께 전달한다. |
-| 계약 후보 썸네일 | [`UiAssetPreviewPresentation.ts`](../../src/scenes/UiAssetPreviewPresentation.ts), [`UIScene.ts`](../../src/scenes/UIScene.ts) | 지원되는 직사각형 gradient fill을 둥근 mask로 자르고 R10 정적 타일 조합과 semantic 아이콘 배지를 합성한다. |
+| 계약 후보 썸네일 | [`UiAssetPreviewPresentation.ts`](../../src/scenes/UiAssetPreviewPresentation.ts), [`UIScene.ts`](../../src/scenes/UIScene.ts) | 지원되는 직사각형 gradient fill을 둥근 mask로 자르고 R10 논리 profile을 담은 R11 공용 atlas의 정적 frame 조합과 semantic 아이콘 배지를 합성한다. |
 | 순수 화면 계산 | [`OfficeBackgroundPresentation.ts`](../../src/scenes/OfficeBackgroundPresentation.ts) | 논리 viewport와 카메라 zoom으로 화면 전체를 덮는 배경 사각형 좌표를 계산한다. Phaser Game Object를 만들지 않는다. |
 | Phaser 투영 | [`OfficeScene.ts`](../../src/scenes/OfficeScene.ts) | 깊이 `-1`, scroll factor `0`인 단일 `Graphics`를 재사용하여 네 모서리 색을 `fillGradientStyle`로 그린다. |
 | 분위기 순수 계산 | [`WindowMorningLightPresentation.ts`](../../src/scenes/WindowMorningLightPresentation.ts) | `ambientEffect`와 실제 창문 모듈을 받아 광선·먼지 표시 모델 또는 `null`을 계산한다. 시설 ID와 `visualKey`를 받지 않는다. |
@@ -526,7 +530,7 @@
 - 동일-origin frame 검사는 하위 검증일 뿐 전체 조립의 충분조건으로 취급하지 않는다. home `6×5`, starter-office `10×8`, expansion-office `14×10`, data-center `16×12`, ocean-facility `20×14`, space-facility `24×16`과 연결된 single/straight/L fixture를 실제 runtime basis·origin으로 합성했을 때 모든 front alpha와 top-surface mask 교집합이 `0`이고 rear-first 합성에서 floor가 모든 surface의 최상위 source여야 한다. 현재 콘텐츠 계약에 없는 center-hole·임의 분리 tile 집합은 별도 topology/frame 계약 전까지 이 atlas의 승인 범위가 아니다.
 - 외곽 타일을 포함한 모든 `floorTiles` 좌표에서 한 칸의 바닥 표면 윤곽이 온전히 보이며, 자기 좌표뿐 아니라 인접 좌표에 배치된 rear/front boundary module 때문에도 표면 일부가 가려지거나 덜 렌더링되지 않는다.
 - rear boundary는 alpha carve 없는 연결된 exterior로 유지하고 floor보다 먼저 합성한다. front boundary는 바닥 상단보다 낮은 exterior fascia로 구성한다. 각 boundary frame은 1×에서 alpha 0.95 이상의 core 128px 이상과 최소 16×6px bounds를 유지하며 2×에서는 면적·길이 기준을 배수 적용한다. front exterior 픽셀은 공용 world-depth에 계속 참여하여 앞줄 World 오브젝트와 겹치는 경우 기존과 같은 가림을 만든다.
-- 정상 preload와 Office 투영은 `facility-tile-atlas-r10`만 사용하고, 이력인 r01~r09 package를 제자리 수정하거나 정상 경로에서 r10과 혼용하지 않는다. R09 `home`의 honey wood, 고정 창업자 책상 러그·고정 서버 랙 타일, beige 벽과 숲 전망 한 쌍은 R10 home profile에 그대로 계승한다. R10의 다른 시설은 각자 승인된 재질과 `rightWallWindowPairs`를 사용한다.
+- 정상 preload와 Office 투영은 `facility-tile-atlas-r11`만 사용한다. R11은 R10의 논리 profile·재질·layout을 바꾸지 않고 162 logical frame을 alpha-trim하여 해상도별 공용 atlas 한 장에 담는 packaging successor다. `{visualKey}/{logicalFrame}` 이름과 Phaser `trimmed/sourceSize/spriteSourceSize`가 원래 160/320 source canvas의 origin을 복원하며, 같은 RGBA와 trim offset을 가진 frame만 packed rect를 공유한다. r01~r10 runtime package는 현재 `public`·빌드에 포함하지 않고 Docs와 자체 포함 회귀 fixture에서 이력을 보존한다. R09 `home`의 honey wood, 고정 창업자 책상 러그·고정 서버 랙 타일, beige 벽과 숲 전망 한 쌍은 R10 logical home profile을 거쳐 R11에 그대로 계승한다. R10의 다른 시설도 각자 승인된 재질과 `rightWallWindowPairs`를 유지한다.
 - R10 window layout은 home 1쌍, starter-office 2쌍, expansion-office 4쌍, data-center 0쌍, ocean-facility 3쌍, space-facility 3쌍을 정확히 투영한다. ocean 세 쌍은 원형 포트홀→보강 타원창→와이드 관측창, space 세 쌍은 각진 창→원형창→파노라마창 순서를 보존하고, 각 쌍의 두 half는 경계에서 빈틈·중복·origin drift 없이 연결된다.
 - 계약 직후 data-center에는 항온항습기 `{1,0}`·`{13,0}`과 벤트 `{0,4}`·`{0,8}`·`{5,0}`·`{10,0}`, ocean-facility에는 기둥 `{3,3}`·`{16,3}`·`{3,10}`·`{16,10}`이 표시된다. 모두 `o000`, `placementPolicy: 'fixed'`이며 정의된 footprint로 배치 가능 타일을 점유하고 이동·회전·제거·판매 UI를 만들지 않는다.
 - R09 home straight wall과 두 window half의 1× alpha bounds 높이는 각각 최소 `110px`이고, manifest의 `visualMetrics`는 `homeWallHeightWorld=2.40`, `homeWallProjectedVerticalRise1x>=94`, `homeWallToCharacterRatio>=1.17`을 유지한다. 기술 검증은 바닥 seam 상한, straight-wall join gap `0`, window aperture join gap `0`, 내부 가로·세로 지지대 `0`, 유리 밖 scenery `0`, outer post `2`, beige compatibility surface `6`, colored wall surface `0`, white sash component `6`, top/base trim alignment delta `0`에 더해 scenery depth layer `4`, depth spread `0.30 world` 이상, 모든 scenery의 창 평면 뒤 배치, reveal component `6`, ground backdrop `2`, window top profile excess `0`을 함께 확인한다. 흰 상단 sash는 일반 벽 방향 overscan `0`을 지키고 두 window half의 내부 경계로만 `0.08 world` 겹치며, sky는 `0.32 world` 아래로 보정하고 top reveal 상단은 `1.92 world` 이하여야 한다.
@@ -541,6 +545,8 @@
 - 시작 `home` 사무실의 1차 인지성 완성 후 선택적으로 적용할 고급 재질·추가 시네마틱 폴리시 범위. 장식 자체는 현재 범위에서 허용하지만, 계약 위반이 없는 투명도·겹침의 1픽셀 단위 미세 조정은 후속 범위에도 기본 요구하지 않는다.
 
 ## 변경 기록
+
+- 2026-08-26: 시설·캐릭터 표시의 원본 캔버스 좌표를 보존하면서 투명 여백과 요청 수를 줄이도록 시설 R11, character appearance r03, thumbnail r02 공용 atlas packaging을 적용했다. 런타임 소비자는 atlas `textureKey + frameName`을 함께 사용하며 Phaser trim 메타데이터가 기존 origin·depth·preview 배치를 복원한다. 구 시설 r01~r10 및 캐릭터 r01~r02 런타임 파일은 빌드에서 제거하고 과거 설계·해시는 Docs·회귀 fixture에만 둔다.
 
 - 2026-08-26: 사용자 확정에 따라 옵션의 단일 마스터 사운드를 기본 `100%`인 마스터·BGM·효과음 세 슬라이더로 교체하고 `실제 볼륨 = 마스터 × 카테고리 × authored 볼륨`을 즉시 적용·플레이어 공통 저장한다. CC0 `Singularity (Calm)`을 authored `30%`로 메인 메뉴와 일반 인게임에서 하나의 retained 인스턴스로 루프하며, 엔딩 진입에서는 일시 정지하고 메뉴 복귀 시 재개한다. Ogg+MP3 fallback, 브라우저 unlock, 출처·저자·라이선스·해시·크레딧 보존을 필수로 한다. 이 결정이 2026-08-16의 단일 마스터 사운드 규칙을 대체한다.
 

@@ -1229,10 +1229,17 @@ assets:
     r03_actor_semantic_scope: G-actor-frames-and-semantic-anchors-only
     candidate_manifest:
       repository: LLM_Corpora
-      path: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.manifest.json
+      path_at_activation: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.manifest.json
+      retained_in_git_commit: 97282518747f8ac73e7191093733b9a8fb4ca4e3
       sha256: AF44F49FA857A0CF79D715C7BCAB3794B6CDE1CC3785C072C3C1C55CE16778C6
       declared_status_preserved: candidate-awaiting-user-work-pose-visual-review
       declared_runtime_accepted_preserved: false
+    runtime_overlay:
+      package_revision: runtime-item-atlas-r01
+      path: public/assets/runtime/item-atlas/r01/runtime-item-atlas-r01.manifest.json
+      sha256: BD37B70D524C1F7852F6887613347055886159244A58823CFD801484B33A847C
+      semantic_catalog: personalPcDeskR03
+      source_manifest_sha256: AF44F49FA857A0CF79D715C7BCAB3794B6CDE1CC3785C072C3C1C55CE16778C6
     provisional_scope:
       facility_id: home
       item_id: home-personal-pc-desk
@@ -1254,7 +1261,7 @@ assets:
     purpose: original Token Beacon identity for the shared LLM AI tutor header in start, promotion and loan tutorials
     stable_asset_id: ui/tutorial-ai-tutor-logo
     visual_key: tutorial-ai-tutor-logo
-    runtime_revision: tutorial-ai-tutor-r01
+    runtime_revision: tutorial-ai-tutor-r02
     production_pipeline_scope: ui-imagegen-outside-blender-furniture-facility-character-pipeline
     research_and_generation_record: ../../research/LLM_AI_튜터_로고_리서치와_생성안.md
     source:
@@ -1266,18 +1273,30 @@ assets:
     representations:
       - resolution: 1x
         repository: LLM_Corpora
-        path: public/assets/runtime/ui/tutorial-ai-tutor/r01/tutorial-ai-tutor-logo_1x.png
-        texture_key: llm.presentation::tutorial-tutor/logo::tutorial-tutor-r01::1x
-        dimensions: [96, 96]
+        path: public/assets/runtime/ui/tutorial-ai-tutor/r02/tutorial-ai-tutor-logo_1x.webp
+        texture_key: llm.presentation::tutorial-tutor/logo::tutorial-tutor-r02::1x
+        frame_name: tutorial-ai-tutor-logo
+        format: lossless-webp-atlas-page
+        source_dimensions: [96, 96]
+        page_dimensions: [78, 77]
+        trim: {x: 11, y: 12, width: 74, height: 73}
+        padding_pixels: 2
+        atlas_metadata: embedded-in-TutorialAiTutorLogoPackage
         display_scale: 1
-        sha256: 44610D88F02CF07E2EA34328A281BD61775100EB1C5B8A3F287DC03EFEF802EE
+        sha256: 7FBC6844DAF74001ADAF82B2518E01B7C149ECB46D5EBB7B53A7E780CCE23E6D
       - resolution: 2x
         repository: LLM_Corpora
-        path: public/assets/runtime/ui/tutorial-ai-tutor/r01/tutorial-ai-tutor-logo_2x.png
-        texture_key: llm.presentation::tutorial-tutor/logo::tutorial-tutor-r01::2x
-        dimensions: [192, 192]
+        path: public/assets/runtime/ui/tutorial-ai-tutor/r02/tutorial-ai-tutor-logo_2x.webp
+        texture_key: llm.presentation::tutorial-tutor/logo::tutorial-tutor-r02::2x
+        frame_name: tutorial-ai-tutor-logo
+        format: lossless-webp-atlas-page
+        source_dimensions: [192, 192]
+        page_dimensions: [167, 149]
+        trim: {x: 24, y: 26, width: 159, height: 141}
+        padding_pixels: 4
+        atlas_metadata: embedded-in-TutorialAiTutorLogoPackage
         display_scale: 0.5
-        sha256: 5A0E4694D39123567839C9966376CD6C789CB7BA76DB00297E280989C3DB5800
+        sha256: 122BE798B24C85769611D3316A777EADB9B8EA3EB3DC3E8A5204DEF853D8A9DA
     trademark_policy: original-mark-no-service-logo-wordmark-or-distinctive-brand-geometry
 
   - id: marketing/store-thumbnail
@@ -1310,7 +1329,9 @@ assets:
       sha256: 2A084FE470B7B5965708C14B4AD8340B875B72FB727A14486090006913C1A949
     source_asset:
       repository: LLM_Corpora
-      path: public/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png
+      path_at_generation: public/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png
+      retained_in_git_commit: e01cbc12ee0ae4e8b1d4aa2c75e9d7283d8ea25b
+      runtime_status: removed-after-monitor-meta-r02-webp-promotion
       sha256: 2F316B5EBC75FE8352512A9C41452420CAD0FD11003A13E2FA1DDE8AE5360371
     canvas_pixels: [1920, 1080]
     source_scale: 1
@@ -1330,45 +1351,46 @@ assets:
     approval_boundary: review-candidate-only-explicit-user-approval-required-for-promotion
     scoped_runtime_derivative:
       id: ui/startup-splash
-      revision: startup-splash-r01
-      byte_relation: exact-byte-copy
+      revision: startup-splash-r02
+      byte_relation: deterministic-webp-q92-derivative
       approval_boundary: separate-identity-startup-loading-only-marketing-source-remains-review
 
   - id: ui/startup-splash
     category: ui
     status: runtime
-    purpose: exact-byte R04-derived splash continuity across first HTML bootstrap, Boot bulk loading and MainMenu additional preload
+    purpose: compact R04-derived splash continuity across the first HTML bootstrap and title-only Boot loading
     stable_asset_id: ui/startup-splash
-    runtime_revision: startup-splash-r01
+    runtime_revision: startup-splash-r02
     production_pipeline_scope: scoped-startup-loading-runtime-derivative
     source:
       asset_id: marketing/store-thumbnail
       source_status: review
       review_revision: r04
       path: ../work/review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.jpg
-      byte_relation: exact-byte-copy
+      byte_relation: deterministic-webp-q92-derivative
       sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
     approved_snapshot:
       path: ../work/approved/ui/startup-splash-r01/llm-corpora-startup-splash-r01.jpg
       approval_record: ../work/approved/ui/startup-splash-r01/startup-splash-r01.scoped-runtime-approval.yaml
     runtime_representation:
       repository: LLM_Corpora
-      path: public/assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg
-      public_url: /assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg
-      texture_key: llm.presentation::startup-splash::startup-splash-r01
-      format: JPEG
+      path: public/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp
+      public_url: /assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp
+      texture_key: llm.presentation::startup-splash::startup-splash-r02
+      format: WebP
+      encoder: Pillow-WebP-quality-92-method-6-exact
       dimensions: [1920, 1080]
       logical_viewport: [1280, 720]
       fit:
         html_bootstrap: centered-contain
         phaser_logical_viewport: centered-contain
         phaser_16x9_result: exact-fit-without-crop
-      bytes: 247366
-      sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+      bytes: 65880
+      sha256: 823E62F82755FAB6809DD97CE7063C8448003F862F58C2FF3CCEB44D7057A14C
     loading_contract:
       html_bootstrap: immediate-before-game-bundle
-      boot_scene: scene-pack-before-bulk-preload-first-canvas-post-render-handoff-and-runtime-validation
-      main_menu: cached-static-image-until-additional-preload-completes
+      boot_scene: scene-pack-before-title-only-preload-first-canvas-post-render-handoff-and-runtime-validation
+      main_menu: cached-static-image-until-title-scene-create
       progress_ui: separate-lower-overlay-panel
     validation:
       package_contract_test:
