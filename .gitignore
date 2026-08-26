@@ -1,12 +1,33 @@
-node_modules/
-dist/
-coverage/
+# JavaScript dependencies, build outputs, and alternate package-manager state
+/node_modules/
+/dist/
+/coverage/
+/.pnpm-store/
+/pnpm-lock.yaml
+/pnpm-workspace.yaml
 *.local
-.pnpm-store/
-pnpm-lock.yaml
-pnpm-workspace.yaml
-artifacts/
-__pycache__/
-*.pyc
+/.env
+/.env.*
+!/.env.example
+
+# Repository-local generated output
+/artifacts/
+/.tmp/
 *.log
-.thumbnails/
+
+# Python caches
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+
+# Blender and thumbnail caches
+**/.thumbnails/
+*.blend[0-9]*
+
+# Operating-system and editor residue
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
