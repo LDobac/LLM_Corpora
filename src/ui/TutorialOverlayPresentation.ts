@@ -69,14 +69,20 @@ interface TutorialOverlayInput {
   readonly researchSeatDefinitionId?: string;
   readonly researcherSeatPopupOpen?: boolean;
   readonly serverRackPopupOpen?: boolean;
+  readonly content?: {
+    readonly basicResearchLabel: string;
+    readonly serverLabel: string;
+    readonly researchSeatLabel: string;
+    readonly researcherRank: number;
+  };
 }
 
 export function createTutorialOverlayPresentation(input: TutorialOverlayInput): TutorialOverlayPresentation | null {
   if (input.state.status !== 'active') return null;
   const step = input.state.step;
   if (isTutorialPassiveWaitStep(step)) return null;
-  const copy = GAME_TEXT.tutorial.steps[step];
   const targetKey = getTargetKey(input, step);
+  const copy = getTutorialStepCopy(step, input.content);
   const nextCommandType = getNextCommandType(step);
   return {
     step,
@@ -88,6 +94,80 @@ export function createTutorialOverlayPresentation(input: TutorialOverlayInput): 
     nextCommandType,
     finish: step === 'finish-office-explanation',
   };
+}
+
+function getTutorialStepCopy(
+  step: TutorialStep,
+  content: TutorialOverlayInput['content'],
+): { readonly title: string; readonly instruction: string } {
+  if (step === 'start-basic-research') {
+    const copy = GAME_TEXT.tutorial.steps['start-basic-research'];
+    return { ...copy, instruction: copy.instruction(requireTutorialContent(content).basicResearchLabel) };
+  }
+  if (step === 'wait-basic-research') {
+    const copy = GAME_TEXT.tutorial.steps['wait-basic-research'];
+    return { ...copy, instruction: copy.instruction(requireTutorialContent(content).basicResearchLabel) };
+  }
+  if (step === 'purchase-server') {
+    const copy = GAME_TEXT.tutorial.steps['purchase-server'];
+    return { ...copy, instruction: copy.instruction(requireTutorialContent(content).serverLabel) };
+  }
+  if (step === 'install-server') {
+    const copy = GAME_TEXT.tutorial.steps['install-server'];
+    return { ...copy, instruction: copy.instruction(requireTutorialContent(content).serverLabel) };
+  }
+  if (step === 'explain-researcher-need') {
+    const copy = GAME_TEXT.tutorial.steps['explain-researcher-need'];
+    return { ...copy, instruction: copy.instruction(requireTutorialContent(content).researchSeatLabel) };
+  }
+  if (step === 'resume-research-team-funds') {
+    const copy = GAME_TEXT.tutorial.steps['resume-research-team-funds'];
+    const tutorialContent = requireTutorialContent(content);
+    return {
+      ...copy,
+      instruction: copy.instruction(tutorialContent.researchSeatLabel, tutorialContent.researcherRank),
+    };
+  }
+  if (step === 'wait-research-team-funds') {
+    const copy = GAME_TEXT.tutorial.steps['wait-research-team-funds'];
+    const tutorialContent = requireTutorialContent(content);
+    return {
+      ...copy,
+      instruction: copy.instruction(tutorialContent.researchSeatLabel, tutorialContent.researcherRank),
+    };
+  }
+  if (step === 'start-research-seat-placement') {
+    const copy = GAME_TEXT.tutorial.steps['start-research-seat-placement'];
+    const researchSeatLabel = requireTutorialContent(content).researchSeatLabel;
+    return {
+      title: copy.title(researchSeatLabel),
+      instruction: copy.instruction(researchSeatLabel),
+    };
+  }
+  if (step === 'place-research-seat') {
+    const copy = GAME_TEXT.tutorial.steps['place-research-seat'];
+    const researchSeatLabel = requireTutorialContent(content).researchSeatLabel;
+    return {
+      title: copy.title(researchSeatLabel),
+      instruction: copy.instruction,
+    };
+  }
+  if (step === 'hire-researcher') {
+    const copy = GAME_TEXT.tutorial.steps['hire-researcher'];
+    return { ...copy, instruction: copy.instruction(requireTutorialContent(content).researcherRank) };
+  }
+  const copy = GAME_TEXT.tutorial.steps[step];
+  if (typeof copy.title !== 'string' || typeof copy.instruction !== 'string') {
+    throw new Error(`Missing tutorial content formatter for step '${step}'.`);
+  }
+  return copy;
+}
+
+function requireTutorialContent(
+  content: TutorialOverlayInput['content'],
+): NonNullable<TutorialOverlayInput['content']> {
+  if (content === undefined) throw new Error('Missing tutorial content presentation.');
+  return content;
 }
 
 function getInteractionTargetKeys(

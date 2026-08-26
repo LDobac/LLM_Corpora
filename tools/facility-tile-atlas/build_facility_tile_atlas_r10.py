@@ -26,8 +26,8 @@ PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "facility-tile-atlas
 SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r10"
 R09_SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r09"
 R09_PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "facility-tile-atlas" / "r09"
-DESIGN_ANCHOR_SOURCE_PATH = SCRIPT_DIR / "facility-tile-atlas-r10.design-anchor.md"
 DESIGN_ANCHOR_PATH = SOURCE_ROOT / "facility-tile-atlas-r10.design-anchor.md"
+DESIGN_ANCHOR_SOURCE_PATH = DESIGN_ANCHOR_PATH
 APPROVED_REFERENCE_PATH = SOURCE_ROOT / "approved-home-office-reference.png"
 BLEND_PATH = SOURCE_ROOT / "facility-tile-atlas-r10.blend"
 MANIFEST_PATH = PUBLIC_ROOT / "facility-tile-atlas-r10.manifest.json"
@@ -844,7 +844,6 @@ def main() -> None:
     if not approved_reference.exists():
         raise RuntimeError(f"Missing approved R09 home reference: {approved_reference}")
     SOURCE_ROOT.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(DESIGN_ANCHOR_SOURCE_PATH, DESIGN_ANCHOR_PATH)
     shutil.copyfile(approved_reference, APPROVED_REFERENCE_PATH)
     configure_r10()
     r02.main()

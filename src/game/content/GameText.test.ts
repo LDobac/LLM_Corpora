@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_TEXT } from './GameText';
+import gameTextSource from './GameText.ts?raw';
 
 describe('GAME_TEXT', () => {
   it('owns interpolated player-facing UI copy', () => {
@@ -49,19 +50,19 @@ describe('GAME_TEXT', () => {
     expect(GAME_TEXT.workspace.researcherDetails(2, 5, '1,200')).toBe('랭크 2 · 연구력 5 RP · 월 급여 1,200 C');
     expect(GAME_TEXT.workspace.researchDeskManagementTitle).toBe('연구원 관리');
     expect(GAME_TEXT.workspace.candidateDetails(2, 5, '1,200')).toBe('랭크 2 · 연구력 5 RP\n월 급여 1,200 C');
-    expect(GAME_TEXT.tutorial.steps['hire-researcher'].instruction).toContain('빈 연구 책상');
+    expect(GAME_TEXT.tutorial.steps['hire-researcher'].instruction(1)).toContain('빈 연구 책상');
     expect(GAME_TEXT.tutorial.steps['place-starter-model'].instruction).toContain('고정 슬롯');
     expect(GAME_TEXT.tutorial.steps['place-starter-model'].instruction).toContain('드래그');
-    expect(GAME_TEXT.tutorial.steps['purchase-server'].instruction).toContain('서버랙');
-    expect(GAME_TEXT.tutorial.steps['purchase-server'].instruction).toContain('팝업');
-    expect(GAME_TEXT.tutorial.steps['install-server'].instruction).toContain('드래그');
+    expect(GAME_TEXT.tutorial.steps['purchase-server'].instruction('기본 서버')).toContain('서버랙');
+    expect(GAME_TEXT.tutorial.steps['purchase-server'].instruction('기본 서버')).toContain('팝업');
+    expect(GAME_TEXT.tutorial.steps['install-server'].instruction('기본 서버')).toContain('드래그');
     expect(GAME_TEXT.tutorial.steps['open-office-overview'].instruction).toContain('아직 계약하지 않은 사무실');
     expect(GAME_TEXT.tutorial.steps['open-office-overview'].instruction).toContain('하단 시설 선택기');
     expect(GAME_TEXT.tutorial.steps['open-office-overview'].instruction).not.toContain('보유 시설과');
     expect(GAME_TEXT.workspace.serverMoveDropHint).toContain('대상 랙');
     expect(GAME_TEXT.workspace.serverMoveSelectHint).toContain('오른쪽');
     expect(GAME_TEXT.workspace.serverMoveSelected).toBe('선택됨');
-    expect(GAME_TEXT.tutorial.steps['wait-basic-research'].instruction).toContain('진행률');
+    expect(GAME_TEXT.tutorial.steps['wait-basic-research'].instruction('기초 언어 모델 연구')).toContain('진행률');
     expect(GAME_TEXT.tutorial.steps['wait-server-pressure']).toMatchObject({
       title: '고객과 자금 성장',
       instruction: expect.stringContaining('고객'),
@@ -91,10 +92,40 @@ describe('GAME_TEXT', () => {
     expect('loanEvent' in GAME_TEXT.calendar).toBe(false);
   });
 
+  it('formats tutorial content names and ranks supplied by the content catalogs', () => {
+    expect(GAME_TEXT.tutorial.steps['start-basic-research'].instruction('맞춤 기초 연구'))
+      .toBe('연구 메뉴에서 맞춤 기초 연구를 선택하고 시작을 확인하세요.');
+    expect(GAME_TEXT.tutorial.steps['purchase-server'].instruction('맞춤 서버'))
+      .toBe('시작 서버랙을 클릭하고 서버 설치 팝업에서 맞춤 서버를 구매하세요.');
+    expect(GAME_TEXT.tutorial.steps['start-research-seat-placement'].instruction('맞춤 연구 좌석'))
+      .toBe('마련한 자금으로 시설 화면에서 맞춤 연구 좌석을 구매하세요.');
+    expect(GAME_TEXT.tutorial.steps['start-research-seat-placement'].title('맞춤 연구 좌석'))
+      .toBe('맞춤 연구 좌석 확보');
+    expect(GAME_TEXT.tutorial.steps['resume-research-team-funds'].instruction('맞춤 연구 좌석', 3))
+      .toBe('시간을 재생해 맞춤 연구 좌석 구매비와 3등급 연구원 고용비를 모두 낼 자금을 모으세요.');
+    expect(GAME_TEXT.financeTabTutorial.loans.steps.availability.instruction([
+      '소형 금융사',
+      '중형 금융사',
+      '대형 금융사',
+    ])).toBe('소형 금융사·중형 금융사·대형 금융사의 대출 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.');
+  });
+
+  it('does not duplicate catalog-owned tutorial labels in the UI copy catalog', () => {
+    for (const catalogOwnedCopy of [
+      '기초 언어 모델 연구',
+      '기본 서버',
+      '연구 좌석',
+      '1등급',
+      '지역 신용조합',
+      '시중은행',
+      '기업전문금융사',
+    ]) {
+      expect(gameTextSource).not.toContain(catalogOwnedCopy);
+    }
+  });
+
   it('explains the server shortage before asking the player to expand capacity', () => {
-    const instruction = (GAME_TEXT.tutorial.steps as Record<string, { instruction: string }>)[
-      'explain-server-shortage'
-    ]?.instruction;
+    const instruction = GAME_TEXT.tutorial.steps['explain-server-shortage'].instruction;
 
     expect(instruction).toMatch(/수요.*처리 용량.*(?:넘|초과)/);
     expect(instruction).toMatch(/미처리 요청.*매출.*(?:발생하지|없)/);
@@ -103,19 +134,24 @@ describe('GAME_TEXT', () => {
   });
 
   it('connects the post-server research, researcher, seat, and funding steps causally', () => {
-    const steps = GAME_TEXT.tutorial.steps as Record<string, { title: string; instruction: string }>;
+    const steps = GAME_TEXT.tutorial.steps;
 
     expect(steps['resume-next-research-funds']?.instruction).toMatch(/서버.*(?:증설|용량).*(?:끝|해결)/);
     expect(steps['resume-next-research-funds']?.instruction).toMatch(/다음 연구.*연구비/);
     expect(steps['start-next-research']?.instruction).toMatch(/다음 연구.*시작/);
-    expect(steps['explain-researcher-need']?.instruction).toMatch(/창업자.*혼자.*(?:느리|오래)/);
-    expect(steps['explain-researcher-need']?.instruction).toMatch(/연구원.*연구력.*(?:늘|높)/);
-    expect(steps['explain-researcher-need']?.instruction).toMatch(/연구 좌석/);
-    expect(steps['resume-research-team-funds']?.instruction).toMatch(/좌석.*고용비.*자금/);
+    const researcherNeed = steps['explain-researcher-need'].instruction('연구 좌석');
+    expect(researcherNeed).toMatch(/창업자.*혼자.*(?:느리|오래)/);
+    expect(researcherNeed).toMatch(/연구원.*연구력.*(?:늘|높)/);
+    expect(researcherNeed).toMatch(/연구 좌석/);
+    expect(steps['resume-research-team-funds'].instruction('연구 좌석', 1)).toMatch(/좌석.*고용비.*자금/);
   });
 
   it('uses the approved loan-source labels in tutorial and calendar copy', () => {
-    expect(GAME_TEXT.financeTabTutorial.loans.steps.availability.instruction)
+    expect(GAME_TEXT.financeTabTutorial.loans.steps.availability.instruction([
+      '지역 신용조합',
+      '시중은행',
+      '기업전문금융사',
+    ]))
       .toBe('지역 신용조합·시중은행·기업전문금융사의 대출 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.');
     expect(GAME_TEXT.calendar.loanInterestEvent('지역 신용조합')).toBe('지역 신용조합 이자일');
     expect(GAME_TEXT.calendar.loanMaturityEvent('지역 신용조합')).toBe('지역 신용조합 상환일');

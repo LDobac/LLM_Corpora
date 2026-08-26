@@ -1,10 +1,10 @@
 # Project conventions
 
 - Before changing planning documents, compare new user statements with the existing confirmed specification. If they conflict or materially change the design, show the existing rule, the new proposal, and affected systems, then wait for the user's decision before updating the specification.
-- When implementing work from `TODO.md`, follow its phase order unless the user explicitly changes the priority.
+- When implementing work from `../LLM_Corpora_Docs/TODO.md`, follow its phase order unless the user explicitly changes the priority.
 - Before implementing a TODO item, read every specification document linked by that phase under the sibling `C:\Workspace\LLM_Corpora_Docs` folder (`../LLM_Corpora_Docs/`). Treat those documents as the gameplay source of truth.
 - If the implementation details are still ambiguous after checking `LLM_Corpora_Docs`, or if the documents conflict with each other or with the requested change, do not guess. Explain the ambiguity or conflict and ask the user which behavior to implement.
-- Do not implement anything listed in `LLM_Corpora_Docs/추가_개발_콘텐츠.md` unless the user explicitly moves it into the current scope.
+- Do not implement anything listed in `../LLM_Corpora_Docs/추가_개발_콘텐츠.md` unless the user explicitly moves it into the current scope.
 - Mark a TODO checkbox complete only after its intended behavior is covered by tests and both `npm test` and `npm run build` pass for the completed change.
 - Do not hardcode balancing numbers, magic numbers, or tunable gameplay values; define them as named data or configuration values that can be adjusted independently.
 - Keep content definitions, costs, effects, limits, and progression requirements centralized in data definitions instead of scattered conditionals or UI code.

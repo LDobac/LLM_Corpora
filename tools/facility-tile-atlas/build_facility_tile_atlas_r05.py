@@ -26,8 +26,8 @@ R03_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r03.py"
 R02_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r02.py"
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "facility-tile-atlas" / "r05"
 SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r05"
-DESIGN_ANCHOR_SOURCE_PATH = SCRIPT_DIR / "facility-tile-atlas-r05.design-anchor.md"
 DESIGN_ANCHOR_PATH = SOURCE_ROOT / "facility-tile-atlas-r05.design-anchor.md"
+DESIGN_ANCHOR_SOURCE_PATH = DESIGN_ANCHOR_PATH
 APPROVED_REFERENCE_PATH = SOURCE_ROOT / "approved-home-office-reference.png"
 BLEND_PATH = SOURCE_ROOT / "facility-tile-atlas-r05.blend"
 MANIFEST_PATH = PUBLIC_ROOT / "facility-tile-atlas-r05.manifest.json"
@@ -604,7 +604,6 @@ def main() -> None:
     if not r04.APPROVED_REFERENCE_PATH.exists():
         raise RuntimeError(f"Missing approved R04 reference image: {r04.APPROVED_REFERENCE_PATH}")
     SOURCE_ROOT.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(DESIGN_ANCHOR_SOURCE_PATH, DESIGN_ANCHOR_PATH)
     shutil.copyfile(r04.APPROVED_REFERENCE_PATH, APPROVED_REFERENCE_PATH)
     configure_r05()
     r02.main()

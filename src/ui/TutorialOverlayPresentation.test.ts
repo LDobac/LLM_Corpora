@@ -8,13 +8,58 @@ import {
   TUTORIAL_SPOTLIGHT_PULSE,
 } from './TutorialOverlayPresentation';
 
+const TUTORIAL_CONTENT = {
+  basicResearchLabel: '기초 언어 모델 연구',
+  serverLabel: '기본 서버',
+  researchSeatLabel: '연구 좌석',
+  researcherRank: 1,
+} as const;
+
 describe('tutorial overlay presentation', () => {
+  it('formats content-aware instructions from catalog-owned labels and rank', () => {
+    const content = {
+      basicResearchLabel: '맞춤 기초 연구',
+      serverLabel: '맞춤 서버',
+      researchSeatLabel: '맞춤 연구 좌석',
+      researcherRank: 3,
+    } as const;
+
+    expect(createTutorialOverlayPresentation({
+      state: { status: 'active', step: 'start-basic-research', resumeOnExit: true },
+      workspaceOpen: false,
+      tab: 'overview',
+      pendingConfirmationType: null,
+      selectedModelMainSlotId: null,
+      nextModelPlacement: null,
+      content,
+    })?.instruction).toBe('연구 메뉴에서 맞춤 기초 연구를 선택하고 시작을 확인하세요.');
+    expect(createTutorialOverlayPresentation({
+      state: { status: 'active', step: 'purchase-server', resumeOnExit: true },
+      workspaceOpen: false,
+      tab: 'overview',
+      pendingConfirmationType: null,
+      selectedModelMainSlotId: null,
+      nextModelPlacement: null,
+      serverRackPopupOpen: false,
+      content,
+    })?.instruction).toBe('시작 서버랙을 클릭하고 서버 설치 팝업에서 맞춤 서버를 구매하세요.');
+    expect(createTutorialOverlayPresentation({
+      state: { status: 'active', step: 'resume-research-team-funds', resumeOnExit: true },
+      workspaceOpen: false,
+      tab: 'overview',
+      pendingConfirmationType: null,
+      selectedModelMainSlotId: null,
+      nextModelPlacement: null,
+      content,
+    })?.instruction).toBe('시간을 재생해 맞춤 연구 좌석 구매비와 3등급 연구원 고용비를 모두 낼 자금을 모으세요.');
+  });
+
   it('routes a research step through the menu, action, and confirmation targets', () => {
     const state = { status: 'active', step: 'start-basic-research', resumeOnExit: true } as const;
 
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'overview', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('menu:research');
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('research:start');
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: 'research/start', selectedModelMainSlotId: null, nextModelPlacement: null })?.targetKey).toBe('confirmation:confirm');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'overview', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, content: TUTORIAL_CONTENT })?.targetKey).toBe('menu:research');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, content: TUTORIAL_CONTENT })?.targetKey).toBe('research:start');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: true, tab: 'research', pendingConfirmationType: 'research/start', selectedModelMainSlotId: null, nextModelPlacement: null, content: TUTORIAL_CONTENT })?.targetKey).toBe('confirmation:confirm');
   });
 
   it('routes the next-research step through the same deliberate selection and confirmation path', () => {
@@ -42,8 +87,8 @@ describe('tutorial overlay presentation', () => {
   it('routes researcher hiring through the placed empty desk and its dedicated popup', () => {
     const state = { status: 'active', step: 'hire-researcher', resumeOnExit: true } as const;
 
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'facility', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: false })?.targetKey).toBe('world:research-seat');
-    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'facility', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: true })?.targetKey).toBe('workforce:hire');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'facility', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: false, content: TUTORIAL_CONTENT })?.targetKey).toBe('world:research-seat');
+    expect(createTutorialOverlayPresentation({ state, workspaceOpen: false, tab: 'facility', pendingConfirmationType: null, selectedModelMainSlotId: null, nextModelPlacement: null, researcherSeatPopupOpen: true, content: TUTORIAL_CONTENT })?.targetKey).toBe('workforce:hire');
   });
 
   it.each(['purchase-server', 'install-server'] as const)(
@@ -61,6 +106,7 @@ describe('tutorial overlay presentation', () => {
         nextModelPlacement: null,
         serverDefinitionId: 'beginner-server',
         serverRackPopupOpen: false,
+        content: TUTORIAL_CONTENT,
       })?.targetKey).toBe('world:server-rack');
       expect(createTutorialOverlayPresentation({
         state,
@@ -71,6 +117,7 @@ describe('tutorial overlay presentation', () => {
         nextModelPlacement: null,
         serverDefinitionId: 'beginner-server',
         serverRackPopupOpen: true,
+        content: TUTORIAL_CONTENT,
       })?.targetKey).toBe(`server:${targetPrefix}:beginner-server`);
     },
   );
@@ -121,6 +168,7 @@ describe('tutorial overlay presentation', () => {
       pendingConfirmationType: null,
       selectedModelMainSlotId: null,
       nextModelPlacement: null,
+      content: TUTORIAL_CONTENT,
     })).toMatchObject({
       step: 'explain-server-shortage',
       targetKey: null,
@@ -141,6 +189,7 @@ describe('tutorial overlay presentation', () => {
       pendingConfirmationType: null,
       selectedModelMainSlotId: null,
       nextModelPlacement: null,
+      content: TUTORIAL_CONTENT,
     })).toMatchObject({
       targetKey: null,
       interactionTargetKeys: [],
@@ -161,6 +210,7 @@ describe('tutorial overlay presentation', () => {
         pendingConfirmationType: null,
         selectedModelMainSlotId: null,
         nextModelPlacement: null,
+        content: TUTORIAL_CONTENT,
       })).toMatchObject({
         targetKey: 'time-controls',
         focusTargetKeys: ['status:cash'],

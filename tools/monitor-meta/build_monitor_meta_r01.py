@@ -43,7 +43,7 @@ BLEND_PATH = SOURCE_ROOT / f"{PACKAGE_REVISION}.blend"
 MANIFEST_PATH = PUBLIC_ROOT / f"{PACKAGE_REVISION}.manifest.json"
 VALIDATION_PATH = PUBLIC_ROOT / f"{PACKAGE_REVISION}.technical-validation.json"
 CHECKPOINT_LOG_PATH = SOURCE_ROOT / f"{PACKAGE_REVISION}.checkpoint-log.md"
-PREVIEW_PATH = REPO_ROOT / "artifacts" / "monitor-meta-starter-home-wide-preview.png"
+PREVIEW_PATH = DOCS_ROOT / "assets" / "work" / "review" / "runtime" / "monitor-meta-r01" / "monitor-meta-starter-home-wide-preview.png"
 
 CANVAS_1X = (1280, 720)
 CANVAS_2X = (2560, 1440)

@@ -137,6 +137,18 @@ describe('createOfficeGameRuntime', () => {
     expect(displayModel.financeTabTutorials).not.toHaveProperty('companyContracts');
   });
 
+  it('projects tutorial copy inputs from their owning content catalogs', () => {
+    const displayModel = createOfficeGameRuntime().getDisplayModel();
+    const tutorial = INITIAL_GAME_CONTENT.tutorial;
+
+    expect(displayModel.tutorialContent).toEqual({
+      basicResearchLabel: INITIAL_RESEARCH_CATALOG.definitionsById[tutorial.basicResearchId]!.label,
+      serverLabel: INITIAL_FACILITY_CATALOG.inventoryItemsById[tutorial.serverDefinitionId]!.label,
+      researchSeatLabel: INITIAL_FACILITY_CATALOG.inventoryItemsById[tutorial.researchSeatDefinitionId]!.label,
+      researcherRank: INITIAL_GAME_CONTENT.workforceCatalog.ranksByRank[tutorial.researcherRank]!.rank,
+    });
+  });
+
   it('applies main-slot and occupied-port model replacements without creating a pending confirmation', () => {
     const initialState = createInitialGameState();
     const runtime = createOfficeGameRuntime({

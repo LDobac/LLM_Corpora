@@ -58,11 +58,12 @@ npm test
 - `src/ui`: reusable Phaser canvas UI components.
 - `src/assets`: source assets used by the game.
 
-The current build includes domain gameplay, persistence, a Phaser main menu
-with three save-slot entry points, isometric placement, and the in-game
-management UI. Options and credits currently use placeholder screens. See
-`TODO.md` for completed checkpoints and the sibling documentation folder for
-the current specification.
+The current build includes the playable management loop through bankruptcy or
+the singularity ending, persistence with three save slots, isometric placement,
+the in-game management UI, and implemented options and credits screens with
+audio mixer controls and attribution. See `../LLM_Corpora_Docs/TODO.md` for
+completed checkpoints and the sibling documentation folder for the current
+specification.
 
 ## Tests
 

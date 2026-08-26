@@ -177,18 +177,29 @@ function clamp(value: number, minimum: number, maximum: number): number {
 export function createFinanceTabTutorialPresentation(
   tab: ManagementTab,
   state: FinanceTabTutorialDisplayState,
+  loanProductLabels?: readonly string[],
 ): FinanceTabTutorialPresentation | null {
   if (tab === 'loans' && state.loans.status === 'active') {
     const step = state.loans.step;
+    const copy = GAME_TEXT.financeTabTutorial.loans.steps[step];
+    const instruction = typeof copy.instruction === 'function'
+      ? copy.instruction(requireLoanProductLabels(loanProductLabels))
+      : copy.instruction;
     return {
       tutorial: 'loans',
       step,
-      ...GAME_TEXT.financeTabTutorial.loans.steps[step],
+      ...copy,
+      instruction,
       targetKey: 'loans:products',
       action: step === 'repayment-and-maturity' ? 'finish' : 'next',
     };
   }
   return null;
+}
+
+function requireLoanProductLabels(labels: readonly string[] | undefined): readonly string[] {
+  if (labels === undefined) throw new Error('Missing loan product labels for finance tutorial.');
+  return labels;
 }
 
 export function getFinanceTabTutorialCommandForTabEntry(
@@ -205,5 +216,5 @@ export function isFinanceTabTutorialActive(
   tab: ManagementTab,
   state: FinanceTabTutorialDisplayState,
 ): boolean {
-  return createFinanceTabTutorialPresentation(tab, state) !== null;
+  return tab === 'loans' && state.loans.status === 'active';
 }

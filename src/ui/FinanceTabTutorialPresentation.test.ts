@@ -7,9 +7,23 @@ import {
 } from './FinanceTabTutorialPresentation';
 
 describe('finance tab tutorial presentation', () => {
+  it('formats the availability instruction from catalog-owned loan product labels', () => {
+    const availability = startFinanceTabTutorial(createFinanceTabTutorialsState(), 'loans');
+
+    expect(createFinanceTabTutorialPresentation('loans', availability, [
+      '소형 금융사',
+      '중형 금융사',
+      '대형 금융사',
+    ])?.instruction).toBe('소형 금융사·중형 금융사·대형 금융사의 대출 상품은 게임 시작부터 모두 열려 있습니다. 상품별로 한 건씩, 최대 세 건을 동시에 보유할 수 있으며 전액 상환한 상품은 다시 이용할 수 있습니다.');
+  });
+
   it('focuses the loan products for all loan explanations', () => {
     const availability = startFinanceTabTutorial(createFinanceTabTutorialsState(), 'loans');
-    expect(createFinanceTabTutorialPresentation('loans', availability)).toMatchObject({
+    expect(createFinanceTabTutorialPresentation('loans', availability, [
+      '지역 신용조합',
+      '시중은행',
+      '기업전문금융사',
+    ])).toMatchObject({
       tutorial: 'loans',
       step: 'availability',
       targetKey: 'loans:products',

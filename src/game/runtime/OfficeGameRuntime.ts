@@ -136,6 +136,12 @@ export interface OfficeGameDisplayModel {
   readonly elapsedGameHours: number;
   readonly tutorial: GameState['tutorial'];
   readonly tutorialDefinition: typeof INITIAL_GAME_CONTENT.tutorial;
+  readonly tutorialContent: {
+    readonly basicResearchLabel: string;
+    readonly serverLabel: string;
+    readonly researchSeatLabel: string;
+    readonly researcherRank: number;
+  };
   readonly promotionTutorial: PromotionTutorialState;
   readonly financeTabTutorials: FinanceTabTutorialDisplayState;
   readonly facilities: readonly {
@@ -784,6 +790,21 @@ const simulationCatalogs = {
   companyContractCatalog: INITIAL_COMPANY_CONTRACT_CATALOG,
 };
 
+const TUTORIAL_CONTENT_PRESENTATION = Object.freeze({
+  basicResearchLabel: INITIAL_RESEARCH_CATALOG.definitionsById[
+    INITIAL_GAME_CONTENT.tutorial.basicResearchId
+  ]!.label,
+  serverLabel: INITIAL_FACILITY_CATALOG.inventoryItemsById[
+    INITIAL_GAME_CONTENT.tutorial.serverDefinitionId
+  ]!.label!,
+  researchSeatLabel: INITIAL_FACILITY_CATALOG.inventoryItemsById[
+    INITIAL_GAME_CONTENT.tutorial.researchSeatDefinitionId
+  ]!.label!,
+  researcherRank: INITIAL_WORKFORCE_CATALOG.ranksByRank[
+    INITIAL_GAME_CONTENT.tutorial.researcherRank
+  ]!.rank,
+});
+
 const DEVELOPER_CHEAT_CASH_LEDGER_CONTENT_ID = 'add-cash';
 
 const SINGULARITY_ENDING_RESEARCH = (() => {
@@ -881,6 +902,7 @@ function toDisplayModel(
     elapsedGameHours: state.time.elapsedGameHours,
     tutorial: state.tutorial,
     tutorialDefinition: INITIAL_GAME_CONTENT.tutorial,
+    tutorialContent: TUTORIAL_CONTENT_PRESENTATION,
     promotionTutorial: playerSettings.promotionTutorial,
     financeTabTutorials: toFinanceTabTutorialDisplayState(playerSettings.financeTabTutorials),
     facilities: getFacilityDisplayProjection(state.facilities),

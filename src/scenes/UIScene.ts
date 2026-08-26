@@ -2555,6 +2555,7 @@ export class UIScene extends Phaser.Scene {
       researchSeatDefinitionId: view.tutorialDefinition.researchSeatDefinitionId,
       researcherSeatPopupOpen: this.researcherSeatPopupItemId !== null,
       serverRackPopupOpen: this.serverRackPopupItemId !== null,
+      content: view.tutorialContent,
     });
     if (presentation === null) return;
     const office = this.scene.get(SCENE_KEYS.office) as OfficeScene;
@@ -2801,7 +2802,11 @@ export class UIScene extends Phaser.Scene {
 
   private renderFinanceTabTutorialOverlay(root: Phaser.GameObjects.Container, view: OfficeGameDisplayModel): void {
     if (!this.workspaceOpen) return;
-    const presentation = createFinanceTabTutorialPresentation(this.tab, view.financeTabTutorials);
+    const presentation = createFinanceTabTutorialPresentation(
+      this.tab,
+      view.financeTabTutorials,
+      view.economy.loanTemplates.map((product) => product.label),
+    );
     if (presentation === null) return;
     const target = this.tutorialTargets.get(presentation.targetKey) ?? null;
     const consumePointer = (...args: unknown[]): void => {
