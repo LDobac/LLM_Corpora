@@ -3,6 +3,11 @@ import { SCENE_KEYS } from '../game/config';
 import { UI_THEME } from '../ui/UiTheme';
 import { resolveAssetResolution, resolveRuntimeAssetFailure, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { assertSha256, assertTextSha256 } from '../game/assets/RuntimeAssetIntegrity';
+import {
+  assertStartupSplashTextureDimensions,
+  createStartupSplashIntegrityPreloadPlan,
+  createStartupSplashScenePack,
+} from '../game/assets/StartupSplashPackage';
 import { createTutorialAiTutorLogoPreloadPlan } from '../game/assets/TutorialAiTutorLogoPackage';
 import {
   BRIDGE_BAY_RUNTIME_BOOTSTRAP,
@@ -116,9 +121,13 @@ import {
   createBootLoadingPresentation,
   type BootLoadingPhase,
 } from './BootLoadingPresentation';
+import { removeStartupLoadingShellAfterFirstRender } from './StartupLoadingShell';
+import { createStartupSplashImage } from './StartupSplashPresentation';
 
 const STARTUP_LOADING_ELEMENT_ID = 'startup-loading';
 const BOOT_LOADING_BACKGROUND_COLOR = 0x071018;
+const BOOT_LOADING_PANEL_COLOR = 0x071018;
+const BOOT_LOADING_PANEL_BORDER_COLOR = 0x285064;
 const BOOT_LOADING_TRACK_COLOR = 0x183341;
 const BOOT_LOADING_FILL_COLOR = 0x58cce9;
 
@@ -154,7 +163,7 @@ export class BootScene extends Phaser.Scene {
   private displayedLoadProgress = 0;
 
   constructor() {
-    super(SCENE_KEYS.boot);
+    super({ key: SCENE_KEYS.boot, pack: createStartupSplashScenePack() });
   }
 
   preload(): void {
@@ -165,11 +174,13 @@ export class BootScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.load.off(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
     });
+    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => { this.loadFailed = true; });
+    const splash = createStartupSplashIntegrityPreloadPlan();
+    this.load.binary(splash.binaryKey, splash.url);
     const plans = [
       createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, this.resolution),
       createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution),
     ];
-    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => { this.loadFailed = true; });
     for (const plan of plans) {
       for (const file of plan.texts) this.load.text(file.key, file.url);
       for (const image of plan.images) {
@@ -309,36 +320,21 @@ export class BootScene extends Phaser.Scene {
   private createLoadingScreen(): void {
     configureSceneLogicalViewport(this);
     this.cameras.main.setBackgroundColor(BOOT_LOADING_BACKGROUND_COLOR);
-    const title = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.titleY, 'LLM CORPORA', {
-      color: '#d9f5fb',
-      fontFamily: UI_THEME.typography.fontFamily,
-      fontSize: '34px',
-      fontStyle: 'bold',
-      letterSpacing: 5,
-    }).setOrigin(0.5);
-    const subtitle = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.titleY + 38, 'SIMULATION STARTUP', {
-      color: '#648491',
-      fontFamily: UI_THEME.typography.fontFamily,
-      fontSize: '10px',
-      fontStyle: 'bold',
-      letterSpacing: 2.4,
-    }).setOrigin(0.5);
+    createStartupSplashImage(this);
+    this.loadingGraphics = this.add.graphics().setDepth(1);
     this.loadingStatusText = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.statusY, '', {
       color: '#9fc5d1',
       fontFamily: UI_THEME.typography.fontFamily,
       fontSize: '13px',
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setDepth(2);
     this.loadingPercentageText = this.add.text(
       BOOT_LOADING_LAYOUT.centerX,
       BOOT_LOADING_LAYOUT.percentageY,
       '',
       { color: '#58cce9', fontFamily: 'monospace', fontSize: '12px' },
-    ).setOrigin(0.5);
-    this.loadingGraphics = this.add.graphics();
+    ).setOrigin(0.5).setDepth(2);
     this.renderLoadingScreen(0, 'loading');
     const renderQuality = getSceneRenderQuality(this);
-    applyTextRenderQuality(title, renderQuality);
-    applyTextRenderQuality(subtitle, renderQuality);
     applyTextRenderQuality(this.loadingStatusText, renderQuality);
     applyTextRenderQuality(this.loadingPercentageText, renderQuality);
     this.dismissStartupLoadingShell();
@@ -354,6 +350,22 @@ export class BootScene extends Phaser.Scene {
     this.loadingStatusText?.setText(presentation.statusLabel);
     this.loadingPercentageText?.setText(presentation.percentageLabel);
     this.loadingGraphics?.clear();
+    this.loadingGraphics?.fillStyle(BOOT_LOADING_PANEL_COLOR, 0.88);
+    this.loadingGraphics?.fillRoundedRect(
+      BOOT_LOADING_LAYOUT.panelX,
+      BOOT_LOADING_LAYOUT.panelY,
+      BOOT_LOADING_LAYOUT.panelWidth,
+      BOOT_LOADING_LAYOUT.panelHeight,
+      12,
+    );
+    this.loadingGraphics?.lineStyle(1, BOOT_LOADING_PANEL_BORDER_COLOR, 0.9);
+    this.loadingGraphics?.strokeRoundedRect(
+      BOOT_LOADING_LAYOUT.panelX,
+      BOOT_LOADING_LAYOUT.panelY,
+      BOOT_LOADING_LAYOUT.panelWidth,
+      BOOT_LOADING_LAYOUT.panelHeight,
+      12,
+    );
     this.loadingGraphics?.fillStyle(BOOT_LOADING_TRACK_COLOR, 1);
     this.loadingGraphics?.fillRoundedRect(
       BOOT_LOADING_LAYOUT.barX,
@@ -377,7 +389,7 @@ export class BootScene extends Phaser.Scene {
   private dismissStartupLoadingShell(): void {
     const shell = document.getElementById(STARTUP_LOADING_ELEMENT_ID);
     if (shell === null) return;
-    window.requestAnimationFrame(() => shell.remove());
+    removeStartupLoadingShellAfterFirstRender(this.game.events, Phaser.Core.Events.POST_RENDER, shell);
   }
 
   private async validateAndContinue(): Promise<void> {
@@ -394,6 +406,7 @@ export class BootScene extends Phaser.Scene {
       const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
       const monitorMeta = await this.validateMonitorMetaPackage();
       await this.validateTutorialAiTutorLogo();
+      await this.validateStartupSplash();
       this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
       this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
       this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
@@ -809,6 +822,16 @@ export class BootScene extends Phaser.Scene {
     if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) {
       throw new Error(`${image.key} dimensions do not match the tutorial AI tutor logo package.`);
     }
+  }
+
+  private async validateStartupSplash(): Promise<void> {
+    const splash = createStartupSplashIntegrityPreloadPlan();
+    await this.assertRequiredBinarySha256(splash.binaryKey, splash.sha256, 'startup splash');
+    assertStartupSplashTextureDimensions((textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
+      return [source.width, source.height];
+    });
   }
 
   private async assertRequiredBinarySha256(binaryKey: string, sha256: string, label: string): Promise<void> {

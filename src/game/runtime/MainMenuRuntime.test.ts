@@ -17,7 +17,9 @@ describe('createMainMenuRuntime', () => {
       slots: [],
       message: null,
       confirmingDeleteSlotId: null,
-      soundVolume: 1,
+      masterVolume: 1,
+      bgmVolume: 1,
+      sfxVolume: 1,
       soundVolumeMessage: null,
     });
     await runtime.openSaveSlots();
@@ -31,7 +33,9 @@ describe('createMainMenuRuntime', () => {
       ],
       message: null,
       confirmingDeleteSlotId: null,
-      soundVolume: 1,
+      masterVolume: 1,
+      bgmVolume: 1,
+      sfxVolume: 1,
       soundVolumeMessage: null,
     });
 
@@ -140,7 +144,9 @@ describe('createMainMenuRuntime', () => {
       ],
       message: '세이브 파일 2를 삭제했습니다.',
       confirmingDeleteSlotId: null,
-      soundVolume: 1,
+      masterVolume: 1,
+      bgmVolume: 1,
+      sfxVolume: 1,
       soundVolumeMessage: null,
     });
 
@@ -215,26 +221,34 @@ describe('createMainMenuRuntime', () => {
       ],
       message: '세이브 파일 2는 삭제됐지만 슬롯 목록을 새로 불러오지 못했습니다. 슬롯 화면을 다시 열어 주세요.',
       confirmingDeleteSlotId: null,
-      soundVolume: 1,
+      masterVolume: 1,
+      bgmVolume: 1,
+      sfxVolume: 1,
       soundVolumeMessage: null,
     });
   });
 
-  it('loads the player-wide sound volume during initialization and exposes it to options presentation', async () => {
+  it('loads all player-wide audio channel volumes during initialization', async () => {
     const repository = new InMemorySaveRepository();
     await repository.savePlayerSettings({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.35,
+      masterVolume: 0.35,
+      bgmVolume: 0.45,
+      sfxVolume: 0.55,
       tutorialCompleted: true,
     });
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
 
     await runtime.initialize();
 
-    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.35 });
+    expect(runtime.getDisplayModel()).toMatchObject({
+      masterVolume: 0.35,
+      bgmVolume: 0.45,
+      sfxVolume: 0.55,
+    });
   });
 
-  it('updates sound volume immediately and persists the complete player settings', async () => {
+  it('updates one audio channel immediately and persists the complete player settings', async () => {
     class DeferredSettingsRepository extends InMemorySaveRepository {
       savedSettings: PlayerSettings | null = null;
       releaseSave: (() => void) | null = null;
@@ -258,15 +272,15 @@ describe('createMainMenuRuntime', () => {
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
     await runtime.initialize();
 
-    const saving = runtime.setSoundVolume(0.4);
+    const saving = runtime.setAudioVolume('bgm', 0.4);
 
-    expect(runtime.getDisplayModel().soundVolume).toBe(0.4);
+    expect(runtime.getDisplayModel()).toMatchObject({ masterVolume: 1, bgmVolume: 0.4, sfxVolume: 1 });
     await vi.waitFor(() => {
       expect(repository.savedSettings).toEqual({
         ...DEFAULT_PLAYER_SETTINGS,
         tutorialCompleted: true,
         promotionTutorial: { status: 'completed' },
-        soundVolume: 0.4,
+        bgmVolume: 0.4,
       });
     });
     repository.releaseSave?.();
@@ -274,16 +288,16 @@ describe('createMainMenuRuntime', () => {
     await expect(repository.loadPlayerSettings()).resolves.toEqual(repository.savedSettings);
   });
 
-  it('serializes consecutive volume saves so an older write cannot overwrite the newest value', async () => {
+  it('serializes saves across channels so every latest value is preserved', async () => {
     class OrderedSettingsRepository extends InMemorySaveRepository {
-      readonly startedVolumes: number[] = [];
+      readonly startedSettings: PlayerSettings[] = [];
       readonly releases: Array<() => void> = [];
 
       override async updatePlayerSettings(
         updater: (settings: PlayerSettings) => PlayerSettings,
       ): Promise<PlayerSettings> {
         const settings = updater(await this.loadPlayerSettings());
-        this.startedVolumes.push(settings.soundVolume);
+        this.startedSettings.push(settings);
         await new Promise<void>((resolve) => { this.releases.push(resolve); });
         await super.savePlayerSettings(settings);
         return settings;
@@ -293,20 +307,29 @@ describe('createMainMenuRuntime', () => {
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
     await runtime.initialize();
 
-    const firstSave = runtime.setSoundVolume(0.2);
-    const secondSave = runtime.setSoundVolume(0.8);
+    const masterSave = runtime.setAudioVolume('master', 0.2);
+    const bgmSave = runtime.setAudioVolume('bgm', 0.4);
+    const sfxSave = runtime.setAudioVolume('sfx', 0.8);
 
-    expect(runtime.getDisplayModel().soundVolume).toBe(0.8);
-    await vi.waitFor(() => { expect(repository.startedVolumes).toEqual([0.2]); });
+    expect(runtime.getDisplayModel()).toMatchObject({ masterVolume: 0.2, bgmVolume: 0.4, sfxVolume: 0.8 });
+    await vi.waitFor(() => { expect(repository.startedSettings).toHaveLength(1); });
     repository.releases[0]?.();
-    await firstSave;
-    await vi.waitFor(() => { expect(repository.startedVolumes).toEqual([0.2, 0.8]); });
+    await masterSave;
+    await vi.waitFor(() => { expect(repository.startedSettings).toHaveLength(2); });
     repository.releases[1]?.();
-    await secondSave;
-    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ soundVolume: 0.8 });
+    await bgmSave;
+    await vi.waitFor(() => { expect(repository.startedSettings).toHaveLength(3); });
+    repository.releases[2]?.();
+    await sfxSave;
+
+    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({
+      masterVolume: 0.2,
+      bgmVolume: 0.4,
+      sfxVolume: 0.8,
+    });
   });
 
-  it('does not notify or save when the normalized sound volume is unchanged', async () => {
+  it('does not notify or save when the selected audio channel is unchanged', async () => {
     class CountingSettingsRepository extends InMemorySaveRepository {
       saves = 0;
 
@@ -323,86 +346,103 @@ describe('createMainMenuRuntime', () => {
     let notifications = 0;
     runtime.subscribe(() => { notifications += 1; });
 
-    await runtime.setSoundVolume(1);
+    await runtime.setAudioVolume('sfx', 1);
 
     expect(repository.saves).toBe(0);
     expect(notifications).toBe(0);
   });
 
-  it('preserves stored settings when sound volume changes before explicit initialization completes', async () => {
+  it('preserves loaded channels when one channel changes before explicit initialization completes', async () => {
     const repository = new InMemorySaveRepository();
     await repository.savePlayerSettings({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.65,
+      masterVolume: 0.65,
+      bgmVolume: 0.55,
+      sfxVolume: 0.45,
       tutorialCompleted: true,
       promotionTutorial: { status: 'completed' },
     });
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
 
-    const saving = runtime.setSoundVolume(0.25);
+    const saving = runtime.setAudioVolume('bgm', 0.25);
 
-    expect(runtime.getDisplayModel().soundVolume).toBe(0.25);
+    expect(runtime.getDisplayModel().bgmVolume).toBe(0.25);
     await saving;
     await expect(repository.loadPlayerSettings()).resolves.toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.25,
+      masterVolume: 0.65,
+      bgmVolume: 0.25,
+      sfxVolume: 0.45,
       tutorialCompleted: true,
       promotionTutorial: { status: 'completed' },
     });
+    expect(runtime.getDisplayModel()).toMatchObject({ masterVolume: 0.65, bgmVolume: 0.25, sfxVolume: 0.45 });
   });
 
-  it('preserves settings written by another runtime when atomically changing only sound volume', async () => {
+  it('preserves settings written by another runtime when atomically changing one channel', async () => {
     const repository = new InMemorySaveRepository();
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
     await runtime.initialize();
     await repository.savePlayerSettings({
       ...DEFAULT_PLAYER_SETTINGS,
+      sfxVolume: 0.31,
       tutorialCompleted: true,
       promotionTutorial: { status: 'completed' },
     });
 
-    await runtime.setSoundVolume(0.46);
+    await runtime.setAudioVolume('master', 0.46);
 
     await expect(repository.loadPlayerSettings()).resolves.toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.46,
+      masterVolume: 0.46,
+      sfxVolume: 0.31,
       tutorialCompleted: true,
       promotionTutorial: { status: 'completed' },
     });
   });
 
-  it('rolls back the latest failed volume, reports the failure, and clears it after a successful retry', async () => {
-    class FailFirstSettingsUpdateRepository extends InMemorySaveRepository {
+  it('rolls back only a failed channel while preserving another pending channel', async () => {
+    class FailFirstThenDeferRepository extends InMemorySaveRepository {
       attempts = 0;
+      releaseSecond: (() => void) | null = null;
 
       override async updatePlayerSettings(
         updater: (settings: PlayerSettings) => PlayerSettings,
       ): Promise<PlayerSettings> {
         this.attempts += 1;
         if (this.attempts === 1) throw new Error('save failed');
-        return super.updatePlayerSettings(updater);
+        const settings = updater(await this.loadPlayerSettings());
+        await new Promise<void>((resolve) => { this.releaseSecond = resolve; });
+        await super.savePlayerSettings(settings);
+        return settings;
       }
     }
-    const repository = new FailFirstSettingsUpdateRepository();
-    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.6 });
+    const repository = new FailFirstThenDeferRepository();
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      masterVolume: 0.6,
+      bgmVolume: 0.7,
+    });
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
     await runtime.initialize();
 
-    const failed = runtime.setSoundVolume(0.2);
-    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.2, soundVolumeMessage: null });
-    await expect(failed).resolves.toBeUndefined();
+    const failedMaster = runtime.setAudioVolume('master', 0.2);
+    const pendingBgm = runtime.setAudioVolume('bgm', 0.3);
+    await failedMaster;
+
     expect(runtime.getDisplayModel()).toMatchObject({
-      soundVolume: 0.6,
+      masterVolume: 0.6,
+      bgmVolume: 0.3,
+      sfxVolume: 1,
       soundVolumeMessage: '사운드 설정을 저장하지 못했습니다. 이전 볼륨으로 되돌렸습니다.',
     });
-
-    await runtime.setSoundVolume(0.4);
-
-    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.4, soundVolumeMessage: null });
-    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ soundVolume: 0.4 });
+    await vi.waitFor(() => { expect(repository.releaseSecond).not.toBeNull(); });
+    repository.releaseSecond?.();
+    await pendingBgm;
+    expect(runtime.getDisplayModel()).toMatchObject({ masterVolume: 0.6, bgmVolume: 0.3, soundVolumeMessage: null });
   });
 
-  it('does not roll back a newer pending volume when an older queued save fails', async () => {
+  it('does not roll back a newer pending revision of the same channel when an older save fails', async () => {
     class DeferredFailureRepository extends InMemorySaveRepository {
       calls = 0;
       rejectFirst: (() => void) | null = null;
@@ -426,21 +466,21 @@ describe('createMainMenuRuntime', () => {
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
     await runtime.initialize();
 
-    const firstSave = runtime.setSoundVolume(0.2);
-    const secondSave = runtime.setSoundVolume(0.8);
+    const firstSave = runtime.setAudioVolume('sfx', 0.2);
+    const secondSave = runtime.setAudioVolume('sfx', 0.8);
     await Promise.resolve();
     repository.rejectFirst?.();
     await firstSave;
     await Promise.resolve();
 
     expect(repository.calls).toBe(2);
-    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.8, soundVolumeMessage: null });
+    expect(runtime.getDisplayModel()).toMatchObject({ sfxVolume: 0.8, soundVolumeMessage: null });
     repository.releaseSecond?.();
     await secondSave;
-    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ soundVolume: 0.8 });
+    await expect(repository.loadPlayerSettings()).resolves.toMatchObject({ sfxVolume: 0.8 });
   });
 
-  it('handles an initial settings load failure and can later save volume atomically', async () => {
+  it('handles an initial settings load failure and can later save one channel atomically', async () => {
     class FailFirstSettingsLoadRepository extends InMemorySaveRepository {
       loadAttempts = 0;
 
@@ -453,23 +493,25 @@ describe('createMainMenuRuntime', () => {
     const repository = new FailFirstSettingsLoadRepository();
     await repository.savePlayerSettings({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.7,
+      bgmVolume: 0.7,
       tutorialCompleted: true,
     });
     const runtime = createMainMenuRuntime(repository, createFixedDomainDependencies());
 
     await expect(runtime.initialize()).resolves.toBeUndefined();
     expect(runtime.getDisplayModel()).toMatchObject({
-      soundVolume: 1,
+      masterVolume: 1,
+      bgmVolume: 1,
+      sfxVolume: 1,
       soundVolumeMessage: '사운드 설정을 불러오지 못했습니다. 기본 볼륨을 사용합니다.',
     });
 
-    await runtime.setSoundVolume(0.3);
+    await runtime.setAudioVolume('bgm', 0.3);
 
-    expect(runtime.getDisplayModel()).toMatchObject({ soundVolume: 0.3, soundVolumeMessage: null });
+    expect(runtime.getDisplayModel()).toMatchObject({ bgmVolume: 0.3, soundVolumeMessage: null });
     await expect(repository.loadPlayerSettings()).resolves.toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.3,
+      bgmVolume: 0.3,
       tutorialCompleted: true,
     });
   });

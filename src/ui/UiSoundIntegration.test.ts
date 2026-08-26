@@ -12,8 +12,15 @@ import workspaceActionButtonSource from './WorkspaceActionButton.ts?raw';
 describe('UI sound integration', () => {
   it('preloads the optional package before the main menu becomes interactive', () => {
     expect(mainMenuSceneSource).toContain('createUiSoundPreloadPlan');
+    expect(mainMenuSceneSource).toContain('createBackgroundMusicPreloadPlan');
     expect(mainMenuSceneSource).toContain('this.load.audio');
     expect(mainMenuSceneSource).toContain('this.cache.audio.exists');
+  });
+
+  it('keeps one background-music instance across normal scenes and pauses it for the ending', () => {
+    expect(mainMenuSceneSource).toContain('ensureBackgroundMusic(this)');
+    expect(mainMenuSceneSource).toContain('updateBackgroundMusicVolume(this.sound)');
+    expect(officeSceneSource).toContain('pauseBackgroundMusic(this.sound)');
   });
 
   it('routes shared controls through semantic UI sound feedback', () => {
@@ -51,12 +58,15 @@ describe('UI sound integration', () => {
     expect(uiSceneSource).toContain("playUiSound(this, 'fixed-cost-warning')");
   });
 
-  it('replaces the main-menu control hints with a persisted global volume slider', () => {
+  it('replaces the main-menu control hints with three persisted audio sliders', () => {
     expect(mainMenuSceneSource).not.toContain('renderControlHint');
-    expect(mainMenuSceneSource).toContain('this.sound.volume = view.soundVolume');
-    expect(mainMenuSceneSource).toContain('getMainMenuSoundVolumeFromPointerX');
+    expect(mainMenuSceneSource).toContain('applyGameAudioMix');
+    expect(mainMenuSceneSource).toContain('getMainMenuAudioVolumeFromPointerX');
     expect(mainMenuSceneSource).toContain('this.input.setDraggable');
-    expect(mainMenuSceneSource).toContain('this.menu.setSoundVolume');
+    expect(mainMenuSceneSource).toContain('this.menu.setAudioVolume');
+    expect(mainMenuSceneSource).toContain("channel: 'master'");
+    expect(mainMenuSceneSource).toContain("channel: 'bgm'");
+    expect(mainMenuSceneSource).toContain("channel: 'sfx'");
     expect(mainMenuSceneSource).toContain('view.soundVolumeMessage');
   });
 });

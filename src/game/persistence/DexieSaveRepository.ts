@@ -6,8 +6,8 @@ import { assertSaveSlotId, type SaveSlotId } from '../domain/SaveSlots';
 import type { SaveData } from '../domain/SaveData';
 import type { PlayerSettingsUpdater, SaveRepository } from './SaveRepository';
 
-/** Player-wide sound volume makes prior development settings incompatible. */
-export const SAVE_DATABASE_NAME = 'office-tycoon-v35';
+/** Separate player-wide audio channels make prior development settings incompatible. */
+export const SAVE_DATABASE_NAME = 'office-tycoon-v36';
 
 interface SaveSlotRecord {
   id: SaveSlotId;

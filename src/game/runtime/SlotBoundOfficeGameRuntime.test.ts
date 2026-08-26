@@ -65,22 +65,34 @@ describe('slot-bound office runtime', () => {
     expect(repository.writes).toHaveLength(0);
   });
 
-  it('preserves the latest player-wide sound volume while persisting tutorial progress', async () => {
+  it('preserves the latest player-wide audio channel volumes while persisting tutorial progress', async () => {
     const repository = new RecordingSaveRepository();
-    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.25 });
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      masterVolume: 0.25,
+      bgmVolume: 0.35,
+      sfxVolume: 0.45,
+    });
     const runtime = createSlotBoundOfficeGameRuntime({
       repository,
       slotId: 'slot-1',
       initialState: createInitialGameState(),
       initialPlayerSettings: await repository.loadPlayerSettings(),
     });
-    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.73 });
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      masterVolume: 0.73,
+      bgmVolume: 0.63,
+      sfxVolume: 0.53,
+    });
 
     expect(runtime.dispatchPromotionTutorial({ type: 'promotion-tutorial/start' })).toEqual({ accepted: true });
     await vi.waitFor(async () => {
       expect(await repository.loadPlayerSettings()).toEqual({
         ...DEFAULT_PLAYER_SETTINGS,
-        soundVolume: 0.73,
+        masterVolume: 0.73,
+        bgmVolume: 0.63,
+        sfxVolume: 0.53,
         promotionTutorial: { status: 'active', step: 'customer-inflow' },
       });
     });

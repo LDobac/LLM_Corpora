@@ -1,6 +1,7 @@
 import type { SaveSlotDisplayModel } from '../game/domain/SaveSlotService';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { UI_SOUND_PACKAGE } from '../game/assets/UiSoundPackage';
+import { BACKGROUND_MUSIC_PACKAGE } from '../game/assets/BackgroundMusicPackage';
 import { MONITOR_TITLE_RETURN_TIMING } from './MonitorPresentation';
 
 export interface AssetQualityOption {
@@ -64,8 +65,12 @@ const MAIN_MENU_CREDITS: readonly MainMenuCredit[] = [
   { label: 'ASSET PIPELINE', value: 'Blender 5.1 (GPL-2.0-or-later) · 3D → 2D' },
   { label: 'TOOLCHAIN', value: 'TypeScript 5.9.3 (Apache-2.0) · Vite 7.3.6 (MIT)' },
   {
-    label: 'AUDIO',
+    label: 'SFX',
     value: `${UI_SOUND_PACKAGE.library} ${UI_SOUND_PACKAGE.version} (${UI_SOUND_PACKAGE.license})`,
+  },
+  {
+    label: 'BGM',
+    value: `${BACKGROUND_MUSIC_PACKAGE.title} (${BACKGROUND_MUSIC_PACKAGE.variant}) · ${BACKGROUND_MUSIC_PACKAGE.author} (${BACKGROUND_MUSIC_PACKAGE.license})`,
   },
 ];
 

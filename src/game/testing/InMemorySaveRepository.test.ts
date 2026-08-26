@@ -8,17 +8,26 @@ describe('InMemorySaveRepository', () => {
 
     const volumeSettings = await repository.updatePlayerSettings((settings) => ({
       ...settings,
-      soundVolume: 0.41,
+      masterVolume: 0.41,
+      bgmVolume: 0.51,
+      sfxVolume: 0.61,
     }));
     const tutorialSettings = await repository.updatePlayerSettings((settings) => ({
       ...settings,
       tutorialCompleted: true,
     }));
 
-    expect(volumeSettings).toEqual({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.41 });
+    expect(volumeSettings).toEqual({
+      ...DEFAULT_PLAYER_SETTINGS,
+      masterVolume: 0.41,
+      bgmVolume: 0.51,
+      sfxVolume: 0.61,
+    });
     expect(tutorialSettings).toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.41,
+      masterVolume: 0.41,
+      bgmVolume: 0.51,
+      sfxVolume: 0.61,
       tutorialCompleted: true,
     });
     await expect(repository.loadPlayerSettings()).resolves.toEqual(tutorialSettings);

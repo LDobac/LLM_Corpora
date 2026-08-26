@@ -2,8 +2,11 @@ import type { DomainDependencies } from '../domain/DomainDependencies';
 import { GAME_TEXT } from '../content/GameText';
 import type { GameState } from '../domain/GameState';
 import {
+  AUDIO_CHANNELS,
   DEFAULT_PLAYER_SETTINGS,
-  setPlayerSoundVolume,
+  getPlayerAudioVolume,
+  setPlayerAudioVolume,
+  type AudioChannel,
   type PlayerSettings,
 } from '../domain/PlayerSettings';
 import {
@@ -24,7 +27,9 @@ export interface MainMenuDisplayModel {
   readonly slots: readonly SaveSlotDisplayModel[];
   readonly message: string | null;
   readonly confirmingDeleteSlotId: SaveSlotId | null;
-  readonly soundVolume: number;
+  readonly masterVolume: number;
+  readonly bgmVolume: number;
+  readonly sfxVolume: number;
   readonly soundVolumeMessage: string | null;
 }
 
@@ -44,7 +49,7 @@ export interface MainMenuRuntime {
   getDisplayModel(): MainMenuDisplayModel;
   subscribe(listener: () => void): () => void;
   initialize(): Promise<void>;
-  setSoundVolume(soundVolume: number): Promise<void>;
+  setAudioVolume(channel: AudioChannel, volume: number): Promise<void>;
   openSaveSlots(): Promise<void>;
   selectSaveSlot(slotId: SaveSlotId): Promise<SelectSaveSlotResult>;
   requestDeleteSaveSlot(slotId: SaveSlotId): RequestDeleteSaveSlotResult;
@@ -63,8 +68,12 @@ export function createMainMenuRuntime(
   let playerSettings: PlayerSettings = DEFAULT_PLAYER_SETTINGS;
   let initialization: Promise<void> | null = null;
   let initialized = false;
-  let nextSoundVolumeRevision = 1;
-  let latestPendingSoundVolumeRevision: number | null = null;
+  let nextAudioVolumeRevision = 1;
+  const latestPendingAudioVolumeRevision: Record<AudioChannel, number | null> = {
+    master: null,
+    bgm: null,
+    sfx: null,
+  };
   let settingsSaveQueue = Promise.resolve();
   let view: MainMenuDisplayModel = {
     screen: 'main',
@@ -72,9 +81,26 @@ export function createMainMenuRuntime(
     slots: [],
     message: null,
     confirmingDeleteSlotId: null,
-    soundVolume: playerSettings.soundVolume,
+    masterVolume: playerSettings.masterVolume,
+    bgmVolume: playerSettings.bgmVolume,
+    sfxVolume: playerSettings.sfxVolume,
     soundVolumeMessage: null,
   };
+
+  const getDisplayAudioVolume = (
+    display: MainMenuDisplayModel,
+    channel: AudioChannel,
+  ): number => display[`${channel}Volume`];
+
+  const withDisplayAudioVolume = (
+    display: MainMenuDisplayModel,
+    channel: AudioChannel,
+    volume: number,
+  ): MainMenuDisplayModel => (
+    getDisplayAudioVolume(display, channel) === volume
+      ? display
+      : { ...display, [`${channel}Volume`]: volume }
+  );
 
   const update = (next: MainMenuDisplayModel) => {
     view = next;
@@ -91,9 +117,17 @@ export function createMainMenuRuntime(
       .then((settings) => {
         playerSettings = settings;
         initialized = true;
-        if (latestPendingSoundVolumeRevision === null && view.soundVolume !== settings.soundVolume) {
-          update({ ...view, soundVolume: settings.soundVolume });
+        let nextView = view;
+        for (const channel of AUDIO_CHANNELS) {
+          if (latestPendingAudioVolumeRevision[channel] === null) {
+            nextView = withDisplayAudioVolume(
+              nextView,
+              channel,
+              getPlayerAudioVolume(settings, channel),
+            );
+          }
         }
+        if (nextView !== view) update(nextView);
       })
       .catch(() => {
         initialized = true;
@@ -112,43 +146,47 @@ export function createMainMenuRuntime(
       return () => listeners.delete(listener);
     },
     initialize,
-    setSoundVolume(soundVolume) {
-      const nextSettings = setPlayerSoundVolume(playerSettings, soundVolume);
+    setAudioVolume(channel, volume) {
+      const nextSettings = setPlayerAudioVolume(playerSettings, channel, volume);
       if (
         initialized
-        && latestPendingSoundVolumeRevision === null
+        && latestPendingAudioVolumeRevision[channel] === null
         && view.soundVolumeMessage === null
         && nextSettings === playerSettings
       ) {
         return Promise.resolve();
       }
 
-      const revision = nextSoundVolumeRevision;
-      nextSoundVolumeRevision += 1;
-      latestPendingSoundVolumeRevision = revision;
-      if (view.soundVolume !== soundVolume) update({ ...view, soundVolume });
+      const revision = nextAudioVolumeRevision;
+      nextAudioVolumeRevision += 1;
+      latestPendingAudioVolumeRevision[channel] = revision;
+      const optimisticView = withDisplayAudioVolume(view, channel, volume);
+      if (optimisticView !== view) update(optimisticView);
       const saving = settingsSaveQueue.then(async () => {
         if (!initialized) await initialize();
         try {
           playerSettings = await repository.updatePlayerSettings((settings) => (
-            setPlayerSoundVolume(settings, soundVolume)
+            setPlayerAudioVolume(settings, channel, volume)
           ));
-          if (latestPendingSoundVolumeRevision === revision) {
-            latestPendingSoundVolumeRevision = null;
-            if (view.soundVolume !== playerSettings.soundVolume || view.soundVolumeMessage !== null) {
+          if (latestPendingAudioVolumeRevision[channel] === revision) {
+            latestPendingAudioVolumeRevision[channel] = null;
+            const savedVolume = getPlayerAudioVolume(playerSettings, channel);
+            if (getDisplayAudioVolume(view, channel) !== savedVolume || view.soundVolumeMessage !== null) {
               update({
-                ...view,
-                soundVolume: playerSettings.soundVolume,
+                ...withDisplayAudioVolume(view, channel, savedVolume),
                 soundVolumeMessage: null,
               });
             }
           }
         } catch {
-          if (latestPendingSoundVolumeRevision === revision) {
-            latestPendingSoundVolumeRevision = null;
+          if (latestPendingAudioVolumeRevision[channel] === revision) {
+            latestPendingAudioVolumeRevision[channel] = null;
             update({
-              ...view,
-              soundVolume: playerSettings.soundVolume,
+              ...withDisplayAudioVolume(
+                view,
+                channel,
+                getPlayerAudioVolume(playerSettings, channel),
+              ),
               soundVolumeMessage: GAME_TEXT.mainMenu.messages.soundVolumeSaveFailed,
             });
           }

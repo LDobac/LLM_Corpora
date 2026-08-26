@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { applyGameAudioMix } from '../game/audio/AudioMix';
 import { playUiSound, type UiSoundHost } from './UiSound';
 
 function createHost(options: { readonly loaded?: boolean; readonly playResult?: boolean } = {}) {
@@ -7,7 +8,7 @@ function createHost(options: { readonly loaded?: boolean; readonly playResult?: 
   return {
     exists,
     play,
-    host: { cache: { audio: { exists } }, sound: { play } } satisfies UiSoundHost,
+    host: { cache: { audio: { exists } }, sound: { volume: 1, play } } satisfies UiSoundHost,
   };
 }
 
@@ -18,6 +19,16 @@ describe('playUiSound', () => {
     expect(playUiSound(host, 'activate', 100)).toBe(true);
 
     expect(play).toHaveBeenCalledWith('ui-sfx.v0.4.0.zen.press', { volume: 0.2 });
+  });
+
+  it('multiplies the authored cue by SFX volume while master stays global', () => {
+    const { host, play } = createHost();
+    applyGameAudioMix(host.sound, { masterVolume: 0.8, bgmVolume: 1, sfxVolume: 0.25 });
+
+    expect(playUiSound(host, 'warning', 100)).toBe(true);
+
+    expect(host.sound.volume).toBe(0.8);
+    expect(play).toHaveBeenCalledWith('ui-sfx.v0.4.0.zen.warning', { volume: 0.055 });
   });
 
   it('silently ignores an unavailable optional audio asset', () => {

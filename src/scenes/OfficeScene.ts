@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { UI_THEME } from '../ui/UiTheme';
 import { playUiSound } from '../ui/UiSound';
+import { pauseBackgroundMusic } from '../game/audio/BackgroundMusic';
 import { OFFICE_GAME_RUNTIME_KEY } from '../game/runtime/RegistryKeys';
 import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
@@ -376,6 +377,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private enterEndingMode(): void {
+    pauseBackgroundMusic(this.sound);
     this.endingMode = true;
     this.input.enabled = false;
     this.placement = null;

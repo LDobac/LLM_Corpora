@@ -26,7 +26,9 @@ export function createSlotBoundOfficeGameRuntime(options: {
     playerSettingsPersistence: {
       save: (settings) => options.repository.updatePlayerSettings((latest) => ({
         ...settings,
-        soundVolume: latest.soundVolume,
+        masterVolume: latest.masterVolume,
+        bgmVolume: latest.bgmVolume,
+        sfxVolume: latest.sfxVolume,
       })).then(() => undefined),
     },
     autoSavePersistence: persistence,

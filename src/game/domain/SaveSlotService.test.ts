@@ -187,7 +187,7 @@ describe('player-wide tutorial settings', () => {
     }));
   });
 
-  it('preserves a concurrent player-wide volume change when consuming the first-game tutorial flag', async () => {
+  it('preserves concurrent player-wide audio volume changes when consuming the first-game tutorial flag', async () => {
     class VolumeChangeDuringSlotSaveRepository extends InMemorySaveRepository {
       override async saveSlot(
         slotId: 'slot-1' | 'slot-2' | 'slot-3',
@@ -197,7 +197,9 @@ describe('player-wide tutorial settings', () => {
         await super.saveSlot(slotId, data, lastSavedAt);
         await this.savePlayerSettings({
           ...await this.loadPlayerSettings(),
-          soundVolume: 0.37,
+          masterVolume: 0.37,
+          bgmVolume: 0.47,
+          sfxVolume: 0.57,
         });
       }
     }
@@ -208,7 +210,9 @@ describe('player-wide tutorial settings', () => {
     await expect(repository.loadPlayerSettings()).resolves.toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
       tutorialCompleted: true,
-      soundVolume: 0.37,
+      masterVolume: 0.37,
+      bgmVolume: 0.47,
+      sfxVolume: 0.57,
     });
   });
 

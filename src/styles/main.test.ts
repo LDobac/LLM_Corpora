@@ -22,11 +22,23 @@ describe('game host styles', () => {
     expect(appRules.join('\n')).not.toMatch(/display\s*:\s*grid|place-items\s*:/);
   });
 
+  it('contains ScaleManager centering margins without making the page scroll', () => {
+    const appRules = [...mainCss.matchAll(/#app\s*\{([^}]*)\}/g)].map((match) => match[1]);
+
+    expect(appRules.join('\n')).toMatch(/overflow\s*:\s*hidden/);
+  });
+
   it('renders an accessible loading indicator before the game bundle starts', () => {
     expect(indexHtml).toContain('id="startup-loading"');
     expect(indexHtml).toContain('role="progressbar"');
     expect(indexHtml).toContain('aria-label="게임 초기 로딩"');
+    expect(indexHtml).toContain('rel="preload" as="image"');
+    expect(indexHtml).toContain('/assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg');
+    expect(indexHtml).toContain('class="startup-loading__image"');
+    expect(indexHtml).toContain('alt="" aria-hidden="true"');
     expect(indexHtml.indexOf('id="startup-loading"')).toBeLessThan(indexHtml.indexOf('src="/src/main.ts"'));
     expect(mainCss).toContain('#startup-loading');
+    expect(mainCss).toContain('.startup-loading__image');
+    expect(mainCss).toMatch(/object-fit\s*:\s*contain/);
   });
 });

@@ -1,9 +1,20 @@
 import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
+import { createBackgroundMusicPreloadPlan } from '../game/assets/BackgroundMusicPackage';
 import { createUiSoundPreloadPlan } from '../game/assets/UiSoundPackage';
+import { applyGameAudioMix } from '../game/audio/AudioMix';
+import {
+  ensureBackgroundMusic,
+  updateBackgroundMusicVolume,
+} from '../game/audio/BackgroundMusic';
 import { resolveAssetResolution, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { SaveSlotId } from '../game/domain/SaveSlots';
+import {
+  setPlayerAudioVolume,
+  type AudioChannel,
+  type PlayerAudioSettings,
+} from '../game/domain/PlayerSettings';
 import type { SaveRepository } from '../game/persistence/SaveRepository';
 import { createMainMenuRuntime, type MainMenuDisplayModel, type MainMenuRuntime } from '../game/runtime/MainMenuRuntime';
 import { createSlotBoundOfficeGameRuntime } from '../game/runtime/SlotBoundOfficeGameRuntime';
@@ -50,11 +61,12 @@ import {
   getLogicalPointerPosition,
   getSceneRenderQuality,
 } from './SceneRenderQuality';
+import { createStartupSplashImage } from './StartupSplashPresentation';
 import {
-  MAIN_MENU_SOUND_VOLUME_SLIDER_LAYOUT,
-  createMainMenuSoundVolumePresentation,
-  getMainMenuSoundVolumeFromPointerX,
-} from './MainMenuSoundVolumePresentation';
+  MAIN_MENU_AUDIO_VOLUME_SLIDER_LAYOUT,
+  createMainMenuAudioVolumePresentation,
+  getMainMenuAudioVolumeFromPointerX,
+} from './MainMenuAudioVolumePresentation';
 
 const MENU_BUTTON_WIDTH = 320;
 const CONTENT_CENTER_X = GAME_WIDTH / 2;
@@ -78,6 +90,7 @@ export class MainMenuScene extends Phaser.Scene {
   private endingStaticCarryOver = false;
   private titleStaticTimer?: Phaser.Time.TimerEvent;
   private titleStaticSequence?: MonitorStaticSequence;
+  private startupSplash?: Phaser.GameObjects.Image;
 
   constructor() {
     super(SCENE_KEYS.mainMenu);
@@ -90,16 +103,24 @@ export class MainMenuScene extends Phaser.Scene {
     this.titleFadeCover = undefined;
     this.titleStaticTimer = undefined;
     this.titleStaticSequence = undefined;
+    this.startupSplash = undefined;
   }
 
   preload(): void {
+    configureSceneLogicalViewport(this);
+    this.startupSplash = createStartupSplashImage(this);
     for (const item of createUiSoundPreloadPlan()) {
+      if (this.cache.audio.exists(item.key)) continue;
+      this.load.audio(item.key, [...item.urls], { instances: item.instances });
+    }
+    for (const item of createBackgroundMusicPreloadPlan()) {
       if (this.cache.audio.exists(item.key)) continue;
       this.load.audio(item.key, [...item.urls], { instances: item.instances });
     }
   }
 
   create(): void {
+    this.disposeStartupSplash();
     const titleEntry = createMainMenuEntryPresentation({
       entryFadeInDurationMs: this.titleFadeInDurationMs,
       endingStaticCarryOver: this.endingStaticCarryOver,
@@ -116,11 +137,14 @@ export class MainMenuScene extends Phaser.Scene {
       random: { next: Math.random },
     });
     this.unsubscribe = this.menu.subscribe(() => {
-      this.sound.volume = this.menu.getDisplayModel().soundVolume;
+      this.applyAudioMix(this.menu.getDisplayModel());
       if (!this.titleFadeInActive && !this.entryTransitionActive) this.render();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
-    void this.menu.initialize();
+    void this.menu.initialize().then(() => {
+      this.applyAudioMix(this.menu.getDisplayModel());
+      ensureBackgroundMusic(this);
+    });
     this.render();
     this.interfaceLayer?.setAlpha(titleEntry.interfaceInitialAlpha);
     if (this.titleFadeInActive && this.endingStaticCarryOver) {
@@ -154,6 +178,7 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private dispose(): void {
+    this.disposeStartupSplash();
     this.unsubscribe?.();
     this.unsubscribe = undefined;
     const staticGraphics = this.staticGraphics;
@@ -171,6 +196,11 @@ export class MainMenuScene extends Phaser.Scene {
     this.root = undefined;
     this.interfaceLayer = undefined;
     this.staticGraphics = undefined;
+  }
+
+  private disposeStartupSplash(): void {
+    if (this.startupSplash?.active === true) this.startupSplash.destroy();
+    this.startupSplash = undefined;
   }
 
   private playEndingMonitorReturn(): void {
@@ -277,7 +307,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.renderMonitorHeader(interfaceLayer);
 
     const view = this.menu.getDisplayModel();
-    this.sound.volume = view.soundVolume;
+    this.applyAudioMix(view);
     switch (view.screen) {
       case 'main': this.renderMain(interfaceLayer); break;
       case 'slots': this.renderSlots(interfaceLayer, view); break;
@@ -289,6 +319,11 @@ export class MainMenuScene extends Phaser.Scene {
     this.startStatic(root, screen.aperture);
     addRuntimeAssetDiagnosticBanner(this, interfaceLayer, this.registry, GAME_WIDTH, GAME_HEIGHT);
     applyTextRenderQuality(root, getSceneRenderQuality(this));
+  }
+
+  private applyAudioMix(settings: PlayerAudioSettings): void {
+    applyGameAudioMix(this.sound, settings);
+    updateBackgroundMusicVolume(this.sound);
   }
 
   private renderMonitorRoom(root: Phaser.GameObjects.Container, aperture: MonitorRectangle): void {
@@ -420,9 +455,9 @@ export class MainMenuScene extends Phaser.Scene {
   private renderQualityCard(root: Phaser.GameObjects.Container, x: number, y: number, active: boolean): void {
     const card = this.add.graphics();
     card.fillStyle(active ? 0x12354a : 0x0c1a24, active ? 0.68 : 0.66);
-    card.fillRoundedRect(x - 132, y - 36, 264, 96, 8);
+    card.fillRoundedRect(x - 132, y - 34, 264, 68, 8);
     card.lineStyle(active ? 2 : 1, active ? UI_THEME.color.accentCyan : 0x315566, active ? 0.68 : 0.5);
-    card.strokeRoundedRect(x - 132, y - 36, 264, 96, 8);
+    card.strokeRoundedRect(x - 132, y - 34, 264, 68, 8);
     root.add(card);
   }
 
@@ -473,32 +508,57 @@ export class MainMenuScene extends Phaser.Scene {
     const options = getAssetQualityOptions(activeResolution);
     options.forEach((option, index) => {
       const x = 500 + index * 280;
-      this.renderQualityCard(root, x, 371, option.active);
-      this.button(root, x, 386, option.label, () => this.applyAssetResolution(option.resolution), option.active ? 'accent' : 'normal', !option.active, 238);
-      root.add(this.text(x, 418, option.active ? GAME_TEXT.mainMenu.activeSlot : GAME_TEXT.mainMenu.reloadSlot, 10, option.active ? UI_THEME.text.accent : UI_THEME.text.mutedDark).setOrigin(0.5));
+      this.renderQualityCard(root, x, 368, option.active);
+      this.button(root, x, 359, option.label, () => this.applyAssetResolution(option.resolution), option.active ? 'accent' : 'normal', !option.active, 238);
+      root.add(this.text(x, 394, option.active ? GAME_TEXT.mainMenu.activeSlot : GAME_TEXT.mainMenu.reloadSlot, 10, option.active ? UI_THEME.text.accent : UI_THEME.text.mutedDark).setOrigin(0.5));
     });
 
-    this.renderDivider(root, 447);
-    this.renderSoundVolumeSlider(root, view.soundVolume);
+    this.renderDivider(root, 414);
+    const persistedAudioSettings: PlayerAudioSettings = {
+      masterVolume: view.masterVolume,
+      bgmVolume: view.bgmVolume,
+      sfxVolume: view.sfxVolume,
+    };
+    const sliders: readonly {
+      readonly channel: AudioChannel;
+      readonly label: string;
+      readonly volume: number;
+    }[] = [
+      { channel: 'master', label: GAME_TEXT.mainMenu.masterVolume, volume: view.masterVolume },
+      { channel: 'bgm', label: GAME_TEXT.mainMenu.bgmVolume, volume: view.bgmVolume },
+      { channel: 'sfx', label: GAME_TEXT.mainMenu.sfxVolume, volume: view.sfxVolume },
+    ];
+    for (const slider of sliders) {
+      this.renderAudioVolumeSlider(root, slider, persistedAudioSettings);
+    }
     const optionsFooterMessage = view.soundVolumeMessage ?? GAME_TEXT.mainMenu.qualityReloadNotice;
     root.add(this.text(
       CONTENT_CENTER_X,
-      520,
+      550,
       optionsFooterMessage,
       10,
       view.soundVolumeMessage === null ? UI_THEME.text.mutedDark : UI_THEME.text.danger,
     ).setOrigin(0.5));
-    this.button(root, CONTENT_CENTER_X, 562, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
+    this.button(root, CONTENT_CENTER_X, 584, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
   }
 
-  private renderSoundVolumeSlider(root: Phaser.GameObjects.Container, persistedSoundVolume: number): void {
-    const layout = MAIN_MENU_SOUND_VOLUME_SLIDER_LAYOUT;
+  private renderAudioVolumeSlider(
+    root: Phaser.GameObjects.Container,
+    config: {
+      readonly channel: AudioChannel;
+      readonly label: string;
+      readonly volume: number;
+    },
+    persistedAudioSettings: PlayerAudioSettings,
+  ): void {
+    const layout = MAIN_MENU_AUDIO_VOLUME_SLIDER_LAYOUT;
+    const centerY = layout.rowCenterY[config.channel];
     const cardWidth = layout.card.right - layout.card.left;
     const card = this.add.graphics();
     card.fillStyle(0x0c1a24, 0.7);
     card.fillRoundedRect(
       layout.card.left,
-      layout.card.centerY - layout.card.height / 2,
+      centerY - layout.card.height / 2,
       cardWidth,
       layout.card.height,
       layout.card.cornerRadius,
@@ -506,7 +566,7 @@ export class MainMenuScene extends Phaser.Scene {
     card.lineStyle(1, 0x315566, 0.5);
     card.strokeRoundedRect(
       layout.card.left,
-      layout.card.centerY - layout.card.height / 2,
+      centerY - layout.card.height / 2,
       cardWidth,
       layout.card.height,
       layout.card.cornerRadius,
@@ -514,24 +574,24 @@ export class MainMenuScene extends Phaser.Scene {
     root.add(card);
     root.add(this.text(
       layout.label.x,
-      layout.label.y,
-      GAME_TEXT.mainMenu.soundVolume,
+      centerY,
+      config.label,
       11,
       UI_THEME.text.onDark,
     ).setOrigin(0, 0.5));
 
     const slider = this.add.graphics();
-    const percentLabel = this.text(layout.percent.x, layout.percent.y, '', 12, UI_THEME.text.accent).setOrigin(1, 0.5);
+    const percentLabel = this.text(layout.percent.x, centerY, '', 12, UI_THEME.text.accent).setOrigin(1, 0.5);
     root.add([slider, percentLabel]);
-    let previewSoundVolume = persistedSoundVolume;
-    const draw = (soundVolume: number): void => {
-      const presentation = createMainMenuSoundVolumePresentation(soundVolume);
-      previewSoundVolume = presentation.soundVolume;
+    let previewVolume = config.volume;
+    const draw = (volume: number): void => {
+      const presentation = createMainMenuAudioVolumePresentation(volume);
+      previewVolume = presentation.volume;
       slider.clear();
       slider.fillStyle(0x173647, 1);
       slider.fillRoundedRect(
         layout.track.left,
-        layout.track.y - layout.track.height / 2,
+        centerY - layout.track.height / 2,
         layout.track.right - layout.track.left,
         layout.track.height,
         layout.track.height / 2,
@@ -540,23 +600,23 @@ export class MainMenuScene extends Phaser.Scene {
         slider.fillStyle(UI_THEME.color.accentCyan, 0.92);
         slider.fillRoundedRect(
           layout.track.left,
-          layout.track.y - layout.track.height / 2,
+          centerY - layout.track.height / 2,
           presentation.filledTrackWidth,
           layout.track.height,
           layout.track.height / 2,
         );
       }
       slider.fillStyle(UI_THEME.color.accentCyan, 1);
-      slider.fillCircle(presentation.knobX, layout.track.y, layout.knobRadius);
+      slider.fillCircle(presentation.knobX, centerY, layout.knobRadius);
       slider.lineStyle(2, 0xd9f5fb, 0.8);
-      slider.strokeCircle(presentation.knobX, layout.track.y, layout.knobRadius);
+      slider.strokeCircle(presentation.knobX, centerY, layout.knobRadius);
       percentLabel.setText(presentation.percentLabel);
     };
-    draw(previewSoundVolume);
+    draw(previewVolume);
 
     const hitTarget = this.add.rectangle(
       (layout.track.left + layout.track.right) / 2,
-      layout.track.y,
+      centerY,
       layout.track.right - layout.track.left + layout.knobRadius * 2,
       layout.track.hitHeight,
       0x000000,
@@ -572,22 +632,30 @@ export class MainMenuScene extends Phaser.Scene {
     const previewAtPointer = (pointer: Phaser.Input.Pointer): void => {
       if (!ownsGesture(pointer)) return;
       const logicalPointer = getLogicalPointerPosition(pointer, this.cameras.main);
-      const soundVolume = getMainMenuSoundVolumeFromPointerX(logicalPointer.x);
-      draw(soundVolume);
-      this.sound.volume = soundVolume;
+      const volume = getMainMenuAudioVolumeFromPointerX(logicalPointer.x);
+      draw(volume);
+      this.applyAudioMix(setPlayerAudioVolume(
+        persistedAudioSettings,
+        config.channel,
+        volume,
+      ));
     };
     const finishGesture = (pointer: Phaser.Input.Pointer): void => {
       if (!ownsGesture(pointer)) return;
       if (pointer.wasCanceled) {
         activePointer = null;
-        draw(persistedSoundVolume);
-        this.sound.volume = persistedSoundVolume;
+        draw(config.volume);
+        this.applyAudioMix(persistedAudioSettings);
         return;
       }
       previewAtPointer(pointer);
       activePointer = null;
-      this.sound.volume = previewSoundVolume;
-      void this.menu.setSoundVolume(previewSoundVolume).catch(() => undefined);
+      this.applyAudioMix(setPlayerAudioVolume(
+        persistedAudioSettings,
+        config.channel,
+        previewVolume,
+      ));
+      void this.menu.setAudioVolume(config.channel, previewVolume).catch(() => undefined);
     };
     const handlePointerUpOutside = (pointer: Phaser.Input.Pointer): void => finishGesture(pointer);
 
@@ -610,7 +678,7 @@ export class MainMenuScene extends Phaser.Scene {
       this.input.off('pointerupoutside', handlePointerUpOutside);
       if (activePointer === null) return;
       activePointer = null;
-      this.sound.volume = persistedSoundVolume;
+      this.applyAudioMix(persistedAudioSettings);
     });
   }
 
@@ -618,7 +686,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.renderSectionHeader(root, MAIN_MENU_SECTION_HEADERS.credits);
     const credits = getMainMenuCredits();
     credits.forEach((credit, index) => {
-      const y = 354 + index * 39;
+      const y = 348 + index * 34;
       const card = this.add.graphics();
       card.fillStyle(0x0c1a24, index % 2 === 0 ? 0.72 : 0.5);
       card.fillRoundedRect(CONTENT_LEFT_X, y - 15, CONTENT_RIGHT_X - CONTENT_LEFT_X, 30, 5);
@@ -628,7 +696,7 @@ export class MainMenuScene extends Phaser.Scene {
       root.add(this.text(CONTENT_LEFT_X + 14, y, credit.label, 9, UI_THEME.text.mutedDark).setOrigin(0, 0.5));
       root.add(this.text(CONTENT_RIGHT_X - 14, y, credit.value, 11, UI_THEME.text.onDark).setOrigin(1, 0.5));
     });
-    this.button(root, CONTENT_CENTER_X, 566, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
+    this.button(root, CONTENT_CENTER_X, 580, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
   }
 
   private applyAssetResolution(resolution: RuntimeAssetResolution): void {

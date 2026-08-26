@@ -65,22 +65,24 @@ afterEach(async () => {
   await Dexie.delete('office-tycoon-v32');
   await Dexie.delete('office-tycoon-v33');
   await Dexie.delete('office-tycoon-v34');
+  await Dexie.delete('office-tycoon-v35');
 });
 
 describe('DexieSaveRepository', () => {
-  it('starts with default settings instead of loading v34 player settings without sound volume', async () => {
-    const legacy = new Dexie('office-tycoon-v34');
+  it('starts with default settings instead of loading v35 settings with a single sound volume', async () => {
+    const legacy = new Dexie('office-tycoon-v35');
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('playerSettings').put({
       id: 'player-settings',
       settings: {
+        soundVolume: 0.42,
         tutorialCompleted: true,
         promotionTutorial: { status: 'completed' },
         financeTabTutorials: DEFAULT_PLAYER_SETTINGS.financeTabTutorials,
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadPlayerSettings()).toEqual(DEFAULT_PLAYER_SETTINGS);
   });
 
@@ -109,7 +111,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -122,7 +124,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: legacyState, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -147,7 +149,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -170,7 +172,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -199,7 +201,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -211,7 +213,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -242,7 +244,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -258,7 +260,7 @@ describe('DexieSaveRepository', () => {
       settings: { tutorialCompleted: true, promotionTutorial: { status: 'completed' } },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -272,7 +274,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: { ...current, customers: legacyCustomers }, lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -284,7 +286,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -296,7 +298,7 @@ describe('DexieSaveRepository', () => {
       savedGame: { state: createInitialGameState(), lastSavedAt: 1000 },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -311,7 +313,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -339,7 +341,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -348,7 +350,7 @@ describe('DexieSaveRepository', () => {
     legacy.version(1).stores({ slots: 'id', playerSettings: 'id' });
     await legacy.table('slots').put({ id: 'slot-1', savedGame: { state: createInitialGameState(), lastSavedAt: 1000 } });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -364,7 +366,7 @@ describe('DexieSaveRepository', () => {
       },
     });
 
-    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v35');
+    expect(SAVE_DATABASE_NAME).toBe('office-tycoon-v36');
     expect(await new DexieSaveRepository().loadSlot('slot-1')).toBeNull();
   });
 
@@ -556,14 +558,21 @@ describe('DexieSaveRepository', () => {
     expect(await repository.loadPlayerSettings()).toEqual({ ...DEFAULT_PLAYER_SETTINGS, tutorialCompleted: true, promotionTutorial: { status: 'completed' } });
   });
 
-  it('round-trips the player-wide master sound volume', async () => {
+  it('round-trips all player-wide audio channel volumes', async () => {
     const repository = new DexieSaveRepository();
 
-    await repository.savePlayerSettings({ ...DEFAULT_PLAYER_SETTINGS, soundVolume: 0.42 });
+    await repository.savePlayerSettings({
+      ...DEFAULT_PLAYER_SETTINGS,
+      masterVolume: 0.42,
+      bgmVolume: 0.52,
+      sfxVolume: 0.62,
+    });
 
     await expect(repository.loadPlayerSettings()).resolves.toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.42,
+      masterVolume: 0.42,
+      bgmVolume: 0.52,
+      sfxVolume: 0.62,
     });
   });
 
@@ -571,7 +580,12 @@ describe('DexieSaveRepository', () => {
     const repository = new DexieSaveRepository();
 
     await Promise.all([
-      repository.updatePlayerSettings((settings) => ({ ...settings, soundVolume: 0.42 })),
+      repository.updatePlayerSettings((settings) => ({
+        ...settings,
+        masterVolume: 0.42,
+        bgmVolume: 0.52,
+        sfxVolume: 0.62,
+      })),
       repository.updatePlayerSettings((settings) => ({
         ...settings,
         tutorialCompleted: true,
@@ -581,7 +595,9 @@ describe('DexieSaveRepository', () => {
 
     await expect(repository.loadPlayerSettings()).resolves.toEqual({
       ...DEFAULT_PLAYER_SETTINGS,
-      soundVolume: 0.42,
+      masterVolume: 0.42,
+      bgmVolume: 0.52,
+      sfxVolume: 0.62,
       tutorialCompleted: true,
       promotionTutorial: { status: 'completed' },
     });

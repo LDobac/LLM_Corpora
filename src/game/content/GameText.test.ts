@@ -73,7 +73,10 @@ describe('GAME_TEXT', () => {
     expect(GAME_TEXT.status.fixedCost).toBe('고정비');
     expect(GAME_TEXT.workspace.operatingSummary('12', '30', '연구 없음', '홍보 없음', 1))
       .toBe('고객 12명 · 매출 30 C/일\n연구 없음 · 홍보 없음\n대출 1건');
-    expect(GAME_TEXT.mainMenu.soundVolume).toBe('마스터 사운드');
+    expect(GAME_TEXT.mainMenu.masterVolume).toBe('마스터 볼륨');
+    expect(GAME_TEXT.mainMenu.bgmVolume).toBe('BGM 볼륨');
+    expect(GAME_TEXT.mainMenu.sfxVolume).toBe('효과음 볼륨');
+    expect('soundVolume' in GAME_TEXT.mainMenu).toBe(false);
     expect(GAME_TEXT.mainMenu.messages.soundVolumeLoadFailed).toContain('불러오지 못했습니다');
     expect(GAME_TEXT.mainMenu.messages.soundVolumeSaveFailed).toContain('이전 볼륨');
     expect('controlInputs' in GAME_TEXT.mainMenu).toBe(false);

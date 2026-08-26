@@ -127,7 +127,9 @@ export const GAME_TEXT = {
     back: '뒤로가기',
     activeSlot: '현재 사용 중',
     reloadSlot: '선택하여 다시 적재',
-    soundVolume: '마스터 사운드',
+    masterVolume: '마스터 볼륨',
+    bgmVolume: 'BGM 볼륨',
+    sfxVolume: '효과음 볼륨',
     qualityReloadNotice: '품질 변경 시 백버퍼를 전환하고 런타임 에셋을 다시 적재합니다.',
     messages: {
       soundVolumeLoadFailed: '사운드 설정을 불러오지 못했습니다. 기본 볼륨을 사용합니다.',

@@ -1,10 +1,14 @@
 import { getUiSoundDefinition, type UiSoundCue } from '../game/assets/UiSoundPackage';
+import { getCategoryPlaybackVolume } from '../game/audio/AudioMix';
 
 export type { UiSoundCue } from '../game/assets/UiSoundPackage';
 
 export interface UiSoundHost {
   readonly cache: { readonly audio: { exists(key: string): boolean } };
-  readonly sound: { play(key: string, config: { readonly volume: number }): boolean };
+  readonly sound: {
+    volume: number;
+    play(key: string, config: { readonly volume: number }): boolean;
+  };
 }
 
 const lastPlaybackByManager = new WeakMap<object, Map<UiSoundCue, number>>();
@@ -32,7 +36,9 @@ export function playUiSound(
     return false;
   }
 
-  const played = host.sound.play(definition.key, { volume: definition.volume });
+  const played = host.sound.play(definition.key, {
+    volume: getCategoryPlaybackVolume(host.sound, 'sfx', definition.volume),
+  });
   if (played) lastPlaybackByCue.set(cue, currentTimeMs);
   return played;
 }
