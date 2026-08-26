@@ -1,0 +1,492 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "facility-tile-atlas-r10-review-sheet",
+  "image": "facility-tile-atlas-r10.review-sheet.png",
+  "dimensions": [
+    1600,
+    960
+  ],
+  "frameSize": 160,
+  "cells": [
+    {
+      "visualKey": "home",
+      "frameName": "floor-a",
+      "column": 0,
+      "row": 0,
+      "x": 0,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "home",
+      "frameName": "floor-b",
+      "column": 1,
+      "row": 0,
+      "x": 160,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "home",
+      "frameName": "floor-cable",
+      "column": 2,
+      "row": 0,
+      "x": 320,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "home",
+      "frameName": "rear-wall-x",
+      "column": 3,
+      "row": 0,
+      "x": 480,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "home",
+      "frameName": "rear-wall-y",
+      "column": 4,
+      "row": 0,
+      "x": 640,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "home",
+      "frameName": "rear-window-y-left",
+      "column": 5,
+      "row": 0,
+      "x": 800,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "home",
+      "frameName": "rear-window-y-right",
+      "column": 6,
+      "row": 0,
+      "x": 960,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "floor-a",
+      "column": 0,
+      "row": 1,
+      "x": 0,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "floor-b",
+      "column": 1,
+      "row": 1,
+      "x": 160,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "floor-cable",
+      "column": 2,
+      "row": 1,
+      "x": 320,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "rear-wall-x",
+      "column": 3,
+      "row": 1,
+      "x": 480,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "rear-wall-y",
+      "column": 4,
+      "row": 1,
+      "x": 640,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "rear-window-y-left",
+      "column": 5,
+      "row": 1,
+      "x": 800,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "starter-office",
+      "frameName": "rear-window-y-right",
+      "column": 6,
+      "row": 1,
+      "x": 960,
+      "y": 160,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "floor-a",
+      "column": 0,
+      "row": 2,
+      "x": 0,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "floor-b",
+      "column": 1,
+      "row": 2,
+      "x": 160,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "floor-cable",
+      "column": 2,
+      "row": 2,
+      "x": 320,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "rear-wall-x",
+      "column": 3,
+      "row": 2,
+      "x": 480,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "rear-wall-y",
+      "column": 4,
+      "row": 2,
+      "x": 640,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "rear-window-y-left",
+      "column": 5,
+      "row": 2,
+      "x": 800,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "expansion-office",
+      "frameName": "rear-window-y-right",
+      "column": 6,
+      "row": 2,
+      "x": 960,
+      "y": 320,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "floor-a",
+      "column": 0,
+      "row": 3,
+      "x": 0,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "floor-b",
+      "column": 1,
+      "row": 3,
+      "x": 160,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "floor-cable",
+      "column": 2,
+      "row": 3,
+      "x": 320,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "rear-wall-x",
+      "column": 3,
+      "row": 3,
+      "x": 480,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "rear-wall-y",
+      "column": 4,
+      "row": 3,
+      "x": 640,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "rear-window-y-left",
+      "column": 5,
+      "row": 3,
+      "x": 800,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "data-center",
+      "frameName": "rear-window-y-right",
+      "column": 6,
+      "row": 3,
+      "x": 960,
+      "y": 480,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "floor-a",
+      "column": 0,
+      "row": 4,
+      "x": 0,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "floor-b",
+      "column": 1,
+      "row": 4,
+      "x": 160,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "floor-cable",
+      "column": 2,
+      "row": 4,
+      "x": 320,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-wall-y",
+      "column": 3,
+      "row": 4,
+      "x": 480,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-window-y-ocean-porthole-left",
+      "column": 4,
+      "row": 4,
+      "x": 640,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-window-y-ocean-porthole-right",
+      "column": 5,
+      "row": 4,
+      "x": 800,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-window-y-ocean-oval-left",
+      "column": 6,
+      "row": 4,
+      "x": 960,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-window-y-ocean-oval-right",
+      "column": 7,
+      "row": 4,
+      "x": 1120,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-window-y-ocean-observation-left",
+      "column": 8,
+      "row": 4,
+      "x": 1280,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "ocean-facility",
+      "frameName": "rear-window-y-ocean-observation-right",
+      "column": 9,
+      "row": 4,
+      "x": 1440,
+      "y": 640,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "floor-a",
+      "column": 0,
+      "row": 5,
+      "x": 0,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "floor-b",
+      "column": 1,
+      "row": 5,
+      "x": 160,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "floor-cable",
+      "column": 2,
+      "row": 5,
+      "x": 320,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-wall-y",
+      "column": 3,
+      "row": 5,
+      "x": 480,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-window-y-space-angular-left",
+      "column": 4,
+      "row": 5,
+      "x": 640,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-window-y-space-angular-right",
+      "column": 5,
+      "row": 5,
+      "x": 800,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-window-y-space-round-left",
+      "column": 6,
+      "row": 5,
+      "x": 960,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-window-y-space-round-right",
+      "column": 7,
+      "row": 5,
+      "x": 1120,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-window-y-space-panoramic-left",
+      "column": 8,
+      "row": 5,
+      "x": 1280,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    },
+    {
+      "visualKey": "space-facility",
+      "frameName": "rear-window-y-space-panoramic-right",
+      "column": 9,
+      "row": 5,
+      "x": 1440,
+      "y": 800,
+      "width": 160,
+      "height": 160
+    }
+  ]
+}

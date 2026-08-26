@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "method": "same-build-script-clean-factory-startup-full-replay",
+  "render_comparisons": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_greybox_master-4x.png": {
+      "before": "0C075CB4306C88AB4AE600456A71533306B47E8FB57F5732E815BF475CF58C77",
+      "after": "0C075CB4306C88AB4AE600456A71533306B47E8FB57F5732E815BF475CF58C77",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_greybox_1x.png": {
+      "before": "9948F25708040BB634DF5D848F26B99971D209FAE27A0B0B9CBBC08D7490FD7E",
+      "after": "9948F25708040BB634DF5D848F26B99971D209FAE27A0B0B9CBBC08D7490FD7E",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_r2_master-4x.png": {
+      "before": "9674BEF5990B494C0280A00ECD2FFC7918B63CF0C01D168422B8AE4151ED5ECD",
+      "after": "9674BEF5990B494C0280A00ECD2FFC7918B63CF0C01D168422B8AE4151ED5ECD",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_r2_1x.png": {
+      "before": "F756EDFCE6CACE92EF18336500CCE9FB6317046D2F900178CB163B9EAF5F1657",
+      "after": "F756EDFCE6CACE92EF18336500CCE9FB6317046D2F900178CB163B9EAF5F1657",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_greybox_master-4x.png": {
+      "before": "12D07A158B66BF7059512E7545C391809BBEFD23833D8F450F455D52C88F8B3A",
+      "after": "12D07A158B66BF7059512E7545C391809BBEFD23833D8F450F455D52C88F8B3A",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_greybox_1x.png": {
+      "before": "D6718AACB0B96EFAE0979398A0A48019157F46BCA9A095B08A273214FBC2DCC4",
+      "after": "D6718AACB0B96EFAE0979398A0A48019157F46BCA9A095B08A273214FBC2DCC4",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_r2_master-4x.png": {
+      "before": "7B0F8CAE3FDDEF5C6049C72DA48D7CA8119457683CC136C84CB33C4D5FA33399",
+      "after": "7B0F8CAE3FDDEF5C6049C72DA48D7CA8119457683CC136C84CB33C4D5FA33399",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_r2_1x.png": {
+      "before": "AA08C27E39302C87CA5EB3F8A0578FBCA343E55863478566FF6F35E9E20B6CDB",
+      "after": "AA08C27E39302C87CA5EB3F8A0578FBCA343E55863478566FF6F35E9E20B6CDB",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_greybox_master-4x.png": {
+      "before": "20319FDD67D23D7BB01AD3ACCA1941E44ECE66207BC385A549772DB3B071E8DE",
+      "after": "20319FDD67D23D7BB01AD3ACCA1941E44ECE66207BC385A549772DB3B071E8DE",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_greybox_1x.png": {
+      "before": "35BB775ABB39542858A968756CCAC97281050A17580B1C620D6BBB74BA3B665F",
+      "after": "35BB775ABB39542858A968756CCAC97281050A17580B1C620D6BBB74BA3B665F",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_master-4x.png": {
+      "before": "651AEA2C5C3664537DEE090CF482810CD6B61E39AD294BE6EAABEBDE046DA4A1",
+      "after": "651AEA2C5C3664537DEE090CF482810CD6B61E39AD294BE6EAABEBDE046DA4A1",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_1x.png": {
+      "before": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "after": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_greybox_master-4x.png": {
+      "before": "80B5B0F3138CA31DE6E6C35606DFF63A2BFA93E6F9A1BEB61B2F4C9DE55C933D",
+      "after": "80B5B0F3138CA31DE6E6C35606DFF63A2BFA93E6F9A1BEB61B2F4C9DE55C933D",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_greybox_1x.png": {
+      "before": "A1147757968374E59634C23BA1B292DC49A9E94D309F4166E86B384590FAC248",
+      "after": "A1147757968374E59634C23BA1B292DC49A9E94D309F4166E86B384590FAC248",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_master-4x.png": {
+      "before": "44931052B56C155669F6C491A17347F5D577898F71B75A2421E8B20BE31A683D",
+      "after": "44931052B56C155669F6C491A17347F5D577898F71B75A2421E8B20BE31A683D",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_1x.png": {
+      "before": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "after": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "byte_identical": true
+    }
+  },
+  "saved_scene_semantic_identical": true,
+  "summary": {
+    "render_byte_identical_passed": 16,
+    "render_total": 16,
+    "render_status": "pass",
+    "saved_scene_semantic_passed": true,
+    "status": "pass"
+  }
+}

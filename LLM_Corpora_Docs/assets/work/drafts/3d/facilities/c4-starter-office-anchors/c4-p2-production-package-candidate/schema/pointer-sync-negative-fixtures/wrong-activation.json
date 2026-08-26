@@ -1,0 +1,22 @@
+{
+  "schema_id": "urn:llm-corpora:facility-authority-pointer-sync:1.0.0",
+  "document_type": "detached-facility-authority-pointer-sync-acceptance",
+  "status": "accepted-pointer-sync-payload-unchanged",
+  "sync_revision": "c4p2-r01p02",
+  "payload_package_revision": "c4p2-r01p01",
+  "sync_manifest_sha256": "2521571C690002C61B3B4A0B7778855893B56C7EE59D5A59375101C7D14976CF",
+  "predecessor_acceptance_sha256": "AECFF12A64FFE1C9AC1576438E1BEE087F148ED0E2BEDD6F3D7C933FCEB821A0",
+  "canonical_authority_sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+  "correction_approval_sha256": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2",
+  "yaml_1_2_validation_sha256": "3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990",
+  "activation_result": "old-r02-active",
+  "payload_rebuild_required": false,
+  "runtime_registered": false,
+  "catalog_registered": false,
+  "renderer_implemented": false,
+  "remaining_unapproved": [
+    "src-runtime-registration",
+    "catalog-registration",
+    "segmented-renderer-implementation"
+  ]
+}

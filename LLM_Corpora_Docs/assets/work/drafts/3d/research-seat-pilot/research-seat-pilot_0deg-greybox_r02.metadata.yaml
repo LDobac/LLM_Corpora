@@ -1,0 +1,92 @@
+schema_version: 1
+asset_id: pilot/research-seat-l-desk-greybox-0deg
+category: 3d-pilot
+status: review-awaiting-user-stage-2-approval
+revision: r02
+scope: 0-degree-desk-greybox-structure-and-planar-validation-only
+generation:
+  tool: Blender 5.1.1
+  method: deterministic-python-built-mesh
+  imagegen_used: false
+  runtime_3d_dependency_added: false
+source:
+  blend:
+    path: ./research-seat-pilot_0deg-greybox_r02.blend
+    sha256: DE66B97104E19325111BD401AAB050DE00C9753EE27BDDEDA26CEF4A932911C6
+  geometry_config:
+    path: ./research_seat_pilot_geometry.py
+    sha256: E884168DE2A9317DBD86DFC2CB4F15586203E94755331B4412E0782A2E55AE9C
+  builder:
+    path: ./build_research_seat_pilot_0deg.py
+    sha256: E893648E76D0B9ABA74827823819F9E9351B0A0F84944FBA775DA2E39E29EC0B
+  saved_blend_inspector:
+    path: ./inspect_research_seat_pilot_blend.py
+    sha256: 1CB3CA91619083C57618EA33A6CC74D2839D12425D0F5A97B60C209524EC77F0
+  tests:
+    path: ./test_research_seat_pilot_geometry.py
+    sha256: AA77FD3641E01C7A8A0AE0454815806A5992DE112FABE017BAB8F3F45464FA2C
+outputs:
+  clean_render:
+    path: ./research-seat-pilot_0deg-greybox_r02.png
+    pixels: [1024, 820]
+    channels: 4
+    transparent_corners: 4
+    sha256: E5CA5F7ECD2A6EE4DBAD7BD516CDFC244EFF357EC7919D1625EB94DE2F849D01
+  footprint_review:
+    path: ../../../review/3d/research-seat-pilot/research-seat-pilot_0deg-greybox-footprint-review_r02.png
+    pixels: [1024, 820]
+    channels: 4
+    transparent_corners: 4
+    sha256: D867723C5AFDEDFDE73CC2ABD1FB4262AE91B9A91C04A3FD16138B211BAA5749
+  validation:
+    path: ./research-seat-pilot_0deg-greybox_r02.validation.json
+    status: pass
+    sha256: B9575ED128706157CDBDF89FD6A9B48848085BE6945D142E65961E0295E225D8
+camera:
+  type: orthographic-isometric-2to1
+  azimuth_degrees_from_camera_to_target: 45
+  elevation_degrees: 30
+  orthographic_scale: 5.656854249
+  actual_basis_1x_pixels:
+    column: [32.000008, -16.000003]
+    row: [-32.0, -15.999997]
+    vertical_per_world_unit: [-0.000008, -39.191837]
+geometry:
+  logical_footprint: [2, 1]
+  tabletop_planar_bounds: [0.08, 0.11, 1.94, 0.90]
+  tabletop_axis_usage_percent: { x: 93.0, y: 79.0 }
+  tabletop_count: 1
+  T_support_count: 3
+  support_layout:
+    S1: { role: left-outer-edge, contact: [0.18, 0.67], foot_axis: [0, 1] }
+    S2: { role: L-junction, contact: [1.29, 0.53], foot_axis: [1, 0], inside_corner_distance: 0.084853 }
+    S3: { role: right-return-end, contact: [1.72, 0.20], foot_axis: [1, 0] }
+  drawer:
+    count: 1
+    independent_object: true
+    bounds: [1.50, 0.27, 1.72, 0.49]
+    gap_to_S3_foot: 0.03
+    air_gap_below_tabletop: 0.20
+validation_summary:
+  unit_tests: 5-passed
+  config_checks: 17-passed
+  saved_scene_checks: 13-passed
+  baked_shadow: false
+attempt_history:
+  - revision: r01
+    status: rejected-camera-scale-only
+    geometry_changed_after_attempt: false
+    actual_basis_1x_pixels:
+      column: [39.960983, -19.980489]
+      row: [-39.960976, -19.980483]
+  - revision: r02
+    status: current-review-candidate
+    change: targeted-orthographic-scale-correction-only
+    geometry_changed_from_r01: false
+scope_boundary: >-
+  This stage-2 review candidate covers only the deterministic 0-degree desk
+  greybox, the new left/L-junction/right T-support arrangement, 2x1 planar
+  containment, drawer adjacency, and exact camera basis. It does not approve
+  the 90-degree rotation, chair, mannequin, materials, lighting style, shadow,
+  final origin, GLB export, runtime alpha packaging, catalog replacement, or
+  Phaser integration.

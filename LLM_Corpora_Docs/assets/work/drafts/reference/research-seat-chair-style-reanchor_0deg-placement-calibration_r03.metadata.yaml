@@ -1,0 +1,97 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-placement-calibration
+category: reference
+status: review
+revision: r03
+operation: deterministic-uniform-scale-grid-placement-and-depth-mask-calibration
+imagegen_used: false
+date: 2026-08-14
+immutable_inputs:
+  chair_r02: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315 }
+  approved_desk_0: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+user_approved_scope:
+  chair_design_identity: approved
+  zero_degree_direction: { status: approved, back: screen-right, seat_front: screen-upper-left, facing: [0, 1] }
+  approval_date: 2026-08-14
+rejected_history:
+  desk_composite_r02:
+    status: rejected-placement-composite-provisional-scale-origin-and-depth-order
+    direction_toward_desk_only: pass
+    natural_scale_height_origin_spacing_depth_composite: fail
+source_measurement:
+  alpha_bounds_full: [418, 245, 1002, 931]
+  alpha_bounds_pixels: [584, 686]
+  logical_base_origin_local: [292, 556]
+  alpha_lower_midpoint_local: [292, 686]
+  former_origin_error_pixels_source: [0, 130]
+  seat_center_local: [292, 300]
+  backrest_center_local: [465, 238]
+  armrest_peaks_local: [[75, 188], [302, 24]]
+  caster_contacts_local: [[78,558], [513,558], [174,682], [406,682]]
+  fifth_caster_expected_local: [357,477]
+projection:
+  tile_1x: [64, 32]
+  work_scale: 4
+  plus_x_screen_4x: [128, -64]
+  plus_y_screen_4x: [-128, -64]
+  plus_z_screen_4x: [0, -232]
+  screen_origin_4x: [430, 650]
+  grid_to_screen: screen=[origin_x+(x-y)*128,origin_y-(x+y)*64-z*232]
+  exact_chair_camera_2_to_1_proof: unavailable-imagegen-source-visual-pass-only
+candidates:
+  A: { size_4x: [193,227], center: [1.05,0.50], role: lower-old-approved-width-equivalent }
+  B: { size_4x: [204,240], center: [1.02,0.51], role: derived-recommended-review }
+  C: { size_4x: [215,253], center: [0.99,0.53], role: upper-positive-footprint-margin-limit }
+recommended_candidate_B:
+  status: review-not-approved
+  runtime_size: [51.00, 60.00]
+  base_origin_screen_4x: [495.28, 552.08]
+  caster_contacts_grid:
+      C1_visible: [0.7225, 0.7965]
+      C2_visible: [1.3161, 0.2030]
+      C3_visible: [0.5151, 0.3272]
+      C4_visible: [0.8317, 0.0106]
+      C5_expected_occluded: [1.3243, 0.6369]
+  caster_bounds: [0.5151, 0.0106, 1.3243, 0.7965]
+  footprint_margin: 0.0106
+  obstacle_clearance: { S1: 0.3731, S2: 0.2384, S3: 0.1839, drawer: 0.1876 }
+  vertical_clearance_visual_estimate: { seat_to_table_underside: 0.2845, armrest_to_table_underside: 0.1596, deterministic_3d_proof: false }
+  under_table_insertion_grid_y: 0.0600
+  screen_floor_gap_4x: 8.59
+depth_composite:
+  status: rejected-depth-mask-not-materially-applied
+  method: semantic-chair-mask-plus-approved-desk-pixel-restoration
+  chair_behind_desk: seat-front-and-far-arm-only-at-tabletop-overlap
+  desk_foreground_restored: tabletop-overlap-and-camera-near-S1
+  chair_foreground: near-back-shell-near-arm-column-and-caster-assembly
+  desk_background: S2-S3-and-drawer-may-be-occluded
+  whole-layer-stacking_used: false
+  approved_desk_pixels_modified: false
+render_integration:
+  common_final_downsample: combined-1024x820-to-256x205-lanczos-once
+  per-source-independent_sharpening: false
+  shadow_baked_into_source: false
+  optional_shadow_preview_status: separate-unapproved-preview
+outputs:
+  origin_diagnostic: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-origin-contact-diagnostic_r03.png, sha256: C9CD4138DCCB2508165C535C71F0FC22B2AF8716DCE94D8DC8B5D0F1697C9525 }
+  candidate_comparison: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-scale-placement-candidates_r03.png, sha256: 45F847AF3B7667EBB9A81165A6062DBB29ABC5E161169A47797FFCD53D0DB23D }
+  clearance_metrics: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-clearance-metrics_r03.png, sha256: BA16CC51E4B0F5F08A64FDD465E56F74FF511D4FE2B797A5DD4A9B752C9E1732 }
+  depth_mask_diagnostic: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-mask-diagnostic_r03.png, sha256: 6CA5F198DBEE50DF521B1C917894506B114C0BAC33A23F8534BC457F5A99B4CF }
+  recommended_4x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_r03.png, sha256: D26AE67B5EA51A976AD8D2CB8B396B961A9FB762B503D9EBD7FC30170E7468D6 }
+  recommended_1x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_runtime-1x_r03.png, sha256: 209C1C6DE9E2E09C4FB6B04353EA72703F239416B6EB869B020C21B614FC1F52 }
+  optional_contact_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_contact-shadow-preview_r03.png, sha256: 1A50685297DAD495CA6D1E3AEBB2460BF7EA5BF932F77C8263CBA53AB0385490 }
+output_disposition:
+  origin_diagnostic: preserved-review-history
+  candidate_comparison: preserved-review-unapproved
+  clearance_metrics: preserved-review-with-caster-contact-assumption
+  depth_mask_diagnostic: rejected-depth-mask-not-materially-applied
+  recommended_4x_no_shadow: rejected-depth-mask-not-materially-applied
+  recommended_1x_no_shadow: rejected-depth-mask-not-materially-applied
+  optional_contact_shadow: rejected-depth-mask-not-materially-applied-and-deferred-until-depth-approval
+known_limitations:
+  - fifth-caster-partially-occluded-structural-position-estimated
+  - exact-chair-camera-2-to-1-not-mathematically-proven
+  - r01-r02-entire-rigid-assembly-rotation-proof-insufficient-deferred-to-90-degree-gate
+  - vertical-clearance-is-projection-guided-not-hidden-3d-proof
+decision_boundary: placement-scale-depth-and-shadow-await-separate-user-approval
+not_approved: [canonical-chair-replacement, placement-scale, grid-center, depth-composite, common-shadow, 90-degree-view, seated-contact, sit-idle, work, final-origin, runtime-alpha]

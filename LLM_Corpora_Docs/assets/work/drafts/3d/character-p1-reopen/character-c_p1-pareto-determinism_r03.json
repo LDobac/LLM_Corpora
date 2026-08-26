@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "numeric-determinism-pass-byte-identical-not-claimed",
+  "independent_full_runs": 2,
+  "pose_candidates_per_run_per_candidate": 589,
+  "numeric_signature_run_1": "C348443BA9C030AAB599C77C67B74E1CAAE08D46331B7D69252022FDF03FEEC7",
+  "numeric_signature_run_2": "C348443BA9C030AAB599C77C67B74E1CAAE08D46331B7D69252022FDF03FEEC7",
+  "numeric_signature_identical": true,
+  "final_validation_json_sha256": "E006E19284C11C2407E70BEBD9326CA1716B2210A9B5B30656873FAED5A3EC1B",
+  "json_byte_identical": false,
+  "byte_difference_boundary": "draft Blender and PNG provenance hashes are regenerated; numeric winner/geometry/contact/collision/reach signature is the determinism authority",
+  "approval_boundary": "diagnostic-only; no source or approval authority changed"
+}

@@ -1,0 +1,73 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-90deg-material-detail
+category: reference
+status: review
+revision: r04
+operation: deterministic-projection-derived-face-culling-and-closed-ground-silhouette
+imagegen_used: false
+derived_from:
+  rejected_r03: ../../review/reference/research-seat-angular-l-desk_90deg_material-detail_r03.png
+  approved_rotation: ../../approved/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r01.png
+  user_annotation: ../../drafts/reference/research-seat-drawer-projection-annotation_user-r03.png
+  user_annotation_sha256: 486E53CF111194A2C17567B34D0186F020674CD8DE538DB0B18C658C6748D33D
+rejection_cause_r03: >-
+  r03 assigned object-to-camera [1,1,1] instead of deriving it from the actual
+  projection matrix. It rendered the opposite +x/+y faces, producing reversed
+  depth and an apparently missing or open ground finish.
+unchanged:
+  tabletop: [[0.45,1.90],[0.45,0.75],[0.16,0.75],[0.16,0.10],[0.88,0.10],[0.88,1.90]]
+  supports: { S1: [0.67,1.83], S2: [0.83,0.36], S3: [0.19,0.36] }
+  support_axes: { S1: [1,0], S2: [0,-1], S3: [0,-1] }
+  drawer_footprint: [[0.24,0.50],[0.24,0.29],[0.48,0.29],[0.48,0.50]]
+  drawer_height: 0.50
+  camera_basis: { column: [32,-16], row: [-32,-16], z_screen: [0,-58] }
+  origin_pixels: [510,700]
+  canvas_pixels: [1024,820]
+  materials-and-lighting: unchanged-from-r01
+view_axis_derivation:
+  screen_row_x: [128,-128,0]
+  screen_row_y: [-64,-64,-232]
+  camera_to_object_cross_rows: [29696,29696,-16384]
+  object_to_camera: [-29696,-29696,16384]
+  visible_test: dot-outward-normal-object-to-camera-greater-than-zero
+  nullspace_projection_checks: pass
+drawer_faces:
+  visible:
+    top: { normal: [0,0,1], finish: matte-white-top }
+    side_neg_x: { normal: [-1,0,0], finish: solid-side-no-seams }
+    closed_back_neg_y: { normal: [0,-1,0], finish: solid-closed-back-no-seams }
+  hidden:
+    access_front_pos_y: { normal: [0,1,0], drawer-seams-not-rendered: true }
+    side_pos_x: { normal: [1,0,0] }
+    bottom: { normal: [0,0,-1], face-fill-rendered: false }
+  depth_sort: average-dot-vertex-object-to-camera-ascending-back-to-front
+edge_policy:
+  draw_if: at-least-one-adjacent-face-visible
+  visible_ground_silhouette_edges: [[0,1],[1,2]]
+  hidden-only-edge-render-count: 0
+verification:
+  closed-back-seam-count: 0
+  visible-side-seam-count: 0
+  hidden-access-seam-render-count: 0
+  visible-ground-silhouette-edge-count: 2
+  drawer-reads-as-grounded-closed-cuboid: pass
+  reversed-depth-appearance: absent
+  structure-camera-material-movement: false
+  component-counts: { tabletop: 1, T_supports: 3, independent_closed_drawer: 1 }
+outputs:
+  validation: ../../review/reference/research-seat-angular-l-desk_90deg_drawer-projection-validation_r04.png
+  validation_sha256: A3133D2CE2DC6F370370312E7E8BD9934F63650C61DEE2E601B5450C6ED311A1
+  review_image: ../../review/reference/research-seat-angular-l-desk_90deg_material-detail_r04.png
+  review_sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397
+  comparison: ../../review/reference/research-seat-angular-l-desk_0deg-90deg_material-comparison_r04.png
+  comparison_sha256: 28D9726286443EABEFE4B20AD2CB73BACBD42BAF35436B0FA5B45037CC57A616
+decision_boundary: >-
+  Review only. User approval is required before 90-degree visual approval,
+  chair placement, character work, runtime alpha or final origin work.
+not_approved:
+  - user-90-degree-projection-correct-drawer-approval
+  - final-runtime-scale-and-origin
+  - chair
+  - character
+  - shadow-metadata
+  - runtime-alpha

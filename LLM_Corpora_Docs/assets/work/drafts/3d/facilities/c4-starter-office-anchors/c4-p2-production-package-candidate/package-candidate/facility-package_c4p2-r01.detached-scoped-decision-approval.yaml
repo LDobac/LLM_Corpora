@@ -1,0 +1,51 @@
+schema_version: 1
+record_type: detached-scoped-package-contract-decision-approval
+record_id: facility-package_c4p2-r01
+decision_date: '2026-08-15'
+decision_source: user
+user_response: '일단 승인하겠습니다'
+status: scoped-decisions-approved-production-blocked
+detached: true
+production_accepted: false
+approved_scope:
+  front_cutaway:
+    rule: structural-front-wall-only
+    visible_height_bu: 0.46
+    full_height_modules: [D1, N1, E1, CAP1]
+  functional_orientation:
+    modules: [D1, N1, E1, CAP1]
+    rule: same-approved-shape-rigid-four-directions
+    mirrored_geometry: false
+    door_swing_or_handed_variants_approved: false
+  segmented_occlusion:
+    order: [far-wall, interior-furniture-and-characters, front-low-wall]
+    renderer_implementation_approved: false
+  architectural_shadow:
+    enabled: false
+    baked_into_body_png: false
+    movable_object_s2_scope: separate-unapproved-scope
+  package_modularity:
+    independent_modules: [B, W1, K2, D1, N1, E1, CAP1]
+    cutaway_policy_module: F1
+    symmetric_raster_reuse: explicit-alias
+  identity_policy:
+    namespace: candidate-only
+    asset_unit: independent-module
+    stable_instance_id: topology-derived-persisted-within-layout-namespace
+    exact_stable_asset_ids: unresolved
+    gameplay_content_ids: unresolved
+unchanged_dependencies:
+  common_r2_final_material_authority: pending-unapproved
+  runtime_implementation: unapproved
+  segmented_renderer_implementation: unapproved
+  public_key_url_resolution: blocked
+  production_promotion: blocked
+junction_scope:
+  t_junction: not-required-for-current-minimum
+  cross_junction: not-required-for-current-minimum
+immutable_authorities:
+  C4-A-B: 244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10
+  C4-B-W1: 757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726
+  C4-C-K2: 1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9
+  C4-S1-L1: AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F
+  C4-P1: 9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690

@@ -1,0 +1,60 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-90deg-rotation-blockout
+category: reference
+status: rejected
+revision: r01
+operation: deterministic-clockwise-90-degree-planar-transform-from-approved-0-degree-data
+imagegen_used: false
+source:
+  material_detail: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png
+  material_detail_revision: r01
+  planar_reference: ../../approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.metadata.yaml
+transform:
+  formula: [one-minus-y, x]
+  inverse_formula: [y, one-minus-x]
+  mirror_used: false
+  source_footprint: [2,1]
+  result_footprint: [1,2]
+source_0_degree:
+  tabletop: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  supports: { S1: [0.17,0.67], S2: [1.64,0.83], S3: [1.64,0.19] }
+  support_axes: { S1: [0,1], S2: [1,0], S3: [1,0] }
+  drawer: [[1.50,0.24],[1.71,0.24],[1.71,0.48],[1.50,0.48]]
+  drawer_front_normal: [-1,0]
+result_90_degree:
+  tabletop: [[0.55,0.10],[0.55,1.25],[0.84,1.25],[0.84,1.90],[0.12,1.90],[0.12,0.10]]
+  planar_bounds: { min_x: 0.12, max_x: 0.84, min_y: 0.10, max_y: 1.90 }
+  long_axis_usage_percent: 90.0
+  short_axis_usage_percent: 72.0
+  supports: { S1: [0.33,0.17], S2: [0.17,1.64], S3: [0.81,1.64] }
+  support_axes: { S1: [-1,0], S2: [0,1], S3: [0,1] }
+  drawer: [[0.76,1.50],[0.76,1.71],[0.52,1.71],[0.52,1.50]]
+  drawer_contact: [0.64,1.605]
+  drawer_front_normal: [0,-1]
+verification:
+  inverse_transform_restores_tabletop_exactly: pass
+  inverse_transform_restores_supports_exactly: pass
+  inverse_transform_restores_drawer_exactly: pass
+  component_ids_preserved: pass
+  support_axes_rotated_mathematically: pass
+  all_planar_parts_within_1_by_2: pass
+  both_tiles_used: pass
+  structural-redesign: false
+output:
+  path: ../../review/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r01.png
+  sha256: 609F96A64BB92C614C6FCADA5C04E354E3C70519D27E475AB4F7210D438C27C6
+decision_boundary: >-
+  This is a planar rotation approval gate only. It does not approve or create a
+  90-degree visual/material render. User approval is required before rendering.
+rejection_reason: >-
+  The diagnostic projection used positive screen Y for x+y, vertically
+  inverting the approved 0-degree source panel. Coordinates and the rotation
+  transform were not approved from this sheet. Superseded by r02 screen-basis
+  correction.
+not_approved:
+  - user-90-degree-planar-rotation-approval
+  - 90-degree-visual-material-render
+  - final-runtime-scale-and-origin
+  - chair
+  - character
+  - runtime-alpha

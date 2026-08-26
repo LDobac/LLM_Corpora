@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/research-seat-chair-greybox-0deg-90deg-rigid-pair",
+  "gate": "4B",
+  "candidate": "r02",
+  "status": "pass",
+  "source_manifest": "research-seat-pilot_chair-desk_0deg-greybox_r02t01.scene-manifest.json",
+  "target_manifest": "research-seat-pilot_chair-desk_90deg-greybox_r02.scene-manifest.json",
+  "transform": {
+    "formula": [
+      "y",
+      "2-x"
+    ],
+    "matrix": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "determinant": 1,
+    "mirror_used": false,
+    "manual_screen_offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "checks": {
+    "source_0deg_scene_passes_physical_checks": true,
+    "target_90deg_scene_passes_physical_checks": true,
+    "chair_component_names_identical_25": true,
+    "chair_mesh_hashes_identical_25_of_25": true,
+    "chair_child_local_matrices_identical_25_of_25": true,
+    "chair_world_matrices_use_shared_rigid_transform": true,
+    "desk_component_names_identical_11": true,
+    "desk_mesh_hashes_identical_11_of_11": true,
+    "desk_world_matrices_use_shared_rigid_transform": true,
+    "desk_root_uses_exact_transform": true,
+    "chair_root_uses_exact_transform_times_source_root": true,
+    "desk_inverse_times_chair_relative_transform_is_preserved": true,
+    "chair_center_is_exact_rigid_result_0_510_1_040": true,
+    "no_additional_2d_manual_offset": true,
+    "all_required_3d_distances_are_preserved": true,
+    "combined_furniture_bounds_are_same_rigid_transform": true,
+    "source_combined_occupancy_passes_2x1": true,
+    "target_combined_occupancy_passes_1x2": true,
+    "source_and_target_have_no_chair_desk_collision": true,
+    "source_and_target_seats_enter_below_tabletop": true,
+    "source_and_target_backrests_rise_above_tabletop": true,
+    "camera_matrix_is_unchanged": true,
+    "camera_orthographic_scale_is_unchanged": true,
+    "camera_2to1_basis_is_unchanged": true,
+    "mirror_not_used": true,
+    "mannequin_not_present": true
+  },
+  "chair_mesh_hash_matches": {
+    "Chair_Armrest_Left_Pad": true,
+    "Chair_Armrest_Left_Post": true,
+    "Chair_Armrest_Right_Pad": true,
+    "Chair_Armrest_Right_Post": true,
+    "Chair_Backrest_OuterShell": true,
+    "Chair_Backrest_SteelBlueInset": true,
+    "Chair_BaseHub": true,
+    "Chair_Caster_1_Fork": true,
+    "Chair_Caster_1_Wheel": true,
+    "Chair_Caster_2_Fork": true,
+    "Chair_Caster_2_Wheel": true,
+    "Chair_Caster_3_Fork": true,
+    "Chair_Caster_3_Wheel": true,
+    "Chair_Caster_4_Fork": true,
+    "Chair_Caster_4_Wheel": true,
+    "Chair_Caster_5_Fork": true,
+    "Chair_Caster_5_Wheel": true,
+    "Chair_CenterColumn": true,
+    "Chair_Seat_OuterShell": true,
+    "Chair_Seat_SteelBlueInset": true,
+    "Chair_Spoke_1": true,
+    "Chair_Spoke_2": true,
+    "Chair_Spoke_3": true,
+    "Chair_Spoke_4": true,
+    "Chair_Spoke_5": true
+  },
+  "chair_local_matrix_matches": {
+    "Chair_Armrest_Left_Pad": true,
+    "Chair_Armrest_Left_Post": true,
+    "Chair_Armrest_Right_Pad": true,
+    "Chair_Armrest_Right_Post": true,
+    "Chair_Backrest_OuterShell": true,
+    "Chair_Backrest_SteelBlueInset": true,
+    "Chair_BaseHub": true,
+    "Chair_Caster_1_Fork": true,
+    "Chair_Caster_1_Wheel": true,
+    "Chair_Caster_2_Fork": true,
+    "Chair_Caster_2_Wheel": true,
+    "Chair_Caster_3_Fork": true,
+    "Chair_Caster_3_Wheel": true,
+    "Chair_Caster_4_Fork": true,
+    "Chair_Caster_4_Wheel": true,
+    "Chair_Caster_5_Fork": true,
+    "Chair_Caster_5_Wheel": true,
+    "Chair_CenterColumn": true,
+    "Chair_Seat_OuterShell": true,
+    "Chair_Seat_SteelBlueInset": true,
+    "Chair_Spoke_1": true,
+    "Chair_Spoke_2": true,
+    "Chair_Spoke_3": true,
+    "Chair_Spoke_4": true,
+    "Chair_Spoke_5": true
+  },
+  "chair_world_transform_matches": {
+    "Chair_Armrest_Left_Pad": true,
+    "Chair_Armrest_Left_Post": true,
+    "Chair_Armrest_Right_Pad": true,
+    "Chair_Armrest_Right_Post": true,
+    "Chair_Backrest_OuterShell": true,
+    "Chair_Backrest_SteelBlueInset": true,
+    "Chair_BaseHub": true,
+    "Chair_Caster_1_Fork": true,
+    "Chair_Caster_1_Wheel": true,
+    "Chair_Caster_2_Fork": true,
+    "Chair_Caster_2_Wheel": true,
+    "Chair_Caster_3_Fork": true,
+    "Chair_Caster_3_Wheel": true,
+    "Chair_Caster_4_Fork": true,
+    "Chair_Caster_4_Wheel": true,
+    "Chair_Caster_5_Fork": true,
+    "Chair_Caster_5_Wheel": true,
+    "Chair_CenterColumn": true,
+    "Chair_Seat_OuterShell": true,
+    "Chair_Seat_SteelBlueInset": true,
+    "Chair_Spoke_1": true,
+    "Chair_Spoke_2": true,
+    "Chair_Spoke_3": true,
+    "Chair_Spoke_4": true,
+    "Chair_Spoke_5": true
+  },
+  "desk_mesh_hash_matches": {
+    "D1_Independent_Drawer": true,
+    "S1_T_Column": true,
+    "S1_T_Foot": true,
+    "S1_T_Mount": true,
+    "S2_T_Column": true,
+    "S2_T_Foot": true,
+    "S2_T_Mount": true,
+    "S3_T_Column": true,
+    "S3_T_Foot": true,
+    "S3_T_Mount": true,
+    "Tabletop_L_Short_Return_Convex_Front": true
+  },
+  "desk_world_transform_matches": {
+    "D1_Independent_Drawer": true,
+    "S1_T_Column": true,
+    "S1_T_Foot": true,
+    "S1_T_Mount": true,
+    "S2_T_Column": true,
+    "S2_T_Foot": true,
+    "S2_T_Mount": true,
+    "S3_T_Column": true,
+    "S3_T_Foot": true,
+    "S3_T_Mount": true,
+    "Tabletop_L_Short_Return_Convex_Front": true
+  },
+  "relative_transforms": {
+    "source_desk_inverse_times_chair": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.959999979
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.50999999
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "target_desk_inverse_times_chair": [
+      [
+        1.0000000000000056,
+        0.0,
+        0.0,
+        0.9600000762499993
+      ],
+      [
+        0.0,
+        1.0000000000000056,
+        0.0,
+        0.5099999179999971
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "preserved_3d_distance_deltas": {
+    "chair_center_to_workpoint_distance_3d": -2.8e-08,
+    "chair_center_to_workpoint_distance_planar": -1.31e-07,
+    "seat_to_tabletop_minimum_surface_distance": 0.0,
+    "backrest_to_tabletop_minimum_surface_distance": -9.6e-08,
+    "seat_clearance_below_tabletop": 0.0,
+    "armrest_clearance_below_tabletop": 0.0,
+    "backrest_height_above_tabletop": 0.0
+  },
+  "combined_occupancy": {
+    "source_0deg_2x1_bounds": [
+      0.079999998,
+      0.109999999,
+      -1e-09,
+      1.940000057,
+      0.899999976,
+      1.430000067
+    ],
+    "target_90deg_1x2_expected_planar_bounds": [
+      0.109999999,
+      0.059999943,
+      0.899999976,
+      1.920000002
+    ],
+    "target_90deg_1x2_actual_bounds": [
+      0.110000111,
+      0.059999958,
+      -1e-09,
+      0.900000095,
+      1.920000076,
+      1.430000067
+    ]
+  },
+  "observational_screen_occlusion_not_acceptance": {
+    "acceptance_role": "observational-only-not-used-by-status",
+    "source_0deg": {
+      "backrest_tabletop_projected_overlap_normalized_area": 0.009728834001,
+      "seat_tabletop_projected_overlap_normalized_area": 0.006155528671,
+      "backrest_shared_projection_first_hits": {
+        "armrest": 6,
+        "backrest": 524,
+        "miss": 99,
+        "drawer": 22,
+        "seat": 2,
+        "tabletop": 308
+      },
+      "seat_shared_projection_first_hits": {
+        "miss": 61,
+        "seat": 86,
+        "armrest": 81,
+        "backrest": 488,
+        "tabletop": 245
+      }
+    },
+    "target_90deg": {
+      "backrest_tabletop_projected_overlap_normalized_area": 0.011384685702,
+      "seat_tabletop_projected_overlap_normalized_area": 0.009610185868,
+      "backrest_shared_projection_first_hits": {
+        "miss": 236,
+        "desk_support": 189,
+        "seat": 20,
+        "backrest": 283,
+        "tabletop": 233
+      },
+      "seat_shared_projection_first_hits": {
+        "miss": 149,
+        "desk_support": 170,
+        "seat": 69,
+        "backrest": 332,
+        "armrest": 14,
+        "tabletop": 227
+      }
+    },
+    "normalized_area_deltas": {
+      "backrest_tabletop": 0.001655851701,
+      "seat_tabletop": 0.003454657197
+    }
+  },
+  "scope_boundary": {
+    "mannequin": "not included; gate 4C remains unapproved",
+    "production_materials": "not included",
+    "final_origin": "not approved",
+    "runtime_png": "not generated",
+    "pipeline_document_sync": "deferred until gate 4B user approval"
+  }
+}

@@ -1,0 +1,58 @@
+schema_version: 1
+asset_id: reference/character-seated-pose
+category: reference
+status: review
+revision: r01
+derived_from_metadata: ./character-direction-pose-anchor_r01.metadata.yaml
+generation_method: Codex-built-in-ImageGen
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/character-direction-pose-anchor.md
+references:
+  - { asset_id: anchor/character, revision: c-r01, role: identity-preserve edit target and C form invariant }
+  - { asset_id: anchor/projection, revision: r03, role: orthographic 2:1 isometric direction system }
+  - { asset_id: anchor/scale, revision: r01, role: 80px relative scale intent }
+raw_image_path: ./character-pose-anchor_r01.png
+alpha_image_path: ./character-pose-anchor_r01_alpha.png
+review_image_path: ../../review/reference/character-seated-pose-anchor_r01_review.png
+readability_preview_image_path: ../../review/reference/character-direction-pose-anchor_r02_calibration.png
+poses: [sit-idle, work]
+facing: right
+direction_naming: character-facing-direction
+readability_preview:
+  label: 80px-readability-preview
+  not_a_final_pose_height_or_runtime_canvas: true
+  intended_actual_pose_scale: same-source-to-runtime-scale-as-standing-character
+  review_scope: face-hand-jacket-and-foot-legibility-only
+recalibration_after_furniture_approval:
+  required_checks:
+    - seat-height
+    - hip-to-seat-contact
+    - foot-position
+    - elbow-angle
+    - hand-to-keyboard-reach
+    - monitor-eye-height
+    - furniture-orientation-0
+    - furniture-orientation-90
+postprocessing:
+  original_images_modified: false
+  alpha_validation: { corners_alpha: [0, 0, 0, 0] }
+  chroma_key_removal: { auto_key_border: true, soft_matte: true, despill: true }
+hashes:
+  raw: E1544415A390AC973C28B5C17EF76856A50719C88287F8ACDFA3B89D307D1D7A
+  alpha: 4A05EEA2CDD9A8247DEA76251AA896BB28D8A1B5A569A31A42C49E729AD3A22C
+  review: D320DC480A7C379FAE5359D82E56C44A9057F04FBC3C90689BBE69DB985B3AFB
+  readability_preview: 2D8A94DDA0753F54B4D0AAC5BCFC9E05C343F3EE3885B0B7328EB9B73FE84476
+review:
+  visual: pending-user-seated-pose-approval
+  technical: readability-preview-only
+unresolved:
+  - furniture-form-anchor
+  - furniture-orientation-0-and-90
+  - sit-idle-0-and-90-variants
+  - work-0-and-90-variants
+  - seated-contact-and-hand-reach-recalibration
+  - user-seated-pose-approval
+known_limitations:
+  - Support block and work wire guide are not furniture anchors and may not be approved as furniture.
+  - Work guide appears as a large wireframe box, so only approximate hand reach is reviewable.
+  - Actual seated scale and runtime canvas require approved furniture and the same source-to-runtime scale as standing sprites.

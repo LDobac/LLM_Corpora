@@ -1,0 +1,58 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-depth-composite
+category: reference
+status: review
+revision: r05
+operation: backrest-height-aware-pairwise-raster-occlusion-correction
+imagegen_used: false
+review_disposition:
+  status: rejected-incomplete-backrest-semantic-mask-and-physical-footprint-unverified
+  date: 2026-08-14
+  cause:
+    - r04-derived-component-partition-misclassified-visible-backrest-frame-pixels-as-far-armrest-or-seat-front
+    - only-853px-of-incomplete-back-shell-mask-was-restored
+    - backrest-planar-footprint-vs-tabletop-was-not-diagnosed
+  superseded_for_diagnosis_by: r06
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315, user_approved_scope: [design-identity, zero-degree-direction] }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  chair_size_4x: [204, 240]
+  grid_center: [1.02, 0.51]
+  direction: { back: screen-right, seat_front: screen-upper-left, facing: [0, 1] }
+  shadow: none
+r04_disposition:
+  status: rejected-backrest-height-occlusion-error
+  preserved_path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r04.png
+  cause: back-shell-inset-was-clipped-by-tabletop-without-physical-height-separation
+correction:
+  changed_relation_only: back-shell-inset-vs-tabletop
+  backrest_physical_rule: taller-than-desk-and-foreground-over-tabletop
+  backrest_tabletop_overlap_pixels: 853
+  r04_incorrectly_hidden_backrest_pixels: 853
+  r05_admitted_backrest_overlap_pixels: 853
+  overlap_screen_y_range_inclusive: [383, 404]
+  preserved_tabletop_occlusion_pixels:
+    seat_front: 1107
+    far_armrest: 1881
+    near_armrest: 1317
+  source_pixels_modified: false
+  chair_moved_or_scaled: false
+  synthetic_surface_pixels: false
+  final_downsample: one-Lanczos-pass-after-completed-4x-composite
+validation:
+  backrest_overlap_admission_exact: true
+  backrest_tabletop_hidden_pixels: 0
+  r04_to_r05_changed_RGB_pixels: 853
+  r04_to_r05_changed_bbox: (543, 383, 597, 405)
+  visible_backrest_not_crumpled_under_tabletop: visual-pass-review-only
+outputs:
+  final_4x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r05.png, sha256: 7ED04B53952116B97774DE3EE5C5E2FC462C224DB8FE73FAC6A209A0C1ABFAB7 }
+  final_1x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_runtime-1x_r05.png, sha256: AD26A00DEF252380937EB7A04CFBFC7B0DFEE4A94AE82D78AF0FEAC2F56BDDD3 }
+  height_diagnostic: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-backrest-height-diagnostic_r05.png, sha256: 738D968DB98D53567FFEE250A583D4CBD993A41B81F4FDB453E82A9F020F9763 }
+  r04_r05_comparison: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-r04-r05-comparison_r05.png, sha256: 171C531BFF9F938CD4AF5E45A7E0DBB65BDA255B0494E92564FA9128D357E98D }
+known_limitations:
+  - flattened-ImageGen-chair-provides-no-deterministic-3d-height-or-hidden-surfaces
+  - backrest-height-rule-is-user-confirmed-semantic-occlusion-not-3d-camera-proof
+  - exact-chair-camera-2to1-remains-visual-only
+decision_boundary: rejected-review-history-not-an-approval-or-production-input
+not_approved: [scale-204x240, center-1.02-0.51, depth-composite-r05, shadow, canonical-chair-replacement, 90-degree, character, seated-contact, work, final-origin, runtime-alpha]

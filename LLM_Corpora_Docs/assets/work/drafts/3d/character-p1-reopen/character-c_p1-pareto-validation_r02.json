@@ -1,0 +1,2173 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-p1-reopen-pareto-r02",
+  "status": "technical-fail-unapproved",
+  "authority_boundary": {
+    "current_P1": "historical/current regression authority preserved",
+    "candidates": "draft-unapproved; not replacement authority",
+    "r04_r05": "only authoritative diagnostic inputs",
+    "r03": "forbidden-not-reused"
+  },
+  "fixed_inputs": {
+    "furniture_4B_4C": true,
+    "C0_2x2": true,
+    "R2": true,
+    "catalog_runtime": true,
+    "no_stretch_unit_scale": true
+  },
+  "baseline": {
+    "torso_size_BU": [
+      0.72,
+      0.4,
+      0.6
+    ],
+    "pelvis_size_BU": [
+      0.52,
+      0.34,
+      0.25
+    ],
+    "thigh_radius_BU": 0.14,
+    "thigh_length_BU": 0.380295932,
+    "shin_length_BU": 0.300041646,
+    "chain_total_BU": 0.680337578,
+    "standing_hip_z_BU": 0.82,
+    "r05_blockers": {
+      "foot_floor_residual_BU": 0.144607454942,
+      "chair_object_pairs": 5,
+      "chair_triangle_pairs": 246
+    }
+  },
+  "standing_four_direction_regression": {
+    "A-chain": {
+      "structure": {
+        "thigh_length_BU": 0.3552,
+        "shin_length_BU": 0.3848,
+        "chain_total_BU": 0.74,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.698789131284
+      },
+      "renders": {
+        "front": {
+          "path": "character-c_p1-A-chain_stand-front_r02.png",
+          "sha256": "0CB3850E887F4964C8F2E9BB831B32122C25F541AE20314B1C95E4AD7E55C86E",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 220,
+            "max_x": 586,
+            "max_y": 585,
+            "width": 146,
+            "height": 366
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 0
+        },
+        "right": {
+          "path": "character-c_p1-A-chain_stand-right_r02.png",
+          "sha256": "A98D8184B6FB63685DFE50BE1DF8E5827423D13C4F8158904C10ABD1DE419DC3",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 234,
+            "max_x": 586,
+            "max_y": 580,
+            "width": 146,
+            "height": 347
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 90
+        },
+        "back": {
+          "path": "character-c_p1-A-chain_stand-back_r02.png",
+          "sha256": "B11DB32190D7486A32734A136AA9EC6AFA486DC580A3270E8740EBB24594DC95",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 234,
+            "max_x": 582,
+            "max_y": 581,
+            "width": 146,
+            "height": 348
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 180
+        },
+        "left": {
+          "path": "character-c_p1-A-chain_stand-left_r02.png",
+          "sha256": "D2519CC0976220C37F77D601EFD5B9493AA435A40AD7AD2A12B77E885B095DFD",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 220,
+            "max_x": 582,
+            "max_y": 585,
+            "width": 146,
+            "height": 366
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 270
+        }
+      },
+      "blend": "character-c_p1-A-chain_draft-unapproved_r02.blend",
+      "blend_sha256": "857B29CB8CA75D4023211A1C075F8A2BC9C1B98C03445416695884E5599351BC",
+      "mesh_signature": {
+        "vertex_count": 5742,
+        "polygon_count": 6180,
+        "material_slots": [
+          "Structure_Skin_Grey",
+          "Structure_Hair_Grey",
+          "Structure_Jacket_Grey",
+          "Structure_Trouser_Grey",
+          "Structure_Shoe_Grey"
+        ],
+        "vertex_groups": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "pelvis",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "sha256": "1A311304CA11E9E8E8D831ECD3E1EA9B90CAEA5802131A1DFDF524D67ED0C5E6"
+      },
+      "rig_signature": {
+        "bone_count": 17,
+        "bone_names": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "neck",
+          "pelvis",
+          "root",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "rest_sha256": "642F5AA6FC53C1B40DF85E688F270302B2D527F3197ECDE8CBC8F3C3126247BF",
+        "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D"
+      }
+    },
+    "B-balanced": {
+      "structure": {
+        "thigh_length_BU": 0.3456,
+        "shin_length_BU": 0.3744,
+        "chain_total_BU": 0.72,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.663367356749
+      },
+      "renders": {
+        "front": {
+          "path": "character-c_p1-B-balanced_stand-front_r02.png",
+          "sha256": "99F008CB220C28967F229F7A063219D0728B4FC3605D8CE61601E70ADC85C80A",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 222,
+            "max_x": 586,
+            "max_y": 585,
+            "width": 146,
+            "height": 364
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 0
+        },
+        "right": {
+          "path": "character-c_p1-B-balanced_stand-right_r02.png",
+          "sha256": "CCB6BF48DECBC9A64DAFBCFD1DF7E69692D86B13586FF627F684C7161911130F",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 236,
+            "max_x": 586,
+            "max_y": 580,
+            "width": 146,
+            "height": 345
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 90
+        },
+        "back": {
+          "path": "character-c_p1-B-balanced_stand-back_r02.png",
+          "sha256": "CEB586F31C26EC31ACA41329EFFC5460E2414DE8D4188F512DECCFA179386CEA",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 236,
+            "max_x": 582,
+            "max_y": 581,
+            "width": 146,
+            "height": 346
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 180
+        },
+        "left": {
+          "path": "character-c_p1-B-balanced_stand-left_r02.png",
+          "sha256": "D28A5964AA6942C90DD744A68CE97A00E4F0384DB949D351A7C4CF5B6BBB3A76",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 222,
+            "max_x": 582,
+            "max_y": 585,
+            "width": 146,
+            "height": 364
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 270
+        }
+      },
+      "blend": "character-c_p1-B-balanced_draft-unapproved_r02.blend",
+      "blend_sha256": "72276F9FBE4CFC97E8E0986A64353694D6B70C0FB34EA9B5B022EDD75BB5D60A",
+      "mesh_signature": {
+        "vertex_count": 5742,
+        "polygon_count": 6180,
+        "material_slots": [
+          "Structure_Skin_Grey",
+          "Structure_Hair_Grey",
+          "Structure_Jacket_Grey",
+          "Structure_Trouser_Grey",
+          "Structure_Shoe_Grey"
+        ],
+        "vertex_groups": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "pelvis",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "sha256": "755418C725DF9AE9D73F3C2C896C45BA45EA402EF595662BFEACAB3EDC05DC72"
+      },
+      "rig_signature": {
+        "bone_count": 17,
+        "bone_names": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "neck",
+          "pelvis",
+          "root",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "rest_sha256": "BCE7CB37ED94393C7B699A392A4CF20AB0C32480A4517ECA8BF892BDD078784A",
+        "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D"
+      }
+    },
+    "C-clearance": {
+      "structure": {
+        "thigh_length_BU": 0.343,
+        "shin_length_BU": 0.357,
+        "chain_total_BU": 0.7,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.633881889629
+      },
+      "renders": {
+        "front": {
+          "path": "character-c_p1-C-clearance_stand-front_r02.png",
+          "sha256": "397F16327DC5409EEA2635FFF22D1E57ACEB4ABC51B5C9357759D46564766C64",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 225,
+            "max_x": 586,
+            "max_y": 585,
+            "width": 146,
+            "height": 361
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 0
+        },
+        "right": {
+          "path": "character-c_p1-C-clearance_stand-right_r02.png",
+          "sha256": "EB78EA18CAF32859599B8E8F2D85AB936F62A2366450C3FC75FA9681F90320DF",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 238,
+            "max_x": 586,
+            "max_y": 580,
+            "width": 146,
+            "height": 343
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 90
+        },
+        "back": {
+          "path": "character-c_p1-C-clearance_stand-back_r02.png",
+          "sha256": "01D6E54D5833AF53E60207644ADAAC8A261DE145D643D5438A13ADB413B11BF2",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 238,
+            "max_x": 582,
+            "max_y": 581,
+            "width": 146,
+            "height": 344
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 180
+        },
+        "left": {
+          "path": "character-c_p1-C-clearance_stand-left_r02.png",
+          "sha256": "709C48E3639813514663F8CEBCFC03AACC49BA7C916C3125CD01B6EE76586369",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 224,
+            "max_x": 582,
+            "max_y": 585,
+            "width": 146,
+            "height": 362
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 270
+        }
+      },
+      "blend": "character-c_p1-C-clearance_draft-unapproved_r02.blend",
+      "blend_sha256": "E9C6056429907159854A742228C859A73AEE66348191DEE32B807B1F7E0D3349",
+      "mesh_signature": {
+        "vertex_count": 5742,
+        "polygon_count": 6180,
+        "material_slots": [
+          "Structure_Skin_Grey",
+          "Structure_Hair_Grey",
+          "Structure_Jacket_Grey",
+          "Structure_Trouser_Grey",
+          "Structure_Shoe_Grey"
+        ],
+        "vertex_groups": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "pelvis",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "sha256": "79D2EA1F8527D623A97F8EEA1F24B3D4ACF07B01F4DE79F7976C7E8D04A962F8"
+      },
+      "rig_signature": {
+        "bone_count": 17,
+        "bone_names": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "neck",
+          "pelvis",
+          "root",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "rest_sha256": "261066D681EAAB36AD115E6DF1AC94081DBED3EE30DF7F6235526A689A7E3923",
+        "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D"
+      }
+    }
+  },
+  "candidates": {
+    "A-chain": {
+      "config": {
+        "id": "A-chain",
+        "label": "moderate lowered seated hip",
+        "hip_z_delta": 0.0,
+        "standing_hip_z_BU": 0.82,
+        "pelvis_envelope_z_shift_BU": 0.15,
+        "foot_forward_BU": 0.15,
+        "chain_total_BU": 0.74,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.6,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8,
+        "shin_cross": 0.85,
+        "foot_xyz": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "structure": {
+        "thigh_length_BU": 0.3552,
+        "shin_length_BU": 0.3848,
+        "chain_total_BU": 0.74,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.698789131284
+      },
+      "deltas_from_current_P1": {
+        "standing_hip_z_BU": 0.0,
+        "pelvis_envelope_z_shift_BU": 0.15,
+        "seated_hip_family_delta_BU": 0.0,
+        "foot_forward_seated_BU": 0.15,
+        "chain_total_BU": 0.059662422,
+        "thigh_length_BU": -0.025095932,
+        "shin_length_BU": 0.084758354,
+        "pelvis_size_BU": [
+          0.312,
+          0.2924,
+          0.25
+        ],
+        "pelvis_size_delta_BU": [
+          -0.208,
+          -0.0476,
+          0.0
+        ],
+        "torso_size_BU": [
+          0.6048,
+          0.376,
+          0.6
+        ],
+        "torso_size_delta_BU": [
+          -0.1152,
+          -0.024,
+          0.0
+        ],
+        "thigh_radius_BU": 0.112,
+        "thigh_radius_delta_BU": -0.028,
+        "shin_radius_BU": 0.10625,
+        "shin_radius_delta_BU": -0.01875,
+        "foot_size_BU": [
+          0.204,
+          0.323,
+          0.119
+        ],
+        "foot_size_delta_BU": [
+          -0.036,
+          -0.057,
+          -0.021
+        ]
+      },
+      "search": {
+        "root_X_BU_values": [
+          -0.15,
+          -0.14,
+          -0.13,
+          -0.12,
+          -0.11,
+          -0.1,
+          -0.09,
+          -0.08,
+          -0.07,
+          -0.06,
+          -0.05,
+          -0.04,
+          -0.03,
+          -0.02,
+          -0.01,
+          0.0,
+          0.01,
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06,
+          0.07,
+          0.08,
+          0.09,
+          0.1,
+          0.11,
+          0.12,
+          0.13,
+          0.14,
+          0.15
+        ],
+        "pelvis_yaw_deg_values": [
+          -45,
+          -40,
+          -35,
+          -30,
+          -25,
+          -20,
+          -15,
+          -10,
+          -5,
+          0,
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ],
+        "pose_candidates": 589,
+        "coarse_mode": false
+      },
+      "winner": {
+        "root_X_BU": 0.0,
+        "pelvis_yaw_deg": -10
+      },
+      "winner_moment_vs_fresh": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "091F68C91EDA2C09221BE861C46CF4B8BD965F3D0DCF688A93AF80DE8C121026",
+        "hash_b": "091F68C91EDA2C09221BE861C46CF4B8BD965F3D0DCF688A93AF80DE8C121026",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_0deg": {
+        "object_pair_count": 12,
+        "triangle_pair_count": 927,
+        "pair_set": [
+          "pelvis|Chair_Backrest_OuterShell",
+          "shin.L|Chair_BaseHub",
+          "shin.L|Chair_CenterColumn",
+          "shin.L|Chair_Spoke_1",
+          "spine|Chair_Armrest_Left_Pad",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.L|Chair_Armrest_Right_Post",
+          "thigh.L|Chair_CenterColumn",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.L|Chair_Seat_SteelBlueInset",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 20
+          },
+          {
+            "pair": "shin.L|Chair_BaseHub",
+            "triangle_pairs": 50
+          },
+          {
+            "pair": "shin.L|Chair_CenterColumn",
+            "triangle_pairs": 32
+          },
+          {
+            "pair": "shin.L|Chair_Spoke_1",
+            "triangle_pairs": 126
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 85
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 89
+          },
+          {
+            "pair": "thigh.L|Chair_Armrest_Right_Post",
+            "triangle_pairs": 51
+          },
+          {
+            "pair": "thigh.L|Chair_CenterColumn",
+            "triangle_pairs": 44
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 118
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 102
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 116
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 94
+          }
+        ]
+      },
+      "chair_collision_exact_rigid_90deg": {
+        "object_pair_count": 12,
+        "triangle_pair_count": 927,
+        "pair_set": [
+          "pelvis|Chair_Backrest_OuterShell",
+          "shin.L|Chair_BaseHub",
+          "shin.L|Chair_CenterColumn",
+          "shin.L|Chair_Spoke_1",
+          "spine|Chair_Armrest_Left_Pad",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.L|Chair_Armrest_Right_Post",
+          "thigh.L|Chair_CenterColumn",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.L|Chair_Seat_SteelBlueInset",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 20
+          },
+          {
+            "pair": "shin.L|Chair_BaseHub",
+            "triangle_pairs": 50
+          },
+          {
+            "pair": "shin.L|Chair_CenterColumn",
+            "triangle_pairs": 32
+          },
+          {
+            "pair": "shin.L|Chair_Spoke_1",
+            "triangle_pairs": 126
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 85
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 89
+          },
+          {
+            "pair": "thigh.L|Chair_Armrest_Right_Post",
+            "triangle_pairs": 51
+          },
+          {
+            "pair": "thigh.L|Chair_CenterColumn",
+            "triangle_pairs": 44
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 118
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 102
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 116
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 94
+          }
+        ]
+      },
+      "strict_contacts": {
+        "pelvis_seat_gap_BU": -1.9073e-08,
+        "back_backrest_gap_BU": -3.338e-09,
+        "left_foot_floor_gap_BU": 0.0,
+        "right_foot_floor_gap_BU": 0.0
+      },
+      "leg_targets": {
+        "L": {
+          "hip": [
+            1.128285527229,
+            0.856403887272,
+            0.847500026226
+          ],
+          "knee": [
+            1.128285527229,
+            1.004827737808,
+            0.524796783924
+          ],
+          "ankle": [
+            1.128285527229,
+            1.006403923035,
+            0.140000000596
+          ],
+          "segment_scales": [
+            0.999999963092,
+            1.000000036358,
+            0.999999906285
+          ]
+        },
+        "R": {
+          "hip": [
+            0.793450891972,
+            0.91544431448,
+            0.847500026226
+          ],
+          "knee": [
+            0.793450891972,
+            1.063868165016,
+            0.524796783924
+          ],
+          "ankle": [
+            0.793450891972,
+            1.065444350243,
+            0.140000000596
+          ],
+          "segment_scales": [
+            0.999999963092,
+            1.000000036358,
+            0.999999906285
+          ]
+        }
+      },
+      "unit_scale": {
+        "pass": true,
+        "tolerance": 1e-05,
+        "bones": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            0.999999940395,
+            1.0,
+            0.999999940395
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "neck": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            0.999999940395,
+            1.0,
+            0.999999821186
+          ],
+          "foot.L": [
+            1.0,
+            0.999999821186,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            0.999999940395,
+            1.0,
+            0.999999821186
+          ],
+          "foot.R": [
+            1.0,
+            0.999999761581,
+            1.0
+          ]
+        }
+      },
+      "hands_reach": {
+        "workpoint": [
+          0.990000009537,
+          1.110000014305,
+          1.200000047684
+        ],
+        "margins_BU": {
+          "L": 0.169543586354,
+          "R": 0.173168824307
+        },
+        "candidates": 14773,
+        "pass": true
+      },
+      "exact_rigid_invariance": {
+        "pass": true
+      },
+      "simultaneous_pass": false,
+      "render_0deg": "character-c_p1-A-chain_seated-c0-0deg_r02.png",
+      "fresh_vs_serialized_reload": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "091F68C91EDA2C09221BE861C46CF4B8BD965F3D0DCF688A93AF80DE8C121026",
+        "hash_b": "091F68C91EDA2C09221BE861C46CF4B8BD965F3D0DCF688A93AF80DE8C121026",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_canonical_90deg": {
+        "object_pair_count": 12,
+        "triangle_pair_count": 927,
+        "pair_set": [
+          "pelvis|Chair_Backrest_OuterShell",
+          "shin.L|Chair_BaseHub",
+          "shin.L|Chair_CenterColumn",
+          "shin.L|Chair_Spoke_1",
+          "spine|Chair_Armrest_Left_Pad",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.L|Chair_Armrest_Right_Post",
+          "thigh.L|Chair_CenterColumn",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.L|Chair_Seat_SteelBlueInset",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 20
+          },
+          {
+            "pair": "shin.L|Chair_BaseHub",
+            "triangle_pairs": 50
+          },
+          {
+            "pair": "shin.L|Chair_CenterColumn",
+            "triangle_pairs": 32
+          },
+          {
+            "pair": "shin.L|Chair_Spoke_1",
+            "triangle_pairs": 126
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 85
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 89
+          },
+          {
+            "pair": "thigh.L|Chair_Armrest_Right_Post",
+            "triangle_pairs": 51
+          },
+          {
+            "pair": "thigh.L|Chair_CenterColumn",
+            "triangle_pairs": 44
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 118
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 102
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 116
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 94
+          }
+        ]
+      },
+      "canonical_90_invariance_pass": true,
+      "render_90deg": "character-c_p1-A-chain_seated-c0-90deg_r02.png"
+    },
+    "B-balanced": {
+      "config": {
+        "id": "B-balanced",
+        "label": "balanced lowered seated hip",
+        "hip_z_delta": 0.0,
+        "standing_hip_z_BU": 0.82,
+        "pelvis_envelope_z_shift_BU": 0.2,
+        "foot_forward_BU": 0.2,
+        "chain_total_BU": 0.72,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.6,
+          0.84
+        ],
+        "torso_xy": [
+          0.82,
+          0.92
+        ],
+        "thigh_cross": 0.75,
+        "shin_cross": 0.75,
+        "foot_xyz": [
+          0.75,
+          0.8,
+          0.75
+        ]
+      },
+      "structure": {
+        "thigh_length_BU": 0.3456,
+        "shin_length_BU": 0.3744,
+        "chain_total_BU": 0.72,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.663367356749
+      },
+      "deltas_from_current_P1": {
+        "standing_hip_z_BU": 0.0,
+        "pelvis_envelope_z_shift_BU": 0.2,
+        "seated_hip_family_delta_BU": 0.0,
+        "foot_forward_seated_BU": 0.2,
+        "chain_total_BU": 0.039662422,
+        "thigh_length_BU": -0.034695932,
+        "shin_length_BU": 0.074358354,
+        "pelvis_size_BU": [
+          0.312,
+          0.2856,
+          0.25
+        ],
+        "pelvis_size_delta_BU": [
+          -0.208,
+          -0.0544,
+          0.0
+        ],
+        "torso_size_BU": [
+          0.5904,
+          0.368,
+          0.6
+        ],
+        "torso_size_delta_BU": [
+          -0.1296,
+          -0.032,
+          0.0
+        ],
+        "thigh_radius_BU": 0.105,
+        "thigh_radius_delta_BU": -0.035,
+        "shin_radius_BU": 0.09375,
+        "shin_radius_delta_BU": -0.03125,
+        "foot_size_BU": [
+          0.18,
+          0.304,
+          0.105
+        ],
+        "foot_size_delta_BU": [
+          -0.06,
+          -0.076,
+          -0.035
+        ]
+      },
+      "search": {
+        "root_X_BU_values": [
+          -0.15,
+          -0.14,
+          -0.13,
+          -0.12,
+          -0.11,
+          -0.1,
+          -0.09,
+          -0.08,
+          -0.07,
+          -0.06,
+          -0.05,
+          -0.04,
+          -0.03,
+          -0.02,
+          -0.01,
+          0.0,
+          0.01,
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06,
+          0.07,
+          0.08,
+          0.09,
+          0.1,
+          0.11,
+          0.12,
+          0.13,
+          0.14,
+          0.15
+        ],
+        "pelvis_yaw_deg_values": [
+          -45,
+          -40,
+          -35,
+          -30,
+          -25,
+          -20,
+          -15,
+          -10,
+          -5,
+          0,
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ],
+        "pose_candidates": 589,
+        "coarse_mode": false
+      },
+      "winner": {
+        "root_X_BU": 0.0,
+        "pelvis_yaw_deg": -5
+      },
+      "winner_moment_vs_fresh": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "02F76E5477A9BBC87FE9DE2966793263B661D733403FC3E6D010E594172C3908",
+        "hash_b": "02F76E5477A9BBC87FE9DE2966793263B661D733403FC3E6D010E594172C3908",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_0deg": {
+        "object_pair_count": 10,
+        "triangle_pair_count": 805,
+        "pair_set": [
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Left_Pad",
+          "spine|Chair_Armrest_Left_Post",
+          "spine|Chair_Armrest_Right_Pad",
+          "spine|Chair_Armrest_Right_Post",
+          "spine|Chair_Seat_SteelBlueInset",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.L|Chair_Seat_SteelBlueInset",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 10
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 113
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Post",
+            "triangle_pairs": 6
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 109
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Post",
+            "triangle_pairs": 32
+          },
+          {
+            "pair": "spine|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 66
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 134
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 108
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 128
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 99
+          }
+        ]
+      },
+      "chair_collision_exact_rigid_90deg": {
+        "object_pair_count": 10,
+        "triangle_pair_count": 805,
+        "pair_set": [
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Left_Pad",
+          "spine|Chair_Armrest_Left_Post",
+          "spine|Chair_Armrest_Right_Pad",
+          "spine|Chair_Armrest_Right_Post",
+          "spine|Chair_Seat_SteelBlueInset",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.L|Chair_Seat_SteelBlueInset",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 10
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 113
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Post",
+            "triangle_pairs": 6
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 109
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Post",
+            "triangle_pairs": 32
+          },
+          {
+            "pair": "spine|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 66
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 134
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 108
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 128
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 99
+          }
+        ]
+      },
+      "strict_contacts": {
+        "pelvis_seat_gap_BU": -1.9073e-08,
+        "back_backrest_gap_BU": -3.338e-09,
+        "left_foot_floor_gap_BU": 0.0,
+        "right_foot_floor_gap_BU": 0.0
+      },
+      "leg_targets": {
+        "L": {
+          "hip": [
+            1.129788756371,
+            0.871164560318,
+            0.797500014305
+          ],
+          "knee": [
+            1.129788756371,
+            1.069385051727,
+            0.514395713806
+          ],
+          "ankle": [
+            1.129788756371,
+            1.071164608002,
+            0.140000000596
+          ],
+          "segment_scales": [
+            1.000000265113,
+            0.999999898173,
+            1.00000108152
+          ]
+        },
+        "R": {
+          "hip": [
+            0.791082620621,
+            0.90079754591,
+            0.797500014305
+          ],
+          "knee": [
+            0.791082620621,
+            1.099017977715,
+            0.514395773411
+          ],
+          "ankle": [
+            0.791082620621,
+            1.100797533989,
+            0.140000000596
+          ],
+          "segment_scales": [
+            1.000000046785,
+            1.000000004477,
+            1.00000108152
+          ]
+        }
+      },
+      "unit_scale": {
+        "pass": true,
+        "tolerance": 1e-05,
+        "bones": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "neck": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.000000596046,
+            1.000001192093
+          ],
+          "shin.L": [
+            1.0,
+            1.000000119209,
+            1.000001549721
+          ],
+          "foot.L": [
+            1.0,
+            1.000002622604,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.000000357628,
+            1.000001311302
+          ],
+          "shin.R": [
+            1.0,
+            1.000000238419,
+            1.000001549721
+          ],
+          "foot.R": [
+            0.999999880791,
+            1.000002503395,
+            0.999999940395
+          ]
+        }
+      },
+      "hands_reach": {
+        "workpoint": [
+          0.980000019073,
+          1.110000014305,
+          1.200000047684
+        ],
+        "margins_BU": {
+          "L": 0.18405901635,
+          "R": 0.177923772333
+        },
+        "candidates": 14773,
+        "pass": true
+      },
+      "exact_rigid_invariance": {
+        "pass": true
+      },
+      "simultaneous_pass": false,
+      "render_0deg": "character-c_p1-B-balanced_seated-c0-0deg_r02.png",
+      "fresh_vs_serialized_reload": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "02F76E5477A9BBC87FE9DE2966793263B661D733403FC3E6D010E594172C3908",
+        "hash_b": "02F76E5477A9BBC87FE9DE2966793263B661D733403FC3E6D010E594172C3908",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_canonical_90deg": {
+        "object_pair_count": 10,
+        "triangle_pair_count": 805,
+        "pair_set": [
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Left_Pad",
+          "spine|Chair_Armrest_Left_Post",
+          "spine|Chair_Armrest_Right_Pad",
+          "spine|Chair_Armrest_Right_Post",
+          "spine|Chair_Seat_SteelBlueInset",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.L|Chair_Seat_SteelBlueInset",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 10
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 113
+          },
+          {
+            "pair": "spine|Chair_Armrest_Left_Post",
+            "triangle_pairs": 6
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 109
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Post",
+            "triangle_pairs": 32
+          },
+          {
+            "pair": "spine|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 66
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 134
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 108
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 128
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 99
+          }
+        ]
+      },
+      "canonical_90_invariance_pass": true,
+      "render_90deg": "character-c_p1-B-balanced_seated-c0-90deg_r02.png"
+    },
+    "C-clearance": {
+      "config": {
+        "id": "C-clearance",
+        "label": "compact lowered seated hip",
+        "hip_z_delta": 0.0,
+        "standing_hip_z_BU": 0.82,
+        "pelvis_envelope_z_shift_BU": 0.25,
+        "foot_forward_BU": 0.25,
+        "chain_total_BU": 0.7,
+        "thigh_ratio": 0.49,
+        "pelvis_xy": [
+          0.58,
+          0.82
+        ],
+        "torso_xy": [
+          0.8,
+          0.9
+        ],
+        "thigh_cross": 0.7,
+        "shin_cross": 0.65,
+        "foot_xyz": [
+          0.65,
+          0.75,
+          0.65
+        ]
+      },
+      "structure": {
+        "thigh_length_BU": 0.343,
+        "shin_length_BU": 0.357,
+        "chain_total_BU": 0.7,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.633881889629
+      },
+      "deltas_from_current_P1": {
+        "standing_hip_z_BU": 0.0,
+        "pelvis_envelope_z_shift_BU": 0.25,
+        "seated_hip_family_delta_BU": 0.0,
+        "foot_forward_seated_BU": 0.25,
+        "chain_total_BU": 0.019662422,
+        "thigh_length_BU": -0.037295932,
+        "shin_length_BU": 0.056958354,
+        "pelvis_size_BU": [
+          0.3016,
+          0.2788,
+          0.25
+        ],
+        "pelvis_size_delta_BU": [
+          -0.2184,
+          -0.0612,
+          0.0
+        ],
+        "torso_size_BU": [
+          0.576,
+          0.36,
+          0.6
+        ],
+        "torso_size_delta_BU": [
+          -0.144,
+          -0.04,
+          0.0
+        ],
+        "thigh_radius_BU": 0.098,
+        "thigh_radius_delta_BU": -0.042,
+        "shin_radius_BU": 0.08125,
+        "shin_radius_delta_BU": -0.04375,
+        "foot_size_BU": [
+          0.156,
+          0.285,
+          0.091
+        ],
+        "foot_size_delta_BU": [
+          -0.084,
+          -0.095,
+          -0.049
+        ]
+      },
+      "search": {
+        "root_X_BU_values": [
+          -0.15,
+          -0.14,
+          -0.13,
+          -0.12,
+          -0.11,
+          -0.1,
+          -0.09,
+          -0.08,
+          -0.07,
+          -0.06,
+          -0.05,
+          -0.04,
+          -0.03,
+          -0.02,
+          -0.01,
+          0.0,
+          0.01,
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06,
+          0.07,
+          0.08,
+          0.09,
+          0.1,
+          0.11,
+          0.12,
+          0.13,
+          0.14,
+          0.15
+        ],
+        "pelvis_yaw_deg_values": [
+          -45,
+          -40,
+          -35,
+          -30,
+          -25,
+          -20,
+          -15,
+          -10,
+          -5,
+          0,
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ],
+        "pose_candidates": 589,
+        "coarse_mode": false
+      },
+      "winner": {
+        "root_X_BU": 0.12,
+        "pelvis_yaw_deg": -45
+      },
+      "winner_moment_vs_fresh": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "47C1F62D3DD5CF009ED0E423D099F25748850CE8B6A16BE02FCA651A5E7962BC",
+        "hash_b": "47C1F62D3DD5CF009ED0E423D099F25748850CE8B6A16BE02FCA651A5E7962BC",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_0deg": {
+        "object_pair_count": 10,
+        "triangle_pair_count": 709,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Post",
+          "spine|Chair_Seat_OuterShell",
+          "spine|Chair_Seat_SteelBlueInset",
+          "thigh.L|Chair_Armrest_Right_Post",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 108
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "triangle_pairs": 67
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 16
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Post",
+            "triangle_pairs": 54
+          },
+          {
+            "pair": "spine|Chair_Seat_OuterShell",
+            "triangle_pairs": 72
+          },
+          {
+            "pair": "spine|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 132
+          },
+          {
+            "pair": "thigh.L|Chair_Armrest_Right_Post",
+            "triangle_pairs": 68
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 93
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 66
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 33
+          }
+        ]
+      },
+      "chair_collision_exact_rigid_90deg": {
+        "object_pair_count": 10,
+        "triangle_pair_count": 709,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Post",
+          "spine|Chair_Seat_OuterShell",
+          "spine|Chair_Seat_SteelBlueInset",
+          "thigh.L|Chair_Armrest_Right_Post",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 108
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "triangle_pairs": 67
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 16
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Post",
+            "triangle_pairs": 54
+          },
+          {
+            "pair": "spine|Chair_Seat_OuterShell",
+            "triangle_pairs": 72
+          },
+          {
+            "pair": "spine|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 132
+          },
+          {
+            "pair": "thigh.L|Chair_Armrest_Right_Post",
+            "triangle_pairs": 68
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 93
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 66
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 33
+          }
+        ]
+      },
+      "strict_contacts": {
+        "pelvis_seat_gap_BU": -1.9073e-08,
+        "back_backrest_gap_BU": -3.338e-09,
+        "left_foot_floor_gap_BU": 0.0,
+        "right_foot_floor_gap_BU": 0.0
+      },
+      "leg_targets": {
+        "L": {
+          "hip": [
+            1.203743457794,
+            0.764327347279,
+            0.747500061989
+          ],
+          "knee": [
+            1.203743457794,
+            0.998243927956,
+            0.496637523174
+          ],
+          "ankle": [
+            1.203743457794,
+            1.014327287674,
+            0.140000000596
+          ],
+          "segment_scales": [
+            0.999999964378,
+            1.000000075244,
+            1.00000108152
+          ]
+        },
+        "R": {
+          "hip": [
+            0.963327229023,
+            1.004743695259,
+            0.747500061989
+          ],
+          "knee": [
+            0.963327229023,
+            1.238660216331,
+            0.496637523174
+          ],
+          "ankle": [
+            0.963327229023,
+            1.254743695259,
+            0.140000000596
+          ],
+          "segment_scales": [
+            0.99999983772,
+            1.000000090315,
+            1.000000959944
+          ]
+        }
+      },
+      "unit_scale": {
+        "pass": true,
+        "tolerance": 1e-05,
+        "bones": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "neck": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.000000715256,
+            1.000000357628,
+            1.000000596046
+          ],
+          "shin.L": [
+            1.000000476837,
+            1.000000119209,
+            1.000000596046
+          ],
+          "foot.L": [
+            1.000000715256,
+            1.000001907349,
+            1.000000238419
+          ],
+          "thigh.R": [
+            1.000000715256,
+            1.000000119209,
+            1.000000596046
+          ],
+          "shin.R": [
+            1.000000476837,
+            1.000000119209,
+            1.000000596046
+          ],
+          "foot.R": [
+            1.000000476837,
+            1.000001549721,
+            1.000000119209
+          ]
+        }
+      },
+      "hands_reach": {
+        "workpoint": [
+          1.210000038147,
+          1.110000014305,
+          1.200000047684
+        ],
+        "margins_BU": {
+          "L": 0.187498312449,
+          "R": 0.190712852386
+        },
+        "candidates": 14773,
+        "pass": true
+      },
+      "exact_rigid_invariance": {
+        "pass": true
+      },
+      "simultaneous_pass": false,
+      "render_0deg": "character-c_p1-C-clearance_seated-c0-0deg_r02.png",
+      "fresh_vs_serialized_reload": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "47C1F62D3DD5CF009ED0E423D099F25748850CE8B6A16BE02FCA651A5E7962BC",
+        "hash_b": "47C1F62D3DD5CF009ED0E423D099F25748850CE8B6A16BE02FCA651A5E7962BC",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_canonical_90deg": {
+        "object_pair_count": 10,
+        "triangle_pair_count": 709,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Post",
+          "spine|Chair_Seat_OuterShell",
+          "spine|Chair_Seat_SteelBlueInset",
+          "thigh.L|Chair_Armrest_Right_Post",
+          "thigh.L|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_OuterShell",
+          "thigh.R|Chair_Seat_SteelBlueInset"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 108
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "triangle_pairs": 67
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "triangle_pairs": 16
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Post",
+            "triangle_pairs": 54
+          },
+          {
+            "pair": "spine|Chair_Seat_OuterShell",
+            "triangle_pairs": 72
+          },
+          {
+            "pair": "spine|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 132
+          },
+          {
+            "pair": "thigh.L|Chair_Armrest_Right_Post",
+            "triangle_pairs": 68
+          },
+          {
+            "pair": "thigh.L|Chair_Seat_OuterShell",
+            "triangle_pairs": 93
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_OuterShell",
+            "triangle_pairs": 66
+          },
+          {
+            "pair": "thigh.R|Chair_Seat_SteelBlueInset",
+            "triangle_pairs": 33
+          }
+        ]
+      },
+      "canonical_90_invariance_pass": true,
+      "render_90deg": "character-c_p1-C-clearance_seated-c0-90deg_r02.png"
+    }
+  },
+  "bounded_structure_scope": {
+    "pelvis_width_scale": [
+      0.58,
+      0.6
+    ],
+    "pelvis_depth_scale": [
+      0.82,
+      0.86
+    ],
+    "torso_width_scale": [
+      0.8,
+      0.84
+    ],
+    "torso_depth_scale": [
+      0.9,
+      0.94
+    ],
+    "thigh_cross_scale": [
+      0.7,
+      0.8
+    ],
+    "shin_cross_scale": [
+      0.65,
+      0.85
+    ],
+    "foot_scale_ranges": {
+      "x": [
+        0.65,
+        0.85
+      ],
+      "y": [
+        0.75,
+        0.85
+      ],
+      "z": [
+        0.65,
+        0.85
+      ]
+    },
+    "pelvis_envelope_z_shift_BU": [
+      0.15,
+      0.25
+    ],
+    "chain_total_BU": [
+      0.7,
+      0.74
+    ],
+    "foot_forward_BU": [
+      0.15,
+      0.25
+    ],
+    "scope_note": "no automatic expansion beyond these P1-only minimal-change bounds"
+  },
+  "canonical_furniture_contract": {
+    "tolerance_BU": 1e-06,
+    "all_objects_pass": true,
+    "objects": {
+      "Chair_Armrest_Left_Pad": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Armrest_Left_Post": {
+        "max_vertex_error_BU": 2.38419e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Armrest_Right_Pad": {
+        "max_vertex_error_BU": 1.68587e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Armrest_Right_Post": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Backrest_OuterShell": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Backrest_SteelBlueInset": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_BaseHub": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_1_Fork": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_1_Wheel": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_2_Fork": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_2_Wheel": {
+        "max_vertex_error_BU": 1.68587e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_3_Fork": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_3_Wheel": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_4_Fork": {
+        "max_vertex_error_BU": 2.38419e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_4_Wheel": {
+        "max_vertex_error_BU": 2.45756e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_5_Fork": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_5_Wheel": {
+        "max_vertex_error_BU": 1.88486e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_CenterColumn": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Seat_OuterShell": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Seat_SteelBlueInset": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_1": {
+        "max_vertex_error_BU": 8.4294e-08,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_2": {
+        "max_vertex_error_BU": 1.68587e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_3": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_4": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_5": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      }
+    }
+  },
+  "approval_impact": {
+    "P1_character_structure_direction": "reapproval-required-if-selected",
+    "4B_furniture_mesh_direction": "preserved",
+    "4C_historical_contact": "preserved-history",
+    "C0_2x2_exact_placement": "preserved",
+    "contact_pose_rule": "preserved",
+    "no_stretch_unit_scale_rule": "preserved",
+    "R2_material_look": "preserved-not-revalidated",
+    "catalog_runtime": "unchanged-not-applied"
+  },
+  "recommendation": {
+    "candidate": null,
+    "reason": "no candidate passes chair collision; visual approval is not requested",
+    "next_decision": "approve or reject expansion of P1 leg-chain/hip-envelope bounds"
+  },
+  "source_hashes": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\character-pilot\\character-c_structure-pilot_r01.blend": {
+      "before": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "after": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend": {
+      "before": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "after": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_90deg-greybox_r01.blend": {
+      "before": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "after": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-character-contact-pose-combined_r05.json": {
+      "before": "F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437",
+      "after": "F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.json": {
+      "before": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+      "after": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+      "unchanged": true
+    }
+  },
+  "all_sources_unchanged": true,
+  "all_candidates_technical_pass": false,
+  "approval_gate": "user visual selection required; no P1/P2/catalog/runtime promotion performed",
+  "determinism": {
+    "numeric_signature_sha256": "65045515E2B6CD542382A99F20111134766F6F7252A3C2181E9CA510C87876F2",
+    "repeat_method": "rerun and compare numeric signature; PNG/blend hashes are provenance, not byte-determinism claims"
+  }
+}

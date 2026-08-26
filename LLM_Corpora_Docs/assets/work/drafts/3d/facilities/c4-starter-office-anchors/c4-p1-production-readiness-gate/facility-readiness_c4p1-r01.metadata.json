@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "revision": "facility-readiness_c4p1-r01",
+  "status": "technical-candidate-visual-gate-pending-not-approved",
+  "authority_hash_audit": {
+    "C4-A-B": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml",
+      "expected": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+      "actual": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+      "unchanged": true
+    },
+    "C4-B-W1": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml",
+      "expected": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+      "actual": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+      "unchanged": true
+    },
+    "C4-C-K2": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_K2.scoped-visual-approval.yaml",
+      "expected": "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+      "actual": "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+      "unchanged": true
+    },
+    "C4-S1-L1": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.scoped-visual-approval.yaml",
+      "expected": "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F",
+      "actual": "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F",
+      "unchanged": true
+    },
+    "common-R2": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "actual": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "unchanged": true
+    },
+    "common-R2-data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "actual": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "unchanged": true
+    }
+  },
+  "global_contract": {
+    "projection": "orthographic-isometric-2to1",
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "pixel_basis_1x": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "bu_per_tile_edge": 1.0,
+    "wall_height_bu": 1.62,
+    "wall_thickness_bu": 0.18,
+    "k2_post_size_bu": 0.22,
+    "floor_candidate": "C4-A-B",
+    "wall_candidate": "C4-B-W1",
+    "inner_corner_candidate": "C4-C-K2",
+    "look_input": "common-R2-scoped",
+    "engine_shadow": "separate-not-rendered",
+    "body_baked_contact_shadow": false,
+    "floor_pass": "base-surface",
+    "body_pass": "common-occludable-world-depth"
+  },
+  "camera_contract": {
+    "camera_id": "common-camera-r1",
+    "position_direction": [
+      -1.0,
+      -1.0,
+      0.816496580927726
+    ],
+    "orthographic_scale": 5.65685424949238,
+    "full_pixels_4x": [
+      1024,
+      820
+    ],
+    "crop_pixels_4x": [
+      1024,
+      768
+    ],
+    "review_pixels_1x": [
+      256,
+      192
+    ],
+    "crop_top_4x": 7
+  },
+  "cutaway_candidates": {
+    "F0": {
+      "label": "full-height control",
+      "front_wall_visible_height_bu": 1.62,
+      "intent": "regression counterexample; O180 hides the floor and mixed arms cannot bracket the probe",
+      "recommended": false
+    },
+    "F1": {
+      "label": "segmented low-front cutaway",
+      "front_wall_visible_height_bu": 0.46,
+      "intent": "retain a readable base curb while exposing interior and preserving far-probe-front ordering",
+      "recommended": true
+    }
+  },
+  "orientation_rules": {
+    "O000": {
+      "front_arms": [],
+      "far_arms": [
+        "horizontal",
+        "vertical"
+      ],
+      "segment_order": [
+        "far-horizontal",
+        "far-vertical",
+        "probe"
+      ]
+    },
+    "O090": {
+      "front_arms": [
+        "vertical"
+      ],
+      "far_arms": [
+        "horizontal"
+      ],
+      "segment_order": [
+        "far-horizontal",
+        "probe",
+        "front-vertical",
+        "joint-post-front"
+      ]
+    },
+    "O180": {
+      "front_arms": [
+        "horizontal",
+        "vertical"
+      ],
+      "far_arms": [],
+      "segment_order": [
+        "probe",
+        "front-horizontal",
+        "front-vertical",
+        "joint-post-front"
+      ]
+    },
+    "O270": {
+      "front_arms": [
+        "horizontal"
+      ],
+      "far_arms": [
+        "vertical"
+      ],
+      "segment_order": [
+        "far-vertical",
+        "probe",
+        "front-horizontal",
+        "joint-post-front"
+      ]
+    }
+  },
+  "depth_contract": {
+    "sort_scope": "shared-world-depth",
+    "world_depth_formula": "P + (A - O)",
+    "tie_break": [
+      "worldDepthAnchorY",
+      "worldDepthAnchorX",
+      "stableInstanceId"
+    ],
+    "front_wall_rule": "F1 lowers only screen-front occlusion segments; source boundary footprint remains W1 1.0x0.18 BU",
+    "joint_post_rule": "K2 post follows the front segment when either arm is front; otherwise it remains with far body",
+    "composite_is_runtime_sprite": false,
+    "segmented_runtime_implemented": false
+  },
+  "functional_modules": {
+    "D1": {
+      "kind": "door",
+      "label": "single centered technical door",
+      "boundary_length_bu": 1.0,
+      "wall_thickness_bu": 0.18,
+      "wall_height_bu": 1.62,
+      "clear_opening_width_bu": 0.72,
+      "clear_opening_height_bu": 1.42,
+      "frame_face_width_bu": 0.06,
+      "leaf_thickness_bu": 0.055,
+      "state": "closed-static-greybox-and-R2-look-candidate",
+      "production_decision": false
+    },
+    "N1": {
+      "kind": "window",
+      "label": "single centered frosted window",
+      "boundary_length_bu": 1.0,
+      "wall_thickness_bu": 0.18,
+      "wall_height_bu": 1.62,
+      "clear_opening_width_bu": 0.62,
+      "sill_height_bu": 0.62,
+      "head_height_bu": 1.42,
+      "frame_face_width_bu": 0.05,
+      "glass_thickness_bu": 0.025,
+      "state": "fixed-frosted-greybox-and-R2-look-candidate",
+      "production_decision": false
+    }
+  },
+  "connection_modules": {
+    "E1": {
+      "kind": "external-corner",
+      "wall_height_bu": 1.62,
+      "wall_thickness_bu": 0.18,
+      "post_size_bu": 0.22,
+      "relationship": "K2-compatible two-arm plus square-post rhythm"
+    },
+    "CAP1": {
+      "kind": "wall-end-cap",
+      "wall_height_bu": 1.62,
+      "wall_thickness_bu": 0.18,
+      "cap_length_bu": 0.22,
+      "relationship": "W1-compatible terminal post/cap; candidate dimensions not approved production values"
+    }
+  },
+  "scope_boundary": {
+    "status": "visual-gate-pending",
+    "technical_pass_is_approval": false,
+    "candidate_visual_approved": false,
+    "production_material_authority": false,
+    "runtime_or_catalog_registration": false,
+    "engine_shadow_implementation": false,
+    "full_office_production": false,
+    "T_junction_created": false,
+    "cross_junction_created": false
+  },
+  "render_records": {
+    "cutaway-O000-F0": {
+      "scene": "C4P1_CUTAWAY_O000_F0",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O000-F1": {
+      "scene": "C4P1_CUTAWAY_O000_F1",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O090-F0": {
+      "scene": "C4P1_CUTAWAY_O090_F0",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O090-F1": {
+      "scene": "C4P1_CUTAWAY_O090_F1",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O180-F0": {
+      "scene": "C4P1_CUTAWAY_O180_F0",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O180-F1": {
+      "scene": "C4P1_CUTAWAY_O180_F1",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O270-F0": {
+      "scene": "C4P1_CUTAWAY_O270_F0",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "cutaway-O270-F1": {
+      "scene": "C4P1_CUTAWAY_O270_F1",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "modules-greybox": {
+      "scene": "C4P1_MODULES_GREYBOX",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.648979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.648979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    },
+    "modules-r2": {
+      "scene": "C4P1_MODULES_R2",
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_4x.png",
+      "actual_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_1x.png",
+      "master_pixels": [
+        1024,
+        768
+      ],
+      "actual_pixels": [
+        256,
+        192
+      ],
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.648979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.648979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443
+    }
+  },
+  "recommendation": {
+    "cutaway": "F1 segmented low-front cutaway",
+    "door": "D1 centered 0.72 BU clear opening candidate",
+    "window": "N1 centered 0.62 BU frosted opening candidate",
+    "connections": [
+      "E1 external corner",
+      "CAP1 wall end/cap"
+    ],
+    "junctions": "do not create T/cross; current representative scenes do not prove necessity",
+    "approval_required": true
+  },
+  "forbidden_outputs_created": {
+    "runtime": false,
+    "catalog": false,
+    "Phaser": false,
+    "full_office": false
+  }
+}

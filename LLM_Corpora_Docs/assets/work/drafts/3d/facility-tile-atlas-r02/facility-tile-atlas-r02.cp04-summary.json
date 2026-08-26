@@ -1,0 +1,228 @@
+{
+  "status": "pass",
+  "manifestSha256": "0924177C2F2647EE91B1CA6BB27AF5CE6C2064A0C8C0AFBD8DF643171B80AA0F",
+  "runtimeOrder": [
+    "rear",
+    "floor",
+    "front-world-depth"
+  ],
+  "contactSheet": "C:\\Workspace\\LLM_Corpora\\.tmp-facility-r02-cp04\\facility-tile-atlas-r02-cp04-contact-sheet.png",
+  "results": [
+    {
+      "visualKey": "home",
+      "resolution": "1x",
+      "layout": "6x5",
+      "tileCount": 30,
+      "rearModuleCount": 10,
+      "frontModuleCount": 10,
+      "nativeCompositeDimensions": [
+        496,
+        352
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 31250,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "home",
+      "resolution": "2x",
+      "layout": "6x5",
+      "tileCount": 30,
+      "rearModuleCount": 10,
+      "frontModuleCount": 10,
+      "nativeCompositeDimensions": [
+        992,
+        704
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 124996,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "starter-office",
+      "resolution": "1x",
+      "layout": "10x8",
+      "tileCount": 80,
+      "rearModuleCount": 17,
+      "frontModuleCount": 17,
+      "nativeCompositeDimensions": [
+        720,
+        464
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 82786,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "starter-office",
+      "resolution": "2x",
+      "layout": "10x8",
+      "tileCount": 80,
+      "rearModuleCount": 17,
+      "frontModuleCount": 17,
+      "nativeCompositeDimensions": [
+        1440,
+        928
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 331140,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "expansion-office",
+      "resolution": "1x",
+      "layout": "14x10",
+      "tileCount": 140,
+      "rearModuleCount": 23,
+      "frontModuleCount": 23,
+      "nativeCompositeDimensions": [
+        912,
+        560
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 144514,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "expansion-office",
+      "resolution": "2x",
+      "layout": "14x10",
+      "tileCount": 140,
+      "rearModuleCount": 23,
+      "frontModuleCount": 23,
+      "nativeCompositeDimensions": [
+        1824,
+        1120
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 578052,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "data-center",
+      "resolution": "1x",
+      "layout": "16x12",
+      "tileCount": 192,
+      "rearModuleCount": 27,
+      "frontModuleCount": 27,
+      "nativeCompositeDimensions": [
+        1040,
+        624
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 197954,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "data-center",
+      "resolution": "2x",
+      "layout": "16x12",
+      "tileCount": 192,
+      "rearModuleCount": 27,
+      "frontModuleCount": 27,
+      "nativeCompositeDimensions": [
+        2080,
+        1248
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 791812,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "ocean-facility",
+      "resolution": "1x",
+      "layout": "20x14",
+      "tileCount": 280,
+      "rearModuleCount": 33,
+      "frontModuleCount": 33,
+      "nativeCompositeDimensions": [
+        1232,
+        720
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 288354,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "ocean-facility",
+      "resolution": "2x",
+      "layout": "20x14",
+      "tileCount": 280,
+      "rearModuleCount": 33,
+      "frontModuleCount": 33,
+      "nativeCompositeDimensions": [
+        2464,
+        1440
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 1153412,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "space-facility",
+      "resolution": "1x",
+      "layout": "24x16",
+      "tileCount": 384,
+      "rearModuleCount": 39,
+      "frontModuleCount": 39,
+      "nativeCompositeDimensions": [
+        1424,
+        816
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 395138,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    },
+    {
+      "visualKey": "space-facility",
+      "resolution": "2x",
+      "layout": "24x16",
+      "tileCount": 384,
+      "rearModuleCount": 39,
+      "frontModuleCount": 39,
+      "nativeCompositeDimensions": [
+        2848,
+        1632
+      ],
+      "innerFloorMissingPixels": 0,
+      "protectedSurfacePixels": 1580548,
+      "frontSurfaceOverlapPixels": 0,
+      "frontChangedSurfacePixels": 0,
+      "rearOpaqueCoreComponents": 1,
+      "frontOpaqueCoreComponents": 1
+    }
+  ]
+}

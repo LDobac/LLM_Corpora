@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/research-seat-l-desk-greybox-0deg",
+  "status": "pass",
+  "checks": {
+    "orientation_is_0_degrees": true,
+    "tabletop_within_2x1": true,
+    "tabletop_uses_both_tiles": true,
+    "tabletop_x_usage_meets_minimum": true,
+    "support_count_is_3": true,
+    "support_roles_match_new_requirement": true,
+    "support_contacts_under_tabletop": true,
+    "support_feet_parallel_to_supported_edges": true,
+    "all_ground_contacts_within_2x1": true,
+    "junction_support_not_over_inset": true,
+    "drawer_within_2x1": true,
+    "drawer_under_side_return": true,
+    "drawer_separate_from_tabletop": true,
+    "drawer_adjacent_to_right_support": true,
+    "drawer_horizontal_start_aligned_to_right_foot": true,
+    "camera_basis_matches_approved_research_seat_mapping": true,
+    "no_baked_shadow": true
+  },
+  "measurements": {
+    "tabletop_bounds": [
+      0.08,
+      0.11,
+      1.94,
+      0.9
+    ],
+    "tabletop_x_usage_percent": 93.0,
+    "tabletop_y_usage_percent": 79.0,
+    "support_foot_bounds": {
+      "S1": [
+        0.135,
+        0.47000000000000003,
+        0.22499999999999998,
+        0.8700000000000001
+      ],
+      "S2": [
+        1.12,
+        0.48500000000000004,
+        1.46,
+        0.5750000000000001
+      ],
+      "S3": [
+        1.5,
+        0.16,
+        1.94,
+        0.24000000000000002
+      ]
+    },
+    "support_axis_cross_products": {
+      "S1": 0,
+      "S2": 0,
+      "S3": 0
+    },
+    "junction_support_distance_to_inside_corner": 0.084853,
+    "drawer_bounds": [
+      1.5,
+      0.27,
+      1.72,
+      0.49
+    ],
+    "drawer_to_right_support_gap": 0.03,
+    "drawer_air_gap_below_tabletop": 0.2,
+    "camera_orthographic_scale": 5.656854249
+  },
+  "saved_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_0deg-greybox_r02.blend",
+  "scene_checks": {
+    "actual_camera_column_matches_32_neg16": true,
+    "actual_camera_row_matches_neg32_neg16": true,
+    "actual_tabletop_within_2x1": true,
+    "actual_drawer_within_2x1": true,
+    "actual_support_feet_within_2x1": true,
+    "actual_support_foot_axes_match_requirement": true,
+    "actual_drawer_gap_to_S3_is_0_03": true,
+    "actual_drawer_has_0_20_air_gap_below_tabletop": true,
+    "actual_single_tabletop_object": true,
+    "actual_three_T_support_assemblies": true,
+    "actual_independent_drawer_object": true,
+    "actual_orientation_is_0_degrees": true,
+    "actual_no_baked_shadow": true
+  },
+  "scene_measurements": {
+    "camera_basis_1x_pixels": {
+      "column": [
+        32.000008,
+        -16.000003
+      ],
+      "row": [
+        -32.0,
+        -15.999997
+      ],
+      "vertical_per_world_unit": [
+        -8e-06,
+        -39.191837
+      ]
+    },
+    "actual_planar_bounds": {
+      "tabletop": [
+        0.08,
+        0.11,
+        1.94,
+        0.9
+      ],
+      "drawer": [
+        1.5,
+        0.27,
+        1.72,
+        0.49
+      ],
+      "support_feet": {
+        "S1": [
+          0.135,
+          0.47,
+          0.225,
+          0.87
+        ],
+        "S2": [
+          1.12,
+          0.485,
+          1.46,
+          0.575
+        ],
+        "S3": [
+          1.5,
+          0.16,
+          1.94,
+          0.24
+        ]
+      }
+    },
+    "actual_support_foot_axis_checks": {
+      "S1": true,
+      "S2": true,
+      "S3": true
+    },
+    "actual_drawer_to_S3_gap": 0.03,
+    "actual_drawer_air_gap_below_tabletop": 0.2,
+    "model_object_count": 11,
+    "model_object_names": [
+      "D1_Independent_Drawer",
+      "S1_T_Column",
+      "S1_T_Foot",
+      "S1_T_Mount",
+      "S2_T_Column",
+      "S2_T_Foot",
+      "S2_T_Mount",
+      "S3_T_Column",
+      "S3_T_Foot",
+      "S3_T_Mount",
+      "Tabletop_L_Short_Return_Convex_Front"
+    ]
+  }
+}

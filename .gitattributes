@@ -1,4 +1,6 @@
 public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.*.json text eol=lf
+tools/**/*.py text eol=lf
+LLM_Corpora_Docs/** -text
 LLM_Corpora_Docs/**/*.blend filter=lfs diff=lfs merge=lfs -text
 LLM_Corpora_Docs/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 LLM_Corpora_Docs/**/*.otf filter=lfs diff=lfs merge=lfs -text

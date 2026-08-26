@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-authority-pointer-sync-manifest",
+  "status": "validated-pointer-only-successor",
+  "stable_asset_id": "furniture/research-seat",
+  "package_revision": "bridge-bay-r02p01",
+  "candidate_key": "furniture/research-seat.bridge-bay-r02p01",
+  "sync_revision": "authority-pointer-sync-r02c01",
+  "historical_authority": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+    "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "disposition": "preserved-invalid-YAML-history-do-not-edit"
+  },
+  "canonical_authority": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+    "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+    "authority_revision": "r02c01",
+    "status": "active-production-authority"
+  },
+  "correction_chain": {
+    "approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-approval.yaml",
+      "sha256": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2"
+    },
+    "yaml_1_2_validation": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-validation.json",
+      "sha256": "3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990",
+      "result": "PASS",
+      "passed": 18,
+      "failed": 0
+    }
+  },
+  "bridge_bay_authority": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\integrated-research-workstation-tf\\research-seat_bridge-bay-r02.authority-supersession.yaml",
+    "sha256": "86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B"
+  },
+  "predecessor_runtime_acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\research-seat_bridge-bay-r02p01.runtime-package-acceptance.json",
+    "sha256": "BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED",
+    "disposition": "immutable-payload-acceptance-history"
+  },
+  "unchanged_runtime_payload": {
+    "integrated_index_sha256": "249C1A052D67961BD934A5B28E2CA044A812468B2689B9AEF0A54716F70F0C1F",
+    "package_revision_unchanged": true,
+    "candidate_key_unchanged": true,
+    "texture_keys_unchanged": true,
+    "public_urls_unchanged": true,
+    "manifest_metadata_png_hashes_unchanged": true,
+    "payload_rebuild_required": false
+  },
+  "authority_pointer": {
+    "canonical_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+    "canonical_sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+    "mapping_semantics": "compatibility-allowlist-not-individual-asset-assignment"
+  },
+  "activation_rule": "predecessor-runtime-acceptance-plus-this-sync-manifest-plus-detached-sync-acceptance",
+  "immutability": "any-pointer-chain-or-runtime-payload-change-requires-a-new-sync-or-package-revision"
+}

@@ -1,0 +1,19 @@
+{
+  "sync_revision": "c4p2-r01p02",
+  "files": {
+    "authority-pointer-sync/c4p2-r01p02/facility-package_c4p2-r01p02.authority-pointer-sync-manifest.json": "2521571C690002C61B3B4A0B7778855893B56C7EE59D5A59375101C7D14976CF",
+    "authority-pointer-sync/c4p2-r01p02/facility-package_c4p2-r01p02.detached-pointer-sync-acceptance.json": "F418D57A514B1F899236F6A6FB971BCFBED2118C0BB022358B562E648362EC5D",
+    "authority-pointer-sync/c4p2-r01p02/facility-package_c4p2-r01p02.handoff.md": "46C726D4F5422E4E5ACA374A2BAA57693360C4295E7D67CB87F96C6461EF7D2A",
+    "schema/facility-authority-pointer-sync.schema.json": "8587D8E99ABC567D46A4DAEC75DAD4E58D6C8F456D4ACD8527437A60BADA1F9B",
+    "schema/pointer-sync-examples/valid-sync-acceptance.json": "F418D57A514B1F899236F6A6FB971BCFBED2118C0BB022358B562E648362EC5D",
+    "schema/pointer-sync-examples/valid-sync-manifest.json": "2521571C690002C61B3B4A0B7778855893B56C7EE59D5A59375101C7D14976CF",
+    "schema/pointer-sync-negative-fixtures/payload-rebuild-required.json": "801C87550525A709B66CABD2BB640AD2C27092C7AA465A4A9EA8541894263763",
+    "schema/pointer-sync-negative-fixtures/payload-rebuilt.json": "375838E038E144DA411C4D80B708B7234888BDD9A5AF10FB90AC34FAB6C3B03B",
+    "schema/pointer-sync-negative-fixtures/png-changed.json": "8A13F4702DCE59BA9078915063A372BF50B6CA603120EE9E23C772EDF33A9D40",
+    "schema/pointer-sync-negative-fixtures/runtime-registered.json": "5ED6557A4FCDE474CDBEF2133E1F6A69F19ED0A267CFA7FBBF1D1CC8489C5B6E",
+    "schema/pointer-sync-negative-fixtures/unknown-manifest-field.json": "C6495F5FF8C8A0D8960ABAB8EA8D50D3E150A278291D8592FAD0405A355276CE",
+    "schema/pointer-sync-negative-fixtures/wrong-activation.json": "E713208D332BEF6F6EE8E804CB35C848E35951288680B99C05E794BF5A36A7B0",
+    "schema/pointer-sync-negative-fixtures/wrong-canonical-authority.json": "999B704DF6BA9DE1449869C3AABD7F8B5B8F48FB9423491BE76439BA3EB8E208",
+    "schema/pointer-sync-negative-fixtures/wrong-sync-revision.json": "8AFD6F456A995F74C03B62593249E8CFCA3E86AE91AE9D731BD0CE7C78ED7524"
+  }
+}

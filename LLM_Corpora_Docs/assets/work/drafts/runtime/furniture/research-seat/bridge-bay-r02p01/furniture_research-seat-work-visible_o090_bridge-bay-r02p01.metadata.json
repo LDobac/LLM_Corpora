@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-orientation-metadata",
+  "stable_asset_id": "furniture/research-seat-work-visible",
+  "package_revision": "bridge-bay-r02p01",
+  "candidate_key": "furniture/research-seat-work-visible.bridge-bay-r02p01",
+  "orientation": "o090",
+  "logical_footprint": [
+    2,
+    2
+  ],
+  "canvas_pixels_1x": [
+    256,
+    205
+  ],
+  "pixel_authoritative_origin_1x": [
+    128.000046,
+    118.637338
+  ],
+  "runtime_footprint_polygon_1x": [
+    [
+      128.000046,
+      102.637338
+    ],
+    [
+      192.000046,
+      134.637338
+    ],
+    [
+      128.000046,
+      166.637338
+    ],
+    [
+      64.000046,
+      134.637338
+    ]
+  ],
+  "ground_contact": {
+    "plane_z_bu": 0,
+    "footprint_center_pixels_1x": [
+      128.000031,
+      134.637329
+    ],
+    "physical_support_count": 2,
+    "all_supports_inside_footprint": true
+  },
+  "alpha_geometry": {
+    "visible_bounds_1x": {
+      "x": 140,
+      "y": 43,
+      "width": 47,
+      "height": 98
+    },
+    "opaque_bounds_1x": {
+      "x": 141,
+      "y": 44,
+      "width": 45,
+      "height": 96
+    },
+    "hit_polygon_pixels_1x": [
+      [
+        141.5,
+        44.5
+      ],
+      [
+        185.5,
+        44.5
+      ],
+      [
+        185.5,
+        139.5
+      ],
+      [
+        141.5,
+        139.5
+      ]
+    ],
+    "visible_threshold": 1,
+    "opaque_threshold": 128,
+    "transparent_rgb": [
+      0,
+      0,
+      0
+    ]
+  },
+  "depth_anchor": {
+    "reference": "physical-ground-support-with-maximum-grid-x-plus-y",
+    "object": "B2_Bridge_Foot_1.73",
+    "pixels_1x": [
+      180.800034,
+      131.597327
+    ]
+  },
+  "occlusion": {
+    "strategy": "single-anchor",
+    "anchors": [
+      {
+        "id": "work-static-visible-depth",
+        "pixels_1x": [
+          180.800034,
+          131.597327
+        ]
+      }
+    ]
+  },
+  "shadow": {
+    "enabled": true,
+    "shape": "ellipse",
+    "center_pixels_1x": [
+      128.0,
+      160.0
+    ],
+    "radius_pixels_1x": [
+      54.0,
+      7.0
+    ],
+    "soft_radius_pixels_1x": 3,
+    "alpha": 0.19,
+    "color_srgb": "#0B1722",
+    "blend_mode": "normal-source-over",
+    "ring_count": 8,
+    "baked_into_body_png": false
+  },
+  "axis_mapping": {
+    "source_basis": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtime_basis": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "source_world_to_runtime_grid_formula": "runtime_x=1.5-source_y; runtime_y=1.5-source_x",
+    "changes_global_projection": false
+  },
+  "source_metadata": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+    "sha256": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526"
+  }
+}

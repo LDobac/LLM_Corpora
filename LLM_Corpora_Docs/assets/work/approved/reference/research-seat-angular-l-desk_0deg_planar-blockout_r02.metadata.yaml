@@ -1,0 +1,56 @@
+schema_version: 1
+asset_id: reference/research-seat-0deg-planar-blockout
+category: reference
+status: approved
+revision: r02
+approval_date: 2026-08-13
+approval_scope: 0-degree-planar-support-and-drawer-placement
+operation: deterministic-approved-status-render-from-user-annotated-review-r03
+approved_from:
+  review_revision: r03
+  review_path: ../../review/reference/research-seat-angular-l-desk_drawer-position-correction_r03.png
+  review_sha256: F38848BC86144DEAC5C390818DC9A0B85433F625FC44E738178721ED2C2199B3
+supersedes:
+  planar_revision: r01
+  rules:
+    - old-support-contacts-and-roles
+    - old-S2-inside-L-role
+    - old-drawer-contact-and-footprint
+unchanged:
+  logical_footprint: [2,1]
+  tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  planar_bounds: { min_x: 0.10, max_x: 1.90, min_y: 0.16, max_y: 0.88 }
+  long_axis_usage_percent: 90.0
+  short_axis_usage_percent: 72.0
+  return_to_main_arm_ratio_percent: 62.6
+  camera_basis: { column: [32,-16], row: [-32,-16] }
+approved_supports:
+  S1: { contact: [0.17,0.67], role: left-outer-edge, foot_long_axis: [0,1], corresponding_edge_vector: [0,1], cross_product: 0 }
+  S2: { contact: [1.64,0.83], role: upper-right-outer-edge, foot_long_axis: [1,0], corresponding_edge_vector: [1,0], cross_product: 0 }
+  S3: { contact: [1.64,0.19], role: lower-right-outer-edge, foot_long_axis: [1,0], corresponding_edge_vector: [1,0], cross_product: 0 }
+approved_drawer:
+  contact: [1.605,0.36]
+  footprint: [[1.50,0.24],[1.71,0.24],[1.71,0.48],[1.50,0.48]]
+  relation_to_S3: inside-adjacent-with-visible-non-fused-gap
+  drawer_to_S3_foot_min_gap: 0.018
+  drawer_to_S2_foot_min_gap: 0.318
+  drawer_start_x_equals_S3_foot_start_x: 1.50
+containment:
+  all_support_feet_within_x_0_to_2_y_0_to_1: true
+  drawer_within_x_0_to_2_y_0_to_1: true
+  tabletop_intersects_both_tiles: true
+scope_boundary: >-
+  This approval updates the 0-degree planar support roles, support contacts,
+  foot axes and drawer placement only. It does not approve a new 3D render,
+  material, final Phaser origin, 90-degree asset, chair, character or runtime art.
+approved_source:
+  path: ./research-seat-angular-l-desk_0deg_planar-blockout_r02.png
+  sha256: 10A15E89BE7639DA801B60D8BAE28D2765C386A6969B5FC2BD99EB6CB8F4A632
+not_approved:
+  - revised-0-degree-orthographic-structure-render
+  - production-material-render
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - runtime-alpha

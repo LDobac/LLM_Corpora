@@ -1,0 +1,2622 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/c0-research-seat-2x2-character-contact-pose-combined-r05",
+  "status": "strict-infeasible-within-declared-search-bounds-blocked-unapproved",
+  "authority": {
+    "r05": "corrected-combined-validation-diagnostic-only",
+    "r04": "accepted-read-only-audit-and-traceability-source",
+    "r03": "historical-invalid-diagnostic-superseded-by-r04-r05-do-not-reuse-numbers-as-authority"
+  },
+  "no_option_applied_to_approved_sources": true,
+  "search_scope": {
+    "domain": "contact-pose-only-no-stretch-unit-scale",
+    "candidate_lifecycle": "new-fresh-rig-and-mesh-clone-from-unchanged-baseline-per-candidate",
+    "root_X_BU": {
+      "min": -0.15,
+      "max": 0.15,
+      "step": 0.01
+    },
+    "pelvis_yaw_deg": {
+      "min": -45,
+      "max": 45,
+      "step": 5
+    },
+    "workpoint_tabletop_XY_step_BU": 0.01,
+    "leg_sagittal_angle_step_deg": 1,
+    "pose_candidates_evaluated": 589,
+    "workpoint_candidates_evaluated": 14773,
+    "leg_candidates_evaluated_per_side": 13741,
+    "conclusion_boundary": "strict infeasible only within these declared parameter families and bounds"
+  },
+  "canonical_C0": {
+    "footprint": {
+      "0deg": [
+        2,
+        2
+      ],
+      "90deg": [
+        2,
+        2
+      ]
+    },
+    "centers": {
+      "0deg": [
+        0.96,
+        0.896
+      ],
+      "90deg": [
+        0.896,
+        1.04
+      ]
+    },
+    "rigid_transform": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "rearward_offset_BU": 0.614
+  },
+  "winner": {
+    "parameters": {
+      "root_X_BU": 0.15,
+      "pelvis_yaw_deg": 0,
+      "other_pose_delta": "none"
+    },
+    "selection_score": [
+      5,
+      246,
+      0.15,
+      0
+    ],
+    "immutable_snapshot": {
+      "vertex_count": 5742,
+      "triangle_count": 11400,
+      "group_hashes_9dp": {
+        "head": "65948251323E82AF7DB842E88A860D5C3F628CE12F5E150B298B056F5CDA0DC9",
+        "spine": "2DA5EADE87244C8F4D32601616E524D17B044E42348346995B24B2658368365A",
+        "pelvis": "91245B2D53FDA6D77DE14DF1FCB837E87184208726EB313D17F4338913E28218",
+        "upper_arm.L": "64E6942B7CAFEE800437C4FC9380ED9DD99E0F182CF88EA31112244FC1DED185",
+        "lower_arm.L": "E00171544405CEE47FA241D6A3E4E3DB97B4D3461B1FFF4DE7F081C1F0538251",
+        "hand.L": "4E75A3EDADA7B96692D56F039ED4AB2A7E0AFC7FE3B6D15392FB8F63F8C83224",
+        "thigh.L": "EF572B4169B721F8F90355F03828CD6AB87C0869B0C384EF16077A443E9D2896",
+        "shin.L": "76A477E4A2FAD0BCCE0C23DB61C31A40D8C7FF7D8ECCA8261E7D475547259591",
+        "foot.L": "911ACE84ECF8F31352DD18B43D74025A29D20812626FD2DF3BC4C886C358BC6A",
+        "upper_arm.R": "4E8A9A5C712448B3F32B7760C1AD59294696BEF480EF18ED42BAA4F4E1AB7F92",
+        "lower_arm.R": "74A77AADCC0C655C85F9387F7A2C5CDA80693C5EB44DF425E6A24FF5A220053D",
+        "hand.R": "063B5FC79D47AF75EE923C7F4C7BEDB1756DA8B008AECB672CAC217ED408996C",
+        "thigh.R": "EC74528B3650FAB886B42E68D2554F9129F33792882E3256D514167A2F98DFB5",
+        "shin.R": "138924598D75ECEB64A9643A98CACC6B8AD8854F19D15E6428890C63C9CC3744",
+        "foot.R": "F2AB20E6041FD44FF4BBF74C3D328865D0B6943FC5D9908B7D0CC3A5D9A4216C"
+      }
+    }
+  },
+  "lifecycle_validation": {
+    "unit_template_vs_unmodified_fresh_clone": {
+      "vertex_count_equal": true,
+      "triangle_count_equal": true,
+      "topology_equal": true,
+      "group_hashes_reference_9dp": {
+        "head": "EA7BE0E583A8B509C0AA24267A803EF5FFB63420FC8FA767D01B15BFCCA01538",
+        "spine": "7EDF0E0173342AE75731773CDE030EFC89E39E7150D33AA08F742DD883EECEBD",
+        "pelvis": "6FC2BD0BDBABF638B989E5AA652ABF30118DB640EC81F7A3FE05EA17DF0750F0",
+        "upper_arm.L": "27BD075DD120FAFEC1965C1A7F4621841E4E0B6CDA4BC7B83377CC720E8DAC13",
+        "lower_arm.L": "D444CBD88027C1377CE38351CF9FC4B60F4286B881363CA22A55100D68574FF5",
+        "hand.L": "82CC022527563CE149FFFDF1E0C7A7F4B03C23FCDF2AC95CA2DE9F413FA617B3",
+        "thigh.L": "178AEFE88B9C412C11BC3EC84959C8B66574B08112E97A5E5707E07DDE777585",
+        "shin.L": "5196F9642CDBB98F65572868D50C5A376954304F30224519C9273F1A8305367F",
+        "foot.L": "027B05CEB1AED5F1C4A17B84AD6BECCA03E9ACFFF1E32ADEF0E11A9C70FC7A0A",
+        "upper_arm.R": "1E9DB8418457DA7A699B20AB263B2589E577651CDE5E0E5F0AED38851199FE78",
+        "lower_arm.R": "2AB9342F055D5641680131A9F9B7B03B86DF76961406FEF8B985586D3D0052DF",
+        "hand.R": "6E730747B6FA43ED1B674D09BF9E67A53C06F093A887C7A954E77192ABDBAA1E",
+        "thigh.R": "55E967B789AA096617390BE563D5BED7EC7867DE4E0BD748EA800CB25559D028",
+        "shin.R": "59D71E91553CA360DD928DBEB7391CACAD8C11F16CFFF06A6A698E55DC525876",
+        "foot.R": "EFFF04180D479132BE6D9D071D24F4F0C6FC4B7305897A9DF1C082CEB3278705"
+      },
+      "group_hashes_candidate_9dp": {
+        "head": "EA7BE0E583A8B509C0AA24267A803EF5FFB63420FC8FA767D01B15BFCCA01538",
+        "spine": "7EDF0E0173342AE75731773CDE030EFC89E39E7150D33AA08F742DD883EECEBD",
+        "pelvis": "6FC2BD0BDBABF638B989E5AA652ABF30118DB640EC81F7A3FE05EA17DF0750F0",
+        "upper_arm.L": "27BD075DD120FAFEC1965C1A7F4621841E4E0B6CDA4BC7B83377CC720E8DAC13",
+        "lower_arm.L": "D444CBD88027C1377CE38351CF9FC4B60F4286B881363CA22A55100D68574FF5",
+        "hand.L": "82CC022527563CE149FFFDF1E0C7A7F4B03C23FCDF2AC95CA2DE9F413FA617B3",
+        "thigh.L": "178AEFE88B9C412C11BC3EC84959C8B66574B08112E97A5E5707E07DDE777585",
+        "shin.L": "5196F9642CDBB98F65572868D50C5A376954304F30224519C9273F1A8305367F",
+        "foot.L": "027B05CEB1AED5F1C4A17B84AD6BECCA03E9ACFFF1E32ADEF0E11A9C70FC7A0A",
+        "upper_arm.R": "1E9DB8418457DA7A699B20AB263B2589E577651CDE5E0E5F0AED38851199FE78",
+        "lower_arm.R": "2AB9342F055D5641680131A9F9B7B03B86DF76961406FEF8B985586D3D0052DF",
+        "hand.R": "6E730747B6FA43ED1B674D09BF9E67A53C06F093A887C7A954E77192ABDBAA1E",
+        "thigh.R": "55E967B789AA096617390BE563D5BED7EC7867DE4E0BD748EA800CB25559D028",
+        "shin.R": "59D71E91553CA360DD928DBEB7391CACAD8C11F16CFFF06A6A698E55DC525876",
+        "foot.R": "EFFF04180D479132BE6D9D071D24F4F0C6FC4B7305897A9DF1C082CEB3278705"
+      },
+      "group_hashes_equal": true,
+      "vertex_max_error_BU": 0.0,
+      "vertex_rms_error_BU": 0.0,
+      "within_1e-6_BU": true
+    },
+    "winner_moment_vs_fresh_parameter_reconstruction": {
+      "vertex_count_equal": true,
+      "triangle_count_equal": true,
+      "topology_equal": true,
+      "group_hashes_reference_9dp": {
+        "head": "65948251323E82AF7DB842E88A860D5C3F628CE12F5E150B298B056F5CDA0DC9",
+        "spine": "2DA5EADE87244C8F4D32601616E524D17B044E42348346995B24B2658368365A",
+        "pelvis": "91245B2D53FDA6D77DE14DF1FCB837E87184208726EB313D17F4338913E28218",
+        "upper_arm.L": "64E6942B7CAFEE800437C4FC9380ED9DD99E0F182CF88EA31112244FC1DED185",
+        "lower_arm.L": "E00171544405CEE47FA241D6A3E4E3DB97B4D3461B1FFF4DE7F081C1F0538251",
+        "hand.L": "4E75A3EDADA7B96692D56F039ED4AB2A7E0AFC7FE3B6D15392FB8F63F8C83224",
+        "thigh.L": "EF572B4169B721F8F90355F03828CD6AB87C0869B0C384EF16077A443E9D2896",
+        "shin.L": "76A477E4A2FAD0BCCE0C23DB61C31A40D8C7FF7D8ECCA8261E7D475547259591",
+        "foot.L": "911ACE84ECF8F31352DD18B43D74025A29D20812626FD2DF3BC4C886C358BC6A",
+        "upper_arm.R": "4E8A9A5C712448B3F32B7760C1AD59294696BEF480EF18ED42BAA4F4E1AB7F92",
+        "lower_arm.R": "74A77AADCC0C655C85F9387F7A2C5CDA80693C5EB44DF425E6A24FF5A220053D",
+        "hand.R": "063B5FC79D47AF75EE923C7F4C7BEDB1756DA8B008AECB672CAC217ED408996C",
+        "thigh.R": "EC74528B3650FAB886B42E68D2554F9129F33792882E3256D514167A2F98DFB5",
+        "shin.R": "138924598D75ECEB64A9643A98CACC6B8AD8854F19D15E6428890C63C9CC3744",
+        "foot.R": "F2AB20E6041FD44FF4BBF74C3D328865D0B6943FC5D9908B7D0CC3A5D9A4216C"
+      },
+      "group_hashes_candidate_9dp": {
+        "head": "65948251323E82AF7DB842E88A860D5C3F628CE12F5E150B298B056F5CDA0DC9",
+        "spine": "2DA5EADE87244C8F4D32601616E524D17B044E42348346995B24B2658368365A",
+        "pelvis": "91245B2D53FDA6D77DE14DF1FCB837E87184208726EB313D17F4338913E28218",
+        "upper_arm.L": "64E6942B7CAFEE800437C4FC9380ED9DD99E0F182CF88EA31112244FC1DED185",
+        "lower_arm.L": "E00171544405CEE47FA241D6A3E4E3DB97B4D3461B1FFF4DE7F081C1F0538251",
+        "hand.L": "4E75A3EDADA7B96692D56F039ED4AB2A7E0AFC7FE3B6D15392FB8F63F8C83224",
+        "thigh.L": "EF572B4169B721F8F90355F03828CD6AB87C0869B0C384EF16077A443E9D2896",
+        "shin.L": "76A477E4A2FAD0BCCE0C23DB61C31A40D8C7FF7D8ECCA8261E7D475547259591",
+        "foot.L": "911ACE84ECF8F31352DD18B43D74025A29D20812626FD2DF3BC4C886C358BC6A",
+        "upper_arm.R": "4E8A9A5C712448B3F32B7760C1AD59294696BEF480EF18ED42BAA4F4E1AB7F92",
+        "lower_arm.R": "74A77AADCC0C655C85F9387F7A2C5CDA80693C5EB44DF425E6A24FF5A220053D",
+        "hand.R": "063B5FC79D47AF75EE923C7F4C7BEDB1756DA8B008AECB672CAC217ED408996C",
+        "thigh.R": "EC74528B3650FAB886B42E68D2554F9129F33792882E3256D514167A2F98DFB5",
+        "shin.R": "138924598D75ECEB64A9643A98CACC6B8AD8854F19D15E6428890C63C9CC3744",
+        "foot.R": "F2AB20E6041FD44FF4BBF74C3D328865D0B6943FC5D9908B7D0CC3A5D9A4216C"
+      },
+      "group_hashes_equal": true,
+      "vertex_max_error_BU": 0.0,
+      "vertex_rms_error_BU": 0.0,
+      "within_1e-6_BU": true
+    },
+    "fresh_reconstruction_vs_serialized_reloaded_diagnostic": {
+      "vertex_count_equal": true,
+      "triangle_count_equal": true,
+      "topology_equal": true,
+      "group_hashes_reference_9dp": {
+        "head": "65948251323E82AF7DB842E88A860D5C3F628CE12F5E150B298B056F5CDA0DC9",
+        "spine": "2DA5EADE87244C8F4D32601616E524D17B044E42348346995B24B2658368365A",
+        "pelvis": "91245B2D53FDA6D77DE14DF1FCB837E87184208726EB313D17F4338913E28218",
+        "upper_arm.L": "64E6942B7CAFEE800437C4FC9380ED9DD99E0F182CF88EA31112244FC1DED185",
+        "lower_arm.L": "E00171544405CEE47FA241D6A3E4E3DB97B4D3461B1FFF4DE7F081C1F0538251",
+        "hand.L": "4E75A3EDADA7B96692D56F039ED4AB2A7E0AFC7FE3B6D15392FB8F63F8C83224",
+        "thigh.L": "EF572B4169B721F8F90355F03828CD6AB87C0869B0C384EF16077A443E9D2896",
+        "shin.L": "76A477E4A2FAD0BCCE0C23DB61C31A40D8C7FF7D8ECCA8261E7D475547259591",
+        "foot.L": "911ACE84ECF8F31352DD18B43D74025A29D20812626FD2DF3BC4C886C358BC6A",
+        "upper_arm.R": "4E8A9A5C712448B3F32B7760C1AD59294696BEF480EF18ED42BAA4F4E1AB7F92",
+        "lower_arm.R": "74A77AADCC0C655C85F9387F7A2C5CDA80693C5EB44DF425E6A24FF5A220053D",
+        "hand.R": "063B5FC79D47AF75EE923C7F4C7BEDB1756DA8B008AECB672CAC217ED408996C",
+        "thigh.R": "EC74528B3650FAB886B42E68D2554F9129F33792882E3256D514167A2F98DFB5",
+        "shin.R": "138924598D75ECEB64A9643A98CACC6B8AD8854F19D15E6428890C63C9CC3744",
+        "foot.R": "F2AB20E6041FD44FF4BBF74C3D328865D0B6943FC5D9908B7D0CC3A5D9A4216C"
+      },
+      "group_hashes_candidate_9dp": {
+        "head": "65948251323E82AF7DB842E88A860D5C3F628CE12F5E150B298B056F5CDA0DC9",
+        "spine": "2DA5EADE87244C8F4D32601616E524D17B044E42348346995B24B2658368365A",
+        "pelvis": "91245B2D53FDA6D77DE14DF1FCB837E87184208726EB313D17F4338913E28218",
+        "upper_arm.L": "64E6942B7CAFEE800437C4FC9380ED9DD99E0F182CF88EA31112244FC1DED185",
+        "lower_arm.L": "E00171544405CEE47FA241D6A3E4E3DB97B4D3461B1FFF4DE7F081C1F0538251",
+        "hand.L": "4E75A3EDADA7B96692D56F039ED4AB2A7E0AFC7FE3B6D15392FB8F63F8C83224",
+        "thigh.L": "EF572B4169B721F8F90355F03828CD6AB87C0869B0C384EF16077A443E9D2896",
+        "shin.L": "76A477E4A2FAD0BCCE0C23DB61C31A40D8C7FF7D8ECCA8261E7D475547259591",
+        "foot.L": "911ACE84ECF8F31352DD18B43D74025A29D20812626FD2DF3BC4C886C358BC6A",
+        "upper_arm.R": "4E8A9A5C712448B3F32B7760C1AD59294696BEF480EF18ED42BAA4F4E1AB7F92",
+        "lower_arm.R": "74A77AADCC0C655C85F9387F7A2C5CDA80693C5EB44DF425E6A24FF5A220053D",
+        "hand.R": "063B5FC79D47AF75EE923C7F4C7BEDB1756DA8B008AECB672CAC217ED408996C",
+        "thigh.R": "EC74528B3650FAB886B42E68D2554F9129F33792882E3256D514167A2F98DFB5",
+        "shin.R": "138924598D75ECEB64A9643A98CACC6B8AD8854F19D15E6428890C63C9CC3744",
+        "foot.R": "F2AB20E6041FD44FF4BBF74C3D328865D0B6943FC5D9908B7D0CC3A5D9A4216C"
+      },
+      "group_hashes_equal": true,
+      "vertex_max_error_BU": 0.0,
+      "vertex_rms_error_BU": 0.0,
+      "within_1e-6_BU": true
+    },
+    "winner_collision": {
+      "object_pair_count": 5,
+      "triangle_pair_count": 246,
+      "pair_set": [
+        "pelvis|Chair_Armrest_Right_Pad",
+        "pelvis|Chair_Armrest_Right_Post",
+        "pelvis|Chair_Backrest_OuterShell",
+        "spine|Chair_Armrest_Right_Pad",
+        "thigh.R|Chair_Armrest_Right_Pad"
+      ],
+      "pairs": [
+        {
+          "pair": "pelvis|Chair_Armrest_Right_Pad",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 40
+        },
+        {
+          "pair": "pelvis|Chair_Armrest_Right_Post",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Armrest_Right_Post",
+          "component": "armrest",
+          "triangle_overlap_pairs": 60
+        },
+        {
+          "pair": "pelvis|Chair_Backrest_OuterShell",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Backrest_OuterShell",
+          "component": "backrest",
+          "triangle_overlap_pairs": 18
+        },
+        {
+          "pair": "spine|Chair_Armrest_Right_Pad",
+          "character_group": "spine",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 69
+        },
+        {
+          "pair": "thigh.R|Chair_Armrest_Right_Pad",
+          "character_group": "thigh.R",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 59
+        }
+      ]
+    },
+    "fresh_collision": {
+      "object_pair_count": 5,
+      "triangle_pair_count": 246,
+      "pair_set": [
+        "pelvis|Chair_Armrest_Right_Pad",
+        "pelvis|Chair_Armrest_Right_Post",
+        "pelvis|Chair_Backrest_OuterShell",
+        "spine|Chair_Armrest_Right_Pad",
+        "thigh.R|Chair_Armrest_Right_Pad"
+      ],
+      "pairs": [
+        {
+          "pair": "pelvis|Chair_Armrest_Right_Pad",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 40
+        },
+        {
+          "pair": "pelvis|Chair_Armrest_Right_Post",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Armrest_Right_Post",
+          "component": "armrest",
+          "triangle_overlap_pairs": 60
+        },
+        {
+          "pair": "pelvis|Chair_Backrest_OuterShell",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Backrest_OuterShell",
+          "component": "backrest",
+          "triangle_overlap_pairs": 18
+        },
+        {
+          "pair": "spine|Chair_Armrest_Right_Pad",
+          "character_group": "spine",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 69
+        },
+        {
+          "pair": "thigh.R|Chair_Armrest_Right_Pad",
+          "character_group": "thigh.R",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 59
+        }
+      ]
+    },
+    "serialized_reloaded_collision": {
+      "object_pair_count": 5,
+      "triangle_pair_count": 246,
+      "pair_set": [
+        "pelvis|Chair_Armrest_Right_Pad",
+        "pelvis|Chair_Armrest_Right_Post",
+        "pelvis|Chair_Backrest_OuterShell",
+        "spine|Chair_Armrest_Right_Pad",
+        "thigh.R|Chair_Armrest_Right_Pad"
+      ],
+      "pairs": [
+        {
+          "pair": "pelvis|Chair_Armrest_Right_Pad",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 40
+        },
+        {
+          "pair": "pelvis|Chair_Armrest_Right_Post",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Armrest_Right_Post",
+          "component": "armrest",
+          "triangle_overlap_pairs": 60
+        },
+        {
+          "pair": "pelvis|Chair_Backrest_OuterShell",
+          "character_group": "pelvis",
+          "furniture_object": "Chair_Backrest_OuterShell",
+          "component": "backrest",
+          "triangle_overlap_pairs": 18
+        },
+        {
+          "pair": "spine|Chair_Armrest_Right_Pad",
+          "character_group": "spine",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 69
+        },
+        {
+          "pair": "thigh.R|Chair_Armrest_Right_Pad",
+          "character_group": "thigh.R",
+          "furniture_object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "triangle_overlap_pairs": 59
+        }
+      ]
+    },
+    "winner_contacts": {
+      "pelvis_seat_gap_BU": -1.9073e-08,
+      "back_backrest_gap_BU": -3.338e-09,
+      "left_foot_floor_gap_BU": 0.528460502625,
+      "right_foot_floor_gap_BU": 0.528460502625
+    },
+    "fresh_contacts": {
+      "pelvis_seat_gap_BU": -1.9073e-08,
+      "back_backrest_gap_BU": -3.338e-09,
+      "left_foot_floor_gap_BU": 0.528460502625,
+      "right_foot_floor_gap_BU": 0.528460502625
+    },
+    "serialized_reloaded_contacts": {
+      "pelvis_seat_gap_BU": -1.9073e-08,
+      "back_backrest_gap_BU": -3.338e-09,
+      "left_foot_floor_gap_BU": 0.528460502625,
+      "right_foot_floor_gap_BU": 0.528460502625
+    },
+    "temporary_serialized_blend": {
+      "persisted_as_authority": false,
+      "purpose": "round-trip diagnostic only"
+    },
+    "pass": true
+  },
+  "strict_required_contacts": {
+    "tolerance_BU": 1e-05,
+    "fresh_pose_contacts": {
+      "pelvis_seat_gap_BU": -1.9073e-08,
+      "back_backrest_gap_BU": -3.338e-09,
+      "left_foot_floor_gap_BU": 0.528460502625,
+      "right_foot_floor_gap_BU": 0.528460502625
+    },
+    "pelvis_seat_and_back_backrest_pass": true,
+    "both_feet_floor_pass": false,
+    "leg_unit_scale_feasibility": {
+      "L": {
+        "rest_thigh_length_BU": 0.380295932293,
+        "rest_shin_length_BU": 0.300041645765,
+        "hip_height_BU": 0.972500026226,
+        "target_flat_foot_ankle_height_BU": 0.147554993629,
+        "required_vertical_drop_BU": 0.824945032597,
+        "maximum_unit_scale_chain_drop_BU": 0.680337578058,
+        "analytic_minimum_floor_gap_BU": 0.144607454538,
+        "grid_best_floor_gap_BU": 0.144607454538,
+        "grid_candidates": 13741,
+        "angle_resolution_deg": 1
+      },
+      "R": {
+        "rest_thigh_length_BU": 0.380295932293,
+        "rest_shin_length_BU": 0.300041645765,
+        "hip_height_BU": 0.972499907017,
+        "target_flat_foot_ankle_height_BU": 0.147554993629,
+        "required_vertical_drop_BU": 0.824944913387,
+        "maximum_unit_scale_chain_drop_BU": 0.680337578058,
+        "analytic_minimum_floor_gap_BU": 0.144607335329,
+        "grid_best_floor_gap_BU": 0.144607335329,
+        "grid_candidates": 13741,
+        "angle_resolution_deg": 1
+      }
+    },
+    "analytic_lower_bound_reproduced_BU": {
+      "L": 0.144607454538,
+      "R": 0.144607335329
+    },
+    "r04_accepted_bound_reproduction": {
+      "L": {
+        "r04_reference_BU": 0.144607454942,
+        "r04_quantized_required_drop_BU": 0.824945033,
+        "quantized_input_recomputed_BU": 0.144607454942,
+        "r05_measured_BU": 0.144607454538,
+        "absolute_delta_BU": 4.04e-10,
+        "within_1e-6_BU": true
+      },
+      "R": {
+        "r04_reference_BU": 0.144607454942,
+        "r04_quantized_required_drop_BU": 0.824945033,
+        "quantized_input_recomputed_BU": 0.144607454942,
+        "r05_measured_BU": 0.144607335329,
+        "absolute_delta_BU": 1.19613e-07,
+        "within_1e-6_BU": true
+      }
+    },
+    "pass": false
+  },
+  "chair_collision": {
+    "object_pair_count": 5,
+    "triangle_pair_count": 246,
+    "pair_set": [
+      "pelvis|Chair_Armrest_Right_Pad",
+      "pelvis|Chair_Armrest_Right_Post",
+      "pelvis|Chair_Backrest_OuterShell",
+      "spine|Chair_Armrest_Right_Pad",
+      "thigh.R|Chair_Armrest_Right_Pad"
+    ],
+    "pairs": [
+      {
+        "pair": "pelvis|Chair_Armrest_Right_Pad",
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 40
+      },
+      {
+        "pair": "pelvis|Chair_Armrest_Right_Post",
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Right_Post",
+        "component": "armrest",
+        "triangle_overlap_pairs": 60
+      },
+      {
+        "pair": "pelvis|Chair_Backrest_OuterShell",
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "component": "backrest",
+        "triangle_overlap_pairs": 18
+      },
+      {
+        "pair": "spine|Chair_Armrest_Right_Pad",
+        "character_group": "spine",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 69
+      },
+      {
+        "pair": "thigh.R|Chair_Armrest_Right_Pad",
+        "character_group": "thigh.R",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 59
+      }
+    ],
+    "pass": false,
+    "search_minimum_proven_over_pose_grid": {
+      "pose_candidates": 589,
+      "object_pair_count": 5,
+      "triangle_pair_count": 246
+    }
+  },
+  "hands_reach": {
+    "workpoint_0deg": [
+      1.110000014305,
+      1.110000014305,
+      1.200000047684
+    ],
+    "delta_from_r02_workpoint_0deg": [
+      -0.120000004768,
+      -0.360000014305,
+      0.0
+    ],
+    "margin_BU": {
+      "L": 0.119273666798,
+      "R": 0.119274125499
+    },
+    "pass": true
+  },
+  "unit_scale": {
+    "required": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "tolerance": 1e-05,
+    "related_bones": {
+      "root": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pelvis": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "spine": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "neck": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "head": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "upper_arm.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lower_arm.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hand.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "upper_arm.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lower_arm.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hand.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "thigh.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "shin.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "foot.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "thigh.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "shin.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "foot.R": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "pass": true
+  },
+  "rigid_invariance": {
+    "transform": {
+      "formula": [
+        "y",
+        "2-x",
+        "z"
+      ],
+      "matrix": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "pivot": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "determinant": 1.0
+    },
+    "epsilon_values": [
+      0.0,
+      1e-09,
+      1e-08,
+      1e-07,
+      1e-06,
+      1e-05
+    ],
+    "exact_clone_both_sides": {
+      "0e+00": {
+        "0deg": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "90deg_exact_clone_both": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "0deg_roundtrip": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        }
+      },
+      "1e-09": {
+        "0deg": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "90deg_exact_clone_both": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "0deg_roundtrip": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        }
+      },
+      "1e-08": {
+        "0deg": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "90deg_exact_clone_both": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "0deg_roundtrip": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        }
+      },
+      "1e-07": {
+        "0deg": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "90deg_exact_clone_both": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "0deg_roundtrip": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        }
+      },
+      "1e-06": {
+        "0deg": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "90deg_exact_clone_both": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "0deg_roundtrip": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        }
+      },
+      "1e-05": {
+        "0deg": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "90deg_exact_clone_both": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        },
+        "0deg_roundtrip": {
+          "object_pair_count": 5,
+          "triangle_pair_count": 246,
+          "pair_set": [
+            "pelvis|Chair_Armrest_Right_Pad",
+            "pelvis|Chair_Armrest_Right_Post",
+            "pelvis|Chair_Backrest_OuterShell",
+            "spine|Chair_Armrest_Right_Pad",
+            "thigh.R|Chair_Armrest_Right_Pad"
+          ],
+          "pairs": [
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Pad",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 40
+            },
+            {
+              "pair": "pelvis|Chair_Armrest_Right_Post",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Armrest_Right_Post",
+              "component": "armrest",
+              "triangle_overlap_pairs": 60
+            },
+            {
+              "pair": "pelvis|Chair_Backrest_OuterShell",
+              "character_group": "pelvis",
+              "furniture_object": "Chair_Backrest_OuterShell",
+              "component": "backrest",
+              "triangle_overlap_pairs": 18
+            },
+            {
+              "pair": "spine|Chair_Armrest_Right_Pad",
+              "character_group": "spine",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 69
+            },
+            {
+              "pair": "thigh.R|Chair_Armrest_Right_Pad",
+              "character_group": "thigh.R",
+              "furniture_object": "Chair_Armrest_Right_Pad",
+              "component": "armrest",
+              "triangle_overlap_pairs": 59
+            }
+          ]
+        }
+      }
+    },
+    "canonical_90_furniture": {
+      "0e+00": {
+        "object_pair_count": 5,
+        "triangle_pair_count": 246,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.R|Chair_Armrest_Right_Pad"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 40
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Post",
+            "component": "armrest",
+            "triangle_overlap_pairs": 60
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Backrest_OuterShell",
+            "component": "backrest",
+            "triangle_overlap_pairs": 18
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "character_group": "spine",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 69
+          },
+          {
+            "pair": "thigh.R|Chair_Armrest_Right_Pad",
+            "character_group": "thigh.R",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 59
+          }
+        ]
+      },
+      "1e-09": {
+        "object_pair_count": 5,
+        "triangle_pair_count": 246,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.R|Chair_Armrest_Right_Pad"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 40
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Post",
+            "component": "armrest",
+            "triangle_overlap_pairs": 60
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Backrest_OuterShell",
+            "component": "backrest",
+            "triangle_overlap_pairs": 18
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "character_group": "spine",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 69
+          },
+          {
+            "pair": "thigh.R|Chair_Armrest_Right_Pad",
+            "character_group": "thigh.R",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 59
+          }
+        ]
+      },
+      "1e-08": {
+        "object_pair_count": 5,
+        "triangle_pair_count": 246,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.R|Chair_Armrest_Right_Pad"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 40
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Post",
+            "component": "armrest",
+            "triangle_overlap_pairs": 60
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Backrest_OuterShell",
+            "component": "backrest",
+            "triangle_overlap_pairs": 18
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "character_group": "spine",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 69
+          },
+          {
+            "pair": "thigh.R|Chair_Armrest_Right_Pad",
+            "character_group": "thigh.R",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 59
+          }
+        ]
+      },
+      "1e-07": {
+        "object_pair_count": 5,
+        "triangle_pair_count": 246,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.R|Chair_Armrest_Right_Pad"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 40
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Post",
+            "component": "armrest",
+            "triangle_overlap_pairs": 60
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Backrest_OuterShell",
+            "component": "backrest",
+            "triangle_overlap_pairs": 18
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "character_group": "spine",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 69
+          },
+          {
+            "pair": "thigh.R|Chair_Armrest_Right_Pad",
+            "character_group": "thigh.R",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 59
+          }
+        ]
+      },
+      "1e-06": {
+        "object_pair_count": 5,
+        "triangle_pair_count": 246,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.R|Chair_Armrest_Right_Pad"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 40
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Post",
+            "component": "armrest",
+            "triangle_overlap_pairs": 60
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Backrest_OuterShell",
+            "component": "backrest",
+            "triangle_overlap_pairs": 18
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "character_group": "spine",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 69
+          },
+          {
+            "pair": "thigh.R|Chair_Armrest_Right_Pad",
+            "character_group": "thigh.R",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 59
+          }
+        ]
+      },
+      "1e-05": {
+        "object_pair_count": 5,
+        "triangle_pair_count": 246,
+        "pair_set": [
+          "pelvis|Chair_Armrest_Right_Pad",
+          "pelvis|Chair_Armrest_Right_Post",
+          "pelvis|Chair_Backrest_OuterShell",
+          "spine|Chair_Armrest_Right_Pad",
+          "thigh.R|Chair_Armrest_Right_Pad"
+        ],
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 40
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Post",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Armrest_Right_Post",
+            "component": "armrest",
+            "triangle_overlap_pairs": 60
+          },
+          {
+            "pair": "pelvis|Chair_Backrest_OuterShell",
+            "character_group": "pelvis",
+            "furniture_object": "Chair_Backrest_OuterShell",
+            "component": "backrest",
+            "triangle_overlap_pairs": 18
+          },
+          {
+            "pair": "spine|Chair_Armrest_Right_Pad",
+            "character_group": "spine",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 69
+          },
+          {
+            "pair": "thigh.R|Chair_Armrest_Right_Pad",
+            "character_group": "thigh.R",
+            "furniture_object": "Chair_Armrest_Right_Pad",
+            "component": "armrest",
+            "triangle_overlap_pairs": 59
+          }
+        ]
+      }
+    },
+    "exact_clone_pair_and_triangle_invariant_pass": true,
+    "canonical_pair_and_triangle_invariant_pass": true,
+    "canonical_furniture_contract": {
+      "tolerance_BU": 1e-06,
+      "all_25_present": true,
+      "maximum_vertex_error_BU": 2.45756e-07,
+      "maximum_matrix_error": 1.19209e-07,
+      "objects": [
+        {
+          "object": "Chair_Armrest_Left_Pad",
+          "component": "armrest",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.19209e-07,
+          "vertex_rms_error_BU": 6.664e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "C1B70B5E84FF8D52FCFA1B966D7671DA9EE6F9405C85E0B37F4D11DE6A1CFDBA",
+          "hash_90deg_inverse_rigid_9dp": "D031F19D2A1F6F18CBCC61CD8DD12D2D270A99C9A9B7E378A54038D7B1B62CA2"
+        },
+        {
+          "object": "Chair_Armrest_Left_Post",
+          "component": "armrest",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 2.38419e-07,
+          "vertex_rms_error_BU": 1.41887e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "E3C22149864C4D2EE1394060CCB7475A50D57D90D160AD63289EBCA29E4A0076",
+          "hash_90deg_inverse_rigid_9dp": "8B131B58542A198D1D87C13A8E0F41087813F8CEC3AC4F64ECF899F925FCC930"
+        },
+        {
+          "object": "Chair_Armrest_Right_Pad",
+          "component": "armrest",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.68587e-07,
+          "vertex_rms_error_BU": 1.04662e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "1C769F742AD2380AE566600867490C2A22015778F639003DDBDC14AB38724969",
+          "hash_90deg_inverse_rigid_9dp": "FA76870E069727D61884AAC468C62492A4F1A059C3799920F4B2A6E75B0C33D9"
+        },
+        {
+          "object": "Chair_Armrest_Right_Post",
+          "component": "armrest",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.78814e-07,
+          "vertex_rms_error_BU": 1.26441e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "F98AFE0272C1E63FB91063244C191818FF26BF3A5AD498A501FD87C1F503513B",
+          "hash_90deg_inverse_rigid_9dp": "1E26EE4C017B7A16300EEE856B73E2A6387C7D12251A769493193F51F7310E2F"
+        },
+        {
+          "object": "Chair_Backrest_OuterShell",
+          "component": "backrest",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 7.1979e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "C62E10BD2EB93E78C0CC3C0B27F0774AD671F38C49D02DCE9F64120A2F27E352",
+          "hash_90deg_inverse_rigid_9dp": "A0364BAEC3F738993EAFE0C34ACDAFC49C669EE411ACAEB5FBF05A32747B81BF"
+        },
+        {
+          "object": "Chair_Backrest_SteelBlueInset",
+          "component": "backrest",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 9.8843e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "A3483DE601F0D2231C455C7BD23C14084642CFED0FB00DCADC7C39781C9ADF34",
+          "hash_90deg_inverse_rigid_9dp": "4D5648DEA34BC0278028F56D92BE65DCF4C704EF777E810ACC4ADEBA0C40E4D9"
+        },
+        {
+          "object": "Chair_BaseHub",
+          "component": "center_column",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 8.3964e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "76F613AEFAF3E32EF8A11C57BB3ED43F1005E329F27B78749471D52F688D8EE0",
+          "hash_90deg_inverse_rigid_9dp": "A78E8F945AA9676BB3970A58D29BBA00C6D6C7FDCCF49B6DECAAD3A7C81C049A"
+        },
+        {
+          "object": "Chair_Caster_1_Fork",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.78814e-07,
+          "vertex_rms_error_BU": 1.2578e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "FBBD9F274C84E7F427F6AC1772C3D9CD2D1670430A1B8134B5179EF32D4A8D0D",
+          "hash_90deg_inverse_rigid_9dp": "6C45FD55FDB4FC7CA368258F6929437CC6032C335DEC936C6DBF22E1763E7BF1"
+        },
+        {
+          "object": "Chair_Caster_1_Wheel",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.78814e-07,
+          "vertex_rms_error_BU": 1.27425e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "81FA89784FBABE2785832604B4759268AF30B3EE7F0D7E237424258272CC6D2E",
+          "hash_90deg_inverse_rigid_9dp": "4A5A09BDF14431A486CB01141C03CF1F208BB2FE744466CB5C2649BAA0A8A9F1"
+        },
+        {
+          "object": "Chair_Caster_2_Fork",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.19209e-07,
+          "vertex_rms_error_BU": 6.1439e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "613FBA3E37DB5773A87E10E8D3A86808AB6726E814FF848BA53F2EEDD70C9B53",
+          "hash_90deg_inverse_rigid_9dp": "F19F1CBCD35BC7478FFCD052610FC998B7B6C6B00AF786D28B65F61CED3588E4"
+        },
+        {
+          "object": "Chair_Caster_2_Wheel",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 5.9605e-08,
+          "vertex_max_error_BU": 1.68587e-07,
+          "vertex_rms_error_BU": 4.9422e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "B3FF659C5283C273AC6FF55B7DA1445550EF5FF518C7A67A25F94D88B8D69B12",
+          "hash_90deg_inverse_rigid_9dp": "56130750B8913AC3B9F48086D7BEE762F378343A17867DADF3D9B889266DA15F"
+        },
+        {
+          "object": "Chair_Caster_3_Fork",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.19209e-07,
+          "vertex_rms_error_BU": 5.1619e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "D3DA4E27F21CDB80ED663581104E3F7FB139C6AA80C6BF70E7613BD16A677504",
+          "hash_90deg_inverse_rigid_9dp": "956E62B73481B863D70D5199C174FEA7DA0ACFA94F4D0F9503E997E449BB6D46"
+        },
+        {
+          "object": "Chair_Caster_3_Wheel",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.19209e-07,
+          "vertex_rms_error_BU": 4.9422e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "08FB8610142E45C267479E67934AA141AF4C92F21F089BA88FA53119CBF653AE",
+          "hash_90deg_inverse_rigid_9dp": "BA9A68D24066DE2F45A7439C3118190AA313832955A1FFC35082DF0D530943AD"
+        },
+        {
+          "object": "Chair_Caster_4_Fork",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 2.38419e-07,
+          "vertex_rms_error_BU": 1.3411e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "51A488DFFF68889F8C1AA64D89AA2363755DD27A39F2EB7CE572B8E4CB098A2B",
+          "hash_90deg_inverse_rigid_9dp": "C4AEF70ACF383AE970F7E53DB8A64D597E1BF083E56F9D2BB06D36BD546D9C9B"
+        },
+        {
+          "object": "Chair_Caster_4_Wheel",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 2.45756e-07,
+          "vertex_rms_error_BU": 1.28833e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "D52769FA6E196116A5D753E336F77D1B7B5EB168694016064F912FC664199796",
+          "hash_90deg_inverse_rigid_9dp": "6202CA32C13042F15C00F1C0A3F5827A07FC27E7B21960775169DEF3C8AD0417"
+        },
+        {
+          "object": "Chair_Caster_5_Fork",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.78814e-07,
+          "vertex_rms_error_BU": 1.2578e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "ECDA7AE9ACAE4609269339AEBA33700D015FA4DAB1D16CF94964CEA56D3AD1EC",
+          "hash_90deg_inverse_rigid_9dp": "3705E3BA54692D98B7408DCAC12B781650C419235D6E7B262C9154AFF2324EC9"
+        },
+        {
+          "object": "Chair_Caster_5_Wheel",
+          "component": "caster",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.88486e-07,
+          "vertex_rms_error_BU": 1.26441e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "DDF878541D1AC14C7338B8FC97ABB0E78FF1200402CA0955C28D6AC9F136A1CF",
+          "hash_90deg_inverse_rigid_9dp": "3B56D9204E146A3E715C417B49B2C561D2C66177BE8DDB9C3965E91DAF4A1A81"
+        },
+        {
+          "object": "Chair_CenterColumn",
+          "component": "center_column",
+          "present_both": true,
+          "vertex_count_0deg": 256,
+          "vertex_count_90deg": 256,
+          "triangle_count_0deg": 508,
+          "triangle_count_90deg": 508,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 7.4877e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "746B59EED8C2E256BE5E35B84961E78924B4596B15336DBB59B9ECDC136942DC",
+          "hash_90deg_inverse_rigid_9dp": "C63D3E862712A0B1DC003ED89A764800AC1A194052B827A96B33F410EA4994E9"
+        },
+        {
+          "object": "Chair_Seat_OuterShell",
+          "component": "seat",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 8.4294e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "D900378ECEF4E16311ED1E173C9BC9C4F42F51285CAC89534F8DEBBE3252DA6A",
+          "hash_90deg_inverse_rigid_9dp": "30FD15E5D466D4D2B28545C69447A89145C1FA14A648856706302481D849E537"
+        },
+        {
+          "object": "Chair_Seat_SteelBlueInset",
+          "component": "seat",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 7.5498e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 1.05718e-07,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "4C2B21DDE519565BD3E4F988014CC488FDA6B3C580767854FFA379AACC7121F7",
+          "hash_90deg_inverse_rigid_9dp": "CB13677AF1BB4E83130112778C4E90BB56361BB6F42D337355D64AC78E549716"
+        },
+        {
+          "object": "Chair_Spoke_1",
+          "component": "spoke",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 5.9605e-08,
+          "vertex_max_error_BU": 8.4294e-08,
+          "vertex_rms_error_BU": 5.0165e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "9E26B6DB3CA5654B265AB552CEAE47FAAB77F602DECC1A7D4F96A4EDA0A08CC3",
+          "hash_90deg_inverse_rigid_9dp": "0E5C010D4CB910E2FB6FFA66E15276D20A1691549F95FB4F1F6D0127626F16B7"
+        },
+        {
+          "object": "Chair_Spoke_2",
+          "component": "spoke",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.68587e-07,
+          "vertex_rms_error_BU": 8.3633e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "C774B650669E8AFFF73C5B9608AF7FB95683224EA46AEC6CDC2781497DD71838",
+          "hash_90deg_inverse_rigid_9dp": "DC81563C5F311391D9553A2FF4407D336A01EA290F15DDE35644AD982AC68ACD"
+        },
+        {
+          "object": "Chair_Spoke_3",
+          "component": "spoke",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 8.5167e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "151E3715CEF7C96D07A90B9F567101BE5B2BDC1CFC13C94D90DFBE2830A60C32",
+          "hash_90deg_inverse_rigid_9dp": "E93B01DDCE76C0A5A6B969E1DF6BF45D35A3BA2D0A6D07B12E7CFE3AFC7D2D65"
+        },
+        {
+          "object": "Chair_Spoke_4",
+          "component": "spoke",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 1.19209e-07,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 8.3633e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "3B5463F34D22612A61DDF772BB619041CC2ECB73308A3628A8EC711E018EAF3A",
+          "hash_90deg_inverse_rigid_9dp": "0F433E69104AB5059986BE8702CB3CB4B5857C3D7E744B852AE9AD8CB37B841C"
+        },
+        {
+          "object": "Chair_Spoke_5",
+          "component": "spoke",
+          "present_both": true,
+          "vertex_count_0deg": 96,
+          "vertex_count_90deg": 96,
+          "triangle_count_0deg": 188,
+          "triangle_count_90deg": 188,
+          "topology_equal": true,
+          "matrix_max_error": 5.9605e-08,
+          "vertex_max_error_BU": 1.3328e-07,
+          "vertex_rms_error_BU": 9.7713e-08,
+          "scale_0deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scale_90deg": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "modifiers_0deg": [],
+          "modifiers_90deg": [],
+          "hash_0deg_9dp": "5D9D27702B11500EFB788A1AE4674654E1973D39FF70F118123B81BFD6A955AD",
+          "hash_90deg_inverse_rigid_9dp": "8510DF5B8635BA154CFE66A7C332B8A51A827DBF5682063F99E778BA5818F485"
+        }
+      ],
+      "pass": true
+    }
+  },
+  "simultaneous_blocker_pass": {
+    "chair_intersections_zero": false,
+    "both_hand_reach": true,
+    "unit_scale": true,
+    "pelvis_seat_back_contacts": true,
+    "both_feet_floor": false,
+    "strict_contacts": false,
+    "all": false
+  },
+  "independent_infeasibility_reasons": [
+    {
+      "gate": "both-feet-floor",
+      "independent_proof": "required ankle drop exceeds unit-scale thigh+shin rest-length sum",
+      "residual_each_side_BU": {
+        "L": 0.144607454538,
+        "R": 0.144607335329
+      },
+      "effect": "ALL is impossible under no-stretch strict contacts even if collision and reach were solved"
+    },
+    {
+      "gate": "chair-intersections-zero",
+      "independent_proof": "exhaustive 589-candidate root-X/pelvis-yaw grid minimum remains nonzero",
+      "minimum_object_pairs": 5,
+      "effect": "ALL is also impossible inside the declared pose grid even if feet and reach were solved"
+    }
+  ],
+  "corrected_decision_options": [
+    {
+      "id": "close-or-defer-P2",
+      "validated": true,
+      "reason": "retain all current approval domains and accept strict contact-pose-only infeasibility"
+    },
+    {
+      "id": "reopen-P1-character-structure-envelope",
+      "validated_as_next_domain": true,
+      "reason": "the only single approval domain among prior choices that can address both independent leg-length and character-chair-envelope blockers",
+      "still_requires": "new combined validation; no solution is pre-approved"
+    }
+  ],
+  "excluded_as_single-domain_choice": {
+    "reopen-4B-furniture": "r04/r05 direction contract passes and furniture-only change cannot remove the independent no-stretch foot-floor lower bound",
+    "relax-contact-rule-only": "foot relaxation is a policy change and leaves the nonzero chair collision minimum"
+  },
+  "determinism": {
+    "core_numeric_signature_sha256": "3C672D313A9A0B6B8926921AE82B2D84C7A4F319345687884A61D4AF9A7A1B5B",
+    "repeat_requirement": "compare this signature and output JSON hash across independent runs"
+  },
+  "source_hashes": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\character-pilot\\character-c_structure-pilot_r01.blend": {
+      "before": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "after": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend": {
+      "before": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "after": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend": {
+      "before": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "after": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_90deg-greybox_r01.blend": {
+      "before": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "after": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-placement_r01.approval.yaml": {
+      "before": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55",
+      "after": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-character-contact-pose-combined_r03.json": {
+      "before": "B9286FAF0B2DEA29C9D04CDDBA945BBC454DACD822CEA4A7ADFB12457B64E640",
+      "after": "B9286FAF0B2DEA29C9D04CDDBA945BBC454DACD822CEA4A7ADFB12457B64E640",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.json": {
+      "before": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+      "after": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+      "unchanged": true
+    }
+  },
+  "outputs": {
+    "render_0deg": "c0-research-seat_2x2-character-contact-pose-combined_0deg_r05.png",
+    "render_90deg": "c0-research-seat_2x2-character-contact-pose-combined_90deg_r05.png",
+    "character_only_0deg": "c0-research-seat_2x2-character-contact-pose-combined_0deg-character-only_r05.png",
+    "character_only_90deg": "c0-research-seat_2x2-character-contact-pose-combined_90deg-character-only_r05.png"
+  },
+  "approval_impact": {
+    "P1_character_structure_direction": "preserved",
+    "4B_furniture_mesh_direction": "preserved",
+    "4C_historical_mannequin_contact": "preserved-history",
+    "C0_2x2_exact_placement_r01": "preserved",
+    "contact_pose_rule": "temporarily-reopened-diagnostic-only",
+    "no_stretch_unit_scale_rule": "preserved",
+    "R2_material_look": "preserved",
+    "runtime_package": "unchanged-not-validated"
+  },
+  "approval_boundary": "corrected-diagnostic-only-blocked-unapproved-no-authority-or-catalog-promotion"
+}

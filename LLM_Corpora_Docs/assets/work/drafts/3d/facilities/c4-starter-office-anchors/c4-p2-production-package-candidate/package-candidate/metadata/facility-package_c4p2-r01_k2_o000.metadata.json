@@ -1,0 +1,109 @@
+{
+  "schema_id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "document_type": "facility-orientation-metadata-candidate",
+  "status": "scoped-decision-approved-source-locked",
+  "module_id": "K2",
+  "orientation": "o000",
+  "authority_class": "immutable-approved-source-pixels",
+  "raster_alias_of": null,
+  "facility_occupancy": {
+    "kind": "corner-1x1",
+    "boundary_length_bu": 1.0,
+    "wall_height_bu": 1.62,
+    "wall_thickness_bu": 0.18,
+    "v1_axis_mapping_copied": false
+  },
+  "representations": [
+    {
+      "resolution": "1x",
+      "pixel_scale": 1,
+      "file": "facility-package_c4p2-r01_k2_o000_1x.png",
+      "sha256": "F89C91A39F0F09FE05D985DDBECCF9E5FDA4BE566A39FC55B0470E91C7A16DD2",
+      "pixels": [
+        160,
+        160
+      ]
+    },
+    {
+      "resolution": "2x",
+      "pixel_scale": 2,
+      "file": "facility-package_c4p2-r01_k2_o000_2x.png",
+      "sha256": "C5B766BF010853D64999EA551A1F8FD207B639A955514977BE5AF447CCB30317",
+      "pixels": [
+        320,
+        320
+      ]
+    }
+  ],
+  "origin_1x": [
+    80.000046,
+    136.022694
+  ],
+  "world_depth": {
+    "basis": "shared-world-depth",
+    "anchor_1x": [
+      48.000038,
+      136.022694
+    ],
+    "sort_participation": true,
+    "authority_status": "approved-source"
+  },
+  "alpha_bounds_1x": {
+    "x": 45,
+    "y": 53,
+    "width": 70,
+    "height": 84
+  },
+  "visible_bounds_1x": {
+    "x": 44,
+    "y": 52,
+    "width": 72,
+    "height": 86
+  },
+  "hit_polygon_1x": [
+    [
+      45,
+      53
+    ],
+    [
+      115,
+      53
+    ],
+    [
+      115,
+      137
+    ],
+    [
+      45,
+      137
+    ]
+  ],
+  "occlusion": {
+    "mode": "segmented-required",
+    "order": [
+      "far",
+      "front",
+      "joint-post"
+    ],
+    "front_visible_height_bu": null,
+    "renderer_implemented": false,
+    "part_texture_binding_status": "scoped-contract-selected-assets-not-emitted",
+    "unresolved_roles": [
+      "part-texture-assets-not-emitted",
+      "runtime-interleave-unimplemented"
+    ]
+  },
+  "shadow": {
+    "enabled": false,
+    "baked_into_body": false,
+    "authority_status": "scoped-decision-approved-architectural-disabled",
+    "parameters": null
+  },
+  "source_lock": {
+    "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o000_single_1x.png",
+    "source_sha256": "F89C91A39F0F09FE05D985DDBECCF9E5FDA4BE566A39FC55B0470E91C7A16DD2",
+    "geometry_modified": false,
+    "material_modified": false,
+    "rigid_rotation_only": false
+  }
+}

@@ -1,0 +1,77 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-style-reanchor
+category: reference
+status: review
+revision: r02
+operation: imagegen-rigid-direction-partner-chroma-key-alpha-and-deterministic-direction-review
+generation:
+  tool: built-in-imagegen
+  model_identifier: not-exposed-by-tool
+  selected_call_use_case: stylized-concept
+  r02_calls: 2
+  attempt_01_status: rejected-seat-front-screen-lower-left
+  selected_attempt: 2
+  horizontal_mirror_used: false
+  prompt: ../../../prompts/reference/research-seat-chair-style-reanchor.md
+direction_history:
+  r01: { status: review-style-pass-direction-fail-as-0deg, visual_read: 90deg-like, back: screen-left, front: screen-upper-right }
+  r02_attempt_01: { status: draft-rejected, back: screen-right, front: screen-lower-left }
+  r02_selected: { status: review-with-user-approved-design-and-zero-degree-direction, back: screen-right, front: screen-upper-left, facing: [0, 1], approval_date: 2026-08-14 }
+references:
+  design_identity_r01: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg_r01.png, sha256: AEEB766D268C178FCB748EE70C426145E99363539B3DA80B529D99DC74C4A6E7, role: direct-design-identity-reference }
+  approved_old_chair_0: { path: ../../approved/reference/research-seat-ergonomic-chair_0deg_r01.png, sha256: CFA2E9731BFCC466D7C76A94BB376D940FCD7860EB93E8F86856C1480E614265, role: direction-only }
+  approved_old_chair_90: { path: ../../approved/reference/research-seat-ergonomic-chair_90deg_r01.png, sha256: 636536E4AEDFF23175118AF2FF75EB663E477F0ADFB8A375181D08F2B01E0366, role: direction-only }
+  approved_desk_0: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49, role: direction-style-and-immutable-placement-reference }
+source:
+  rejected_attempt_01: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_attempt01_rejected_raw.png, sha256: 83345EFB4CE04BEBD7321290F149DA774AA012EEA166D7F76B7A8E3187A6BE45 }
+  selected_raw: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_raw.png, sha256: 77382F195E0F413FE470CF1FF3CCD027334A2088F86706737425511F6A3C5E8F }
+  selected_alpha: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315 }
+  alpha_method: remove-chroma-key-auto-border-soft-matte-threshold-12-220-despill
+alpha_validation:
+  source_pixels: [1402, 1122]
+  bounds: [418, 245, 1002, 931]
+  bounds_pixels: [584, 686]
+  transparent_corners: 4
+  opaque_pixels: 231693
+  partial_pixels: 4255
+  transparent_pixels: 1337096
+component_review: { seat: 1, backrest: 1, armrests: 2, center_column: 1, spokes: 5, casters: 5-construction-intent-four-full-one-partially-occluded }
+design_identity_review:
+  white-shell-blue-inset-and-seat: pass
+  chunky-two-armrests: pass
+  short-column-and-five-spoke-base: pass
+  radii-panel-thickness-low-frequency-detail: visual-pass
+  user_decision: approved-design-identity-retained-from-r01
+direction_review:
+  backrest_screen_right: pass
+  seat_front_screen_upper_left: pass
+  facing_grid: [0, 1]
+  former_comparison_center: [0.95, 0.25]
+  desk_facing_direction_only: pass
+  user_decision: approved-zero-degree-direction
+  approval_date: 2026-08-14
+  exact_2_to_1_camera_proof: unavailable-imagegen-limitation
+placement_review:
+  status: rejected-placement-composite-provisional-scale-origin-and-depth-order
+  temporary_height_4x: 270
+  temporary_runtime_height: 67.5
+  width_normalized: false
+  chair_size_4x: [230, 270]
+  paste_xy: [405, 303]
+  lowest_caster_screen_contact: [520, 573]
+  natural_scale_height_origin_spacing_depth_composite: fail
+  alpha-lower-midpoint-used-as-origin: true
+  canonical_replacement_allowed: false
+outputs:
+  candidate: { path: ../../review/reference/research-seat-chair-style-reanchor_corrected-0deg_r02.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315 }
+  isolated_inspection_A: { path: ../../review/reference/research-seat-chair-style-reanchor_corrected-0deg_inspection_r02.png, sha256: BCEDC996CA4F4D8BE64B38C9C44FF2762F3F76D6758A30574639A4DB7824CBE3 }
+  direction_comparison_B: { path: ../../review/reference/research-seat-chair-style-reanchor_direction-comparison_r02.png, sha256: 6E93E6F6707C74CDC2EB53D7C31CC7839D53FC7EC55063489C7BEB98339A4BC8 }
+  desk_composite: { path: ../../review/reference/research-seat-chair-style-reanchor_corrected-0deg_desk-composite_r02.png, sha256: 37A5224A89C8A5C3E4CB1DBFA82AC620FA645920FAAA488101DF5DDC1D6B2311 }
+  desk_placement_C: { path: ../../review/reference/research-seat-chair-style-reanchor_corrected-0deg_desk-placement_r02.png, sha256: 1847C9F3AF51F4C842FF541A0E3C5DDF7ECCF42115D25973C277D1163EC1590F }
+known_limitations:
+  - fifth-rear-caster-partially-occluded
+  - exact-orthographic-2-to-1-camera-not-mathematically-proven
+  - imagegen-direction-partner-is-not-deterministic-3d-rotation-proof
+  - r01-r02-five-spoke-base-appears-nearly-fixed-rigid-assembly-rotation-proof-insufficient
+decision_boundary: design-identity-and-zero-degree-direction-user-approved-only-placement-and-canonical-replacement-unapproved
+not_approved: [canonical-chair-style-replacement, r01-as-90deg, placement-scale, placement-center, depth-composite, shadow-preview, 90-degree-generation, seat-height, seated-contact, character, work, final-origin, runtime-alpha]

@@ -14,7 +14,7 @@ import bpy
 SCRIPT_PATH = Path(__file__).resolve()
 SCRIPT_DIR = SCRIPT_PATH.parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 R07_VERIFIER_PATH = SCRIPT_DIR / "verify_facility_tile_atlas_r07.py"
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "facility-tile-atlas" / "r08"
 SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r08"

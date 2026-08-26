@@ -1,0 +1,135 @@
+schema_version: 1
+asset_id: pilot/research-seat-chair-greybox-90deg
+review_gate: 4B
+candidate: r02
+status: user-approved-structure-direction-placement-anchor
+created_at: 2026-08-15
+approved_at: 2026-08-15
+approval_record: ../../../approved/3d/research-seat-pilot/research-seat-pilot_chair_0deg-90deg_rigid-pair_r02.approval.yaml
+
+position_decision:
+  authority: user
+  official_3d_center: [0.510, 1.040]
+  source_0deg_center: [0.960, 0.510]
+  transform_formula: [y, 2-x]
+  transform_matrix:
+    - [0.0, 1.0, 0.0, 0.0]
+    - [-1.0, 0.0, 0.0, 2.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]
+  manual_screen_offset: [0.0, 0.0]
+  forbidden_offset: [0.030, 0.020]
+  legacy_2d_center: [0.540, 1.060]
+  legacy_2d_center_disposition: manual 2D compositing adjustment; superseded as the official 3D source position
+
+attempt_history:
+  - candidate: r01
+    result: rejected-by-actual-scene-inspection
+    finding: Blender collection append was read before dependency-graph evaluation, so only T rather than T-times-C0 was applied
+    measured_failed_center: [0.0, 2.0]
+    measured_failed_bounds: [-0.380201787, 1.670469165, -0.000000001, 0.380201787, 2.394999981, 1.430000067]
+  - candidate: r02
+    result: pass-user-approved
+    correction: calculate and apply the explicit deterministic T-times-C0 root matrix
+    measured_center: [0.509999990, 1.039999962]
+
+rigid_reuse_evidence:
+  chair_component_meshes:
+    identical_hashes: 25/25
+    identical_child_local_matrices: 25/25
+    shared_world_transform_matches: 25/25
+  desk_component_meshes:
+    identical_hashes: 11/11
+    shared_world_transform_matches: 11/11
+  desk_inverse_times_chair_relative_transform_preserved: true
+  mirror_used: false
+  mesh_edit_after_source_load: false
+
+preserved_3d_relationships:
+  desk_workpoint: tabletop inside corner at source [1.23, 0.47, 1.20]
+  chair_center_to_workpoint_distance_3d:
+    source_0deg: 1.230650266
+    target_90deg: 1.230650238
+    delta: -0.000000028
+  chair_center_to_workpoint_distance_planar:
+    source_0deg: 0.272946920
+    target_90deg: 0.272946789
+    delta: -0.000000131
+  seat_to_tabletop_minimum_surface_distance:
+    source_0deg: 0.247500065
+    target_90deg: 0.247500065
+    delta: 0.0
+  backrest_to_tabletop_minimum_surface_distance:
+    source_0deg: 0.056588834
+    target_90deg: 0.056588738
+    delta: -0.000000096
+  seat_clearance_below_tabletop: 0.247500065
+  armrest_clearance_below_tabletop: 0.060000062
+  backrest_height_above_tabletop: 0.230000019
+
+physical_validation:
+  source_0deg_combined_2x1_occupancy: pass
+  target_90deg_combined_1x2_occupancy: pass
+  source_combined_bounds: [0.079999998, 0.109999999, -0.000000001, 1.940000057, 0.899999976, 1.430000067]
+  target_combined_bounds: [0.110000111, 0.059999958, -0.000000001, 0.900000095, 1.920000076, 1.430000067]
+  source_chair_desk_collision_pairs: []
+  target_chair_desk_collision_pairs: []
+  casters_touch_floor_in_both_scenes: true
+  camera_matrix_unchanged: true
+  camera_orthographic_scale_unchanged: true
+  camera_basis_1x_pixels:
+    column: [32.000008, -16.0]
+    row: [-32.0, -16.0]
+
+observational_screen_occlusion:
+  acceptance_role: observational-only-not-used-by-pass-fail
+  backrest_tabletop_projected_overlap_normalized_area:
+    source_0deg: 0.009728834001
+    target_90deg: 0.011384685702
+    delta: 0.001655851701
+  seat_tabletop_projected_overlap_normalized_area:
+    source_0deg: 0.006155528671
+    target_90deg: 0.009610185868
+    delta: 0.003454657197
+  interpretation: screen overlap changes under the fixed isometric camera without any screen-space correction
+
+source_assets:
+  approved_chair_0deg_blend:
+    path: research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+    sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+  approved_desk_90deg_blend:
+    path: research-seat-pilot_90deg-greybox_r01.blend
+    sha256: F06E17199805C913C05D91DA833EE2B4B7B31070FD8FC29E4BAF3F80A4680F25
+
+outputs:
+  blend:
+    path: research-seat-pilot_chair-desk_90deg-greybox_r02.blend
+    sha256: D8EA7215179E7533FFE3911DB2202C41434590A23400CF93B4BE0D7F4A1AE6A1
+  isolated_render: research-seat-pilot_chair_90deg-greybox_r02.png
+  combined_render: research-seat-pilot_chair-desk_90deg-greybox_r02.png
+  footprint_review_render: ../../../review/3d/research-seat-pilot/research-seat-pilot_chair-desk_90deg-greybox-review_r02.png
+  comparison_sheet:
+    path: ../../../review/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-90deg-comparison_r02.png
+    sha256: F1DFBB8DEB5E0131A7DC8FB7CE9D8011134A31F80346A7E7ACA34758F6B544DF
+  rigid_validation:
+    path: research-seat-pilot_chair_0deg-90deg_rigid-validation_r02.json
+    sha256: C964757DBDAE855468A499CEB4FA7AF9DC261880562E6E4FE68FE5403602794D
+  source_scene_manifest: research-seat-pilot_chair-desk_0deg-greybox_r02t01.scene-manifest.json
+  target_scene_manifest: research-seat-pilot_chair-desk_90deg-greybox_r02.scene-manifest.json
+
+pipeline_decision_record_for_later_sync:
+  status: user-approved-and-synchronized-after-gate-4B
+  synchronized_at: 2026-08-15
+  boundaries:
+    - Blender scene is the source of truth for furniture and facility structure, scale, direction, pivot, materials, and lighting
+    - directional outputs reuse one model and rigid transforms
+    - Phaser remains 2D and consumes transparent PNG renders from the fixed orthographic 2-to-1 camera
+    - ImageGen remains concept and style reference only, not final geometric authority
+    - anchor projection r03, 64x32 tiles, and 80px character scale remain unchanged
+
+scope_boundary:
+  mannequin: not included; gate 4C remains unapproved
+  production_materials: not included
+  final_origin: not approved
+  runtime_png: not generated
+  catalog_and_specifications: official pipeline and gate 4B approval boundary synchronized on 2026-08-15

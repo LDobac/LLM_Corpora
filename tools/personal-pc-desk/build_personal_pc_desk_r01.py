@@ -18,7 +18,7 @@ from mathutils import Matrix, Vector
 
 SCRIPT_PATH = Path(__file__).resolve()
 REPO_ROOT = SCRIPT_PATH.parents[2]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 LOOKDEV_DIR = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "common-lookdev-anchor"
 if str(LOOKDEV_DIR) not in sys.path:
     sys.path.insert(0, str(LOOKDEV_DIR))

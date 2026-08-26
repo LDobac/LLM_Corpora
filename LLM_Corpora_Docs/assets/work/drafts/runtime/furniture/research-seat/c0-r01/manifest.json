@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "stable_asset_id": "furniture/research-seat",
+  "candidate_key": "furniture/research-seat.c0-r01-r2",
+  "revision": "c0-r01",
+  "lookdev_revision": "R2",
+  "status": "draft-candidate-pending-visual-and-package-approval",
+  "orientations": [
+    "o000",
+    "o090"
+  ],
+  "logical_footprints": {
+    "o000": [
+      2,
+      1
+    ],
+    "o090": [
+      1,
+      2
+    ]
+  },
+  "common_master_crop": {
+    "master_pixels": [
+      1024,
+      820
+    ],
+    "outputs": {
+      "2x": [
+        512,
+        410
+      ],
+      "1x": [
+        256,
+        205
+      ]
+    },
+    "master_scale": 4,
+    "downsample": "premultiplied-alpha-box",
+    "direction_specific_crop_scale_or_offset": false
+  },
+  "asset_axis_mapping": {
+    "source_basis": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtime_basis": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "source_coordinate_convention": "screen-y-up-about-projected-placement-origin",
+    "png_coordinate_convention": "x-right-y-down-top-left",
+    "runtime_coordinate_convention": "screen-x-right-y-down",
+    "changes_global_projection": false
+  },
+  "rigid_transform": {
+    "formula": "x'=y; y'=2-x; z'=z",
+    "matrix_row_major": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "manual_screen_offset_pixels": [
+      0,
+      0
+    ]
+  },
+  "files": {
+    "blend_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\research-seat_c0-runtime-candidate_o000_r01.blend",
+      "sha256": "F3D6AABFBC9983F49183D32A49A842B0AD5A7256BA57785820FE59DD5041803C"
+    },
+    "blend_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\research-seat_c0-runtime-candidate_o090_r01.blend",
+      "sha256": "BB7CA91874F884D51BE0ABC8A63477D94B94231705609B4FC7B1BC44F8F62C1B"
+    },
+    "master_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o000_c0-r01_master-4x.png",
+      "sha256": "2D9511390E88D685E0363A6188E9B48D24B05A3D117340B22583F2D14E773631"
+    },
+    "master_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01_master-4x.png",
+      "sha256": "AE6D4FE82F68961C4582D3AF7038B5D621C23AD36AE1810470948AC711254D61"
+    },
+    "png_2x_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o000_c0-r01_2x.png",
+      "sha256": "FDCF4C82134A503F375422976102687DA0B826108B75A8F8B53EF6D049DC8C32"
+    },
+    "png_2x_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01_2x.png",
+      "sha256": "B3AB93BEF0EBAEB0D485C9DE29509266BD25A3B558354CE450EC0D0928B992B0"
+    },
+    "png_1x_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o000_c0-r01_1x.png",
+      "sha256": "268C31E15E675D160B031E1AFAE99F665883A7246900474A2E29D1969B09A0F2"
+    },
+    "png_1x_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01_1x.png",
+      "sha256": "E91586E8B40549A68994335DC841AE3418B79E4675046C7C2BB9B5EF170E43FD"
+    },
+    "metadata_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o000_c0-r01.metadata.json",
+      "sha256": "9A43710693DB464A45281FAA26A4892E7C282917661CA061BE982EE52A460DA1"
+    },
+    "metadata_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01.metadata.json",
+      "sha256": "CBE136AD7A737F2A6BE18FD6BD0645FBF5E8F93749B2F965A9B7E0657A8CF3D2"
+    },
+    "scene_manifest": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\research-seat_c0-runtime-candidate_scene-manifest_r01.json",
+      "sha256": "8A6D7374FCD5C9289287F7916A140AAE514260D5640A74880E114E917E1686A9"
+    },
+    "review_structure": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r01\\research-seat_c0-r01_structure-4x.png",
+      "sha256": "DF6D4B8A823E555423E0EB5D6833F19688A8CADF6649DB009E0D7BBBE5E2AF05"
+    },
+    "review_1x": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r01\\research-seat_c0-r01_actual-1x.png",
+      "sha256": "77DFB07F7547C3A59464FDA1D3F6B9D9BB7BB0CE3489DCB42B228C6AB3FC5B2B"
+    },
+    "review_overlay": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r01\\research-seat_c0-r01_origin-depth-footprint-shadow-overlay.png",
+      "sha256": "A05EE404D76570ADFC47E8646160C2B51FDC5107A94E8EF740CC7A2E40499E44"
+    },
+    "review_comparison": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r01\\research-seat_c0-r01_o000-o090-comparison.png",
+      "sha256": "E122A298E5B7C59252142AE246DD1661DA9286E37FBD5AF85093D60DDFDC59AF"
+    }
+  },
+  "reproduction_scripts": {
+    "c0_research_seat_runtime_spec.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\c0_research_seat_runtime_spec.py",
+      "sha256": "D003AA577D27493CB441C21FA1F3E7D01E263B635A9D1B27370C5DC154F08D3C"
+    },
+    "build_c0_research_seat_runtime_candidate.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\build_c0_research_seat_runtime_candidate.py",
+      "sha256": "41E41B0C6887FD6A94054561F6DCB04854E9FF6D8D6E05AF305F5EAB55565DCC"
+    },
+    "package_c0_research_seat_runtime_candidate.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\package_c0_research_seat_runtime_candidate.py",
+      "sha256": "1EA70B2B5B2088AC1C8953482835C9EC67941859661E7457B9622E6E036AAA8D"
+    },
+    "validate_c0_research_seat_runtime_candidate.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\validate_c0_research_seat_runtime_candidate.py",
+      "sha256": "95F391D0CFF515B0786C7D55D265C217093C425825C8CF57795AA1890FDFBB33"
+    },
+    "test_c0_research_seat_runtime_spec.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\test_c0_research_seat_runtime_spec.py",
+      "sha256": "F04A6D84A5AE1719E0C455A81E57052DE70AC6D75FA5F3EEBBC38E028CF7F475"
+    }
+  },
+  "metadata_sha256": {
+    "o000": "9A43710693DB464A45281FAA26A4892E7C282917661CA061BE982EE52A460DA1",
+    "o090": "CBE136AD7A737F2A6BE18FD6BD0645FBF5E8F93749B2F965A9B7E0657A8CF3D2"
+  },
+  "not_registered_paths": [
+    "catalog/assets.yaml",
+    "src/runtime",
+    "BootScene",
+    "InitialGameContent",
+    "SaveData"
+  ],
+  "approval_boundary": "visual-and-package-approval-required-before-production-promotion"
+}

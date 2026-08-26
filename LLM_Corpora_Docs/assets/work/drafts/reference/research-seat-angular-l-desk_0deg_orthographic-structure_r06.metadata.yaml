@@ -1,0 +1,41 @@
+schema_version: 1
+asset_id: reference/research-seat-0deg-orthographic-structure-render
+category: reference
+status: review
+revision: r06
+operation: deterministic-drawer-front-facing-correction-only
+imagegen_used: false
+derived_from:
+  geometry_script: research-seat-angular-l-desk_0deg_orthographic-structure_r05.py
+  approved_planar: ../../approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.png
+  user_annotation: ../../drafts/reference/research-seat-drawer-facing-annotation_user-r01.png
+unchanged:
+  tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  supports: { S1: [0.17,0.67], S2: [1.64,0.83], S3: [1.64,0.19] }
+  support_axes: { S1: [0,1], S2: [1,0], S3: [1,0] }
+  drawer_footprint: [[1.50,0.24],[1.71,0.24],[1.71,0.48],[1.50,0.48]]
+  drawer_contact: [1.605,0.36]
+  drawer_to_S3_foot_min_gap: 0.018
+  drawer_start_x_equals_S3_foot_start_x: 1.50
+  camera_basis: { column: [32,-16], row: [-32,-16] }
+changed_only:
+  drawer_front_face: x-min-at-1.50
+  drawer_front_normal_grid: [-1,0]
+  drawer_front_screen_direction: lower-left
+  drawer_division_lines: moved-from-y-min-face-to-x-min-face
+facing_verification:
+  annotation_arrow_matches_screen_lower_left: pass
+  footprint_and_contact_changed: false
+  supports_or_tabletop_changed: false
+  result: pass-for-user-review
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_0deg_orthographic-structure_r06.png
+  sha256: 2C3D0DE7B7C8FEA627D87AE989494C30A846525DCBA55528439117757FB32B7A
+not_approved:
+  - user-r06-drawer-facing-and-structure-approval
+  - production-material-render
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - runtime-alpha

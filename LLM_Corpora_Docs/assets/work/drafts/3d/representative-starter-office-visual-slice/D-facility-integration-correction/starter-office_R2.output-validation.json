@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "revision": "R2",
+  "checks": [
+    {
+      "id": "exists::starter-office_R2.blend",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2.blend"
+    },
+    {
+      "id": "exists::starter-office_R2_full-wall_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_full-wall_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_full-wall_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "transparent-corners::starter-office_R2_full-wall_actual-1x.png",
+      "pass": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "exists::starter-office_R2_cutaway_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_cutaway_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_cutaway_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "transparent-corners::starter-office_R2_cutaway_actual-1x.png",
+      "pass": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "exists::starter-office_R2_full-wall_master-4x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_full-wall_master-4x.png"
+    },
+    {
+      "id": "size::starter-office_R2_full-wall_master-4x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          2048,
+          1280
+        ],
+        "expected": [
+          2048,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_cutaway_master-4x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_cutaway_master-4x.png"
+    },
+    {
+      "id": "size::starter-office_R2_cutaway_master-4x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          2048,
+          1280
+        ],
+        "expected": [
+          2048,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_full-wall_nearest-4x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_full-wall_nearest-4x.png"
+    },
+    {
+      "id": "size::starter-office_R2_full-wall_nearest-4x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          2048,
+          1280
+        ],
+        "expected": [
+          2048,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_cutaway_nearest-4x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_cutaway_nearest-4x.png"
+    },
+    {
+      "id": "size::starter-office_R2_cutaway_nearest-4x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          2048,
+          1280
+        ],
+        "expected": [
+          2048,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_full-vs-cutaway_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_full-vs-cutaway_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_full-vs-cutaway_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          1024,
+          354
+        ],
+        "expected": [
+          1024,
+          354
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R1-R2_cutaway-direct-comparison_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R1-R2_cutaway-direct-comparison_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R1-R2_cutaway-direct-comparison_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          1024,
+          354
+        ],
+        "expected": [
+          1024,
+          354
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_four-facility-closeups.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_four-facility-closeups.png"
+    },
+    {
+      "id": "size::starter-office_R2_four-facility-closeups.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          960,
+          840
+        ],
+        "expected": [
+          960,
+          840
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_footprint-overlay_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_footprint-overlay_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_footprint-overlay_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_origin-depth-overlay_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_origin-depth-overlay_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_origin-depth-overlay_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_facility-connection-overlay_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_facility-connection-overlay_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_facility-connection-overlay_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R1_four-module-diagnostic-overlay_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R1_four-module-diagnostic-overlay_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R1_four-module-diagnostic-overlay_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_S2-contact-shadow_separate_actual-1x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_S2-contact-shadow_separate_actual-1x.png"
+    },
+    {
+      "id": "size::starter-office_R2_S2-contact-shadow_separate_actual-1x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          512,
+          320
+        ],
+        "expected": [
+          512,
+          320
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2_S2-contact-shadow_separate_nearest-4x.png",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2_S2-contact-shadow_separate_nearest-4x.png"
+    },
+    {
+      "id": "size::starter-office_R2_S2-contact-shadow_separate_nearest-4x.png",
+      "pass": true,
+      "detail": {
+        "actual": [
+          2048,
+          1280
+        ],
+        "expected": [
+          2048,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "exists::starter-office_R2.facility-layout.json",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2.facility-layout.json"
+    },
+    {
+      "id": "exists::starter-office_R2.validation.json",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R2.validation.json"
+    },
+    {
+      "id": "exists::facility-source-measurements.json",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\facility-source-measurements.json"
+    },
+    {
+      "id": "exists::starter-office_R1_facility-diagnosis.json",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\D-facility-integration-correction\\starter-office_R1_facility-diagnosis.json"
+    },
+    {
+      "id": "connection-metrics",
+      "pass": true,
+      "detail": {
+        "passed": 12,
+        "failed": 0
+      }
+    },
+    {
+      "id": "bottom-zero::D1",
+      "pass": true,
+      "detail": 0.0
+    },
+    {
+      "id": "seams-zero::D1",
+      "pass": true,
+      "detail": [
+        {
+          "object": "FrontY_W1_Full_04",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FrontY_W1_Full_06",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ]
+    },
+    {
+      "id": "bottom-zero::N1",
+      "pass": true,
+      "detail": 0.0
+    },
+    {
+      "id": "seams-zero::N1",
+      "pass": true,
+      "detail": [
+        {
+          "object": "FarY_W1_02",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FarY_W1_04",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ]
+    },
+    {
+      "id": "bottom-zero::E1",
+      "pass": true,
+      "detail": 0.0
+    },
+    {
+      "id": "seams-zero::E1",
+      "pass": true,
+      "detail": [
+        {
+          "object": "FrontY_W1_Full_06",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FarX_W1_00",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ]
+    },
+    {
+      "id": "bottom-zero::CAP1",
+      "pass": true,
+      "detail": 0.0
+    },
+    {
+      "id": "seams-zero::CAP1",
+      "pass": true,
+      "detail": [
+        {
+          "object": "FarY_W1_01",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FrontX_W1_Full_05",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ]
+    },
+    {
+      "id": "R1-R2-pixel-change-visible",
+      "pass": true,
+      "detail": {
+        "changed_pixels": 16640,
+        "total_pixels": 163840
+      }
+    },
+    {
+      "id": "locked-hash::canonical_authority",
+      "pass": true,
+      "detail": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+        "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+        "expected": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+      }
+    },
+    {
+      "id": "locked-hash::master_handoff",
+      "pass": true,
+      "detail": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\preproduction-calibration\\production-gate-master-handoff_2026-08-16.md",
+        "sha256": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02",
+        "expected": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02"
+      }
+    },
+    {
+      "id": "locked-hash::facility_projection",
+      "pass": true,
+      "detail": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p2-production-package-candidate\\facility-package_c4p2-r01_projection.blend",
+        "sha256": "C62B37198AC9D5D79855B4C35CBEC8D146B7A3B736FB37A653F5629DEE740055",
+        "expected": "C62B37198AC9D5D79855B4C35CBEC8D146B7A3B736FB37A653F5629DEE740055"
+      }
+    }
+  ],
+  "files": {
+    "starter-office_R2.blend": {
+      "sha256": "1FC971DC47AE1EB1B0EBA364B89DB40146751761794D10FCCEC0FC39D2A0CADF",
+      "bytes": 280831
+    },
+    "starter-office_R2_full-wall_actual-1x.png": {
+      "sha256": "E74D60FAA885C41BFAB2CB459B2266F6AA5A582FEFE0B040192C82CBD2976405",
+      "bytes": 137836,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_cutaway_actual-1x.png": {
+      "sha256": "E0BF7E11D33CD90ED27B8BC92614E8E0F76996901F48659374D8EC7FE1188334",
+      "bytes": 145355,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_full-wall_master-4x.png": {
+      "sha256": "8D2A872F44000736C99B91E38F440076237674800272889C0E33287A51F47CE3",
+      "bytes": 1763084,
+      "size": [
+        2048,
+        1280
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_cutaway_master-4x.png": {
+      "sha256": "8C694AD956BB6B6E30E2120138AB7A1867463C029CB0E986C996CCBB0F571B15",
+      "bytes": 1830997,
+      "size": [
+        2048,
+        1280
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_full-wall_nearest-4x.png": {
+      "sha256": "C2E19B9DAC36861F38FF32BC9BF2F7491FD423301BD73138C4B22394A6798E0E",
+      "bytes": 169047,
+      "size": [
+        2048,
+        1280
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_cutaway_nearest-4x.png": {
+      "sha256": "128717897BF92AF223226626276FDEC439662D8FB82AD3726220A0637B09F4EB",
+      "bytes": 182838,
+      "size": [
+        2048,
+        1280
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_full-vs-cutaway_actual-1x.png": {
+      "sha256": "93F6F29D93AA6E68A2DF1AC3313A0402002647FEF3204DB7D831939E70A1216D",
+      "bytes": 133860,
+      "size": [
+        1024,
+        354
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R1-R2_cutaway-direct-comparison_actual-1x.png": {
+      "sha256": "8811B6DD7787949FEA178E8355046337E2A9F47D355F3D2828169F6718352BB4",
+      "bytes": 133910,
+      "size": [
+        1024,
+        354
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_four-facility-closeups.png": {
+      "sha256": "E2D11F8A45E1FA103A15CC78A15BCFEBEF1BF95D07CAF3CDAEDB505472B42666",
+      "bytes": 210829,
+      "size": [
+        960,
+        840
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_footprint-overlay_actual-1x.png": {
+      "sha256": "C43B5BDB392B93C1CCD67BC7666961F383269D7A867D4463ECB964269C5A62B1",
+      "bytes": 113634,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_origin-depth-overlay_actual-1x.png": {
+      "sha256": "266EC5AB0D437B3A29CE0822D601063C40532108C5E488FDE96C9227F7C7519E",
+      "bytes": 114182,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_facility-connection-overlay_actual-1x.png": {
+      "sha256": "0AC9F0EEF4916E508ECE2985FCCB04192FB460B3EC3C4B8117DF5270D9FA6E57",
+      "bytes": 115563,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R1_four-module-diagnostic-overlay_actual-1x.png": {
+      "sha256": "D7A613AF90281BC50C0FF44F6B0F61B744777D475DF724D1818809E34159531B",
+      "bytes": 119084,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_S2-contact-shadow_separate_actual-1x.png": {
+      "sha256": "D764F7EC57109D3C918CFCF524F42880243B25A7D768A8FF27C26A7D254EC85D",
+      "bytes": 2181,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2_S2-contact-shadow_separate_nearest-4x.png": {
+      "sha256": "DFE9679A05CA4FF9C26EAEB4B203D7E1BC1EDD3F57694A517DD060EB00EE0D03",
+      "bytes": 13749,
+      "size": [
+        2048,
+        1280
+      ],
+      "mode": "RGBA"
+    },
+    "starter-office_R2.facility-layout.json": {
+      "sha256": "C506C82CF38E966F516DC20B9B426E83CB6A1D497D6A668FA3B37D9B33422CB7",
+      "bytes": 1316
+    },
+    "starter-office_R2.validation.json": {
+      "sha256": "559C5535295B3BC90A18141E78927853D7E1A25D62A23662E672BB392C99764E",
+      "bytes": 5762
+    },
+    "facility-source-measurements.json": {
+      "sha256": "7CD47529B0D1E8F3E311EC977B48993143375D49BBCB8089874F1046C0B85973",
+      "bytes": 17385
+    },
+    "starter-office_R1_facility-diagnosis.json": {
+      "sha256": "4BDE6A6CCE51CB55C670462D51DEBA8022C904EF3A7914B29D336CB3E2B8614E",
+      "bytes": 27835
+    }
+  },
+  "locked_inputs": {
+    "canonical_authority": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+      "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+      "expected": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    "master_handoff": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\preproduction-calibration\\production-gate-master-handoff_2026-08-16.md",
+      "sha256": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02",
+      "expected": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02"
+    },
+    "facility_projection": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p2-production-package-candidate\\facility-package_c4p2-r01_projection.blend",
+      "sha256": "C62B37198AC9D5D79855B4C35CBEC8D146B7A3B736FB37A653F5629DEE740055",
+      "expected": "C62B37198AC9D5D79855B4C35CBEC8D146B7A3B736FB37A653F5629DEE740055"
+    }
+  },
+  "passed": 50,
+  "failed": 0,
+  "status": "PASS"
+}

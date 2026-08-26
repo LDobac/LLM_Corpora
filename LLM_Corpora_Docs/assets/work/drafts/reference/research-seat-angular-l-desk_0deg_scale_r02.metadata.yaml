@@ -1,0 +1,13 @@
+asset: "reference/research-seat-0deg-scale-calibration"
+status: "review"
+revision: "r02"
+operation: "deterministic-conservative-matte-uniform-scale-and-footprint-containment"
+derived_from: "research-seat-angular-l-desk_structural-anchor_r01"
+source_sha256: "E25A278A03533C70B5FFE8A32FB9C8107685F7FDD2849906AB1DF5FEF79B2819"
+source_matte_method: "manual conservative component envelope; studio background and non-engine shadow excluded"
+hard_acceptance_rule: "all opaque furniture silhouette pixels, including tabletop, must lie inside 0-degree logical footprint [2,1]; visual protrusion is prohibited"
+footprint: {"orientation": "0deg", "tiles": [2, 1], "tile_px": [64, 32]}
+fit: {"uniform_source_scale": 0.0358, "placed_silhouette_px_at_1x": [38, 20], "tile_local_offset_px": [13, 6], "alpha_containment_violations": 0, "result": "pass"}
+origin_candidate: {"normalized": [1.0, 0.5], "status": "not-final"}
+outputs: {"conservative_alpha": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\reference\\research-seat-angular-l-desk_0deg_scale_r02_conservative-alpha.png", "review_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\reference\\research-seat-angular-l-desk_0deg_scale_r02_1x.png", "review_3x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\reference\\research-seat-angular-l-desk_0deg_scale_r02_3x.png"}
+known_limitations: ["r01 automatic studio-background flood-fill was rejected because it did not yield a valid whole-object matte", "r02 uses a conservative hand-traced component envelope for scale validation, not a final runtime alpha extraction", "material, final Phaser origin, real 90-degree view, chair placement and seated pose remain unresolved"]

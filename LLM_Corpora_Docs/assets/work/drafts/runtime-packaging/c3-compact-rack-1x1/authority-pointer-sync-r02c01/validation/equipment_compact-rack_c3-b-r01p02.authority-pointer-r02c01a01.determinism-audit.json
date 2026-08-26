@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "record_type": "authority-pointer-sync-determinism-audit",
+  "comparison": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\authority-pointer-sync-r02c01\\equipment_compact-rack_c3-b-r01p02.authority-pointer-r02c01a01.sync-manifest.json",
+    "before": "36737D530ED2A2CFB30D2D626618AF5C5F71F5B1165CB50A13AAA73210C43F55",
+    "after": "36737D530ED2A2CFB30D2D626618AF5C5F71F5B1165CB50A13AAA73210C43F55",
+    "byte_identical": true
+  },
+  "summary": {
+    "passed": 1,
+    "total": 1,
+    "status": "pass"
+  }
+}

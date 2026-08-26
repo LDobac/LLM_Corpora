@@ -1,0 +1,25 @@
+schema_version: 1
+asset_id: pilot/c0-research-seat-2x2-character-contact-rigid-invariance-audit-r04
+status: read-only-audit-complete-r03-direction-count-superseded
+approval_state: unapproved-diagnostic-only
+generated_with:
+  blender: 5.1.1
+  script: audit_character_c_p2_rigid_invariance_r04.py
+outputs:
+  json: c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.json
+  comparison_sheet: c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.md
+reproducibility:
+  candidate_count: 589
+  repeat_runs: 2
+  byte_identical: true
+  json_sha256: 50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2
+finding:
+  r03_reported_counts: [4, 15]
+  corrected_rigid_invariant_counts: [4, 4]
+  root_cause: post-search hierarchical pose-matrix reassignment changed evaluated character geometry before the 90-degree bake
+  post_restore_character_vertex_max_error_BU: 0.785585997531
+  canonical_chair_contract_pass_at_1e-6_BU: true
+  character_clone_roundtrip_max_error_BU: 0.000000059605
+  strict_foot_floor_residual_BU: 0.144607454942
+approval_boundary: no-P1-4B-4C-C0-R2-catalog-P2-or-approval-state-change
+

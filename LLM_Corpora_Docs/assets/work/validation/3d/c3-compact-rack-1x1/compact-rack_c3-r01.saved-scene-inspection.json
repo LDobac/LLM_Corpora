@@ -1,0 +1,3136 @@
+{
+  "schema_version": 1,
+  "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_candidates.blend",
+  "blender_version": "5.1.1",
+  "scene": "C3_CompactRack_R01",
+  "checks": {
+    "status_is_review_candidate": true,
+    "stable_id_is_proposed_only": true,
+    "logical_footprint_is_one_by_one": true,
+    "slot_semantics_not_U_contract": true,
+    "no_floor_geometry_flag": true,
+    "no_baked_shadow_flag": true,
+    "production_material_authority_false": true,
+    "film_is_transparent": true,
+    "master_resolution_locked": true,
+    "camera_is_orthographic": true,
+    "orthographic_scale_locked": true,
+    "three_area_lights": true,
+    "all_four_orientation_collections_exist": true,
+    "one_root_per_collection": true,
+    "component_counts_match_orientation_pairs": true,
+    "orientation_roots_are_zero_and_negative_ninety": true,
+    "orientation_pairs_share_mesh_datablocks": true,
+    "orientation_pairs_preserve_child_local_matrices": true,
+    "required_structural_layers_exist": true,
+    "bevel_tiers_respect_r2_ranges": true,
+    "all_material_assignments_are_candidate_only": true,
+    "excluded_scope_objects_absent": true
+  },
+  "check_summary": {
+    "passed": 22,
+    "total": 22,
+    "status": "pass"
+  },
+  "camera_matrix_world": [
+    0.707106829,
+    0.353553444,
+    -0.612372398,
+    -4.398979187,
+    -0.707106769,
+    0.353553295,
+    -0.612372518,
+    -4.398979187,
+    -1.39e-07,
+    0.866025448,
+    0.49999997,
+    4.900000095,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "collections": {
+    "A": {
+      "o000": {
+        "collection_exists": true,
+        "root_count": 1,
+        "component_count": 20,
+        "root_rotation_z_degrees": 0.0,
+        "root_world_matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.5,
+          0.0,
+          1.0,
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "components": {
+          "base_plinth": {
+            "mesh_name": "C3_A_base_plinth_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.059999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.400000006,
+                -0.360000014,
+                0.0
+              ],
+              "max": [
+                0.400000006,
+                0.360000014,
+                0.119999997
+              ]
+            }
+          },
+          "carcass_left": {
+            "mesh_name": "C3_A_carcass_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.330000013,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.380000025,
+                -0.340000004,
+                0.120000005
+              ],
+              "max": [
+                -0.280000001,
+                0.340000004,
+                1.899999976
+              ]
+            }
+          },
+          "carcass_rear": {
+            "mesh_name": "C3_A_carcass_rear_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.294999957,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.280000001,
+                0.249999955,
+                0.170000017
+              ],
+              "max": [
+                0.280000001,
+                0.339999974,
+                1.849999905
+              ]
+            }
+          },
+          "carcass_right": {
+            "mesh_name": "C3_A_carcass_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.330000043,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                0.280000031,
+                -0.340000004,
+                0.120000005
+              ],
+              "max": [
+                0.380000055,
+                0.340000004,
+                1.899999976
+              ]
+            }
+          },
+          "center_spine": {
+            "mesh_name": "C3_A_center_spine_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.379999995,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.025,
+                -0.405000001,
+                0.199999988
+              ],
+              "max": [
+                0.025,
+                -0.354999989,
+                1.819999933
+              ]
+            }
+          },
+          "frame_bottom": {
+            "mesh_name": "C3_A_frame_bottom_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.374000013,
+              0.0,
+              0.0,
+              1.0,
+              0.209999993,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.289999992,
+                -0.399000019,
+                0.177499995
+              ],
+              "max": [
+                0.289999992,
+                -0.349000007,
+                0.242499992
+              ]
+            }
+          },
+          "frame_top": {
+            "mesh_name": "C3_A_frame_top_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.374000013,
+              0.0,
+              0.0,
+              1.0,
+              1.830000043,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.289999992,
+                -0.399000019,
+                1.797500014
+              ],
+              "max": [
+                0.289999992,
+                -0.349000007,
+                1.862500072
+              ]
+            }
+          },
+          "glass_left": {
+            "mesh_name": "C3_A_glass_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.152500004,
+              0.0,
+              1.0,
+              0.0,
+              -0.404000014,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "glass",
+            "material_role": "glass",
+            "material_preset_id": "frosted_glass",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.00625,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.270000011,
+                -0.416500002,
+                0.289999962
+              ],
+              "max": [
+                -0.035000004,
+                -0.391500026,
+                1.730000019
+              ]
+            }
+          },
+          "glass_right": {
+            "mesh_name": "C3_A_glass_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.152500033,
+              0.0,
+              1.0,
+              0.0,
+              -0.404000014,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "glass",
+            "material_role": "glass",
+            "material_preset_id": "frosted_glass",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.00625,
+            "bounds_in_root_bu": {
+              "min": [
+                0.035000034,
+                -0.416500002,
+                0.289999962
+              ],
+              "max": [
+                0.270000041,
+                -0.391500026,
+                1.730000019
+              ]
+            }
+          },
+          "module_1": {
+            "mesh_name": "C3_A_module_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.453125,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                0.310000002
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                0.596249998
+              ]
+            }
+          },
+          "module_2": {
+            "mesh_name": "C3_A_module_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.824374974,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                0.681249976
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                0.967499971
+              ]
+            }
+          },
+          "module_3": {
+            "mesh_name": "C3_A_module_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.195624948,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                1.05250001
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                1.338749886
+              ]
+            }
+          },
+          "module_4": {
+            "mesh_name": "C3_A_module_4_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.566874981,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                1.423749924
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                1.710000038
+              ]
+            }
+          },
+          "module_lip_1": {
+            "mesh_name": "C3_A_module_lip_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              0.453125,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                0.420625001
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                0.485624999
+              ]
+            }
+          },
+          "module_lip_2": {
+            "mesh_name": "C3_A_module_lip_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              0.824374974,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                0.791875005
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                0.856874943
+              ]
+            }
+          },
+          "module_lip_3": {
+            "mesh_name": "C3_A_module_lip_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              1.195624948,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                1.163124919
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                1.228124976
+              ]
+            }
+          },
+          "module_lip_4": {
+            "mesh_name": "C3_A_module_lip_4_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              1.566874981,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                1.534374952
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                1.59937501
+              ]
+            }
+          },
+          "rail_left": {
+            "mesh_name": "C3_A_rail_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.275000006,
+              0.0,
+              1.0,
+              0.0,
+              -0.372000009,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.30250001,
+                -0.399500012,
+                0.199999988
+              ],
+              "max": [
+                -0.247500002,
+                -0.344500005,
+                1.819999933
+              ]
+            }
+          },
+          "rail_right": {
+            "mesh_name": "C3_A_rail_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.274999976,
+              0.0,
+              1.0,
+              0.0,
+              -0.372000009,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                0.247499973,
+                -0.399500012,
+                0.199999988
+              ],
+              "max": [
+                0.30249998,
+                -0.344500005,
+                1.819999933
+              ]
+            }
+          },
+          "top_cap": {
+            "mesh_name": "C3_A_top_cap_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.955000043,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.360000014,
+                -0.305000007,
+                1.900000095
+              ],
+              "max": [
+                0.360000014,
+                0.334999979,
+                2.00999999
+              ]
+            }
+          }
+        }
+      },
+      "o090": {
+        "collection_exists": true,
+        "root_count": 1,
+        "component_count": 20,
+        "root_rotation_z_degrees": -90.000003,
+        "root_world_matrix": [
+          -4.4e-08,
+          1.0,
+          0.0,
+          0.5,
+          -1.0,
+          -4.4e-08,
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "components": {
+          "base_plinth": {
+            "mesh_name": "C3_A_base_plinth_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.059999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.400000006,
+                -0.360000014,
+                0.0
+              ],
+              "max": [
+                0.400000006,
+                0.360000014,
+                0.119999997
+              ]
+            }
+          },
+          "carcass_left": {
+            "mesh_name": "C3_A_carcass_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.330000043,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.380000055,
+                -0.340000004,
+                0.120000005
+              ],
+              "max": [
+                -0.280000031,
+                0.340000004,
+                1.899999976
+              ]
+            }
+          },
+          "carcass_rear": {
+            "mesh_name": "C3_A_carcass_rear_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -6e-08,
+              0.0,
+              1.0,
+              0.0,
+              0.294999987,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.280000061,
+                0.249999985,
+                0.170000017
+              ],
+              "max": [
+                0.279999942,
+                0.339999974,
+                1.849999905
+              ]
+            }
+          },
+          "carcass_right": {
+            "mesh_name": "C3_A_carcass_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.329999983,
+              0.0,
+              1.0,
+              0.0,
+              3e-08,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                0.279999971,
+                -0.339999974,
+                0.120000005
+              ],
+              "max": [
+                0.379999995,
+                0.340000033,
+                1.899999976
+              ]
+            }
+          },
+          "center_spine": {
+            "mesh_name": "C3_A_center_spine_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.379999995,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.025,
+                -0.405000001,
+                0.199999988
+              ],
+              "max": [
+                0.025,
+                -0.354999989,
+                1.819999933
+              ]
+            }
+          },
+          "frame_bottom": {
+            "mesh_name": "C3_A_frame_bottom_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.374000013,
+              0.0,
+              0.0,
+              1.0,
+              0.209999993,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.289999992,
+                -0.399000019,
+                0.177499995
+              ],
+              "max": [
+                0.289999992,
+                -0.349000007,
+                0.242499992
+              ]
+            }
+          },
+          "frame_top": {
+            "mesh_name": "C3_A_frame_top_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.374000013,
+              0.0,
+              0.0,
+              1.0,
+              1.830000043,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.289999992,
+                -0.399000019,
+                1.797500014
+              ],
+              "max": [
+                0.289999992,
+                -0.349000007,
+                1.862500072
+              ]
+            }
+          },
+          "glass_left": {
+            "mesh_name": "C3_A_glass_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.152500033,
+              0.0,
+              1.0,
+              0.0,
+              -0.404000014,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "glass",
+            "material_role": "glass",
+            "material_preset_id": "frosted_glass",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.00625,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.270000041,
+                -0.416500002,
+                0.289999962
+              ],
+              "max": [
+                -0.035000034,
+                -0.391500026,
+                1.730000019
+              ]
+            }
+          },
+          "glass_right": {
+            "mesh_name": "C3_A_glass_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.152499974,
+              0.0,
+              1.0,
+              0.0,
+              -0.403999984,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "glass",
+            "material_role": "glass",
+            "material_preset_id": "frosted_glass",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.00625,
+            "bounds_in_root_bu": {
+              "min": [
+                0.034999974,
+                -0.416499972,
+                0.289999962
+              ],
+              "max": [
+                0.269999981,
+                -0.391499996,
+                1.730000019
+              ]
+            }
+          },
+          "module_1": {
+            "mesh_name": "C3_A_module_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.453125,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                0.310000002
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                0.596249998
+              ]
+            }
+          },
+          "module_2": {
+            "mesh_name": "C3_A_module_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.824374974,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                0.681249976
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                0.967499971
+              ]
+            }
+          },
+          "module_3": {
+            "mesh_name": "C3_A_module_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.195624948,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                1.05250001
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                1.338749886
+              ]
+            }
+          },
+          "module_4": {
+            "mesh_name": "C3_A_module_4_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.566874981,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.234999999,
+                -0.24499999,
+                1.423749924
+              ],
+              "max": [
+                0.234999999,
+                0.215000018,
+                1.710000038
+              ]
+            }
+          },
+          "module_lip_1": {
+            "mesh_name": "C3_A_module_lip_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              0.453125,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                0.420625001
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                0.485624999
+              ]
+            }
+          },
+          "module_lip_2": {
+            "mesh_name": "C3_A_module_lip_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              0.824374974,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                0.791875005
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                0.856874943
+              ]
+            }
+          },
+          "module_lip_3": {
+            "mesh_name": "C3_A_module_lip_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              1.195624948,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                1.163124919
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                1.228124976
+              ]
+            }
+          },
+          "module_lip_4": {
+            "mesh_name": "C3_A_module_lip_4_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              1.566874981,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.212500006,
+                -0.449499995,
+                1.534374952
+              ],
+              "max": [
+                0.212500006,
+                -0.394499987,
+                1.59937501
+              ]
+            }
+          },
+          "rail_left": {
+            "mesh_name": "C3_A_rail_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.275000036,
+              0.0,
+              1.0,
+              0.0,
+              -0.372000009,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.302500039,
+                -0.399500012,
+                0.199999988
+              ],
+              "max": [
+                -0.247500032,
+                -0.344500005,
+                1.819999933
+              ]
+            }
+          },
+          "rail_right": {
+            "mesh_name": "C3_A_rail_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.274999976,
+              0.0,
+              1.0,
+              0.0,
+              -0.371999979,
+              0.0,
+              0.0,
+              1.0,
+              1.00999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                0.247499973,
+                -0.399499983,
+                0.199999988
+              ],
+              "max": [
+                0.30249998,
+                -0.344499975,
+                1.819999933
+              ]
+            }
+          },
+          "top_cap": {
+            "mesh_name": "C3_A_top_cap_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.015000015,
+              0.0,
+              0.0,
+              1.0,
+              1.955000043,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.360000014,
+                -0.304999977,
+                1.900000095
+              ],
+              "max": [
+                0.360000014,
+                0.335000008,
+                2.00999999
+              ]
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "o000": {
+        "collection_exists": true,
+        "root_count": 1,
+        "component_count": 18,
+        "root_rotation_z_degrees": 0.0,
+        "root_world_matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.5,
+          0.0,
+          1.0,
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "components": {
+          "base_plinth": {
+            "mesh_name": "C3_B_base_plinth_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.059999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.409999996,
+                -0.370000005,
+                0.0
+              ],
+              "max": [
+                0.409999996,
+                0.370000005,
+                0.119999997
+              ]
+            }
+          },
+          "carcass_left": {
+            "mesh_name": "C3_B_carcass_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.344999999,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.400000006,
+                -0.349999994,
+                0.120000005
+              ],
+              "max": [
+                -0.289999992,
+                0.349999994,
+                1.820000052
+              ]
+            }
+          },
+          "carcass_rear": {
+            "mesh_name": "C3_B_carcass_rear_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.305000007,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.289999992,
+                0.25999999,
+                0.170000017
+              ],
+              "max": [
+                0.289999992,
+                0.350000024,
+                1.769999981
+              ]
+            }
+          },
+          "carcass_right": {
+            "mesh_name": "C3_B_carcass_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.345000029,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                0.290000021,
+                -0.349999994,
+                0.120000005
+              ],
+              "max": [
+                0.400000036,
+                0.349999994,
+                1.820000052
+              ]
+            }
+          },
+          "frame_bottom": {
+            "mesh_name": "C3_B_frame_bottom_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.384000003,
+              0.0,
+              0.0,
+              1.0,
+              0.209999993,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.409000009,
+                0.177499995
+              ],
+              "max": [
+                0.310000002,
+                -0.358999997,
+                0.242499992
+              ]
+            }
+          },
+          "frame_header": {
+            "mesh_name": "C3_B_frame_header_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              1.639999986,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.442000002,
+                1.605000019
+              ],
+              "max": [
+                0.310000002,
+                -0.40199998,
+                1.674999952
+              ]
+            }
+          },
+          "frame_sill": {
+            "mesh_name": "C3_B_frame_sill_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              0.319999993,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.442000002,
+                0.284999996
+              ],
+              "max": [
+                0.310000002,
+                -0.40199998,
+                0.354999989
+              ]
+            }
+          },
+          "frame_top": {
+            "mesh_name": "C3_B_frame_top_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.384000003,
+              0.0,
+              0.0,
+              1.0,
+              1.75,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.409000009,
+                1.717499971
+              ],
+              "max": [
+                0.310000002,
+                -0.358999997,
+                1.782500029
+              ]
+            }
+          },
+          "glass_full": {
+            "mesh_name": "C3_B_glass_full_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.414000005,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "glass",
+            "material_role": "glass",
+            "material_preset_id": "frosted_glass",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.00625,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.280000001,
+                -0.426499993,
+                0.290000021
+              ],
+              "max": [
+                0.280000001,
+                -0.401500016,
+                1.650000095
+              ]
+            }
+          },
+          "module_1": {
+            "mesh_name": "C3_B_module_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.50333333,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.275000006,
+                -0.254999995,
+                0.310000002
+              ],
+              "max": [
+                0.275000006,
+                0.225000009,
+                0.696666658
+              ]
+            }
+          },
+          "module_2": {
+            "mesh_name": "C3_B_module_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.275000006,
+                -0.254999995,
+                0.776666701
+              ],
+              "max": [
+                0.275000006,
+                0.225000009,
+                1.163333416
+              ]
+            }
+          },
+          "module_3": {
+            "mesh_name": "C3_B_module_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.436666608,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.275000006,
+                -0.254999995,
+                1.24333334
+              ],
+              "max": [
+                0.275000006,
+                0.225000009,
+                1.629999876
+              ]
+            }
+          },
+          "module_lip_1": {
+            "mesh_name": "C3_B_module_lip_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.301999986,
+              0.0,
+              0.0,
+              1.0,
+              0.50333333,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.252499998,
+                -0.32949999,
+                0.470833331
+              ],
+              "max": [
+                0.252499998,
+                -0.274499983,
+                0.535833359
+              ]
+            }
+          },
+          "module_lip_2": {
+            "mesh_name": "C3_B_module_lip_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.301999986,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.252499998,
+                -0.32949999,
+                0.9375
+              ],
+              "max": [
+                0.252499998,
+                -0.274499983,
+                1.002500057
+              ]
+            }
+          },
+          "module_lip_3": {
+            "mesh_name": "C3_B_module_lip_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.301999986,
+              0.0,
+              0.0,
+              1.0,
+              1.436666608,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.252499998,
+                -0.32949999,
+                1.404166579
+              ],
+              "max": [
+                0.252499998,
+                -0.274499983,
+                1.469166636
+              ]
+            }
+          },
+          "rail_left": {
+            "mesh_name": "C3_B_rail_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.284999996,
+              0.0,
+              1.0,
+              0.0,
+              -0.381999999,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.3125,
+                -0.409500003,
+                0.200000048
+              ],
+              "max": [
+                -0.257499993,
+                -0.354499996,
+                1.74000001
+              ]
+            }
+          },
+          "rail_right": {
+            "mesh_name": "C3_B_rail_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.284999967,
+              0.0,
+              1.0,
+              0.0,
+              -0.381999999,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                0.257499963,
+                -0.409500003,
+                0.200000048
+              ],
+              "max": [
+                0.31249997,
+                -0.354499996,
+                1.74000001
+              ]
+            }
+          },
+          "top_cap": {
+            "mesh_name": "C3_B_top_cap_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.870000005,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.400000006,
+                -0.335000008,
+                1.820000052
+              ],
+              "max": [
+                0.400000006,
+                0.36499998,
+                1.919999957
+              ]
+            }
+          }
+        }
+      },
+      "o090": {
+        "collection_exists": true,
+        "root_count": 1,
+        "component_count": 18,
+        "root_rotation_z_degrees": -90.000003,
+        "root_world_matrix": [
+          -4.4e-08,
+          1.0,
+          0.0,
+          0.5,
+          -1.0,
+          -4.4e-08,
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "components": {
+          "base_plinth": {
+            "mesh_name": "C3_B_base_plinth_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.059999999,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.409999996,
+                -0.370000005,
+                0.0
+              ],
+              "max": [
+                0.409999996,
+                0.370000005,
+                0.119999997
+              ]
+            }
+          },
+          "carcass_left": {
+            "mesh_name": "C3_B_carcass_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.345000029,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.400000036,
+                -0.349999994,
+                0.120000005
+              ],
+              "max": [
+                -0.290000021,
+                0.349999994,
+                1.820000052
+              ]
+            }
+          },
+          "carcass_rear": {
+            "mesh_name": "C3_B_carcass_rear_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -6e-08,
+              0.0,
+              1.0,
+              0.0,
+              0.305000037,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.290000051,
+                0.26000005,
+                0.170000017
+              ],
+              "max": [
+                0.289999932,
+                0.350000024,
+                1.769999981
+              ]
+            }
+          },
+          "carcass_right": {
+            "mesh_name": "C3_B_carcass_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.344999969,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                0.289999962,
+                -0.349999994,
+                0.120000005
+              ],
+              "max": [
+                0.399999976,
+                0.349999994,
+                1.820000052
+              ]
+            }
+          },
+          "frame_bottom": {
+            "mesh_name": "C3_B_frame_bottom_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.384000003,
+              0.0,
+              0.0,
+              1.0,
+              0.209999993,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.409000009,
+                0.177499995
+              ],
+              "max": [
+                0.310000002,
+                -0.358999997,
+                0.242499992
+              ]
+            }
+          },
+          "frame_header": {
+            "mesh_name": "C3_B_frame_header_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              1.639999986,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.442000002,
+                1.605000019
+              ],
+              "max": [
+                0.310000002,
+                -0.40199998,
+                1.674999952
+              ]
+            }
+          },
+          "frame_sill": {
+            "mesh_name": "C3_B_frame_sill_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.421999991,
+              0.0,
+              0.0,
+              1.0,
+              0.319999993,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.442000002,
+                0.284999996
+              ],
+              "max": [
+                0.310000002,
+                -0.40199998,
+                0.354999989
+              ]
+            }
+          },
+          "frame_top": {
+            "mesh_name": "C3_B_frame_top_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.384000003,
+              0.0,
+              0.0,
+              1.0,
+              1.75,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.310000002,
+                -0.409000009,
+                1.717499971
+              ],
+              "max": [
+                0.310000002,
+                -0.358999997,
+                1.782500029
+              ]
+            }
+          },
+          "glass_full": {
+            "mesh_name": "C3_B_glass_full_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.414000005,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "glass",
+            "material_role": "glass",
+            "material_preset_id": "frosted_glass",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.00625,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.280000001,
+                -0.426499993,
+                0.290000021
+              ],
+              "max": [
+                0.280000001,
+                -0.401500016,
+                1.650000095
+              ]
+            }
+          },
+          "module_1": {
+            "mesh_name": "C3_B_module_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.50333333,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.275000006,
+                -0.254999995,
+                0.310000002
+              ],
+              "max": [
+                0.275000006,
+                0.225000009,
+                0.696666658
+              ]
+            }
+          },
+          "module_2": {
+            "mesh_name": "C3_B_module_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.275000006,
+                -0.254999995,
+                0.776666701
+              ],
+              "max": [
+                0.275000006,
+                0.225000009,
+                1.163333416
+              ]
+            }
+          },
+          "module_3": {
+            "mesh_name": "C3_B_module_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.014999986,
+              0.0,
+              0.0,
+              1.0,
+              1.436666608,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module",
+            "material_preset_id": "molded_plastic_graphite",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.275000006,
+                -0.254999995,
+                1.24333334
+              ],
+              "max": [
+                0.275000006,
+                0.225000009,
+                1.629999876
+              ]
+            }
+          },
+          "module_lip_1": {
+            "mesh_name": "C3_B_module_lip_1_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.301999986,
+              0.0,
+              0.0,
+              1.0,
+              0.50333333,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.252499998,
+                -0.32949999,
+                0.470833331
+              ],
+              "max": [
+                0.252499998,
+                -0.274499983,
+                0.535833359
+              ]
+            }
+          },
+          "module_lip_2": {
+            "mesh_name": "C3_B_module_lip_2_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.301999986,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.252499998,
+                -0.32949999,
+                0.9375
+              ],
+              "max": [
+                0.252499998,
+                -0.274499983,
+                1.002500057
+              ]
+            }
+          },
+          "module_lip_3": {
+            "mesh_name": "C3_B_module_lip_3_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.301999986,
+              0.0,
+              0.0,
+              1.0,
+              1.436666608,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "module",
+            "material_role": "module_accent",
+            "material_preset_id": "molded_plastic_steel_blue",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.252499998,
+                -0.32949999,
+                1.404166579
+              ],
+              "max": [
+                0.252499998,
+                -0.274499983,
+                1.469166636
+              ]
+            }
+          },
+          "rail_left": {
+            "mesh_name": "C3_B_rail_left_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              -0.285000026,
+              0.0,
+              1.0,
+              0.0,
+              -0.381999999,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.31250003,
+                -0.409500003,
+                0.200000048
+              ],
+              "max": [
+                -0.257500023,
+                -0.354499996,
+                1.74000001
+              ]
+            }
+          },
+          "rail_right": {
+            "mesh_name": "C3_B_rail_right_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.284999967,
+              0.0,
+              1.0,
+              0.0,
+              -0.381999969,
+              0.0,
+              0.0,
+              1.0,
+              0.970000029,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "rail",
+            "material_role": "rail",
+            "material_preset_id": "anodized_aluminum",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B1",
+            "bevel_width_bu": 0.01,
+            "bounds_in_root_bu": {
+              "min": [
+                0.257499963,
+                -0.409499973,
+                0.200000048
+              ],
+              "max": [
+                0.31249997,
+                -0.354499966,
+                1.74000001
+              ]
+            }
+          },
+          "top_cap": {
+            "mesh_name": "C3_B_top_cap_Mesh",
+            "local_matrix": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.015000015,
+              0.0,
+              0.0,
+              1.0,
+              1.870000005,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "structural_layer": "carcass",
+            "material_role": "carcass",
+            "material_preset_id": "powder_coated_steel",
+            "material_assignment_status": "C3-review-candidate-only-not-production-authority",
+            "bevel_tier": "B2",
+            "bevel_width_bu": 0.022,
+            "bounds_in_root_bu": {
+              "min": [
+                -0.400000006,
+                -0.334999979,
+                1.820000052
+              ],
+              "max": [
+                0.400000006,
+                0.36500001,
+                1.919999957
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "pair_local_equal": {
+    "A": true,
+    "B": true
+  },
+  "pair_mesh_equal": {
+    "A": true,
+    "B": true
+  },
+  "approval_boundary": "stop-at-user-visual-gate-no-approved-record-stable-id-catalog-runtime-production-authority-or-mass-production"
+}

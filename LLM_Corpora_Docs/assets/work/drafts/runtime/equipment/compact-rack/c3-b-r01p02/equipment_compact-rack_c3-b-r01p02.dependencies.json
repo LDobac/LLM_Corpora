@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-authority-dependencies",
+  "stable_asset_id": "equipment/compact-rack",
+  "package_revision": "c3-b-r01p02",
+  "supersedes": {
+    "package_revision": "c3-b-r01p01",
+    "acceptance_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c3-compact-rack-1x1\\equipment_compact-rack_c3-b-r01p01.runtime-package-acceptance.json",
+    "acceptance_sha256": "AC9443C4B571837147ED3FA82C07361B03D24D548A8622561BB066C0CC66DEB3",
+    "reason": "production-material-authority-activation-without-pixel-or-geometry-change"
+  },
+  "production_material_authority": {
+    "status": "active-production-authority",
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+    "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "canonical_data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "reference_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.blend",
+      "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D"
+    },
+    "consumer_allowlist": {
+      "key": "c3_framed_stack_B",
+      "approved_consumer": "C3-B-framed-stack-r01",
+      "mapping_semantics": "compatibility-allowlist-not-individual-asset-assignment",
+      "roles": {
+        "carcass": "powder_coated_steel",
+        "rail": "anodized_aluminum",
+        "module": "molded_plastic_graphite",
+        "module_accent": "molded_plastic_steel_blue",
+        "glass": "frosted_glass"
+      }
+    }
+  },
+  "content_identity": {
+    "definition_id": "compact-rack",
+    "content_kind": "server-rack",
+    "visual_key": "compact-rack",
+    "logical_footprint": [
+      1,
+      1
+    ],
+    "catalog_write_performed": false
+  },
+  "scope": {
+    "runtime_deployed": false,
+    "phaser_registered": false,
+    "source_or_catalog_modified": false
+  }
+}

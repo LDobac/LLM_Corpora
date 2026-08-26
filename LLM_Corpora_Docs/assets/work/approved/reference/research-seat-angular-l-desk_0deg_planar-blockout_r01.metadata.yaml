@@ -1,0 +1,48 @@
+schema_version: 1
+asset_id: reference/research-seat-0deg-planar-blockout
+category: reference
+status: approved
+revision: r01
+approval_scope: 0-degree-planar-arrangement-only
+approved_from_review:
+  path: ../../review/reference/research-seat-angular-l-desk_0deg_planar-blockout_r01_1x.png
+  sha256: 7E07AE2B1ACBE446DBAA7090BA5E81E0D1B40ABE1DE4B370DF79F475FA97AD2C
+approved_source:
+  path: ./research-seat-angular-l-desk_0deg_planar-blockout_r01.png
+  sha256: 7E07AE2B1ACBE446DBAA7090BA5E81E0D1B40ABE1DE4B370DF79F475FA97AD2C
+derived_from:
+  structural_anchor:
+    path: ./research-seat-angular-l-desk_structural-anchor_r01.png
+    sha256: E25A278A03533C70B5FFE8A32FB9C8107685F7FDD2849906AB1DF5FEF79B2819
+  planar_blockout_review_metadata: ../../drafts/reference/research-seat-angular-l-desk_0deg_planar-blockout_r01.metadata.yaml
+  occupancy_reference: reference/research-seat-footprint-calibration@r02
+  projection_reference: anchor/projection@r03
+approved_decisions:
+  orientation: 0deg
+  logical_footprint: [2, 1]
+  planar_bounds: { min_x: 0.10, max_x: 1.90, min_y: 0.16, max_y: 0.88 }
+  long_axis_usage_percent: 90.0
+  short_axis_usage_percent: 72.0
+  return_to_main_arm_ratio_percent: 62.6
+  tabletop_intersects_both_logical_tiles: true
+  ground_contacts:
+    T_support_1_main_end: [0.24, 0.67]
+    T_support_2_inside_L_junction: [1.27, 0.49]
+    T_support_3_return_end: [1.72, 0.35]
+    drawer_cabinet_independent: [1.49, 0.66]
+  drawer_relation: inside-of-return-end-T-support; adjacent-but-not-fused; floor-standing-independent
+  vertical_screen_silhouette: permitted-above-floor-plane-and-not-a-footprint-violation
+not_approved:
+  - production-0-degree-render-and-material
+  - final-0-degree-runtime-scale
+  - final-Phaser-origin-and-depth-alignment
+  - actual-90-degree-planar-derivation-and-render
+  - chair-form-and-placement
+  - seated-character-pose-and-contact
+  - shadow-metadata
+  - transparent-runtime-asset
+  - game-content-footprint-update-and-tests
+known_limitations:
+  - This is a deterministic planar blockout, not a final visual asset.
+  - The product-perspective whole-render shrink revisions r01-r03 remain rejected-or-obsolete-for-production-scale history.
+  - A 2D mirror must never be used for the later 90-degree asset.

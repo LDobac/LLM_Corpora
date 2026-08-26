@@ -1,0 +1,191 @@
+schema_version: 1
+record_type: detached-common-production-material-authority
+asset_id: reference/common-lookdev-anchor
+authority_revision: r02
+status: active-production-authority
+decision_date: 2026-08-15
+promotion_result: PASS
+
+promotion_decision:
+  source: explicit-user-next-stage-approval
+  material_or_visual_revision_created: false
+  numeric_change_from_scoped_R2: false
+  T1_created: false
+  decision: promote-the-byte-locked-R2-common-contract-without-look-change
+
+production_authority_scope:
+  - common-R2-material-preset-values-and-family-hierarchy
+  - common-R2-B1-B2-B3-ranges-and-local-thickness-cap
+  - B3-default-0.042-BU
+  - fixed-common-camera-orthographic-isometric-2to1-basis
+  - fixed-64x32-tile-and-80px-character-reference
+  - fixed-AgX-Medium-High-Contrast-color-management
+  - fixed-common-three-area-light-rig
+  - material-self-AO-and-engine-S2-contact-shadow-separation
+  - transparent-body-RGBA-no-shadow-catcher-no-baked-floor-shadow
+  - deterministic-premultiplied-alpha-downsample-and-one-x-readability
+
+canonical_contract:
+  deterministic_data:
+    path: ../../../drafts/3d/common-lookdev-anchor/common_lookdev_r2_data.py
+    sha256: 2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD
+  reference_blend:
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.blend
+    sha256: FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D
+  material_presets:
+    powder_coated_steel: {base_color_srgb: '#111A23', roughness: 0.72, specular_ior_level: 0.25}
+    molded_plastic_graphite: {base_color_srgb: '#0D141C', roughness: 0.62, specular_ior_level: 0.22}
+    molded_plastic_steel_blue: {base_color_srgb: '#28465D', roughness: 0.62, specular_ior_level: 0.24}
+    anodized_aluminum: {base_color_srgb: '#6C8290', roughness: 0.50, specular_ior_level: 0.34}
+    concrete_resin: {base_color_srgb: '#69757D', roughness: 0.88, specular_ior_level: 0.18}
+    frosted_glass: {base_color_srgb: '#2E4858', roughness: 0.68, specular_ior_level: 0.20}
+  bevel:
+    B1_range_bu: [0.008, 0.012]
+    B2_range_bu: [0.018, 0.028]
+    B3_range_bu: [0.040, 0.060]
+    B3_default_bu: 0.042
+    local_thickness_cap: 0.25
+  camera_and_pixels:
+    camera_id: common-camera-r1
+    projection: orthographic-isometric-2to1
+    orthographic_scale: 5.65685424949238
+    tile_pixels_1x: [64, 32]
+    character_reference_height_pixels_1x: 80
+    reference_render_pixels_1x: [256, 205]
+    reference_render_pixels_4x: [1024, 820]
+  color_light_alpha_shadow:
+    color_management: AgX-Medium-High-Contrast
+    light_rig_id: common-rig-r1
+    light_count: 3
+    body_alpha: transparent-RGBA
+    one_x_downsample: premultiplied-alpha-4x4-box
+    material_self_AO: true
+    engine_contact_shadow: S2-separate-pass
+    shadow_catcher_or_review_floor: false
+    baked_floor_shadow: false
+
+consumer_compatibility_allowlists:
+  mapping_semantics: compatibility-allowlist-not-individual-asset-assignment
+  bridge_bay:
+    approved_consumer: integrated-research-workstation-Bridge-Bay-r02
+    roles:
+      bridge-work-surface: concrete_resin
+      desk-support: powder_coated_steel
+      ground-support: powder_coated_steel
+      monitor-stand: powder_coated_steel
+      seat-contact-surface: molded_plastic_steel_blue
+      back-contact-surface: molded_plastic_steel_blue
+      monitor-body: molded_plastic_graphite
+      keyboard-workpoint: molded_plastic_graphite
+      chair-pedestal-frame-and-swivel: molded_plastic_graphite
+      keyboard-readability-detail: anodized_aluminum
+    excluded_local_materials: [screen-glow, character-skin-hair-clothing-shoe]
+  c1_sofa_A:
+    approved_consumer: C1-sofa-A-continuous-r02
+    roles:
+      shell: molded_plastic_steel_blue
+      cushion_visual_proxy: concrete_resin
+      frame: anodized_aluminum
+      underbody: powder_coated_steel
+    caveat: concrete_resin-is-readability-proxy-not-production-fabric-authority
+  c2_portal_frame_B:
+    approved_consumer: C2-B-portal-frame-r01
+    roles:
+      outer_body: molded_plastic_steel_blue
+      dark_structure: powder_coated_steel
+      inner_bay: molded_plastic_graphite
+      metal_trim: anodized_aluminum
+      display: frosted_glass
+  c3_framed_stack_B:
+    approved_consumer: C3-B-framed-stack-r01
+    roles:
+      carcass: powder_coated_steel
+      rail: anodized_aluminum
+      module: molded_plastic_graphite
+      module_accent: molded_plastic_steel_blue
+      glass: frosted_glass
+  c4p1_recommended_set:
+    approved_consumer: C4-P1-F1-D1-N1-E1-CAP1-r01
+    roles:
+      floor: molded_plastic_steel_blue
+      seam: powder_coated_steel
+      wall: concrete_resin
+      frame: powder_coated_steel
+      infill: molded_plastic_graphite
+      accent: anodized_aluminum
+      glass: frosted_glass
+    presentation_exception: C4-review-crops-1024x768-and-256x192-do-not-replace-the-common-camera-or-full-1024x820-source-basis
+    facility_floor_boundary: base-surface-content-not-shadow-catcher-or-baked-shadow
+
+cross_audit:
+  hash_metadata_and_provenance:
+    status: PASS
+    passed: 40
+    failed: 0
+    total: 40
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.production-authority-audit.json
+    sha256: 2B9C7ABFA2E603A5302621FD9778FF98C47863A16C02D51AC1114D11EA4CE900
+  saved_Blender_scenes:
+    status: PASS
+    passed: 45
+    failed: 0
+    total: 45
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.production-authority-scene-audit.json
+    sha256: 50F0F258138A3F0ACE05263A0780498455353CC5AB8D3CE6C7D83E5333309443
+  tests:
+    status: PASS
+    passed: 32
+    failed: 0
+    total: 32
+    scope: R1-R2-regression-plus-production-authority-tests
+
+locked_consumer_approval_hashes:
+  bridge_bay_scoped_visual: 853A730E5AB2EF7B6F596A0599C59323A35931BA91EC13C1ED25B25A9A8E1E00
+  bridge_bay_active_authority: 86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B
+  c1_sofa_A_scoped_visual: 3D8E9223A1CF5A3D6199BD2B37B70353C126940792C955317EDF18B34780C0E3
+  c2_portal_frame_B_scoped_visual: E1622C50B2F671A1F0B08255CD60E430E15EAA5151E172CE536CCE5789DE80DD
+  c3_framed_stack_B_scoped_visual: 4F6A7C592D3644CB834A2E76838F654E9227B37B11616377C11AAF7B332B8BA3
+  c4p1_recommended_set_scoped_visual: 9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690
+
+c2_provenance_extension_disclosure:
+  visual_approval_declared_provenance_sha256: E285EC1B5BE5D46C91321A453706AA19B5914FCB29FFF06A95377AA2723430E2
+  current_append_only_provenance_sha256: 6D3703835222DF2A1B8355A8BBBA450CF021AAFE742DB2D8BF535ABC5B0C9422
+  reason: parallel-C2-runtime-packaging-added-package-files-to-the-rolling-non-self-hashing-manifest
+  pixel_look_material_bevel_light_camera_or-shadow_contract_changed: false
+  detached_resolution:
+    runtime_acceptance_path: ../../runtime-packaging/c2-standalone-coffee-machine-1x1/coffee-machine_c2-b-r01p01.runtime-package-acceptance.json
+    runtime_acceptance_sha256: 0E896B9B822A1E41F0D8F432AA551B13E43F296E25D34A37316F2DEC2827FDE8
+    locked_approved_pixel_o000_1x: FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2
+    locked_approved_pixel_o090_1x: 03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F
+    locked_source_blend: 441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B
+    locked_source_validation: D6A062B54CF6E050586AD3C34283EC8E3EBF5B379392E9CFA28741476B15FA00
+
+authority_boundaries:
+  scoped_R2_visual_approval:
+    path: ./common-lookdev-anchor_r02.scoped-visual-approval.yaml
+    sha256: C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93
+    disposition: preserved-immutable-evidence-and-source-of-promoted-bytes
+  individual_asset_visual_approvals: unchanged-no-scope-expansion
+  individual_asset_material_assignments: not-promoted-by-this-record
+  gameplay_or_catalog_IDs: outside-authority
+  runtime_origin_depth_shadow_png_registration: outside-authority
+  catalog_or_src_runtime_mutation: false
+
+not_approved:
+  - individual-asset-material-assignment-as-production-authority
+  - derived-per-asset-color-variants
+  - production-fabric-preset
+  - research-seat-character-or-mannequin-production-materials
+  - gameplay-or-catalog-ID-creation-or-change
+  - runtime-origin-depth-shadow-or-PNG-registration
+  - coupon-content-ID
+  - new-material-family-or-value
+
+non_circularity:
+  consumer_records_reference_only-the-prior-scoped-R2-input
+  consumer_records_modified_by_this_promotion: false
+  this_record_hashed_by_itself: false
+  activation_rule: this-detached-record-plus-the-exact-canonical-contract-hashes-above
+  mutation_rule: any-canonical-material-camera-light-bevel-alpha-or-shadow-contract-byte-change-requires-a-new-revision-and-authority-record
+
+remaining_decisions: []

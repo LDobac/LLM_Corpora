@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "decision_id": "character-c-p1-connected-exploration-r04",
+  "status": "authorized-draft-execution-unapproved",
+  "user_direction": "Create a new candidate after rejecting D-minimal because its flesh and limbs do not read as an attached human body.",
+  "successor_boundary": {
+    "revision": "r04",
+    "display_name": "G",
+    "stable_candidate_id": "G-connected-human",
+    "reason_for_new_revision": "r03 is a closed one-time D/E/F exploration and already contains a historical G-clearance-soft diagnostic ID",
+    "current_P1": "preserved regression authority",
+    "r03_D_E_F": "preserved rejected visual evidence",
+    "catalog_runtime": "unchanged",
+    "promotion": "forbidden until explicit user visual selection"
+  },
+  "fixed_requirements": {
+    "character_identity": "approved Character C adult 2.5-to-3-head silhouette",
+    "canonical_model": "one mesh object and one rig",
+    "direction_policy": "four directions by root rotation only",
+    "standing_projection_pixels_1x": 80,
+    "unit_bone_scale": true,
+    "furniture": "approved C0 2x2 0deg and canonical rigid 90deg",
+    "strict_contacts": [
+      "pelvis-seat",
+      "back-backrest",
+      "left-foot-floor",
+      "right-foot-floor"
+    ]
+  },
+  "new_candidate_scope": {
+    "coherent_rest_structure": true,
+    "joint_overlap_and_visual_continuity": true,
+    "allowed_geometry_edits": [
+      "leg rest-chain proportions",
+      "pelvis placement and envelope",
+      "torso envelope",
+      "limb cross sections",
+      "joint connector overlap"
+    ],
+    "preserved_identity_parts": [
+      "head",
+      "face orientation proxies",
+      "hair",
+      "hands",
+      "materials",
+      "bone names"
+    ]
+  },
+  "acceptance": {
+    "actual_1x_human_readability": "required user visual gate",
+    "semantic_joint_overlap": [
+      "head-spine",
+      "spine-pelvis",
+      "spine-left/right-upper-arm",
+      "upper/lower-arm-left/right",
+      "lower-arm/hand-left/right",
+      "pelvis-thigh-left/right",
+      "thigh-shin-left/right",
+      "shin-foot-left/right"
+    ],
+    "standing_directions": ["front", "right", "back", "left"],
+    "seated_orientations_degrees": [0, 90],
+    "pose_grid_count": 589,
+    "unwanted_collision_pairs": 0,
+    "numeric_determinism_runs": 2
+  },
+  "approval_gate": "draft evidence only; no P1/P2/catalog/runtime promotion"
+}

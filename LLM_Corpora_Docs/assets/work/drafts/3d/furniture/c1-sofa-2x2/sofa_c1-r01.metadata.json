@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "asset_id_proposal": "furniture/sofa-2x2-c1",
+  "stable_asset_id": false,
+  "revision": "c1-r01",
+  "status": "visual-review-candidate-unapproved",
+  "recommended_candidate": "A",
+  "candidate_count": 2,
+  "candidate_definitions": {
+    "A": {
+      "label": "steel-blue shell / pale fabric proxy",
+      "recommendation": "recommended",
+      "shell": "molded_plastic_steel_blue",
+      "cushion": "concrete_resin",
+      "frame": "anodized_aluminum",
+      "underbody": "powder_coated_steel"
+    },
+    "B": {
+      "label": "graphite shell / pale fabric proxy",
+      "recommendation": "alternate",
+      "shell": "molded_plastic_graphite",
+      "cushion": "concrete_resin",
+      "frame": "anodized_aluminum",
+      "underbody": "powder_coated_steel"
+    }
+  },
+  "logical_footprint": {
+    "o000": [
+      2,
+      2
+    ],
+    "o090": [
+      2,
+      2
+    ]
+  },
+  "physical_bounds_xy_bu": [
+    [
+      0.1,
+      0.18
+    ],
+    [
+      1.9,
+      1.82
+    ]
+  ],
+  "rigid_transform": {
+    "formula": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "pivot_bu": [
+      1.0,
+      1.0,
+      0.0
+    ],
+    "manual_screen_offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "camera": {
+    "id": "common-camera-r1",
+    "direction": [
+      -1.0,
+      -1.0,
+      0.816496580927726
+    ],
+    "orthographic_scale": 5.65685424949238,
+    "pixel_basis_1x": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "render_pixels_4x": [
+      1024,
+      820
+    ],
+    "render_pixels_1x": [
+      256,
+      205
+    ],
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "character_reference_height_1x": 80
+  },
+  "bevel": {
+    "tier": "B3",
+    "width_bu": 0.042,
+    "approved_range_bu": [
+      0.04,
+      0.06
+    ],
+    "segments": 4
+  },
+  "material_authority_boundary": "common-lookdev-R2-scoped-input-only-not-final-production-authority",
+  "fabric_proxy": "R2 concrete_resin value/roughness reused as visual proxy; not production fabric authority",
+  "self_ao": "R2 material-node AO",
+  "engine_shadow": {
+    "pass": "engine-separate-before-world-body",
+    "body_png_contains_shadow": false,
+    "ring_count": 8,
+    "color": "#0B1722",
+    "blend": "NORMAL/source-over",
+    "alpha": 0.2,
+    "center_offset_1x": [
+      1.0,
+      2.0
+    ],
+    "radius_1x": [
+      50.0,
+      18.0
+    ],
+    "soft_radius_1x": 4.0
+  },
+  "orientation_metadata": {
+    "o000": {
+      "root_rotation_degrees": 0.0,
+      "origin_pixel_1x": [
+        112.000038,
+        118.015124
+      ],
+      "depth_anchor_pixel_1x": [
+        138.240036,
+        131.135121
+      ],
+      "footprint_polygon_pixels_1x": [
+        [
+          112.000038,
+          150.015125
+        ],
+        [
+          176.000046,
+          118.015118
+        ],
+        [
+          112.000046,
+          86.015131
+        ],
+        [
+          48.000038,
+          118.015131
+        ]
+      ],
+      "shadow": {
+        "pass": "engine-separate-before-world-body",
+        "body_png_contains_shadow": false,
+        "ring_count": 8,
+        "color": "#0B1722",
+        "blend": "NORMAL/source-over",
+        "alpha": 0.2,
+        "center_offset_1x": [
+          1.0,
+          2.0
+        ],
+        "radius_1x": [
+          50.0,
+          18.0
+        ],
+        "soft_radius_1x": 4.0
+      }
+    },
+    "o090": {
+      "root_rotation_degrees": -90.0,
+      "origin_pixel_1x": [
+        112.000038,
+        118.015124
+      ],
+      "depth_anchor_pixel_1x": [
+        85.76004,
+        131.135127
+      ],
+      "footprint_polygon_pixels_1x": [
+        [
+          48.000042,
+          118.015131
+        ],
+        [
+          112.000038,
+          150.015125
+        ],
+        [
+          176.000046,
+          118.015118
+        ],
+        [
+          112.000046,
+          86.015131
+        ]
+      ],
+      "shadow": {
+        "pass": "engine-separate-before-world-body",
+        "body_png_contains_shadow": false,
+        "ring_count": 8,
+        "color": "#0B1722",
+        "blend": "NORMAL/source-over",
+        "alpha": 0.2,
+        "center_offset_1x": [
+          1.0,
+          2.0
+        ],
+        "radius_1x": [
+          50.0,
+          18.0
+        ],
+        "soft_radius_1x": 4.0
+      }
+    }
+  },
+  "mesh_hashes": {
+    "Underbody": "648AD9954250C036CA86C45B930195FB21EAFCEFD29899268F29285E649F1184",
+    "Shell_Base": "3CF6BD3D5F072C53E389F7E316B06EF88D723B5A147728BD3E4F89154346743E",
+    "Arm_Left": "288FC8D469A2D8CA4CA12CE3C0F93846E5ADC18BE0BA6D4A7FB3AE575A352361",
+    "Arm_Right": "288FC8D469A2D8CA4CA12CE3C0F93846E5ADC18BE0BA6D4A7FB3AE575A352361",
+    "Back_Shell": "157ECA2537F5F0E1F316FBEFB5A55CA0C78DCCF6859E2081B3AA41D130F8DD10",
+    "Seat_Cushion_Left": "CA8A7086BE8C66FD070AEE5FA95EC7540E33E5E246D01840D169D32DE8FC0954",
+    "Seat_Cushion_Right": "CA8A7086BE8C66FD070AEE5FA95EC7540E33E5E246D01840D169D32DE8FC0954",
+    "Back_Cushion_Left": "F870A0468277B279054077DCA55EFA8E0E445265C179FF9AD855442DAF65271A",
+    "Back_Cushion_Right": "F870A0468277B279054077DCA55EFA8E0E445265C179FF9AD855442DAF65271A",
+    "Plinth_Front": "95E0C87B02B0F9A3ABBF10DC4620A55AABE06775D7D3EF5061469BB1D658BAA4",
+    "Plinth_Back": "95E0C87B02B0F9A3ABBF10DC4620A55AABE06775D7D3EF5061469BB1D658BAA4"
+  },
+  "child_local_matrices": {
+    "Underbody": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Shell_Base": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Arm_Left": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Arm_Right": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Back_Shell": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Seat_Cushion_Left": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Seat_Cushion_Right": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Back_Cushion_Left": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Back_Cushion_Right": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Plinth_Front": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Plinth_Back": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "greybox_outputs": {
+    "o000": {
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_greybox_o000_master-4x.png",
+      "master_4x_sha256": "528416ACA7BBF5F0F78917ADCE9F8E95509F2DC3D2564EA5DD22D233366BA691",
+      "one_x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_greybox_o000_1x.png",
+      "one_x_sha256": "F3B02946E02051461CEADFA7C2DE1225611ED0959D0327038612DD3F535EDBF5"
+    },
+    "o090": {
+      "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_greybox_o090_master-4x.png",
+      "master_4x_sha256": "8E67335658BF78007F753DBF2D4F924A68128698218D83F4D9585A8FA6FE3777",
+      "one_x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_greybox_o090_1x.png",
+      "one_x_sha256": "1965C1786CD714C7F74B4A2532D0D02B7E89445426241FF3D3387523B7D0C3E6"
+    }
+  },
+  "candidate_outputs": {
+    "A": {
+      "o000": {
+        "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_A_o000_master-4x.png",
+        "master_4x_sha256": "3156B958E7A9728DCABD04935E57561D66CA63A4524B23A3D8478F9E6A851554",
+        "one_x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_A_o000_1x.png",
+        "one_x_sha256": "AA82D57838E682CAD059855EABFCE4B1CBDA272722DA28010409FE914277CCEC"
+      },
+      "o090": {
+        "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_A_o090_master-4x.png",
+        "master_4x_sha256": "716E7832915AFAC1E297736EC9756008C819A82E35967ED595C7147C136C7CDB",
+        "one_x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_A_o090_1x.png",
+        "one_x_sha256": "AD02A66171F7E45C54948AE11B488CA6DD05BF329F33172CE1E44E2DD6048EB5"
+      }
+    },
+    "B": {
+      "o000": {
+        "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_B_o000_master-4x.png",
+        "master_4x_sha256": "A8FB292E0CF4FA29D61CE4FE6964DB293F4A3E8F6374902E83F0572B3EE96F12",
+        "one_x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_B_o000_1x.png",
+        "one_x_sha256": "E9DD92341C8F6F7FC95159D9CBD3869EC516F130F2C94D274F063CA53037235C"
+      },
+      "o090": {
+        "master_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_B_o090_master-4x.png",
+        "master_4x_sha256": "A5D5809A050A34459C1AE95CB5D574CF969B42F5BA454BDE64FB79A28B5FEBF2",
+        "one_x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_B_o090_1x.png",
+        "one_x_sha256": "D570F4537B3150182C84BA325D8531B0E91C33067D6B4BE2A3ABDBDAD7EB4F42"
+      }
+    }
+  },
+  "source_scene": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_candidates.blend",
+  "source_script": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\build_c1_sofa_candidates.py",
+  "authority_inputs": {
+    "technical_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\에셋_기술_규격.md",
+      "sha256": "B5E6F2AD2B5A674FEA5F640B60173678AC18BBD8BD7BE76B4B1E20EDCDCEB2BB"
+    },
+    "production_rules": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\에셋_제작_규칙.md",
+      "sha256": "CF3BF373EB104CB21A2528DCCA8A62ADBB62A073946D4E0969B3329E7B8B4D36"
+    },
+    "projection_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\reference\\projection-technical-anchor_r03.approval.md",
+      "sha256": "8A6DF380FA8B15B80AA401CE6B047E6FACA1AEAD19EB8F6832327AB9CB5CFF69"
+    },
+    "scale_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\reference\\scale-anchor_r01.approval.md",
+      "sha256": "50C46AA2963B117D9A92C96CBCAC05480D1D44D1CDA442D87EDE93E7D352DA94"
+    },
+    "common_r2_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    "common_r2_data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "runtime_contract": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6"
+    }
+  },
+  "approval_boundary": "visual-gate-only-stop-for-explicit-user-approval",
+  "not_approved": [
+    "stable-catalog-id",
+    "catalog-promotion",
+    "runtime-registration-or-packaging",
+    "production-material-authority",
+    "seat-count-or-character-seating-rules",
+    "final-origin-depth-shadow-values",
+    "mass-production"
+  ]
+}

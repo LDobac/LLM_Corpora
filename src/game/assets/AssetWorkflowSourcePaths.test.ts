@@ -19,6 +19,13 @@ const atlasSources = [
 ];
 
 describe('repository asset workflow paths', () => {
+  it('resolves Docs from inside the consolidated repository', () => {
+    for (const source of [...atlasSources, monitorMetaSource]) {
+      expect(source).toContain('DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"');
+      expect(source).not.toContain('DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"');
+    }
+  });
+
   it('reads facility atlas design authorities from the Docs source package', () => {
     for (let revision = 4; revision <= 10; revision += 1) {
       const suffix = revision.toString().padStart(2, '0');

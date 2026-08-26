@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-manifest",
+  "stable_asset_id": "furniture/research-seat",
+  "package_revision": "bridge-bay-r02p01",
+  "candidate_key": "furniture/research-seat.bridge-bay-r02p01",
+  "status": "accepted",
+  "logical_pixel_unit": "1x-pixel",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "default_resolution": "1x",
+  "master_runtime_allowed": false,
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata_public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/research-seat::bridge-bay-r02p01::o000::1x",
+          "public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01_1x.png",
+          "sha256": "145B28AD9249FCFF778F3F689382FC05F785A5D7EB0ADC3C5E0D31C49969BCAB",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/research-seat::bridge-bay-r02p01::o000::2x",
+          "public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01_2x.png",
+          "sha256": "749B4EB35B3AD0E24D0BA1B6C4C7C89F7F27B4AA7988BC0B453C87513E2D657D",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata_public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::1x",
+          "public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01_1x.png",
+          "sha256": "8FA83711E2466CE36DE2E2607E126FF74EB3BC0E9D428394D813FDE60DF99773",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/research-seat::bridge-bay-r02p01::o090::2x",
+          "public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01_2x.png",
+          "sha256": "6F1516CDF6FDDF69C1686E2813F30BA1BC1F6675F2532B732FD86C40BD5F6B8F",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ]
+}

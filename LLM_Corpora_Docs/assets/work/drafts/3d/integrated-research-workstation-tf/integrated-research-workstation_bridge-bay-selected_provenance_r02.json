@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "asset_id": "experimental/integrated-research-workstation/bridge-bay-selected",
+  "revision": "r02",
+  "generated_by": "validate_bridge_bay_selected_refinement.py",
+  "hash_algorithm": "SHA-256",
+  "self_exclusion": "this provenance file is intentionally not self-hashed",
+  "files": {
+    "assets/work/drafts/3d/integrated-research-workstation-tf/B_SELECTION_RECORD.md": {
+      "bytes": 1171,
+      "sha256": "69418B17CB3BAE6A18DC17393B7479B304333A35BFD699A445E534EF6647634D"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/TF_BRIEF.md": {
+      "bytes": 5924,
+      "sha256": "F6140149EDCB53708388FE60EC6223BAC401070512C23D3E7F865225697D9BF1"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/bridge_bay_selected_spec.py": {
+      "bytes": 14348,
+      "sha256": "EC222B69CA76A3B40A0E8971A0CF6B5AAFD702B863496B0C21588812E5FB26F0"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/build_bridge_bay_selected_refinement.py": {
+      "bytes": 34450,
+      "sha256": "AC6F6E5CDE1BDEAD49581FF1B1B8F8E33CD43CDA3E9B9802B88EE7085253B8C3"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay-selected_r02.blend": {
+      "bytes": 196808,
+      "sha256": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay-selected_r02.blend-inspection.json": {
+      "bytes": 18675,
+      "sha256": "3CE3D0B14BCF66672E25701938340367D47482E0C84FD6B05F5CB3CF5D5485B5"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay-selected_r02.metadata.json": {
+      "bytes": 56023,
+      "sha256": "8CD41474A4AF86B47B2DDC91694EFF85CBDCF8A73A86D97FB9E231EEE152156C"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/inspect_bridge_bay_selected_blend.py": {
+      "bytes": 6563,
+      "sha256": "DD1C1CEA72D3DE1E3833F4A0A71C360041B2A1EEAD49BA8719CE277D00F56DE1"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_review-manifest_r02.json": {
+      "bytes": 982,
+      "sha256": "9A6FBB84AF131705C183017AEB7315C3074F7951042188E9EA7B03478867D1B3"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_validation_r02.json": {
+      "bytes": 18022,
+      "sha256": "C03919FE4D546F628E44D35ADBEEB1F1F2113B7B6482AD0340A4D4FE3754147B"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/make_bridge_bay_selected_review_sheet.py": {
+      "bytes": 13446,
+      "sha256": "12498FC2335E1181B3702F9DCB1AFE7A506C78429AE8BFCC0055BBC31D895BE4"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-back_1x_r02.png": {
+      "bytes": 7579,
+      "sha256": "4C7AFECBD12D09126FE72820A04107E39EFFA644AF4D1FED5CD4292A78C06F99"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-back_4x_r02.png": {
+      "bytes": 70553,
+      "sha256": "5F8116E668A923074FB7B9CAA2B471413414E773105D073E391B097BD167E4C5"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-front_1x_r02.png": {
+      "bytes": 7338,
+      "sha256": "D4B930B8DC65C6667036739D1A364656F01D4B73A115926263264167C5FBC922"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-front_4x_r02.png": {
+      "bytes": 68728,
+      "sha256": "008E382B4D7BC301C14A635476AD8C87D79FA8191FBCD54AA03F74447B975452"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-left_1x_r02.png": {
+      "bytes": 7563,
+      "sha256": "83291E1584BC38271B7D39FDE5218C6FC8CB3B8EB87FD71F2B5F71CEFADF564F"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-left_4x_r02.png": {
+      "bytes": 69450,
+      "sha256": "5ADB667E7848643E150A6D4D723669AC78AA125D5E03D6034CBFDFF8E56774DB"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-right_1x_r02.png": {
+      "bytes": 7820,
+      "sha256": "83D0C182123373C4A4643876FF9FCD988B5A93AFD37215A3B32EA69340590A28"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_character-right_4x_r02.png": {
+      "bytes": 71138,
+      "sha256": "50BB2EFDF1803D3965D02934B6926CB6F676CE34218AD818293716D31C964EE4"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_state-approach_r02.png": {
+      "bytes": 80745,
+      "sha256": "87A3742BCE1FF540340684A788862A95E52D9C550CB050EB795EFEC9E12497DC"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_state-depart_r02.png": {
+      "bytes": 80745,
+      "sha256": "87A3742BCE1FF540340684A788862A95E52D9C550CB050EB795EFEC9E12497DC"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_state-exit_sit_r02.png": {
+      "bytes": 72997,
+      "sha256": "F3E8683B7376584B25E8A52866E1FBA6D61D18E15999DFFD15B03B80F2952988"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_state-pre_sit_r02.png": {
+      "bytes": 85516,
+      "sha256": "2ECD93ABA27F06222AD5DC9117ED7520CB5A56A8D8DFCA9014BB291F928ACE3D"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_state-sit_out_r02.png": {
+      "bytes": 72997,
+      "sha256": "F3E8683B7376584B25E8A52866E1FBA6D61D18E15999DFFD15B03B80F2952988"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_state-work_r02.png": {
+      "bytes": 68518,
+      "sha256": "D678AC5D0FA19BDCF04972C97AE97BB1B67D5541BC6860E1F5680298E5CF4B84"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_structure-front_r02.png": {
+      "bytes": 163453,
+      "sha256": "761C48103B5032F5C69B46A87E82CD3619DEF93186A9CD8300DCC487FA43B37A"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_structure-side_r02.png": {
+      "bytes": 138446,
+      "sha256": "E3655F8CDFE10961B060FEA5A0CFB31811CD694DFDF7FDDA3E7EB9E16ED66E81"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_structure-top_r02.png": {
+      "bytes": 175076,
+      "sha256": "40A804380BCB4963E97B0B168081D4C77CEB2C85D3E42CF59B051A7A35F371D9"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_work-o000_1x_r02.png": {
+      "bytes": 14781,
+      "sha256": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_work-o000_4x_r02.png": {
+      "bytes": 121483,
+      "sha256": "0B653C937FA7E5C894AE6D16CD3BF475C40079FA5762235FA0CE831FF935658A"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_work-o090_1x_r02.png": {
+      "bytes": 14705,
+      "sha256": "17C2A1E9C469D85F9E8ADB745A07CA22BA6157970AB435633F01F4550F2FE44F"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/renders/b-selected-r02/bridge-bay-selected_work-o090_4x_r02.png": {
+      "bytes": 123018,
+      "sha256": "A5FA64F101020DD6A26B375A08500DFD24EAA192F012B7885E2920119E18AE8E"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/test_bridge_bay_selected_spec.py": {
+      "bytes": 3444,
+      "sha256": "553ADC47EBA04A9C9E60D24326B6947999A8BE7A77F480D9EF3119E258C84262"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/validate_bridge_bay_selected_refinement.py": {
+      "bytes": 16141,
+      "sha256": "B6579407AFE4373EC63A3BCA414253767F742E108E51E0D067A6A6FB7E5F08B3"
+    },
+    "assets/work/prompts/3d/integrated-research-workstation-tf/bridge-bay-selected-refinement_r02.md": {
+      "bytes": 2181,
+      "sha256": "3C0EA015DEEA489C95847E3A60F406069409EC343D70AAD7BAB9CB261B51B3E8"
+    },
+    "assets/work/review/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_final-review_r02.png": {
+      "bytes": 1022487,
+      "sha256": "EB67B7E639211D9FF7F504D5FF2370E4304E12428745E7121B44DD73F6898257"
+    }
+  }
+}

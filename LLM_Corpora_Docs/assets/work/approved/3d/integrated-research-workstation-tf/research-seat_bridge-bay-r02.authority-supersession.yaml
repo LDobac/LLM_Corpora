@@ -1,0 +1,146 @@
+schema_version: 1
+record_type: integrated-authority-supersession
+status: active-production-authority
+decision_date: 2026-08-15
+decision: bridge-bay-r02-replaces-c0-research-seat
+
+stable_identity:
+  gameplay_content_id: furniture/research-seat
+  stable_visual_asset_id: furniture/research-seat
+  authority_revision: bridge-bay-r02
+  production_package_revision: bridge-bay-r02p01
+  primary_candidate_key: furniture/research-seat.bridge-bay-r02p01
+  identity_change: false
+
+new_authority:
+  system_name: Bridge Bay
+  scope: integrated-research-workstation
+  source_blend:
+    path: ../../../drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay-selected_r02.blend
+    sha256: 7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526
+  scoped_visual_approval:
+    path: ./bridge-bay-selected_r02.scoped-visual-approval.yaml
+    sha256: 853A730E5AB2EF7B6F596A0599C59323A35931BA91EC13C1ED25B25A9A8E1E00
+  approved_review:
+    path: ../../../review/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_final-review_r02.png
+    sha256: EB67B7E639211D9FF7F504D5FF2370E4304E12428745E7121B44DD73F6898257
+  technical_validation:
+    path: ../../../drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_validation_r02.json
+    sha256: C03919FE4D546F628E44D35ADBEEB1F1F2113B7B6482AD0340A4D4FE3754147B
+  authoring_package_index: ../../../drafts/runtime/furniture/research-seat/bridge-bay-r02p01/bridge-bay-r02p01.integrated-package-index.json
+  detached_acceptance: ../../runtime-packaging/research-seat_bridge-bay-r02p01.runtime-package-acceptance.json
+
+hard_constraints:
+  logical_footprint:
+    o000: [2, 2]
+    o090: [2, 2]
+  projection: orthographic-isometric-2to1
+  tile_pixels_1x: [64, 32]
+  character_standing_anchor_px_1x: 80
+  orientation_formula: "[y, 2-x, z]"
+  orientation_pivot: [1.0, 1.0, 0.0]
+
+runtime_decomposition_authority:
+  rule: character-is-never-baked-into-empty-furniture-body
+  shared_canvas_crop_origin: required-for-all-layers-and-states
+  layers:
+    - furniture-static
+    - interaction-chair-movable
+    - researcher-workstation-character-state
+    - S2-engine-shadow-pass
+  review_only:
+    - full-composite
+  character_states_preserved:
+    - approach
+    - pre_sit
+    - sit_out
+    - work
+    - exit_sit
+    - depart
+  unsupported-runtime-states_policy: preserve-in-package-do-not-guess-registration
+
+researcher_authority_boundary:
+  workstation_interaction_rig: bridge-bay-r02-canonical-rig
+  applies_when: researcher-is-assigned-to-furniture/research-seat
+  includes:
+    - approach-to-workstation
+    - chair-pull-out-and-pull-in
+    - seated-work
+    - workstation-exit
+    - workstation-contact-authority
+  excludes:
+    - founder-character-authority
+    - unassigned-researcher-visual-authority
+    - general-idle-or-walk-authority-outside-workstation
+    - unrelated-non-work-character-content
+
+superseded_current_authority:
+  authority_name: C0-research-seat-c0-r02t01
+  candidate_key: furniture/research-seat.c0-r02t01-r2
+  runtime_acceptance:
+    path: ../../runtime-packaging/c0-research-seat_c0-r02t01.runtime-package-acceptance.json
+    sha256: 6A019404C9F0D8315679C52578F6ABC809928A66224CFB6A0606FDD60C154679
+  scoped_visual_approval:
+    path: ../research-seat-runtime-candidate/research-seat_c0-r02t01.scoped-visual-approval.yaml
+    sha256: F45AC895E826DE21B84AE377F9B4871D5C2A0CFCB3FB99F2748B82E1DB838A65
+  authoring_manifest:
+    path: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/manifest.json
+    sha256: 8251BE8F8629E05D7EA4E48DF12413BDD028FD6C2ACD46FEC263B865A2F75415
+  disposition: historical-deprecated-superseded-by-bridge-bay-r02
+  old_payload_valid_for_new_release_selection: false
+  old_payload_files_deleted_or_modified: false
+  preservation: immutable-historical-evidence
+
+historical_integration_evidence:
+  P1_character:
+    path: ../../../drafts/3d/character-pilot/character-c_structure-pilot_r01.blend
+    sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0
+    disposition: historical-deprecated-for-research-seat-workstation-integration-only
+    unrelated_character_scope_changed: false
+  P2_contact_exploration:
+    path: ../../../drafts/3d/character-pilot/character-c_seated-contact-feasibility_r01.metadata.yaml
+    sha256: 1B5FE5CE48286DC2F08006D109437C7E448F3DF19B0DCFB3894B894AFBF34274
+    disposition: historical-deprecated-failed-integration-evidence
+  gate_4B_desk_chair:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+    sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+    disposition: superseded-as-current-research-seat-structure-preserved-history
+  gate_4C_seated_contact:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01t01.blend
+    sha256: 5805A5577349646F0FBC5D0007B371D4A79F94A5493031A083C8CE286CFADE55
+    disposition: superseded-as-current-workstation-contact-preserved-history
+
+current_runtime_consumer_audit:
+  code_mutated_by_this_promotion_task: false
+  catalog_current_footprint: [2, 1]
+  authority_required_footprint: [2, 2]
+  placed_item_orientation_field_present: false
+  furniture_renderer: procedural-graphics-placeholder
+  assigned_researcher_renderer: separate-circle-placeholder
+  image_preload_registration_present: false
+  audited_files:
+    InitialGameContent.ts:
+      sha256: E6D0C73D8BA798683AAAC951ED9B043B1695315D12DD22ACDAEEDE0E7EF1897D
+    Facilities.ts:
+      sha256: 188ED2B5F7E5E21CAD590B93399FD6B2ED286903D21A4C95125541524D04B177
+    OfficeScene.ts:
+      sha256: 866691268DD25C18E46EFBDB0ABBD11022CB3F1B5CA0E57E7885E775DD7320E6
+    BootScene.ts:
+      sha256: 8DB00BFAE7F5017201E6709BDC1D76750516AC4A79317D1B85771C9457933A31
+  integration_handoff_required:
+    - update-stable-content-footprint-to-2x2-with-tests
+    - add-strict-v1-package-loader-and-A3-resolution-selection
+    - render-static-chair-character-as-separate-shared-origin-layers
+    - retain-current-domain-separation-between-furniture-and-researcher
+    - add-orientation-support-only-through-an-explicit-domain-design
+    - do-not-register-unsupported-interaction-animation-states-by-guessing
+
+non_destructive_guarantee:
+  delete_existing_authoring_or_runtime_payload: false
+  overwrite_existing_approved_records: false
+  change_gameplay_stable_id: false
+  change_unrelated_character_authority: false
+  history_remains_hash-addressable: true
+
+activation_rule: this-record-plus-detached-bridge-bay-r02p01-runtime-package-acceptance
+immutability: any-authority-package-or-locked-byte-change-requires-a-new-revision-and-record

@@ -1,0 +1,160 @@
+schema_version: 1
+asset_id: reference/common-lookdev-anchor
+review_gate: common-lookdev-anchor-R2
+approved_revision: r02
+status: approved
+approval_kind: scoped-common-candidate-visual-approval
+approval_date: 2026-08-15
+
+approved_scope:
+  - r02-common-look-candidate
+  - common-material-preset-base-color-and-value-hierarchy
+  - common-material-preset-roughness-hierarchy
+  - common-material-preset-specular-ior-level-hierarchy
+  - B3-default-0.042-BU-within-unchanged-0.040-to-0.060-BU-range
+  - fixed-orthographic-2-to-1-camera
+  - fixed-64x32-tile-and-80px-character-reference
+  - fixed-AgX-medium-high-contrast-color-management
+  - fixed-common-three-area-light-rig
+  - self-AO-and-engine-contact-shadow-separation
+  - transparent-RGBA-no-floor-no-baked-floor-shadow
+  - deterministic-premultiplied-alpha-1x-downsample
+  - one-x-material-edge-panel-glass-readability-contract
+  - C0-application-vertical-slice-validation-input
+
+approved_material_presets:
+  powder_coated_steel:
+    base_color_srgb: '#111A23'
+    roughness: 0.72
+    specular_ior_level: 0.25
+  molded_plastic_graphite:
+    base_color_srgb: '#0D141C'
+    roughness: 0.62
+    specular_ior_level: 0.22
+  molded_plastic_steel_blue:
+    base_color_srgb: '#28465D'
+    roughness: 0.62
+    specular_ior_level: 0.24
+  anodized_aluminum:
+    base_color_srgb: '#6C8290'
+    roughness: 0.50
+    specular_ior_level: 0.34
+  concrete_resin:
+    base_color_srgb: '#69757D'
+    roughness: 0.88
+    specular_ior_level: 0.18
+  frosted_glass:
+    base_color_srgb: '#2E4858'
+    roughness: 0.68
+    specular_ior_level: 0.20
+
+fixed_contract:
+  camera_id: common-camera-r1
+  projection: orthographic-isometric-2to1
+  tile_pixels_1x: [64, 32]
+  character_reference_height_pixels_1x: 80
+  render_pixels_1x: [256, 205]
+  render_pixels_4x: [1024, 820]
+  color_management: AgX-Medium-High-Contrast
+  light_rig_id: common-rig-r1
+  light_count: 3
+  alpha: straight-RGBA-with-zero-RGB-at-zero-alpha
+  downsample: premultiplied-alpha-4x4-box
+  floor_geometry: false
+  baked_floor_shadow: false
+  B1_range_bu: [0.008, 0.012]
+  B2_range_bu: [0.018, 0.028]
+  B3_range_bu: [0.040, 0.060]
+  B3_default_bu: 0.042
+
+automatic_validation:
+  r02_generation_validation: 15/15
+  r02_saved_scene_inspection: 17/17
+  r01_data_tests: 9/9
+  r01_saved_scene_tests: 7/7
+  r02_data_tests: 5/5
+  r02_saved_scene_tests: 4/4
+  combined_tests: 25/25
+  material_inventory: 6/6
+  material_families: 5/5
+  coupon_inventory: 5/5
+  orientations: 10/10
+  rgba_4x_outputs: 10/10
+  premultiplied_alpha_1x_outputs: 10/10
+  one_x_dimensions: 10/10
+  transparent_alpha_corners: 80/80
+  partial_alpha_outputs: 20/20
+  one_x_frosted_glass_partial_alpha_cases: 4/4
+  zero_alpha_rgb_bleed_outputs: 20/20
+  r01_source_and_output_hashes_preserved: 26/26
+  gate_4b_source_hash: pass
+  gate_4c_start_gate: pass
+  no_floor_geometry: pass
+  no_baked_floor_shadow: pass
+  T1_created: false
+
+visual_approval_findings:
+  research_seat: R1 대비 상판의 과도한 흰 하이라이트가 완화되고 모니터와 의자 명도 위계가 개선됐다.
+  sofa: shell/cushion 분리가 유지되며 B3 하이라이트 폭과 장난감 인상이 허용 수준으로 감소했다.
+  small_equipment: 1배에서 body/panel/display의 최소 두 단계가 읽힌다.
+  server_rack: frosted glass, rail/carcass, 내부 모듈선이 흰 단일 면으로 뭉치지 않는다.
+  facility: 중간톤 유리와 어두운 separator가 밝은 배경에서도 유지된다.
+  overall: 차가운 미니어처 방향과 재질 위계가 C0 생산 검증 입력 수준에 도달했다.
+
+r01_disposition:
+  status: history/rejected-for-visual-authority
+  technical_validation: pass
+  technical_validation_checks: 12/12
+  saved_scene_inspection: pass
+  saved_scene_checks: 16/16
+  preservation: retain-all-r01-files-and-technical-records
+  reason: value-and-material-hierarchy-required-r02-visual-correction
+
+evidence:
+  blend:
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.blend
+    sha256: FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D
+  deterministic_data:
+    path: ../../../drafts/3d/common-lookdev-anchor/common_lookdev_r2_data.py
+    sha256: 2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD
+  validation:
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.validation.json
+    sha256: 7B1917ED5CC52C7ECFF4A7402BA2BF64D0242A83E3D5F17DD88F9BECB7D2B1B3
+  saved_scene_inspection:
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.scene-inspection.json
+    sha256: 24F55635485315A8CA98BEAF093E8C64C32EF26839BB481C220DC1A175ECD835
+  metadata:
+    path: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.metadata.yaml
+    sha256: 8263D8BC0FB2F926982579A1EF8734C62D0E89C555FF8E329FE8006226E79AC8
+  full_comparison_sheet:
+    path: ../../../review/3d/common-lookdev-anchor/common-lookdev-anchor_r02-comparison.png
+    sha256: 76CFA98929BD6534C48E95C0DBF94563BA21F8CE81385A32C41366C3E4B95D4A
+  readability_sheet:
+    path: ../../../review/3d/common-lookdev-anchor/common-lookdev-anchor_r02-readability-1x.png
+    sha256: 0647E8B0C375A56447F985FCDEAC225025312B0EC12291EE28CF805773FDA14E
+  r01_r02_direct_comparison:
+    path: ../../../review/3d/common-lookdev-anchor/common-lookdev-anchor_r01-r02-direct-comparison.png
+    sha256: 8C6D2957357AB72A5A2580B0D07B27103E3C54A4A7757FA1334FCF181329B70E
+  execution_brief:
+    path: ../../../../prompts/reference/common-lookdev-anchor.md
+    sha256: D3917BF1C842D470D715840A7DEB43850F2E8AA3EEA37E32FE8C802F9D4C934C
+
+canonical_C0_consumer_paths:
+  common_look_blend: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.blend
+  material_and_bevel_data: ../../../drafts/3d/common-lookdev-anchor/common_lookdev_r2_data.py
+  validation_contract: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.validation.json
+  saved_scene_contract: ../../../drafts/3d/common-lookdev-anchor/common-lookdev-anchor_r02.scene-inspection.json
+  approval_record: ./common-lookdev-anchor_r02.scoped-visual-approval.yaml
+
+not_approved:
+  - anchor-or-material-final-production-authority
+  - per-asset-material-assignment
+  - derived-per-asset-color-variants
+  - research-seat-production-materials
+  - character-or-mannequin-production-materials
+  - runtime-origin-depth-shadow-or-png-registration
+  - coupon-content-or-stable-asset-ids
+  - T1-targeted-revision
+
+next_gate: C0-application-vertical-slice-validation
+approval_boundary: scoped-common-candidate-visual-approval-only-not-final-production-material-authority

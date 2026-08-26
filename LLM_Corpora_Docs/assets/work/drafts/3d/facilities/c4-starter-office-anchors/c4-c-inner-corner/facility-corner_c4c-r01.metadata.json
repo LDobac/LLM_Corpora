@@ -1,0 +1,2823 @@
+{
+  "schema_version": 1,
+  "calibration_id": "preproduction/C4-C-inner-corner-anchor",
+  "status": "review-candidate-not-approved",
+  "module_kind": "inner-corner-boundary",
+  "stable_production_asset_id": null,
+  "stable_production_content_id": null,
+  "authority_inputs": {
+    "asset_technical_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\에셋_기술_규격.md",
+      "sha256_at_audit": "B5E6F2AD2B5A674FEA5F640B60173678AC18BBD8BD7BE76B4B1E20EDCDCEB2BB",
+      "role": "confirmed-projection-origin-alpha-shadow-boundary"
+    },
+    "c4_calibration_batch": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\preproduction-calibration\\calibration-batch.yaml",
+      "sha256_at_audit": "2AD5E178FC73883122657912F896A9A3EF9686DF8AA0E7F1294F47FA51B6973A",
+      "role": "confirmed-inner-corner-neighbor-and-minimum-C4-scope"
+    },
+    "common_lookdev_r2_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256_at_audit": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "role": "scoped-validation-input-not-production-authority"
+    },
+    "common_lookdev_r2_data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256_at_approval": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "role": "fixed-camera-color-management-and-light-input"
+    },
+    "c4a_floor_B_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml",
+      "sha256_at_approval": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+      "role": "locked-floor-regression-input"
+    },
+    "c4b_wall_W1_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml",
+      "sha256_at_approval": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+      "role": "locked-straight-wall-regression-input"
+    },
+    "c4b_approved_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_candidates.blend",
+      "sha256_at_approval": "B0A378C1C80009E9909E2B86E2FB742BEBE6B5196FF9021F9880DC840A321D60",
+      "role": "exact-W1-canonical-wall-mesh-library-source"
+    },
+    "c4a_floor_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\c4a_floor_spec.py",
+      "sha256_at_audit": "1986E0B575B890FCFA237DE0B6AC175519B55CF10457B8FB2551900D80515625",
+      "role": "exact-floor-B-contract"
+    },
+    "c4a_floor_builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\build_c4a_floor_candidates.py",
+      "sha256_at_audit": "D551D69F4B50C11DFF99A2C1A83B07AE2B7F2E1739530E68D088602AA4D54594",
+      "role": "exact-floor-B-regression-geometry-and-image-utilities"
+    },
+    "c4b_wall_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\c4b_wall_spec.py",
+      "sha256_at_audit": "182919A1DAA09BB9BBDD0A8F7D4BF34BF05F805FF1449CBAE567513BDE2BFA64",
+      "role": "locked-W1-wall-height-thickness-depth-contract"
+    },
+    "c4b_wall_builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\build_c4b_wall_candidates.py",
+      "sha256_at_audit": "16A5B226B05A605342E266BACB8092B0AC7E0A2601B4AECC44122F4F42A2502A",
+      "role": "approved-W1-source-construction-reference"
+    },
+    "runtime_depth_shadow_draft": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c0-runtime-package-contract-decision_draft_2026-08-15.md",
+      "sha256_at_audit": "D14F01AB0CBE5CF2AA79B155E15B96D2649D5C4C330714B463158DEFAA44060E",
+      "role": "formula-and-S2-reference-D2-class-band-superseded"
+    },
+    "runtime_depth_shadow_user_decision": {
+      "path": null,
+      "decision_date": "2026-08-15",
+      "role": "authoritative-shared-world-depth-separate-shadow-and-segmentation-report-input"
+    }
+  },
+  "camera_contract": {
+    "camera_id": "common-camera-r1",
+    "projection": "orthographic-isometric-2to1",
+    "camera_position_direction": [
+      -1.0,
+      -1.0,
+      0.816496580927726
+    ],
+    "orthographic_scale": 5.65685424949238,
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "source_pixel_basis_1x": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtime_pixel_basis_1x": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "full_render_pixels_4x": [
+      1024,
+      820
+    ],
+    "work_scale": 4,
+    "character_reference_height_pixels_1x": 80
+  },
+  "corner_contract": {
+    "calibration_id": "preproduction/C4-C-inner-corner-anchor",
+    "module_kind": "inner-corner-boundary",
+    "tile_footprint": [
+      1,
+      1
+    ],
+    "floor_regression_input": {
+      "candidate": "C4-A-B",
+      "status": "scoped-visual-approved"
+    },
+    "wall_regression_input": {
+      "candidate": "C4-B-W1",
+      "status": "scoped-visual-approved",
+      "height_bu": 1.62,
+      "thickness_bu": 0.18,
+      "boundary_length_bu": 1.0
+    },
+    "canonical_root_world_for_single_bu": [
+      0.5,
+      0.5,
+      0.0
+    ],
+    "canonical_path_local_bu": [
+      [
+        -0.5,
+        0.5,
+        0.0
+      ],
+      [
+        0.5,
+        0.5,
+        0.0
+      ],
+      [
+        0.5,
+        -0.5,
+        0.0
+      ]
+    ],
+    "canonical_L_polygon_local_bu": [
+      [
+        -0.5,
+        0.41
+      ],
+      [
+        0.41,
+        0.41
+      ],
+      [
+        0.41,
+        -0.5
+      ],
+      [
+        0.59,
+        -0.5
+      ],
+      [
+        0.59,
+        0.59
+      ],
+      [
+        -0.5,
+        0.59
+      ]
+    ],
+    "connection_faces": {
+      "horizontal_start_local_x_bu": -0.5,
+      "vertical_start_local_y_bu": -0.5,
+      "gap_bu": 0.0,
+      "overlap_bu": 0.0
+    },
+    "single_canvas_pixels_1x": [
+      160,
+      160
+    ],
+    "single_canvas_pixels_master_4x": [
+      640,
+      640
+    ],
+    "single_origin_pixels_1x_alignment_target": [
+      80.0,
+      136.0
+    ],
+    "connection_canvas_pixels_1x": [
+      208,
+      176
+    ],
+    "connection_canvas_pixels_master_4x": [
+      832,
+      704
+    ],
+    "connection_center_pixels_1x_alignment_target": [
+      104.0,
+      136.0
+    ],
+    "required_neighbor_test": "straight-wall-W1-to-inner-corner"
+  },
+  "depth_occlusion_contract": {
+    "pixel_coordinate_space": "body-canvas-top-left-logical-1x",
+    "occludable_sort_scope": "shared-world-depth",
+    "world_depth_formula": "P + (A - O)",
+    "tie_break": [
+      "worldDepthAnchorY",
+      "worldDepthAnchorX",
+      "stableInstanceId"
+    ],
+    "tie_break_order": "ascending-ascending-UTF8-lexical-ascending",
+    "class_band_policy": "prohibited",
+    "single_sprite_anchor_role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie",
+    "occlusion_baselines": "two-projected-wall-ground-segments",
+    "segment_anchor_role": "screen-nearest-endpoint-of-each-wall-arm",
+    "front_wall_policy": "future-user-gate-after-minimum-C4-visual-approval"
+  },
+  "runtime_boundary": {
+    "body_pass": "common-occludable-world-depth",
+    "floor_pass": "base-surface-separate",
+    "engine_shadow": "separate-pass-not-baked",
+    "shadow_enabled_in_geometry_review": false,
+    "body_png_contains_shadow": false,
+    "S2_shadow_kernel": {
+      "shape": "8-ring-ellipse",
+      "ring_count": 8,
+      "blend_mode": "normal-source-over",
+      "color_srgb": "#0B1722",
+      "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+    },
+    "overlay_and_ui": "separate-pass",
+    "runtime_implementation_in_scope": false
+  },
+  "minimum_office_assembly": {
+    "assembly_id": "C4-minimum-office-rear-right-L",
+    "floor_layout_tiles": [
+      2,
+      2
+    ],
+    "floor_modules": 4,
+    "straight_wall_modules": 2,
+    "inner_corner_modules": 1,
+    "straight_wall_roots_world_bu": [
+      [
+        0.5,
+        1.5,
+        0.0
+      ],
+      [
+        1.5,
+        0.5,
+        0.0
+      ]
+    ],
+    "straight_wall_orientations": [
+      "O000",
+      "O090"
+    ],
+    "corner_root_world_bu": [
+      1.5,
+      1.5,
+      0.0
+    ],
+    "corner_orientation": "O000",
+    "canvas_pixels_1x": [
+      224,
+      192
+    ],
+    "canvas_pixels_master_4x": [
+      896,
+      768
+    ],
+    "center_pixels_1x_alignment_target": [
+      112.0,
+      136.0
+    ],
+    "scope": "minimum-C4-assembly-not-full-office-layout"
+  },
+  "occlusion_proof_contract": {
+    "proof_id": "C4-C-mixed-front-rear-corner-single-anchor-counterexample",
+    "counterexample_orientations": [
+      "O090",
+      "O270"
+    ],
+    "probe_kind": "technical-interior-occluder-not-production-character-or-equipment",
+    "probe_center_world_bu": [
+      0.7,
+      0.28,
+      0.76
+    ],
+    "probe_size_bu": [
+      0.44,
+      0.44,
+      1.52
+    ],
+    "required_relations": [
+      "far-side-wall-arm-behind-probe",
+      "front-wall-arm-ahead-of-probe"
+    ],
+    "correct_segment_order": [
+      "far-side-wall-arm",
+      "interior-occluder-probe",
+      "front-wall-arm"
+    ],
+    "single_sprite_failure": "one-corner-sprite-cannot-be-both-before-and-after-the-same-overlapping-probe",
+    "minimum_metadata_requirement": "two-wall-arm-occlusion-segments-and-anchors",
+    "K2_post_requirement": "assign-post-pixels-to-nearer-arm-or-third-corner-joint-part-during-future-runtime-package-design",
+    "alternative": "user-approved-front-wall-cutaway-or-hidden-front-arm",
+    "runtime_implementation_in_scope": false
+  },
+  "occlusion_proof_result": {
+    "far_arm_probe_overlap_pixels": 1664,
+    "front_arm_probe_overlap_pixels": 1780,
+    "single_corner_before_probe": {
+      "far_relation": "correct",
+      "front_relation": "wrong"
+    },
+    "single_corner_after_probe": {
+      "far_relation": "wrong",
+      "front_relation": "correct"
+    },
+    "segmented_reference": {
+      "far_relation": "correct",
+      "front_relation": "correct"
+    },
+    "conclusion": "single-corner-sprite-depth-anchor-insufficient-for-O090-O270-when-front-arm-visible",
+    "runtime_implemented": false
+  },
+  "candidates": {
+    "K1": {
+      "candidate_id": "calibration/C4-C-clean-L-union-r01",
+      "label": "K1 / CLEAN L-UNION",
+      "status": "review-candidate-not-approved",
+      "changed_variable": "inner-corner-join-treatment",
+      "join_kind": "clean-L-union",
+      "corner_post_size_bu": 0.0,
+      "component_count": 1,
+      "visual_intent": "continuous-two-arm-wall-with-no-emphasized-corner-post",
+      "material_scope": "neutral-technical-greybox-only",
+      "wall_height_bu": 1.62,
+      "wall_thickness_bu": 0.18,
+      "same_source_geometry_across_orientations": true,
+      "orientations": {
+        "O000": {
+          "root_rotation_z_degrees": 0.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "far-y-arm",
+            "far-x-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "sufficient-for-valid-interior-probes-both-arms-behind",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              48.000038,
+              136.022694
+            ],
+            "world_bu": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                112.000046,
+                136.022688
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              56.531921,
+              136.022694
+            ],
+            "single_anchor_sufficiency": "sufficient-for-valid-interior-probes-both-arms-behind",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 4564,
+              "semi_transparent_pixel_count": 468,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o000_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o000_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o000_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                80.000046,
+                120.022691
+              ],
+              [
+                112.000046,
+                136.022688
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                48.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                56.531921
+              ],
+              [
+                112.000031,
+                72.531918
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              48.000038,
+              136.022694
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                112.000046,
+                136.022688
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              56.531921,
+              136.022694
+            ]
+          }
+        },
+        "O090": {
+          "root_rotation_z_degrees": -90.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "far-x-arm",
+            "front-y-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "insufficient-mixed-order",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                0.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              80.000046,
+              152.022691
+            ],
+            "world_bu": [
+              5.551115123125783e-17,
+              0.0,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ],
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ],
+            "single_anchor_sufficiency": "insufficient-mixed-order",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 3173,
+              "semi_transparent_pixel_count": 373,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o090_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o090_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o090_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                0.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                80.000046,
+                120.022691
+              ],
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                80.000031,
+                56.531921
+              ],
+              [
+                112.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                88.531915
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              80.000046,
+              152.022691
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              5.551115123125783e-17,
+              0.0,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ],
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ]
+          }
+        },
+        "O180": {
+          "root_rotation_z_degrees": -180.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "front-y-arm",
+            "front-x-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "sufficient-single-order-both-arms-ahead-cutaway-still-pending",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                1.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              80.000046,
+              152.022691
+            ],
+            "world_bu": [
+              5.551115123125783e-17,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              72.531918,
+              152.022691
+            ],
+            "single_anchor_sufficiency": "sufficient-single-order-both-arms-ahead-cutaway-still-pending",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 4566,
+              "semi_transparent_pixel_count": 462,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o180_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o180_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o180_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                1.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                112.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                88.531915
+              ],
+              [
+                48.000031,
+                72.531918
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              80.000046,
+              152.022691
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              5.551115123125783e-17,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              72.531918,
+              152.022691
+            ]
+          }
+        },
+        "O270": {
+          "root_rotation_z_degrees": -270.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "front-x-arm",
+            "far-y-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "insufficient-mixed-order",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                1.1102230246251565e-16,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                0.9999999999999999,
+                0.0
+              ],
+              [
+                0.9999999999999999,
+                1.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              80.000046,
+              152.022691
+            ],
+            "world_bu": [
+              1.1102230246251565e-16,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ],
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ],
+            "single_anchor_sufficiency": "insufficient-mixed-order",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 3173,
+              "semi_transparent_pixel_count": 373,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o270_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o270_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_o270_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                1.1102230246251565e-16,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                0.9999999999999999,
+                0.0
+              ],
+              [
+                0.9999999999999999,
+                1.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                80.000046,
+                120.022691
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                80.000031,
+                88.531915
+              ],
+              [
+                48.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                56.531921
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              80.000046,
+              152.022691
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              1.1102230246251565e-16,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ],
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ]
+          }
+        }
+      },
+      "connection_assembly": {
+        "center_world_bu": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "center_full_frame_4x": [
+          512.000122,
+          551.090726
+        ],
+        "crop_top_left_4x": [
+          96,
+          7
+        ],
+        "master_pixels_4x": [
+          832,
+          704
+        ],
+        "one_pixels": [
+          208,
+          176
+        ],
+        "alignment_target_pixels_1x": [
+          104.0,
+          136.0
+        ],
+        "camera_matrix_world": [
+          0.707106829,
+          0.353553444,
+          -0.612372398,
+          -3.898979187,
+          -0.707106769,
+          0.353553295,
+          -0.612372518,
+          -4.398979187,
+          -1.39e-07,
+          0.866025448,
+          0.49999997,
+          4.900000095,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "orthographic_scale": 5.656854152679,
+        "connection_vertical_seam_pixels_1x": [
+          [
+            88.000038,
+            128.022689
+          ],
+          [
+            88.000031,
+            64.531914
+          ]
+        ],
+        "module_origins_pixels_1x": [
+          [
+            88.000038,
+            144.022686
+          ],
+          [
+            120.000046,
+            128.022683
+          ]
+        ]
+      },
+      "minimum_office_assembly": {
+        "center_world_bu": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "center_full_frame_4x": [
+          512.000122,
+          551.090726
+        ],
+        "crop_top_left_4x": [
+          64,
+          7
+        ],
+        "master_pixels_4x": [
+          896,
+          768
+        ],
+        "one_pixels": [
+          224,
+          192
+        ],
+        "alignment_target_pixels_1x": [
+          112.0,
+          136.0
+        ],
+        "camera_matrix_world": [
+          0.707106829,
+          0.353553444,
+          -0.612372398,
+          -3.898979187,
+          -0.707106769,
+          0.353553295,
+          -0.612372518,
+          -3.898979187,
+          -1.39e-07,
+          0.866025448,
+          0.49999997,
+          4.900000095,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "orthographic_scale": 5.656854152679,
+        "connection_seams_pixels_1x": [
+          [
+            [
+              80.000038,
+              120.022691
+            ],
+            [
+              80.000031,
+              56.531909
+            ]
+          ],
+          [
+            [
+              144.000031,
+              120.022678
+            ],
+            [
+              144.000031,
+              56.531909
+            ]
+          ]
+        ]
+      },
+      "assembly_outputs": {
+        "connection_body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_connection_body_1x.png",
+        "connection_floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_connection_composite_1x.png",
+        "office_body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_office_body_1x.png",
+        "office_floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k1_office_composite_1x.png"
+      }
+    },
+    "K2": {
+      "candidate_id": "calibration/C4-C-square-post-r01",
+      "label": "K2 / 0.22 BU CORNER POST",
+      "status": "review-candidate-not-approved",
+      "changed_variable": "inner-corner-join-treatment",
+      "join_kind": "0.22-BU-square-corner-post",
+      "corner_post_size_bu": 0.22,
+      "component_count": 3,
+      "visual_intent": "explicit-corner-rhythm-with-square-structural-post",
+      "material_scope": "neutral-technical-greybox-only",
+      "wall_height_bu": 1.62,
+      "wall_thickness_bu": 0.18,
+      "same_source_geometry_across_orientations": true,
+      "orientations": {
+        "O000": {
+          "root_rotation_z_degrees": 0.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "far-y-arm",
+            "far-x-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "sufficient-for-valid-interior-probes-both-arms-behind",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              48.000038,
+              136.022694
+            ],
+            "world_bu": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                112.000046,
+                136.022688
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              56.531921,
+              136.022694
+            ],
+            "single_anchor_sufficiency": "sufficient-for-valid-interior-probes-both-arms-behind",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 4572,
+              "semi_transparent_pixel_count": 476,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o000_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o000_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o000_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                80.000046,
+                120.022691
+              ],
+              [
+                112.000046,
+                136.022688
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                48.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                56.531921
+              ],
+              [
+                112.000031,
+                72.531918
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              48.000038,
+              136.022694
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                112.000046,
+                136.022688
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              56.531921,
+              136.022694
+            ]
+          }
+        },
+        "O090": {
+          "root_rotation_z_degrees": -90.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "far-x-arm",
+            "front-y-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "insufficient-mixed-order",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                0.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              80.000046,
+              152.022691
+            ],
+            "world_bu": [
+              5.551115123125783e-17,
+              0.0,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ],
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ],
+            "single_anchor_sufficiency": "insufficient-mixed-order",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 3245,
+              "semi_transparent_pixel_count": 445,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o090_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o090_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o090_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                1.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                0.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                80.000046,
+                120.022691
+              ],
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                80.000031,
+                56.531921
+              ],
+              [
+                112.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                88.531915
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              80.000046,
+              152.022691
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              5.551115123125783e-17,
+              0.0,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  80.000046,
+                  120.022691
+                ],
+                [
+                  112.000046,
+                  136.022688
+                ]
+              ],
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ]
+          }
+        },
+        "O180": {
+          "root_rotation_z_degrees": -180.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "front-y-arm",
+            "front-x-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "sufficient-single-order-both-arms-ahead-cutaway-still-pending",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                1.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              80.000046,
+              152.022691
+            ],
+            "world_bu": [
+              5.551115123125783e-17,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              72.531918,
+              152.022691
+            ],
+            "single_anchor_sufficiency": "sufficient-single-order-both-arms-ahead-cutaway-still-pending",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 4578,
+              "semi_transparent_pixel_count": 468,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o180_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o180_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o180_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                1.0,
+                5.551115123125783e-17,
+                0.0
+              ],
+              [
+                5.551115123125783e-17,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                1.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                112.000046,
+                136.022688
+              ],
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                112.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                88.531915
+              ],
+              [
+                48.000031,
+                72.531918
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              80.000046,
+              152.022691
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              5.551115123125783e-17,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  112.000046,
+                  136.022688
+                ],
+                [
+                  80.000046,
+                  152.022691
+                ]
+              ],
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                80.000046,
+                152.022691
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              72.531918,
+              152.022691
+            ]
+          }
+        },
+        "O270": {
+          "root_rotation_z_degrees": -270.0,
+          "same_source_geometry_required": true,
+          "wall_roles": [
+            "front-x-arm",
+            "far-y-arm"
+          ],
+          "single_anchor_sufficiency_if_front_walls_visible": "insufficient-mixed-order",
+          "canvas_pixels_1x": [
+            160,
+            160
+          ],
+          "pixel_authoritative_origin_1x": [
+            80.000046,
+            136.022694
+          ],
+          "ground_contact": {
+            "bottom_plane_z_bu": 0.0,
+            "path_world_bu": [
+              [
+                1.1102230246251565e-16,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                0.9999999999999999,
+                0.0
+              ],
+              [
+                0.9999999999999999,
+                1.0,
+                0.0
+              ]
+            ],
+            "wall_thickness_bu": 0.18
+          },
+          "single_pixel_depth_anchor": {
+            "pixels_1x": [
+              80.000046,
+              152.022691
+            ],
+            "world_bu": [
+              1.1102230246251565e-16,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "role": "screen-nearest-path-endpoint-deterministic-min-X-on-tie"
+          },
+          "occlusion": {
+            "baseline_segments_pixels_1x": [
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ],
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_pixels_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ]
+            ],
+            "vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ],
+            "single_anchor_sufficiency": "insufficient-mixed-order",
+            "minimum_requirement_if_insufficient": "two-wall-arm-occlusion-segments-and-anchors"
+          },
+          "alpha": {
+            "format": "RGBA8",
+            "zero_rgb_at_zero_alpha": true,
+            "transparent_corners_required": true,
+            "body_summary": {
+              "pixels": [
+                160,
+                160
+              ],
+              "corner_alpha": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "transparent_corners": true,
+              "opaque_pixel_count": 3245,
+              "semi_transparent_pixel_count": 445,
+              "transparent_rgb_bleed_pixel_count": 0,
+              "transparent_rgb_is_zero": true
+            }
+          },
+          "engine_shadow": {
+            "enabled": false,
+            "separate_pass": true,
+            "baked_into_body_png": false,
+            "kernel_if_enabled_later": {
+              "shape": "8-ring-ellipse",
+              "ring_count": 8,
+              "blend_mode": "normal-source-over",
+              "color_srgb": "#0B1722",
+              "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+            }
+          },
+          "outputs": {
+            "body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o270_single_1x.png",
+            "floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o270_floor-B-composite_single_1x.png",
+            "overlay": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_o270_origin-depth-segments-overlay.png"
+          },
+          "measurements": {
+            "center_world_bu": [
+              0.5,
+              0.5,
+              0.0
+            ],
+            "center_full_frame_4x": [
+              512.000183,
+              551.090775
+            ],
+            "crop_top_left_4x": [
+              192,
+              7
+            ],
+            "master_pixels_4x": [
+              640,
+              640
+            ],
+            "one_pixels": [
+              160,
+              160
+            ],
+            "alignment_target_pixels_1x": [
+              80.0,
+              136.0
+            ],
+            "camera_matrix_world": [
+              0.707106829,
+              0.353553444,
+              -0.612372398,
+              -4.398979187,
+              -0.707106769,
+              0.353553295,
+              -0.612372518,
+              -4.398979187,
+              -1.39e-07,
+              0.866025448,
+              0.49999997,
+              4.900000095,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "orthographic_scale": 5.656854152679,
+            "pixel_authoritative_origin_1x": [
+              80.000046,
+              136.022694
+            ],
+            "path_world_bu": [
+              [
+                1.1102230246251565e-16,
+                -1.1102230246251565e-16,
+                0.0
+              ],
+              [
+                -1.1102230246251565e-16,
+                0.9999999999999999,
+                0.0
+              ],
+              [
+                0.9999999999999999,
+                1.0,
+                0.0
+              ]
+            ],
+            "path_pixels_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ],
+              [
+                80.000046,
+                120.022691
+              ]
+            ],
+            "top_path_pixels_1x": [
+              [
+                80.000031,
+                88.531915
+              ],
+              [
+                48.000031,
+                72.531918
+              ],
+              [
+                80.000031,
+                56.531921
+              ]
+            ],
+            "single_pixel_depth_anchor_1x": [
+              80.000046,
+              152.022691
+            ],
+            "single_pixel_depth_anchor_world_bu": [
+              1.1102230246251565e-16,
+              -1.1102230246251565e-16,
+              0.0
+            ],
+            "occlusion_baseline_segments_1x": [
+              [
+                [
+                  80.000046,
+                  152.022691
+                ],
+                [
+                  48.000038,
+                  136.022694
+                ]
+              ],
+              [
+                [
+                  48.000038,
+                  136.022694
+                ],
+                [
+                  80.000046,
+                  120.022691
+                ]
+              ]
+            ],
+            "segment_depth_anchors_1x": [
+              [
+                80.000046,
+                152.022691
+              ],
+              [
+                48.000038,
+                136.022694
+              ]
+            ],
+            "occlusion_vertical_interval_pixels_1x": [
+              56.531921,
+              152.022691
+            ]
+          }
+        }
+      },
+      "connection_assembly": {
+        "center_world_bu": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "center_full_frame_4x": [
+          512.000122,
+          551.090726
+        ],
+        "crop_top_left_4x": [
+          96,
+          7
+        ],
+        "master_pixels_4x": [
+          832,
+          704
+        ],
+        "one_pixels": [
+          208,
+          176
+        ],
+        "alignment_target_pixels_1x": [
+          104.0,
+          136.0
+        ],
+        "camera_matrix_world": [
+          0.707106829,
+          0.353553444,
+          -0.612372398,
+          -3.898979187,
+          -0.707106769,
+          0.353553295,
+          -0.612372518,
+          -4.398979187,
+          -1.39e-07,
+          0.866025448,
+          0.49999997,
+          4.900000095,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "orthographic_scale": 5.656854152679,
+        "connection_vertical_seam_pixels_1x": [
+          [
+            88.000038,
+            128.022689
+          ],
+          [
+            88.000031,
+            64.531914
+          ]
+        ],
+        "module_origins_pixels_1x": [
+          [
+            88.000038,
+            144.022686
+          ],
+          [
+            120.000046,
+            128.022683
+          ]
+        ]
+      },
+      "minimum_office_assembly": {
+        "center_world_bu": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "center_full_frame_4x": [
+          512.000122,
+          551.090726
+        ],
+        "crop_top_left_4x": [
+          64,
+          7
+        ],
+        "master_pixels_4x": [
+          896,
+          768
+        ],
+        "one_pixels": [
+          224,
+          192
+        ],
+        "alignment_target_pixels_1x": [
+          112.0,
+          136.0
+        ],
+        "camera_matrix_world": [
+          0.707106829,
+          0.353553444,
+          -0.612372398,
+          -3.898979187,
+          -0.707106769,
+          0.353553295,
+          -0.612372518,
+          -3.898979187,
+          -1.39e-07,
+          0.866025448,
+          0.49999997,
+          4.900000095,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "orthographic_scale": 5.656854152679,
+        "connection_seams_pixels_1x": [
+          [
+            [
+              80.000038,
+              120.022691
+            ],
+            [
+              80.000031,
+              56.531909
+            ]
+          ],
+          [
+            [
+              144.000031,
+              120.022678
+            ],
+            [
+              144.000031,
+              56.531909
+            ]
+          ]
+        ]
+      },
+      "assembly_outputs": {
+        "connection_body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_connection_body_1x.png",
+        "connection_floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_connection_composite_1x.png",
+        "office_body_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_office_body_1x.png",
+        "office_floor_B_composite_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_k2_office_composite_1x.png"
+      }
+    }
+  },
+  "approval_boundary": {
+    "current_gate": "C4-C-inner-corner-geometry-visual-review",
+    "decision_includes": [
+      "selected-inner-corner-join-treatment",
+      "straight-to-corner-seam-silhouette",
+      "minimum-office-greybox-readability"
+    ],
+    "production_authority": false,
+    "runtime_registration": false,
+    "material_assignment_authority": false,
+    "front_wall_cutaway_approval": false,
+    "segmented_parts_runtime_implementation_approval": false,
+    "extension_modules_approval": false,
+    "representative_facility_slice_approval": false
+  },
+  "runtime_registered": false,
+  "production_approved": false
+}

@@ -1,0 +1,143 @@
+schema_version: 1
+approval_id: facility-slice-c4s1-r01-l1-scoped-visual-approval
+calibration_id: C4-S1
+candidate_id: L1
+
+decision:
+  status: approved
+  kind: scoped-visual-approval
+  user_response: "C4-S1 L1 시각 승인"
+  decision_date: "2026-08-15"
+
+approved_scope:
+  - one-nonproduction-representative-facility-slice-visual-reference
+  - c4a-b-floor-3x3-tiling-feel
+  - c4b-w1-repeat-and-w1-to-k2-connection-feel
+  - c4c-k2-o000-corner-post-rhythm
+  - l1-relative-floor-wall-post-value-hierarchy
+  - base-body-separation-review-readability
+
+assembly:
+  floor:
+    authority: C4-A-B
+    independent_tiles: 9
+    layout: 3x3
+    render_pass: base-surface
+  straight_wall:
+    authority: C4-B-W1
+    instances: 4
+    height_bu: 1.62
+    thickness_bu: 0.18
+    render_pass: common-occludable-world-depth
+  inner_corner:
+    authority: C4-C-K2
+    orientation: O000
+    instances: 1
+    render_pass: common-occludable-world-depth
+  projection: 2:1-orthographic
+  runtime_tile_px: [64, 32]
+  review_canvas_px: [256, 192]
+
+look_candidate:
+  id: L1
+  nonproduction: true
+  production_material_authority: false
+  assignments:
+    floor_top: common-r2-molded-plastic-steel-blue
+    floor_reveal_and_k2_post: common-r2-powder-coated-steel
+    w1_and_k2_wall_arms: common-r2-concrete-resin
+  geometry_or_bevel_change: false
+
+runtime_boundaries:
+  composite_is_runtime_sprite: false
+  base_surface_and_body_are_separate: true
+  engine_shadow_is_separate: true
+  baked_contact_shadow: false
+  body_depth_domain: common-occludable-world-depth
+  deterministic_tie_break: [Y, X, stable-instance-id]
+  k2_o000_single_depth_anchor_sufficient_for_this_slice: true
+  k2_wall_arm_occlusion_segments_preserved: 2
+  c4c_o090_o270_single_anchor_counterexample_resolved: false
+  front_wall_cutaway_approved: false
+
+technical_validation:
+  status: pass
+  automated_checks: {passed: 125, failed: 0, total: 125}
+  spec_tests: {passed: 8, failed: 0, total: 8}
+  saved_scene_tests: {passed: 7, failed: 0, total: 7}
+  floor_internal_seams:
+    count: 4
+    samples_each: 59
+    minimum_alpha: 1.0
+    alpha_holes: 0
+  wall_seams:
+    repeat_count: 2
+    w1_to_k2_count: 2
+    samples_each: 19
+    minimum_alpha: 1.0
+    alpha_holes: 0
+    maximum_luma_range_linear: 0.018300653
+  alpha_and_pass_separation:
+    transparent_canvas_corners: true
+    zero_alpha_rgb_zero: true
+    clipping: false
+    body_floor_interior_alpha: 0
+    base_wall_mid_alpha: 0
+  provenance:
+    recorded_files: 36
+    mismatch_count: 0
+
+evidence:
+  blender:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1.blend
+    sha256: 4B99E432B21E5A8D370B8D339EDC0FC6684A34F4B772698CF264E161B5CBC3D3
+  scene_manifest:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1.scene-manifest.json
+    sha256: 7855772F121800FF33678ECDA0B9B3482DC01244C71F33D59A5F261770A905B4
+  metadata:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1.metadata.json
+    sha256: 4FD215B23A85039C19F8976F5D5F4C065324677DF57ECC202170310E9BDE4BE4
+  validation:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1.validation.json
+    sha256: E571BE42BF63191E6D03D60FE0308980F409727464FEA83189194D974C50E7E8
+  provenance:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1.provenance.sha256.json
+    sha256: CE4C14B518634382A6B3E0AB66A3B1A1785333B04739074EFEAFB133D516BBA6
+  review_sheet:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1-visual-gate.png
+    sha256: 6543FD30BBC636AB9F9AF583619A3DB7241D2AB3B78D070B4D8E218E6A43FD31
+  execution_brief:
+    path: assets/work/prompts/facilities/c4-starter-office-anchors/c4-s1-representative-facility-slice-execution-brief_r01.md
+    sha256: DBF9559529F32CB9F33C5E09F42EAD16D210F5F0E0A3C0F0EB8F5AE6DBB66B86
+  base_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1_base_1x.png
+    sha256: 49E7040AD7F2F373750ECB81C9B4220141DBDA80250D991901BD82FF0C114F53
+  body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1_body_1x.png
+    sha256: AEDADA8059D11F15040412395F29D2A1E8B049C841E6D5EFD0900D81C30D7A66
+  composite_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-s1-representative-slice/facility-slice_c4s1-r01_L1_composite_1x.png
+    sha256: 38AFEA603CB006D8BFAB0081DD3E44C59CFED8A30E4E4F3CA16B0102639FEB18
+
+not_approved:
+  - production-material-assignment
+  - common-look-final-authority
+  - runtime-package-catalog-or-phaser-registration
+  - engine-shadow-implementation
+  - front-wall-cutaway-policy
+  - segmented-runtime-render-parts
+  - external-corner
+  - wall-end-cap
+  - door
+  - window
+  - t-junction
+  - cross-junction
+  - full-office-layout
+  - further-visual-variants
+
+disposition:
+  l1: approved-preproduction-representative-visual-reference
+  production_asset: false
+  runtime_registration: false
+  catalog_registration: false
+  next_gate: explicit-user-scope-required-no-automatic-expansion

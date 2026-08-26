@@ -1,0 +1,64 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-backrest-collision-diagnostic
+category: reference
+status: review
+revision: r06
+operation: semantic-backrest-repartition-and-fixed-center-collision-diagnostic
+imagegen_used: false
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315, user_approved_scope: [design-identity, zero-degree-direction] }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  chair_size_4x: [204, 240]
+  grid_center: [1.02, 0.51]
+  direction: { back: screen-right, seat_front: screen-upper-left, facing: [0, 1] }
+  shadow: none
+history:
+  r04: rejected-backrest-height-occlusion-error
+  r05: rejected-incomplete-backrest-semantic-mask-and-physical-footprint-unverified
+semantic_partition:
+  components: ['backrest_outer_shell', 'backrest_inset', 'far_armrest', 'near_armrest', 'seat_front', 'center_column', 'base_spokes_casters']
+  backrest_full: [backrest_outer_shell, backrest_inset]
+  union_missing_pixels: 0
+  union_excess_pixels: 0
+  component_overlap_pixels: 0
+  RGBA_reconstruction_difference_pixels: 0
+  partial_alpha_pixels: 3681
+  partial_alpha_preserved: true
+  old_nonback_to_new_backrest_full: { pixels: 3686, bbox: (88, 0, 204, 171) }
+  old_far_armrest_to_new_backrest_full: { pixels: 1377, bbox: (102, 14, 150, 72) }
+  old_seat_front_to_new_backrest_full: { pixels: 2251, bbox: (88, 0, 204, 171) }
+  old_back_to_new_nonback: { pixels: 267, bbox: (124, 31, 204, 180) }
+diagnostic_composite:
+  role: semantic-mask-continuity-preview-only
+  backrest_full_tabletop_screen_overlap_pixels: 1935
+  overlap_pixels_not_admitted_to_foreground: 0
+  seat_and_arm_tabletop_occlusion_preserved: true
+  final_or_approved: false
+planar_collision:
+  exact_hidden_3d_available: false
+  method: conservative-axis-aligned-grid-proxy
+  seat_proxy: { bounds: (0.74, 0.33, 1.3, 0.69), role: allowed-under-tabletop }
+  backrest_proxy: { bounds: (0.74, 0.25, 1.3, 0.34), role: must-not-enter-tabletop-footprint }
+  tabletop_main_proxy: (0.1, 0.45, 1.25, 0.88)
+  tabletop_return_proxy: (1.25, 0.16, 1.9, 0.88)
+  seat_center_insertion_grid_y: 0.0600
+  seat_proxy_insertion_grid_y: 0.2400
+  backrest_tabletop_overlap_area_grid_squared: 0.0045
+  conservative_penetration_grid_x: 0.0500
+  result: unresolved-conservative-proxy-indicates-return-wing-collision-risk
+height_estimates:
+  method: projection-guided-from-visible-landmarks-not-3d-proof
+  desk_underside_z: 0.6700
+  desk_top_z: 0.7400
+  seat_z: 0.3855
+  armrest_z: 0.5104
+  backrest_top_z: 0.8372
+outputs:
+  semantic_partition: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-semantic-partition_r06.png, sha256: 3F2FBEED5E963C905D261A426974CF21DAB76416EB86E11A91725B8FF8E73BA7 }
+  backrest_mask_diagnostic: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-backrest-mask-diagnostic_r06.png, sha256: ABC2588D8798E17376A9840EBCE59EE6C272B140AD03482D497DFE6185E34E0A }
+  planar_height_collision: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-backrest-planar-height-collision_r06.png, sha256: 55198CCEC122B0DAA2B51ABC374D4B0701CAC3D51C3BFA226A7102B12AF426EC }
+  diagnostic_preview_4x: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-backrest-semantic-preview_r06.png, sha256: D337CE893588C85ECA2980C87EC70B51E27BDEA09AE1F7013DE26936F2A7AC04 }
+  diagnostic_preview_1x: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-backrest-semantic-preview_runtime-1x_r06.png, sha256: 6BB37159F94F5ADB68AEFBC1A36B2FB1CF55311CA461858DF5533E24E9396111 }
+  diagnostic_preview_sheet: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-backrest-semantic-preview-sheet_r06.png, sha256: 8CF7A0F653C9680BD96BDF99A7349E5A3CE1393530AC50BB04B1A1B030D6B549 }
+decision_boundary: user-must-approve-r06-mask-and-collision-diagnostic-before-position-candidates
+not_approved: [scale-204x240, center-1.02-0.51, depth, shadow, canonical-chair-replacement, 90-degree, character, seated-contact, work, final-origin, runtime-alpha]

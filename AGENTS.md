@@ -1,16 +1,16 @@
 # Project conventions
 
 - Before changing planning documents, compare new user statements with the existing confirmed specification. If they conflict or materially change the design, show the existing rule, the new proposal, and affected systems, then wait for the user's decision before updating the specification.
-- When implementing work from `../LLM_Corpora_Docs/TODO.md`, follow its phase order unless the user explicitly changes the priority.
-- Before implementing a TODO item, read every specification document linked by that phase under the sibling `C:\Workspace\LLM_Corpora_Docs` folder (`../LLM_Corpora_Docs/`). Treat those documents as the gameplay source of truth.
+- When implementing work from `LLM_Corpora_Docs/TODO.md`, follow its phase order unless the user explicitly changes the priority.
+- Before implementing a TODO item, read every specification document linked by that phase under the repository's `LLM_Corpora_Docs/` folder. Treat those documents as the gameplay source of truth.
 - If the implementation details are still ambiguous after checking `LLM_Corpora_Docs`, or if the documents conflict with each other or with the requested change, do not guess. Explain the ambiguity or conflict and ask the user which behavior to implement.
-- Do not implement anything listed in `../LLM_Corpora_Docs/추가_개발_콘텐츠.md` unless the user explicitly moves it into the current scope.
+- Do not implement anything listed in `LLM_Corpora_Docs/추가_개발_콘텐츠.md` unless the user explicitly moves it into the current scope.
 - Mark a TODO checkbox complete only after its intended behavior is covered by tests and both `npm test` and `npm run build` pass for the completed change.
 - Do not hardcode balancing numbers, magic numbers, or tunable gameplay values; define them as named data or configuration values that can be adjusted independently.
 - Keep content definitions, costs, effects, limits, and progression requirements centralized in data definitions instead of scattered conditionals or UI code.
-- Before editing balance or content data, read `../LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md`. Treat `src/game/content/InitialGameContent.ts` as the runtime source of truth and `src/game/content/GameContent.ts` as the cross-catalog validation boundary.
+- Before editing balance or content data, read `LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md`. Treat `src/game/content/InitialGameContent.ts` as the runtime source of truth and `src/game/content/GameContent.ts` as the cross-catalog validation boundary.
 - Content and balance work must keep stable IDs, player-facing labels, costs, unlocks, compatibility references, visual placeholder data, and tests synchronized. Never add content-specific ID branches to scenes or UI when a catalog field can represent the behavior.
-- Whenever a content catalog, field, supported content kind, reference rule, add/remove workflow, or fixed-structure boundary changes, update `../LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md` in the same change. Do not defer this documentation maintenance.
+- Whenever a content catalog, field, supported content kind, reference rule, add/remove workflow, or fixed-structure boundary changes, update `LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md` in the same change. Do not defer this documentation maintenance.
 - Use Phaser 4 APIs only. Do not introduce Phaser 3 APIs, plugins, or rendering pipelines.
 - Phaser 4.2.1's official AI skills are installed at `node_modules/phaser/skills/`. Before changing Phaser behavior, read the task-relevant `SKILL.md` there; do not load unrelated skills.
 - Use `game-setup-and-config` for game configuration, `scenes` for scene lifecycle, `input-keyboard-mouse-touch` for placement input, `sprites-and-images` for furniture rendering, `loading-assets` for assets, and `scale-and-responsive` for display sizing.

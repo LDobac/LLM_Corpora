@@ -1,0 +1,77 @@
+schema_version: 1
+approval_id: facility-floor-c4a-r01-b-scoped-visual-approval
+calibration_id: C4-A
+candidate_id: B
+decision:
+  status: approved
+  kind: scoped-visual-approval
+  user_response: "B 승인"
+  decision_date: 2026-08-15
+approved_scope:
+  - 1x1-floor-anchor-geometry-greybox
+  - micro-reveal-repeat-seam-treatment
+  - 2x2-floor-repeat-regression-baseline
+locked_geometry:
+  footprint_bu: [1.0, 1.0]
+  top_surface_z_bu: 0.0
+  panel_inset_bu: 0.018
+  opaque_underlay_drop_bu: 0.012
+  runtime_tile_pixels_1x: [64, 32]
+  review_canvas_pixels_1x: [72, 40]
+pixel_contract_measured_1x:
+  origin: [36.000046, 20.015129]
+  diagnostic_near_vertex_depth_reference: [36.000046, 36.015126]
+  repeat_2x2_internal_seam_alpha_holes: 0
+  repeat_seam_panel_minus_seam_luma_linear: 0.052287579
+runtime_boundaries:
+  render_pass: base-surface
+  common_occludable_world_depth_participation: false
+  engine_shadow_enabled: false
+  baked_contact_shadow: false
+  note: floor/base surface and engine shadow remain separate passes
+technical_validation:
+  status: pass
+  checks: {passed: 95, failed: 0, total: 95}
+  spec_tests: {passed: 7, failed: 0, total: 7}
+  saved_scene_tests: {passed: 5, failed: 0, total: 5}
+evidence_sha256:
+  blender_source:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01_candidates.blend
+    sha256: DD88D5F6A2AC8DF914CD3E14145D6180CF1F23F496E96F8FD9AD72C90073AF8D
+  metadata:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01.metadata.json
+    sha256: 89214E049AAD43281FD0AE94FBFE449DBD9F99D9DA628AFE86165A02BAB848FF
+  validation:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01.validation.json
+    sha256: F07E5C92D8876B4177AD19E71FFE2EC1DE9750E1D6B192BB0904FE7B5B9C55BE
+  provenance_manifest:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01.provenance.sha256.json
+    sha256: D3F9C8BFDF183BE861C3497DDF3774EC0F6B5EEFAAB70ADAE148A28CA995F8AD
+  review_sheet:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01_A-B-visual-gate.png
+    sha256: 6CB46554FCE752FCBF0872C0A97E0123088D6CC904CC36F1C3BEE88E30FF6BF5
+  selected_single_master_4x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01_b_single_master-4x.png
+    sha256: E46EC8A7029BE4F324370BF779BB54D1C616069D611B6CDE07D908E233374395
+  selected_single_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01_b_single_1x.png
+    sha256: 2F375F6C559956A6B790383C5F4A1C0AA38BE2B7321588187A4CAF1142C5CF6E
+  selected_repeat_master_4x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01_b_repeat-2x2_master-4x.png
+    sha256: 3E9E84504E85282CA7C214D1D01FE1739A28CCB0724DCFAE2DB082F680D1DC92
+  selected_repeat_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-a-floor/facility-floor_c4a-r01_b_repeat-2x2_1x.png
+    sha256: 7FF99AFA7744C3167722CA11095EB3AE943442A5448C3C7CCB9A1F7734849E22
+not_approved:
+  - production-material-or-palette-assignment
+  - common-lookdev-final-anchor-authority
+  - runtime-package-or-catalog-registration
+  - Phaser-integration
+  - engine-shadow-implementation
+  - C4-B-straight-wall
+  - C4-C-inner-corner
+  - extension-modules
+disposition:
+  candidate_A: retained-as-comparison-history-not-selected
+  candidate_B: approved-regression-input-for-C4-B-and-C4-C
+next_gate: C4-B-straight-wall-scoped-visual-approval

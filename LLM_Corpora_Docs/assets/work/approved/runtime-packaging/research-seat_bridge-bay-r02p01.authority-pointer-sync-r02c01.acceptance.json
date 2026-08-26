@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-authority-pointer-sync-acceptance",
+  "status": "accepted",
+  "accepted_on": "2026-08-15",
+  "authority": "runtime-package-promotion-authority",
+  "stable_asset_id": "furniture/research-seat",
+  "package_revision": "bridge-bay-r02p01",
+  "candidate_key": "furniture/research-seat.bridge-bay-r02p01",
+  "sync_revision": "authority-pointer-sync-r02c01",
+  "sync_manifest": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\bridge-bay-r02p01\\authority-sync-r02c01\\research-seat_bridge-bay-r02p01.authority-pointer-sync-r02c01.manifest.json",
+    "public_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.manifest.json",
+    "sha256": "D826155A6CC293120A6533664E9038E826265FE0EA3F5344D2B2C7CB1B5E73C3"
+  },
+  "locked_chain": [
+    {
+      "role": "predecessor-runtime-acceptance",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\research-seat_bridge-bay-r02p01.runtime-package-acceptance.json",
+      "sha256": "BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED"
+    },
+    {
+      "role": "canonical-production-material-authority",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+      "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "role": "authority-syntax-correction-approval",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-approval.yaml",
+      "sha256": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2"
+    },
+    {
+      "role": "authority-yaml-1.2-validation",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-validation.json",
+      "sha256": "3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990"
+    },
+    {
+      "role": "bridge-bay-active-authority",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\integrated-research-workstation-tf\\research-seat_bridge-bay-r02.authority-supersession.yaml",
+      "sha256": "86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B"
+    }
+  ],
+  "effects": {
+    "canonical_authority_pointer_updated": true,
+    "runtime_payload_rebuilt": false,
+    "runtime_payload_hashes_changed": false,
+    "texture_keys_changed": false,
+    "public_asset_urls_changed": false,
+    "geometry_origin_depth_shadow_changed": false,
+    "material_role_mapping_changed": false
+  },
+  "historical_authority_disposition": "old-r02-hash-remains-history-not-canonical-input",
+  "activation_rule": "predecessor-runtime-acceptance-plus-locked-sync-manifest-and-chain",
+  "immutability": "any-pointer-chain-or-runtime-payload-change-requires-a-new-sync-or-package-revision"
+}

@@ -1,0 +1,1549 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "passed": 85,
+  "total": 85,
+  "checks": [
+    {
+      "name": "status-unapproved",
+      "passed": true,
+      "measured": [
+        "visual-review-candidate-unapproved",
+        false
+      ]
+    },
+    {
+      "name": "two-candidates-maximum",
+      "passed": true,
+      "measured": 2
+    },
+    {
+      "name": "recommended-A",
+      "passed": true,
+      "measured": "A"
+    },
+    {
+      "name": "square-footprint",
+      "passed": true,
+      "measured": {
+        "o000": [
+          2,
+          2
+        ],
+        "o090": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "rigid-transform",
+      "passed": true,
+      "measured": {
+        "formula": [
+          "y",
+          "2-x",
+          "z"
+        ],
+        "pivot_bu": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "manual_screen_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "B3-approved-range",
+      "passed": true,
+      "measured": {
+        "tier": "B3",
+        "width_bu": 0.042,
+        "approved_range_bu": [
+          0.04,
+          0.06
+        ],
+        "segments": 4
+      }
+    },
+    {
+      "name": "physical-xy-inside-2x2",
+      "passed": true,
+      "measured": {
+        "min": [
+          0.1,
+          0.18,
+          0.0
+        ],
+        "max": [
+          1.9,
+          1.82,
+          1.56
+        ]
+      }
+    },
+    {
+      "name": "ground-contact-z0",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "name": "shell-cushion-partition",
+      "passed": true,
+      "measured": {
+        "shell": 4,
+        "cushion": 4
+      }
+    },
+    {
+      "name": "S2-separated",
+      "passed": true,
+      "measured": {
+        "pass": "engine-separate-before-world-body",
+        "body_png_contains_shadow": false,
+        "ring_count": 8,
+        "color": "#0B1722",
+        "blend": "NORMAL/source-over",
+        "alpha": 0.2,
+        "center_offset_1x": [
+          1.0,
+          2.0
+        ],
+        "radius_1x": [
+          50.0,
+          18.0
+        ],
+        "soft_radius_1x": 4.0
+      }
+    },
+    {
+      "name": "scene-inspection",
+      "passed": true,
+      "measured": "17/17"
+    },
+    {
+      "name": "mesh-hash-scene-metadata",
+      "passed": true,
+      "measured": 11
+    },
+    {
+      "name": "mesh-hash-manifest-metadata",
+      "passed": true,
+      "measured": 11
+    },
+    {
+      "name": "greybox-o000-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "greybox-o000-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o000-master_4x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o000-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        235,
+        123,
+        365,
+        248
+      ]
+    },
+    {
+      "name": "greybox-o000-master_4x-edge-antialiasing",
+      "passed": true,
+      "measured": 3162
+    },
+    {
+      "name": "greybox-o000-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "greybox-o000-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o000-one_x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o000-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        58,
+        31,
+        91,
+        62
+      ]
+    },
+    {
+      "name": "greybox-o000-one_x-edge-antialiasing",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "greybox-o000-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "greybox-o090-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "greybox-o090-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o090-master_4x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o090-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        237,
+        123,
+        363,
+        248
+      ]
+    },
+    {
+      "name": "greybox-o090-master_4x-edge-antialiasing",
+      "passed": true,
+      "measured": 3243
+    },
+    {
+      "name": "greybox-o090-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "greybox-o090-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o090-one_x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o090-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        59,
+        31,
+        90,
+        62
+      ]
+    },
+    {
+      "name": "greybox-o090-one_x-edge-antialiasing",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "greybox-o090-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "A-o000-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "A-o000-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o000-master_4x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o000-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        235,
+        123,
+        365,
+        248
+      ]
+    },
+    {
+      "name": "A-o000-master_4x-edge-antialiasing",
+      "passed": true,
+      "measured": 3162
+    },
+    {
+      "name": "A-o000-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "A-o000-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o000-one_x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o000-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        58,
+        31,
+        91,
+        62
+      ]
+    },
+    {
+      "name": "A-o000-one_x-edge-antialiasing",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "A-o000-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "A-o090-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "A-o090-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o090-master_4x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o090-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        237,
+        123,
+        363,
+        248
+      ]
+    },
+    {
+      "name": "A-o090-master_4x-edge-antialiasing",
+      "passed": true,
+      "measured": 3243
+    },
+    {
+      "name": "A-o090-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "A-o090-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o090-one_x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o090-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        59,
+        31,
+        90,
+        62
+      ]
+    },
+    {
+      "name": "A-o090-one_x-edge-antialiasing",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "A-o090-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "B-o000-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "B-o000-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "B-o000-master_4x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "B-o000-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        235,
+        123,
+        365,
+        248
+      ]
+    },
+    {
+      "name": "B-o000-master_4x-edge-antialiasing",
+      "passed": true,
+      "measured": 3162
+    },
+    {
+      "name": "B-o000-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "B-o000-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "B-o000-one_x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "B-o000-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        58,
+        31,
+        91,
+        62
+      ]
+    },
+    {
+      "name": "B-o000-one_x-edge-antialiasing",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "B-o000-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "B-o090-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "B-o090-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "B-o090-master_4x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "B-o090-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        237,
+        123,
+        363,
+        248
+      ]
+    },
+    {
+      "name": "B-o090-master_4x-edge-antialiasing",
+      "passed": true,
+      "measured": 3243
+    },
+    {
+      "name": "B-o090-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "B-o090-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "B-o090-one_x-zero-rgb-at-zero-alpha",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "B-o090-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        59,
+        31,
+        90,
+        62
+      ]
+    },
+    {
+      "name": "B-o090-one_x-edge-antialiasing",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "B-o090-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "o000-same-geometry-alpha-all-materials",
+      "passed": true,
+      "measured": [
+        "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59",
+        "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59",
+        "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      ]
+    },
+    {
+      "name": "o090-same-geometry-alpha-all-materials",
+      "passed": true,
+      "measured": [
+        "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80",
+        "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80",
+        "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      ]
+    },
+    {
+      "name": "repeat-build-body-render-count",
+      "passed": true,
+      "measured": 12
+    },
+    {
+      "name": "repeat-build-body-render-hashes",
+      "passed": true,
+      "measured": {
+        "matched": 12,
+        "total": 12
+      }
+    },
+    {
+      "name": "review-sheet-inventory",
+      "passed": true,
+      "measured": [
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_greybox-structure-gate.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_A-B-visual-gate.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_A-recommended_origin-depth-footprint-shadow.png"
+      ]
+    },
+    {
+      "name": "approval-boundary",
+      "passed": true,
+      "measured": [
+        "stable-catalog-id",
+        "catalog-promotion",
+        "runtime-registration-or-packaging",
+        "production-material-authority",
+        "seat-count-or-character-seating-rules",
+        "final-origin-depth-shadow-values",
+        "mass-production"
+      ]
+    }
+  ],
+  "metrics": {
+    "physical_bounds_bu": {
+      "min": [
+        0.1,
+        0.18,
+        0.0
+      ],
+      "max": [
+        1.9,
+        1.82,
+        1.56
+      ]
+    },
+    "component_count": 11,
+    "mesh_hash_count": 11,
+    "body_render_count": 12,
+    "image_reports": {
+      "greybox-o000-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          235,
+          123,
+          659,
+          572
+        ],
+        "margins": [
+          235,
+          123,
+          365,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134036,
+        "partial_alpha_pixels": 3162,
+        "alpha_sha256": "2805F5CF98DBAB5031B408755D78208033FC6A8A31C7679BA4E096F36CF98F22"
+      },
+      "greybox-o000-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          58,
+          31,
+          165,
+          143
+        ],
+        "margins": [
+          58,
+          31,
+          91,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      },
+      "greybox-o090-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          237,
+          123,
+          661,
+          572
+        ],
+        "margins": [
+          237,
+          123,
+          363,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134062,
+        "partial_alpha_pixels": 3243,
+        "alpha_sha256": "CBD65549F7C5DDB77DC2CF6364EB7113FEAB9ED3553265620C30A2856F81C287"
+      },
+      "greybox-o090-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          59,
+          31,
+          166,
+          143
+        ],
+        "margins": [
+          59,
+          31,
+          90,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      },
+      "A-o000-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          235,
+          123,
+          659,
+          572
+        ],
+        "margins": [
+          235,
+          123,
+          365,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134036,
+        "partial_alpha_pixels": 3162,
+        "alpha_sha256": "2805F5CF98DBAB5031B408755D78208033FC6A8A31C7679BA4E096F36CF98F22"
+      },
+      "A-o000-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          58,
+          31,
+          165,
+          143
+        ],
+        "margins": [
+          58,
+          31,
+          91,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      },
+      "A-o090-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          237,
+          123,
+          661,
+          572
+        ],
+        "margins": [
+          237,
+          123,
+          363,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134062,
+        "partial_alpha_pixels": 3243,
+        "alpha_sha256": "CBD65549F7C5DDB77DC2CF6364EB7113FEAB9ED3553265620C30A2856F81C287"
+      },
+      "A-o090-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          59,
+          31,
+          166,
+          143
+        ],
+        "margins": [
+          59,
+          31,
+          90,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      },
+      "B-o000-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          235,
+          123,
+          659,
+          572
+        ],
+        "margins": [
+          235,
+          123,
+          365,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134036,
+        "partial_alpha_pixels": 3162,
+        "alpha_sha256": "2805F5CF98DBAB5031B408755D78208033FC6A8A31C7679BA4E096F36CF98F22"
+      },
+      "B-o000-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          58,
+          31,
+          165,
+          143
+        ],
+        "margins": [
+          58,
+          31,
+          91,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      },
+      "B-o090-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          237,
+          123,
+          661,
+          572
+        ],
+        "margins": [
+          237,
+          123,
+          363,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134062,
+        "partial_alpha_pixels": 3243,
+        "alpha_sha256": "CBD65549F7C5DDB77DC2CF6364EB7113FEAB9ED3553265620C30A2856F81C287"
+      },
+      "B-o090-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          59,
+          31,
+          166,
+          143
+        ],
+        "margins": [
+          59,
+          31,
+          90,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      }
+    },
+    "saved_scene_inspection": "17/17",
+    "deterministic_hash_matches": "12/12"
+  },
+  "recommended_candidate": "A",
+  "approval_boundary": "visual-gate-only-stop-for-explicit-user-approval",
+  "not_approved": [
+    "stable-catalog-id",
+    "catalog-promotion",
+    "runtime-registration-or-packaging",
+    "production-material-authority",
+    "seat-count-or-character-seating-rules",
+    "final-origin-depth-shadow-values",
+    "mass-production"
+  ]
+}

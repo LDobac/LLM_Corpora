@@ -1,0 +1,55 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-style-reanchor-90deg
+category: reference
+status: rejected
+revision: r01-attempt01
+operation: imagegen-rigid-world-90-degree-direction-edit-attempt
+generation_model: built-in-imagegen
+generation_calls: 1
+imagegen_used: true
+prompt: ../../../prompts/reference/research-seat-chair-90deg-direction.md
+input_roles:
+  image_1_edit_target:
+    path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_raw.png
+    sha256: 77382F195E0F413FE470CF1FF3CCD027334A2088F86706737425511F6A3C5E8F
+    role: strongest-design-identity-and-approved-zero-degree-source
+  image_2_direction_reference:
+    path: ./research-seat-chair-style-reanchor_0deg_r01_raw.png
+    sha256: 683FBDBB579A0A501996EDD2D389A621923ECB8F3C34E39C71F71829EA298A40
+    role: historical-90-degree-like-direction-only-not-approved
+  image_3_projection_reference:
+    path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png
+    sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49
+    role: approved-zero-degree-projection-and-style-only
+  image_4_projection_reference:
+    path: ../../approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png
+    sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397
+    role: approved-target-90-degree-grid-axis-only
+output:
+  raw:
+    path: ./research-seat-chair-style-reanchor_90deg_r01_attempt01_rejected_raw.png
+    sha256: A78502EC7DEE6DB294E7EB3A726B2DF78919C6AD9F04360079BAF9E456CD8D38
+inspection:
+  exactly_one_chair: pass
+  backrest_screen_left: pass
+  seat_front_screen_upper_right: fail-seat-front-reads-screen-lower-right
+  rear_three_quarter_view: fail-front-three-quarter-product-view
+  strict_approved_2_to_1_projection: fail-visual-camera-does-not-match-approved-rear-three-quarter-basis
+  rigid_upper-and-base-rotation_proof: unresolved
+  component_count:
+    seat: 1
+    backrest: 1
+    armrests: 2
+    center_column: 1
+    spokes: 5-visible-intent
+    casters: 4-visible-one-occluded
+  flat_chroma_background: pass
+  shadow_or_floor: pass-none
+failure_reason:
+  - target-seat-front-screen-upper-right-not-met
+  - requested-rear-three-quarter-view-not-met
+  - approved-direction-pair-cannot-be-established
+disposition: rejected-preserved-no-alpha-removal-no-review-promotion-no-auto-regeneration
+postprocessing: none-rejected-before-alpha-stage
+approved_inputs_unchanged: true
+approved_outputs_unchanged: true

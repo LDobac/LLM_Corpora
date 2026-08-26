@@ -1,0 +1,46 @@
+schema_version: 1
+record_type: production-authority-syntax-correction-approval
+status: approved
+approval_date: 2026-08-15
+asset_id: reference/common-lookdev-anchor
+approved_authority_revision: r02c01
+approval_kind: compatible-yaml-syntax-correction-only
+
+defect:
+  affected_record_path: ./common-lookdev-anchor_r02.production-material-authority.yaml
+  affected_record_sha256: 2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115
+  parser_result: YAML-1.2-ScannerError
+  parser_location: line-186-column-46
+  cause: non-circularity-entry-missing-colon-and-value
+  affected_record_modified: false
+  affected_record_disposition: preserved-locked-invalid-YAML-history
+
+approved_correction:
+  path: ./common-lookdev-anchor_r02c01.production-material-authority.yaml
+  sha256: 6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928
+  YAML_1_2_parse: PASS
+  authority_status: active-production-authority
+  canonical_contract_changed: false
+  approved_pixel_or_scene_bytes_changed: false
+  material_bevel_light_AgX_alpha_shadow_values_changed: false
+  consumer_package_bytes_changed: false
+
+consumer_hash_chain_impact:
+  original_authority_hash: remains-valid-only-as-preserved-historical-byte-identity
+  original_authority_parseability: invalid-do-not-use-as-canonical-YAML-input
+  canonical_authority_pointer: update-to-r02c01-path-and-hash
+  consumer_asset_or-runtime_payload_rebuild_required: false
+  consumer_material-role-remap-required: false
+  consumer_approval_or-pixel-hash-changed: false
+  sync_manifest_rule: create-a-new-sync-manifest-revision-if-the-manifest-locks-the-old-authority-path-or-hash
+  existing_sync_packages: do-not-mutate-in-place-retain-as-historical-evidence
+
+authority_boundaries:
+  individual_asset_material_assignment_changed: false
+  gameplay_or_catalog_ID_changed: false
+  runtime_origin_depth_shadow_or_PNG_registration_changed: false
+  catalog_src_or_runtime_files_modified: false
+  new_visual_or_numeric_decision: false
+
+activation_rule: corrected-authority-record-plus-this-detached-correction-approval
+remaining_decisions: []

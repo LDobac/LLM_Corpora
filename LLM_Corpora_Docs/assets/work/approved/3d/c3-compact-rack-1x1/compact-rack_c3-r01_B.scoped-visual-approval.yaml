@@ -1,0 +1,153 @@
+schema_version: 1
+approval_id: compact-rack-c3-r01-b-scoped-visual-approval
+calibration_id: preproduction/C3-compact-rack-1x1
+candidate_id: C3-B-framed-stack
+candidate_revision: c3-r01
+decision:
+  status: approved
+  kind: scoped-visual-approval
+  user_response: "B 승인"
+  decision_date: 2026-08-15
+  recommendation_at_visual_gate: C3-A-split-spine
+  user_selected_candidate: C3-B-framed-stack
+
+approved_scope:
+  - B-framed-stack-compact-rack-silhouette
+  - logical-one-by-one-footprint-at-o000-and-o090
+  - canonical-mesh-set-with-negative-ninety-degree-root-rigid-turn
+  - current-R2-scoped-candidate-material-assignment-on-C3-B-only
+  - carcass-rail-three-coarse-module-bank-and-full-frosted-glass-layering-as-rendered
+  - actual-one-x-silhouette-value-and-depth-readability
+  - fixed-two-to-one-orthographic-64x32-tile-and-80px-character-reference
+  - B1-rail-module-glass-frame-and-B2-carcass-plinth-cap-hierarchy
+  - self-AO-body-and-engine-separate-S2-shadow-boundary
+  - current-origin-world-depth-footprint-neighbor-and-shadow-overlay-visual-result
+
+locked_geometry:
+  logical_footprint:
+    o000: [1, 1]
+    o090: [1, 1]
+  rigid_transform_formula: [y, 1-x, z]
+  rigid_transform_pivot: [0.5, 0.5, 0.0]
+  o090_root_rotation_z_degrees: -90.0
+  body_size_bu: [0.80, 0.70, 1.70]
+  base_size_bu: [0.82, 0.74, 0.12]
+  cap_size_bu: [0.80, 0.70, 0.10]
+  visible_module_bank_count: 3
+  module_gap_bu: 0.080
+  module_semantics: visual-rhythm-only-not-a-U-count-contract
+  bevel_tiers:
+    B1_range_bu: [0.008, 0.012]
+    B2_range_bu: [0.018, 0.028]
+    local_thickness_cap: 0.25
+  excluded_geometry: [cables, emissive-animation, maintenance-character, text, logo, micro-icons]
+
+pixel_contract_measured_1x:
+  canvas_pixels: [256, 205]
+  o000:
+    visible_bounds: {x_min: 103, x_max: 152, y_min: 50, y_max: 149}
+    visible_size: [50, 100]
+    origin: [128.000046, 137.772694]
+    depth_anchor: [129.280045, 126.892688]
+    partial_alpha_pixels: 306
+    value_bins_32_levels: 4
+    luminance_percentiles_10_50_90: [88.427, 124.410, 186.243]
+  o090:
+    visible_bounds: {x_min: 103, x_max: 152, y_min: 50, y_max: 149}
+    visible_size: [50, 100]
+    origin: [128.000046, 137.772694]
+    depth_anchor: [126.720039, 126.892688]
+    partial_alpha_pixels: 306
+    value_bins_32_levels: 5
+    luminance_percentiles_10_50_90: [91.029, 132.752, 186.030]
+  engine_shadow:
+    render_layer: engine-separate
+    kernel: S2-8-ring-ellipse
+    center: [129.000042, 150.652687]
+    radius: [21.759998, 3.0]
+    alpha: 0.19
+    baked_into_body_png: false
+
+material_scope:
+  source: common-lookdev-anchor-R2-scoped-candidate
+  assignment_status: approved-for-this-C3-B-visual-candidate-only
+  production_material_authority: false
+  mapping:
+    carcass: powder_coated_steel
+    rail: anodized_aluminum
+    module: molded_plastic_graphite
+    module_accent: molded_plastic_steel_blue
+    glass: frosted_glass
+
+technical_validation:
+  status: pass
+  full_validation: {passed: 25, failed: 0, total: 25}
+  saved_scene_inspection: {passed: 22, failed: 0, total: 22}
+  spec_unit_tests: {passed: 9, failed: 0, total: 9}
+  canonical_blender_downsample_replay: {passed: 8, failed: 0, total: 8}
+  deterministic_render_replay: {passed: 16, failed: 0, total: 16}
+  saved_scene_semantics_identical: true
+  blender_save_container_byte_determinism: not-claimed
+  blender_save_container_boundary: render-bytes-and-saved-scene-semantics-are-deterministic-blend-container-bytes-are-outside-this-claim
+
+evidence_sha256:
+  blender_source:
+    path: ../../../drafts/3d/c3-compact-rack-1x1/compact-rack_c3-r01_candidates.blend
+    sha256: 60B26E6BB4EDE2407E4FB6176B144BC96B0EEA2538D73FF741A6B95467AADE88
+  B_o000_master_4x:
+    path: ../../../drafts/3d/c3-compact-rack-1x1/compact-rack_c3-r01_B_o000_r2_master-4x.png
+    sha256: 651AEA2C5C3664537DEE090CF482810CD6B61E39AD294BE6EAABEBDE046DA4A1
+  B_o000_actual_1x:
+    path: ../../../drafts/3d/c3-compact-rack-1x1/compact-rack_c3-r01_B_o000_r2_1x.png
+    sha256: 1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000
+  B_o090_master_4x:
+    path: ../../../drafts/3d/c3-compact-rack-1x1/compact-rack_c3-r01_B_o090_r2_master-4x.png
+    sha256: 44931052B56C155669F6C491A17347F5D577898F71B75A2421E8B20BE31A683D
+  B_o090_actual_1x:
+    path: ../../../drafts/3d/c3-compact-rack-1x1/compact-rack_c3-r01_B_o090_r2_1x.png
+    sha256: ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093
+  validation:
+    path: ../../../validation/3d/c3-compact-rack-1x1/compact-rack_c3-r01.validation.json
+    sha256: 018B50D970630371D84FA91084AC46D66CD8F9E29F4485C55E4F2E5251CE5E79
+  saved_scene_inspection:
+    path: ../../../validation/3d/c3-compact-rack-1x1/compact-rack_c3-r01.saved-scene-inspection.json
+    sha256: B7FFD8AFB55B7334A2AE1E7F41DE26FB3335EB93D162AD5EE364B427AC91B483
+  deterministic_replay:
+    path: ../../../validation/3d/c3-compact-rack-1x1/compact-rack_c3-r01.determinism-audit.json
+    sha256: 053F2D36E24E54FF2653716AE91FE8A95F4BAFFE778ABBCEF6A27E2A2CC60AE4
+  canonical_downsample_replay:
+    path: ../../../validation/3d/c3-compact-rack-1x1/compact-rack_c3-r01.downsample-blender-audit.json
+    sha256: AB02F8A5BB1FA58426B8E1EC51B93736F90394FEB013C5BAFC706D5854950064
+  provenance_manifest:
+    path: ../../../validation/3d/c3-compact-rack-1x1/compact-rack_c3-r01.provenance.sha256.json
+    sha256: 5EF7351A5A4C3B7E9E448575AABA74C1D30D3F37C11751531F6F61C5138C8318
+  visual_gate_sheet:
+    path: ../../../review/3d/c3-compact-rack-1x1/compact-rack_c3-r01_visual-gate.png
+    sha256: 9971DB5A576A208DB0FC490DCA557D42A2A0BB075BF3F8257782EC1BBE76550C
+  actual_1x_comparison_sheet:
+    path: ../../../review/3d/c3-compact-rack-1x1/compact-rack_c3-r01_r2-o000-o090-actual-1x-comparison.png
+    sha256: 4758AE04116B959AB29B460EE332F177D46EF468F57151B63EE4827EFD4347D1
+  origin_depth_footprint_shadow_overlay:
+    path: ../../../review/3d/c3-compact-rack-1x1/compact-rack_c3-r01_origin-depth-footprint-shadow-overlay.png
+    sha256: B01183AD5F75219D7519DADF4AB13D38F751034FF043DE10D4AF4B233B62E2D3
+  execution_brief:
+    path: ../../../prompts/3d/c3-compact-rack-1x1/c3-compact-rack-execution-brief_r01.md
+    sha256: 3799568F8F633D7456BC0130C73C4C060C58288680A940E242CE3F6B533D3D16
+
+disposition:
+  C3-B-framed-stack: scoped-visual-approved-selected-candidate
+  C3-A-split-spine: retained-as-technically-valid-unselected-comparison-history
+
+not_approved:
+  - stable-production-asset-or-content-id
+  - catalog-promotion-or-status-change
+  - runtime-package-copy-or-acceptance
+  - Phaser-registration-loading-or-game-code-change
+  - common-lookdev-or-per-asset-material-final-production-authority
+  - production-origin-depth-shadow-metadata-authority
+  - server-U-or-visible-slot-count-semantics
+  - cables-emissive-animation-maintenance-character-or-derived-variants
+  - mass-production
+
+next_gate: explicit-stable-identity-production-authority-and-runtime-promotion-decision
+approval_boundary: scoped-C3-B-visual-approval-only-not-production-or-runtime-promotion

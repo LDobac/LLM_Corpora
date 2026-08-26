@@ -1,0 +1,289 @@
+{
+  "status": "PASS",
+  "passed": 45,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "scene_set",
+      "pass": true,
+      "detail": [
+        "B_R1_CUTAWAY",
+        "B_R1_FOOTPRINT_OVERLAY",
+        "B_R1_FULL_WALL",
+        "B_R1_ORIGIN_DEPTH_ORDER_OVERLAY"
+      ]
+    },
+    {
+      "name": "B_R1_CUTAWAY.camera_ortho",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_CUTAWAY.camera_scale",
+      "pass": true,
+      "detail": 5.656854152679443
+    },
+    {
+      "name": "B_R1_CUTAWAY.tile_basis",
+      "pass": true,
+      "detail": [
+        64,
+        32
+      ]
+    },
+    {
+      "name": "B_R1_CUTAWAY.runtime_off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_CUTAWAY.floor_B_4x4",
+      "pass": true,
+      "detail": 32
+    },
+    {
+      "name": "B_R1_FOOTPRINT_OVERLAY.camera_ortho",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_FOOTPRINT_OVERLAY.camera_scale",
+      "pass": true,
+      "detail": 5.656854152679443
+    },
+    {
+      "name": "B_R1_FOOTPRINT_OVERLAY.tile_basis",
+      "pass": true,
+      "detail": [
+        64,
+        32
+      ]
+    },
+    {
+      "name": "B_R1_FOOTPRINT_OVERLAY.runtime_off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_FOOTPRINT_OVERLAY.floor_B_4x4",
+      "pass": true,
+      "detail": 32
+    },
+    {
+      "name": "B_R1_FULL_WALL.camera_ortho",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_FULL_WALL.camera_scale",
+      "pass": true,
+      "detail": 5.656854152679443
+    },
+    {
+      "name": "B_R1_FULL_WALL.tile_basis",
+      "pass": true,
+      "detail": [
+        64,
+        32
+      ]
+    },
+    {
+      "name": "B_R1_FULL_WALL.runtime_off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_FULL_WALL.floor_B_4x4",
+      "pass": true,
+      "detail": 32
+    },
+    {
+      "name": "B_R1_ORIGIN_DEPTH_ORDER_OVERLAY.camera_ortho",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_ORIGIN_DEPTH_ORDER_OVERLAY.camera_scale",
+      "pass": true,
+      "detail": 5.656854152679443
+    },
+    {
+      "name": "B_R1_ORIGIN_DEPTH_ORDER_OVERLAY.tile_basis",
+      "pass": true,
+      "detail": [
+        64,
+        32
+      ]
+    },
+    {
+      "name": "B_R1_ORIGIN_DEPTH_ORDER_OVERLAY.runtime_off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B_R1_ORIGIN_DEPTH_ORDER_OVERLAY.floor_B_4x4",
+      "pass": true,
+      "detail": 32
+    },
+    {
+      "name": "full_front_W1_height",
+      "pass": true,
+      "detail": 1.6200000047683716
+    },
+    {
+      "name": "cut_front_W1_height",
+      "pass": true,
+      "detail": 0.46000000834465027
+    },
+    {
+      "name": "front_W1_same_xy",
+      "pass": true,
+      "detail": [
+        [
+          3.0,
+          0.18000000715255737,
+          1.6200000047683716
+        ],
+        [
+          3.0,
+          0.18000000715255737,
+          0.46000000834465027
+        ]
+      ]
+    },
+    {
+      "name": "D1_fixed.present",
+      "pass": true,
+      "detail": 8
+    },
+    {
+      "name": "D1_fixed.full_height",
+      "pass": true,
+      "detail": 1.6200000047683716
+    },
+    {
+      "name": "N1_fixed.present",
+      "pass": true,
+      "detail": 9
+    },
+    {
+      "name": "N1_fixed.full_height",
+      "pass": true,
+      "detail": 1.6200000047683716
+    },
+    {
+      "name": "inner-corner-k2.present",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "inner-corner-k2.full_height",
+      "pass": true,
+      "detail": 1.6200000047683716
+    },
+    {
+      "name": "E1_external_corner.present",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "E1_external_corner.full_height",
+      "pass": true,
+      "detail": 1.6200000047683716
+    },
+    {
+      "name": "CAP1_endcap.present",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "CAP1_endcap.full_height",
+      "pass": true,
+      "detail": 1.6200000047683716
+    },
+    {
+      "name": "source_unchanged::facility-readiness_c4p1-r01.blend",
+      "pass": true,
+      "detail": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D"
+    },
+    {
+      "name": "source_unchanged::facility-wall_c4b-r01_candidates.blend",
+      "pass": true,
+      "detail": "B0A378C1C80009E9909E2B86E2FB742BEBE6B5196FF9021F9880DC840A321D60"
+    },
+    {
+      "name": "source_unchanged::facility-corner_c4c-r01_candidates.blend",
+      "pass": true,
+      "detail": "4F3E17C1FD070EA14358B7CBFA25367DD2D50A658A6E203600A7BEC7564E3B03"
+    },
+    {
+      "name": "source_unchanged::common-lookdev-anchor_r02c01.production-material-authority.yaml",
+      "pass": true,
+      "detail": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "name": "source_unchanged::facility-floor_c4a-r01_B.scoped-visual-approval.yaml",
+      "pass": true,
+      "detail": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10"
+    },
+    {
+      "name": "source_unchanged::facility-wall_c4b-r01_W1.scoped-visual-approval.yaml",
+      "pass": true,
+      "detail": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726"
+    },
+    {
+      "name": "source_unchanged::facility-corner_c4c-r01_K2.scoped-visual-approval.yaml",
+      "pass": true,
+      "detail": "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9"
+    },
+    {
+      "name": "source_unchanged::facility-readiness_c4p1-r01_recommended-set.scoped-visual-approval.yaml",
+      "pass": true,
+      "detail": "9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690"
+    },
+    {
+      "name": "actual_1x_diff_visible",
+      "pass": true,
+      "detail": {
+        "pixels": [
+          384,
+          205
+        ],
+        "changed_pixels_threshold_0_01": 8399,
+        "changed_fraction": 0.106695,
+        "max_channel_rms": 0.103567,
+        "changed_bbox_bottom_left": [
+          224,
+          10,
+          339,
+          136
+        ]
+      }
+    },
+    {
+      "name": "actual_1x_diff_bounded",
+      "pass": true,
+      "detail": {
+        "pixels": [
+          384,
+          205
+        ],
+        "changed_pixels_threshold_0_01": 8399,
+        "changed_fraction": 0.106695,
+        "max_channel_rms": 0.103567,
+        "changed_bbox_bottom_left": [
+          224,
+          10,
+          339,
+          136
+        ]
+      }
+    },
+    {
+      "name": "direct_comparison_sheet_exists",
+      "pass": true,
+      "detail": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_direct-comparison-sheet.png"
+    }
+  ],
+  "note": "Design-slice validation only; no production pixel/runtime authority promoted."
+}

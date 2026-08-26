@@ -1,0 +1,1391 @@
+schema_version: 1
+project: LLM Corpora
+
+statuses:
+  - planned
+  - blocked
+  - draft
+  - review
+  - approved
+  - runtime
+  - retired
+
+global_references:
+  main_visual:
+    path: ../references/main_visual_concept.png
+    status: approved
+    revision: 1
+
+production_pipeline:
+  status: approved
+  approval_date: 2026-08-15
+  source_of_truth:
+    application: Blender
+    scope: [furniture, facility, character]
+    authoritative_fields: [structure, scale, direction, pivot, material, lighting]
+    character_authoritative_fields: [mesh, rig, pose, contact, animation, attachment-anchor, material, lighting]
+  directional_policy: same-model-rigid-transform-only
+  character_policy:
+    status: approved-controlled-hybrid-pilot
+    identity_authority: approved-2d-character-anchors-retained-for-form-identity-and-direction-review
+    production_geometry_authority: one-Blender-mesh-and-one-rig
+    direction_operation: root-rotation-only
+    direction_specific_edits: prohibited
+    frame_specific_imagegen_edits: prohibited
+  runtime:
+    engine: Phaser-4
+    mode: transparent-2d-png
+    realtime_3d: false
+    camera: fixed-orthographic-isometric-2to1
+  preserved_calibration:
+    projection_anchor: { id: anchor/projection, revision: r03 }
+    tile_pixels: [64, 32]
+    character_reference_height_pixels: 80
+  imagegen_role: concept-form-exploration-and-style-reference-only-not-final-geometry-authority
+  legacy_2d_policy: preserve-design-intent-and-history; mark conflicting position-depth-direction coordinates as superseded
+  approval_boundary: pipeline approval does not approve per-asset materials, seated contact, final origins, or runtime packaging
+
+production_blockers:
+  projection:
+    status: confirmed
+    value: orthographic-isometric-2to1
+  primary_light_direction:
+    status: confirmed
+    value: screen-upper-left-to-lower-right
+  base_tile_pixels:
+    status: confirmed
+    value:
+      width: 64
+      height: 32
+  source_to_runtime_scale:
+    status: confirmed
+    value:
+      default_source_scale: 1
+      optional_high_density_source_scale: 2
+  character_reference_height_pixels:
+    status: confirmed
+    value: 80
+  furniture_orientations:
+    status: confirmed
+    value:
+      - 0
+      - 90
+  character_orientations:
+    status: confirmed
+    value:
+      - front
+      - right
+      - back
+      - left
+  phaser_origin:
+    status: confirmed
+    value:
+      tile: [0.5, 0.5]
+      character: [0.5, 1.0]
+      furniture: per-asset
+  shadow_strategy:
+    status: confirmed
+    value:
+      render_layer: engine-separate
+      image_baked_shadow: false
+      required_metadata:
+        - enabled
+        - offset
+        - scale
+        - alpha
+  animation_frame_spec:
+    status: confirmed
+    value:
+      required_metadata:
+        - state
+        - orientation
+        - fps
+        - loop
+        - frame_order
+        - image_path
+        - ground_contact
+      states:
+        idle: { fps: 4, loop: true }
+        walk: { fps: 8, loop: true }
+        sit-idle: { fps: 4, loop: true }
+        work: { fps: 8, loop: true }
+
+anchors:
+  - id: anchor/character
+    category: reference
+    status: approved
+    purpose: "selected C character form: 2.5-to-3-head adult researcher proportions with approved standing four-direction identity and a separate approved simple seated-contact anchor; sit-idle, work, and animation coverage follow later"
+    prompt: ../prompts/reference/character-form-anchor.md
+    source: ../references/characters/character_form_anchor_c_r01.png
+    metadata: ../work/approved/reference/character-form-anchor_c_r01.metadata.yaml
+    approved_revision: c-r01
+    selected_form_candidate: C
+    approved_contact_reference: reference/research-seat-mannequin-seated-contact
+    calibration_overlay: ../work/review/reference/character-form-anchor_r02_calibration.png
+    unresolved:
+      - sit-idle-and-work-poses-derived-from-approved-seated-contact-anchor
+      - animation-frames
+
+  - id: reference/character-direction
+    category: reference
+    status: approved
+    purpose: approved C form front/right/back/left standing identity, named by the direction the character faces
+    form_reference:
+      id: anchor/character
+      revision: c-r01
+    prompt: ../prompts/reference/character-direction-pose-anchor.md
+    source: ../work/review/reference/character-direction-anchor_r01_review.png
+    calibration_overlay: ../work/review/reference/character-direction-pose-anchor_r02_calibration.png
+    metadata: ../work/approved/reference/character-direction-anchor_r01.metadata.yaml
+    approval_record: ../work/approved/reference/character-direction-anchor_r01.approval.md
+    approved_revision: r01
+    direction_naming: character-facing-direction
+    direction_mapping_left_to_right:
+      - front
+      - right
+      - back
+      - left
+    unresolved: []
+
+  - id: anchor/character-workstation-attachment
+    category: reference
+    status: approved
+    purpose: reusable fail-closed schema for seating and workstation interaction sockets, compatibility identities, density scaling, contact, gaze, collision, depth and occlusion validation; no concrete pose or runtime package is approved here
+    technical_spec: ../에셋_기술_규격.md#캐릭터-작업대-상호작용-앵커-계약
+    approval_record: ../work/approved/3d/character-pilot/character-workstation-attachment_r01.approval.yaml
+    approved_revision: r01
+    approval_date: 2026-08-17
+    schema_only: true
+    required_actor_sockets: [root, pelvis-seat, back-contact, sole.L, sole.R, palm.L, palm.R, gaze-origin, gaze-forward, actor-depth]
+    required_workstation_sockets: [seat-surface, backrest-contact, floor.L, floor.R, keyboard.L, keyboard.R, monitor-target, monitor-screen-normal, composition-depth]
+    direction_source: chair-to-monitor-forward
+    direction_policy: derived-cardinal-mapping-stored-value-diagnostic-only
+    compatibility_policy: pose-profile-character-workstation-revision-and-hash-exact-match-fail-closed
+    density_policy: world-BU-and-pixel-1x-required-pixel-2x-derived-exactly
+    coordinate_channel_policy: attachment-actor-depth-and-composition-depth-are-separate
+    validation_policy: every-frame-contact-collision-gaze-and-occlusion-fail-closed
+    approved_scope:
+      - schema-field-names
+      - semantic-socket-pairing
+      - validation-and-rejection-rules
+    not_approved:
+      - any-concrete-pose-profile
+      - G-connected-human-work-pose
+      - personal-PC-desk-r03-attachment-profile
+      - personal-PC-desk-r03-runtime-package
+      - bridge-bay-assigned-researcher-authority-replacement
+      - runtime-registration
+
+  - id: reference/character-seated-pose
+    category: reference
+    status: review
+    purpose: historical 2D C-form sit-idle/work exploration; gate 4C uses it only as intent history and validates a deterministic 3D seated-contact mannequin separately
+    form_reference:
+      id: anchor/character
+      revision: c-r01
+    prompt: ../prompts/reference/character-direction-pose-anchor.md
+    source: ../work/review/reference/character-seated-pose-anchor_r01_review.png
+    readability_preview: ../work/review/reference/character-direction-pose-anchor_r02_calibration.png
+    metadata: ../work/drafts/reference/character-seated-pose-anchor_r01.metadata.yaml
+    review_revision: r01
+    geometry_authority: superseded-by-deterministic-3d-contact-validation-for-gate-4C
+    successor_brief: ../prompts/reference/research-seat-seated-character-contact.md
+    unresolved:
+      - furniture-form-anchor
+      - furniture-orientation-0-and-90
+      - sit-idle-0-and-90-variants
+      - work-0-and-90-variants
+      - seated-contact-and-hand-reach-recalibration
+      - user-seated-pose-approval
+
+  - id: pilot/character-c-3d-structure
+    category: reference
+    status: approved
+    purpose: current formal C-character controlled-hybrid P1 structure; user-selected G-connected-human keeps one canonical mesh, one rig, fixed camera/light and four root-rotation-only standing directions
+    form_reference: { id: anchor/character, revision: c-r01 }
+    direction_reference: { id: reference/character-direction, revision: r01 }
+    seated_contact_reference: { id: reference/research-seat-mannequin-seated-contact, revision: r01t01, role: contact-feasibility-only }
+    source: ../work/drafts/3d/character-p1-reopen/character-c_p1-G-connected-human_draft-unapproved_r04.blend
+    metadata: ../work/drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r04.metadata.json
+    validation: ../work/drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r04.json
+    comparison_sheet: ../work/drafts/3d/character-p1-reopen/character-c_p1-G-connected-human-visual-review_r04.png
+    approval_record: ../work/approved/3d/character-pilot/character-c_structure-pilot_r04.approval.yaml
+    approved_revision: r04
+    approval_date: 2026-08-17
+    review_revision: r04
+    selected_candidate: G-connected-human
+    automated_status: pass-589-pose-grid-2-deterministic-runs-0-chair-collisions
+    direction_mapping_status: user-approved
+    approval_history:
+      - revision: r01
+        status: approved-history-superseded-as-current-by-r04
+        record: ../work/approved/3d/character-pilot/character-c_structure-pilot_r01.approval.yaml
+        source: ../work/drafts/3d/character-pilot/character-c_structure-pilot_r01.blend
+      - revision: r04
+        status: active
+        record: ../work/approved/3d/character-pilot/character-c_structure-pilot_r04.approval.yaml
+        source: ../work/drafts/3d/character-p1-reopen/character-c_p1-G-connected-human_draft-unapproved_r04.blend
+    rejected_exploration_history:
+      - revision: r03
+        status: rejected-preserved-not-promoted
+        decision: ../work/drafts/3d/character-p1-reopen/character-c_p1-expanded-exploration-decision_r03.json
+        validation: ../work/drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r03.json
+    authority_boundaries:
+      bridge_bay_assigned_researcher: unchanged-bridge-bay-r02-canonical-rig
+    approved_scope:
+      - one-canonical-mesh-and-rig
+      - visibly-connected-human-body-envelope
+      - standing-neutral-structure
+      - standing-80px-projection
+      - four-directions-by-approved-root-rotation-mapping
+    not_approved:
+      - formal-C-face-identity
+      - formal-C-clothing-identity
+      - production-character-materials
+      - production-mesh-seated-contact
+      - sit-idle
+      - work
+      - idle
+      - walk
+      - personal-PC-desk-attachment
+      - personal-PC-desk-runtime-package
+      - bridge-bay-assigned-researcher-authority-replacement
+      - final-runtime-canvas
+      - runtime-registration
+
+  - id: pilot/character-c-3d-seated-contact
+    category: reference
+    status: review
+    purpose: P2 diagnosis separating the planar AABB proxy from actual Blender mesh intersections while preserving approved P1 and 4C inputs
+    character_structure: { id: pilot/character-c-3d-structure, revision: r01, status: approved }
+    seated_contact_reference: { id: reference/research-seat-mannequin-seated-contact, revision: r01t01, status: approved }
+    metadata: ../work/drafts/3d/character-pilot/character-c_seated-contact-feasibility_r01.metadata.yaml
+    proxy_validation: ../work/drafts/3d/character-pilot/character-c_seated-contact-feasibility_r01.json
+    actual_mesh_validation: ../work/drafts/3d/character-pilot/character-c_seated-contact-blender-diagnostic_r01.json
+    diagnostic_render: ../work/drafts/3d/character-pilot/character-c_seated-contact-blender-diagnostic_r01.png
+    comparison_sheet: ../work/review/3d/character-pilot/character-c_seated-contact-diagnostic_r01.png
+    review_revision: r01-diagnostic
+    automated_status: diagnostic-complete-user-decision-required
+    proxy_result:
+      available_backrest_to_tabletop_plan_gap: 0.115
+      approved_character_torso_depth: 0.400
+      proxy_overlap: 0.285
+      actual_mesh_result: separate
+    actual_mesh_result:
+      contact_max_absolute_gap_BU: 0.000000019
+      tabletop_intersecting_character_groups: 10
+      other_desk_intersections: 3
+      unexpected_chair_intersections: 15
+      knee_tabletop_clearance_BU: -0.032500026
+      left_hand_reach_margin_BU: -0.099861671
+      right_hand_reach_margin_BU: 0.308853413
+      diagnostic_pose_maximum_bone_length_scale: 2.776415769
+      actual_unwanted_collision: true
+    affected_systems:
+      - character-standing-side-silhouette-and-mesh-hash
+      - research-seat-chair-to-desk-placement
+      - seated-contact-anchor
+      - sit-idle-and-work-animation
+      - direction-pair-rigid-validation
+    decision_boundary: diagnosis-only-user-choice-required-no-approved-input-modified
+    not_approved:
+      - P2-seated-contact-pose
+      - P2-seat-contact-anchor
+      - sit-idle
+      - work
+      - any-change-to-P1-4B-4C-or-C0
+
+  - id: pilot/c0-research-seat-2x2-layout
+    category: reference
+    status: approved
+    purpose: C0 placement-only revision expanding both directions to a 2x2 logical footprint while preserving all approved 4B desk and chair mesh data
+    source_4B: { id: reference/research-seat-chair-3d-rigid-pair, revision: r02, role: read-only-mesh-and-direction-source }
+    user_approved_boundary:
+      footprint: { 0deg: [2, 2], 90deg: [2, 2] }
+      mesh_exterior_change: prohibited
+      chair_rearward_translation: allowed
+    approved_revision:
+      revision: r01
+      approval_date: 2026-08-15
+      approval_record: ../work/approved/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement_r01.approval.yaml
+      rearward_offset_BU: 0.614
+      center_0deg: [0.960, 0.896]
+      center_90deg: [0.896, 1.040]
+      rigid_transform: [y, 2-x, z]
+      manual_screen_offset: [0.0, 0.0]
+    source_0deg: ../work/drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2_0deg-greybox_r01.blend
+    source_90deg: ../work/drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2_90deg-greybox_r01.blend
+    metadata: ../work/drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement_r01.metadata.yaml
+    validation: ../work/drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2_rigid-layout-validation_r01.json
+    P2_regression: ../work/drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2-character-contact-diagnostic_r01.json
+    comparison_sheet: ../work/review/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement-review_r01.png
+    automated_status: pass-layout-13-of-13-desk-clear-P2-chair-fit-open
+    preserved:
+      - approved-4B-desk-meshes-11-of-11
+      - approved-4B-chair-meshes-25-of-25
+      - materials
+      - vertical-bounds
+      - fixed-camera-orientation
+    resolved:
+      - exact-0.614-BU-placement-user-approved
+      - 2x2-footprint-containment-both-directions
+      - desk-chair-collision-free-both-directions
+      - formal-character-tabletop-and-other-desk-mesh-intersections-zero-in-diagnostic-pose
+    open:
+      - formal-character-unexpected-chair-intersections-15
+      - formal-character-left-hand-reach-margin-minus-0.265219934-BU
+      - diagnostic-pose-non-unit-bone-scale
+      - replacement-4C-contact-approval
+    decision_boundary: exact-C0-placement-approved-P2-remains-unapproved
+
+  - id: reference/research-seat-footprint-calibration
+    category: reference
+    status: approved
+    purpose: approved 2x1 research-seat-set logical occupancy calibration; does not approve furniture form, material, origin, or seated pose
+    form_reference:
+      id: anchor/character
+      revision: c-r01
+    prompt: ../prompts/reference/research-seat-footprint-calibration.md
+    source: ../work/approved/reference/research-seat-footprint-calibration_r02.png
+    review: ../work/review/reference/research-seat-footprint-calibration_r01.png
+    metadata: ../work/approved/reference/research-seat-footprint-calibration_r02.metadata.yaml
+    approved_revision: r02
+    approval_history:
+      - revision: r01
+        status: superseded-by-status-corrected-r02
+      - revision: r02
+        status: active
+    candidates:
+      - { id: A, footprint: [1, 1], status: rejected-for-research-seat }
+      - { id: B, footprint: [2, 1], status: selected }
+    selected_candidate: B
+    selected_footprint:
+      0: [2, 1]
+      90: [1, 2]
+    unresolved:
+      - furniture-form-anchor
+      - final-furniture-origin-and-ground-contact
+      - seated-static-pose-with-approved-furniture
+      - game-content-footprint-update-and-tests
+
+  - id: reference/research-seat-furniture-form
+    category: reference
+    status: approved
+    purpose: approved r09 tabletop form and component-type anchor; active 0-degree support positions and drawer placement are superseded by planar-blockout r02
+    occupancy_reference:
+      id: reference/research-seat-footprint-calibration
+      revision: r02
+    form_reference:
+      id: anchor/character
+      revision: c-r01
+    prompt: ../prompts/reference/research-seat-furniture-form-anchor.md
+    source: ../work/approved/reference/research-seat-angular-l-desk_structural-anchor_r01.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_structural-anchor_r01.metadata.yaml
+    approved_revision: structural-r01
+    planar_placement_override:
+      id: reference/research-seat-0deg-planar-blockout
+      revision: r02
+    review_history:
+      - { revision: r01, status: superseded-for-active-review-by-user-directed-B-r02 }
+      - { revision: r02, status: superseded-for-active-review-by-canonical-r03-scale-correction }
+      - { revision: r03, status: rejected-for-insufficient-support-count-and-footprint-overrun }
+      - { revision: r04, status: superseded-not-used-as-structural-form-reference }
+      - { revision: r05, status: retained-as-direct-edit-target-for-r06 }
+      - { revision: r06, status: retained-as-direct-edit-target-for-r07 }
+      - { revision: r07, status: draft-failed-acceptance-side-return-still-over-70-percent }
+      - { revision: r08, status: superseded-by-inner-drawer-r09 }
+      - { revision: r09, status: approved-as-structural-anchor-r01 }
+    candidates:
+      - { id: A, name: Bridge Desk, status: not-selected-for-active-review }
+      - { id: B-r02, name: Soft Console Angular L-desk, status: superseded-for-active-review }
+      - { id: B-r03, name: Angular L-desk Modern White and Black, status: rejected-structural-violations }
+      - { id: B-r04, name: Angular L-desk Fixed-Structure Blockout, status: superseded-not-used-as-structural-form-reference }
+      - { id: B-r05, name: Angular L-desk Single-view Structural Prototype, status: retained-as-direct-edit-target }
+      - { id: B-r06, name: Angular L-desk Short-return Edit, status: retained-as-direct-edit-target }
+      - { id: B-r07, name: Angular L-desk Short-return Edit 65 Percent, status: draft-failed-acceptance }
+      - { id: B-r08, name: Angular L-desk Short-return Structural Candidate, status: superseded-by-r09 }
+      - { id: B-r09, name: Angular L-desk Inner-drawer Structural Candidate, status: selected-structure-anchor }
+      - { id: C, name: Modular Rail, status: not-selected-for-active-review }
+    unresolved:
+      - final-furniture-origin-and-ground-contact
+      - final-0-and-90-directional-runtime-art
+      - 0-degree-production-render-and-scale-approval
+      - material-anchor
+      - seated-static-pose-with-approved-furniture
+      - runtime-asset-production
+      - game-content-footprint-update-and-tests
+
+  - id: reference/research-seat-0deg-planar-blockout
+    category: reference
+    status: approved
+    purpose: approved 0-degree planar occupancy, support roles/contacts, T-foot axes and drawer placement; does not approve production visual rendering, material, runtime scale or origin
+    occupancy_reference:
+      id: reference/research-seat-footprint-calibration
+      revision: r02
+      orientation: 0
+      footprint: [2, 1]
+    structure_reference:
+      id: reference/research-seat-furniture-form
+      revision: structural-r01
+    source: ../work/approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.png
+    calibration: ../work/approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.metadata.yaml
+    approved_revision: r02
+    approval_history:
+      - { revision: r01, status: superseded-by-user-annotated-support-and-drawer-placement-r02 }
+      - { revision: r02, status: approved-active-planar-placement }
+    approved_supports:
+      S1: { contact: [0.17, 0.67], role: left-outer-edge, foot_long_axis: [0, 1] }
+      S2: { contact: [1.64, 0.83], role: upper-right-outer-edge, foot_long_axis: [1, 0] }
+      S3: { contact: [1.64, 0.19], role: lower-right-outer-edge, foot_long_axis: [1, 0] }
+    approved_drawer:
+      contact: [1.605, 0.36]
+      footprint: [[1.50, 0.24], [1.71, 0.24], [1.71, 0.48], [1.50, 0.48]]
+      drawer_to_S3_foot_min_gap: 0.018
+      horizontal_start_alignment_x: 1.50
+    rejected_obsolete_scale_revisions:
+      - revision: r01
+        status: rejected-invalid-studio-background-matte
+      - revision: r02
+        status: obsolete-for-production-scale-whole-render-silhouette-shrink
+      - revision: r03
+        status: obsolete-for-production-scale-whole-render-silhouette-shrink
+    occupancy_rules:
+      planar_tabletop_and_ground_contacts: must-remain-within-x-0-to-2-y-0-to-1
+      vertical_screen_silhouette: permitted-above-floor-plane-not-a-footprint-violation
+      adjacent_cell_planar_intrusion: prohibited
+    unresolved:
+      - final-production-scale
+      - final-phaser-origin-and-depth-alignment
+      - final-chair-runtime-scale
+      - seated-character-pose
+
+  - id: reference/research-seat-0deg-orthographic-structure
+    category: reference
+    status: approved
+    purpose: approved neutral 0-degree orthographic structure and drawer-facing reference; material and runtime production remain unresolved
+    occupancy_reference:
+      id: reference/research-seat-footprint-calibration
+      revision: r02
+      orientation: 0
+      footprint: [2, 1]
+    structure_reference:
+      id: reference/research-seat-furniture-form
+      revision: structural-r01
+    planar_arrangement_reference:
+      id: reference/research-seat-0deg-planar-blockout
+      revision: r02
+    direction_axis_mapping_reference:
+      id: reference/research-seat-direction-axis-mapping
+      revision: r01
+    source: ../work/approved/reference/research-seat-angular-l-desk_0deg_orthographic-structure_r01.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_0deg_orthographic-structure_r01.metadata.yaml
+    approved_revision: structural-r01
+    review_history:
+      - { revision: r01, status: superseded-by-reframed-r02; geometry-camera-and-measurements-unchanged }
+      - { revision: r02, status: rejected-central-support-occluded-and-tabletop-screen-direction-mismatch }
+      - { revision: r03, status: rejected-camera-basis-and-approved-structure-coordinates-redesigned }
+      - { revision: r04, status: rejected-foot-axis-orientation-and-S2-drawer-placement }
+      - { revision: r05, status: rejected-drawer-front-facing-wrong-isometric-direction }
+      - { revision: r06, status: approved-as-orthographic-structure-r01 }
+    material_review_history:
+      - { revision: r01, status: rejected-product-perspective-camera }
+      - { revision: r02, status: rejected-exact-canvas-scale-framing-and-grid-lock-failed }
+      - { revision: r03, status: approved-as-material-detail-r01 }
+    unresolved:
+      - final-runtime-scale-and-origin
+      - final-chair-runtime-scale
+      - character
+      - runtime-alpha
+
+  - id: reference/research-seat-0deg-material-detail
+    category: reference
+    status: approved
+    purpose: approved deterministic cool-white laminate and black powder-coated steel material/detail on the approved 0-degree structure
+    structure_reference:
+      id: reference/research-seat-0deg-orthographic-structure
+      revision: structural-r01
+    source: ../work/approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png
+    readability_preview: ../work/review/reference/research-seat-angular-l-desk_0deg_material-detail_r03_readability-preview.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.metadata.yaml
+    approved_revision: r01
+    approval_history:
+      - { revision: r03, status: approved-as-material-detail-r01 }
+    verification:
+      exact_canvas_preserved: true
+      approved_furniture_silhouette_mask_pixel_identical: true
+      background_and_grid_outside_furniture_pixel_identical: true
+      imagegen_used: false
+    unresolved:
+      - final-runtime-scale-and-origin
+      - final-chair-runtime-scale
+      - character
+      - shadow-metadata
+      - runtime-alpha
+
+  - id: reference/research-seat-planar-structure-correction
+    category: reference
+    status: approved
+    purpose: completed review history that produced approved 0-degree planar placement r02
+    structure_reference:
+      id: reference/research-seat-furniture-form
+      revision: structural-r01
+    current_approved_planar_reference:
+      id: reference/research-seat-0deg-planar-blockout
+      revision: r02
+    source: ../work/approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r02.metadata.yaml
+    approved_revision: planar-r02
+    review_history:
+      - { revision: r01, status: superseded-by-user-annotated-all-support-position-correction }
+      - { revision: r02, status: superseded-by-user-annotated-drawer-position-correction-r03 }
+      - { revision: r03, status: approved-as-planar-blockout-r02 }
+    unresolved: []
+
+  - id: reference/research-seat-direction-conflict-diagnostic
+    category: reference
+    status: review
+    purpose: resolved three-panel diagnostic; r01 was vertically inverted and r02 produced the user-approved research-seat-specific axis mapping
+    structure_reference:
+      id: reference/research-seat-furniture-form
+      revision: structural-r01
+    planar_arrangement_reference:
+      id: reference/research-seat-0deg-planar-blockout
+      revision: r01
+    projection_reference:
+      id: anchor/projection
+      revision: r03
+      column_vector_pixels: [32, 16]
+      row_vector_pixels: [-32, 16]
+    source: ../work/review/reference/research-seat-angular-l-desk_direction-conflict-diagnostic_r02.png
+    metadata: ../work/drafts/reference/research-seat-angular-l-desk_direction-conflict-diagnostic_r02.metadata.yaml
+    review_history:
+      - { revision: r01, status: rejected-panels-B-and-C-vertically-inverted }
+      - { revision: r02, status: approved-as-direction-axis-mapping-r01 }
+    unresolved: []
+
+  - id: reference/research-seat-direction-axis-mapping
+    category: reference
+    status: approved
+    purpose: research-seat-specific 0-degree vertical axis mapping; does not replace the global projection anchor
+    source: ../work/approved/reference/research-seat-angular-l-desk_direction-axis-mapping_r01.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_direction-axis-mapping_r01.metadata.yaml
+    approved_revision: r01
+    approved_decisions:
+      column_vector_pixels: [32, -16]
+      row_vector_pixels: [-32, -16]
+      approved_planar_coordinates_changed: false
+    unresolved: []
+
+  - id: reference/research-seat-90deg-rotation-blockout
+    category: reference
+    status: approved
+    purpose: approved same-source planar 90-degree rotation direction and component mapping derived from the approved 0-degree furniture data
+    source_0_degree:
+      material: reference/research-seat-0deg-material-detail
+      revision: r01
+      planar: reference/research-seat-0deg-planar-blockout
+      planar_revision: r02
+    transform:
+      formula: [y, two-minus-x]
+      inverse_formula: [two-minus-y, x]
+      mirror_used: false
+    source: ../work/approved/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r01.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r01.metadata.yaml
+    approved_revision: r01
+    review_history:
+      - { revision: r01, status: rejected-zero-degree-panel-vertically-inverted }
+      - { revision: r02, status: rejected-90-degree-rotation-direction-inverted }
+      - { revision: r03, status: approved-as-90deg-rotation-blockout-r01 }
+    logical_footprint: [1, 2]
+    verification:
+      inverse_transform_restores_all_source_geometry: true
+      component_ids_preserved: true
+      support_axes_rotated: true
+      all_planar_parts_within_1_by_2: true
+      imagegen_used: false
+    visual_render_attempt_history:
+      - { revision: r01, status: rejected-drawer-front-seams-on-x-max-instead-of-approved-y-max-face }
+      - { revision: r02, status: superseded-by-face-culled-closed-cuboid-r03 }
+      - { revision: r03, status: rejected-wrong-view-vector-reversed-depth-and-open-ground-appearance }
+      - { revision: r04, status: approved-as-90deg-material-detail-r01 }
+    unresolved:
+      - final-runtime-scale-and-origin
+      - final-chair-runtime-scale
+      - character
+      - runtime-alpha
+
+  - id: reference/research-seat-90deg-material-detail
+    category: reference
+    status: approved
+    purpose: approved projection-correct deterministic 90-degree material render with a grounded closed drawer cuboid; visible -x/-y/+z faces are derived from the actual projection matrix
+    rotation_reference:
+      id: reference/research-seat-90deg-rotation-blockout
+      revision: r01
+    material_reference:
+      id: reference/research-seat-0deg-material-detail
+      revision: r01
+    source: ../work/approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png
+    drawer_geometry_validation: ../work/review/reference/research-seat-angular-l-desk_90deg_drawer-projection-validation_r04.png
+    comparison: ../work/review/reference/research-seat-angular-l-desk_0deg-90deg_material-comparison_r04.png
+    metadata: ../work/approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.metadata.yaml
+    approved_revision: r01
+    approval_history:
+      - { revision: r01, status: rejected-drawer-front-face-mapped-to-x-max }
+      - { revision: r02, status: superseded-hidden-edge-culling-incomplete }
+      - { revision: r03, status: rejected-wrong-view-vector-reversed-depth-and-open-ground-appearance }
+      - { revision: r04, status: approved-as-r01, date: 2026-08-13 }
+    drawer_facing:
+      access_face_grid_normal: [0, 1]
+      access_face_visibility_in_90_degree_view: hidden-camera-opposite
+      opposite_back_grid_normal: [0, -1]
+      opposite_back_visibility_in_90_degree_view: visible
+      opposite_back_finish: solid-closed-no-seams-no-gap-no-opening
+      visible_faces: [top, side_neg_x, closed_back_neg_y]
+      hidden_faces: [access_front_pos_y, side_pos_x, bottom]
+      hidden_face_render_count: 0
+      hidden_edge_render_count: 0
+      visible_ground_silhouette_edge_count: 2
+    unresolved:
+      - final-runtime-scale-and-origin
+      - final-chair-runtime-scale
+      - character
+      - shadow-metadata
+      - runtime-alpha
+
+  - id: reference/research-seat-chair-placement
+    category: reference
+    status: approved
+    purpose: user-referenced ergonomic mesh office-chair form pair and user-side front placement on the approved 0/90 research-seat desk pair
+    desk_references:
+      zero_degree: { id: reference/research-seat-0deg-material-detail, revision: r01 }
+      ninety_degree: { id: reference/research-seat-90deg-material-detail, revision: r01 }
+    prompt: ../prompts/reference/research-seat-chair-placement.md
+    form_pair: ../work/approved/reference/research-seat-ergonomic-chair-form-pair_r01.png
+    source: ../work/approved/reference/research-seat-ergonomic-chair-placement_r01.png
+    zero_degree_chair: ../work/approved/reference/research-seat-ergonomic-chair_0deg_r01.png
+    ninety_degree_chair: ../work/approved/reference/research-seat-ergonomic-chair_90deg_r01.png
+    zero_degree_composite: ../work/approved/reference/research-seat-ergonomic-chair-placement_0deg_r01.png
+    ninety_degree_composite: ../work/approved/reference/research-seat-ergonomic-chair-placement_90deg_r01.png
+    metadata: ../work/approved/reference/research-seat-ergonomic-chair-placement_r01.metadata.yaml
+    approved_revision: r01
+    approval_history:
+      - { revision: r01, status: rejected-chair-composited-above-near-support-pixels }
+      - { revision: r02, status: rejected-superseded-by-user-chair-reference-and-front-placement }
+      - { revision: r03, status: approved-as-r01, date: 2026-08-14 }
+    approved_center:
+      0: [0.95, 0.25]
+      90: [0.25, 1.05]
+    approved_facing:
+      0: [0, 1]
+      90: [1, 0]
+    generation:
+      imagegen_used: true
+      isolated_direction_calls: 2
+      chroma_key_removed_locally: true
+      exact_deterministic_3d_rotation_proof: false
+    historical_status: preserved-pending-separate-chair-style-reanchor-review
+    unresolved:
+      - chair-style-replacement-review
+      - final-chair-runtime-scale
+      - seated-character-contact-and-pose
+      - final-furniture-origin
+      - shadow-metadata
+      - runtime-alpha
+
+  - id: reference/research-seat-seated-contact-scale-diagnostic
+    category: reference
+    status: draft
+    purpose: stopped historical same-source-to-runtime contact diagnostic for the former photoreal chair style; preserved for measurement history but not an input for further seated-pose work
+    chair_reference:
+      id: reference/research-seat-chair-placement
+      revision: r01
+    character_reference:
+      form: { id: anchor/character, revision: c-r01 }
+      seated_pose_status: review
+    prompt: ../prompts/reference/research-seat-seated-character-contact.md
+    source: ../work/review/reference/research-seat-seated-contact-scale-diagnostic_r01.png
+    metadata: ../work/drafts/reference/research-seat-seated-contact-scale-diagnostic_r01.metadata.yaml
+    review_revision: r01
+    measurements:
+      standing_runtime_height: 80
+      seated_readability_height: 89
+      seated_normalized_to_80px: false
+      current_chair_runtime_height: 67.5
+      current_hip-aligned_foot_float_runtime_pixels: 12.6
+      candidate_chair_runtime_height_0: 43
+      candidate_chair_runtime_height_90: 42.5
+      contact-only_uniform-scale_candidate: 43
+    decision_boundary:
+      - chair-form-orientation-center-facing-remain-approved
+      - chair-runtime-scale-not-approved
+      - seated-character-contact-not-approved
+      - uniform-43px-candidate-does-not-pass-backrest-and-headrest-fit
+    unresolved:
+      - superseded-by-chair-style-reanchor-review
+
+  - id: reference/research-seat-chair-lower-seat-contact
+    category: reference
+    status: draft
+    purpose: stopped lower-seat review history based on the photoreal ergonomic-chair r01 style; not a valid input for continued seated-pose work because the chair and approved desk fail furniture-family consistency
+    chair_reference:
+      id: reference/research-seat-chair-placement
+      revision: r01
+    character_reference:
+      form: { id: anchor/character, revision: c-r01 }
+      seated_pose_status: review
+      same_standing_source_to_runtime_scale: true
+    prompt: ../prompts/reference/research-seat-chair-lower-seat-revision.md
+    form_comparison: ../work/review/reference/research-seat-chair-lower-seat-form-comparison_r02.png
+    source: ../work/review/reference/research-seat-chair-lower-seat-contact_r02.png
+    zero_degree_composite: ../work/review/reference/research-seat-chair-lower-seat-contact_0deg_r02.png
+    ninety_degree_composite: ../work/review/reference/research-seat-chair-lower-seat-contact_90deg_r02.png
+    metadata: ../work/drafts/reference/research-seat-chair-lower-seat-contact_r02.metadata.yaml
+    review_revision: r02
+    review_history:
+      - { revision: r01, status: rejected-insufficient-seat-lowering }
+      - { revision: r02, status: stopped-style-family-mismatch-despite-contact-error-within-1.3-runtime-pixels }
+    preserved:
+      - chair-form-identity
+      - visual-0-and-90-pair
+      - chair-width-and-back-headrest-size
+      - armrests-2-and-five-spoke-base
+      - planar-centers-and-facing
+      - approved-lowest-caster-screen-contact
+    changed:
+      - upper-seating-assembly-vertical-position
+      - exposed-central-column-length
+    measurements:
+      foot_floor_error_runtime_0: -1.3
+      foot_floor_error_runtime_90: -1.2
+    unresolved:
+      - superseded-by-chair-style-reanchor-review
+
+  - id: reference/research-seat-chair-3d-rigid-pair
+    category: reference
+    status: approved
+    purpose: official research-seat desk-and-chair structure, direction, and placement anchor; not a production material or runtime asset
+    approved_revision: r02
+    approval_date: 2026-08-15
+    approval_record: ../work/approved/3d/research-seat-pilot/research-seat-pilot_chair_0deg-90deg_rigid-pair_r02.approval.yaml
+    source_0deg: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+    source_90deg: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_90deg-greybox_r02.blend
+    validation: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_chair_0deg-90deg_rigid-validation_r02.json
+    metadata: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_90deg-greybox_r02.metadata.yaml
+    comparison_sheet: ../work/review/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-90deg-comparison_r02.png
+    centers:
+      0deg: [0.960, 0.510]
+      90deg: [0.510, 1.040]
+    rigid_transform:
+      formula: [y, 2-x]
+      manual_screen_offset: [0.0, 0.0]
+    identical_meshes:
+      desk: 11/11
+      chair: 25/25
+    footprint:
+      0deg: [2, 1]
+      90deg: [1, 2]
+    C0_2x2_disposition: approved-historical-mesh-and-direction-source-placement-not-carried-forward
+    legacy_2d_center:
+      value: [0.540, 1.060]
+      disposition: superseded-for-official-3d-position-preserved-as-2d-compositing-history
+    rejected_diagnostics:
+      - { revision: r01, evaluated_center: [0.0, 2.0], disposition: preserved-not-approved }
+    approved_scope:
+      - desk-and-chair-structure
+      - same-mesh-rigid-direction-pair
+      - placement-centers-and-footprints
+      - physical-clearance-and-fixed-camera
+    not_approved:
+      - production-character-or-mannequin-contact
+      - sit-idle-or-work-pose
+      - production-materials-and-lighting
+      - final-origin
+      - runtime-png-packaging
+
+  - id: reference/research-seat-mannequin-seated-contact
+    category: reference
+    status: approved
+    purpose: approved simple articulated mannequin seated-contact anchor for the research-seat pair; not a formal character, animation pose, material asset, or runtime sprite
+    approved_revision: r01t01
+    approval_date: 2026-08-15
+    approval_record: ../work/approved/3d/research-seat-pilot/research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml
+    form_reference: { id: anchor/character, revision: c-r01 }
+    furniture_reference: { id: reference/research-seat-chair-3d-rigid-pair, revision: r02 }
+    source_0deg: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01t01.blend
+    source_90deg: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_90deg-greybox_r01t01.blend
+    validation: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_contact-validation_r01t01.json
+    metadata: ../work/drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_0deg-90deg_r01t01.metadata.yaml
+    comparison_sheet: ../work/review/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_seated-contact-comparison_r01t01.png
+    pose_id: seated-contact
+    proportions:
+      head_count_ratio: 2.916059218
+      standing_projection_pixels_1x: 79.999997020
+      seated_projection_pixels_1x: { 0deg: 73.937411159, 90deg: 73.937398940 }
+    rigid_transform:
+      formula: [y, 2-x, z]
+      manual_screen_offset: [0.0, 0.0]
+      desk_meshes: 11/11
+      chair_meshes: 25/25
+      mannequin_meshes: 15/15
+      identical_joint_pose: true
+      target_furniture_matches_approved_4b_r02: true
+    contact_summary:
+      pelvis_seat: pass
+      both_feet_floor: pass
+      back_backrest: pass
+      knee_tabletop_and_drawer_clearance: pass
+      elbow_armrest_non_interference: pass
+      neutral_hand_future_workpoint_reach: pass
+      mannequin_desk_penetration: none
+      actual_3d_depth_occlusion: pass
+    approved_scope: simple-seated-contact-reference-anchor-only
+    C0_2x2_disposition: approved-historical-contact-reference-not-valid-for-new-chair-center-without-revalidation
+    not_approved:
+      - formal-character-design
+      - sit-idle-expression
+      - typing-work-pose
+      - hand-keyboard-contact
+      - production-character-materials
+      - final-origin
+      - runtime-png-registration
+
+  - id: reference/research-seat-chair-style-reanchor
+    category: reference
+    status: review
+    purpose: preserved 2D design-identity and review history for the white-shell and blue-inset premium-miniature chair; official geometry, direction, and placement now come from reference/research-seat-chair-3d-rigid-pair
+    canonical_geometry_reference: reference/research-seat-chair-3d-rigid-pair
+    authority_boundary: design-intent-and-history-only-not-final-geometry-or-3d-position
+    session_handoff: ../work/research-seat-chair-session-handoff_2026-08-14.md
+    reference_priority:
+      - { id: reference/research-seat-0deg-material-detail, revision: r01, role: strongest-style-material-and-projection-anchor }
+      - { path: ../references/main_visual_concept.png, role: mood-only }
+      - { id: anchor/character, revision: c-r01, role: proportion-only-not-rendered }
+      - { id: reference/research-seat-chair-placement, revision: r01, role: historical-function-checklist-and-comparison-only }
+    prompt: ../prompts/reference/research-seat-chair-style-reanchor.md
+    direction_history:
+      - revision: r01
+        status: review-style-pass-direction-fail-as-0-degree
+        visual_read: 90-degree-like
+        disposition: preserved-without-approval-or-confirmed-90-degree-name
+        source: ../work/review/reference/research-seat-chair-style-reanchor_0deg_r01.png
+        metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg_r01.metadata.yaml
+      - revision: r02-attempt-01
+        status: draft-rejected-seat-front-screen-lower-left
+        source: ../work/drafts/reference/research-seat-chair-style-reanchor_corrected-0deg_r02_attempt01_rejected_raw.png
+      - revision: r02
+        status: review-user-approved-design-and-zero-degree-direction-only
+        approval_date: 2026-08-14
+        approved_scope:
+          - white-shell-blue-inset-design-identity
+          - zero-degree-direction-back-screen-right-front-screen-upper-left-grid-plus-y
+        backrest_position: screen-right
+        seat_front_direction: screen-upper-left
+        facing: [0, 1]
+      - revision: 90deg-r01-attempt01
+        status: rejected-direction-and-camera-failure
+        source: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r01_attempt01_rejected_raw.png
+        metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r01_attempt01_rejected.metadata.yaml
+        prompt: ../prompts/reference/research-seat-chair-90deg-direction.md
+        passed:
+          - exactly-one-chair
+          - backrest-screen-left
+          - flat-chroma-background
+        failed:
+          - seat-front-screen-upper-right
+          - rear-three-quarter-view
+          - approved-2-to-1-direction-basis
+        disposition: rejected-no-alpha-removal-no-auto-regeneration
+      - revision: 90deg-historical-r01-reuse-audit-r01
+        status: review-audit-failed-unchanged-reuse
+        source: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg_r01_alpha.png
+        metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg-reuse-audit_r01.metadata.yaml
+        diagnostics:
+          - ../work/review/reference/research-seat-chair-style-reanchor_90deg-reuse-audit_direction_r01.png
+          - ../work/review/reference/research-seat-chair-style-reanchor_90deg-reuse-audit_components_r01.png
+          - ../work/review/reference/research-seat-chair-style-reanchor_90deg-reuse-audit_failure-comparison_r01.png
+          - ../work/review/reference/research-seat-chair-style-reanchor_90deg-reuse-audit_desk-axis-preview_r01.png
+        passed:
+          - backrest-screen-left
+          - seat-front-screen-upper-right
+          - rear-three-quarter-view
+          - design-identity
+        failed:
+          - unchanged-reuse-rigid-lower-base-rotation-proof
+        evidence: { equal-height-lower-base-iou-vs-approved-0deg: 0.918488, interpretation: frozen-like-screen-pattern }
+        disposition: preserved-as-audit-input-not-promoted-to-90-degree-candidate
+      - revision: 90deg-r02-attempt02
+        status: review-user-approved-direction-design-pair-only
+        approval_date: 2026-08-14
+        approval_record: ../work/approved/reference/research-seat-chair-style-reanchor_90deg-direction_r02.approval.yaml
+        raw: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r02_attempt02_raw.png
+        alpha: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r02_attempt02_alpha.png
+        metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg-direction-candidate_r02.metadata.yaml
+        prompt: ../prompts/reference/research-seat-chair-90deg-direction.md
+        diagnostics:
+          direction_pair: ../work/review/reference/research-seat-chair-style-reanchor_0deg-90deg-direction-pair_r02.png
+          rigid_assembly: ../work/review/reference/research-seat-chair-style-reanchor_90deg-rigid-assembly_r02.png
+          history_comparison: ../work/review/reference/research-seat-chair-style-reanchor_90deg-history-comparison_r02.png
+          desk_axis_preview: ../work/review/reference/research-seat-chair-style-reanchor_90deg-desk-axis-preview_r02.png
+          alpha_inspection: ../work/review/reference/research-seat-chair-style-reanchor_90deg-alpha-inspection_r02.png
+        facing: [1, 0]
+        backrest_position: screen-left
+        seat_front_direction: screen-upper-right
+        passed:
+          - exactly-one-chair
+          - rear-three-quarter-view
+          - design-identity-visual-match
+          - five-spoke-five-caster-construction-intent
+          - substantial-lower-base-screen-pattern-change
+          - flat-chroma-and-clean-alpha-candidate
+        evidence: { upper-assembly-iou-vs-r01: 0.937372, lower-base-iou-vs-approved-0deg: 0.685020, lower-base-differing-pixels: 24141 }
+        limitations:
+          - exact-hidden-3d-rigid-rotation-proof-unavailable
+          - exact-orthographic-2-to-1-camera-proof-unavailable-imagegen-limitation
+          - transformed-center-0.51-1.04-is-direction-preview-only
+        approved_scope:
+          - 90-degree-direction-backrest-screen-left-seat-front-screen-upper-right-facing-grid-plus-x
+          - design-identity-counterpart-of-approved-r02-zero-degree-chair
+          - visual-lower-base-spoke-caster-pattern-change
+        approval_boundary: direction-and-design-pair-only-user-approved
+    raw: ../work/drafts/reference/research-seat-chair-style-reanchor_corrected-0deg_r02_raw.png
+    alpha: ../work/drafts/reference/research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png
+    source: ../work/review/reference/research-seat-chair-style-reanchor_corrected-0deg_r02.png
+    isolated_inspection: ../work/review/reference/research-seat-chair-style-reanchor_corrected-0deg_inspection_r02.png
+    direction_comparison: ../work/review/reference/research-seat-chair-style-reanchor_direction-comparison_r02.png
+    rejected_desk_composite: ../work/review/reference/research-seat-chair-style-reanchor_corrected-0deg_desk-composite_r02.png
+    rejected_desk_placement: ../work/review/reference/research-seat-chair-style-reanchor_corrected-0deg_desk-placement_r02.png
+    metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_corrected-0deg_r02.metadata.yaml
+    review_revision: r02
+    generation:
+      imagegen_used: true
+      r01_style_calls: 1
+      r02_direction_calls: 2
+      90deg_direction_calls: 2-one-rejected-one-review
+      old_chair_used_as_style_input: false
+      old_chair_used_as_direction_reference: true
+      chroma_key_removed_locally: true
+    component_review:
+      seat: 1
+      backrest: 1
+      armrests: 2
+      center_column: 1
+      spokes: 5
+      casters: 5-construction-intent-four-full-one-partially-occluded
+    style_review:
+      edge_radius_language: pass
+      silhouette_chunkiness: pass
+      material_palette: pass
+      detail_density: pass
+      highlight_shading_softness: pass
+      miniature_readability: pass
+      same_furniture_family: user-approved-design-identity
+      design_identity_retained_from_r01: user-approved
+    direction_review:
+      backrest_screen_right: pass
+      seat_front_screen_upper_left: pass
+      facing_grid_plus_y: pass
+      desk_facing_direction_only: pass
+      natural-scale-height-origin-spacing-depth-composite: fail
+      rejected_composite_status: rejected-placement-composite-provisional-scale-origin-and-depth-order
+      exact_2_to_1_camera_proof: unavailable-imagegen-limitation
+    ninety_degree_direction_pair_review:
+      status: review-user-approved-direction-design-pair-only
+      revision: r02-attempt02
+      approval_date: 2026-08-14
+      approval_record: ../work/approved/reference/research-seat-chair-style-reanchor_90deg-direction_r02.approval.yaml
+      direction_pair: ../work/review/reference/research-seat-chair-style-reanchor_0deg-90deg-direction-pair_r02.png
+      rigid_assembly_audit: ../work/review/reference/research-seat-chair-style-reanchor_90deg-rigid-assembly_r02.png
+      history_comparison: ../work/review/reference/research-seat-chair-style-reanchor_90deg-history-comparison_r02.png
+      desk_axis_preview: ../work/review/reference/research-seat-chair-style-reanchor_90deg-desk-axis-preview_r02.png
+      alpha_inspection: ../work/review/reference/research-seat-chair-style-reanchor_90deg-alpha-inspection_r02.png
+      candidate: { raw: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r02_attempt02_raw.png, alpha: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r02_attempt02_alpha.png, facing: [1, 0], backrest: screen-left, seat-front: screen-upper-right }
+      approved_scope: 90-degree-direction-and-design-identity-pair-only
+      not_approved: [position, depth, scale, shadow, canonical-replacement, character, seated-contact, work, final-origin, runtime-alpha-packaging]
+    ninety_degree_position_calibration:
+      status: superseded-for-official-3d-position-preserved-as-2d-history
+      revision: r10
+      selection_date: 2026-08-14
+      calibration_document: ../prompts/reference/research-seat-chair-90deg-position-depth-calibration.md
+      source_chair: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg_r02_attempt02_alpha.png
+      source_desk: ../work/approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png
+      origin_contact_diagnostic: ../work/review/reference/research-seat-chair-style-reanchor_90deg-origin-contact-diagnostic_r10.png
+      planar_candidates: ../work/review/reference/research-seat-chair-style-reanchor_90deg-position-candidates-planar_r10.png
+      visual_candidates: ../work/review/reference/research-seat-chair-style-reanchor_90deg-position-candidates-visual_r10.png
+      metrics: ../work/review/reference/research-seat-chair-style-reanchor_90deg-position-candidates-metrics_r10.png
+      metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg-position-candidates_r10.metadata.yaml
+      fixed: { footprint: [1, 2], direction: [1, 0], subject_size_4x: [198, 240], scale_status: review-not-approved, shadow: none }
+      rotated_start_diagnostic: { center: [0.51, 1.04], status: rejected-as-position-candidate-actual-caster-x-minus-0.012 }
+      candidates:
+        A: { center: [0.523, 1.030], footprint_margin: 0.0008, backrest_proxy: tangent, drawer_clearance: 0.000, status: review-risk-tangent }
+        B: { center: [0.530, 1.040], footprint_margin: 0.0078, backrest_proxy_gap: 0.010, drawer_clearance: 0.010, status: review-recommended-not-approved }
+        C: { center: [0.540, 1.060], footprint_margin: 0.0178, backrest_proxy_gap: 0.030, drawer_clearance: 0.030, status: user-selected-center-at-current-review-scale }
+      selected_candidate: C
+      selected_center: [0.540, 1.060]
+      selected_scope: 90-degree-grid-center-at-current-review-scale-only
+      official_3d_disposition: superseded-by-reference/research-seat-chair-3d-rigid-pair-center-0.510-1.040
+      recommendation: B-smallest-positive-strict-footprint-backrest-and-drawer-clearance
+      decision_boundary: candidate-C-center-approved-and-depth-r11-user-approved
+      not_approved: [scale, shadow, canonical-replacement, character, seated-contact, work, final-origin, runtime-alpha-packaging]
+    ninety_degree_depth_composite_review:
+      status: approved-scoped-2d-history-position-superseded-for-official-3d
+      revision: r11
+      approval_date: 2026-08-14
+      fixed_candidate: { id: C, size_4x: [198, 240], grid_center: [0.540, 1.060], direction: [1, 0], center_status: user-approved-at-current-review-scale, scale_status: review-not-approved }
+      official_3d_position_disposition: superseded-by-reference/research-seat-chair-3d-rigid-pair-center-0.510-1.040
+      source: ../work/review/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_r11.png
+      runtime_preview: ../work/review/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_runtime-1x_r11.png
+      semantic_partition: ../work/review/reference/research-seat-chair-style-reanchor_90deg-selected-C-semantic-partition_r11.png
+      overlap_matrix: ../work/review/reference/research-seat-chair-style-reanchor_90deg-selected-C-overlap-matrix_r11.png
+      depth_diagnostic: ../work/review/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth-diagnostic_r11.png
+      verification: ../work/review/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth-verification_r11.png
+      metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_r11.metadata.yaml
+      approval_record: ../work/approved/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_r11.approval.yaml
+      approved_scope:
+        - grid-center-0.540-1.060-at-current-review-scale
+        - ninety-degree-pairwise-depth-order
+        - continuous-backrest-foreground
+        - tabletop-occlusion-of-inserted-seat-and-armrests
+        - S2-S3-drawer-foreground-over-lower-chair-where-overlapping
+      automatic_checks:
+        chair_union_missing_excess_overlap: [0, 0, 0]
+        chair_rgba_reconstruction_diff: 0
+        desk_missing_excess: [0, 0]
+        approved_desk_regeneration_rgb_diff: 0
+        backrest_tabletop_overlap_pixels: 1243
+        backrest_foreground_omissions: 0
+        seat_arm_pixels_occluded_by_tabletop: 4618
+        lower_chair_pixels_hidden_by_S2_S3_drawer: 4226
+      pairwise_rules:
+        - S2-S3-drawer-foreground-over-lower-chair
+        - tabletop-foreground-over-inserted-seat-and-armrests
+        - continuous-backrest-foreground-over-tabletop
+        - S1-behind-chair-where-overlapping
+      decision_boundary: user-paused-session-after-scoped-90-degree-center-and-depth-approval
+      not_approved: [scale-198x240, shadow, canonical-chair-replacement, character, seated-contact, work, final-origin, runtime-alpha-packaging]
+    placement_calibration:
+      status: review
+      revision: r03
+      source: ../work/review/reference/research-seat-chair-style-reanchor_0deg-scale-placement-candidates_r03.png
+      origin_diagnostic: ../work/review/reference/research-seat-chair-style-reanchor_0deg-origin-contact-diagnostic_r03.png
+      clearance_metrics: ../work/review/reference/research-seat-chair-style-reanchor_0deg-clearance-metrics_r03.png
+      depth_mask_diagnostic: ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-mask-diagnostic_r03.png
+      recommended_4x_no_shadow: ../work/review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_r03.png
+      recommended_1x_no_shadow: ../work/review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_runtime-1x_r03.png
+      optional_contact_shadow: ../work/review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_contact-shadow-preview_r03.png
+      metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-placement-calibration_r03.metadata.yaml
+      recommended_candidate: { id: B, size_4x: [204, 240], runtime_size: [51, 60], grid_center: [1.02, 0.51], status: review-not-approved }
+      preserved_review_material:
+        - origin-contact-diagnostic
+        - A-B-C-scale-comparison
+        - planar-clearance-with-caster-contact-assumption
+      rejected_outputs:
+        - { path: ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-mask-diagnostic_r03.png, status: rejected-depth-mask-not-materially-applied }
+        - { path: ../work/review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_r03.png, status: rejected-depth-mask-not-materially-applied }
+        - { path: ../work/review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_runtime-1x_r03.png, status: rejected-depth-mask-not-materially-applied }
+        - { path: ../work/review/reference/research-seat-chair-style-reanchor_0deg-placement-recommended_contact-shadow-preview_r03.png, status: rejected-depth-mask-not-materially-applied-and-deferred }
+    depth_composite_review:
+      status: review
+      revision: r09
+      phase: selected-B-center-approved-pairwise-depth-review
+      fixed_candidate: { id: B, size_4x: [204, 240], grid_center: [0.96, 0.51], direction: [0, 1], center_status: user-approved, scale_status: review }
+      source: ../work/review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.png
+      runtime_preview: ../work/review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_runtime-1x_r09.png
+      depth_diagnostic: ../work/review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth-diagnostic_r09.png
+      verification: ../work/review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth-verification_r09.png
+      selected_depth_metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.metadata.yaml
+      depth_approval:
+        status: user-approved
+        approval_date: 2026-08-14
+        approved_scope:
+          - grid-center-0.96-0.51-at-current-review-scale
+          - zero-degree-pairwise-depth-order
+          - continuous-backrest-foreground
+          - tabletop-occlusion-of-seat-and-armrests
+        record: ../work/approved/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.approval.yaml
+      semantic_partition_source: ../work/review/reference/research-seat-chair-style-reanchor_0deg-semantic-partition_r06.png
+      backrest_mask_diagnostic: ../work/review/reference/research-seat-chair-style-reanchor_0deg-backrest-mask-diagnostic_r06.png
+      planar_height_collision: ../work/review/reference/research-seat-chair-style-reanchor_0deg-backrest-planar-height-collision_r06.png
+      diagnostic_preview_4x: ../work/review/reference/research-seat-chair-style-reanchor_0deg-backrest-semantic-preview_r06.png
+      diagnostic_preview_1x: ../work/review/reference/research-seat-chair-style-reanchor_0deg-backrest-semantic-preview_runtime-1x_r06.png
+      diagnostic_preview_sheet: ../work/review/reference/research-seat-chair-style-reanchor_0deg-backrest-semantic-preview-sheet_r06.png
+      semantic_diagnostic_metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-backrest-collision-diagnostic_r06.metadata.yaml
+      diagnostic_result: selected-B-backrest-proxy-clear-and-depth-awaiting-user-approval
+      review_history:
+        - revision: r04
+          status: rejected-backrest-height-occlusion-error
+          source: ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r04.png
+          metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r04.metadata.yaml
+          preserved_diagnostics:
+            - ../work/review/reference/research-seat-chair-style-reanchor_0deg-component-partition_r04.png
+            - ../work/review/reference/research-seat-chair-style-reanchor_0deg-pairwise-overlap-matrix_r04.png
+            - ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-r03-r04-zoom-comparison_r04.png
+            - ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-layer-stages_r04.png
+            - ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-r03-r04-difference_r04.png
+        - revision: r05
+          status: rejected-incomplete-backrest-semantic-mask-and-physical-footprint-unverified
+          source: ../work/review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r05.png
+          metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r05.metadata.yaml
+          correction_attempt: preserve-incomplete-back-shell-mask-in-front-of-tabletop-overlap
+        - revision: r06
+          status: review-diagnostic-validity-user-approved
+          approval_date: 2026-08-14
+          approved_scope:
+            - backrest-full-semantic-mask-validity
+            - conservative-planar-collision-diagnostic-validity
+          scope: diagnosis-only-no-center-movement-and-no-final-depth
+      position_candidates:
+        status: approved-center-selection-at-review-scale
+        revision: r08
+        operation: deterministic-grid-minus-x-center-only-candidates
+        planar_candidates: ../work/review/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates-planar_r08.png
+        visual_candidates: ../work/review/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates-visual_r08.png
+        metric_table: ../work/review/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates-metrics_r08.png
+        metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates_r08.metadata.yaml
+        candidate_A: { center: [0.97, 0.51], footprint: pass-0.0106-margin, backrest_proxy: tangent, status: review-not-approved }
+        candidate_B: { center: [0.96, 0.51], footprint: pass-0.0106-margin, backrest_proxy: clear-0.01, status: user-approved-center-only }
+        candidate_C: { center: [0.94, 0.51], footprint: pass-0.0106-margin, backrest_proxy: clear-0.03, status: review-not-approved }
+        feasible_center_satisfying_both_gates: true
+        selected_candidate: B
+        selection_approval_date: 2026-08-14
+        approved_scope: grid-center-0.96-0.51-at-current-review-scale
+        history:
+          - { revision: r07, status: retained-as-rejected-negative-y-constraint-conflict, metadata: ../work/drafts/reference/research-seat-chair-style-reanchor_0deg-position-candidates_r07.metadata.yaml }
+      decision_boundary: session-paused-after-scoped-0-and-90-position-depth-approval-next-gate-runtime-scale-policy
+    unresolved:
+      - placement-scale-approval
+      - optional-common-contact-shadow-approval
+      - new-chair-canonical-replacement-after-scale-and-origin-approval
+      - seat-height-and-seated-contact
+      - sit-idle-and-work
+      - final-origin
+      - runtime-alpha
+
+
+  - id: anchor/furniture
+    category: reference
+    status: planned
+    purpose: rounded desk, chair, sofa, computer, coffee machine and server-rack form language
+    prompt: null
+    source: null
+
+  - id: anchor/material
+    category: reference
+    status: planned
+    purpose: concrete, steel, aluminum, graphite plastic, steel-blue plastic and frosted glass
+    prompt: null
+    source: null
+
+  - id: anchor/scale
+    category: reference
+    status: approved
+    purpose: character, tile, desk, chair, server rack and door size comparison
+    prompt: ../prompts/reference/scale-calibration.md
+    source: ../references/scale/scale_anchor_r01.png
+    metadata: ../work/approved/reference/scale-anchor_r01.metadata.yaml
+    approved_revision: r01
+    selected_character_height_pixels: 80
+    comparison_source: ../work/review/reference/scale-calibration_r02.png
+    draft_revisions:
+      - r01
+      - r02
+
+  - id: anchor/projection
+    category: reference
+    status: approved
+    purpose: exact camera, tile diamond and connection geometry
+    prompt: ../prompts/reference/projection-technical-anchor.md
+    source: ../references/scale/projection_anchor_r03.png
+    metadata: ../work/approved/reference/projection-technical-anchor_r03.metadata.yaml
+    approved_revision: r03
+    approval_history:
+      - revision: r02
+        status: superseded-by-cropped-revision
+      - revision: r03
+        status: active
+
+  - id: reference/projection-visual-style
+    category: reference
+    status: draft
+    purpose: exploratory cold-office material, lighting and miniature-finish reference; not a pixel-accurate projection anchor
+    prompt: ../prompts/reference/projection-anchor.md
+    source: ../work/drafts/reference/projection-anchor_r01.png
+    metadata: ../work/drafts/reference/projection-anchor_r01.metadata.yaml
+    draft_revision: r01
+
+assets:
+  - id: equipment/personal-pc-desk
+    category: equipment
+    status: review
+    purpose: fixed founder personal-PC workstation; exact r02 furniture pixels and layers remain authoritative while only the r03 G actor frames and semantic anchors are active as a scoped provisional exception
+    stable_asset_id: equipment/personal-pc-desk
+    visual_key: personal-pc-desk
+    formal_runtime_revision: personal-pc-desk-r02
+    provisional_runtime_composition: r02-furniture-plus-r03-G-actor-and-semantic-anchors
+    provisional_runtime_status: active-founder-personal-pc-only
+    activation_record: ../work/approved/3d/personal-pc-desk/personal-pc-desk-r03.provisional-runtime-activation.yaml
+    user_decision: "의자 변경 금지 재확인"
+    r02_furniture_layers: exact-hash-locked
+    r03_actor_semantic_scope: G-actor-frames-and-semantic-anchors-only
+    candidate_manifest:
+      repository: LLM_Corpora
+      path: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.manifest.json
+      sha256: AF44F49FA857A0CF79D715C7BCAB3794B6CDE1CC3785C072C3C1C55CE16778C6
+      declared_status_preserved: candidate-awaiting-user-work-pose-visual-review
+      declared_runtime_accepted_preserved: false
+    provisional_scope:
+      facility_id: home
+      item_id: home-personal-pc-desk
+      fixture_role: founder-workstation
+      actor_id: founder
+      orientation: o000
+    r03_chair_layers: rejected-not-loaded
+    known_chair_layer_defect: rejected-for-runtime-use
+    defect_resolution_status: excluded-by-r02-furniture-authority
+    formal_runtime_approved: false
+    mass_production_approved: false
+    excluded_scope: [other-characters, other-workstations, assigned-researchers, bridge-bay-authority, global-runtime-default]
+    pointer_policy: r02-furniture-remains-active-and-r03-contributes-no-furniture-pixels
+    byte_policy: exact-r02-furniture-plus-exact-r03-actor-semantic-source-no-regeneration-or-renaming
+
+  - id: ui/tutorial-ai-tutor-logo
+    category: ui
+    status: runtime
+    purpose: original Token Beacon identity for the shared LLM AI tutor header in start, promotion and loan tutorials
+    stable_asset_id: ui/tutorial-ai-tutor-logo
+    visual_key: tutorial-ai-tutor-logo
+    runtime_revision: tutorial-ai-tutor-r01
+    production_pipeline_scope: ui-imagegen-outside-blender-furniture-facility-character-pipeline
+    research_and_generation_record: ../../research/LLM_AI_튜터_로고_리서치와_생성안.md
+    source:
+      repository: LLM_Corpora
+      path: LLM_Corpora_Docs/assets/work/approved/ui/tutorial-ai-tutor-r01/tutorial-ai-tutor-logo-r01.png
+      dimensions: [1254, 1254]
+      sha256: 9C8B6C888BEB5194845A1153CF89B912BDB5264F3227444D0ACEB220E125138A
+      alpha: rgba8-four-corners-transparent
+    representations:
+      - resolution: 1x
+        repository: LLM_Corpora
+        path: public/assets/runtime/ui/tutorial-ai-tutor/r01/tutorial-ai-tutor-logo_1x.png
+        texture_key: llm.presentation::tutorial-tutor/logo::tutorial-tutor-r01::1x
+        dimensions: [96, 96]
+        display_scale: 1
+        sha256: 44610D88F02CF07E2EA34328A281BD61775100EB1C5B8A3F287DC03EFEF802EE
+      - resolution: 2x
+        repository: LLM_Corpora
+        path: public/assets/runtime/ui/tutorial-ai-tutor/r01/tutorial-ai-tutor-logo_2x.png
+        texture_key: llm.presentation::tutorial-tutor/logo::tutorial-tutor-r01::2x
+        dimensions: [192, 192]
+        display_scale: 0.5
+        sha256: 5A0E4694D39123567839C9966376CD6C789CB7BA76DB00297E280989C3DB5800
+    trademark_policy: original-mark-no-service-logo-wordmark-or-distinctive-brand-geometry
+
+  - id: marketing/store-thumbnail
+    category: marketing
+    status: review
+    purpose: 16:9 store and launcher thumbnail built from the actual title-menu monitor and in-game UI geometry without gameplay 3D imagery
+    stable_asset_id: marketing/store-thumbnail
+    review_revision: r04
+    production_pipeline_scope: deterministic-code-rendered-marketing-image-outside-runtime
+    research_and_generation_record: ../../research/LLM_CORPORA_스토어_썸네일_리서치와_생성안.md
+    candidate:
+      path: ../work/review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.jpg
+      format: JPEG
+      dimensions: [1920, 1080]
+      aspect_ratio: "16:9"
+      bytes: 247366
+      sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+    review_previews:
+      - path: ../work/review/marketing/store-thumbnail-r04/previews/llm-corpora-store-thumbnail-r04-616x353.jpg
+        dimensions: [616, 353]
+        sha256: 3346DBDE189217C784D6B39881BED24777AFA8C2BE11E414660AFBDD05A199BB
+      - path: ../work/review/marketing/store-thumbnail-r04/previews/llm-corpora-store-thumbnail-r04-320x180.jpg
+        dimensions: [320, 180]
+        sha256: B874302621CDF011165EE49C66E099BCF03D7370C235062C0D5FD724375AF2EB
+    metadata: ../work/review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.provenance.json
+    validation: ../work/review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.validation.json
+    source_script:
+      repository: LLM_Corpora
+      path: LLM_Corpora_Docs/assets/work/review/marketing/store-thumbnail-r04/build_llm_corpora_thumbnail_r04.py
+      sha256: 2A084FE470B7B5965708C14B4AD8340B875B72FB727A14486090006913C1A949
+    source_asset:
+      repository: LLM_Corpora
+      path: public/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png
+      sha256: 2F316B5EBC75FE8352512A9C41452420CAD0FD11003A13E2FA1DDE8AE5360371
+    canvas_pixels: [1920, 1080]
+    source_scale: 1
+    tile_footprint: null
+    orientation: landscape-16x9
+    origin: not-applicable-marketing-image
+    ground_contact: not-applicable-marketing-image
+    shadow: not-applicable-marketing-image
+    source_scene: null
+    mesh_hashes: null
+    rigid_transform: null
+    camera: not-applicable-2d-composition
+    approved_revision: null
+    approved_source: null
+    approval_record: null
+    runtime_file: null
+    approval_boundary: review-candidate-only-explicit-user-approval-required-for-promotion
+    scoped_runtime_derivative:
+      id: ui/startup-splash
+      revision: startup-splash-r01
+      byte_relation: exact-byte-copy
+      approval_boundary: separate-identity-startup-loading-only-marketing-source-remains-review
+
+  - id: ui/startup-splash
+    category: ui
+    status: runtime
+    purpose: exact-byte R04-derived splash continuity across first HTML bootstrap, Boot bulk loading and MainMenu additional preload
+    stable_asset_id: ui/startup-splash
+    runtime_revision: startup-splash-r01
+    production_pipeline_scope: scoped-startup-loading-runtime-derivative
+    source:
+      asset_id: marketing/store-thumbnail
+      source_status: review
+      review_revision: r04
+      path: ../work/review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.jpg
+      byte_relation: exact-byte-copy
+      sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+    approved_snapshot:
+      path: ../work/approved/ui/startup-splash-r01/llm-corpora-startup-splash-r01.jpg
+      approval_record: ../work/approved/ui/startup-splash-r01/startup-splash-r01.scoped-runtime-approval.yaml
+    runtime_representation:
+      repository: LLM_Corpora
+      path: public/assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg
+      public_url: /assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg
+      texture_key: llm.presentation::startup-splash::startup-splash-r01
+      format: JPEG
+      dimensions: [1920, 1080]
+      logical_viewport: [1280, 720]
+      fit:
+        html_bootstrap: centered-contain
+        phaser_logical_viewport: centered-contain
+        phaser_16x9_result: exact-fit-without-crop
+      bytes: 247366
+      sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+    loading_contract:
+      html_bootstrap: immediate-before-game-bundle
+      boot_scene: scene-pack-before-bulk-preload-first-canvas-post-render-handoff-and-runtime-validation
+      main_menu: cached-static-image-until-additional-preload-completes
+      progress_ui: separate-lower-overlay-panel
+    validation:
+      package_contract_test:
+        repository: LLM_Corpora
+        path: src/game/assets/StartupSplashPackage.test.ts
+      scene_integration_test:
+        repository: LLM_Corpora
+        path: src/scenes/StartupSplashIntegration.test.ts
+      first_render_handoff_test:
+        repository: LLM_Corpora
+        path: src/scenes/StartupLoadingShell.test.ts
+      required_checks: [exact-sha256, byte-size, texture-dimensions, loading-stage-wiring, first-canvas-post-render-handoff]
+    approval:
+      status: approved
+      kind: scoped-runtime-use
+      approval_date: 2026-08-26
+      user_decision: "맨처음 홈페이지 접속시 에셋 로딩 단계에서 해당 이미지가 스플래시 이미지 같은 개념으로 표시되도록 해줘"
+      approved_scope: [first-html-bootstrap, BootScene-bulk-loading-and-validation, MainMenuScene-preload-continuity, exact-byte-runtime-copy]
+      not_approved: [marketing-store-thumbnail-promotion, Steam-capsule-publication, reauthoring-or-recoloring, gameplay-use-outside-startup-loading]
+    approval_boundary: scoped-startup-loading-runtime-use-only-source-marketing-asset-remains-review

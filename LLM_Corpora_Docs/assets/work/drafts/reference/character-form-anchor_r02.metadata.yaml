@@ -1,0 +1,54 @@
+schema_version: 1
+asset_id: anchor/character
+category: reference
+status: review
+revision: r02
+image_path: ./character-form-anchor_r02.png
+generation_method: Codex-built-in-ImageGen
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/character-form-anchor.md
+references:
+  - asset_id: main-visual-concept
+    revision: r01
+    role: overall visual direction and restrained office workwear
+  - asset_id: anchor/projection
+    revision: r03
+    role: orthographic 2:1 isometric camera direction only
+  - asset_id: anchor/scale
+    revision: r01
+    role: 80px scale intent only
+forms:
+  A:
+    intended_form: largest head, wide short torso, thickest shortest limbs, mitten hands
+  B:
+    intended_form: middle head, compact tapered torso, chunky forearms, paddle hands
+  C:
+    intended_form: smallest head, broad jacket form, most distinct simplified hands and feet
+poses:
+  - standing
+  - seated-on-neutral-pose-block
+camera:
+  type: orthographic-isometric-quarter-view
+  light_direction: screen-upper-left-to-lower-right
+postprocessing:
+  original_image: none
+  alpha_extraction: not-performed
+  calibration_overlay:
+    path: ../../review/reference/character-form-anchor_r02_calibration.png
+    method: deterministic-nondestructive-extraction-and-scaling
+    source_image_modified: false
+    target_height_pixels: 80
+    tile_pixels: [64, 32]
+    origin: [0.5, 1.0]
+    foot_contact: tile-center
+source_sha256: 7D8F6FC37C15C4B06E40498F986BEFD6D97657022EDDE0CE05DB54351B02031B
+known_limitations:
+  - This is a form review sheet, not a transparent runtime sprite asset.
+  - The generated neutral background includes faint contact shading; no such shading is accepted for a later runtime source.
+  - Only one stable three-quarter reference direction was generated; front/right/back/left direction consistency remains pending.
+  - Neutral clothing finish is provisional because the material anchor is not approved.
+review:
+  visual: pending-user-candidate-selection
+  technical:
+    calibrated_height_overlay: passed
+    runtime_alpha: not-applicable-for-form-review

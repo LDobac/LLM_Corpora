@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "passed": 17,
+  "total": 17,
+  "checks": [
+    {
+      "name": "scene-name",
+      "passed": true,
+      "measured": "C1_SOFA_2X2_VISUAL_GATE"
+    },
+    {
+      "name": "status-unapproved",
+      "passed": true,
+      "measured": "visual-review-candidate-unapproved"
+    },
+    {
+      "name": "stable-id-false",
+      "passed": true,
+      "measured": false
+    },
+    {
+      "name": "root-present",
+      "passed": true,
+      "measured": "Root_C1_Sofa_2x2"
+    },
+    {
+      "name": "root-pivot",
+      "passed": true,
+      "measured": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "root-saved-o000",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "name": "component-count",
+      "passed": true,
+      "measured": 11
+    },
+    {
+      "name": "component-names",
+      "passed": true,
+      "measured": [
+        "Arm_Left",
+        "Arm_Right",
+        "Back_Cushion_Left",
+        "Back_Cushion_Right",
+        "Back_Shell",
+        "Plinth_Back",
+        "Plinth_Front",
+        "Seat_Cushion_Left",
+        "Seat_Cushion_Right",
+        "Shell_Base",
+        "Underbody"
+      ]
+    },
+    {
+      "name": "camera-ortho",
+      "passed": true,
+      "measured": "ORTHO"
+    },
+    {
+      "name": "camera-scale",
+      "passed": true,
+      "measured": 5.656854152679443
+    },
+    {
+      "name": "render-4x",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "transparent-film",
+      "passed": true,
+      "measured": true
+    },
+    {
+      "name": "no-floor-geometry",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "body-no-shadow",
+      "passed": true,
+      "measured": false
+    },
+    {
+      "name": "three-light-rig",
+      "passed": true,
+      "measured": [
+        "Common_Fill_Area",
+        "Common_Key_Area",
+        "Common_Rim_Area"
+      ]
+    },
+    {
+      "name": "all-meshes-parented",
+      "passed": true,
+      "measured": {
+        "Arm_Left": "Root_C1_Sofa_2x2",
+        "Arm_Right": "Root_C1_Sofa_2x2",
+        "Back_Cushion_Left": "Root_C1_Sofa_2x2",
+        "Back_Cushion_Right": "Root_C1_Sofa_2x2",
+        "Back_Shell": "Root_C1_Sofa_2x2",
+        "Plinth_Back": "Root_C1_Sofa_2x2",
+        "Plinth_Front": "Root_C1_Sofa_2x2",
+        "Seat_Cushion_Left": "Root_C1_Sofa_2x2",
+        "Seat_Cushion_Right": "Root_C1_Sofa_2x2",
+        "Shell_Base": "Root_C1_Sofa_2x2",
+        "Underbody": "Root_C1_Sofa_2x2"
+      }
+    },
+    {
+      "name": "b3-width",
+      "passed": true,
+      "measured": {
+        "Arm_Left": 0.042,
+        "Arm_Right": 0.042,
+        "Back_Cushion_Left": 0.042,
+        "Back_Cushion_Right": 0.042,
+        "Back_Shell": 0.042,
+        "Plinth_Back": 0.022,
+        "Plinth_Front": 0.022,
+        "Seat_Cushion_Left": 0.042,
+        "Seat_Cushion_Right": 0.042,
+        "Shell_Base": 0.042,
+        "Underbody": 0.022
+      }
+    }
+  ],
+  "mesh_hashes": {
+    "Arm_Left": "288FC8D469A2D8CA4CA12CE3C0F93846E5ADC18BE0BA6D4A7FB3AE575A352361",
+    "Arm_Right": "288FC8D469A2D8CA4CA12CE3C0F93846E5ADC18BE0BA6D4A7FB3AE575A352361",
+    "Back_Cushion_Left": "F870A0468277B279054077DCA55EFA8E0E445265C179FF9AD855442DAF65271A",
+    "Back_Cushion_Right": "F870A0468277B279054077DCA55EFA8E0E445265C179FF9AD855442DAF65271A",
+    "Back_Shell": "157ECA2537F5F0E1F316FBEFB5A55CA0C78DCCF6859E2081B3AA41D130F8DD10",
+    "Plinth_Back": "95E0C87B02B0F9A3ABBF10DC4620A55AABE06775D7D3EF5061469BB1D658BAA4",
+    "Plinth_Front": "95E0C87B02B0F9A3ABBF10DC4620A55AABE06775D7D3EF5061469BB1D658BAA4",
+    "Seat_Cushion_Left": "CA8A7086BE8C66FD070AEE5FA95EC7540E33E5E246D01840D169D32DE8FC0954",
+    "Seat_Cushion_Right": "CA8A7086BE8C66FD070AEE5FA95EC7540E33E5E246D01840D169D32DE8FC0954",
+    "Shell_Base": "3CF6BD3D5F072C53E389F7E316B06EF88D723B5A147728BD3E4F89154346743E",
+    "Underbody": "648AD9954250C036CA86C45B930195FB21EAFCEFD29899268F29285E649F1184"
+  },
+  "blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r01_candidates.blend"
+}

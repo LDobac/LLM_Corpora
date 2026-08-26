@@ -1,0 +1,31 @@
+asset: reference/research-seat-0deg-scale-calibration
+status: review
+revision: r03
+operation: deterministic-scale-gate-verdict-annotation
+derived_from:
+  - research-seat-angular-l-desk_0deg_scale_r02
+  - research-seat-angular-l-desk_structural-anchor_r01
+hard_rule:
+  all opaque furniture silhouette pixels including the tabletop must remain inside 0-degree logical footprint [2,1]; any visual protrusion is prohibited
+mechanical_containment:
+  result: pass
+  uniform_source_scale: 0.0358
+  placed_silhouette_px_at_1x: [38, 20]
+  alpha_containment_violations: 0
+scale_gate_result: hold-not-approved
+reason: current r09 product-perspective structural prototype requires excessive reduction to meet whole-silhouette containment and cannot validate runtime readability beside the 80px character
+unresolved:
+  - user-0deg-runtime-scale-decision
+  - approved-2-to-1-isometric-production-render
+  - final-phaser-origin
+  - actual-90-degree-view
+  - chair-placement
+  - seated-pose
+known_limitations:
+  - r02 uses a conservative manually traced component envelope; it is not a final runtime alpha extraction
+  - structural r01 was not changed
+outputs:
+  - path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_0deg_scale_r03_1x.png
+    sha256: 6C8D636C9C5A015CA6552200B07A23E112262D6D0C9C844C872FF3CFAEA577A8
+  - path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_0deg_scale_r03_3x.png
+    sha256: 066BA705BB9E647392C7756F659EA789002F760F6864950C9E1E32F0EF4DF389

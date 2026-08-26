@@ -1,0 +1,65 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-0deg-material-detail
+category: draft
+status: rejected
+revision: r02
+operation: precise-object-edit-material-and-functional-microdetail-attempt
+generation:
+  model: built-in-imagegen
+  execution: one-direction-one-target-one-purpose
+  input_edit_target: ../../approved/reference/research-seat-angular-l-desk_0deg_orthographic-structure_r01.png
+  input_edit_target_sha256: 2C3D0DE7B7C8FEA627D87AE989494C30A846525DCBA55528439117757FB32B7A
+  output_raw: ./research-seat-angular-l-desk_0deg_material-detail_r02_raw.png
+  output_raw_sha256: B9CE8B9BE4A6B2957CCCA0B2E36116AAC5DE327A8B42017E4DE4E9268A6E5636
+  full_prompt: >-
+    Precisely edit only the approved 0-degree orthographic structure target's
+    surface materials and restrained functional micro-details. Apply cool
+    matte-white laminate or molded-plastic finish to the single L tabletop,
+    black powder-coated steel to exactly three existing T supports, subtle
+    drawer-front seams to the independent white drawer, and minimal mounting
+    plate definition. Preserve exactly the 1024x820 canvas, crop, framing,
+    scale, dark validation background, cyan 2x1 grid, orthographic 2:1 camera,
+    tabletop silhouette and ratio, all support geometry and contacts, and the
+    drawer location, gap and lower-left-facing front. Do not add, remove, move,
+    rotate, resize, merge or redesign any component, and add no props, text,
+    UI, sci-fi ornament or baked shadow.
+requested_invariants:
+  canvas_pixels: [1024, 820]
+  camera: orthographic-isometric-2to1
+  orientation_degrees: 0
+  logical_footprint: [2, 1]
+  tabletop_count: 1
+  T_support_count: 3
+  independent_drawer_count: 1
+  drawer_front_screen_direction: lower-left
+  background_and_grid: preserve-exactly
+observed_result:
+  canvas_pixels: [1402, 1122]
+  one_desk_only: pass
+  visible_T_support_count: 3
+  independent_drawer_visible: pass
+  drawer_front_direction: pass-visually-lower-left
+  material_direction: pass-cool-matte-white-and-black-modern-office
+  canvas_lock: fail
+  exact_scale_and_framing_lock: fail
+  exact_grid_and-background_lock: fail-generated-glow-gradient-and-reframing
+  exact_pixel-structure-preservation: not-demonstrated
+  runtime_80px_preview: not-produced-hard-structure-lock-failed-first
+rejection_reason: >-
+  ImageGen changed the canvas from 1024x820 to 1402x1122 and rescaled and
+  reframed the desk and 2x1 validation grid. It also regenerated the background
+  and grid treatment instead of preserving them exactly. The white/black
+  material direction is usable only as a visual hint; this output cannot prove
+  that the approved structure and scale were preserved and therefore fails the
+  stage's hard edit lock.
+decision_boundary: >-
+  Keep as draft/rejected history. Do not use it as an approved material anchor,
+  production render, 90-degree input, chair input, character input or runtime
+  asset. Do not automatically regenerate after this failed single edit call.
+not_approved:
+  - production-material-render
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - runtime-alpha

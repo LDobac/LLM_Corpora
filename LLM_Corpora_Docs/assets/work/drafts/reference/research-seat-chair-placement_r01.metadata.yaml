@@ -1,0 +1,54 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-placement
+category: reference
+status: rejected
+revision: r01
+operation: deterministic-separate-chair-blockout-and-approved-desk-composite
+imagegen_used: false
+prompt: ../../../prompts/reference/research-seat-chair-placement.md
+immutable_inputs:
+  zero_degree_desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  ninety_degree_desk: { path: ../../approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png, sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397 }
+chair:
+  form_status: provisional-neutral-blockout-not-final-furniture-anchor
+  type: black-low-back-five-caster-task-chair
+  zero_degree_center: [1.24,0.70]
+  ninety_degree_center: [0.70,0.76]
+  rotation_formula: [y,two-minus-x]
+  zero_degree_facing: [0,-1]
+  ninety_degree_facing: [-1,0]
+  caster_envelope_radius: 0.22
+  rotation_review_radius: 0.25
+  seat_height: [0.3,0.38]
+  back_height: [0.4,0.64]
+  ground_contacts: 5
+clearance_grid_units:
+  caster_envelope: { S1: 0.818, S2: 0.058, S3: 0.324, drawer: 0.121 }
+  rotation_review: { S1: 0.788, S2: 0.028, S3: 0.294, drawer: 0.091 }
+  seat_to_table_underside_vertical: 0.29
+  back_to_table_underside_vertical: 0.03
+verification:
+  exact_approved_desk_input_hashes: pass
+  desk_pixels_rerendered_or_redesigned: false
+  chair_true_rotation_not_mirror: pass
+  five_grounded_casters: pass
+  chair_and_rotation_envelopes_inside_footprints: pass
+  support_or_drawer_ground_collision: absent
+  table_height_intersection: absent
+outputs:
+  chair_zero_alpha: { path: ../reference/research-seat-chair-blockout_0deg_r01.png, sha256: 89ADDB621011AD820E02E891903748395D407D07432E0B68DCA4F88745635BA1 }
+  chair_ninety_alpha: { path: ../reference/research-seat-chair-blockout_90deg_r01.png, sha256: 8586176E5E7A8349D21BE0BDBEA37D5F4024E0BA5A8EAB07C4D11A157F5B4755 }
+  composite_zero: { path: ../../review/reference/research-seat-chair-placement_0deg_r01.png, sha256: 06E04B02BF21912E2E503A83893E1704E37A447368C4D1BE14CC534F9935DBB6 }
+  composite_ninety: { path: ../../review/reference/research-seat-chair-placement_90deg_r01.png, sha256: C2CCDE0E87A50EB7F680F60923B50FCFBB86331E6AFA9A5D07B2854210106F18 }
+  review_sheet: { path: ../../review/reference/research-seat-chair-placement_r01.png, sha256: 75D7E2550A2EF9267F14618888BA9FD4C606A078C4EC094C2F91F4156D7A5C11 }
+rejection_reason: >-
+  Planar clearance passed, but visual inspection found that the chair layer was
+  composited above approved near-support pixels. The depth reading was therefore
+  invalid. Preserved as history and replaced by r02 occlusion-order correction.
+decision_boundary: rejected-visual-depth-order
+not_approved:
+  - user-chair-form-and-placement-approval
+  - seated-character-contact-and-pose
+  - final-furniture-origin
+  - shadow-metadata
+  - runtime-alpha

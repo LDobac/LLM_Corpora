@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-authority-sync-determinism-audit",
+  "comparisons": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_c3-b-r01p02.manifest.json": {
+      "before": "587B395218D785CB6DCE0FBBF37A1182B0F12B03A6E1E6D9304E7D6CCE7EE84E",
+      "after": "587B395218D785CB6DCE0FBBF37A1182B0F12B03A6E1E6D9304E7D6CCE7EE84E",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_c3-b-r01p02.dependencies.json": {
+      "before": "6FBD27131C73F85B803C0AFA63CE3D577A7B3C3FFC635A277C099491FC51E979",
+      "after": "6FBD27131C73F85B803C0AFA63CE3D577A7B3C3FFC635A277C099491FC51E979",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_c3-b-r01p02.runtime-index.json": {
+      "before": "1C93FC48E3A07BA99E647CBC4075515BAAD05E463CC269FB00CED82FDBC5927D",
+      "after": "1C93FC48E3A07BA99E647CBC4075515BAAD05E463CC269FB00CED82FDBC5927D",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_c3-b-r01p02_authority-sync-proof.png": {
+      "before": "62AF59A7BF5BD97D6E78BD8DA8E6407DFB2E7008F88907E19A471E26534AF4FE",
+      "after": "62AF59A7BF5BD97D6E78BD8DA8E6407DFB2E7008F88907E19A471E26534AF4FE",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02.metadata.json": {
+      "before": "AAE22C125AE6C5B4E1237E4CB99C86FD1BEB5D96A2A56BBADE9B7CDD456FCE6F",
+      "after": "AAE22C125AE6C5B4E1237E4CB99C86FD1BEB5D96A2A56BBADE9B7CDD456FCE6F",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02_1x.png": {
+      "before": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "after": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02_2x.png": {
+      "before": "9CEF70913399A9B3E79EE61AE089B75B9E51F1FE31AD21D23F74D2A959D33CB4",
+      "after": "9CEF70913399A9B3E79EE61AE089B75B9E51F1FE31AD21D23F74D2A959D33CB4",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o090_c3-b-r01p02.metadata.json": {
+      "before": "34A9732214B41C5B4A969118487EABE65F6037DD5CB5C9521AA858F6D4146B1F",
+      "after": "34A9732214B41C5B4A969118487EABE65F6037DD5CB5C9521AA858F6D4146B1F",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o090_c3-b-r01p02_1x.png": {
+      "before": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "after": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "byte_identical": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o090_c3-b-r01p02_2x.png": {
+      "before": "BB11ABED496E86377B41160E06C1AFF78A2C111086E4294C2D74C8CB9C699E41",
+      "after": "BB11ABED496E86377B41160E06C1AFF78A2C111086E4294C2D74C8CB9C699E41",
+      "byte_identical": true
+    }
+  },
+  "summary": {
+    "passed": 10,
+    "total": 10,
+    "status": "pass"
+  }
+}

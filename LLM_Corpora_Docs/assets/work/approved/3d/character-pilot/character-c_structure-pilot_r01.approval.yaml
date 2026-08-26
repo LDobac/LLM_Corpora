@@ -1,0 +1,46 @@
+schema_version: 1
+asset_id: pilot/character-c-3d-structure
+review_gate: character-P1-structure
+approved_revision: r01
+status: approved
+approval_date: 2026-08-15
+
+approved_scope:
+  - one-canonical-character-mesh
+  - one-canonical-character-rig
+  - standing-neutral-structure
+  - fixed-orthographic-isometric-2to1-camera-and-light
+  - standing-crown-to-ground-80px-at-1x
+  - front-facing-grid-minus-y-root-0deg
+  - right-facing-grid-plus-x-root-90deg
+  - back-facing-grid-plus-y-root-180deg
+  - left-facing-grid-minus-x-root-270deg
+  - four-directions-derived-by-root-rotation-only
+
+automated_evidence:
+  checks: 14/14
+  specification_tests: 5/5
+  manifest:
+    path: ../../../drafts/3d/character-pilot/character-c_structure-pilot_r01.manifest.json
+    sha256: A4275E3AB1B247739EA94166DB80C3CA6D5EB2782BED128A34C8B0C8D142807A
+  blend:
+    path: ../../../drafts/3d/character-pilot/character-c_structure-pilot_r01.blend
+    sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0
+  comparison_sheet:
+    path: ../../../review/3d/character-pilot/character-c_structure-pilot_4dir-review_r01.png
+    sha256: D6F3D9EEDBE68E712084BF877F8169D6DB568B426E288DDF56F89375FCB55665
+
+not_approved:
+  - formal-C-face-identity
+  - formal-C-clothing-identity
+  - production-character-materials
+  - production-mesh-seated-contact
+  - seat-contact-anchor
+  - sit-idle
+  - work
+  - idle
+  - walk
+  - final-runtime-canvas
+  - runtime-registration
+
+approval_boundary: P1-standing-structure-and-direction-mapping-only

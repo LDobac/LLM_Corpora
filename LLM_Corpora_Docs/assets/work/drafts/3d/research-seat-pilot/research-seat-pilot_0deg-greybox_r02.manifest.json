@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_0deg-greybox_r02.blend",
+  "blend_sha256": "DE66B97104E19325111BD401AAB050DE00C9753EE27BDDEDA26CEF4A932911C6",
+  "asset_id": "pilot/research-seat-l-desk-greybox-0deg",
+  "orientation_degrees": 0,
+  "logical_footprint": [
+    2.0,
+    1.0
+  ],
+  "model_collection": "MODEL_0DEG_GREYBOX",
+  "model_objects": {
+    "D1_Independent_Drawer": {
+      "mesh_sha256": "B8866C7641EF5C177E2C7517975AD4F24556CD5E53919DDA4E375C74B1BC99D3",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.610000014,
+        0.0,
+        1.0,
+        0.0,
+        0.379999995,
+        0.0,
+        0.0,
+        1.0,
+        0.449999988,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.5,
+        0.269999981,
+        0.019999981,
+        1.720000029,
+        0.49000001,
+        0.879999995
+      ],
+      "component_id": "D1"
+    },
+    "S1_T_Column": {
+      "mesh_sha256": "426C19FC486B3C02C709EE161CD32FAD26F849CA2584273049BEC17D71D21756",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        0.180000007,
+        0.0,
+        1.0,
+        0.0,
+        0.670000017,
+        0.0,
+        0.0,
+        1.0,
+        0.547500014,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        0.125,
+        0.61500001,
+        0.070000023,
+        0.235000014,
+        0.725000024,
+        1.024999976
+      ],
+      "component_id": "S1"
+    },
+    "S1_T_Foot": {
+      "mesh_sha256": "157020B1ABAAE7468CD901D644902EF7077719C073284ED1ADF36D1F44D09A2F",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        0.180000007,
+        0.0,
+        1.0,
+        0.0,
+        0.670000017,
+        0.0,
+        0.0,
+        1.0,
+        0.035,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        0.135000005,
+        0.470000029,
+        0.0,
+        0.225000009,
+        0.870000005,
+        0.07
+      ],
+      "component_id": "S1"
+    },
+    "S1_T_Mount": {
+      "mesh_sha256": "1A62389F8FE3258D7E9875509E61751EA5D5AF757B0D4D24753051C8EAC40956",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        0.180000007,
+        0.0,
+        1.0,
+        0.0,
+        0.670000017,
+        0.0,
+        0.0,
+        1.0,
+        1.05250001,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        0.110000007,
+        0.550000012,
+        1.024999976,
+        0.25,
+        0.790000021,
+        1.080000043
+      ],
+      "component_id": "S1"
+    },
+    "S2_T_Column": {
+      "mesh_sha256": "426C19FC486B3C02C709EE161CD32FAD26F849CA2584273049BEC17D71D21756",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.289999962,
+        0.0,
+        1.0,
+        0.0,
+        0.529999971,
+        0.0,
+        0.0,
+        1.0,
+        0.547500014,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.235000014,
+        0.474999964,
+        0.070000023,
+        1.344999909,
+        0.584999979,
+        1.024999976
+      ],
+      "component_id": "S2"
+    },
+    "S2_T_Foot": {
+      "mesh_sha256": "B06495AFDB444D3160CF7BF2258895134DF523F9FB3AAB4A0F30C8F184F83DFE",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.289999962,
+        0.0,
+        1.0,
+        0.0,
+        0.529999971,
+        0.0,
+        0.0,
+        1.0,
+        0.035,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.120000005,
+        0.484999955,
+        0.0,
+        1.459999919,
+        0.574999988,
+        0.07
+      ],
+      "component_id": "S2"
+    },
+    "S2_T_Mount": {
+      "mesh_sha256": "4A4D99E3C39335169A17C9B1AC23A3E55328E06EBAF1D5526E09F68CCED54230",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.289999962,
+        0.0,
+        1.0,
+        0.0,
+        0.529999971,
+        0.0,
+        0.0,
+        1.0,
+        1.05250001,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.169999957,
+        0.459999979,
+        1.024999976,
+        1.409999967,
+        0.599999964,
+        1.080000043
+      ],
+      "component_id": "S2"
+    },
+    "S3_T_Column": {
+      "mesh_sha256": "426C19FC486B3C02C709EE161CD32FAD26F849CA2584273049BEC17D71D21756",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.720000029,
+        0.0,
+        1.0,
+        0.0,
+        0.200000003,
+        0.0,
+        0.0,
+        1.0,
+        0.547500014,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.665000081,
+        0.145000011,
+        0.070000023,
+        1.774999976,
+        0.254999995,
+        1.024999976
+      ],
+      "component_id": "S3"
+    },
+    "S3_T_Foot": {
+      "mesh_sha256": "C134AEF293669D0EB59028480270F1CCF6A1FBB07D2AA6610AE9C8CBAA2F3B8F",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.720000029,
+        0.0,
+        1.0,
+        0.0,
+        0.200000003,
+        0.0,
+        0.0,
+        1.0,
+        0.035,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.5,
+        0.159999996,
+        0.0,
+        1.940000057,
+        0.24000001,
+        0.07
+      ],
+      "component_id": "S3"
+    },
+    "S3_T_Mount": {
+      "mesh_sha256": "4A4D99E3C39335169A17C9B1AC23A3E55328E06EBAF1D5526E09F68CCED54230",
+      "mesh_vertex_count": 96,
+      "mesh_polygon_count": 98,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        1.720000029,
+        0.0,
+        1.0,
+        0.0,
+        0.200000003,
+        0.0,
+        0.0,
+        1.0,
+        1.05250001,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        1.600000024,
+        0.129999995,
+        1.024999976,
+        1.840000033,
+        0.270000011,
+        1.080000043
+      ],
+      "component_id": "S3"
+    },
+    "Tabletop_L_Short_Return_Convex_Front": {
+      "mesh_sha256": "BB49B7265206C2C5410B1EE29A1A977917C3A16C140C05B47BDA091DE99C44D3",
+      "mesh_vertex_count": 300,
+      "mesh_polygon_count": 286,
+      "matrix_world": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatial_bounds": [
+        0.079999998,
+        0.109999999,
+        1.080000043,
+        1.940000057,
+        0.899999976,
+        1.200000048
+      ],
+      "component_id": "tabletop"
+    }
+  },
+  "camera": {
+    "matrix_world": [
+      0.707106829,
+      0.353553444,
+      -0.612372398,
+      -3.898979187,
+      -0.707106769,
+      0.353553295,
+      -0.612372518,
+      -4.398979187,
+      -1.39e-07,
+      0.866025448,
+      0.49999997,
+      4.599999905,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "orthographic_scale": 5.656854153,
+    "projection_type": "ORTHO",
+    "basis_1x_pixels": {
+      "column": [
+        32.000008,
+        -16.000003
+      ],
+      "row": [
+        -32.0,
+        -15.999997
+      ]
+    }
+  },
+  "rotation_evidence": {
+    "root_present": false,
+    "source_0deg_blend": null,
+    "source_0deg_sha256": null,
+    "rotation_formula": null,
+    "inverse_rotation_formula": null,
+    "mirror_used": null,
+    "mesh_edit_after_source_load": null,
+    "camera_matrix_unchanged": null,
+    "camera_scale_unchanged": null
+  }
+}

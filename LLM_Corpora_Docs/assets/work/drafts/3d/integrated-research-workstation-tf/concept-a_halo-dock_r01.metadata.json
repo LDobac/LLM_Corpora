@@ -1,0 +1,1615 @@
+{
+  "schema_version": 1,
+  "asset_id": "experimental/integrated-research-workstation/halo-dock",
+  "concept": "A",
+  "label": "A — HALO DOCK",
+  "revision": "r01",
+  "status": "experimental-replacement-candidate-first-visual-gate-unapproved",
+  "authority_boundary": "visual-gate-only-no-P1-4B-4C-C0-R2-catalog-runtime-replacement",
+  "logical_footprint": {
+    "o000": [
+      2,
+      2
+    ],
+    "o090": [
+      2,
+      2
+    ]
+  },
+  "projection": {
+    "type": "orthographic-isometric-2to1",
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "render_pixels_1x": [
+      256,
+      205
+    ],
+    "render_pixels_4x": [
+      1024,
+      820
+    ],
+    "orthographic_scale": 5.65685424949238,
+    "column_vector_pixels_1x": [
+      32,
+      -16
+    ],
+    "row_vector_pixels_1x": [
+      -32,
+      -16
+    ],
+    "camera_matrix": [
+      0.707106829,
+      0.353553444,
+      -0.612372398,
+      -3.898979187,
+      -0.707106769,
+      0.353553295,
+      -0.612372518,
+      -3.898979187,
+      -1.39e-07,
+      0.866025448,
+      0.49999997,
+      4.820000172,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "rigid_orientation": {
+    "formula": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "pivot": [
+      1.0,
+      1.0,
+      0.0
+    ],
+    "matrix": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "manual_screen_offset": [
+      0.0,
+      0.0
+    ],
+    "same_system_root": true
+  },
+  "design": {
+    "id": "halo-dock",
+    "label": "A — HALO DOCK",
+    "short": "low open rail / pedestal chair / rear-left exit",
+    "recommendation": "TF recommendation: clearest whole-system silhouette at actual 1x",
+    "topology": "halo",
+    "accent": "#52D8C5",
+    "desk": {
+      "work_surface_top": 1.245,
+      "work_surface_under": 1.105,
+      "keyboard_top": 1.27,
+      "monitor_center": [
+        1.0,
+        1.66,
+        1.66
+      ],
+      "workpoints": {
+        "L": [
+          0.87,
+          1.405,
+          1.335
+        ],
+        "R": [
+          1.13,
+          1.405,
+          1.335
+        ]
+      }
+    },
+    "chair": {
+      "center": [
+        1.0,
+        0.93
+      ],
+      "seat_size": [
+        0.72,
+        0.62,
+        0.14
+      ],
+      "seat_top": 0.65,
+      "back_front_y": 0.78,
+      "back_size": [
+        0.66,
+        0.16,
+        0.72
+      ],
+      "back_center_z": 1.03,
+      "movement": "rear slide 0.22 BU, then rear-left egress"
+    },
+    "character": {
+      "head_count": 2.72,
+      "standing_height_bu": 2.0412407980755742,
+      "head_diameter": 0.7504561757630787,
+      "shoulder_width": 0.62,
+      "torso_depth": 0.35,
+      "torso_height": 0.69,
+      "pelvis_width": 0.47,
+      "pelvis_depth": 0.34,
+      "pelvis_height": 0.3,
+      "thigh_radius": 0.135,
+      "shin_radius": 0.115,
+      "upper_arm_radius": 0.105,
+      "lower_arm_radius": 0.088,
+      "hand_size": [
+        0.18,
+        0.21,
+        0.13
+      ],
+      "foot_size": [
+        0.24,
+        0.34,
+        0.14
+      ],
+      "seated": {
+        "pelvis": [
+          1.0,
+          0.945,
+          0.8
+        ],
+        "spine": [
+          1.0,
+          0.955,
+          1.17
+        ],
+        "head": [
+          1.0,
+          0.985,
+          1.69
+        ],
+        "shoulder.L": [
+          0.7,
+          0.985,
+          1.36
+        ],
+        "shoulder.R": [
+          1.3,
+          0.985,
+          1.36
+        ],
+        "elbow.L": [
+          0.74,
+          1.205,
+          1.19
+        ],
+        "elbow.R": [
+          1.26,
+          1.205,
+          1.19
+        ],
+        "hand.L": [
+          0.87,
+          1.405,
+          1.335
+        ],
+        "hand.R": [
+          1.13,
+          1.405,
+          1.335
+        ],
+        "hip.L": [
+          0.83,
+          1.0,
+          0.79
+        ],
+        "hip.R": [
+          1.17,
+          1.0,
+          0.79
+        ],
+        "knee.L": [
+          0.83,
+          1.285,
+          0.49
+        ],
+        "knee.R": [
+          1.17,
+          1.285,
+          0.49
+        ],
+        "ankle.L": [
+          0.83,
+          1.385,
+          0.14
+        ],
+        "ankle.R": [
+          1.17,
+          1.385,
+          0.14
+        ]
+      }
+    },
+    "interaction": {
+      "access_side": "rear-left",
+      "path": [
+        [
+          0.16,
+          0.2
+        ],
+        [
+          0.45,
+          0.38
+        ],
+        [
+          0.72,
+          0.58
+        ],
+        [
+          0.92,
+          0.73
+        ],
+        [
+          1.0,
+          0.93
+        ]
+      ],
+      "chair_adjust": [
+        [
+          0.92,
+          0.73
+        ],
+        [
+          1.0,
+          0.93
+        ]
+      ],
+      "clearance_radius": 0.29
+    },
+    "delta_summary": [
+      "new open crescent work rail; not the approved L-desk topology",
+      "low 0.65 BU seat and 1.245 BU surface designed with the body",
+      "wide pelvis + short shins retained; no P1 D/E/F thin-chain solution"
+    ]
+  },
+  "standing": {
+    "height_bu": 2.0412407980755742,
+    "projected_pixels_1x": 79.99997300000001,
+    "head_count": 2.72,
+    "directions": {
+      "front": {
+        "root_rotation_degrees": 0.0,
+        "render_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-front_1x_r01.png"
+      },
+      "right": {
+        "root_rotation_degrees": 90.0,
+        "render_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-right_1x_r01.png"
+      },
+      "back": {
+        "root_rotation_degrees": 180.0,
+        "render_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-back_1x_r01.png"
+      },
+      "left": {
+        "root_rotation_degrees": -90.0,
+        "render_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-left_1x_r01.png"
+      }
+    }
+  },
+  "contacts": {
+    "o000": {
+      "pelvis_seat": {
+        "world": [
+          1.0,
+          0.945,
+          0.65
+        ],
+        "pixel_1x": [
+          129.76004,
+          110.042643
+        ]
+      },
+      "back_backrest": {
+        "world": [
+          1.0,
+          0.78,
+          1.17
+        ],
+        "pixel_1x": [
+          135.040024,
+          92.302881
+        ]
+      },
+      "left_foot_floor": {
+        "world": [
+          0.83,
+          1.385,
+          0.0
+        ],
+        "pixel_1x": [
+          110.240036,
+          131.197339
+        ]
+      },
+      "right_foot_floor": {
+        "world": [
+          1.17,
+          1.385,
+          0.0
+        ],
+        "pixel_1x": [
+          121.120033,
+          125.75734
+        ]
+      },
+      "left_hand_work": {
+        "world": [
+          0.87,
+          1.405,
+          1.335
+        ],
+        "pixel_1x": [
+          110.880028,
+          77.916238
+        ]
+      },
+      "right_hand_work": {
+        "world": [
+          1.13,
+          1.405,
+          1.335
+        ],
+        "pixel_1x": [
+          119.200027,
+          73.756235
+        ]
+      }
+    },
+    "o090": {
+      "pelvis_seat": {
+        "world": [
+          0.945,
+          1.0,
+          0.65
+        ],
+        "pixel_1x": [
+          126.240028,
+          110.042643
+        ]
+      },
+      "back_backrest": {
+        "world": [
+          0.78,
+          1.0,
+          1.17
+        ],
+        "pixel_1x": [
+          120.96003,
+          92.302893
+        ]
+      },
+      "left_foot_floor": {
+        "world": [
+          1.385,
+          1.17,
+          0.0
+        ],
+        "pixel_1x": [
+          134.880035,
+          125.757334
+        ]
+      },
+      "right_foot_floor": {
+        "world": [
+          1.385,
+          0.8300000000000001,
+          0.0
+        ],
+        "pixel_1x": [
+          145.76004,
+          131.197333
+        ]
+      },
+      "left_hand_work": {
+        "world": [
+          1.405,
+          1.13,
+          1.335
+        ],
+        "pixel_1x": [
+          136.800034,
+          73.756235
+        ]
+      },
+      "right_hand_work": {
+        "world": [
+          1.405,
+          0.8700000000000001,
+          1.335
+        ],
+        "pixel_1x": [
+          145.120026,
+          77.916226
+        ]
+      }
+    }
+  },
+  "interaction_envelope": {
+    "o000_world": [
+      [
+        0.16,
+        0.2,
+        0.0
+      ],
+      [
+        0.45,
+        0.38,
+        0.0
+      ],
+      [
+        0.72,
+        0.58,
+        0.0
+      ],
+      [
+        0.92,
+        0.73,
+        0.0
+      ],
+      [
+        1.0,
+        0.93,
+        0.0
+      ]
+    ],
+    "o090_world": [
+      [
+        0.2,
+        1.84,
+        0.0
+      ],
+      [
+        0.38,
+        1.55,
+        0.0
+      ],
+      [
+        0.58,
+        1.28,
+        0.0
+      ],
+      [
+        0.73,
+        1.08,
+        0.0
+      ],
+      [
+        0.93,
+        1.0,
+        0.0
+      ]
+    ],
+    "o000_pixel_1x": [
+      [
+        126.720032,
+        160.877336
+      ],
+      [
+        130.240036,
+        153.357332
+      ],
+      [
+        132.480042,
+        145.83733
+      ],
+      [
+        134.080032,
+        140.237336
+      ],
+      [
+        130.240036,
+        135.757336
+      ]
+    ],
+    "o090_pixel_1x": [
+      [
+        75.520035,
+        133.997343
+      ],
+      [
+        90.560036,
+        135.757342
+      ],
+      [
+        105.600037,
+        136.877338
+      ],
+      [
+        116.800034,
+        137.677337
+      ],
+      [
+        125.760033,
+        135.757336
+      ]
+    ],
+    "chair_adjust_o000": [
+      [
+        0.92,
+        0.73
+      ],
+      [
+        1.0,
+        0.93
+      ]
+    ],
+    "chair_adjust_o090": [
+      [
+        0.73,
+        1.08
+      ],
+      [
+        0.93,
+        1.0
+      ]
+    ],
+    "clearance_radius_bu": 0.29
+  },
+  "ground_supports": {
+    "o000": [
+      [
+        0.16,
+        0.2,
+        0.0
+      ],
+      [
+        0.83,
+        1.455,
+        0.0
+      ],
+      [
+        1.17,
+        1.455,
+        0.0
+      ],
+      [
+        1.1979898987322333,
+        1.1279898987322334,
+        0.0
+      ],
+      [
+        0.8020101012677667,
+        1.1279898987322334,
+        0.0
+      ],
+      [
+        0.8020101012677666,
+        0.7320101012677668,
+        0.0
+      ],
+      [
+        1.1979898987322333,
+        0.7320101012677667,
+        0.0
+      ]
+    ],
+    "o090": [
+      [
+        0.2,
+        1.84,
+        0.0
+      ],
+      [
+        1.455,
+        1.17,
+        0.0
+      ],
+      [
+        1.455,
+        0.8300000000000001,
+        0.0
+      ],
+      [
+        1.1279898987322334,
+        0.8020101012677667,
+        0.0
+      ],
+      [
+        1.1279898987322334,
+        1.1979898987322333,
+        0.0
+      ],
+      [
+        0.7320101012677668,
+        1.1979898987322333,
+        0.0
+      ],
+      [
+        0.7320101012677667,
+        0.8020101012677667,
+        0.0
+      ]
+    ]
+  },
+  "dimensions": {
+    "seat_top_bu": 0.65,
+    "work_surface_top_bu": 1.245,
+    "work_surface_under_bu": 1.105,
+    "keyboard_top_bu": 1.27,
+    "segment_lengths_bu": {
+      "upper_arm.L": 0.28089143810376294,
+      "upper_arm.R": 0.28089143810376294,
+      "lower_arm.L": 0.2791504970441572,
+      "lower_arm.R": 0.27915049704415723,
+      "thigh.L": 0.4137934267240116,
+      "thigh.R": 0.4137934267240116,
+      "shin.L": 0.3640054944640259,
+      "shin.R": 0.3640054944640259
+    },
+    "system_world_bounds_o000": {
+      "min": [
+        0.17,
+        0.601269,
+        0.0
+      ],
+      "max": [
+        1.83,
+        1.85,
+        2.065228
+      ]
+    }
+  },
+  "contact_construction": {
+    "pelvis_seat_surface_gap_bu": 0.0,
+    "back_backrest_surface_gap_bu": 0.0,
+    "left_foot_floor_gap_bu": 0.0,
+    "right_foot_floor_gap_bu": 0.0,
+    "left_hand_keyboard_surface_gap_bu": 0.0,
+    "right_hand_keyboard_surface_gap_bu": 0.0,
+    "visible_intersection_review": "requires-sheet-inspection; connected limb primitives intentionally meet at joints",
+    "triangle_bvh_status": "deferred-supporting-check-after-visual-selection"
+  },
+  "normalization_feasibility": {
+    "mesh_objects": 57,
+    "unit_scale_objects": 57,
+    "all_mesh_object_scales_unit": true,
+    "objects": [
+      {
+        "object": "A_Halo_Panel_0",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Halo_Panel_1",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          -0.261799395
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Halo_Panel_2",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.261799395
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Halo_Support_0.34",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Halo_Foot_0.34",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Halo_Support_1.66",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Halo_Foot_1.66",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Monitor_Body",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Monitor_Screen",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Monitor_Stem",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Keyboard",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Keybar_0",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Keybar_1",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Keybar_2",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Seat",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Back",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          -0.052359879,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Pedestal",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Base_45",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Base_135",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Base_225",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Chair_Base_315",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Pelvis",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Torso",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Head",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Hair",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Eye_+y_0",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Eye_+y_1",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_UpperArm_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_LowerArm_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Hand_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Thigh_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Shin_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Foot_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_UpperArm_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_LowerArm_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Hand_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Thigh_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Shin_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Foot_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Pelvis",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Torso",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Head",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Hair",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Eye_-y_0",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Eye_-y_1",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_UpperArm_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_LowerArm_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Hand_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Thigh_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Shin_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Foot_L",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_UpperArm_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_LowerArm_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Hand_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Thigh_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Shin_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      },
+      {
+        "object": "A_Stand_Foot_R",
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit_scale": true
+      }
+    ],
+    "armature": "A_Rig_Feasibility",
+    "bone_count": 12,
+    "pose_bone_scales": {
+      "root": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pelvis": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "spine": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "head": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "upper_arm.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lower_arm.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "thigh.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "shin.L": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "upper_arm.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lower_arm.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "thigh.R": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "shin.R": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "all_pose_bone_scales_unit": true,
+    "mesh_binding_status": "greybox-feasibility-only-final-binding-after-selection"
+  },
+  "outputs": {
+    "seated_o000_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o000_4x_r01.png",
+    "seated_o000_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o000_1x_r01.png",
+    "seated_o090_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o090_4x_r01.png",
+    "seated_o090_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o090_1x_r01.png",
+    "blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-a_halo-dock_r01.blend",
+    "character_front_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-front_1x_r01.png",
+    "character_right_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-right_1x_r01.png",
+    "character_back_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-back_1x_r01.png",
+    "character_left_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-left_1x_r01.png",
+    "structure_top": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_structure-top_r01.png",
+    "structure_front": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_structure-front_r01.png",
+    "structure_side": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_structure-side_r01.png"
+  },
+  "source_provenance": {
+    "spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\integrated_workstation_spec.py",
+      "sha256": "D6A3C666AFC646F9D2F59D1DACA8D7FCF85430C57B274E0ECCD5FBF575851E06"
+    },
+    "builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\build_integrated_workstation_concepts.py",
+      "sha256": "E5F7190D0DF84B597B9396893AF143E582057AC0909412F37F63867E76C1B66F"
+    },
+    "tf_brief": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\TF_BRIEF.md",
+      "sha256": "F6140149EDCB53708388FE60EC6223BAC401070512C23D3E7F865225697D9BF1"
+    },
+    "lookdev_data_read_only": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "lookdev_approval_read_only": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    }
+  },
+  "output_sha256": {
+    "seated_o000_4x": "EEFCED89A8ADCCF5082A414FFE0C660EAFDC415FD992FB3013F19417A8AC3306",
+    "seated_o000_1x": "B0843AB565221E555B6826D6902343EA9C4959CF709A4D1FEFE511F975A10419",
+    "seated_o090_4x": "F5425708750705D4F609C6F899819BDB6864CC98C0F4875AA298AFE9C7CFF3CF",
+    "seated_o090_1x": "F155A513D4B62C7F13B75024DFE432BC1BB87381C12B5B42EE1ED6F401B47E15",
+    "blend": "D9B241D8F7DE1088C902056F138D3DB8B5DE208DF4539E8DA648A31FCB24DD6B",
+    "character_front_1x": "30FE94D49D4A7D91420EC20156FA38D7886C960E7568212A952067F7EAF2EA7D",
+    "character_right_1x": "4382E53D0947C53C183316535A3870E7E03D43FC3E84C002B88D9F58F4105C7E",
+    "character_back_1x": "3850DC8B196A24742BA358416BE813FE0F27DA1B5381B6C390C37C0AE315EF00",
+    "character_left_1x": "2A561CCE4B58FB39C6242247E835A1A66B4BB7C43EBDD8A38FBBE6C295676647",
+    "structure_top": "59CBA1778AD3362B04F7216273A1398217BBE2D65FEDC2B64C4A683127394E40",
+    "structure_front": "18980E993227D96191CEB2EA7BB75656A764054C7A94CD25150F99EBF894179A",
+    "structure_side": "BDA7B210E97DE95FD40F72287076993C6561211527A3797F5FBF514D2C2AAFFD"
+  },
+  "blender_version": "5.1.1"
+}

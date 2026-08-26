@@ -1,0 +1,1711 @@
+{
+  "schema_version": 1,
+  "record_type": "bridge-bay-r02p01-package-validation",
+  "result": "PASS",
+  "contract_schema": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+    "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738",
+    "dialect": "JSON Schema 2020-12",
+    "strict_external_validation_required": true
+  },
+  "schema_documents": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_bridge-bay-r02p01.manifest.json",
+      "sha256": "3A13700C0EC3BED183D4B02E9E76DF0FCE5CCCD24FDC1F3913BE963BD5EBCAC7"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "E0374644AAAB3DECB238CAF5AEB0A250EAF53562600EF23075C7878A0571C633"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "7799EE366D000F92E6D5F12F68EECFCAD794A967A2C5A6CE18C1477163B8CED9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_bridge-bay-r02p01.manifest.json",
+      "sha256": "0F85B117059FEEF85F883BE9D3B6CB1344838E716197FEEA5DF8C1E3C9020000"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "C089482C47F696EA2B54EEBD58C9694C5AF95F05F8BFB4415FCD6A4D9BBBD210"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "F4AAE92F311A44EA1D4DA31E1D49B3A69F94FF4A56E8AAE15613AEFA86D3D375"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_bridge-bay-r02p01.manifest.json",
+      "sha256": "28E5B8124C59E5921E6BA3333B8995E24E603590BE5BF88DA355E2194156BBF3"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "025E8486FF5FB16950772F31C8ED4B7D929345A4CDAB2F157C666D57E8DD3383"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "2FCC90D2885746DCCE21117CDCB967395F365079D7EF650169A6DE88A17F06F4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_bridge-bay-r02p01.manifest.json",
+      "sha256": "3E674186954CD1E716267E701BE388FE2616E90C09004FA036E56EE831D9A04B"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "1F0C067AD5822D9A63237A11D396E58D2C4BE6659DC4175B9E93341D70686FA2"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "CD773E60957A5E78974577B29AC0426C9333DA4151FF9E0F0CC851F7DF44E6AF"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_bridge-bay-r02p01.manifest.json",
+      "sha256": "47611AC113C1A4E74E560E528D461656EEF49D4DFB79595DBCF20BFE2B5F1843"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "89AA5CC01B99452BDCEF3BB121A289210AA2EC2BC3BC18A1797BB8CE5DEB5553"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "82A69A9F212D60071695642B2F2B704C802AD305E11364E5037339E8508ACB15"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_bridge-bay-r02p01.manifest.json",
+      "sha256": "AB938B972F619B619FE5574529EB9452528B6C16E79E55A5E20E6905880F3C91"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "1A599BAA7884C372575795CAD35D09275989DA576F1C3957A27EFEDFBD68E536"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "702ED9889361C25CB94D4ACD4BC6F5BD2D4788DABEC320B0AD4DEB657960F0CB"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_bridge-bay-r02p01.manifest.json",
+      "sha256": "D4BFF7259A252CE188BA0CE79BF079A093F39D226EC81F0C35A8BBD030928AA2"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "C653E08E954336E424514A5CCE070C0F19E175C018BEA478CDA9475F8EB11293"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "470271245434D1E7A5B8021A7D1ACBE1A1C59E4E2DD0AC4F368C58240BDA9CFD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_bridge-bay-r02p01.manifest.json",
+      "sha256": "B66103157460F48F1C23F757BC38A9E6C4F55A3018D072852C498010ECEEA56C"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "87086A7F4570A7093CD0E73CB99A25701B3333891C1DEA73558A156D170FF717"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "6EBB0E91C0B9AF6FF87E906565948ADB8CB5D17ED779829DEAE98669C2DCD044"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_bridge-bay-r02p01.manifest.json",
+      "sha256": "0E2B6EC9CEEC1714096870CBDEC570A29BB6C2ED062D7B53DB3E44FA0966CCA3"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "2DB8946DAA90454F9D1168845C5610462FC0D80287803ECCCC863CF5C0E7C50D"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "7E523232D0C182AFCAB185926FD9A247657A349E3F1F0EE4E421B2DB15B0C9B1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_bridge-bay-r02p01.manifest.json",
+      "sha256": "F63D7DACF5C79E8B339BDE9D21FBF3004736F2F386714B90B96465E69951D38F"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "7F88CA4716649CC27B82E38CB6B9C50ED0A77B205AA44953CE0FCDB1215E5F2B"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "D47D860C123C17CA37B27606214E6721098F26CF6DE8BAB019A7655163D2FF2A"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_bridge-bay-r02p01.manifest.json",
+      "sha256": "0907643CCCC87FD404FF37AD62094A00F76332B840AF52F88406EE8BABF8B8E0"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "4AB58F313C8A06D2700C02C198B18227CA7AF713780AA71713BA38F7B82199FE"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "C9467CE325B276B8C58B603BCABD00A83B7EEB926C13C13FD8DEDD3A4EB34589"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_bridge-bay-r02p01.manifest.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_bridge-bay-r02p01.manifest.json",
+      "sha256": "BA11D1843AC99248D2689A7B8911B65BA6A1856D0C66008D71AED54DE86A24FF"
+    },
+    {
+      "orientation": "o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01.metadata.json",
+      "sha256": "30A18425E741292DCCC3369BB3FC34A98F417A1019619A8C7053C9180F997D55"
+    },
+    {
+      "orientation": "o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01.metadata.json",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01.metadata.json",
+      "sha256": "17F10C23DB2DD3B1B0B0F2348DB55AA97C8F79163CDFF8D37DE08CC2E96D992D"
+    }
+  ],
+  "runtime_file_inventory": [
+    {
+      "role": "static-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "145B28AD9249FCFF778F3F689382FC05F785A5D7EB0ADC3C5E0D31C49969BCAB",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "static-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "749B4EB35B3AD0E24D0BA1B6C4C7C89F7F27B4AA7988BC0B453C87513E2D657D",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "static-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "8FA83711E2466CE36DE2E2607E126FF74EB3BC0E9D428394D813FDE60DF99773",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "static-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat/bridge-bay-r02p01/furniture_research-seat_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "6F1516CDF6FDDF69C1686E2813F30BA1BC1F6675F2532B732FD86C40BD5F6B8F",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "chair-in-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "2A482FFC23080307463C4FD4E0EE6A2B9FC70D43196700D5706CBBEBA4FC6822",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "chair-in-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "60EFA75F575BF9AE053EAD20D366E10812A0CEFE94BF1C53A6F88DF06EE4103E",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "chair-in-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "77136E1571B0882CF60AD33C77A2E8F647AEB3521CCD5D92C53533F4BE04E55A",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "chair-in-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "3647AF089C65A40D627069946B4B0EE2EFEE4BBD805CF5588196242D85E2C371",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "chair-out-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "F838BDF7D97C813156800F932535971907C0FBE43A11CB85943FE804FE1FA72A",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "chair-out-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "2A48A7133F9BEE7A8C8CD046E44185267E9E564667DC1B5FD8C0A99C3F50EC8A",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "chair-out-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "BC4E0A68044CB67652208A95453E8331F5C06C27E3265BBD50DAF85299D67165",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "chair-out-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-out/bridge-bay-r02p01/furniture_research-seat-chair-out_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "D3A49069D454F14EEE9A75D09F1267CB8DBC909DC49390FE60CAB26A7AD287F9",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-approach-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "286318202417CF5B03074B367889E408396E4F7979A07147ED9E9590C58DBCDB",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-approach-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "08A348D4121AAA5E6945EB013E715DEAB1412EF8DD3331F550C070D3329EBC27",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-approach-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "451B46BEBF0CDA1CC7AB2FA5CEC720F35BF740049228E5521EAF7D431ACF2DD3",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-approach-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-approach/bridge-bay-r02p01/character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "331673836E2B66B169A39F64B6E9674B75471225CD07F51DE23F26A387AD6FE6",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-pre_sit-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "788A1FE9247DF37043E19E906A1193B44B4A76124F29B43333250261696EBCC0",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-pre_sit-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "4A4689A6005F72B1E500B2414BC19029AD1533092D6105191767034AA2C7C2B1",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-pre_sit-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "B40E8638392A9D518DEF0E92532F37E328EBFB830465756288581B75E657171A",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-pre_sit-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-pre-sit/bridge-bay-r02p01/character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "8FF3EC41FC2DC8D1F1FA711AE949E18BED7E08561E198136A38B996EAB27A416",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-sit_out-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "5A7D60AD51726B4F722EA794012E9E3465A32233C6B3ACF152A67A97989C349C",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-sit_out-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "97EB538DAF9E73F1C0C8A66747D7DF18BDCF8AE3A66F584D49E6F9BB4B91B305",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-sit_out-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "0AE24108CC89A1272F82AEED6370C08BB3676D1009E4B046A790AA6D273220C3",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-sit_out-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-sit-out/bridge-bay-r02p01/character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "28283ADF00868FDA37345BF27E4D0E6CDE74DE84B4D1AE261807CE793217B63C",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-work-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "0EE87742DF2D8A50EB5627718E169F2E2A08B856C90D25352D8FB61356FF90A4",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-work-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "4ECCE959621874E1608CD81EC5DED3E0D4F8BB49B09FA4CDC507E442FB476AAB",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-work-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "87C0E9E0A9970632509C178BD149F16DB99DEB29139E5A3922790B98A26F0084",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-work-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work/bridge-bay-r02p01/character_researcher-bridge-bay-work_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "E0CC2CB7FF48CB613B98406F8353F19EB63283B0AF365029C38EAD9537A74391",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-exit_sit-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "5A7D60AD51726B4F722EA794012E9E3465A32233C6B3ACF152A67A97989C349C",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-exit_sit-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "97EB538DAF9E73F1C0C8A66747D7DF18BDCF8AE3A66F584D49E6F9BB4B91B305",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-exit_sit-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "0AE24108CC89A1272F82AEED6370C08BB3676D1009E4B046A790AA6D273220C3",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-exit_sit-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-exit-sit/bridge-bay-r02p01/character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "28283ADF00868FDA37345BF27E4D0E6CDE74DE84B4D1AE261807CE793217B63C",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-depart-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "286318202417CF5B03074B367889E408396E4F7979A07147ED9E9590C58DBCDB",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-depart-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "08A348D4121AAA5E6945EB013E715DEAB1412EF8DD3331F550C070D3329EBC27",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "character-depart-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "451B46BEBF0CDA1CC7AB2FA5CEC720F35BF740049228E5521EAF7D431ACF2DD3",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "character-depart-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-depart/bridge-bay-r02p01/character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "331673836E2B66B169A39F64B6E9674B75471225CD07F51DE23F26A387AD6FE6",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "work-static-visible-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "8634BF345FFEBE7FF3D20D717492A5F0908F46BE4C04BC1E8976FB2B35A12099",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "work-static-visible-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "32E0CAEFC78CDB51F1E4210B7D8457CA604C7C2CC50F3B3C8897E9BEE356FA30",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "work-static-visible-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "D6D4B9959457BB798D268BB1B1DB5C396B53B05F2BEF45DE4F0C4917EC7B81CC",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "work-static-visible-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-work-visible/bridge-bay-r02p01/furniture_research-seat-work-visible_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "AE174B5AA908F23A4440927CA5E90591F3AD651128DCF174082B011E22F196C2",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "work-chair-visible-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "14F80A8442D3DBA1AD61B1147C60B9B8BA53137008308D53999B216FEB25E5A8",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "work-chair-visible-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "B8586021B2DE9EEC183643342FCA801552C0988D51E16AD5BD37B6B3CB6E1A4F",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "work-chair-visible-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "3E452976C677F9C593B8046F6DEE4ABA1027866132950694F2F274748FAE33A6",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "work-chair-visible-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/furniture/research-seat-chair-in-work-visible/bridge-bay-r02p01/furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "5E29E3E795C439B8C9347DB12C451BF7F4275E5F72BD703DA0679D58B14EBE07",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "work-character-visible-o000-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01_1x.png",
+      "sha256": "0851458E143C877F1E3411946818980F5191E4E89230331CA9DE3D25B8D407DC",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "work-character-visible-o000-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01_2x.png",
+      "sha256": "CEFB569202FE40936C61EAF1C5FE8DD0B54B677F0058EE5F6A53DF53B782092E",
+      "dimensions": [
+        512,
+        410
+      ]
+    },
+    {
+      "role": "work-character-visible-o090-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01_1x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01_1x.png",
+      "sha256": "C42E1BEAF1BE80F6DF223FB1F1C15DA1A95849818FEC0F6F569620ABBDA265BF",
+      "dimensions": [
+        256,
+        205
+      ]
+    },
+    {
+      "role": "work-character-visible-o090-2x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01_2x.png",
+      "runtime_target_url": "/assets/runtime/character/researcher-bridge-bay-work-visible/bridge-bay-r02p01/character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01_2x.png",
+      "sha256": "47B589A4FD8103F8D7CABC9F883DCCB3FC2ADDBCC60D2BEBE8C49DB870251BD7",
+      "dimensions": [
+        512,
+        410
+      ]
+    }
+  ],
+  "checks": {
+    "component_count": 12,
+    "schema_document_count": 36,
+    "runtime_png_count": 48,
+    "orientations": [
+      "o000",
+      "o090"
+    ],
+    "representations": [
+      "1x",
+      "2x"
+    ],
+    "no_runtime_master": true,
+    "transparent_rgb_zero": true,
+    "character_not_baked_into_static_layer": true,
+    "same_crop_and_pixel_authoritative_origin_both_orientations": true,
+    "pixel_authoritative_origins_1x": {
+      "o000": [
+        128.000046,
+        118.637338
+      ],
+      "o090": [
+        128.000046,
+        118.637338
+      ]
+    },
+    "runtime_registered": false,
+    "production_approved": false
+  },
+  "approved_work_alpha_over_verification": {
+    "o000": {
+      "approved_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o000_1x_r02.png",
+      "approved_sha256": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2",
+      "recomposed_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\bridge-bay-r02p01_o000_work-layer-recomposition.png",
+      "recomposed_sha256": "47CF429E7876E3DB74B7CD1ABF8B6C988D9A759F2ABE1E71F84469D62935BE42",
+      "best_alpha_over_order": [
+        "work-static-visible",
+        "work-chair-visible",
+        "work-character-visible"
+      ],
+      "rgba_mae_0_to_255": 0.0,
+      "rgba_max_error_0_to_255": 0,
+      "pixel_exact": true,
+      "alpha_exact": true
+    },
+    "o090": {
+      "approved_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o090_1x_r02.png",
+      "approved_sha256": "17C2A1E9C469D85F9E8ADB745A07CA22BA6157970AB435633F01F4550F2FE44F",
+      "recomposed_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\bridge-bay-r02p01_o090_work-layer-recomposition.png",
+      "recomposed_sha256": "2B16A20EECBB3733621ECBBF90B6D32B4C866CC2C71DE78814575784E7C0B807",
+      "best_alpha_over_order": [
+        "work-static-visible",
+        "work-chair-visible",
+        "work-character-visible"
+      ],
+      "rgba_mae_0_to_255": 0.0,
+      "rgba_max_error_0_to_255": 0,
+      "pixel_exact": true,
+      "alpha_exact": true
+    }
+  },
+  "all_state_alpha_over_verification": {
+    "o000": {
+      "approach": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-approach_o000_approved-palette-1x.png",
+        "target_sha256": "0AD8725E3D6B18512BA115A03D2787CA89C04A1D295B99CECFFB2A076CBFE9EE",
+        "alpha_over_order": [
+          "static",
+          "character-approach",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.682631,
+        "rgba_max_error_0_to_255": 211,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "pre_sit": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-pre_sit_o000_approved-palette-1x.png",
+        "target_sha256": "844CE3BE588B432CA3DE87ECAB83E5EE8692E9714C15F6921DE427750F6CFB5C",
+        "alpha_over_order": [
+          "static",
+          "character-pre_sit",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.589082,
+        "rgba_max_error_0_to_255": 208,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "sit_out": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-sit_out_o000_approved-palette-1x.png",
+        "target_sha256": "501A9362FC631138486DDEB2C702F50708FADD98D3D1EE3D22CB6F0FA8DE8466",
+        "alpha_over_order": [
+          "static",
+          "character-sit_out",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.194574,
+        "rgba_max_error_0_to_255": 49,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "work": {
+        "approved_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o000_1x_r02.png",
+        "approved_sha256": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2",
+        "recomposed_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\bridge-bay-r02p01_o000_work-layer-recomposition.png",
+        "recomposed_sha256": "47CF429E7876E3DB74B7CD1ABF8B6C988D9A759F2ABE1E71F84469D62935BE42",
+        "best_alpha_over_order": [
+          "work-static-visible",
+          "work-chair-visible",
+          "work-character-visible"
+        ],
+        "rgba_mae_0_to_255": 0.0,
+        "rgba_max_error_0_to_255": 0,
+        "pixel_exact": true,
+        "alpha_exact": true
+      },
+      "exit_sit": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-exit_sit_o000_approved-palette-1x.png",
+        "target_sha256": "501A9362FC631138486DDEB2C702F50708FADD98D3D1EE3D22CB6F0FA8DE8466",
+        "alpha_over_order": [
+          "static",
+          "character-exit_sit",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.194574,
+        "rgba_max_error_0_to_255": 49,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "depart": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-depart_o000_approved-palette-1x.png",
+        "target_sha256": "0AD8725E3D6B18512BA115A03D2787CA89C04A1D295B99CECFFB2A076CBFE9EE",
+        "alpha_over_order": [
+          "static",
+          "character-depart",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.682631,
+        "rgba_max_error_0_to_255": 211,
+        "pixel_exact": false,
+        "alpha_exact": false
+      }
+    },
+    "o090": {
+      "approach": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-approach_o090_approved-palette-1x.png",
+        "target_sha256": "ECEE91D49A48E5A7A4EBAC9C0D45F4CDAE4C5B0E86041C975DD84198F1E35DDB",
+        "alpha_over_order": [
+          "static",
+          "character-approach",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.787505,
+        "rgba_max_error_0_to_255": 217,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "pre_sit": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-pre_sit_o090_approved-palette-1x.png",
+        "target_sha256": "E0C9D86E55851C22CB7E0BB21600783E27D3A8A153CC484006CA587B18EE0D68",
+        "alpha_over_order": [
+          "static",
+          "character-pre_sit",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.717126,
+        "rgba_max_error_0_to_255": 188,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "sit_out": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-sit_out_o090_approved-palette-1x.png",
+        "target_sha256": "388C7E9FBD1BCF1437759258534AA60A8513F2765F34D5BC176E70E52481DC72",
+        "alpha_over_order": [
+          "static",
+          "character-sit_out",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.182579,
+        "rgba_max_error_0_to_255": 49,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "work": {
+        "approved_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o090_1x_r02.png",
+        "approved_sha256": "17C2A1E9C469D85F9E8ADB745A07CA22BA6157970AB435633F01F4550F2FE44F",
+        "recomposed_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\bridge-bay-r02p01_o090_work-layer-recomposition.png",
+        "recomposed_sha256": "2B16A20EECBB3733621ECBBF90B6D32B4C866CC2C71DE78814575784E7C0B807",
+        "best_alpha_over_order": [
+          "work-static-visible",
+          "work-chair-visible",
+          "work-character-visible"
+        ],
+        "rgba_mae_0_to_255": 0.0,
+        "rgba_max_error_0_to_255": 0,
+        "pixel_exact": true,
+        "alpha_exact": true
+      },
+      "exit_sit": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-exit_sit_o090_approved-palette-1x.png",
+        "target_sha256": "388C7E9FBD1BCF1437759258534AA60A8513F2765F34D5BC176E70E52481DC72",
+        "alpha_over_order": [
+          "static",
+          "character-exit_sit",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.182579,
+        "rgba_max_error_0_to_255": 49,
+        "pixel_exact": false,
+        "alpha_exact": false
+      },
+      "depart": {
+        "target_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\production-package\\calibrated-authoring-masters\\composite-depart_o090_approved-palette-1x.png",
+        "target_sha256": "ECEE91D49A48E5A7A4EBAC9C0D45F4CDAE4C5B0E86041C975DD84198F1E35DDB",
+        "alpha_over_order": [
+          "static",
+          "character-depart",
+          "chair-out"
+        ],
+        "rgba_mae_0_to_255": 0.787505,
+        "rgba_max_error_0_to_255": 217,
+        "pixel_exact": false,
+        "alpha_exact": false
+      }
+    }
+  },
+  "visual_gate": {
+    "threshold_rgba_mae_0_to_255": 5.0,
+    "requires_exact_alpha": true,
+    "pass": true
+  },
+  "strict_validation": {
+    "validator": "PowerShell-7-Test-Json",
+    "schema_dialect": "JSON Schema 2020-12",
+    "schema_document_results": [
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_bridge-bay-r02p01.manifest.json",
+        "sha256": "3A13700C0EC3BED183D4B02E9E76DF0FCE5CCCD24FDC1F3913BE963BD5EBCAC7",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "E0374644AAAB3DECB238CAF5AEB0A250EAF53562600EF23075C7878A0571C633",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "7799EE366D000F92E6D5F12F68EECFCAD794A967A2C5A6CE18C1477163B8CED9",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_bridge-bay-r02p01.manifest.json",
+        "sha256": "0F85B117059FEEF85F883BE9D3B6CB1344838E716197FEEA5DF8C1E3C9020000",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "C089482C47F696EA2B54EEBD58C9694C5AF95F05F8BFB4415FCD6A4D9BBBD210",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "F4AAE92F311A44EA1D4DA31E1D49B3A69F94FF4A56E8AAE15613AEFA86D3D375",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_bridge-bay-r02p01.manifest.json",
+        "sha256": "28E5B8124C59E5921E6BA3333B8995E24E603590BE5BF88DA355E2194156BBF3",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "025E8486FF5FB16950772F31C8ED4B7D929345A4CDAB2F157C666D57E8DD3383",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "2FCC90D2885746DCCE21117CDCB967395F365079D7EF650169A6DE88A17F06F4",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_bridge-bay-r02p01.manifest.json",
+        "sha256": "3E674186954CD1E716267E701BE388FE2616E90C09004FA036E56EE831D9A04B",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "1F0C067AD5822D9A63237A11D396E58D2C4BE6659DC4175B9E93341D70686FA2",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "CD773E60957A5E78974577B29AC0426C9333DA4151FF9E0F0CC851F7DF44E6AF",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_bridge-bay-r02p01.manifest.json",
+        "sha256": "47611AC113C1A4E74E560E528D461656EEF49D4DFB79595DBCF20BFE2B5F1843",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "89AA5CC01B99452BDCEF3BB121A289210AA2EC2BC3BC18A1797BB8CE5DEB5553",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "82A69A9F212D60071695642B2F2B704C802AD305E11364E5037339E8508ACB15",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_bridge-bay-r02p01.manifest.json",
+        "sha256": "AB938B972F619B619FE5574529EB9452528B6C16E79E55A5E20E6905880F3C91",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "1A599BAA7884C372575795CAD35D09275989DA576F1C3957A27EFEDFBD68E536",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "702ED9889361C25CB94D4ACD4BC6F5BD2D4788DABEC320B0AD4DEB657960F0CB",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_bridge-bay-r02p01.manifest.json",
+        "sha256": "D4BFF7259A252CE188BA0CE79BF079A093F39D226EC81F0C35A8BBD030928AA2",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "C653E08E954336E424514A5CCE070C0F19E175C018BEA478CDA9475F8EB11293",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "470271245434D1E7A5B8021A7D1ACBE1A1C59E4E2DD0AC4F368C58240BDA9CFD",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_bridge-bay-r02p01.manifest.json",
+        "sha256": "B66103157460F48F1C23F757BC38A9E6C4F55A3018D072852C498010ECEEA56C",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "87086A7F4570A7093CD0E73CB99A25701B3333891C1DEA73558A156D170FF717",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "6EBB0E91C0B9AF6FF87E906565948ADB8CB5D17ED779829DEAE98669C2DCD044",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_bridge-bay-r02p01.manifest.json",
+        "sha256": "0E2B6EC9CEEC1714096870CBDEC570A29BB6C2ED062D7B53DB3E44FA0966CCA3",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "2DB8946DAA90454F9D1168845C5610462FC0D80287803ECCCC863CF5C0E7C50D",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "7E523232D0C182AFCAB185926FD9A247657A349E3F1F0EE4E421B2DB15B0C9B1",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_bridge-bay-r02p01.manifest.json",
+        "sha256": "F63D7DACF5C79E8B339BDE9D21FBF3004736F2F386714B90B96465E69951D38F",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "7F88CA4716649CC27B82E38CB6B9C50ED0A77B205AA44953CE0FCDB1215E5F2B",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "D47D860C123C17CA37B27606214E6721098F26CF6DE8BAB019A7655163D2FF2A",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_bridge-bay-r02p01.manifest.json",
+        "sha256": "0907643CCCC87FD404FF37AD62094A00F76332B840AF52F88406EE8BABF8B8E0",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "4AB58F313C8A06D2700C02C198B18227CA7AF713780AA71713BA38F7B82199FE",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "C9467CE325B276B8C58B603BCABD00A83B7EEB926C13C13FD8DEDD3A4EB34589",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_bridge-bay-r02p01.manifest.json",
+        "sha256": "BA11D1843AC99248D2689A7B8911B65BA6A1856D0C66008D71AED54DE86A24FF",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01.metadata.json",
+        "sha256": "30A18425E741292DCCC3369BB3FC34A98F417A1019619A8C7053C9180F997D55",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01.metadata.json",
+        "sha256": "17F10C23DB2DD3B1B0B0F2348DB55AA97C8F79163CDFF8D37DE08CC2E96D992D",
+        "validator": "PowerShell-7-Test-Json",
+        "dialect": "JSON-Schema-2020-12",
+        "pass": true,
+        "detail": ""
+      }
+    ],
+    "png_results": [
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "145B28AD9249FCFF778F3F689382FC05F785A5D7EB0ADC3C5E0D31C49969BCAB",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "749B4EB35B3AD0E24D0BA1B6C4C7C89F7F27B4AA7988BC0B453C87513E2D657D",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "8FA83711E2466CE36DE2E2607E126FF74EB3BC0E9D428394D813FDE60DF99773",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "6F1516CDF6FDDF69C1686E2813F30BA1BC1F6675F2532B732FD86C40BD5F6B8F",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "2A482FFC23080307463C4FD4E0EE6A2B9FC70D43196700D5706CBBEBA4FC6822",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "60EFA75F575BF9AE053EAD20D366E10812A0CEFE94BF1C53A6F88DF06EE4103E",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "77136E1571B0882CF60AD33C77A2E8F647AEB3521CCD5D92C53533F4BE04E55A",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "3647AF089C65A40D627069946B4B0EE2EFEE4BBD805CF5588196242D85E2C371",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "F838BDF7D97C813156800F932535971907C0FBE43A11CB85943FE804FE1FA72A",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "2A48A7133F9BEE7A8C8CD046E44185267E9E564667DC1B5FD8C0A99C3F50EC8A",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "BC4E0A68044CB67652208A95453E8331F5C06C27E3265BBD50DAF85299D67165",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-out_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "D3A49069D454F14EEE9A75D09F1267CB8DBC909DC49390FE60CAB26A7AD287F9",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "286318202417CF5B03074B367889E408396E4F7979A07147ED9E9590C58DBCDB",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "08A348D4121AAA5E6945EB013E715DEAB1412EF8DD3331F550C070D3329EBC27",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "451B46BEBF0CDA1CC7AB2FA5CEC720F35BF740049228E5521EAF7D431ACF2DD3",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-approach_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "331673836E2B66B169A39F64B6E9674B75471225CD07F51DE23F26A387AD6FE6",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "788A1FE9247DF37043E19E906A1193B44B4A76124F29B43333250261696EBCC0",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "4A4689A6005F72B1E500B2414BC19029AD1533092D6105191767034AA2C7C2B1",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "B40E8638392A9D518DEF0E92532F37E328EBFB830465756288581B75E657171A",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-pre-sit_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "8FF3EC41FC2DC8D1F1FA711AE949E18BED7E08561E198136A38B996EAB27A416",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "5A7D60AD51726B4F722EA794012E9E3465A32233C6B3ACF152A67A97989C349C",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "97EB538DAF9E73F1C0C8A66747D7DF18BDCF8AE3A66F584D49E6F9BB4B91B305",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "0AE24108CC89A1272F82AEED6370C08BB3676D1009E4B046A790AA6D273220C3",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-sit-out_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "28283ADF00868FDA37345BF27E4D0E6CDE74DE84B4D1AE261807CE793217B63C",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "0EE87742DF2D8A50EB5627718E169F2E2A08B856C90D25352D8FB61356FF90A4",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "4ECCE959621874E1608CD81EC5DED3E0D4F8BB49B09FA4CDC507E442FB476AAB",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "87C0E9E0A9970632509C178BD149F16DB99DEB29139E5A3922790B98A26F0084",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "E0CC2CB7FF48CB613B98406F8353F19EB63283B0AF365029C38EAD9537A74391",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "5A7D60AD51726B4F722EA794012E9E3465A32233C6B3ACF152A67A97989C349C",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "97EB538DAF9E73F1C0C8A66747D7DF18BDCF8AE3A66F584D49E6F9BB4B91B305",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "0AE24108CC89A1272F82AEED6370C08BB3676D1009E4B046A790AA6D273220C3",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-exit-sit_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "28283ADF00868FDA37345BF27E4D0E6CDE74DE84B4D1AE261807CE793217B63C",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "286318202417CF5B03074B367889E408396E4F7979A07147ED9E9590C58DBCDB",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "08A348D4121AAA5E6945EB013E715DEAB1412EF8DD3331F550C070D3329EBC27",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "451B46BEBF0CDA1CC7AB2FA5CEC720F35BF740049228E5521EAF7D431ACF2DD3",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-depart_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "331673836E2B66B169A39F64B6E9674B75471225CD07F51DE23F26A387AD6FE6",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "8634BF345FFEBE7FF3D20D717492A5F0908F46BE4C04BC1E8976FB2B35A12099",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "32E0CAEFC78CDB51F1E4210B7D8457CA604C7C2CC50F3B3C8897E9BEE356FA30",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "D6D4B9959457BB798D268BB1B1DB5C396B53B05F2BEF45DE4F0C4917EC7B81CC",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-work-visible_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "AE174B5AA908F23A4440927CA5E90591F3AD651128DCF174082B011E22F196C2",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "14F80A8442D3DBA1AD61B1147C60B9B8BA53137008308D53999B216FEB25E5A8",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "B8586021B2DE9EEC183643342FCA801552C0988D51E16AD5BD37B6B3CB6E1A4F",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "3E452976C677F9C593B8046F6DEE4ABA1027866132950694F2F274748FAE33A6",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat-chair-in-work-visible_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "5E29E3E795C439B8C9347DB12C451BF7F4275E5F72BD703DA0679D58B14EBE07",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01_1x.png",
+        "sha256": "0851458E143C877F1E3411946818980F5191E4E89230331CA9DE3D25B8D407DC",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o000_bridge-bay-r02p01_2x.png",
+        "sha256": "CEFB569202FE40936C61EAF1C5FE8DD0B54B677F0058EE5F6A53DF53B782092E",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01_1x.png",
+        "sha256": "C42E1BEAF1BE80F6DF223FB1F1C15DA1A95849818FEC0F6F569620ABBDA265BF",
+        "dimensions": [
+          256,
+          205
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      },
+      {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\character_researcher-bridge-bay-work-visible_o090_bridge-bay-r02p01_2x.png",
+        "sha256": "47B589A4FD8103F8D7CABC9F883DCCB3FC2ADDBCC60D2BEBE8C49DB870251BD7",
+        "dimensions": [
+          512,
+          410
+        ],
+        "transparent_rgb_zero": true,
+        "pass": true
+      }
+    ],
+    "forbidden_runtime_masters": [],
+    "same_crop_and_pixel_authoritative_origin_both_orientations": true,
+    "approved_work_pixel_exact": true,
+    "failures": []
+  }
+}

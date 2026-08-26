@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-manifest",
+  "stable_asset_id": "equipment/compact-rack",
+  "package_revision": "c3-b-r01p01",
+  "candidate_key": "equipment/compact-rack.c3-b-r01p01",
+  "status": "accepted",
+  "logical_pixel_unit": "1x-pixel",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "default_resolution": "1x",
+  "master_runtime_allowed": false,
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata_public_url": "/assets/runtime/equipment/compact-rack/c3-b-r01p01/equipment_compact-rack_o000_c3-b-r01p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::equipment/compact-rack::c3-b-r01p01::o000::1x",
+          "public_url": "/assets/runtime/equipment/compact-rack/c3-b-r01p01/equipment_compact-rack_o000_c3-b-r01p01_1x.png",
+          "sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::equipment/compact-rack::c3-b-r01p01::o000::2x",
+          "public_url": "/assets/runtime/equipment/compact-rack/c3-b-r01p01/equipment_compact-rack_o000_c3-b-r01p01_2x.png",
+          "sha256": "9CEF70913399A9B3E79EE61AE089B75B9E51F1FE31AD21D23F74D2A959D33CB4",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata_public_url": "/assets/runtime/equipment/compact-rack/c3-b-r01p01/equipment_compact-rack_o090_c3-b-r01p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::equipment/compact-rack::c3-b-r01p01::o090::1x",
+          "public_url": "/assets/runtime/equipment/compact-rack/c3-b-r01p01/equipment_compact-rack_o090_c3-b-r01p01_1x.png",
+          "sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::equipment/compact-rack::c3-b-r01p01::o090::2x",
+          "public_url": "/assets/runtime/equipment/compact-rack/c3-b-r01p01/equipment_compact-rack_o090_c3-b-r01p01_2x.png",
+          "sha256": "BB11ABED496E86377B41160E06C1AFF78A2C111086E4294C2D74C8CB9C699E41",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ]
+}

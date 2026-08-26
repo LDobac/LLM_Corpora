@@ -1,0 +1,1253 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-p1-G-connected-human-r04",
+  "status": "technical-pass-awaiting-user-visual-selection-unapproved",
+  "authority_boundary": {
+    "current_P1": "historical/current regression authority preserved",
+    "candidates": "draft-unapproved; not replacement authority",
+    "r04_r05": "only authoritative diagnostic inputs",
+    "r03": "forbidden-not-reused"
+  },
+  "fixed_inputs": {
+    "furniture_4B_4C": true,
+    "C0_2x2": true,
+    "R2": true,
+    "catalog_runtime": true,
+    "no_stretch_unit_scale": true
+  },
+  "baseline": {
+    "torso_size_BU": [
+      0.72,
+      0.4,
+      0.6
+    ],
+    "pelvis_size_BU": [
+      0.52,
+      0.34,
+      0.25
+    ],
+    "thigh_radius_BU": 0.14,
+    "thigh_length_BU": 0.380295932,
+    "shin_length_BU": 0.300041646,
+    "chain_total_BU": 0.680337578,
+    "standing_hip_z_BU": 0.82,
+    "r05_blockers": {
+      "foot_floor_residual_BU": 0.144607454942,
+      "chair_object_pairs": 5,
+      "chair_triangle_pairs": 246
+    }
+  },
+  "standing_four_direction_regression": {
+    "G-connected-human": {
+      "structure": {
+        "thigh_length_BU": 0.419400006533,
+        "shin_length_BU": 0.512599885464,
+        "chain_total_BU": 0.931999891996,
+        "standing_hip_z_BU": 1.07,
+        "seated_target_distance_BU": 0.678200744618
+      },
+      "renders": {
+        "front": {
+          "path": "character-c_p1-G-connected-human_stand-front_r04.png",
+          "sha256": "00B0447123F23000CA421C40712EEA4E95731F39F8A28853AEA231F41AC150ED",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 225,
+            "max_x": 586,
+            "max_y": 585,
+            "width": 146,
+            "height": 361
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 0
+        },
+        "right": {
+          "path": "character-c_p1-G-connected-human_stand-right_r04.png",
+          "sha256": "2D1A4FBD994AF0E4FC4BEC2AD8340F7C7A1344B81CDDDBBFFE4F1A633037009D",
+          "alpha_bounds_4x": {
+            "min_x": 441,
+            "min_y": 238,
+            "max_x": 586,
+            "max_y": 580,
+            "width": 146,
+            "height": 343
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 90
+        },
+        "back": {
+          "path": "character-c_p1-G-connected-human_stand-back_r04.png",
+          "sha256": "D6CA64904E1371FD464E2051C7ADF90F1830E8FC83BF168A4DB885DE3EA754FB",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 238,
+            "max_x": 582,
+            "max_y": 581,
+            "width": 146,
+            "height": 344
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 180
+        },
+        "left": {
+          "path": "character-c_p1-G-connected-human_stand-left_r04.png",
+          "sha256": "FBDF3561807188F4E02E7A93E380DB3D6FAE5663D5A20F30E4FC7F558BFF9566",
+          "alpha_bounds_4x": {
+            "min_x": 437,
+            "min_y": 225,
+            "max_x": 582,
+            "max_y": 585,
+            "width": 146,
+            "height": 361
+          },
+          "crown_ground_pixels_1x": 79.999997019768,
+          "mesh_same": true,
+          "rig_rest_same": true,
+          "root_rotation_deg": 270
+        }
+      },
+      "blend": "character-c_p1-G-connected-human_draft-unapproved_r04.blend",
+      "blend_sha256": "89CC81C77C5CFD558011503514C833B45619B87A9841BA38E00573431569047D",
+      "mesh_signature": {
+        "vertex_count": 5742,
+        "polygon_count": 6180,
+        "material_slots": [
+          "Structure_Skin_Grey",
+          "Structure_Hair_Grey",
+          "Structure_Jacket_Grey",
+          "Structure_Trouser_Grey",
+          "Structure_Shoe_Grey"
+        ],
+        "vertex_groups": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "pelvis",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "sha256": "50D041E0F3988FBEFB119ED4B5C621A4ACC5608EFA4CDEC7C298A0C44FCAF92F"
+      },
+      "rig_signature": {
+        "bone_count": 17,
+        "bone_names": [
+          "foot.L",
+          "foot.R",
+          "hand.L",
+          "hand.R",
+          "head",
+          "lower_arm.L",
+          "lower_arm.R",
+          "neck",
+          "pelvis",
+          "root",
+          "shin.L",
+          "shin.R",
+          "spine",
+          "thigh.L",
+          "thigh.R",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "rest_sha256": "E5F4674697DA16EA2418C5501DAA8A8E0AA3AB9C7E646C7F5EE20023AF49368F",
+        "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D"
+      }
+    }
+  },
+  "candidates": {
+    "G-connected-human": {
+      "config": {
+        "id": "G-connected-human",
+        "label": "coherent connected human silhouette",
+        "hip_z_delta": 0.0,
+        "standing_hip_z_BU": 1.07,
+        "standing_hip_y_delta_BU": 0.0,
+        "pelvis_envelope_z_shift_BU": 0.3,
+        "pelvis_envelope_y_shift_BU": -0.01,
+        "foot_forward_BU": 0.42,
+        "chain_total_BU": 0.932,
+        "thigh_ratio": 0.45,
+        "pelvis_xy": [
+          0.52,
+          0.48
+        ],
+        "torso_xyz": [
+          0.9,
+          1.35,
+          0.78
+        ],
+        "torso_z_shift_BU": 0.08,
+        "seated_pelvis_forward_BU": 0.24,
+        "spine_pose_z_BU": 0.218,
+        "hip_pose_forward_BU": 0.0,
+        "hip_pose_down_BU": 0.0,
+        "thigh_cross": 0.42,
+        "shin_cross": 0.55,
+        "thigh_lateral_profile": [
+          [
+            0.0,
+            1.3
+          ],
+          [
+            0.35,
+            1.36
+          ],
+          [
+            0.8,
+            1.28
+          ],
+          [
+            1.0,
+            1.18
+          ]
+        ],
+        "shin_lateral_profile": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.35,
+            1.16
+          ],
+          [
+            0.75,
+            1.02
+          ],
+          [
+            1.0,
+            0.88
+          ]
+        ],
+        "leg_joint_head_overlap_BU": 0.002,
+        "leg_joint_tail_overlap_BU": 0.05,
+        "seated_thigh_knee_inset_BU": 0.02,
+        "seated_shin_knee_inset_BU": 0.08,
+        "foot_xyz": [
+          0.65,
+          0.7,
+          0.65
+        ],
+        "design_intent": {
+          "standing_rest": "straight connected leg chain instead of crouched elongated legs",
+          "body": "preserve broad rounded adult C silhouette and overlap every visible joint",
+          "seated": "pelvis-seat, back-backrest, bilateral foot-floor, and bilateral work reach"
+        }
+      },
+      "structure": {
+        "thigh_length_BU": 0.419400006533,
+        "shin_length_BU": 0.512599885464,
+        "chain_total_BU": 0.931999891996,
+        "standing_hip_z_BU": 1.07,
+        "seated_target_distance_BU": 0.678200744618
+      },
+      "deltas_from_current_P1": {
+        "standing_hip_z_BU": 0.25,
+        "pelvis_envelope_z_shift_BU": 0.3,
+        "seated_hip_family_delta_BU": 0.0,
+        "foot_forward_seated_BU": 0.42,
+        "chain_total_BU": 0.251662313996,
+        "thigh_length_BU": 0.039104074533,
+        "shin_length_BU": 0.212558239464,
+        "pelvis_size_BU": [
+          0.2704,
+          0.1632,
+          0.25
+        ],
+        "pelvis_size_delta_BU": [
+          -0.2496,
+          -0.1768,
+          0.0
+        ],
+        "torso_size_BU": [
+          0.648,
+          0.54,
+          0.468
+        ],
+        "torso_size_delta_BU": [
+          -0.072,
+          0.14,
+          -0.132
+        ],
+        "thigh_radius_BU": 0.0588,
+        "thigh_radius_delta_BU": -0.0812,
+        "shin_radius_BU": 0.06875,
+        "shin_radius_delta_BU": -0.05625,
+        "thigh_profiled_lateral_radius_BU": 0.077804744243,
+        "shin_profiled_lateral_radius_BU": 0.076593995095,
+        "foot_size_BU": [
+          0.156,
+          0.266,
+          0.091
+        ],
+        "foot_size_delta_BU": [
+          -0.084,
+          -0.114,
+          -0.049
+        ]
+      },
+      "search": {
+        "root_X_BU_values": [
+          -0.15,
+          -0.14,
+          -0.13,
+          -0.12,
+          -0.11,
+          -0.1,
+          -0.09,
+          -0.08,
+          -0.07,
+          -0.06,
+          -0.05,
+          -0.04,
+          -0.03,
+          -0.02,
+          -0.01,
+          0.0,
+          0.01,
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06,
+          0.07,
+          0.08,
+          0.09,
+          0.1,
+          0.11,
+          0.12,
+          0.13,
+          0.14,
+          0.15
+        ],
+        "pelvis_yaw_deg_values": [
+          -45,
+          -40,
+          -35,
+          -30,
+          -25,
+          -20,
+          -15,
+          -10,
+          -5,
+          0,
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ],
+        "pose_candidates": 589,
+        "coarse_mode": false
+      },
+      "winner": {
+        "root_X_BU": 0.0,
+        "pelvis_yaw_deg": 0
+      },
+      "winner_moment_vs_fresh": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "62B939107B84C511EC3C7E8EE079EFB8213AF69B34EC5F533E155BDF53746B12",
+        "hash_b": "62B939107B84C511EC3C7E8EE079EFB8213AF69B34EC5F533E155BDF53746B12",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_0deg": {
+        "object_pair_count": 0,
+        "triangle_pair_count": 0,
+        "pair_set": [],
+        "pairs": []
+      },
+      "chair_collision_exact_rigid_90deg": {
+        "object_pair_count": 0,
+        "triangle_pair_count": 0,
+        "pair_set": [],
+        "pairs": []
+      },
+      "strict_contacts": {
+        "pelvis_seat_gap_BU": -1.9073e-08,
+        "back_backrest_gap_BU": 5.6267e-08,
+        "left_foot_floor_gap_BU": 1.19209e-07,
+        "right_foot_floor_gap_BU": 0.0
+      },
+      "leg_targets": {
+        "L": {
+          "hip": [
+            1.129999876022,
+            1.12600004673,
+            0.947500109673
+          ],
+          "knee": [
+            1.129999876022,
+            1.402417182922,
+            0.632079899311
+          ],
+          "ankle": [
+            1.129999876022,
+            1.546000003815,
+            0.140000000596
+          ],
+          "foot_bounds_before_floor_snap": {
+            "min": [
+              1.051999926567,
+              1.546000123024,
+              0.0
+            ],
+            "max": [
+              1.207999825478,
+              1.712037801743,
+              0.261709213257
+            ]
+          },
+          "foot_floor_translation_BU": -0.0,
+          "segment_scales": [
+            0.999999924219,
+            0.999999837677,
+            0.999984952314
+          ]
+        },
+        "R": {
+          "hip": [
+            0.789999902248,
+            1.12600004673,
+            0.947500109673
+          ],
+          "knee": [
+            0.789999902248,
+            1.402417182922,
+            0.632079899311
+          ],
+          "ankle": [
+            0.789999902248,
+            1.546000003815,
+            0.140000000596
+          ],
+          "foot_bounds_before_floor_snap": {
+            "min": [
+              0.711999893188,
+              1.546000003815,
+              0.0
+            ],
+            "max": [
+              0.867999911308,
+              1.712037682533,
+              0.261709213257
+            ]
+          },
+          "foot_floor_translation_BU": -0.0,
+          "segment_scales": [
+            0.999999924219,
+            0.999999837677,
+            0.999984952314
+          ]
+        }
+      },
+      "semantic_joint_continuity": {
+        "standing": {
+          "pass": true,
+          "failed_semantic_joints": [],
+          "joints": {
+            "head|spine": {
+              "triangle_pairs": 129,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|pelvis": {
+              "triangle_pairs": 94,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|upper_arm.L": {
+              "triangle_pairs": 44,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|upper_arm.R": {
+              "triangle_pairs": 46,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "upper_arm.L|lower_arm.L": {
+              "triangle_pairs": 100,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "upper_arm.R|lower_arm.R": {
+              "triangle_pairs": 100,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "lower_arm.L|hand.L": {
+              "triangle_pairs": 102,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "lower_arm.R|hand.R": {
+              "triangle_pairs": 102,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "pelvis|thigh.L": {
+              "triangle_pairs": 42,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "pelvis|thigh.R": {
+              "triangle_pairs": 40,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "thigh.L|shin.L": {
+              "triangle_pairs": 98,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "thigh.R|shin.R": {
+              "triangle_pairs": 99,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "shin.L|foot.L": {
+              "triangle_pairs": 90,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "shin.R|foot.R": {
+              "triangle_pairs": 90,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            }
+          }
+        },
+        "seated_0deg": {
+          "pass": true,
+          "failed_semantic_joints": [],
+          "joints": {
+            "head|spine": {
+              "triangle_pairs": 129,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|pelvis": {
+              "triangle_pairs": 15,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|upper_arm.L": {
+              "triangle_pairs": 44,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|upper_arm.R": {
+              "triangle_pairs": 46,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "upper_arm.L|lower_arm.L": {
+              "triangle_pairs": 100,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "upper_arm.R|lower_arm.R": {
+              "triangle_pairs": 100,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "lower_arm.L|hand.L": {
+              "triangle_pairs": 102,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "lower_arm.R|hand.R": {
+              "triangle_pairs": 102,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "pelvis|thigh.L": {
+              "triangle_pairs": 42,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "pelvis|thigh.R": {
+              "triangle_pairs": 48,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "thigh.L|shin.L": {
+              "triangle_pairs": 24,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "thigh.R|shin.R": {
+              "triangle_pairs": 25,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "shin.L|foot.L": {
+              "triangle_pairs": 32,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "shin.R|foot.R": {
+              "triangle_pairs": 32,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            }
+          }
+        },
+        "seated_exact_rigid_90deg": {
+          "pass": true,
+          "failed_semantic_joints": [],
+          "joints": {
+            "head|spine": {
+              "triangle_pairs": 128,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|pelvis": {
+              "triangle_pairs": 15,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|upper_arm.L": {
+              "triangle_pairs": 44,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "spine|upper_arm.R": {
+              "triangle_pairs": 46,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "upper_arm.L|lower_arm.L": {
+              "triangle_pairs": 100,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "upper_arm.R|lower_arm.R": {
+              "triangle_pairs": 100,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "lower_arm.L|hand.L": {
+              "triangle_pairs": 102,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "lower_arm.R|hand.R": {
+              "triangle_pairs": 102,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "pelvis|thigh.L": {
+              "triangle_pairs": 42,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "pelvis|thigh.R": {
+              "triangle_pairs": 48,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "thigh.L|shin.L": {
+              "triangle_pairs": 24,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "thigh.R|shin.R": {
+              "triangle_pairs": 24,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "shin.L|foot.L": {
+              "triangle_pairs": 32,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            },
+            "shin.R|foot.R": {
+              "triangle_pairs": 32,
+              "minimum_surface_distance_BU": 0.0,
+              "seam_tolerance_BU": 0.002,
+              "overlaps": true,
+              "connected": true
+            }
+          }
+        }
+      },
+      "standing_lower_body_envelope": {
+        "pelvis": {
+          "lateral_width_BU": 0.270399928093,
+          "front_back_depth_BU": 0.163199961185,
+          "vertical_span_BU": 0.249999940395
+        },
+        "thigh.L": {
+          "lateral_width_BU": 0.155609488487,
+          "front_back_depth_BU": 0.127606570721,
+          "vertical_span_BU": 0.567908406258
+        },
+        "thigh.R": {
+          "lateral_width_BU": 0.155609488487,
+          "front_back_depth_BU": 0.127606570721,
+          "vertical_span_BU": 0.567908406258
+        },
+        "shin.L": {
+          "lateral_width_BU": 0.153187990189,
+          "front_back_depth_BU": 0.139096021652,
+          "vertical_span_BU": 0.698858618736
+        },
+        "shin.R": {
+          "lateral_width_BU": 0.153187990189,
+          "front_back_depth_BU": 0.139096021652,
+          "vertical_span_BU": 0.698858618736
+        }
+      },
+      "world_bounds": {
+        "pelvis": {
+          "min": [
+            0.824799954891,
+            1.049400091171,
+            0.832499980927
+          ],
+          "max": [
+            1.09519982338,
+            1.212600111961,
+            1.082499980927
+          ]
+        },
+        "spine": {
+          "min": [
+            0.635999977589,
+            0.741000056267,
+            1.061499834061
+          ],
+          "max": [
+            1.283999562263,
+            1.280999898911,
+            1.529499769211
+          ]
+        },
+        "thigh.L": {
+          "min": [
+            1.052195072174,
+            1.083853363991,
+            0.556936860085
+          ],
+          "max": [
+            1.207804560661,
+            1.470926761627,
+            0.992560267448
+          ]
+        },
+        "thigh.R": {
+          "min": [
+            0.7121950984,
+            1.083853363991,
+            0.556936979294
+          ],
+          "max": [
+            0.867804646492,
+            1.470926761627,
+            0.992560327053
+          ]
+        }
+      },
+      "unit_scale": {
+        "pass": true,
+        "tolerance": 1e-05,
+        "bones": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "neck": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            0.999999940395,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            0.999999940395,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "hands_reach": {
+        "workpoint": [
+          0.959999978542,
+          1.110000014305,
+          1.200000047684
+        ],
+        "margins_BU": {
+          "L": 0.170046949571,
+          "R": 0.170046819424
+        },
+        "candidates": 14773,
+        "pass": true
+      },
+      "exact_rigid_invariance": {
+        "pass": true
+      },
+      "simultaneous_pass": true,
+      "render_0deg": "character-c_p1-G-connected-human_seated-c0-0deg_r04.png",
+      "render_character_only_0deg": "character-c_p1-G-connected-human_seated-character-only-0deg_r04.png",
+      "fresh_vs_serialized_reload": {
+        "vertex_count_equal": true,
+        "topology_equal": true,
+        "vertex_max_error_BU": 0.0,
+        "hash_a": "62B939107B84C511EC3C7E8EE079EFB8213AF69B34EC5F533E155BDF53746B12",
+        "hash_b": "62B939107B84C511EC3C7E8EE079EFB8213AF69B34EC5F533E155BDF53746B12",
+        "within_1e-6_BU": true
+      },
+      "chair_collision_canonical_90deg": {
+        "object_pair_count": 0,
+        "triangle_pair_count": 0,
+        "pair_set": [],
+        "pairs": []
+      },
+      "canonical_90_invariance_pass": true,
+      "render_90deg": "character-c_p1-G-connected-human_seated-c0-90deg_r04.png",
+      "render_character_only_90deg": "character-c_p1-G-connected-human_seated-character-only-90deg_r04.png"
+    }
+  },
+  "bounded_structure_scope": {
+    "revision": "r04",
+    "expanded_once": false,
+    "user_authorized_connected_successor": true,
+    "candidate_exact_inputs": {
+      "G-connected-human": {
+        "id": "G-connected-human",
+        "label": "coherent connected human silhouette",
+        "hip_z_delta": 0.0,
+        "standing_hip_z_BU": 1.07,
+        "standing_hip_y_delta_BU": 0.0,
+        "pelvis_envelope_z_shift_BU": 0.3,
+        "pelvis_envelope_y_shift_BU": -0.01,
+        "foot_forward_BU": 0.42,
+        "chain_total_BU": 0.932,
+        "thigh_ratio": 0.45,
+        "pelvis_xy": [
+          0.52,
+          0.48
+        ],
+        "torso_xyz": [
+          0.9,
+          1.35,
+          0.78
+        ],
+        "torso_z_shift_BU": 0.08,
+        "seated_pelvis_forward_BU": 0.24,
+        "spine_pose_z_BU": 0.218,
+        "hip_pose_forward_BU": 0.0,
+        "hip_pose_down_BU": 0.0,
+        "thigh_cross": 0.42,
+        "shin_cross": 0.55,
+        "thigh_lateral_profile": [
+          [
+            0.0,
+            1.3
+          ],
+          [
+            0.35,
+            1.36
+          ],
+          [
+            0.8,
+            1.28
+          ],
+          [
+            1.0,
+            1.18
+          ]
+        ],
+        "shin_lateral_profile": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.35,
+            1.16
+          ],
+          [
+            0.75,
+            1.02
+          ],
+          [
+            1.0,
+            0.88
+          ]
+        ],
+        "leg_joint_head_overlap_BU": 0.002,
+        "leg_joint_tail_overlap_BU": 0.05,
+        "seated_thigh_knee_inset_BU": 0.02,
+        "seated_shin_knee_inset_BU": 0.08,
+        "foot_xyz": [
+          0.65,
+          0.7,
+          0.65
+        ],
+        "design_intent": {
+          "standing_rest": "straight connected leg chain instead of crouched elongated legs",
+          "body": "preserve broad rounded adult C silhouette and overlap every visible joint",
+          "seated": "pelvis-seat, back-backrest, bilateral foot-floor, and bilateral work reach"
+        }
+      }
+    },
+    "scope_note": "isolated user-requested connected-human r04 successor; no automatic promotion"
+  },
+  "canonical_furniture_contract": {
+    "tolerance_BU": 1e-06,
+    "all_objects_pass": true,
+    "objects": {
+      "Chair_Armrest_Left_Pad": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Armrest_Left_Post": {
+        "max_vertex_error_BU": 2.38419e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Armrest_Right_Pad": {
+        "max_vertex_error_BU": 1.68587e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Armrest_Right_Post": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Backrest_OuterShell": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Backrest_SteelBlueInset": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_BaseHub": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_1_Fork": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_1_Wheel": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_2_Fork": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_2_Wheel": {
+        "max_vertex_error_BU": 1.68587e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_3_Fork": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_3_Wheel": {
+        "max_vertex_error_BU": 1.19209e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_4_Fork": {
+        "max_vertex_error_BU": 2.38419e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_4_Wheel": {
+        "max_vertex_error_BU": 2.45756e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_5_Fork": {
+        "max_vertex_error_BU": 1.78814e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Caster_5_Wheel": {
+        "max_vertex_error_BU": 1.88486e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_CenterColumn": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Seat_OuterShell": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Seat_SteelBlueInset": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_1": {
+        "max_vertex_error_BU": 8.4294e-08,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_2": {
+        "max_vertex_error_BU": 1.68587e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_3": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_4": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      },
+      "Chair_Spoke_5": {
+        "max_vertex_error_BU": 1.3328e-07,
+        "topology_equal": true,
+        "pass": true
+      }
+    }
+  },
+  "approval_impact": {
+    "P1_character_structure_direction": "reapproval-required-if-selected",
+    "4B_furniture_mesh_direction": "preserved",
+    "4C_historical_contact": "preserved-history",
+    "C0_2x2_exact_placement": "preserved",
+    "contact_pose_rule": "preserved",
+    "no_stretch_unit_scale_rule": "preserved",
+    "R2_material_look": "preserved-not-revalidated",
+    "catalog_runtime": "unchanged-not-applied"
+  },
+  "recommendation": {
+    "candidate": "G-connected-human",
+    "reason": "first passing candidate in ascending expanded-change order"
+  },
+  "source_hashes": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\character-pilot\\character-c_structure-pilot_r01.blend": {
+      "before": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "after": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend": {
+      "before": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "after": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_90deg-greybox_r01.blend": {
+      "before": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "after": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-character-contact-pose-combined_r05.json": {
+      "before": "F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437",
+      "after": "F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.json": {
+      "before": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+      "after": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+      "unchanged": true
+    }
+  },
+  "all_sources_unchanged": true,
+  "all_candidates_technical_pass": true,
+  "passing_candidate_ids": [
+    "G-connected-human"
+  ],
+  "has_passing_candidate": true,
+  "approval_gate": "user visual selection required; no P1/P2/catalog/runtime promotion performed",
+  "determinism": {
+    "numeric_signature_sha256": "2B46100FC7C4B973287A98EF7C56A4E56FB44E2BD8C39E7F7068DFF37C30B4BC",
+    "repeat_method": "rerun and compare numeric signature; PNG/blend hashes are provenance, not byte-determinism claims"
+  }
+}

@@ -1,0 +1,134 @@
+schema_version: 1
+approval_id: facility-readiness-c4p1-r01-recommended-set-scoped-visual-approval
+calibration_id: C4-P1
+candidate_id: F1-D1-N1-E1-CAP1-recommended-set
+
+decision:
+  status: approved
+  kind: detached-scoped-visual-approval
+  user_response: "C4-P1 추천안 승인"
+  decision_date: "2026-08-15"
+  production_asset_approval: false
+
+approved_scope:
+  - nonproduction-F1-low-front-cutaway-visual-candidate
+  - front-visible-height-0.46-BU-visual-candidate
+  - O090-O270-far-interior-front-segmented-order-visual-candidate
+  - K2-post-front-joint-assignment-visual-candidate
+  - D1-door-0.72x1.42-BU-clear-opening-visual-candidate
+  - N1-window-0.62-BU-clear-width-and-0.62-1.42-BU-sill-head-visual-candidate
+  - E1-external-corner-visual-candidate
+  - CAP1-wall-end-cap-visual-candidate
+  - neutral-greybox-to-common-R2-scoped-look-comparison-readability
+
+candidate_contract:
+  projection: orthographic-isometric-2to1
+  runtime_tile_pixels_1x: [64, 32]
+  locked_regression_inputs:
+    floor: C4-A-B
+    straight_wall:
+      id: C4-B-W1
+      height_bu: 1.62
+      thickness_bu: 0.18
+    inner_corner: C4-C-K2
+    representative_visual_reference: C4-S1-L1
+  cutaway:
+    candidate: F1
+    front_visible_height_bu: 0.46
+    far_visible_height_bu: 1.62
+    O090_O270_order: [far-segment, interior, front-segment]
+    K2_post_candidate_assignment: front-joint
+    segmented_runtime_implemented: false
+  door_D1:
+    clear_opening_bu: [0.72, 1.42]
+    status: nonproduction-visual-candidate
+  window_N1:
+    clear_width_bu: 0.62
+    sill_height_bu: 0.62
+    head_height_bu: 1.42
+    status: nonproduction-visual-candidate
+  connection_candidates:
+    - E1-external-corner
+    - CAP1-wall-end-cap
+  T_junction_created: false
+  cross_junction_created: false
+
+runtime_and_render_boundaries:
+  floor_pass: base-surface-separate
+  body_pass: common-occludable-world-depth
+  world_depth_formula: "P + (A - O)"
+  tie_break: [worldDepthAnchorY, worldDepthAnchorX, stableInstanceId]
+  engine_shadow: separate-not-rendered
+  baked_contact_shadow: false
+  composite_is_runtime_sprite: false
+  runtime_registered: false
+  catalog_registered: false
+
+technical_validation:
+  status: pass
+  automated_checks: {passed: 138, failed: 0, total: 138}
+  spec_tests: {passed: 10, failed: 0, total: 10}
+  saved_scene_tests: {passed: 9, failed: 0, total: 9}
+  deterministic_rebuild:
+    compared_artifacts: 25
+    byte_mismatches: 0
+    blend_container_boundary: semantic-scene-manifest-byte-identical
+  provenance_before_detached_record:
+    recorded_files: 42
+    mismatch_count: 0
+
+immutable_authority_sha256:
+  C4-A-B: 244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10
+  C4-B-W1: 757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726
+  C4-C-K2: 1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9
+  C4-S1-L1: AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F
+
+evidence:
+  blender:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01.blend
+    sha256: BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D
+  scene_manifest:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01.scene-manifest.json
+    sha256: 13D028993C0908358CEF24A79AE52A9D89A04898C1A74D82E45BA5B862FAE9AC
+  metadata:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01.metadata.json
+    sha256: 669F94864D5FCB73DF434065D5D359BD2653E1B44B33FE7930A2B59AAA518DA4
+  validation_before_detached_record:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01.validation.json
+    sha256: 51CDF444FC8FEBBF8DE659826B6E84CB5D56FE4CD5E45FDB8405D2D2E235B769
+  determinism:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01.determinism.json
+    sha256: 33D4029CD1026FDCB5461A85CA672B4F7C5BBF7F46AF56FF812D00772FF7883C
+  single_visual_gate:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01_single-visual-gate.png
+    sha256: F112FE213F6288EB1F4DB3490463D3F72A7F14395787256512EE2F3D8FA9ECB9
+  actual_1x_gate:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01_actual-1x-comparison.png
+    sha256: 23702A3F4D72C577B1AF9AC49637C3856CFA13CA76EA0FA50CB06BBD00E1EAB3
+  execution_brief:
+    path: assets/work/prompts/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01_execution-brief.md
+    sha256: 8B9E5CCF3FFA19BAD7B3A59C996967BAE36B2AD2A50BCC2706ECEE34C92771D4
+  closed_approval_draft:
+    path: assets/work/prompts/facilities/c4-starter-office-anchors/c4-p1-production-readiness-gate/facility-readiness_c4p1-r01_visual-approval-draft.md
+    sha256: 7386468E6C786AB07440BFDC20CA1F694A42B569ED7CAD1BAFFE1DD5E07B03B4
+
+not_approved:
+  - production-material-assignment
+  - common-R2-final-anchor-or-material-authority
+  - runtime-package-or-catalog-registration
+  - Phaser-integration
+  - segmented-runtime-renderer-implementation
+  - engine-shadow-implementation
+  - full-office-production-or-layout
+  - T-junction
+  - cross-junction
+  - additional-door-window-connection-or-cutaway-variants
+  - changes-to-C4-A-B-C4-B-W1-C4-C-K2-or-C4-S1-L1
+
+disposition:
+  recommended_set: scoped-visual-approved-nonproduction-candidate
+  Blender_render_geometry: unchanged
+  production_asset: false
+  runtime_registration: false
+  catalog_registration: false
+  next_gate: explicit-user-scope-required-no-automatic-expansion

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "legacyDocsRoot": "C:/Workspace/LLM_Corpora_Docs",
+  "relocations": [
+    {
+      "path": "tools/visual-production/build_visual_production_r01.py",
+      "historicalSha256": ["66C8690E14B5DCB43F0DBE8E64787725B6D962F704432A80C899BFCF8BC05A42"],
+      "currentSha256": "D5ED130E681E498620C392EA1E8B54529356462E5D467254B466C91F0F6E9AA8",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r01.py",
+      "historicalSha256": [
+        "0C91E54124D64FBEB99C147E5C5CFDB49DA5DB5430DF2ECAD1DE01D1382109DC",
+        "03E74C4E23B17E67852FC74C810B24A83E8558DD9350C6FF06D7DC95AF9CF037"
+      ],
+      "currentSha256": "C464506626AAE9F0DB6C899F6445E2EDFD7049F5FB31BD7070359129F3D355D3",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r02.py",
+      "historicalSha256": ["3EC9331B73CD6B75567420EA9D0ABB748CF3E46D2B3D204C2FD496569A03A78E"],
+      "currentSha256": "3D1A071A11FA2EDECD69018BD8FF1D5C7EE48DAB523E957714E6F989701D3785",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r03.py",
+      "historicalSha256": ["1B3E1A3E449C9CC0B59565FC6D9B1EBBB4B54B5D5EB9D39B34353701ACF80653"],
+      "currentSha256": "B52845A941B8BEFEF56E80BB8E588374116DD89BB75B9AF37CFF92F224AE4E8D",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r04.py",
+      "historicalSha256": ["887080A576798499F2D6E281F8AE2C6818BA0852166509A292CE261A49F28984"],
+      "currentSha256": "A686B56A906EC0E770C736E14B6E930A9036827C2EAD5A58EEA0E54D92021848",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r05.py",
+      "historicalSha256": ["98152223807D54988F98C7F20DC15E9EE9DEE0AFFBD310A283B949B4B120E3CA"],
+      "currentSha256": "78D12F32A344F2999E358CF681391A90BF78BCD924353934928BDC6B2FF3821F",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r06.py",
+      "historicalSha256": ["E3D55481AC59589F8973B2292E3653DC187AD3EBA8378AD29C2D38D807C1A99D"],
+      "currentSha256": "259F310108A460139CC68FAD926A20475B3B2E3C6AA890BA536420C55CF3C340",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r07.py",
+      "historicalSha256": ["75E954AF44811C44A0D0DBA1F69EEDF471985FFB5E213D42C07BCF1C5588CDA6"],
+      "currentSha256": "056EBA65ABEFBC4A8D3E00CBB161B566994E217BF84FC2143FD7FBD088FFE535",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r08.py",
+      "historicalSha256": ["715098B656F71A03A29BA0E0F3599FEA659A353FB6A84FC0ACAA0AA36F6DEA0F"],
+      "currentSha256": "9B47448A3A6221B248587C80BBEDAD7166B257AEF22FC939FAA9E42C61F2FBB3",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r09.py",
+      "historicalSha256": ["5F52EBB069FA1538C5747B2CD6FE69B3F5B6D00484441B42453DF6313EFFF4CA"],
+      "currentSha256": "64B78FC6D6CC85786EE55C0B7B67A5346F7127B6C6DB8BF37499E2A1ED3BDEA5",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/facility-tile-atlas/build_facility_tile_atlas_r10.py",
+      "historicalSha256": ["6DCA3ECB56500E1D64078A8535CA5EDCC323E702D232C62A9A903009F7EA5B37"],
+      "currentSha256": "20560CEEC464F323B3426D0A34E62D2FED9B593BBB4C5F2D79A6088BE1E7D1C0",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/personal-pc-desk/build_personal_pc_desk_r01.py",
+      "historicalSha256": ["4CE5EAD3CD6ACD6A860A34DE14C24043538663E3E3D51D4FB2062CC78659CB91"],
+      "currentSha256": "7F986CB6862A40B9285B9B66C483DEBFD1B7E8CBB3D2E53ADA82812F80B43D54",
+      "reason": "repository-consolidation"
+    },
+    {
+      "path": "tools/personal-pc-desk/build_personal_pc_desk_r02.py",
+      "historicalSha256": ["9564CED7FAB5D02685DE63ADA8DE03A497211BE5ECEE5363FC770458A24E4093"],
+      "currentSha256": "FC7A2BA983FEDB372DA334CC571BCA98F91EEFCFDF27B092D0FB81284B04E9DF",
+      "reason": "repository-consolidation"
+    }
+  ]
+}

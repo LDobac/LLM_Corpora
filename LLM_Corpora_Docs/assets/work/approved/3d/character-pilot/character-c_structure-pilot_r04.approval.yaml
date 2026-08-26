@@ -1,0 +1,123 @@
+schema_version: 1
+asset_id: pilot/character-c-3d-structure
+review_gate: character-P1-structure-reopen
+approved_revision: r04
+status: approved
+approval_date: 2026-08-17
+selected_candidate: G-connected-human
+user_approval_quote: "G 후보 허용합니다"
+
+current_pointer:
+  source: ../../../drafts/3d/character-p1-reopen/character-c_p1-G-connected-human_draft-unapproved_r04.blend
+  metadata: ../../../drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r04.metadata.json
+  validation: ../../../drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r04.json
+  comparison_sheet: ../../../drafts/3d/character-p1-reopen/character-c_p1-G-connected-human-visual-review_r04.png
+  source_filename_disposition: immutable-preapproval-provenance-name-retained
+  source_bytes_renamed_or_modified: false
+
+canonical_signatures:
+  mesh: 50D041E0F3988FBEFB119ED4B5C621A4ACC5608EFA4CDEC7C298A0C44FCAF92F
+  rig_rest: E5F4674697DA16EA2418C5501DAA8A8E0AA3AB9C7E646C7F5EE20023AF49368F
+  pose: 84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D
+  compatibility_rule: exact-match-required-fail-closed
+
+approved_scope:
+  - G-connected-human-as-current-P1-structure
+  - one-canonical-character-mesh
+  - one-canonical-character-rig
+  - visibly-connected-human-body-envelope
+  - standing-neutral-structure
+  - fixed-orthographic-isometric-2to1-camera-and-light
+  - standing-crown-to-ground-80px-at-1x
+  - front-facing-grid-minus-y-root-0deg
+  - right-facing-grid-plus-x-root-90deg
+  - back-facing-grid-plus-y-root-180deg
+  - left-facing-grid-minus-x-root-270deg
+  - four-directions-derived-by-root-rotation-only
+
+supporting_technical_evidence:
+  pose_grid_count: 589
+  unwanted_chair_collision_pairs:
+    0deg: 0
+    90deg: 0
+  semantic_joint_overlap: pass
+  unit_bone_scale: pass
+  strict_C0_contact_feasibility: pass-evidence-only-not-work-or-runtime-approval
+  independent_numeric_runs: 2
+  numeric_signature_sha256: 2B46100FC7C4B973287A98EF7C56A4E56FB44E2BD8C39E7F7068DFF37C30B4BC
+
+immutable_evidence:
+  P1_r01_approval:
+    path: ./character-c_structure-pilot_r01.approval.yaml
+    sha256: CB0B1AE62904C3083CECA5A6CED7D9F5F53FC71E1B7E3F2E338BC5F46A959E1B
+  P1_r01_blend:
+    path: ../../../drafts/3d/character-pilot/character-c_structure-pilot_r01.blend
+    sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0
+  rejected_r03_decision:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-expanded-exploration-decision_r03.json
+    sha256: 5683A1F11DFCADFEEAE8E187FDAD06168FDF6C7DF538D54F058CD942F98373D9
+  rejected_r03_validation:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r03.json
+    sha256: E006E19284C11C2407E70BEBD9326CA1716B2210A9B5B30656873FAED5A3EC1B
+  r04_execution_decision:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-connected-exploration-decision_r04.json
+    sha256: 169441A094195E157AE90D6D5D9FE5F21993D68EC2CCBB24B68558291D9CEA30
+  r04_validation:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r04.json
+    sha256: 7D96C309D958E8383672F38574B88E585AE4C99D05728396F1163613126025B1
+  r04_validation_metadata:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-pareto-validation_r04.metadata.json
+    sha256: 04808EE4C9B3DED8C896431698BD2F5A69F4646F79B9253DB6C5AB3D1F64FAB6
+  r04_determinism:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-connected-determinism_r04.json
+    sha256: B10DAF0C097DC171A667572D9B74062ACA93135EEFAA362A671E8FE913EBFD55
+  r04_visual_review_record:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-G-connected-human-visual-review_r04.json
+    sha256: 403F9131E874E6334EFF5BBF4C5A3A1BF10399A261C5CD2A67DE14213A5BEF97
+  r04_visual_review_sheet:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-G-connected-human-visual-review_r04.png
+    sha256: A4A227261EA85FAA531DB7192DE623B70F2293E9D886AADA8277C800DEBE59D9
+  r04_blend:
+    path: ../../../drafts/3d/character-p1-reopen/character-c_p1-G-connected-human_draft-unapproved_r04.blend
+    sha256: 89CC81C77C5CFD558011503514C833B45619B87A9841BA38E00573431569047D
+
+additive_supersession:
+  stable_asset_id_changed: false
+  prior_current:
+    revision: r01
+    status: approved-history-superseded-as-current-by-r04
+    record: ./character-c_structure-pilot_r01.approval.yaml
+    preservation: immutable-historical-evidence
+  rejected_exploration:
+    revision: r03
+    status: rejected-preserved-not-promoted
+    preservation: immutable-historical-evidence
+  current:
+    revision: r04
+    status: active
+
+authority_boundaries:
+  bridge_bay_assigned_researcher:
+    record: ../integrated-research-workstation-tf/research-seat_bridge-bay-r02.authority-supersession.yaml
+    sha256: 86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B
+    current_workstation_interaction_rig: bridge-bay-r02-canonical-rig
+    status: unaffected
+    replacement_by_this_approval: false
+
+not_approved:
+  - formal-C-face-identity
+  - formal-C-clothing-identity
+  - production-character-materials
+  - production-work-pose
+  - sit-idle
+  - work
+  - idle
+  - walk
+  - personal-PC-desk-attachment
+  - personal-PC-desk-runtime-package
+  - bridge-bay-assigned-researcher-authority-replacement
+  - final-runtime-canvas
+  - runtime-registration
+
+approval_boundary: P1-G-connected-human-structure-current-pointer-only
+immutability: any-approved-source-or-evidence-byte-change-requires-a-new-revision-and-record

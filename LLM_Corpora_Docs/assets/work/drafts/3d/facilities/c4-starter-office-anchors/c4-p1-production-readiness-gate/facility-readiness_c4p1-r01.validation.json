@@ -1,0 +1,1437 @@
+{
+    "schema_version":  1,
+    "revision":  "facility-readiness_c4p1-r01",
+    "status":  "pass",
+    "summary":  {
+                    "passed":  138,
+                    "failed":  0,
+                    "total":  138
+                },
+    "test_suites":  {
+                        "spec":  {
+                                     "total":  10,
+                                     "exit_code":  0,
+                                     "failed":  0,
+                                     "passed":  10
+                                 },
+                        "saved_scene":  {
+                                            "total":  9,
+                                            "exit_code":  0,
+                                            "failed":  0,
+                                            "passed":  9
+                                        }
+                    },
+    "authority_hashes":  {
+                             "C4-A-B":  {
+                                            "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml",
+                                            "expected":  "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+                                            "actual":  "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+                                            "unchanged":  true
+                                        },
+                             "C4-B-W1":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml",
+                                             "expected":  "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+                                             "actual":  "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+                                             "unchanged":  true
+                                         },
+                             "C4-C-K2":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_K2.scoped-visual-approval.yaml",
+                                             "expected":  "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+                                             "actual":  "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+                                             "unchanged":  true
+                                         },
+                             "C4-S1-L1":  {
+                                              "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.scoped-visual-approval.yaml",
+                                              "expected":  "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F",
+                                              "actual":  "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F",
+                                              "unchanged":  true
+                                          },
+                             "common-R2":  {
+                                               "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+                                               "expected":  "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+                                               "actual":  "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+                                               "unchanged":  true
+                                           }
+                         },
+    "image_reports":  {
+                          "cutaway-o000-f0-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  22409,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8"
+                                                 },
+                          "cutaway-o000-f0-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  22576,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D"
+                                                 },
+                          "cutaway-o000-f1-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  22409,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8"
+                                                 },
+                          "cutaway-o000-f1-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  22576,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D"
+                                                 },
+                          "cutaway-o090-f0-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  16473,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "000616A7CB6EDFAB629A5BB3EC078B0E9DC56B5E5484D24550CF463A1AACF413"
+                                                 },
+                          "cutaway-o090-f0-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  16640,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "7FC953AFC6489EDDF3F5DBA97E3751FEC252215F66409F70EDE6B7E18BA30914"
+                                                 },
+                          "cutaway-o090-f1-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  16290,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "63298416846D657B9B2FC32FDF1F3C24017C98DEF6DD308D3D79926F91146A63"
+                                                 },
+                          "cutaway-o090-f1-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  16456,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "84B3FD9441AE7CCFE88F8DBE3719D55C9E288DB509F8FBFD15BF111B5D81EF60"
+                                                 },
+                          "cutaway-o180-f0-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  14441,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "9E66EC171D8B240E9CA9CF7CE16F80C98E33615452A77F9E23D5A09C28A6478B"
+                                                 },
+                          "cutaway-o180-f0-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  14608,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "6A6DA4A0B224E33050E2670802C7EDBEB0B4B21BFF509B0B9FEDD0D70CF81447"
+                                                 },
+                          "cutaway-o180-f1-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  10229,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "998C1A82A37D8A051DC67CFD63065E4755FCB40952C92C9235A8E409AC1629C7"
+                                                 },
+                          "cutaway-o180-f1-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  10356,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "95C2D7E28E0E1EDF3646151CCBB76EA252BFC627617A5CA19C00C5114F3F9412"
+                                                 },
+                          "cutaway-o270-f0-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  16473,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "CAF4BE76BAC35E370792FACFFD3B1D250F470C13EDCECE9E712C9B344B574A15"
+                                                 },
+                          "cutaway-o270-f0-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  16640,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "7AD665E157D3E79A7EDA8B868C0F2CD5F44C849B420B5AE8588B2506553043B2"
+                                                 },
+                          "cutaway-o270-f1-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  16290,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "9DB2AAFA08E8D6A05507F24F31129771FDEE15B7820694C3B6EAE6E166875350"
+                                                 },
+                          "cutaway-o270-f1-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  16456,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "7E8B15363C5672A0CE17AE8B4B181FB46136F8E255870CA30E7A5A6E3C852DA6"
+                                                 },
+                          "modules-greybox-4x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_4x.png",
+                                                     "dimensions":  [
+                                                                        1024,
+                                                                        768
+                                                                    ],
+                                                     "opaque_samples":  11314,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "04F0D64A82224FEBB2A13FC48D4C1F31D77DD1A7923FB881975C45F73ABD199F"
+                                                 },
+                          "modules-greybox-1x":  {
+                                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_1x.png",
+                                                     "dimensions":  [
+                                                                        256,
+                                                                        192
+                                                                    ],
+                                                     "opaque_samples":  11622,
+                                                     "transparent_corners":  [
+                                                                                 0,
+                                                                                 0,
+                                                                                 0,
+                                                                                 0
+                                                                             ],
+                                                     "touches_edge":  false,
+                                                     "sha256":  "B9C8E9F89DB99FDD6AA5293F49D58AA8A7C2B21DDFDAA262CD1A3521688ED7EA"
+                                                 },
+                          "modules-r2-4x":  {
+                                                "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_4x.png",
+                                                "dimensions":  [
+                                                                   1024,
+                                                                   768
+                                                               ],
+                                                "opaque_samples":  11314,
+                                                "transparent_corners":  [
+                                                                            0,
+                                                                            0,
+                                                                            0,
+                                                                            0
+                                                                        ],
+                                                "touches_edge":  false,
+                                                "sha256":  "CA841437076AE20C5134D0EE2DD97C01BB6032D007EF4E140B1D8019CBF9843E"
+                                            },
+                          "modules-r2-1x":  {
+                                                "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_1x.png",
+                                                "dimensions":  [
+                                                                   256,
+                                                                   192
+                                                               ],
+                                                "opaque_samples":  11622,
+                                                "transparent_corners":  [
+                                                                            0,
+                                                                            0,
+                                                                            0,
+                                                                            0
+                                                                        ],
+                                                "touches_edge":  false,
+                                                "sha256":  "B06FA21C24C82546F743EF1305FF7BD0BD152E27E4833D9FEBC5AB482D673B4D"
+                                            }
+                      },
+    "checks":  [
+                   {
+                       "id":  "spec-tests-10-of-10",
+                       "passed":  true,
+                       "actual":  0
+                   },
+                   {
+                       "id":  "saved-scene-tests-9-of-9",
+                       "passed":  true,
+                       "actual":  0
+                   },
+                   {
+                       "id":  "authority-C4-A-B-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml"
+                   },
+                   {
+                       "id":  "authority-C4-A-B-hash-unchanged",
+                       "passed":  true,
+                       "actual":  "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10"
+                   },
+                   {
+                       "id":  "authority-C4-B-W1-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml"
+                   },
+                   {
+                       "id":  "authority-C4-B-W1-hash-unchanged",
+                       "passed":  true,
+                       "actual":  "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726"
+                   },
+                   {
+                       "id":  "authority-C4-C-K2-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_K2.scoped-visual-approval.yaml"
+                   },
+                   {
+                       "id":  "authority-C4-C-K2-hash-unchanged",
+                       "passed":  true,
+                       "actual":  "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9"
+                   },
+                   {
+                       "id":  "authority-C4-S1-L1-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.scoped-visual-approval.yaml"
+                   },
+                   {
+                       "id":  "authority-C4-S1-L1-hash-unchanged",
+                       "passed":  true,
+                       "actual":  "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F"
+                   },
+                   {
+                       "id":  "authority-common-R2-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml"
+                   },
+                   {
+                       "id":  "authority-common-R2-hash-unchanged",
+                       "passed":  true,
+                       "actual":  "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+                   },
+                   {
+                       "id":  "metadata-status-pending",
+                       "passed":  true,
+                       "actual":  "technical-candidate-visual-gate-pending-not-approved"
+                   },
+                   {
+                       "id":  "tile-64x32",
+                       "passed":  true,
+                       "actual":  [
+                                      64,
+                                      32
+                                  ]
+                   },
+                   {
+                       "id":  "W1-height-locked",
+                       "passed":  true,
+                       "actual":  1.62
+                   },
+                   {
+                       "id":  "W1-thickness-locked",
+                       "passed":  true,
+                       "actual":  0.18
+                   },
+                   {
+                       "id":  "K2-post-locked",
+                       "passed":  true,
+                       "actual":  0.22
+                   },
+                   {
+                       "id":  "F1-recommended",
+                       "passed":  true,
+                       "actual":  true
+                   },
+                   {
+                       "id":  "F1-front-height-candidate",
+                       "passed":  true,
+                       "actual":  0.46
+                   },
+                   {
+                       "id":  "four-orientation-records",
+                       "passed":  true,
+                       "actual":  [
+                                      "O000",
+                                      "O090",
+                                      "O180",
+                                      "O270"
+                                  ]
+                   },
+                   {
+                       "id":  "D1-only-door-candidate",
+                       "passed":  true,
+                       "actual":  {
+                                      "kind":  "door",
+                                      "label":  "single centered technical door",
+                                      "boundary_length_bu":  1.0,
+                                      "wall_thickness_bu":  0.18,
+                                      "wall_height_bu":  1.62,
+                                      "clear_opening_width_bu":  0.72,
+                                      "clear_opening_height_bu":  1.42,
+                                      "frame_face_width_bu":  0.06,
+                                      "leaf_thickness_bu":  0.055,
+                                      "state":  "closed-static-greybox-and-R2-look-candidate",
+                                      "production_decision":  false
+                                  }
+                   },
+                   {
+                       "id":  "N1-only-window-candidate",
+                       "passed":  true,
+                       "actual":  {
+                                      "kind":  "window",
+                                      "label":  "single centered frosted window",
+                                      "boundary_length_bu":  1.0,
+                                      "wall_thickness_bu":  0.18,
+                                      "wall_height_bu":  1.62,
+                                      "clear_opening_width_bu":  0.62,
+                                      "sill_height_bu":  0.62,
+                                      "head_height_bu":  1.42,
+                                      "frame_face_width_bu":  0.05,
+                                      "glass_thickness_bu":  0.025,
+                                      "state":  "fixed-frosted-greybox-and-R2-look-candidate",
+                                      "production_decision":  false
+                                  }
+                   },
+                   {
+                       "id":  "E1-external-corner",
+                       "passed":  true,
+                       "actual":  {
+                                      "kind":  "external-corner",
+                                      "wall_height_bu":  1.62,
+                                      "wall_thickness_bu":  0.18,
+                                      "post_size_bu":  0.22,
+                                      "relationship":  "K2-compatible two-arm plus square-post rhythm"
+                                  }
+                   },
+                   {
+                       "id":  "CAP1-wall-end-cap",
+                       "passed":  true,
+                       "actual":  {
+                                      "kind":  "wall-end-cap",
+                                      "wall_height_bu":  1.62,
+                                      "wall_thickness_bu":  0.18,
+                                      "cap_length_bu":  0.22,
+                                      "relationship":  "W1-compatible terminal post/cap; candidate dimensions not approved production values"
+                                  }
+                   },
+                   {
+                       "id":  "T-not-created",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cross-not-created",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "runtime-not-registered",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "production-not-approved",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "engine-shadow-separate",
+                       "passed":  true,
+                       "actual":  "separate-not-rendered"
+                   },
+                   {
+                       "id":  "segmented-runtime-not-implemented",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "scene-manifest-has-10-scenes",
+                       "passed":  true,
+                       "actual":  [
+                                      "C4P1_CUTAWAY_O000_F0",
+                                      "C4P1_CUTAWAY_O000_F1",
+                                      "C4P1_CUTAWAY_O090_F0",
+                                      "C4P1_CUTAWAY_O090_F1",
+                                      "C4P1_CUTAWAY_O180_F0",
+                                      "C4P1_CUTAWAY_O180_F1",
+                                      "C4P1_CUTAWAY_O270_F0",
+                                      "C4P1_CUTAWAY_O270_F1",
+                                      "C4P1_MODULES_GREYBOX",
+                                      "C4P1_MODULES_R2"
+                                  ]
+                   },
+                   {
+                       "id":  "deterministic-rebuild-pass",
+                       "passed":  true,
+                       "actual":  {
+                                      "schema_version":  1,
+                                      "revision":  "facility-readiness_c4p1-r01",
+                                      "status":  "pass",
+                                      "summary":  {
+                                                      "compared":  25,
+                                                      "mismatches":  0
+                                                  },
+                                      "blend_container_boundary":  "semantic-scene-manifest-byte-identical",
+                                      "note":  ".blend ZIP/container bytes may vary by Blender save session; the scene manifest fixes semantic object matrices, dimensions, mesh digests, materials and camera.",
+                                      "comparisons":  {
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8",
+                                                                                                                                                                                                                                                        "after":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D",
+                                                                                                                                                                                                                                                        "after":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8",
+                                                                                                                                                                                                                                                        "after":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D",
+                                                                                                                                                                                                                                                        "after":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "000616A7CB6EDFAB629A5BB3EC078B0E9DC56B5E5484D24550CF463A1AACF413",
+                                                                                                                                                                                                                                                        "after":  "000616A7CB6EDFAB629A5BB3EC078B0E9DC56B5E5484D24550CF463A1AACF413",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "7FC953AFC6489EDDF3F5DBA97E3751FEC252215F66409F70EDE6B7E18BA30914",
+                                                                                                                                                                                                                                                        "after":  "7FC953AFC6489EDDF3F5DBA97E3751FEC252215F66409F70EDE6B7E18BA30914",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "63298416846D657B9B2FC32FDF1F3C24017C98DEF6DD308D3D79926F91146A63",
+                                                                                                                                                                                                                                                        "after":  "63298416846D657B9B2FC32FDF1F3C24017C98DEF6DD308D3D79926F91146A63",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "84B3FD9441AE7CCFE88F8DBE3719D55C9E288DB509F8FBFD15BF111B5D81EF60",
+                                                                                                                                                                                                                                                        "after":  "84B3FD9441AE7CCFE88F8DBE3719D55C9E288DB509F8FBFD15BF111B5D81EF60",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "9E66EC171D8B240E9CA9CF7CE16F80C98E33615452A77F9E23D5A09C28A6478B",
+                                                                                                                                                                                                                                                        "after":  "9E66EC171D8B240E9CA9CF7CE16F80C98E33615452A77F9E23D5A09C28A6478B",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "6A6DA4A0B224E33050E2670802C7EDBEB0B4B21BFF509B0B9FEDD0D70CF81447",
+                                                                                                                                                                                                                                                        "after":  "6A6DA4A0B224E33050E2670802C7EDBEB0B4B21BFF509B0B9FEDD0D70CF81447",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "998C1A82A37D8A051DC67CFD63065E4755FCB40952C92C9235A8E409AC1629C7",
+                                                                                                                                                                                                                                                        "after":  "998C1A82A37D8A051DC67CFD63065E4755FCB40952C92C9235A8E409AC1629C7",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "95C2D7E28E0E1EDF3646151CCBB76EA252BFC627617A5CA19C00C5114F3F9412",
+                                                                                                                                                                                                                                                        "after":  "95C2D7E28E0E1EDF3646151CCBB76EA252BFC627617A5CA19C00C5114F3F9412",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "CAF4BE76BAC35E370792FACFFD3B1D250F470C13EDCECE9E712C9B344B574A15",
+                                                                                                                                                                                                                                                        "after":  "CAF4BE76BAC35E370792FACFFD3B1D250F470C13EDCECE9E712C9B344B574A15",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "7AD665E157D3E79A7EDA8B868C0F2CD5F44C849B420B5AE8588B2506553043B2",
+                                                                                                                                                                                                                                                        "after":  "7AD665E157D3E79A7EDA8B868C0F2CD5F44C849B420B5AE8588B2506553043B2",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "9DB2AAFA08E8D6A05507F24F31129771FDEE15B7820694C3B6EAE6E166875350",
+                                                                                                                                                                                                                                                        "after":  "9DB2AAFA08E8D6A05507F24F31129771FDEE15B7820694C3B6EAE6E166875350",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "7E8B15363C5672A0CE17AE8B4B181FB46136F8E255870CA30E7A5A6E3C852DA6",
+                                                                                                                                                                                                                                                        "after":  "7E8B15363C5672A0CE17AE8B4B181FB46136F8E255870CA30E7A5A6E3C852DA6",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_4x.png":  {
+                                                                                                                                                                                                                                                        "before":  "04F0D64A82224FEBB2A13FC48D4C1F31D77DD1A7923FB881975C45F73ABD199F",
+                                                                                                                                                                                                                                                        "after":  "04F0D64A82224FEBB2A13FC48D4C1F31D77DD1A7923FB881975C45F73ABD199F",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_1x.png":  {
+                                                                                                                                                                                                                                                        "before":  "B9C8E9F89DB99FDD6AA5293F49D58AA8A7C2B21DDFDAA262CD1A3521688ED7EA",
+                                                                                                                                                                                                                                                        "after":  "B9C8E9F89DB99FDD6AA5293F49D58AA8A7C2B21DDFDAA262CD1A3521688ED7EA",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_4x.png":  {
+                                                                                                                                                                                                                                                   "before":  "CA841437076AE20C5134D0EE2DD97C01BB6032D007EF4E140B1D8019CBF9843E",
+                                                                                                                                                                                                                                                   "after":  "CA841437076AE20C5134D0EE2DD97C01BB6032D007EF4E140B1D8019CBF9843E",
+                                                                                                                                                                                                                                                   "byte_identical":  true
+                                                                                                                                                                                                                                               },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_1x.png":  {
+                                                                                                                                                                                                                                                   "before":  "B06FA21C24C82546F743EF1305FF7BD0BD152E27E4833D9FEBC5AB482D673B4D",
+                                                                                                                                                                                                                                                   "after":  "B06FA21C24C82546F743EF1305FF7BD0BD152E27E4833D9FEBC5AB482D673B4D",
+                                                                                                                                                                                                                                                   "byte_identical":  true
+                                                                                                                                                                                                                                               },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.metadata.json":  {
+                                                                                                                                                                                                                                               "before":  "669F94864D5FCB73DF434065D5D359BD2653E1B44B33FE7930A2B59AAA518DA4",
+                                                                                                                                                                                                                                               "after":  "669F94864D5FCB73DF434065D5D359BD2653E1B44B33FE7930A2B59AAA518DA4",
+                                                                                                                                                                                                                                               "byte_identical":  true
+                                                                                                                                                                                                                                           },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.scene-manifest.json":  {
+                                                                                                                                                                                                                                                     "before":  "13D028993C0908358CEF24A79AE52A9D89A04898C1A74D82E45BA5B862FAE9AC",
+                                                                                                                                                                                                                                                     "after":  "13D028993C0908358CEF24A79AE52A9D89A04898C1A74D82E45BA5B862FAE9AC",
+                                                                                                                                                                                                                                                     "byte_identical":  true
+                                                                                                                                                                                                                                                 },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.validation.json":  {
+                                                                                                                                                                                                                                                 "before":  "072A378E56F599C32E8ADB813814FBB2B3B821ECC487DAF1443797F8CA790D2D",
+                                                                                                                                                                                                                                                 "after":  "072A378E56F599C32E8ADB813814FBB2B3B821ECC487DAF1443797F8CA790D2D",
+                                                                                                                                                                                                                                                 "byte_identical":  true
+                                                                                                                                                                                                                                             },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_single-visual-gate.png":  {
+                                                                                                                                                                                                                                                        "before":  "F112FE213F6288EB1F4DB3490463D3F72A7F14395787256512EE2F3D8FA9ECB9",
+                                                                                                                                                                                                                                                        "after":  "F112FE213F6288EB1F4DB3490463D3F72A7F14395787256512EE2F3D8FA9ECB9",
+                                                                                                                                                                                                                                                        "byte_identical":  true
+                                                                                                                                                                                                                                                    },
+                                                          "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_actual-1x-comparison.png":  {
+                                                                                                                                                                                                                                                          "before":  "23702A3F4D72C577B1AF9AC49637C3856CFA13CA76EA0FA50CB06BBD00E1EAB3",
+                                                                                                                                                                                                                                                          "after":  "23702A3F4D72C577B1AF9AC49637C3856CFA13CA76EA0FA50CB06BBD00E1EAB3",
+                                                                                                                                                                                                                                                          "byte_identical":  true
+                                                                                                                                                                                                                                                      }
+                                                      }
+                                  }
+                   },
+                   {
+                       "id":  "deterministic-byte-identical-artifacts",
+                       "passed":  true,
+                       "actual":  {
+                                      "compared":  25,
+                                      "mismatches":  0
+                                  }
+                   },
+                   {
+                       "id":  "blend-semantic-boundary-manifest",
+                       "passed":  true,
+                       "actual":  "semantic-scene-manifest-byte-identical"
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-4x-nonempty",
+                       "passed":  true,
+                       "actual":  22409
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-1x-nonempty",
+                       "passed":  true,
+                       "actual":  22576
+                   },
+                   {
+                       "id":  "cutaway-o000-f0-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-4x-nonempty",
+                       "passed":  true,
+                       "actual":  22409
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-1x-nonempty",
+                       "passed":  true,
+                       "actual":  22576
+                   },
+                   {
+                       "id":  "cutaway-o000-f1-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-4x-nonempty",
+                       "passed":  true,
+                       "actual":  16473
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-1x-nonempty",
+                       "passed":  true,
+                       "actual":  16640
+                   },
+                   {
+                       "id":  "cutaway-o090-f0-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-4x-nonempty",
+                       "passed":  true,
+                       "actual":  16290
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-1x-nonempty",
+                       "passed":  true,
+                       "actual":  16456
+                   },
+                   {
+                       "id":  "cutaway-o090-f1-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-4x-nonempty",
+                       "passed":  true,
+                       "actual":  14441
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-1x-nonempty",
+                       "passed":  true,
+                       "actual":  14608
+                   },
+                   {
+                       "id":  "cutaway-o180-f0-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-4x-nonempty",
+                       "passed":  true,
+                       "actual":  10229
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-1x-nonempty",
+                       "passed":  true,
+                       "actual":  10356
+                   },
+                   {
+                       "id":  "cutaway-o180-f1-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-4x-nonempty",
+                       "passed":  true,
+                       "actual":  16473
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-1x-nonempty",
+                       "passed":  true,
+                       "actual":  16640
+                   },
+                   {
+                       "id":  "cutaway-o270-f0-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_4x.png"
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-4x-nonempty",
+                       "passed":  true,
+                       "actual":  16290
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_1x.png"
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-1x-nonempty",
+                       "passed":  true,
+                       "actual":  16456
+                   },
+                   {
+                       "id":  "cutaway-o270-f1-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "modules-greybox-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_4x.png"
+                   },
+                   {
+                       "id":  "modules-greybox-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "modules-greybox-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "modules-greybox-4x-nonempty",
+                       "passed":  true,
+                       "actual":  11314
+                   },
+                   {
+                       "id":  "modules-greybox-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "modules-greybox-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_1x.png"
+                   },
+                   {
+                       "id":  "modules-greybox-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "modules-greybox-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "modules-greybox-1x-nonempty",
+                       "passed":  true,
+                       "actual":  11622
+                   },
+                   {
+                       "id":  "modules-greybox-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "modules-r2-4x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_4x.png"
+                   },
+                   {
+                       "id":  "modules-r2-4x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1024,
+                                      768
+                                  ]
+                   },
+                   {
+                       "id":  "modules-r2-4x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "modules-r2-4x-nonempty",
+                       "passed":  true,
+                       "actual":  11314
+                   },
+                   {
+                       "id":  "modules-r2-4x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "modules-r2-1x-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_1x.png"
+                   },
+                   {
+                       "id":  "modules-r2-1x-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      256,
+                                      192
+                                  ]
+                   },
+                   {
+                       "id":  "modules-r2-1x-transparent-corners",
+                       "passed":  true,
+                       "actual":  [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                   },
+                   {
+                       "id":  "modules-r2-1x-nonempty",
+                       "passed":  true,
+                       "actual":  11622
+                   },
+                   {
+                       "id":  "modules-r2-1x-not-clipped",
+                       "passed":  true,
+                       "actual":  false
+                   },
+                   {
+                       "id":  "single-gate-sheet-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_single-visual-gate.png"
+                   },
+                   {
+                       "id":  "single-gate-sheet-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      2800,
+                                      2150
+                                  ]
+                   },
+                   {
+                       "id":  "actual-1x-sheet-exists",
+                       "passed":  true,
+                       "actual":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_actual-1x-comparison.png"
+                   },
+                   {
+                       "id":  "actual-1x-sheet-dimensions",
+                       "passed":  true,
+                       "actual":  [
+                                      1420,
+                                      1320
+                                  ]
+                   }
+               ],
+    "boundaries":  [
+                       "technical pass does not equal visual approval",
+                       "new dimensions and looks remain candidates, not approved production values",
+                       "runtime catalog Phaser full-office T and cross junction work remains excluded"
+                   ]
+}

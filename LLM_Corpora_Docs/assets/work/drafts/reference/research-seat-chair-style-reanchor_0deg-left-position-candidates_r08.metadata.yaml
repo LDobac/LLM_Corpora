@@ -1,0 +1,73 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-left-position-candidates
+category: reference
+status: review
+revision: r08
+operation: deterministic-grid-minus-x-center-only-candidates
+imagegen_used: false
+user_instruction: slight-left-movement
+approved_input:
+  r06_mask_and_collision_diagnostic: { status: user-approved-as-valid, metadata: ./research-seat-chair-style-reanchor_0deg-backrest-collision-diagnostic_r06.metadata.yaml }
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315 }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  chair_size_4x: [204, 240]
+  base_center: [1.02, 0.51]
+  center_y: 0.51
+  direction: { back: screen-right, seat_front: screen-upper-left, facing: [0, 1] }
+  semantic_partition: r06
+  shadow: none
+movement_rule:
+  axis: grid-x-only
+  direction: negative-x-left
+  whole_chair_rigid_translation: true
+  scale_rotation_color_or_component_pixels_changed: false
+candidates:
+  A:
+    center: [0.97, 0.51]
+    delta_from_r06: [-0.05, 0.00]
+    screen_shift_4x: [-6, 3]
+    backrest_proxy_status: tangent
+    backrest_minimum_gap_grid: 0.0000
+    caster_bounds: [0.4651, 0.0106, 1.2743, 0.7965]
+    footprint_margin: 0.0106
+    obstacle_clearance: { S1: 0.3322, S2: 0.2773, S3: 0.2339, drawer: 0.2368 }
+    backrest_tabletop_screen_overlap_pixels: 1720
+    role: review-alternative
+    status: review-not-approved
+  B:
+    center: [0.96, 0.51]
+    delta_from_r06: [-0.06, 0.00]
+    screen_shift_4x: [-8, 4]
+    backrest_proxy_status: clear
+    backrest_minimum_gap_grid: 0.0100
+    caster_bounds: [0.4551, 0.0106, 1.2643, 0.7965]
+    footprint_margin: 0.0106
+    obstacle_clearance: { S1: 0.3244, S2: 0.2855, S3: 0.2439, drawer: 0.2467 }
+    backrest_tabletop_screen_overlap_pixels: 1656
+    role: recommended-smallest-positive-proxy-clearance
+    status: review-not-approved
+  C:
+    center: [0.94, 0.51]
+    delta_from_r06: [-0.08, 0.00]
+    screen_shift_4x: [-10, 5]
+    backrest_proxy_status: clear
+    backrest_minimum_gap_grid: 0.0300
+    caster_bounds: [0.4351, 0.0106, 1.2443, 0.7965]
+    footprint_margin: 0.0106
+    obstacle_clearance: { S1: 0.3090, S2: 0.3022, S3: 0.2639, drawer: 0.2665 }
+    backrest_tabletop_screen_overlap_pixels: 1573
+    role: review-alternative
+    status: review-not-approved
+proxy_boundary:
+  exact_hidden_3d_available: false
+  backrest_proxy_method: r06-conservative-axis-aligned-grid-proxy
+  caster_contacts: measured-visible-four-plus-structural-estimated-fifth
+  all_candidates_inside_strict_2x1_footprint: true
+  recommendation: B-smallest-positive-conservative-proxy-clearance
+outputs:
+  planar_candidates: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates-planar_r08.png, sha256: D9EDC8F667D9821502FA15AE25623527321B0251730BED59B5CA8AB63A9E5EAF }
+  visual_candidates: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates-visual_r08.png, sha256: 98A359835A105D97EB1C393B18AF9F21C13AD0A88F4BCE38737839FA267CE742 }
+  metric_table: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-left-position-candidates-metrics_r08.png, sha256: 3F7EB3D4B0952F0C5876696F9607AEE2979CDDF0B9172CDAAC1BFDCCED4B20D5 }
+decision_boundary: user-must-select-A-B-or-C-before-final-pairwise-depth-composite
+not_approved: [scale-204x240, any-candidate-center, final-depth, shadow, canonical-chair-replacement, 90-degree, character, seated-contact, work, final-origin, runtime-alpha]

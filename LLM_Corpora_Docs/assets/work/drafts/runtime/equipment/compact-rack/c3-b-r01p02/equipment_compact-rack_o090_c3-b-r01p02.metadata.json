@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-orientation-metadata",
+  "stable_asset_id": "equipment/compact-rack",
+  "package_revision": "c3-b-r01p02",
+  "candidate_key": "equipment/compact-rack.c3-b-r01p02",
+  "orientation": "o090",
+  "logical_footprint": [
+    1,
+    1
+  ],
+  "canvas_pixels_1x": [
+    256,
+    205
+  ],
+  "pixel_authoritative_origin_1x": [
+    128.000046,
+    137.772694
+  ],
+  "runtime_footprint_polygon_1x": [
+    [
+      128.000046,
+      121.772694
+    ],
+    [
+      160.000046,
+      137.772694
+    ],
+    [
+      128.000046,
+      153.772694
+    ],
+    [
+      96.000046,
+      137.772694
+    ]
+  ],
+  "ground_contact": {
+    "plane_z_bu": 0,
+    "footprint_center_pixels_1x": [
+      128.000046,
+      137.772694
+    ],
+    "physical_support_count": 4,
+    "all_supports_inside_footprint": true
+  },
+  "alpha_geometry": {
+    "visible_bounds_1x": {
+      "x": 103,
+      "y": 50,
+      "width": 50,
+      "height": 100
+    },
+    "opaque_bounds_1x": {
+      "x": 103,
+      "y": 51,
+      "width": 50,
+      "height": 99
+    },
+    "hit_polygon_pixels_1x": [
+      [
+        103.5,
+        133.5
+      ],
+      [
+        104.5,
+        66.5
+      ],
+      [
+        105.5,
+        61.5
+      ],
+      [
+        125.5,
+        51.5
+      ],
+      [
+        127.5,
+        51.5
+      ],
+      [
+        151.5,
+        63.5
+      ],
+      [
+        152.5,
+        135.5
+      ],
+      [
+        152.5,
+        136.5
+      ],
+      [
+        151.5,
+        138.5
+      ],
+      [
+        129.5,
+        149.5
+      ],
+      [
+        105.5,
+        137.5
+      ],
+      [
+        103.5,
+        135.5
+      ]
+    ],
+    "visible_threshold": 1,
+    "opaque_threshold": 128,
+    "transparent_rgb": [
+      0,
+      0,
+      0
+    ]
+  },
+  "depth_anchor": {
+    "reference": "physical-ground-support-with-maximum-grid-x-plus-y",
+    "object": "C3_B_o090_support_3",
+    "pixels_1x": [
+      126.720039,
+      126.892688
+    ]
+  },
+  "occlusion": {
+    "strategy": "single-anchor",
+    "anchors": [
+      {
+        "id": "static-depth",
+        "pixels_1x": [
+          126.720039,
+          126.892688
+        ]
+      }
+    ]
+  },
+  "shadow": {
+    "enabled": true,
+    "shape": "ellipse",
+    "center_pixels_1x": [
+      129.000042,
+      150.652687
+    ],
+    "radius_pixels_1x": [
+      21.759998,
+      3.0
+    ],
+    "soft_radius_pixels_1x": 3.0,
+    "alpha": 0.19,
+    "color_srgb": "#0B1722",
+    "blend_mode": "normal-source-over",
+    "ring_count": 8,
+    "baked_into_body_png": false
+  },
+  "axis_mapping": {
+    "source_basis": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtime_basis": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "source_world_to_runtime_grid_formula": "runtime_x=1.5-source_y; runtime_y=1.5-source_x",
+    "changes_global_projection": false
+  },
+  "source_metadata": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.scene-manifest.json",
+    "sha256": "629433F4D564A71D0DC37C341910B0DB8723FEBB54897EC603EDA4C0EE8260F1"
+  }
+}

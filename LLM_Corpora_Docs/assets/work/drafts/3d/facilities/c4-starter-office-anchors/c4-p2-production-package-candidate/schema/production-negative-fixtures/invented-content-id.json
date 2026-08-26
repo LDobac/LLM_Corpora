@@ -1,0 +1,291 @@
+{
+  "schema_id": "urn:llm-corpora:facility-production-package:1.0.0",
+  "document_type": "facility-runtime-metadata",
+  "status": "accepted-package-metadata-runtime-registration-pending",
+  "stable_asset_id": "facility/starter-office/floor-b",
+  "package_revision": "c4p2-r01p01",
+  "content_id": "invented-gameplay-id",
+  "module_kind": "floor",
+  "occupancy": {
+    "footprint": [
+      1,
+      1
+    ],
+    "boundary_length_bu": null,
+    "wall_height_bu": null,
+    "wall_thickness_bu": null,
+    "v1_c0_axis_mapping_copied": false
+  },
+  "material_authority": {
+    "asset_id": "reference/common-lookdev-anchor",
+    "authority_sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "canonical_data_sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+    "allowlist_consumer": "C4-P1-F1-D1-N1-E1-CAP1-r01"
+  },
+  "material_roles": {
+    "floor": "molded_plastic_steel_blue",
+    "seam": "powder_coated_steel"
+  },
+  "orientation_contract": "o000-o090-o180-o270-rigid-rotation-or-explicit-raster-alias-no-mirror",
+  "orientations": {
+    "o000": {
+      "orientation": "o000",
+      "raster_alias_of": null,
+      "origin_1x": [
+        36.000046,
+        20.015129
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          36.000046,
+          36.015126
+        ],
+        "sort_participation": false
+      },
+      "opaque_bounds_1x": {
+        "x": 5,
+        "y": 5,
+        "width": 62,
+        "height": 31
+      },
+      "visible_bounds_1x": {
+        "x": 3,
+        "y": 4,
+        "width": 65,
+        "height": 33
+      },
+      "hit_polygon_1x": [
+        [
+          5,
+          5
+        ],
+        [
+          67,
+          5
+        ],
+        [
+          67,
+          36
+        ],
+        [
+          5,
+          36
+        ]
+      ],
+      "presentation": {
+        "height_mode": "floor-surface",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "679A141B4E6E1EA4CF59F12E638AB2D40E271C4D3FCCBBA78399F90AFD57A951"
+    },
+    "o090": {
+      "orientation": "o090",
+      "raster_alias_of": "o000",
+      "origin_1x": [
+        36.000046,
+        20.015129
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          36.000046,
+          36.015126
+        ],
+        "sort_participation": false
+      },
+      "opaque_bounds_1x": {
+        "x": 5,
+        "y": 5,
+        "width": 62,
+        "height": 31
+      },
+      "visible_bounds_1x": {
+        "x": 3,
+        "y": 4,
+        "width": 65,
+        "height": 33
+      },
+      "hit_polygon_1x": [
+        [
+          5,
+          5
+        ],
+        [
+          67,
+          5
+        ],
+        [
+          67,
+          36
+        ],
+        [
+          5,
+          36
+        ]
+      ],
+      "presentation": {
+        "height_mode": "floor-surface",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "E6868F62F88379FAECFB90B47B9CBCE57B0C255E9195E176F943285160F1AAFB"
+    },
+    "o180": {
+      "orientation": "o180",
+      "raster_alias_of": "o000",
+      "origin_1x": [
+        36.000046,
+        20.015129
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          36.000046,
+          36.015126
+        ],
+        "sort_participation": false
+      },
+      "opaque_bounds_1x": {
+        "x": 5,
+        "y": 5,
+        "width": 62,
+        "height": 31
+      },
+      "visible_bounds_1x": {
+        "x": 3,
+        "y": 4,
+        "width": 65,
+        "height": 33
+      },
+      "hit_polygon_1x": [
+        [
+          5,
+          5
+        ],
+        [
+          67,
+          5
+        ],
+        [
+          67,
+          36
+        ],
+        [
+          5,
+          36
+        ]
+      ],
+      "presentation": {
+        "height_mode": "floor-surface",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "B6777EAD95A317851320FDB4CAAB9D31E74C88EF558B3A212AEF0B4F9DE0845B"
+    },
+    "o270": {
+      "orientation": "o270",
+      "raster_alias_of": "o000",
+      "origin_1x": [
+        36.000046,
+        20.015129
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          36.000046,
+          36.015126
+        ],
+        "sort_participation": false
+      },
+      "opaque_bounds_1x": {
+        "x": 5,
+        "y": 5,
+        "width": 62,
+        "height": 31
+      },
+      "visible_bounds_1x": {
+        "x": 3,
+        "y": 4,
+        "width": 65,
+        "height": 33
+      },
+      "hit_polygon_1x": [
+        [
+          5,
+          5
+        ],
+        [
+          67,
+          5
+        ],
+        [
+          67,
+          36
+        ],
+        [
+          5,
+          36
+        ]
+      ],
+      "presentation": {
+        "height_mode": "floor-surface",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "A38EA1B60A874FE82F5E56B624BC3FB81F9673920894ADBD5E8974EA582A3921"
+    }
+  },
+  "excluded_scope": [
+    "gameplay-content-ID",
+    "runtime-registration",
+    "catalog-registration",
+    "T-junction",
+    "cross-junction"
+  ]
+}

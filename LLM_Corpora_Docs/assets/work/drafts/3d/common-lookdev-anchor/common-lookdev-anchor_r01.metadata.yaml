@@ -1,0 +1,53 @@
+schema_version: 1
+asset_id: reference/common-lookdev-anchor-r01-review-candidate
+category: reference
+status: review
+revision: R1
+approval_status: not-approved
+attempt_history:
+  - { revision: R1, status: review-generated-awaiting-user-decision }
+  - { revision: R2, status: not-generated }
+  - { revision: T1, status: not-generated }
+authority_inputs:
+  gate_4b_source: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\research-seat-pilot\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+  gate_4b_sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+  gate_4c_status: approved-r01t01-16-of-16
+  main_visual_role: mood-and-palette-only
+  material_detail_role: research-seat-specific-regression-reference-only
+  projection_visual_style_role: history-draft-only
+candidate:
+  camera: common-camera-r1
+  rig: common-rig-r1
+  color_management: AgX / Medium High Contrast
+  body_png: transparent-rgba-no-baked-floor-shadow
+  ground_contact_shadow: engine-separate-not-rendered
+bevel_tiers:
+  B1: { range_bu: [0.008, 0.012], default_bu: 0.01 }
+  B2: { range_bu: [0.018, 0.028], default_bu: 0.022 }
+  B3: { range_bu: [0.04, 0.06], default_bu: 0.05 }
+material_presets:
+  powder_coated_steel: { base_color_srgb: '#252D36', metallic: 0.0, roughness: 0.58 }
+  molded_plastic_graphite: { base_color_srgb: '#303B47', metallic: 0.0, roughness: 0.42 }
+  molded_plastic_steel_blue: { base_color_srgb: '#4B6277', metallic: 0.0, roughness: 0.42 }
+  anodized_aluminum: { base_color_srgb: '#73818C', metallic: 1.0, roughness: 0.36 }
+  concrete_resin: { base_color_srgb: '#AEB4B9', metallic: 0.0, roughness: 0.78 }
+  frosted_glass: { base_color_srgb: '#B9CDD5', metallic: 0.0, roughness: 0.5 }
+outputs:
+  blend: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r01.blend
+  comparison_sheet: C:\Workspace\LLM_Corpora_Docs\assets\work\review\3d\common-lookdev-anchor\common-lookdev-anchor_r01-comparison.png
+  readability_sheet: C:\Workspace\LLM_Corpora_Docs\assets\work\review\3d\common-lookdev-anchor\common-lookdev-anchor_r01-readability-1x.png
+  validation: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r01.validation.json
+  scene_inspection: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r01.scene-inspection.json
+validation_status: pass
+approved_scope: []
+not_approved:
+  - common-production-material-authority
+  - per-asset-material-assignment
+  - research-seat-production-materials
+  - mannequin-or-character-materials
+  - sit-idle-work-or-animation
+  - final-origin
+  - per-asset-contact-shadow-metadata
+  - runtime-png-or-phaser-registration
+  - coupon-content-or-stable-asset-ids
+revision_boundary: stop-after-R1-until-explicit-user-feedback

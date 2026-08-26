@@ -1,0 +1,32 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-90deg-selected-C-depth
+decision_type: sub-reference-approval
+status: approved
+revision: r11
+approval_date: 2026-08-14
+approved_scope:
+  - grid-center-0.540-1.060-at-current-review-scale
+  - ninety-degree-pairwise-depth-order
+  - continuous-backrest-foreground
+  - tabletop-occlusion-of-inserted-seat-and-armrests
+  - S2-S3-drawer-foreground-over-lower-chair-where-overlapping
+source:
+  image: ../../review/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_r11.png
+  image_sha256: 294104DE70E979AB1C1153AD9F90FCEEBE902D894C8CD31BCDD2B01B6B0CCFD7
+  runtime_preview: ../../review/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_runtime-1x_r11.png
+  runtime_preview_sha256: F91B406B9A4BC7A7A44BBAC5B210D6D8152591EF325CE5121AFD3E731E045707
+  metadata: ../../drafts/reference/research-seat-chair-style-reanchor_90deg-selected-C-depth_r11.metadata.yaml
+  metadata_sha256: 06670EF7A42C748D86183903D8AB6B60D2B9BA7FDDB8894AA78DECD4F40941F2
+preserved_approval:
+  - chair-design-identity
+  - ninety-degree-direction-facing-grid-plus-x
+  - ninety-degree-center-C-at-current-review-scale
+not_approved:
+  - scale-198x240-as-canonical-runtime-scale
+  - shadow
+  - canonical-chair-replacement
+  - character-seated-contact
+  - sit-idle-and-work
+  - final-origin
+  - runtime-alpha-package
+

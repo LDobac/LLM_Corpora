@@ -1,0 +1,1149 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "passed": 65,
+  "total": 65,
+  "checks": [
+    {
+      "name": "status-r02-pending",
+      "passed": true,
+      "measured": [
+        "A-material-selected-geometry-revision-visual-review-pending",
+        false
+      ]
+    },
+    {
+      "name": "selected-A-only",
+      "passed": true,
+      "measured": {
+        "A": {
+          "label": "selected steel-blue shell / pale fabric proxy",
+          "recommendation": "selected-material-direction",
+          "shell": "molded_plastic_steel_blue",
+          "cushion": "concrete_resin",
+          "frame": "anodized_aluminum",
+          "underbody": "powder_coated_steel"
+        }
+      }
+    },
+    {
+      "name": "A-material-preserved",
+      "passed": true,
+      "measured": {
+        "label": "selected steel-blue shell / pale fabric proxy",
+        "recommendation": "selected-material-direction",
+        "shell": "molded_plastic_steel_blue",
+        "cushion": "concrete_resin",
+        "frame": "anodized_aluminum",
+        "underbody": "powder_coated_steel"
+      }
+    },
+    {
+      "name": "full-visual-pending",
+      "passed": true,
+      "measured": {
+        "selected_from_r01": "A material direction",
+        "requested_change": "merge two seat cushions into one continuous cushion and two back cushions into one continuous cushion",
+        "unchanged": [
+          "shell",
+          "arms",
+          "underbody",
+          "plinth",
+          "footprint",
+          "camera",
+          "rig",
+          "pivot",
+          "materials"
+        ],
+        "full_visual_approval": "pending-r02-geometry-review"
+      }
+    },
+    {
+      "name": "square-footprint",
+      "passed": true,
+      "measured": {
+        "o000": [
+          2,
+          2
+        ],
+        "o090": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "rigid-transform",
+      "passed": true,
+      "measured": {
+        "formula": [
+          "y",
+          "2-x",
+          "z"
+        ],
+        "pivot_bu": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "manual_screen_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "one-continuous-seat",
+      "passed": true,
+      "measured": [
+        "underbody",
+        "shell-base",
+        "arm-left",
+        "arm-right",
+        "back-shell",
+        "continuous-seat-cushion",
+        "continuous-back-cushion",
+        "metal-plinth-front",
+        "metal-plinth-back"
+      ]
+    },
+    {
+      "name": "one-continuous-back",
+      "passed": true,
+      "measured": [
+        "underbody",
+        "shell-base",
+        "arm-left",
+        "arm-right",
+        "back-shell",
+        "continuous-seat-cushion",
+        "continuous-back-cushion",
+        "metal-plinth-front",
+        "metal-plinth-back"
+      ]
+    },
+    {
+      "name": "no-split-cushion-role",
+      "passed": true,
+      "measured": [
+        "underbody",
+        "shell-base",
+        "arm-left",
+        "arm-right",
+        "back-shell",
+        "continuous-seat-cushion",
+        "continuous-back-cushion",
+        "metal-plinth-front",
+        "metal-plinth-back"
+      ]
+    },
+    {
+      "name": "component-count-9",
+      "passed": true,
+      "measured": 9
+    },
+    {
+      "name": "physical-xy-inside-2x2",
+      "passed": true,
+      "measured": {
+        "min": [
+          0.1,
+          0.18,
+          0.0
+        ],
+        "max": [
+          1.9,
+          1.82,
+          1.56
+        ]
+      }
+    },
+    {
+      "name": "ground-contact-z0",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "name": "scene-inspection",
+      "passed": true,
+      "measured": "18/18"
+    },
+    {
+      "name": "mesh-hash-scene-metadata",
+      "passed": true,
+      "measured": 9
+    },
+    {
+      "name": "mesh-hash-manifest-metadata",
+      "passed": true,
+      "measured": 9
+    },
+    {
+      "name": "greybox-o000-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "greybox-o000-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o000-master_4x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o000-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        235,
+        123,
+        365,
+        248
+      ]
+    },
+    {
+      "name": "greybox-o000-master_4x-partial-alpha",
+      "passed": true,
+      "measured": 3162
+    },
+    {
+      "name": "greybox-o000-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "greybox-o000-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o000-one_x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o000-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        58,
+        31,
+        91,
+        62
+      ]
+    },
+    {
+      "name": "greybox-o000-one_x-partial-alpha",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "greybox-o000-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "greybox-o090-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "greybox-o090-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o090-master_4x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o090-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        237,
+        123,
+        363,
+        248
+      ]
+    },
+    {
+      "name": "greybox-o090-master_4x-partial-alpha",
+      "passed": true,
+      "measured": 3243
+    },
+    {
+      "name": "greybox-o090-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "greybox-o090-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "greybox-o090-one_x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "greybox-o090-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        59,
+        31,
+        90,
+        62
+      ]
+    },
+    {
+      "name": "greybox-o090-one_x-partial-alpha",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "greybox-o090-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "A-o000-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "A-o000-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o000-master_4x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o000-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        235,
+        123,
+        365,
+        248
+      ]
+    },
+    {
+      "name": "A-o000-master_4x-partial-alpha",
+      "passed": true,
+      "measured": 3162
+    },
+    {
+      "name": "A-o000-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "A-o000-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o000-one_x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o000-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        58,
+        31,
+        91,
+        62
+      ]
+    },
+    {
+      "name": "A-o000-one_x-partial-alpha",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "A-o000-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "A-o090-master_4x-dimensions",
+      "passed": true,
+      "measured": [
+        1024,
+        820
+      ]
+    },
+    {
+      "name": "A-o090-master_4x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o090-master_4x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o090-master_4x-not-clipped",
+      "passed": true,
+      "measured": [
+        237,
+        123,
+        363,
+        248
+      ]
+    },
+    {
+      "name": "A-o090-master_4x-partial-alpha",
+      "passed": true,
+      "measured": 3243
+    },
+    {
+      "name": "A-o090-one_x-dimensions",
+      "passed": true,
+      "measured": [
+        256,
+        205
+      ]
+    },
+    {
+      "name": "A-o090-one_x-transparent-corners",
+      "passed": true,
+      "measured": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "A-o090-one_x-zero-rgb",
+      "passed": true,
+      "measured": 0
+    },
+    {
+      "name": "A-o090-one_x-not-clipped",
+      "passed": true,
+      "measured": [
+        59,
+        31,
+        90,
+        62
+      ]
+    },
+    {
+      "name": "A-o090-one_x-partial-alpha",
+      "passed": true,
+      "measured": 504
+    },
+    {
+      "name": "A-o090-one_x-opaque-area",
+      "passed": true,
+      "measured": 8209
+    },
+    {
+      "name": "o000-same-alpha-greybox-A",
+      "passed": true,
+      "measured": [
+        "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59",
+        "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      ]
+    },
+    {
+      "name": "o090-same-alpha-greybox-A",
+      "passed": true,
+      "measured": [
+        "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80",
+        "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      ]
+    },
+    {
+      "name": "repeat-build-count-8",
+      "passed": true,
+      "measured": 8
+    },
+    {
+      "name": "repeat-build-hashes-8",
+      "passed": true,
+      "measured": {
+        "matched": 8,
+        "total": 8
+      }
+    },
+    {
+      "name": "review-sheets",
+      "passed": true,
+      "measured": [
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_continuous-cushion-greybox.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_A-continuous-seat-back_visual-gate.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_A-continuous_origin-depth-footprint-shadow.png"
+      ]
+    },
+    {
+      "name": "approval-boundary",
+      "passed": true,
+      "measured": [
+        "stable-catalog-id",
+        "catalog-promotion",
+        "runtime-registration-or-packaging",
+        "production-material-authority",
+        "seat-count-or-character-seating-rules",
+        "final-origin-depth-shadow-values",
+        "mass-production"
+      ]
+    }
+  ],
+  "metrics": {
+    "physical_bounds_bu": {
+      "min": [
+        0.1,
+        0.18,
+        0.0
+      ],
+      "max": [
+        1.9,
+        1.82,
+        1.56
+      ]
+    },
+    "component_count": 9,
+    "continuous_cushion_count": 2,
+    "body_render_count": 8,
+    "saved_scene_inspection": "18/18",
+    "deterministic_hash_matches": "8/8",
+    "image_reports": {
+      "greybox-o000-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          235,
+          123,
+          659,
+          572
+        ],
+        "margins": [
+          235,
+          123,
+          365,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134036,
+        "partial_alpha_pixels": 3162,
+        "alpha_sha256": "2805F5CF98DBAB5031B408755D78208033FC6A8A31C7679BA4E096F36CF98F22"
+      },
+      "greybox-o000-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          58,
+          31,
+          165,
+          143
+        ],
+        "margins": [
+          58,
+          31,
+          91,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      },
+      "greybox-o090-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          237,
+          123,
+          661,
+          572
+        ],
+        "margins": [
+          237,
+          123,
+          363,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134062,
+        "partial_alpha_pixels": 3243,
+        "alpha_sha256": "CBD65549F7C5DDB77DC2CF6364EB7113FEAB9ED3553265620C30A2856F81C287"
+      },
+      "greybox-o090-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          59,
+          31,
+          166,
+          143
+        ],
+        "margins": [
+          59,
+          31,
+          90,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      },
+      "A-o000-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          235,
+          123,
+          659,
+          572
+        ],
+        "margins": [
+          235,
+          123,
+          365,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134036,
+        "partial_alpha_pixels": 3162,
+        "alpha_sha256": "2805F5CF98DBAB5031B408755D78208033FC6A8A31C7679BA4E096F36CF98F22"
+      },
+      "A-o000-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          58,
+          31,
+          165,
+          143
+        ],
+        "margins": [
+          58,
+          31,
+          91,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "AF568E9956B112CB37EFFC0C10A772A54F30987DA9C1DC29E08CFCDB90EB7C59"
+      },
+      "A-o090-master_4x": {
+        "pixels": [
+          1024,
+          820
+        ],
+        "bbox": [
+          237,
+          123,
+          661,
+          572
+        ],
+        "margins": [
+          237,
+          123,
+          363,
+          248
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 134062,
+        "partial_alpha_pixels": 3243,
+        "alpha_sha256": "CBD65549F7C5DDB77DC2CF6364EB7113FEAB9ED3553265620C30A2856F81C287"
+      },
+      "A-o090-one_x": {
+        "pixels": [
+          256,
+          205
+        ],
+        "bbox": [
+          59,
+          31,
+          166,
+          143
+        ],
+        "margins": [
+          59,
+          31,
+          90,
+          62
+        ],
+        "corner_rgba": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "transparent_corners": true,
+        "zero_rgb_at_zero_alpha": true,
+        "transparent_rgb_bleed_pixels": 0,
+        "opaque_pixels": 8209,
+        "partial_alpha_pixels": 504,
+        "alpha_sha256": "7C6724F0AE947D485B58B5EF51600499A00873005EF9A3CC439C4E25E86E1E80"
+      }
+    }
+  },
+  "selected_material_direction": "A",
+  "full_visual_approval": "pending-r02-geometry-review",
+  "not_approved": [
+    "stable-catalog-id",
+    "catalog-promotion",
+    "runtime-registration-or-packaging",
+    "production-material-authority",
+    "seat-count-or-character-seating-rules",
+    "final-origin-depth-shadow-values",
+    "mass-production"
+  ]
+}

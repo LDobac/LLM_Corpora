@@ -10,7 +10,7 @@ from pathlib import Path
 SCRIPT_PATH = Path(__file__).resolve()
 SCRIPT_DIR = SCRIPT_PATH.parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 BUILD_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r10.py"
 SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r10"
 OUTPUT_PATH = SOURCE_ROOT / "facility-tile-atlas-r10.review-sheet.png"

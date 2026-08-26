@@ -1,0 +1,122 @@
+schema_version: 1
+asset_id: pilot/research-seat-chair-greybox-0deg
+review_gate: 4A
+candidate: r02t01
+status: user-approved-for-gate-4A
+created_at: 2026-08-14
+user_approved_at: 2026-08-15
+approval_scope:
+  - gate 4A chair structure and identity
+  - 0-degree placement and floor contact
+  - under-table clearance and 0-degree occlusion relationship
+approval_excludes:
+  - gate 4B 90-degree result
+  - gate 4C mannequin contact
+  - production materials, final origin, runtime export, and canonical replacement
+
+scope:
+  included:
+    - deterministic 0-degree chair greybox
+    - approved 0-degree desk r02 as an unchanged reference assembly
+    - fixed 2:1 orthographic camera
+    - flat part-identifier colors for the white shell, steel-blue inset, and graphite base
+    - actual-mesh floor, height, collision, footprint, and camera-ray occlusion checks
+  excluded:
+    - mannequin or character
+    - production material presets
+    - final asset origin
+    - 90-degree chair rotation
+    - runtime PNG or Phaser integration
+    - catalog and specification updates
+    - canonical asset replacement
+
+approved_reference_use:
+  catalog_entry: reference/research-seat-chair-style-reanchor
+  approval_record: ../../../approved/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.approval.yaml
+  preserved_identity:
+    - rounded white outer shell
+    - steel-blue seat and back inset
+    - chunky premium miniature proportions
+    - grid +Y facing direction
+    - review position center [0.96, 0.51]
+  structural_source: deterministic 3D geometry made for gate 4A
+  two_dimensional_reference_role: design identity and direction only; no image geometry was copied
+
+source_desk:
+  blend: research-seat-pilot_0deg-greybox_r02.blend
+  sha256: DE66B97104E19325111BD401AAB050DE00C9753EE27BDDEDA26CEF4A932911C6
+  preservation_manifest: research-seat-pilot_chair-desk_0deg-greybox_r02t01.desk-manifest.json
+  preservation_result:
+    mesh_hash_matches: 11/11
+    world_matrix_matches: 11/11
+
+attempt_history:
+  - candidate: r01
+    result: rejected-by-automated-inspection
+    finding: backrest outer shell intersected the desk L-junction edge
+  - candidate: r02
+    result: rejected-by-automated-inspection
+    finding: all structural checks passed, but polygonal caster vertices floated at most 0.000170 BU above the floor
+  - candidate: r02t01
+    kind: targeted-correction-1
+    correction: snap each caster mesh's actual lowest vertex to floor z=0 without changing other geometry
+    result: pass-awaiting-user-approval
+
+chair_structure:
+  root: Chair_0deg_Root
+  connected_assembly: true
+  components:
+    seat: 1
+    backrest: 1
+    armrests: 2
+    center_column: 1
+    spokes: 5
+    casters: 5
+  mesh_object_count: 25
+  base_center: [0.96, 0.51]
+  facing_grid_direction: [0, 1]
+  world_bounds: [0.565, 0.129798, 0.0, 1.289531, 0.890202, 1.43]
+
+actual_mesh_validation:
+  status: pass
+  seat_top_z: 0.8325
+  tabletop_underside_z: 1.08
+  seat_clearance_below_tabletop: 0.2475
+  armrest_top_z: 1.02
+  armrest_clearance_below_tabletop: 0.06
+  backrest_top_z: 1.43
+  tabletop_top_z: 1.20
+  backrest_height_above_tabletop: 0.23
+  caster_minimum_z_values: [0.0, 0.0, 0.0, 0.0, 0.0]
+  minimum_analytic_ground_clearance_from_desk: 0.079847
+  chair_desk_collision_pairs: []
+  camera_basis_1x_pixels:
+    column: [32.000008, -16.0]
+    row: [-32.0, -16.0]
+  occlusion_samples:
+    backrest_frontmost_hits: 524
+    tabletop_hits_in_backrest_shared_projection: 308
+    tabletop_hits_in_seat_shared_projection: 245
+
+materials:
+  production_materials_applied: false
+  purpose: flat-greybox-part-identification-only
+
+outputs:
+  blend:
+    path: research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+    sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+  isolated_render: research-seat-pilot_chair_0deg-greybox_r02t01.png
+  combined_render: research-seat-pilot_chair-desk_0deg-greybox_r02t01.png
+  footprint_review_render: ../../../review/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-greybox-review_r02t01.png
+  validation: research-seat-pilot_chair-desk_0deg-greybox_r02t01.validation.json
+  desk_manifest: research-seat-pilot_chair-desk_0deg-greybox_r02t01.desk-manifest.json
+
+approval_request:
+  requested_for:
+    - gate 4A chair structure and identity
+    - 0-degree placement, floor contact, under-table clearance, and backrest occlusion
+  not_requested_for:
+    - gate 4B 90-degree rotation
+    - gate 4C mannequin contact
+    - materials, final origin, runtime export, or canonical replacement

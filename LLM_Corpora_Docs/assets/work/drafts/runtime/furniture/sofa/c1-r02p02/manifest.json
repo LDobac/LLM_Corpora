@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-manifest",
+  "stable_asset_id": "furniture/sofa",
+  "package_revision": "c1-r02p02",
+  "candidate_key": "furniture/sofa.c1-r02p02",
+  "status": "accepted",
+  "logical_pixel_unit": "1x-pixel",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "default_resolution": "1x",
+  "master_runtime_allowed": false,
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata_public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o000::1x",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02_1x.png",
+          "sha256": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o000::2x",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02_2x.png",
+          "sha256": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata_public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o090::1x",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02_1x.png",
+          "sha256": "D9B403D2AF3FB09569ECCD3154B53D6F161E1B02AB1E37C1B2B72F978ABC14E6",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o090::2x",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02_2x.png",
+          "sha256": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ]
+}

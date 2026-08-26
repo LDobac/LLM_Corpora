@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "review_id": "representative-starter-office-C-furniture-character-harmony-r0",
+  "status": "review-only-design-anchor-composition",
+  "canvas_pixels_actual_1x": [768, 432],
+  "tile_basis_pixels_actual_1x": [64, 32],
+  "projection": "orthographic-isometric-2to1",
+  "camera_id": "common-camera-r1-baked-into-approved-source-pixels",
+  "color_management": "AgX-Medium-High-Contrast-baked-into-approved-source-pixels",
+  "composition_rule": "approved-native-1x-RGBA-pixels-placed-without-rescale-by-pixel-authoritative-origin",
+  "grid": {
+    "screen_origin": [320, 100],
+    "basis_x": [32, 16],
+    "basis_y": [-32, 16],
+    "extent_x": 9,
+    "extent_y": 7
+  },
+  "assets": [
+    {
+      "id": "bridge-bay-work-with-researcher",
+      "stable_asset_id": "furniture/research-seat + assigned researcher work state",
+      "candidate": "Bridge Bay selected r02",
+      "package_revision": "bridge-bay-r02p01",
+      "footprint": [2, 2],
+      "grid_anchor": [2, 1],
+      "screen_origin": [352, 148],
+      "image": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o000_1x_r02.png",
+      "metadata": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01.metadata.json",
+      "source_authority": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\integrated-research-workstation-tf\\research-seat_bridge-bay-r02.authority-supersession.yaml",
+      "notes": "Approved pixel-exact work composite; researcher is the Bridge Bay workstation interaction authority, not a general idle character."
+    },
+    {
+      "id": "c1-sofa",
+      "stable_asset_id": "furniture/sofa",
+      "candidate": "C1 r02 continuous A",
+      "package_revision": "c1-r02p02",
+      "footprint": [2, 2],
+      "grid_anchor": [5, 1],
+      "screen_origin": [448, 196],
+      "image": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_1x.png",
+      "metadata": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02.metadata.json",
+      "source_authority": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02.scoped-visual-approval.yaml",
+      "notes": "Continuous seat/back A; cushion concrete-resin look remains a readability proxy, not production fabric authority."
+    },
+    {
+      "id": "c2-coffee-machine",
+      "stable_asset_id": "furniture/coffee-machine",
+      "candidate": "C2-B portal frame",
+      "package_revision": "c2-b-r01p02",
+      "footprint": [1, 1],
+      "grid_anchor": [2, 4],
+      "screen_origin": [256, 196],
+      "image": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p02\\furniture_coffee-machine_o000_c2-b-r01p02_1x.png",
+      "metadata": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p02\\furniture_coffee-machine_o000_c2-b-r01p02.metadata.json",
+      "source_authority": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B.scoped-visual-approval.yaml",
+      "notes": "User-selected B portal frame; historical recommendation for A is not the selection authority."
+    },
+    {
+      "id": "c3-compact-rack",
+      "stable_asset_id": "equipment/compact-rack",
+      "candidate": "C3-B framed stack",
+      "package_revision": "c3-b-r01p02",
+      "footprint": [1, 1],
+      "grid_anchor": [6, 4],
+      "screen_origin": [384, 260],
+      "image": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02_1x.png",
+      "metadata": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02.metadata.json",
+      "source_authority": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B.scoped-visual-approval.yaml",
+      "notes": "User-selected B framed stack; gameplay orientation remains o000."
+    }
+  ],
+  "revision_policy": {
+    "r0": "initial-combination",
+    "r1": "only-if-actual-1x-blocking-placement-or-readability-problem",
+    "maximum_internal_revisions": 2
+  }
+}

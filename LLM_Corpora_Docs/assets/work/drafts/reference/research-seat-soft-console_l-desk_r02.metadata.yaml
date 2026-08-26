@@ -1,0 +1,89 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk
+category: reference
+status: review
+revision: r02
+derived_from:
+  asset_id: reference/research-seat-furniture-form
+  revision: r01
+  candidate: B
+  operation: user-directed-angular-L-desk-and-plastic-material-revision
+generation_method: Codex-built-in-ImageGen-plus-deterministic-composite
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/research-seat-furniture-form-anchor.md
+references:
+  - { asset_id: main-visual-concept, revision: r01, role: cold-computer-office-and-rounded-miniature-direction }
+  - { asset_id: anchor/character, revision: c-r01, role: approved-80px-researcher-relative-scale }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-camera }
+  - { asset_id: reference/research-seat-footprint-calibration, revision: r02, role: approved-occupancy-0-[2,1]-90-[1,2] }
+  - { asset_id: reference/character-seated-pose, revision: r01, role: provisional-sit-idle-overlay-only-not-approved }
+raw_image_path: ./research-seat-soft-console_l-desk_r02_raw.png
+alpha_image_path: ./research-seat-soft-console_l-desk_r02_alpha.png
+review_image_path: ../../review/reference/research-seat-soft-console_l-desk_r02_review.png
+technical_image_path: ../../review/reference/research-seat-soft-console_l-desk_r02_technical.png
+renderer_path: ./research-seat-soft-console_l-desk_r02.py
+orientation_mapping:
+  0: angular-L-desk-0
+  90: angular-L-desk-90
+approved_occupancy:
+  0: [2, 1]
+  90: [1, 2]
+candidate_origin:
+  0: [1.0, 0.5]
+  90: [0.5, 1.0]
+  status: calibration-candidate-not-final-Phaser-origin
+form_definition:
+  name: Soft Console — Angular L-desk
+  internal_corner: explicit-90-degree-open-L-corner
+  outer_edges: small-safety-radius-only
+  support_structure: one-thick-plastic-side-support-and-one-open-panel-leg
+  chair: broad-low-office-chair-with-slightly-angular-shell
+  monitor_and_keyboard: large-readable-integrated-workstation-volumes
+material_trial:
+  status: provisional-comparison-only
+  selected_for_this_revision: matte-molded-plastic
+  surfaces: cool-gray-plastic-shell-with-muted-slate-blue-plastic-trim
+  excluded: [wood-grain, plywood, metal-armor-panels, spaceship-console, neon]
+  does_not_approve_material_anchor: true
+source_to_runtime_scale:
+  standing_source_silhouette_pixels: 554
+  standing_runtime_height_pixels: 80
+  ratio: 0.144404
+  seated_overlay_height_normalized: false
+postprocessing:
+  original_images_modified: false
+  chroma_key_removal:
+    tool: C:\Users\yikol\.codex\skills\.system\imagegen\scripts\remove_chroma_key.py
+    key_sampling: auto-key-border
+    soft_matte: true
+    transparent_threshold: 12
+    opaque_threshold: 220
+    despill: true
+  alpha_validation:
+    corners_alpha: [0, 0, 0, 0]
+  deterministic_composite:
+    labels_added_outside-ImageGen: true
+    seated_overlay_source: ./character-pose-anchor_r01_alpha.png
+    seated_overlay_scope: seat-height-knee-room-arm-hand-and-eye-guide-only
+hashes:
+  raw: 36994B536A2B5339024462593ABC199A5CAB8ED94DBC9362BBEE75099949AEE2
+  alpha: 99AC15447D5B4AD1EAA7FF3E553134ABAA6C9FC40EA2A68F6F1976A70570561D
+  review: 9D8D3EB4FFD3567E05CB52FAFA2F567682CAC3B8C7D858D59A20F3AEB3FFC60E
+  technical: DE5AC1BC916ACB88E1234296CC9B9BB9CC27C77C3622A19309739671BACAE072
+review:
+  visual: pending-user-angular-L-desk-form-approval
+  technical: passed-for-form-review-only
+unresolved:
+  - user-angular-L-desk-form-approval
+  - final-furniture-origin-and-ground-contact
+  - material-anchor
+  - seated-static-pose-with-approved-furniture
+  - runtime-asset-production
+  - game-content-footprint-update-and-tests
+known_limitations:
+  - The two views are ImageGen corresponding views, not mathematically rotated runtime art.
+  - Plastic is a provisional comparison material; no material anchor has been approved.
+  - The seated overlay is review-only and does not approve sit-idle/work, chair contact, knee clearance, or hand placement.
+  - Final opaque silhouette bounds, origin and ground contact require a selected form and exact runtime-canvas validation.
+full_generation_prompt: |-
+  Use case: precise-object-edit. Produce exactly two empty matching views of the revised B research-seat-set, 0° and 90°. Change B to an open 90-degree L-shaped desk with two straight desktop runs and an unmistakably angular internal corner. Use matte cool-gray molded plastic shells with muted slate-blue plastic trim. Remove spaceship-console and metal-panel impression. Keep thick readable desktop, one thick side support, monitor arm, monitor, keyboard and broad low office chair. Use a flat #00ff00 chroma-key background with no text, character, floor, shadow, UI, logo, neon, cockpit or wood grain.

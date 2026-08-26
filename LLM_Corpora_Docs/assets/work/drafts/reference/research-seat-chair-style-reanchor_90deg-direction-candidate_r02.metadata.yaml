@@ -1,0 +1,85 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-90deg-direction-candidate
+category: reference
+status: review-user-approved-direction-design-pair-only
+revision: r02-attempt02
+operation: one-call-imagegen-targeted-lower-base-rotation-correction-and-chroma-alpha
+generation:
+  tool: built-in-imagegen
+  model_identifier: not-exposed-by-tool
+  use_case: precise-object-edit
+  calls: 1
+  prompt: { path: ../../../prompts/reference/research-seat-chair-90deg-direction.md, sha256: 5DD3C718F2A210524C3F6C5FB18E6DEB284B22184BD5A64D524FAB5C2E099EF2, section: targeted-attempt02-prompt }
+input_roles:
+  edit_target_historical_r01: { path: ./research-seat-chair-style-reanchor_0deg_r01_raw.png, sha256: 683FBDBB579A0A501996EDD2D389A621923ECB8F3C34E39C71F71829EA298A40, role: correct-camera-and-upper-assembly-scaffold }
+  approved_zero_degree_identity: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_raw.png, sha256: 77382F195E0F413FE470CF1FF3CCD027334A2088F86706737425511F6A3C5E8F, role: design-material-component-identity }
+  approved_90_degree_desk: { path: ../../approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png, sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397, role: projection-axis-only-not-rendered }
+  rejected_attempt01_used_as_input: false
+source:
+  raw: { path: ./research-seat-chair-style-reanchor_90deg_r02_attempt02_raw.png, sha256: ACD0798556B39822D0A6FF855590F47AF9A7FA897346739128E887AA840AC4BE }
+  alpha: { path: ./research-seat-chair-style-reanchor_90deg_r02_attempt02_alpha.png, sha256: 965A06FCD5D6FE46E3B8962A944BBF4D7EA431383FB50CC5D0CDA83B1BA13686 }
+  alpha_method: remove-chroma-key-auto-border-soft-matte-threshold-12-220-despill
+alpha_validation:
+  canvas_pixels: [1402, 1122]
+  bounds: [411, 224, 991, 926]
+  bounds_pixels: [580, 702]
+  transparent_corners: 4
+  opaque_pixels: 225761
+  partial_pixels: 4473
+  transparent_pixels: 1342810
+component_review:
+  seat: 1
+  backrest: 1
+  armrests: 2
+  center_column: 1
+  spokes: 5
+  casters: 5-construction-intent-four-full-one-rear-partially-occluded
+direction_review:
+  facing_grid: [1, 0]
+  backrest_screen_left: pass
+  seat_front_screen_upper_right: pass
+  rear_three_quarter: pass
+  front_product_view: absent
+  horizontal_mirror_used: false
+  approved_90_degree_desk_axis_visual_match: pass
+  exact_two_to_one_camera_proof: unavailable-imagegen-limitation
+identity_review:
+  upper_assembly_alpha_iou_vs_historical_r01: 0.937372
+  white_shell_blue_inset: pass
+  panel_thickness_radius_material: pass
+rigid_assembly_visual_review:
+  historical_frozen_like_lower_base_iou: 0.918748
+  new_lower_base_iou_vs_zero_degree: 0.685020
+  new_lower_base_mirror_iou_vs_zero_degree: 0.700104
+  new_lower_base_differing_pixels: 24141
+  result: visual-pass-substantial-base-spoke-caster-pattern-change
+  exact_hidden_3d_rotation_proof: unavailable
+provisional_preview:
+  transformed_center_from_0deg: [0.51, 1.04]
+  status: direction-axis-preview-only-not-position-depth-or-scale-approval
+outputs:
+  direction_pair: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-90deg-direction-pair_r02.png, sha256: 880636DA3AEBF20BEC019C4C83599CFF6524E378DC94A3EBE239A3645A796006 }
+  rigid_assembly: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-rigid-assembly_r02.png, sha256: 5EA31B8CBFE78783F1B31A224810766C49885969CC9CDFCEDDD7208ADBBAA2BB }
+  history_comparison: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-history-comparison_r02.png, sha256: FDB2FCA068FE8A914B4C8FB0F7769365BF0C003B49465C8BA362567ECC64349E }
+  desk_axis_preview: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-desk-axis-preview_r02.png, sha256: A9CC123BB3C7610BB9B2A7AB4EB870A0C0064F0F8F7D25CB471599141C603CD0 }
+  alpha_inspection: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-alpha-inspection_r02.png, sha256: F8388145913050B5D858E64D306B523303F48AEA6E16C3B06EA1D025F1FEAAD9 }
+user_approval:
+  status: approved
+  approval_date: 2026-08-14
+  approved_scope:
+    - 90-degree-direction-backrest-screen-left-seat-front-screen-upper-right-facing-grid-plus-x
+    - design-identity-counterpart-of-approved-r02-zero-degree-chair
+    - visual-lower-base-spoke-caster-pattern-change
+  excluded_scope:
+    - 90-degree-position
+    - 90-degree-depth
+    - scale
+    - shadow
+    - canonical-chair-replacement
+    - character
+    - seated-contact
+    - work
+    - final-origin
+    - runtime-alpha-packaging
+decision_boundary: direction-design-pair-user-approved-next-gate-90-degree-position-and-depth-calibration
+not_approved: [90-degree-position, 90-degree-depth, scale, shadow, canonical-chair-replacement, character, seated-contact, work, final-origin, runtime-alpha-packaging]

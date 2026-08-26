@@ -1,0 +1,185 @@
+schema_version: 1
+record_type: provisional-runtime-activation
+asset_id: equipment/personal-pc-desk
+candidate_revision: personal-pc-desk-r03-actor-semantic-source
+activation_revision: r02
+activation_date: 2026-08-17
+activation_kind: user-directed-provisional-hybrid-runtime-exception
+activation_status: active-provisional-r02-furniture-r03-actor
+user_decision: "의자 변경 금지 재확인"
+user_decision_recording_note: abusive-wording-omitted-while-preserving-the-binding-no-chair-change-instruction
+
+confirmed_rule_and_exception:
+  existing_rule: individual-assets-must-pass-review-and-approval-before-formal-runtime-use
+  prior_user_direction: apply-the-existing-r03-candidate-in-game-first
+  new_user_direction: preserve-r02-chair-and-furniture-exactly-and-use-r03-G-actor-data-only
+  affected_systems:
+    - founder-workstation-package-selection
+    - founder-workstation-preload
+    - founder-personal-PC-office-projection
+    - founder-workstation-layer-composition
+  resolution: r02-furniture-pixels-and-layers-remain-exact-r03-contributes-only-G-actor-frames-and-semantic-anchors
+
+candidate_state:
+  candidate_status_preserved: candidate-awaiting-user-work-pose-visual-review
+  candidate_manifest_runtime_accepted_preserved: false
+  technical_validation: pass
+  formal_runtime_approval: false
+  formal_visual_approval: false
+  chair_change_allowed: false
+  candidate_bytes_modified: false
+  candidate_bytes_regenerated: false
+  byte_drift_requires_new_activation_record: true
+
+activation_scope:
+  runtime_surface: in-game-office-founder-personal-PC-only
+  facility_id: home
+  item_id: home-personal-pc-desk
+  definition_id: personal-pc-desk
+  fixture_role: founder-workstation
+  orientation: o000
+  actor_id: founder
+  selected_package: hybrid-r02-furniture-r03-G-actor
+  furniture_revision: personal-pc-desk-r02
+  furniture_pixel_policy: exact-existing-r02-static-and-chair-in
+  actor_semantic_source: personal-pc-desk-r03
+  allowed_r03_scope: G-actor-frames-and-semantic-anchors-only
+  selected_state: work
+  selected_direction: back
+
+excluded_scope:
+  - other-characters
+  - other-workstations
+  - assigned-researchers
+  - bridge-bay-authority
+  - character-mass-production
+  - global-runtime-default
+  - asset-preview-as-approval-evidence
+  - r03-bytes-regeneration
+  - r03-static-layer
+  - r03-chair-in-layer
+
+runtime_pointer:
+  formal_runtime_revision: personal-pc-desk-r02
+  provisional_runtime_composition: r02-furniture-plus-r03-G-actor-and-semantic-anchors
+  pointer_status: hybrid-active-only-inside-the-declared-founder-personal-PC-scope
+  r02_disposition: retained-as-formally-approved-history-and-active-furniture-authority
+  supersedes_r02_formal_approval: false
+
+known_chair_layer_defect:
+  status: rejected-for-runtime-use
+  previous_provisional_acceptance: withdrawn
+  resolution_status: excluded-by-r02-furniture-authority
+  not_resolved_by_activation: true
+  runtime_must_not_load_r03_furniture_layers: true
+  description: role-level chair splitting changes the visible structural reading even though the source chair mesh is unchanged
+  cause:
+    static_behind_actor_roles: [back-contact-surface, chair-back-support, chair-frame]
+    chair_in_front_of_actor: all-remaining-chair-roles
+    composition_order: [static, actor, chair-in]
+    failure_mode: whole seat-and-frame objects cannot represent their per-pixel front-and-back depth around the actor
+  observed_effects:
+    - backrest-seat-frame-connections-appear-discontinuous
+    - seat-and-rails-cross-the-actor-as-whole-foreground-objects
+    - isolated-layer-rendering-changes-chair-shading-and-occlusion
+  fixture_only_comparison_against_r02:
+    visible_alpha_pixels_each_1x: 4965
+    fixture_only_changed_pixels_1x: 1371
+    fixture_only_rgb_changed_pixels_1x: 1369
+    diff_bbox_1x_exclusive_max: [121, 86, 154, 141]
+  formal_approval_blocker: true
+  must_fix_before_mass-production-or-formal-runtime-approval: true
+  deferred_remediation: preserve-the-r02-chair-pixels-and-use-depth-or-object-ID-derived-actor-visibility-without-role-level-chair-repartition
+
+hybrid_layer_contract:
+  furniture_revision: personal-pc-desk-r02
+  furniture_pixel_policy: exact-existing-r02-static-and-chair-in
+  pixel_or_layer_repartition: prohibited
+  composition_inputs:
+    r02-static: required-exact
+    r02-chair-in: required-exact
+    r03-G-actor-work-frames: allowed
+    r03-semantic-anchors-and-profile: allowed
+    r03-static: forbidden
+    r03-chair-in: forbidden
+
+immutable_r02_furniture_bytes:
+  runtime_manifest:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json
+    sha256: DFE325F60E3C69A713F8039E7A9791AE17493BAA552AD97B328DBDE20F7FDAD7
+  technical_validation:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.technical-validation.json
+    sha256: 40F831C03D718C78731C03827030665D74B0D4F6323F82D9637812824336E699
+  static_1x:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk_o000_static_1x.png
+    sha256: 62E54FB8163FEF70DC7AFCAF19F50CA7BA7A15ED5EE3F53D4A9B6B5EA2452C53
+  static_2x:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk_o000_static_2x.png
+    sha256: 67459E5C558C145909321426244FCB79D4152ECCCA28E9D606849E26AA896A74
+  chair_in_1x:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk_o000_chair-in_1x.png
+    sha256: B271CE5F43E3F5F8114E82F12036E0B7B2EDB66B6BD62BBCA49276AF843E6E9A
+  chair_in_2x:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk_o000_chair-in_2x.png
+    sha256: 7CD3E25CF62D0873E34E7B23A22D13E4B635A828E684FC4FF3CD00A602C01531
+
+immutable_r03_actor_semantic_source_bytes:
+  source_blend:
+    repository: LLM_Corpora
+    path: LLM_Corpora_Docs/assets/work/drafts/3d/personal-pc-desk-r03/personal-pc-desk-r03-candidate.blend
+    sha256: B9F5D672C2F51D0F272713FD533E6CA6D2AC0F872C643A4DB55C7B26BAEA1337
+  runtime_manifest:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.manifest.json
+    sha256: AF44F49FA857A0CF79D715C7BCAB3794B6CDE1CC3785C072C3C1C55CE16778C6
+  technical_validation:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.technical-validation.json
+    sha256: 285ED7D985554C7A32CA0006A7DB64B64AC2BAEFEEF67C552CD3D64F12AE2B89
+  actual_1x_review:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03_actual-1x-review.png
+    sha256: 763B4070E353CBC56C21631FF042D0F70A6F83A7ABB9ACC43D95995024104397
+  work_pose_review_sheet:
+    repository: LLM_Corpora
+    path: public/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03_work-pose-review-sheet.png
+    sha256: 8D4CD1089F18DDB062F2F96C551A5580756879CCF0192388E0B4C05BE37B6F65
+
+authority_boundaries:
+  character_structure:
+    id: pilot/character-c-3d-structure
+    revision: r04
+    status: unchanged
+  attachment_schema:
+    id: anchor/character-workstation-attachment
+    revision: r01
+    status: unchanged-schema-only
+  bridge_bay_assigned_researcher:
+    status: unaffected
+    replacement_by_this_activation: false
+
+not_approved:
+  - mass-production-character-work-pose
+  - mass-production-workstation-profile
+  - r03-chair-layer-structure
+  - any-r03-furniture-layer-runtime-use
+  - r03-formal-runtime-package
+  - global-runtime-registration
+  - other-character-or-workstation-bindings
+  - bridge-bay-assigned-researcher-authority-replacement
+
+superseded_activation_direction:
+  revision: r01
+  decision: apply-the-whole-existing-r03-candidate-in-game-first
+  status: superseded-by-explicit-no-chair-change-decision
+  forbidden_interpretation: r03-chair-layer-defect-accepted-for-provisional-use
+
+promotion_rule: provisional-use-must-not-be-interpreted-as-formal-approval-or-mass-production-approval
+replacement_rule: any-r02-furniture-byte-change-or-r03-actor-source-byte-change-requires-a-new-revision-and-explicit-decision
+immutability: r02-furniture-and-r03-actor-semantic-source-bytes-remain-unmodified-and-the-r03-furniture-layers-are-not-runtime-inputs

@@ -21,7 +21,7 @@ import bpy
 SCRIPT_PATH = Path(__file__).resolve()
 SCRIPT_DIR = SCRIPT_PATH.parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 R06_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r06.py"
 R05_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r05.py"
 R04_SCRIPT_PATH = SCRIPT_DIR / "build_facility_tile_atlas_r04.py"

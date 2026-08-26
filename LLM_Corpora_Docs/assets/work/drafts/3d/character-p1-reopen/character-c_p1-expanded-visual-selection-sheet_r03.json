@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "technical-pass-awaiting-user-visual-selection-unapproved",
+  "sheet": "character-c_p1-expanded-visual-selection-sheet_r03.png",
+  "sheet_sha256": "7DE0C2B5D775F05CD5A4195F482FA49E7C54084A13DBDC8BDB9C425A54661E4E",
+  "validation": "character-c_p1-pareto-validation_r03.json",
+  "validation_sha256": "E006E19284C11C2407E70BEBD9326CA1716B2210A9B5B30656873FAED5A3EC1B",
+  "candidate_pair_counts": {
+    "D-minimal": 0,
+    "E-balanced": 0,
+    "F-safe": 0
+  },
+  "approval_boundary": "no P1/P2/catalog/runtime promotion; current P1 remains authority"
+}

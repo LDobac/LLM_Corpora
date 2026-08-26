@@ -1,0 +1,45 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-0deg-material-detail
+category: draft
+status: rejected
+revision: r01
+operation: single-imagegen-0-degree-material-detail-attempt
+generation:
+  model: built-in-imagegen
+  execution: one-direction-one-target-one-purpose
+  input_references:
+    - work/approved/reference/research-seat-angular-l-desk_structural-anchor_r01.png
+    - work/approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r01.png
+  source_raw: ./research-seat-angular-l-desk_0deg_material-detail_r01_raw.png
+  source_raw_sha256: C9A422E5F3116CEB3E3C6909C98457753BB602D02B187FCC544E57B27E42E916
+  chroma_alpha: ./research-seat-angular-l-desk_0deg_material-detail_r01_alpha.png
+  chroma_key: '#0bf715'
+  alpha_validation:
+    transparent_pixels: 1329925
+    partially_transparent_pixels: 6817
+requested_invariants:
+  - approved-0-degree-2-to-1-orthographic-isometric-camera
+  - approved-r09-L-tabletop-plan-and-60-to-70-percent-return
+  - exactly-three-independent-black-T-supports
+  - independent-white-inner-drawer-cabinet
+  - no-chair-character-monitor-or-accessories
+observed_result:
+  structure_component_count: pass-visible-three-T-supports-and-independent-drawer
+  material_direction: pass-matte-white-and-black-contemporary-office
+  chroma_background: pass
+  orthographic-2-to-1-isometric-projection: fail-product-perspective-camera
+  approved-planar-arrangement-conformity: not-verifiable-from-perspective-result
+rejection_reason: >-
+  The product-perspective camera violates the approved 0-degree orthographic 2:1
+  isometric projection invariant. Per the stage gate, it cannot be compensated
+  for through crop, scale or deterministic post-processing, and must not be
+  approved or used as production visual reference.
+next_action: await-user-direction; no automatic regeneration
+not_approved:
+  - production-0-degree-render-and-material
+  - final-0-degree-runtime-scale
+  - final-Phaser-origin-and-depth-alignment
+  - actual-90-degree-planar-derivation-and-render
+  - chair-placement
+  - seated-character-pose
+  - runtime-alpha

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-p1-G-connected-human-r04",
+  "independent_full_runs": 2,
+  "numeric_signature_run_1": "2B46100FC7C4B973287A98EF7C56A4E56FB44E2BD8C39E7F7068DFF37C30B4BC",
+  "numeric_signature_run_2": "2B46100FC7C4B973287A98EF7C56A4E56FB44E2BD8C39E7F7068DFF37C30B4BC",
+  "numeric_signature_identical": true,
+  "comparison_scope": "numeric validation payload; PNG and blend hashes remain provenance only",
+  "approval_boundary": "draft-unapproved; no P1/P2/catalog/runtime promotion"
+}

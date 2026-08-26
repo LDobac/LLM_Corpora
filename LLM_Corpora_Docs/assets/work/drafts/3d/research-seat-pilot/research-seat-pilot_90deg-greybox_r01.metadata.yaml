@@ -1,0 +1,100 @@
+schema_version: 1
+asset_id: pilot/research-seat-l-desk-greybox-90deg
+category: 3d-pilot
+status: review-awaiting-user-stage-3-approval
+revision: r01
+scope: same-mesh-90-degree-rigid-rotation-and-1x2-validation-only
+generation:
+  tool: Blender 5.1.1
+  method: load-approved-0deg-blend-and-apply-one-rigid-root-transform
+  new_modeling_used: false
+  mesh_edit_used: false
+  imagegen_used: false
+  mirror_used: false
+source_0_degree:
+  blend:
+    path: ./research-seat-pilot_0deg-greybox_r02.blend
+    sha256: DE66B97104E19325111BD401AAB050DE00C9753EE27BDDEDA26CEF4A932911C6
+  manifest:
+    path: ./research-seat-pilot_0deg-greybox_r02.manifest.json
+    sha256: C3B8925DEED34602E9523F93156974B4CB058D80C99705CFACD748AA8719F0C0
+rigid_transform:
+  formula: [y, 2-x]
+  inverse_formula: [2-y, x]
+  matrix: [[0,1,0,0],[-1,0,0,2],[0,0,1,0],[0,0,0,1]]
+  source_center: [1.0, 0.5]
+  target_center: [0.5, 1.0]
+  determinant: 1
+  mirror_used: false
+  camera_change: none
+source_files:
+  builder:
+    path: ./build_research_seat_pilot_90deg.py
+    sha256: AB4871A0D180F98CD16AEF5206AEAC0F005F58DF26C4094C7003F3E5C415FA71
+  rotation_rules:
+    path: ./research_seat_pilot_rotation.py
+    sha256: 249EC6D637BF6BEDF85173800D13AF93BC17E351492F6966A1217C1339546005
+  rotation_tests:
+    path: ./test_research_seat_pilot_rotation.py
+    sha256: B95149F095AE62EA1B37C1C64E331F8C0F9243E201ED95A69717864224BFD37A
+  manifest_extractor:
+    path: ./extract_research_seat_blend_manifest.py
+    sha256: 4585E1249B0DB25E4D1F2E3F6ABD01BC06A5FECBD7A8774725D8F5EDE81D11F3
+  manifest_comparator:
+    path: ./compare_research_seat_rotation_manifests.py
+    sha256: 4E40414E32A7D2D908131A3BA6AF6976A55F64DD660B6CCA6ED6C83F8B08A328
+outputs:
+  blend:
+    path: ./research-seat-pilot_90deg-greybox_r01.blend
+    sha256: F06E17199805C913C05D91DA833EE2B4B7B31070FD8FC29E4BAF3F80A4680F25
+  clean_render:
+    path: ./research-seat-pilot_90deg-greybox_r01.png
+    pixels: [1024, 820]
+    alpha_bounds: [263, 235, 550, 584]
+    clipped: false
+    sha256: C61A204C384A59E55D4B23EE92BBF8A996212CF39969CAE1227C8A3E898CA1DE
+  footprint_review:
+    path: ../../../review/3d/research-seat-pilot/research-seat-pilot_90deg-greybox-footprint-review_r01.png
+    pixels: [1024, 820]
+    alpha_bounds: [190, 235, 577, 600]
+    clipped: false
+    sha256: 07DD4E0D3EDA64E8C6A2B7B872B4BD23CC72D63140CC70BBBD28FF95B0DFBDCE
+  manifest:
+    path: ./research-seat-pilot_90deg-greybox_r01.manifest.json
+    sha256: 9C6042FD0C6239E30D8B557FBF2C9DE3FA6A9C4584D1A2716BD44D8D2D666344
+  rotation_validation:
+    path: ./research-seat-pilot_90deg-greybox_r01.rotation-validation.json
+    status: pass
+    sha256: 193273F7B653171C56CD2F865D1B99A4CA18B55B64D4AB775E822BCFEEBA2BD5
+same_mesh_proof:
+  source_object_count: 11
+  target_object_count: 11
+  identical_component_names: true
+  identical_mesh_hashes: 11-of-11
+  object_matrices_matching_single_transform: 11-of-11
+  rigid_rotation_root_present: true
+camera:
+  matrix_identical_to_0deg: true
+  orthographic_scale_identical_to_0deg: true
+  basis_identical_to_0deg: true
+  actual_basis_1x_pixels:
+    column: [32.000008, -16.000003]
+    row: [-32.0, -15.999997]
+occupancy:
+  logical_footprint: [1, 2]
+  tabletop_planar_bounds: [0.110000007, 0.059999950, 0.900000095, 1.920000076]
+  drawer_planar_bounds: [0.270000100, 0.279999971, 0.490000129, 0.5]
+  drawer_to_S3_gap: 0.03
+  all_ground_parts_within_1x2: true
+  support_foot_axes_rotated: true
+validation_summary:
+  combined_unit_tests: 10-passed
+  rotation_manifest_checks: 20-passed
+  identical_mesh_hashes: 11-of-11
+  rigid_transform_matches: 11-of-11
+scope_boundary: >-
+  This stage-3 candidate approves only the same-source 90-degree rigid rotation,
+  unchanged camera calibration, and 1x2 planar containment. It does not approve
+  a chair, mannequin, seated contact, production materials, lighting style,
+  shadow, final origin, GLB export, runtime alpha packaging, catalog replacement,
+  or Phaser integration.

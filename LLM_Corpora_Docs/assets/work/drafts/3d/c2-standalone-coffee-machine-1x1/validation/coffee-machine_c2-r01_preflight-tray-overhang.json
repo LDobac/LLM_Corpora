@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "record_type": "preserved-preflight-failure",
+  "candidate_revision": "c2-r01-preflight",
+  "status": "failed-targeted-correction-authorized",
+  "failure_class": "footprint-containment",
+  "single_isolated_cause": "tray-front-edge-overhang",
+  "measured_overhang_bu": 0.015,
+  "failed_blend_sha256": "9B085915B4ED684E5BA5A4D6CF2B41EC16708FC2608B4DEC43BCE5958C0F2AA5",
+  "failed_representative_render_sha256": "1671F508CC2F632CDF25605AA26EE90D8F64DA32064119CDEA258086FBA096F5",
+  "targeted_change": {
+    "variable": "tray-local-y-translation",
+    "delta_bu": 0.02,
+    "unchanged": [
+      "candidate-count",
+      "canonical-mesh-sizes",
+      "root-orientations",
+      "camera",
+      "lookdev-R2-materials",
+      "lighting",
+      "alpha-downsample",
+      "shadow-boundary"
+    ]
+  },
+  "approval_boundary": "preflight-evidence-only-not-user-approval"
+}

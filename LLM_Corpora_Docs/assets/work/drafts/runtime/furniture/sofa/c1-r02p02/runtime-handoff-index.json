@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-runtime-deployment-handoff-index",
+  "stable_asset_id": "furniture/sofa",
+  "package_revision": "c1-r02p02",
+  "candidate_key": "furniture/sofa.c1-r02p02",
+  "public_mount": "public/",
+  "package_relative_root": "assets/runtime/furniture/sofa/c1-r02p02",
+  "public_root": "/assets/runtime/furniture/sofa/c1-r02p02",
+  "manifest": {
+    "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\manifest.json",
+    "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/manifest.json",
+    "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/manifest.json",
+    "sha256": "B6B20CBA592DF951C44AC2ED1295FDB24CB5889A3C87C8A7A7505A965F4BFFF3"
+  },
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata": {
+        "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02.metadata.json",
+        "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02.metadata.json",
+        "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02.metadata.json",
+        "sha256": "5B25A4725F500DAE42E256AFCC74A659E8034AD1CDB591AA2280DEC454080ECA"
+      },
+      "representations": [
+        {
+          "resolution": "1x",
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o000::1x",
+          "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_1x.png",
+          "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02_1x.png",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02_1x.png",
+          "sha256": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o000::2x",
+          "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_2x.png",
+          "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02_2x.png",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o000_c1-r02p02_2x.png",
+          "sha256": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata": {
+        "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02.metadata.json",
+        "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02.metadata.json",
+        "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02.metadata.json",
+        "sha256": "0D2B5B3261CC8EA34A9408A8C523A8B17A257C5A93ECC7644A5B28F5D19836F2"
+      },
+      "representations": [
+        {
+          "resolution": "1x",
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o090::1x",
+          "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02_1x.png",
+          "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02_1x.png",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02_1x.png",
+          "sha256": "D9B403D2AF3FB09569ECCD3154B53D6F161E1B02AB1E37C1B2B72F978ABC14E6",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "texture_key": "llm.asset::furniture/sofa::c1-r02p02::o090::2x",
+          "source_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02_2x.png",
+          "package_relative_path": "assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02_2x.png",
+          "public_url": "/assets/runtime/furniture/sofa/c1-r02p02/furniture_sofa_o090_c1-r02p02_2x.png",
+          "sha256": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ],
+  "default_resolution": "1x",
+  "two_x_display_scale": 0.5,
+  "copy_set_excludes_authoring_master_4x": true,
+  "runtime_registration_performed": false,
+  "catalog_modified": false
+}

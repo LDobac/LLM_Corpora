@@ -1,0 +1,34 @@
+schema_version: 1
+asset_id: reference/research-seat-seated-contact-scale-diagnostic
+category: reference
+status: review
+revision: r01
+operation: deterministic-uniform-scale-contact-diagnostic
+imagegen_used_for_diagnostic: false
+standing_scale:
+  runtime_height: 80
+  inspection_multiplier: 4
+  source_height: 658
+  source_to_runtime_4x: 0.486322
+seated_pose:
+  source_height: 731
+  inspection_height: 356
+  runtime_readability_height: 89.00
+  normalized_to_80px: false
+contact_measurement_4x:
+  character_hip_to_ground: 88.02
+  current_chair_height: 270
+  chair_seat_to_ground_0: 138.42
+  chair_seat_to_ground_90: 139.69
+  feet_float_if_hip_aligned_0: 50.39
+  feet_float_if_hip_aligned_90: 51.67
+candidate_uniform_scale:
+  chair_height_0_4x: 172
+  chair_height_90_4x: 170
+  contact_only_common_runtime_height: 43
+  changes_form_identity: false
+  changes_planar_center_or_facing: false
+  requires_user_approval: true
+  fit_limitation: 43px-makes-backrest-and-headrest-too-small-for-character
+output: { path: ../../review/reference/research-seat-seated-contact-scale-diagnostic_r01.png, sha256: 15B4FD0D303777621D0B09A97C1CE3A2E06A520A49F93567047C5C464B5E724A }
+decision_boundary: no-seated-contact-approval-until-scale-or-seat-height-revision-choice

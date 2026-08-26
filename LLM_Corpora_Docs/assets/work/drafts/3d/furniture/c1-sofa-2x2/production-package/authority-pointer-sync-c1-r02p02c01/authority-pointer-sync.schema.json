@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_type", "status", "stable_asset_id", "pointer_revision", "payload_revision", "payload_rebuild_required", "historical_authority", "canonical_authority", "correction_chain", "predecessor_acceptance", "payload_locks", "runtime_contract_snapshot", "non_circularity"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "record_type": {"const": "c1-sofa-canonical-authority-pointer-sync-manifest"},
+    "status": {"const": "accepted-pointer-sync"},
+    "stable_asset_id": {"const": "furniture/sofa"},
+    "pointer_revision": {"const": "c1-r02p02c01"},
+    "payload_revision": {"const": "c1-r02p02"},
+    "payload_rebuild_required": {"const": false},
+    "historical_authority": {"$ref": "#/$defs/lock"},
+    "canonical_authority": {"$ref": "#/$defs/lock"},
+    "correction_chain": {
+      "type": "object", "additionalProperties": false,
+      "required": ["approval", "yaml_1_2_validation", "scope", "payload_changed"],
+      "properties": {
+        "approval": {"$ref": "#/$defs/lock"},
+        "yaml_1_2_validation": {"$ref": "#/$defs/lock"},
+        "scope": {"const": "yaml-syntax-only"},
+        "payload_changed": {"const": false}
+      }
+    },
+    "predecessor_acceptance": {"$ref": "#/$defs/lock"},
+    "payload_locks": {"type": "array", "minItems": 4, "items": {"$ref": "#/$defs/lock"}},
+    "runtime_contract_snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_sha256", "keys", "urls"],
+      "properties": {
+        "manifest_sha256": {"$ref": "#/$defs/sha"},
+        "keys": {"type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": {"type": "string"}},
+        "urls": {"type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "non_circularity": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[A-F0-9]{64}$"},
+    "lock": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha"}}
+    }
+  }
+}

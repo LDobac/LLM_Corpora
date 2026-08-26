@@ -1,0 +1,222 @@
+{
+    "schema_version":  1,
+    "algorithm":  "SHA-256",
+    "self_hash_excluded":  true,
+    "files":  {
+                  "spec":  {
+                               "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\c4p1_readiness_spec.py",
+                               "sha256":  "9F0D0FB9F012D3DC78D1EBE4376787565BAD5D9A6FBFF719B64349F551215510",
+                               "bytes":  9844
+                           },
+                  "builder":  {
+                                  "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\build_c4p1_readiness.py",
+                                  "sha256":  "25A0FEE2BE7AA92B1ACB978B845EE24DC047482E940BE40730E09DFBBCF1042F",
+                                  "bytes":  22889
+                              },
+                  "review_builder":  {
+                                         "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\build_c4p1_review_sheets.ps1",
+                                         "sha256":  "A59E392C6169749800EFA288492E66C262C400067EA75FB86D44A52C2A3B7426",
+                                         "bytes":  8233
+                                     },
+                  "validator":  {
+                                    "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\validate_c4p1_readiness.ps1",
+                                    "sha256":  "5E167384B3541A88DEBC1F88B63D6EC03472A23C67FCD2514310117CAB518FD2",
+                                    "bytes":  12772
+                                },
+                  "determinism_verifier":  {
+                                               "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\verify_c4p1_determinism.ps1",
+                                               "sha256":  "D78A29A04B9638A9AFFDC2702ACF123F22477D1F7354339F48548680F183C5E6",
+                                               "bytes":  2898
+                                           },
+                  "spec_tests":  {
+                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\test_c4p1_readiness_spec.py",
+                                     "sha256":  "75E15B40749FE79A4E9F6BEC542F6C5AE2B5D958DD89DAB11EEE6DFD84E2EEF2",
+                                     "bytes":  3610
+                                 },
+                  "scene_tests":  {
+                                      "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\test_c4p1_readiness_scene.py",
+                                      "sha256":  "7BBDE49E17778C23CEAB876C130E3470B8609FA4C9BB10DCCF0B417D6551ACE8",
+                                      "bytes":  4201
+                                  },
+                  "blender":  {
+                                  "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend",
+                                  "sha256":  "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+                                  "bytes":  304644
+                              },
+                  "blender_backup":  {
+                                         "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend1",
+                                         "sha256":  "6E9BA96BA4A43309421AA1CCA4603BC42FB3EDFE05008D4CEF9B851C305FAEF7",
+                                         "bytes":  304643
+                                     },
+                  "metadata":  {
+                                   "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.metadata.json",
+                                   "sha256":  "669F94864D5FCB73DF434065D5D359BD2653E1B44B33FE7930A2B59AAA518DA4",
+                                   "bytes":  18418
+                               },
+                  "scene_manifest":  {
+                                         "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.scene-manifest.json",
+                                         "sha256":  "13D028993C0908358CEF24A79AE52A9D89A04898C1A74D82E45BA5B862FAE9AC",
+                                         "bytes":  183275
+                                     },
+                  "determinism":  {
+                                      "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.determinism.json",
+                                      "sha256":  "33D4029CD1026FDCB5461A85CA672B4F7C5BBF7F46AF56FF812D00772FF7883C",
+                                      "bytes":  31707
+                                  },
+                  "validation":  {
+                                     "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.validation.json",
+                                     "sha256":  "51CDF444FC8FEBBF8DE659826B6E84CB5D56FE4CD5E45FDB8405D2D2E235B769",
+                                     "bytes":  111179
+                                 },
+                  "review_sheet":  {
+                                       "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_single-visual-gate.png",
+                                       "sha256":  "F112FE213F6288EB1F4DB3490463D3F72A7F14395787256512EE2F3D8FA9ECB9",
+                                       "bytes":  332758
+                                   },
+                  "actual_1x_sheet":  {
+                                          "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_actual-1x-comparison.png",
+                                          "sha256":  "23702A3F4D72C577B1AF9AC49637C3856CFA13CA76EA0FA50CB06BBD00E1EAB3",
+                                          "bytes":  151062
+                                      },
+                  "execution_brief":  {
+                                          "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_execution-brief.md",
+                                          "sha256":  "8B9E5CCF3FFA19BAD7B3A59C996967BAE36B2AD2A50BCC2706ECEE34C92771D4",
+                                          "bytes":  4856
+                                      },
+                  "approval_draft":  {
+                                         "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_visual-approval-draft.md",
+                                         "sha256":  "7386468E6C786AB07440BFDC20CA1F694A42B569ED7CAD1BAFFE1DD5E07B03B4",
+                                         "bytes":  1622
+                                     },
+                  "scoped_visual_approval":  {
+                                                 "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_recommended-set.scoped-visual-approval.yaml",
+                                                 "sha256":  "9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690",
+                                                 "bytes":  5794
+                                             },
+                  "cutaway-o000-f0-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_4x.png",
+                                             "sha256":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8",
+                                             "bytes":  173010
+                                         },
+                  "cutaway-o000-f0-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f0_1x.png",
+                                             "sha256":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D",
+                                             "bytes":  9933
+                                         },
+                  "cutaway-o000-f1-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_4x.png",
+                                             "sha256":  "1F61209B85AD39F5EE95C657A3D64C81DE1EBBA2D223D8E0AA513150761B3EC8",
+                                             "bytes":  173010
+                                         },
+                  "cutaway-o000-f1-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o000_f1_1x.png",
+                                             "sha256":  "4B0C500585358BFC3ACF9F0AB5E49C90C6148BED51FAD4CEFA134C70B296C98D",
+                                             "bytes":  9933
+                                         },
+                  "cutaway-o090-f0-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_4x.png",
+                                             "sha256":  "000616A7CB6EDFAB629A5BB3EC078B0E9DC56B5E5484D24550CF463A1AACF413",
+                                             "bytes":  137424
+                                         },
+                  "cutaway-o090-f0-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f0_1x.png",
+                                             "sha256":  "7FC953AFC6489EDDF3F5DBA97E3751FEC252215F66409F70EDE6B7E18BA30914",
+                                             "bytes":  7844
+                                         },
+                  "cutaway-o090-f1-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_4x.png",
+                                             "sha256":  "63298416846D657B9B2FC32FDF1F3C24017C98DEF6DD308D3D79926F91146A63",
+                                             "bytes":  130401
+                                         },
+                  "cutaway-o090-f1-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o090_f1_1x.png",
+                                             "sha256":  "84B3FD9441AE7CCFE88F8DBE3719D55C9E288DB509F8FBFD15BF111B5D81EF60",
+                                             "bytes":  9266
+                                         },
+                  "cutaway-o180-f0-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_4x.png",
+                                             "sha256":  "9E66EC171D8B240E9CA9CF7CE16F80C98E33615452A77F9E23D5A09C28A6478B",
+                                             "bytes":  135001
+                                         },
+                  "cutaway-o180-f0-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f0_1x.png",
+                                             "sha256":  "6A6DA4A0B224E33050E2670802C7EDBEB0B4B21BFF509B0B9FEDD0D70CF81447",
+                                             "bytes":  7801
+                                         },
+                  "cutaway-o180-f1-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_4x.png",
+                                             "sha256":  "998C1A82A37D8A051DC67CFD63065E4755FCB40952C92C9235A8E409AC1629C7",
+                                             "bytes":  97104
+                                         },
+                  "cutaway-o180-f1-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o180_f1_1x.png",
+                                             "sha256":  "95C2D7E28E0E1EDF3646151CCBB76EA252BFC627617A5CA19C00C5114F3F9412",
+                                             "bytes":  8418
+                                         },
+                  "cutaway-o270-f0-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_4x.png",
+                                             "sha256":  "CAF4BE76BAC35E370792FACFFD3B1D250F470C13EDCECE9E712C9B344B574A15",
+                                             "bytes":  142513
+                                         },
+                  "cutaway-o270-f0-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f0_1x.png",
+                                             "sha256":  "7AD665E157D3E79A7EDA8B868C0F2CD5F44C849B420B5AE8588B2506553043B2",
+                                             "bytes":  7758
+                                         },
+                  "cutaway-o270-f1-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_4x.png",
+                                             "sha256":  "9DB2AAFA08E8D6A05507F24F31129771FDEE15B7820694C3B6EAE6E166875350",
+                                             "bytes":  140564
+                                         },
+                  "cutaway-o270-f1-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_cutaway_o270_f1_1x.png",
+                                             "sha256":  "7E8B15363C5672A0CE17AE8B4B181FB46136F8E255870CA30E7A5A6E3C852DA6",
+                                             "bytes":  9348
+                                         },
+                  "modules-greybox-4x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_4x.png",
+                                             "sha256":  "04F0D64A82224FEBB2A13FC48D4C1F31D77DD1A7923FB881975C45F73ABD199F",
+                                             "bytes":  118383
+                                         },
+                  "modules-greybox-1x":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_greybox_1x.png",
+                                             "sha256":  "B9C8E9F89DB99FDD6AA5293F49D58AA8A7C2B21DDFDAA262CD1A3521688ED7EA",
+                                             "bytes":  8267
+                                         },
+                  "modules-r2-4x":  {
+                                        "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_4x.png",
+                                        "sha256":  "CA841437076AE20C5134D0EE2DD97C01BB6032D007EF4E140B1D8019CBF9843E",
+                                        "bytes":  150365
+                                    },
+                  "modules-r2-1x":  {
+                                        "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_modules_r2_1x.png",
+                                        "sha256":  "B06FA21C24C82546F743EF1305FF7BD0BD152E27E4833D9FEBC5AB482D673B4D",
+                                        "bytes":  12717
+                                    },
+                  "authority-C4-A-B":  {
+                                           "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml",
+                                           "sha256":  "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+                                           "bytes":  3650
+                                       },
+                  "authority-C4-B-W1":  {
+                                            "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml",
+                                            "sha256":  "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+                                            "bytes":  4709
+                                        },
+                  "authority-C4-C-K2":  {
+                                            "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_K2.scoped-visual-approval.yaml",
+                                            "sha256":  "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+                                            "bytes":  6348
+                                        },
+                  "authority-C4-S1-L1":  {
+                                             "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.scoped-visual-approval.yaml",
+                                             "sha256":  "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F",
+                                             "bytes":  5377
+                                         },
+                  "authority-common-R2":  {
+                                              "path":  "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+                                              "sha256":  "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+                                              "bytes":  6568
+                                          }
+              }
+}

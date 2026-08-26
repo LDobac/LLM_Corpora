@@ -1,0 +1,67 @@
+schema_version: 1
+asset_id: anchor/research-seat-angular-l-desk-structure
+category: reference
+status: approved
+revision: r01
+approval_scope: structure-only
+approved_source:
+  draft_asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+  draft_revision: r09
+  path: ./research-seat-angular-l-desk_structural-anchor_r01.png
+  sha256: E25A278A03533C70B5FFE8A32FB9C8107685F7FDD2849906AB1DF5FEF79B2819
+  approved_from_draft_path: ../../drafts/reference/research-seat-angular-l-desk_structural-form_r09.png
+fixed_component_list:
+  - { id: tabletop, count: 1, description: continuous-matte-white-L-shaped-desktop }
+  - { id: T-support, count: 3, description: independent-black-powder-coated-metal-T-supports }
+  - { id: drawer-cabinet, count: 1, description: independent-matte-white-floor-standing-drawer-cabinet }
+fixed_structure:
+  tabletop:
+    main_wing: fixed-long-straight-main-desktop
+    side_return: compact-return-with-visible-length-in-60-to-70-percent-of-main-wing-range
+    side_return_front: one-broad-very-gentle-convex-user-facing-curve
+    inside_corner: clear-90-degree-L-junction
+    thickness: consistent
+  T_supports:
+    - { id: left-main-end, location: outer-end-of-main-wing, orientation: floor-foot-follows-nearby-main-desk-edge, connection: independent-floor-contact-and-desktop-underside-mount }
+    - { id: inside-L-junction, location: below-inside-L-structural-junction, orientation: floor-foot-follows-nearby-desk-edge, connection: independent-floor-contact-and-desktop-underside-mount }
+    - { id: return-end, location: below-outer-end-of-short-side-return, orientation: floor-foot-follows-nearby-return-edge, connection: independent-floor-contact-and-desktop-underside-mount }
+  drawer_cabinet:
+    location: desk-inner-side-of-return-end-T-support-under-short-side-return
+    relation_to_T_support: immediately-adjacent-with-narrow-visible-separation
+    relation_to_desktop: floor-standing-independent-unit-with-air-gap-below-desktop; not-a-desktop-support; not-fused
+planar_support_placement_supersession:
+  status: superseded-by-approved-planar-blockout-r02
+  note: >-
+    The structure anchor image and tabletop form remain approved, but its
+    earlier textual support-location roles and drawer placement are no longer
+    the active 0-degree planar placement source.
+  active_reference: ./research-seat-angular-l-desk_0deg_planar-blockout_r02.metadata.yaml
+  active_support_roles:
+    S1: left-outer-edge
+    S2: upper-right-outer-edge
+    S3: lower-right-outer-edge
+  active_drawer_relation: inside-of-S3-with-visible-gap-and-matched-horizontal-start-plane
+approved_decisions:
+  side_return_rule: retain-60-to-70-percent-of-main-wing-visible-length
+  drawer_rule: inside-of-adjacent-return-end-T-support; independent-and-unfused-floor-standing-furniture
+  structure_anchor: tabletop-outline-gentle-return-front-curve-three-T-support-locations-and-inner-drawer-location
+not_approved:
+  - material-anchor
+  - final-0-degree-tile-scale-and-planar-arrangement
+  - final-90-degree-visual-asset
+  - final-Phaser-origin-and-ground-contact
+  - shadow-metadata
+  - chair-form-and-placement
+  - seated-character-pose-and-contact
+  - transparent-runtime-asset
+  - game-content-footprint-update-and-tests
+references:
+  - { asset_id: reference/research-seat-footprint-calibration, revision: r02, role: approved-logical-occupancy-only }
+  - { asset_id: reference/research-seat-0deg-planar-blockout, revision: r01, role: approved-0-degree-planar-arrangement-only }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-camera }
+  - { asset_id: anchor/character, revision: c-r01, role: later-chair-and-seated-validation-only }
+known_limitations:
+  - r09 is a single-view opaque studio structural render. It is a structure anchor only and not a runtime asset.
+  - Drawer clearance to the inside-junction T-support floor foot requires the later deterministic 0-degree tile-scale review.
+  - A 2D mirror must never be used as the 90-degree asset; the real 90-degree construction is a later gated task.
+  - Production occupancy distinguishes planar containment from the permitted vertical screen silhouette; the r01-r03 whole-render shrink method is obsolete-for-production-scale.

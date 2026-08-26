@@ -1,0 +1,140 @@
+{
+  "revision": "facility-combination_c4-design-slice_R1",
+  "blender": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\facility-combination_c4-design-slice_R1.blend",
+    "sha256": "EF6DCC5DEFC9D92441FCBF62157825A45E328D7117F1444C5202B94253C9D9C7"
+  },
+  "sources_and_authorities_unchanged": true,
+  "source_hashes": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_candidates.blend": "B0A378C1C80009E9909E2B86E2FB742BEBE6B5196FF9021F9880DC840A321D60",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_candidates.blend": "4F3E17C1FD070EA14358B7CBFA25367DD2D50A658A6E203600A7BEC7564E3B03",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_K2.scoped-visual-approval.yaml": "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01_recommended-set.scoped-visual-approval.yaml": "9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690"
+  },
+  "renders": {
+    "full_wall": {
+      "four_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_full-wall_4x.png",
+        "pixels": [
+          1536,
+          820
+        ],
+        "sha256": "19DECE360A85D79B386E35EC92DA1F70104B0173571966A6831E2D9529FCDE18"
+      },
+      "actual_one_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_full-wall_actual-1x.png",
+        "pixels": [
+          384,
+          205
+        ],
+        "sha256": "6EDBA8AB21E9A2C2206CD2328250819BC228674EE12E4EC99E37E56D5BF914A7"
+      }
+    },
+    "cutaway": {
+      "four_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_cutaway_4x.png",
+        "pixels": [
+          1536,
+          820
+        ],
+        "sha256": "C30D8341680FFFF0822D2ECC94B51A9831689ABC12DB6104DD6B873A15420DB4"
+      },
+      "actual_one_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_cutaway_actual-1x.png",
+        "pixels": [
+          384,
+          205
+        ],
+        "sha256": "8EFC2CE5430E2DA887266773535D8468A6A13CD55AFF36DCEE84FF7C60368674"
+      }
+    },
+    "footprint_overlay": {
+      "four_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_footprint-overlay_4x.png",
+        "pixels": [
+          1536,
+          820
+        ],
+        "sha256": "C1DF7E0F2474FA9C7B726FBA2B09E81CEB0251139559C646BA8D55E8B0C5DA4E"
+      },
+      "actual_one_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_footprint-overlay_actual-1x.png",
+        "pixels": [
+          384,
+          205
+        ],
+        "sha256": "FC1B777A8E50FEEDFC368F6B794A171D9534B97CBE666B523C90B3BAD4796C87"
+      }
+    },
+    "origin_depth_order_overlay": {
+      "four_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_origin-depth-order-overlay_4x.png",
+        "pixels": [
+          1536,
+          820
+        ],
+        "sha256": "EDB99A1C6D262DFF6685E4F68A19E4D12EA0FEE975ED1113956115AE4CE820BD"
+      },
+      "actual_one_x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\B-facility-combination\\renders\\facility-combination_c4-design-slice_R1_origin-depth-order-overlay_actual-1x.png",
+        "pixels": [
+          384,
+          205
+        ],
+        "sha256": "1AC7D1282ABF3D34AF5BC0ECEC994CC7B31963E6665D6F0B44B2FF25E4800E9F"
+      }
+    }
+  },
+  "actual_1x_full_vs_cutaway_diff": {
+    "pixels": [
+      384,
+      205
+    ],
+    "changed_pixels_threshold_0_01": 8399,
+    "changed_fraction": 0.106695,
+    "max_channel_rms": 0.103567,
+    "changed_bbox_bottom_left": [
+      224,
+      10,
+      339,
+      136
+    ]
+  },
+  "r0_to_r1_diff": {
+    "full_wall": {
+      "pixels": [
+        384,
+        205
+      ],
+      "changed_pixels_threshold_0_01": 37386,
+      "changed_fraction": 0.474924,
+      "max_channel_rms": 0.350754,
+      "changed_bbox_bottom_left": [
+        0,
+        0,
+        383,
+        204
+      ]
+    },
+    "cutaway": {
+      "pixels": [
+        384,
+        205
+      ],
+      "changed_pixels_threshold_0_01": 29987,
+      "changed_fraction": 0.380932,
+      "max_channel_rms": 0.335928,
+      "changed_bbox_bottom_left": [
+        0,
+        0,
+        383,
+        204
+      ]
+    }
+  },
+  "r0_to_r1_change": "layout-and-framing-only: ordinary front W1 moved from near vertical edge to near horizontal edge; E1/CAP1 rigidly repositioned to its ends; W1/K2/D1/N1/E1/CAP1 geometry and materials unchanged"
+}

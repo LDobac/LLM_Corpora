@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "revision": "R2",
+  "status": "representative-slice-correction-not-production-FacilityVisualTopology",
+  "ordinary_front_w1_cutaway_height_bu": 0.46,
+  "full_height_policy": [
+    "D1",
+    "N1",
+    "K2",
+    "E1",
+    "CAP1"
+  ],
+  "removed_overlap": "FarY_W1_00 replaced by CAP1 as first far-run segment",
+  "transforms": {
+    "Door_D1_Fixed": {
+      "module": "D1",
+      "before": [
+        5.5,
+        0.0,
+        0.81
+      ],
+      "after": [
+        5.0,
+        -0.5,
+        0.0
+      ],
+      "rotation_z_degrees": 0
+    },
+    "Window_N1": {
+      "module": "N1",
+      "before": [
+        3.5,
+        6.0,
+        0.81
+      ],
+      "after": [
+        3.0,
+        5.5,
+        0.0
+      ],
+      "rotation_z_degrees": 0
+    },
+    "ExternalCorner_E1": {
+      "module": "E1",
+      "before": [
+        7.0,
+        0.0,
+        0.81
+      ],
+      "after": [
+        7.0,
+        0.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0
+    },
+    "EndCap_CAP1": {
+      "module": "CAP1",
+      "before": [
+        0.0,
+        6.0,
+        0.81
+      ],
+      "after": [
+        0.0,
+        5.5,
+        0.0
+      ],
+      "rotation_z_degrees": 0
+    }
+  },
+  "runtime_topology_created": false
+}

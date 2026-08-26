@@ -1,0 +1,837 @@
+{
+  "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p2-production-package-candidate\\facility-package_c4p2-r01_projection.blend",
+  "modules": {
+    "D1": {
+      "collection": "C4P2_D1_O000_BODY",
+      "collection_instance_pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "world_bbox_at_source": {
+        "min": [
+          -0.36,
+          -0.09,
+          -0.81
+        ],
+        "max": [
+          0.36,
+          0.09,
+          0.81
+        ]
+      },
+      "min_z_at_source": -0.81,
+      "max_z_at_source": 0.81,
+      "members": [
+        {
+          "object": "D1_frame_0_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.03,
+              -0.025,
+              -0.71
+            ],
+            "max": [
+              0.03,
+              0.025,
+              0.71
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.03,
+              -0.025,
+              -0.71
+            ],
+            "max": [
+              0.03,
+              0.025,
+              0.71
+            ]
+          }
+        },
+        {
+          "object": "D1_frame_1_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.03,
+              -0.025,
+              -0.71
+            ],
+            "max": [
+              0.03,
+              0.025,
+              0.71
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.03,
+              -0.025,
+              -0.71
+            ],
+            "max": [
+              0.03,
+              0.025,
+              0.71
+            ]
+          }
+        },
+        {
+          "object": "D1_frame_header_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.36,
+              -0.025,
+              -0.03
+            ],
+            "max": [
+              0.36,
+              0.025,
+              0.03
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.36,
+              -0.025,
+              -0.03
+            ],
+            "max": [
+              0.36,
+              0.025,
+              0.03
+            ]
+          }
+        },
+        {
+          "object": "D1_handle_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.0275,
+              -0.0225,
+              -0.0275
+            ],
+            "max": [
+              0.0275,
+              0.0225,
+              0.0275
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.0275,
+              -0.0225,
+              -0.0275
+            ],
+            "max": [
+              0.0275,
+              0.0225,
+              0.0275
+            ]
+          }
+        },
+        {
+          "object": "D1_header_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.36,
+              -0.09,
+              -0.1
+            ],
+            "max": [
+              0.36,
+              0.09,
+              0.1
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.36,
+              -0.09,
+              -0.1
+            ],
+            "max": [
+              0.36,
+              0.09,
+              0.1
+            ]
+          }
+        },
+        {
+          "object": "D1_leaf_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.335,
+              -0.0275,
+              -0.68
+            ],
+            "max": [
+              0.335,
+              0.0275,
+              0.68
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.335,
+              -0.0275,
+              -0.68
+            ],
+            "max": [
+              0.335,
+              0.0275,
+              0.68
+            ]
+          }
+        },
+        {
+          "object": "D1_left-pier_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.07,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.07,
+              0.09,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.07,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.07,
+              0.09,
+              0.81
+            ]
+          }
+        },
+        {
+          "object": "D1_right-pier_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.07,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.07,
+              0.09,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.07,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.07,
+              0.09,
+              0.81
+            ]
+          }
+        }
+      ],
+      "r1_translation_z": 0.81,
+      "predicted_r1_min_z": 0.0,
+      "bottom_align_translation_z": 0.81
+    },
+    "N1": {
+      "collection": "C4P2_N1_O000_BODY",
+      "collection_instance_pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "world_bbox_at_source": {
+        "min": [
+          -0.31,
+          -0.09,
+          -0.81
+        ],
+        "max": [
+          0.31,
+          0.09,
+          0.81
+        ]
+      },
+      "min_z_at_source": -0.81,
+      "max_z_at_source": 0.81,
+      "members": [
+        {
+          "object": "N1_frame_0_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.025,
+              -0.025,
+              -0.4
+            ],
+            "max": [
+              0.025,
+              0.025,
+              0.4
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.025,
+              -0.025,
+              -0.4
+            ],
+            "max": [
+              0.025,
+              0.025,
+              0.4
+            ]
+          }
+        },
+        {
+          "object": "N1_frame_1_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.025,
+              -0.025,
+              -0.4
+            ],
+            "max": [
+              0.025,
+              0.025,
+              0.4
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.025,
+              -0.025,
+              -0.4
+            ],
+            "max": [
+              0.025,
+              0.025,
+              0.4
+            ]
+          }
+        },
+        {
+          "object": "N1_frame_head_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.31,
+              -0.025,
+              -0.025
+            ],
+            "max": [
+              0.31,
+              0.025,
+              0.025
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.31,
+              -0.025,
+              -0.025
+            ],
+            "max": [
+              0.31,
+              0.025,
+              0.025
+            ]
+          }
+        },
+        {
+          "object": "N1_frame_sill_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.31,
+              -0.025,
+              -0.025
+            ],
+            "max": [
+              0.31,
+              0.025,
+              0.025
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.31,
+              -0.025,
+              -0.025
+            ],
+            "max": [
+              0.31,
+              0.025,
+              0.025
+            ]
+          }
+        },
+        {
+          "object": "N1_glass_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.285,
+              -0.0125,
+              -0.375
+            ],
+            "max": [
+              0.285,
+              0.0125,
+              0.375
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.285,
+              -0.0125,
+              -0.375
+            ],
+            "max": [
+              0.285,
+              0.0125,
+              0.375
+            ]
+          }
+        },
+        {
+          "object": "N1_header_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.31,
+              -0.09,
+              -0.1
+            ],
+            "max": [
+              0.31,
+              0.09,
+              0.1
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.31,
+              -0.09,
+              -0.1
+            ],
+            "max": [
+              0.31,
+              0.09,
+              0.1
+            ]
+          }
+        },
+        {
+          "object": "N1_left-pier_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.095,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.095,
+              0.09,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.095,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.095,
+              0.09,
+              0.81
+            ]
+          }
+        },
+        {
+          "object": "N1_right-pier_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.095,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.095,
+              0.09,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.095,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.095,
+              0.09,
+              0.81
+            ]
+          }
+        },
+        {
+          "object": "N1_sill-wall_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.31,
+              -0.09,
+              -0.31
+            ],
+            "max": [
+              0.31,
+              0.09,
+              0.31
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.31,
+              -0.09,
+              -0.31
+            ],
+            "max": [
+              0.31,
+              0.09,
+              0.31
+            ]
+          }
+        }
+      ],
+      "r1_translation_z": 0.81,
+      "predicted_r1_min_z": 0.0,
+      "bottom_align_translation_z": 0.81
+    },
+    "E1": {
+      "collection": "C4P2_E1_O000_BODY",
+      "collection_instance_pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "world_bbox_at_source": {
+        "min": [
+          -0.39,
+          -0.39,
+          -0.81
+        ],
+        "max": [
+          0.39,
+          0.39,
+          0.81
+        ]
+      },
+      "min_z_at_source": -0.81,
+      "max_z_at_source": 0.81,
+      "members": [
+        {
+          "object": "C4P1_E1_Horizontal_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.39,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.39,
+              0.09,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.39,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.39,
+              0.09,
+              0.81
+            ]
+          }
+        },
+        {
+          "object": "C4P1_E1_Post_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.11,
+              -0.11,
+              -0.81
+            ],
+            "max": [
+              0.11,
+              0.11,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.11,
+              -0.11,
+              -0.81
+            ],
+            "max": [
+              0.11,
+              0.11,
+              0.81
+            ]
+          }
+        },
+        {
+          "object": "C4P1_E1_Vertical_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.09,
+              -0.39,
+              -0.81
+            ],
+            "max": [
+              0.09,
+              0.39,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.09,
+              -0.39,
+              -0.81
+            ],
+            "max": [
+              0.09,
+              0.39,
+              0.81
+            ]
+          }
+        }
+      ],
+      "r1_translation_z": 0.81,
+      "predicted_r1_min_z": 0.0,
+      "bottom_align_translation_z": 0.81
+    },
+    "CAP1": {
+      "collection": "C4P2_CAP1_O000_BODY",
+      "collection_instance_pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "world_bbox_at_source": {
+        "min": [
+          -0.39,
+          -0.11,
+          -0.81
+        ],
+        "max": [
+          0.39,
+          0.11,
+          0.81
+        ]
+      },
+      "min_z_at_source": -0.81,
+      "max_z_at_source": 0.81,
+      "members": [
+        {
+          "object": "C4P1_CAP1_Cap_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.11,
+              -0.11,
+              -0.81
+            ],
+            "max": [
+              0.11,
+              0.11,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.11,
+              -0.11,
+              -0.81
+            ],
+            "max": [
+              0.11,
+              0.11,
+              0.81
+            ]
+          }
+        },
+        {
+          "object": "C4P1_CAP1_Wall_000_PACKAGE_COPY",
+          "origin_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox": {
+            "min": [
+              -0.39,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.39,
+              0.09,
+              0.81
+            ]
+          },
+          "world_bbox": {
+            "min": [
+              -0.39,
+              -0.09,
+              -0.81
+            ],
+            "max": [
+              0.39,
+              0.09,
+              0.81
+            ]
+          }
+        }
+      ],
+      "r1_translation_z": 0.81,
+      "predicted_r1_min_z": 0.0,
+      "bottom_align_translation_z": 0.81
+    }
+  }
+}

@@ -11,7 +11,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 PUBLIC_ROOT = REPO_ROOT / "public/assets/runtime/equipment/personal-pc-desk/r03"
 MANIFEST_PATH = PUBLIC_ROOT / "personal-pc-desk-r03.manifest.json"
 VALIDATION_PATH = PUBLIC_ROOT / "personal-pc-desk-r03.technical-validation.json"

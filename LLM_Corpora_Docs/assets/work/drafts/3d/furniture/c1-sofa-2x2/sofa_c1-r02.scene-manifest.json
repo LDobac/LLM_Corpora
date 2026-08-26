@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "revision": "c1-r02",
+  "status": "A-material-selected-geometry-revision-visual-review-pending",
+  "blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_candidates.blend",
+  "scene": "C1_SOFA_2X2_VISUAL_GATE",
+  "camera": {
+    "name": "Common_Camera_C1-R01",
+    "type": "ORTHO",
+    "orthographic_scale": 5.656854152679443,
+    "matrix_world": [
+      [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.898979187
+      ],
+      [
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -4.398979187
+      ],
+      [
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.599999905
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "lights": [
+    "Common_Fill_Area",
+    "Common_Key_Area",
+    "Common_Rim_Area"
+  ],
+  "root": {
+    "name": "Root_C1_Sofa_2x2",
+    "location": [
+      1.0,
+      1.0,
+      0.0
+    ],
+    "rotation_saved_degrees": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "objects": [
+    {
+      "name": "Underbody",
+      "role": "underbody",
+      "mesh_sha256": "648AD9954250C036CA86C45B930195FB21EAFCEFD29899268F29285E649F1184",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "powder_coated_steel",
+      "bevel_tier": "B2",
+      "bevel_width_bu": 0.022
+    },
+    {
+      "name": "Shell_Base",
+      "role": "shell-base",
+      "mesh_sha256": "3CF6BD3D5F072C53E389F7E316B06EF88D723B5A147728BD3E4F89154346743E",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "molded_plastic_steel_blue",
+      "bevel_tier": "B3",
+      "bevel_width_bu": 0.042
+    },
+    {
+      "name": "Arm_Left",
+      "role": "arm-left",
+      "mesh_sha256": "288FC8D469A2D8CA4CA12CE3C0F93846E5ADC18BE0BA6D4A7FB3AE575A352361",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "molded_plastic_steel_blue",
+      "bevel_tier": "B3",
+      "bevel_width_bu": 0.042
+    },
+    {
+      "name": "Arm_Right",
+      "role": "arm-right",
+      "mesh_sha256": "288FC8D469A2D8CA4CA12CE3C0F93846E5ADC18BE0BA6D4A7FB3AE575A352361",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "molded_plastic_steel_blue",
+      "bevel_tier": "B3",
+      "bevel_width_bu": 0.042
+    },
+    {
+      "name": "Back_Shell",
+      "role": "back-shell",
+      "mesh_sha256": "157ECA2537F5F0E1F316FBEFB5A55CA0C78DCCF6859E2081B3AA41D130F8DD10",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "molded_plastic_steel_blue",
+      "bevel_tier": "B3",
+      "bevel_width_bu": 0.042
+    },
+    {
+      "name": "Seat_Cushion",
+      "role": "continuous-seat-cushion",
+      "mesh_sha256": "8C2216D0BE77840BAE6ECDFE0800B57C05670E24BD6DADCF539ED662D1DBA676",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "concrete_resin",
+      "bevel_tier": "B3",
+      "bevel_width_bu": 0.042
+    },
+    {
+      "name": "Back_Cushion",
+      "role": "continuous-back-cushion",
+      "mesh_sha256": "7890F92C59E3886EB8126D5DA9C475A4DEE28C3C047959AC040373303719FFC0",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "concrete_resin",
+      "bevel_tier": "B3",
+      "bevel_width_bu": 0.042
+    },
+    {
+      "name": "Plinth_Front",
+      "role": "metal-plinth-front",
+      "mesh_sha256": "95E0C87B02B0F9A3ABBF10DC4620A55AABE06775D7D3EF5061469BB1D658BAA4",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "anodized_aluminum",
+      "bevel_tier": "B2",
+      "bevel_width_bu": 0.022
+    },
+    {
+      "name": "Plinth_Back",
+      "role": "metal-plinth-back",
+      "mesh_sha256": "95E0C87B02B0F9A3ABBF10DC4620A55AABE06775D7D3EF5061469BB1D658BAA4",
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_saved": "anodized_aluminum",
+      "bevel_tier": "B2",
+      "bevel_width_bu": 0.022
+    }
+  ],
+  "floor_objects": [],
+  "body_png_contains_shadow": false
+}

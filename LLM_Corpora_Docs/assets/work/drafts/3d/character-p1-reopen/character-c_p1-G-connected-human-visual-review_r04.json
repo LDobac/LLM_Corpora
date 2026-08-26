@@ -1,0 +1,1124 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-p1-G-connected-human-visual-review-r04",
+  "status": "review-required-technical-pass-draft-only",
+  "approval_boundary": {
+    "candidate": "draft-unapproved",
+    "current_P1": "preserved as comparison authority",
+    "promotion": "no P1/P2/catalog/runtime promotion performed",
+    "human_visual_decision": "required; raster metrics are diagnostic only"
+  },
+  "sheet": "character-c_p1-G-connected-human-visual-review_r04.png",
+  "sheet_sha256": "A4A227261EA85FAA531DB7192DE623B70F2293E9D886AADA8277C800DEBE59D9",
+  "validation": "character-c_p1-pareto-validation_r04.json",
+  "validation_sha256": "7D96C309D958E8383672F38574B88E585AE4C99D05728396F1163613126025B1",
+  "comparison_validation": "character-c_p1-pareto-validation_r03.json",
+  "comparison_validation_sha256": "E006E19284C11C2407E70BEBD9326CA1716B2210A9B5B30656873FAED5A3EC1B",
+  "render_scale_contract": {
+    "source": "4x Blender render",
+    "literal_1x": "full source canvas downsampled exactly 4:1 with LANCZOS before alpha crop",
+    "enlarged_review": "literal 1x pixels enlarged exactly 4:1 with nearest-neighbour",
+    "source_scale": 4
+  },
+  "alpha_metric_contract": {
+    "alpha_threshold_0_to_255": 32,
+    "bbox_fill": "foreground pixels divided by tight thresholded-alpha bbox area",
+    "component_connectivity": 8,
+    "erosion": "one pixel; all 3x3 neighbours must be foreground",
+    "internal_gaps": "4-connected background islands inside the tight alpha bbox",
+    "round_digits": 6
+  },
+  "raster_continuity_thresholds": {
+    "component_count_8_max": 1,
+    "largest_component_fraction_8_min": 0.99,
+    "eroded_1px_largest_component_fraction_8_min": 0.65,
+    "eroded_1px_foreground_retention_fraction_min": 0.8,
+    "bbox_fill_fraction_min": 0.16,
+    "bbox_fill_ratio_vs_current_P1_min": 0.9,
+    "internal_gap_fraction_max": 0.08
+  },
+  "technical_gate": {
+    "validation_status": "technical-pass-awaiting-user-visual-selection-unapproved",
+    "chair_collision_object_pairs_0deg": 0,
+    "chair_collision_object_pairs_90deg": 0,
+    "hands_reach_pass": true,
+    "exact_rigid_invariance_pass": true,
+    "unit_scale_pass": true,
+    "semantic_joint_continuity": {
+      "standing_pass": true,
+      "seated_0deg_pass": true,
+      "seated_exact_rigid_90deg_pass": true,
+      "all_pass": true
+    },
+    "simultaneous_pass": true,
+    "all_candidates_technical_pass": true
+  },
+  "candidates": {
+    "current-P1": {
+      "standing": {
+        "front": {
+          "source": "character-c_structure-pilot_front_r01.png",
+          "source_sha256": "8EEAC69BDF6C2373448CD8774D09C6EBFDDB2CD15E83C0012AC996516C32592A",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 58,
+              "max_x_exclusive": 147,
+              "max_y_exclusive": 151,
+              "width": 37,
+              "height": 93
+            },
+            "foreground_pixels": 2549,
+            "bbox_fill_fraction": 0.740773,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2549
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 2207,
+            "eroded_1px_foreground_retention_fraction": 0.86583,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              2207
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 9,
+              "fraction_of_bbox": 0.002616,
+              "component_sizes_desc": [
+                7,
+                2
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 1.0,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": true,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": true
+        },
+        "right": {
+          "source": "character-c_structure-pilot_right_r01.png",
+          "source_sha256": "D31F6AA16E7DC33B16EA30C65DC3CE6F4EAAC928B80D5697EDD204B32E5A80C7",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 59,
+              "max_x_exclusive": 147,
+              "max_y_exclusive": 148,
+              "width": 37,
+              "height": 89
+            },
+            "foreground_pixels": 2412,
+            "bbox_fill_fraction": 0.732463,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2412
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 2098,
+            "eroded_1px_foreground_retention_fraction": 0.869818,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              2098
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 1,
+              "pixels": 2,
+              "fraction_of_bbox": 0.000607,
+              "component_sizes_desc": [
+                2
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 1.0,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": true,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": true
+        },
+        "back": {
+          "source": "character-c_structure-pilot_back_r01.png",
+          "source_sha256": "153E62FACD3EE94628833A2B1D9BCCD7BD50BDE2AA046DE7CBFCAF675EE125F1",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 109,
+              "min_y": 59,
+              "max_x_exclusive": 146,
+              "max_y_exclusive": 148,
+              "width": 37,
+              "height": 89
+            },
+            "foreground_pixels": 2403,
+            "bbox_fill_fraction": 0.72973,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2403
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 2091,
+            "eroded_1px_foreground_retention_fraction": 0.870162,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              2091
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 1,
+              "pixels": 2,
+              "fraction_of_bbox": 0.000607,
+              "component_sizes_desc": [
+                2
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 1.0,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": true,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": true
+        },
+        "left": {
+          "source": "character-c_structure-pilot_left_r01.png",
+          "source_sha256": "DD8E16FA309DDCD237B1659B9F833C093B64A7E855384DA85D1817C430CD3B14",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 109,
+              "min_y": 58,
+              "max_x_exclusive": 146,
+              "max_y_exclusive": 151,
+              "width": 37,
+              "height": 93
+            },
+            "foreground_pixels": 2558,
+            "bbox_fill_fraction": 0.743389,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2558
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 2212,
+            "eroded_1px_foreground_retention_fraction": 0.864738,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              2212
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 10,
+              "fraction_of_bbox": 0.002906,
+              "component_sizes_desc": [
+                8,
+                2
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 1.0,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": true,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": true
+        }
+      },
+      "seated": {
+        "0deg": {
+          "source": "c0-research-seat_2x2-character-contact-pose-combined_0deg_r05.png",
+          "source_sha256": "9F7E5A13DCDDDBDA15A1087A6CC603F5CAC4C2625984B0C467049B80E58FF083",
+          "composition_alpha_metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 71,
+              "min_y": 36,
+              "max_x_exclusive": 153,
+              "max_y_exclusive": 136,
+              "width": 82,
+              "height": 100
+            },
+            "foreground_pixels": 4068,
+            "bbox_fill_fraction": 0.496098,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              4068
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 3396,
+            "eroded_1px_foreground_retention_fraction": 0.834808,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              3396
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 0,
+              "pixels": 0,
+              "fraction_of_bbox": 0.0,
+              "component_sizes_desc": []
+            }
+          },
+          "metric_scope": "whole chair-plus-character composition; not used for character silhouette gate"
+        },
+        "90deg": {
+          "source": "c0-research-seat_2x2-character-contact-pose-combined_90deg_r05.png",
+          "source_sha256": "B48ED258655185437EE64D965E2DC8FF461D0B5EC870A8C27C36E678C85F0B42",
+          "composition_alpha_metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 107,
+              "min_y": 40,
+              "max_x_exclusive": 186,
+              "max_y_exclusive": 138,
+              "width": 79,
+              "height": 98
+            },
+            "foreground_pixels": 4188,
+            "bbox_fill_fraction": 0.540945,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              4188
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 3608,
+            "eroded_1px_foreground_retention_fraction": 0.861509,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              3608
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 4,
+              "fraction_of_bbox": 0.000517,
+              "component_sizes_desc": [
+                3,
+                1
+              ]
+            }
+          },
+          "metric_scope": "whole chair-plus-character composition; not used for character silhouette gate"
+        }
+      },
+      "standing_summary": {
+        "directions_meeting_all_raster_continuity_thresholds": 4,
+        "direction_count": 4,
+        "all_directions_meet_raster_continuity_thresholds": true,
+        "visual_recognition_approval": "not-automated"
+      }
+    },
+    "D-minimal": {
+      "standing": {
+        "front": {
+          "source": "character-c_p1-D-minimal_stand-front_r03.png",
+          "source_sha256": "24509C172FBBD17C11701B1EC2DA8A37FF83B69A3E390DE3942765776D632E01",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 58,
+              "max_x_exclusive": 147,
+              "max_y_exclusive": 149,
+              "width": 37,
+              "height": 91
+            },
+            "foreground_pixels": 2118,
+            "bbox_fill_fraction": 0.629047,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2118
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1570,
+            "eroded_1px_foreground_retention_fraction": 0.741265,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1570
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 65,
+              "fraction_of_bbox": 0.019305,
+              "component_sizes_desc": [
+                64,
+                1
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.849176,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": false,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": false,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": false
+        },
+        "right": {
+          "source": "character-c_p1-D-minimal_stand-right_r03.png",
+          "source_sha256": "7B3A559E52A3E066EE82D029A0D4519D658B80E0AB8386E97D09BE24DE03B2E7",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 59,
+              "max_x_exclusive": 147,
+              "max_y_exclusive": 145,
+              "width": 37,
+              "height": 86
+            },
+            "foreground_pixels": 1984,
+            "bbox_fill_fraction": 0.623507,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              1984
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1512,
+            "eroded_1px_foreground_retention_fraction": 0.762097,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1512
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 111,
+              "fraction_of_bbox": 0.034884,
+              "component_sizes_desc": [
+                84,
+                27
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.851247,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": false,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": false,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": false
+        },
+        "back": {
+          "source": "character-c_p1-D-minimal_stand-back_r03.png",
+          "source_sha256": "B31F8A8B241547DECD860091BE45CB9BCB79AE7F54BC2ADA21A99EEFD522AE79",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 109,
+              "min_y": 59,
+              "max_x_exclusive": 146,
+              "max_y_exclusive": 145,
+              "width": 37,
+              "height": 86
+            },
+            "foreground_pixels": 1975,
+            "bbox_fill_fraction": 0.620679,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              1975
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1505,
+            "eroded_1px_foreground_retention_fraction": 0.762025,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1505
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 111,
+              "fraction_of_bbox": 0.034884,
+              "component_sizes_desc": [
+                84,
+                27
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.85056,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": false,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": false,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": false
+        },
+        "left": {
+          "source": "character-c_p1-D-minimal_stand-left_r03.png",
+          "source_sha256": "34D57B30A2879F39A62E1AB489D641968FFEEDE3EE36E0504F706A7928DF994C",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 109,
+              "min_y": 58,
+              "max_x_exclusive": 146,
+              "max_y_exclusive": 149,
+              "width": 37,
+              "height": 91
+            },
+            "foreground_pixels": 2128,
+            "bbox_fill_fraction": 0.632017,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2128
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1579,
+            "eroded_1px_foreground_retention_fraction": 0.742011,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1579
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 65,
+              "fraction_of_bbox": 0.019305,
+              "component_sizes_desc": [
+                64,
+                1
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.850183,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": false,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": false,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": false
+        }
+      },
+      "seated": {
+        "0deg": {
+          "source": "character-c_p1-D-minimal_seated-c0-0deg_r03.png",
+          "source_sha256": "5FE29E0F7B07757AAB06285058B514A4C98A712022189BF9AF8857910BF80BE2",
+          "composition_alpha_metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 71,
+              "min_y": 38,
+              "max_x_exclusive": 153,
+              "max_y_exclusive": 136,
+              "width": 82,
+              "height": 98
+            },
+            "foreground_pixels": 4283,
+            "bbox_fill_fraction": 0.532977,
+            "component_count_8": 2,
+            "component_sizes_desc": [
+              4148,
+              135
+            ],
+            "largest_component_fraction_8": 0.96848,
+            "eroded_1px_foreground_pixels": 3486,
+            "eroded_1px_foreground_retention_fraction": 0.813915,
+            "eroded_1px_component_count_8": 2,
+            "eroded_1px_component_sizes_desc": [
+              3412,
+              74
+            ],
+            "eroded_1px_largest_component_fraction_8": 0.978772,
+            "internal_gaps": {
+              "component_count_4_background": 3,
+              "pixels": 15,
+              "fraction_of_bbox": 0.001867,
+              "component_sizes_desc": [
+                11,
+                2,
+                2
+              ]
+            }
+          },
+          "metric_scope": "whole chair-plus-character composition; not used for character silhouette gate"
+        },
+        "90deg": {
+          "source": "character-c_p1-D-minimal_seated-c0-90deg_r03.png",
+          "source_sha256": "914E92985B73C6D4D9F89192AB7767A11D3E40539799C20D02F5CC315047F216",
+          "composition_alpha_metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 105,
+              "min_y": 37,
+              "max_x_exclusive": 186,
+              "max_y_exclusive": 138,
+              "width": 81,
+              "height": 101
+            },
+            "foreground_pixels": 4395,
+            "bbox_fill_fraction": 0.53722,
+            "component_count_8": 2,
+            "component_sizes_desc": [
+              4298,
+              97
+            ],
+            "largest_component_fraction_8": 0.977929,
+            "eroded_1px_foreground_pixels": 3592,
+            "eroded_1px_foreground_retention_fraction": 0.817292,
+            "eroded_1px_component_count_8": 2,
+            "eroded_1px_component_sizes_desc": [
+              3541,
+              51
+            ],
+            "eroded_1px_largest_component_fraction_8": 0.985802,
+            "internal_gaps": {
+              "component_count_4_background": 6,
+              "pixels": 84,
+              "fraction_of_bbox": 0.010268,
+              "component_sizes_desc": [
+                53,
+                19,
+                4,
+                3,
+                3,
+                2
+              ]
+            }
+          },
+          "metric_scope": "whole chair-plus-character composition; not used for character silhouette gate"
+        }
+      },
+      "standing_summary": {
+        "directions_meeting_all_raster_continuity_thresholds": 0,
+        "direction_count": 4,
+        "all_directions_meet_raster_continuity_thresholds": false,
+        "visual_recognition_approval": "not-automated"
+      }
+    },
+    "G-connected-human": {
+      "standing": {
+        "front": {
+          "source": "character-c_p1-G-connected-human_stand-front_r04.png",
+          "source_sha256": "00B0447123F23000CA421C40712EEA4E95731F39F8A28853AEA231F41AC150ED",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 58,
+              "max_x_exclusive": 147,
+              "max_y_exclusive": 149,
+              "width": 37,
+              "height": 91
+            },
+            "foreground_pixels": 2207,
+            "bbox_fill_fraction": 0.65548,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2207
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1771,
+            "eroded_1px_foreground_retention_fraction": 0.802447,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1771
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 3,
+              "pixels": 4,
+              "fraction_of_bbox": 0.001188,
+              "component_sizes_desc": [
+                2,
+                1,
+                1
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.884859,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": false,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": false
+        },
+        "right": {
+          "source": "character-c_p1-G-connected-human_stand-right_r04.png",
+          "source_sha256": "2D1A4FBD994AF0E4FC4BEC2AD8340F7C7A1344B81CDDDBBFFE4F1A633037009D",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 59,
+              "max_x_exclusive": 147,
+              "max_y_exclusive": 145,
+              "width": 37,
+              "height": 86
+            },
+            "foreground_pixels": 2105,
+            "bbox_fill_fraction": 0.661534,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2105
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1701,
+            "eroded_1px_foreground_retention_fraction": 0.808076,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1701
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 100,
+              "fraction_of_bbox": 0.031427,
+              "component_sizes_desc": [
+                99,
+                1
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.903164,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": true,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": true
+        },
+        "back": {
+          "source": "character-c_p1-G-connected-human_stand-back_r04.png",
+          "source_sha256": "D6CA64904E1371FD464E2051C7ADF90F1830E8FC83BF168A4DB885DE3EA754FB",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 109,
+              "min_y": 59,
+              "max_x_exclusive": 146,
+              "max_y_exclusive": 145,
+              "width": 37,
+              "height": 86
+            },
+            "foreground_pixels": 2096,
+            "bbox_fill_fraction": 0.658705,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2096
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1694,
+            "eroded_1px_foreground_retention_fraction": 0.808206,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1694
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 2,
+              "pixels": 100,
+              "fraction_of_bbox": 0.031427,
+              "component_sizes_desc": [
+                99,
+                1
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.902669,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": true,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": true
+        },
+        "left": {
+          "source": "character-c_p1-G-connected-human_stand-left_r04.png",
+          "source_sha256": "FBDF3561807188F4E02E7A93E380DB3D6FAE5663D5A20F30E4FC7F558BFF9566",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 109,
+              "min_y": 58,
+              "max_x_exclusive": 146,
+              "max_y_exclusive": 149,
+              "width": 37,
+              "height": 91
+            },
+            "foreground_pixels": 2218,
+            "bbox_fill_fraction": 0.658747,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              2218
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1780,
+            "eroded_1px_foreground_retention_fraction": 0.802525,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1780
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 3,
+              "pixels": 4,
+              "fraction_of_bbox": 0.001188,
+              "component_sizes_desc": [
+                2,
+                1,
+                1
+              ]
+            }
+          },
+          "bbox_fill_ratio_vs_current_P1": 0.88614,
+          "threshold_checks": {
+            "component_count_8": true,
+            "largest_component_fraction_8": true,
+            "eroded_1px_largest_component_fraction_8": true,
+            "eroded_1px_foreground_retention_fraction": true,
+            "bbox_fill_fraction": true,
+            "bbox_fill_ratio_vs_current_P1": false,
+            "internal_gap_fraction": true
+          },
+          "meets_all_raster_continuity_thresholds": false
+        }
+      },
+      "seated": {
+        "0deg": {
+          "source": "character-c_p1-G-connected-human_seated-c0-0deg_r04.png",
+          "source_sha256": "F429CEEEE38554692392D6362EF074C700D4D54ED8433B92A9116966193FDF2B",
+          "composition_alpha_metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 71,
+              "min_y": 39,
+              "max_x_exclusive": 153,
+              "max_y_exclusive": 136,
+              "width": 82,
+              "height": 97
+            },
+            "foreground_pixels": 4238,
+            "bbox_fill_fraction": 0.532814,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              4238
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 3541,
+            "eroded_1px_foreground_retention_fraction": 0.835536,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              3541
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 1,
+              "pixels": 11,
+              "fraction_of_bbox": 0.001383,
+              "component_sizes_desc": [
+                11
+              ]
+            }
+          },
+          "metric_scope": "whole chair-plus-character composition; not used for character silhouette gate"
+        },
+        "90deg": {
+          "source": "character-c_p1-G-connected-human_seated-c0-90deg_r04.png",
+          "source_sha256": "26F798BC9B43E453FF0B58815AE1343190ED985AB7BD1DBC25AC5218A9E16ACC",
+          "composition_alpha_metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 107,
+              "min_y": 38,
+              "max_x_exclusive": 186,
+              "max_y_exclusive": 138,
+              "width": 79,
+              "height": 100
+            },
+            "foreground_pixels": 4353,
+            "bbox_fill_fraction": 0.551013,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              4353
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 3706,
+            "eroded_1px_foreground_retention_fraction": 0.851367,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              3706
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 5,
+              "pixels": 48,
+              "fraction_of_bbox": 0.006076,
+              "component_sizes_desc": [
+                41,
+                3,
+                2,
+                1,
+                1
+              ]
+            }
+          },
+          "metric_scope": "whole chair-plus-character composition; not used for character silhouette gate"
+        }
+      },
+      "seated_character_only": {
+        "0deg": {
+          "source": "character-c_p1-G-connected-human_seated-character-only-0deg_r04.png",
+          "source_sha256": "CA5A5BBE1F9961A5A2623FA9EF7A52235DA76FF062DAD5533DE9899C60AE6BE6",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 96,
+              "min_y": 39,
+              "max_x_exclusive": 144,
+              "max_y_exclusive": 121,
+              "width": 48,
+              "height": 82
+            },
+            "foreground_pixels": 1946,
+            "bbox_fill_fraction": 0.494411,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              1946
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1619,
+            "eroded_1px_foreground_retention_fraction": 0.831963,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1619
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 1,
+              "pixels": 1,
+              "fraction_of_bbox": 0.000254,
+              "component_sizes_desc": [
+                1
+              ]
+            }
+          },
+          "actual_component_count_8": 1,
+          "actual_eroded_1px_component_count_8": 1,
+          "single_component_observation": true,
+          "visual_recognition_approval": "not-automated"
+        },
+        "90deg": {
+          "source": "character-c_p1-G-connected-human_seated-character-only-90deg_r04.png",
+          "source_sha256": "DC4FB0B1F1E168DC838BA00154218AE4345BF19499BB3ECA4A290DEC5DD69A55",
+          "literal_1x_canvas": {
+            "width": 256,
+            "height": 205
+          },
+          "metrics": {
+            "alpha_threshold": 32,
+            "bbox": {
+              "min_x": 110,
+              "min_y": 38,
+              "max_x_exclusive": 157,
+              "max_y_exclusive": 120,
+              "width": 47,
+              "height": 82
+            },
+            "foreground_pixels": 1963,
+            "bbox_fill_fraction": 0.509341,
+            "component_count_8": 1,
+            "component_sizes_desc": [
+              1963
+            ],
+            "largest_component_fraction_8": 1.0,
+            "eroded_1px_foreground_pixels": 1616,
+            "eroded_1px_foreground_retention_fraction": 0.82323,
+            "eroded_1px_component_count_8": 1,
+            "eroded_1px_component_sizes_desc": [
+              1616
+            ],
+            "eroded_1px_largest_component_fraction_8": 1.0,
+            "internal_gaps": {
+              "component_count_4_background": 1,
+              "pixels": 1,
+              "fraction_of_bbox": 0.000259,
+              "component_sizes_desc": [
+                1
+              ]
+            }
+          },
+          "actual_component_count_8": 1,
+          "actual_eroded_1px_component_count_8": 1,
+          "single_component_observation": true,
+          "visual_recognition_approval": "not-automated"
+        }
+      },
+      "standing_summary": {
+        "directions_meeting_all_raster_continuity_thresholds": 2,
+        "direction_count": 4,
+        "all_directions_meet_raster_continuity_thresholds": false,
+        "visual_recognition_approval": "not-automated"
+      }
+    }
+  },
+  "G_connected_human_actual_literal_1x_component_counts": {
+    "standing": {
+      "front": 1,
+      "right": 1,
+      "back": 1,
+      "left": 1
+    },
+    "standing_eroded_1px": {
+      "front": 1,
+      "right": 1,
+      "back": 1,
+      "left": 1
+    },
+    "seated_character_only": {
+      "0deg": 1,
+      "90deg": 1
+    },
+    "seated_character_only_eroded_1px": {
+      "0deg": 1,
+      "90deg": 1
+    }
+  },
+  "G_connected_human_delta_vs_D_minimal": {
+    "front": {
+      "bbox_fill_fraction_delta": 0.026433,
+      "largest_component_fraction_8_delta": 0.0,
+      "eroded_1px_largest_component_fraction_8_delta": 0.0,
+      "component_count_8_delta": 0,
+      "internal_gap_fraction_delta": -0.018117
+    },
+    "right": {
+      "bbox_fill_fraction_delta": 0.038027,
+      "largest_component_fraction_8_delta": 0.0,
+      "eroded_1px_largest_component_fraction_8_delta": 0.0,
+      "component_count_8_delta": 0,
+      "internal_gap_fraction_delta": -0.003457
+    },
+    "back": {
+      "bbox_fill_fraction_delta": 0.038026,
+      "largest_component_fraction_8_delta": 0.0,
+      "eroded_1px_largest_component_fraction_8_delta": 0.0,
+      "component_count_8_delta": 0,
+      "internal_gap_fraction_delta": -0.003457
+    },
+    "left": {
+      "bbox_fill_fraction_delta": 0.02673,
+      "largest_component_fraction_8_delta": 0.0,
+      "eroded_1px_largest_component_fraction_8_delta": 0.0,
+      "component_count_8_delta": 0,
+      "internal_gap_fraction_delta": -0.018117
+    }
+  },
+  "review_conclusion": {
+    "automated_visual_pass": false,
+    "reason": "human-form recognition cannot be established by raster topology metrics",
+    "decision": "review_required",
+    "technical_result": "pass",
+    "authority_result": "draft_only"
+  },
+  "reference_r03_status": "technical-pass-awaiting-user-visual-selection-unapproved"
+}

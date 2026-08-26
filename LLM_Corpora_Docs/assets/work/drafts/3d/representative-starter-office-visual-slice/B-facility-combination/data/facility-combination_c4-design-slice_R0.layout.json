@@ -1,0 +1,158 @@
+{
+  "revision": "facility-combination_c4-design-slice_R0",
+  "status": "R0-design-slice-review-evidence",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "tile_grid": [
+    4,
+    4
+  ],
+  "camera": {
+    "projection": "orthographic-isometric-2to1",
+    "orthographic_scale": 5.656854152679443,
+    "target": [
+      2.0,
+      2.0,
+      0.65
+    ],
+    "render_1x": [
+      384,
+      205
+    ],
+    "render_4x": [
+      1536,
+      820
+    ]
+  },
+  "instances": [
+    {
+      "id": "far-door-D1",
+      "module": "D1",
+      "pivot": [
+        0.5,
+        4.0
+      ],
+      "height_bu": 1.62,
+      "fixed_visual_module": true
+    },
+    {
+      "id": "far-window-N1",
+      "module": "N1",
+      "pivot": [
+        1.5,
+        4.0
+      ],
+      "height_bu": 1.62
+    },
+    {
+      "id": "far-wall-W1",
+      "module": "W1",
+      "pivot": [
+        2.5,
+        4.0
+      ],
+      "height_bu": 1.62
+    },
+    {
+      "id": "far-inner-corner-K2",
+      "module": "K2",
+      "pivot": [
+        4.0,
+        4.0
+      ],
+      "height_bu": 1.62
+    },
+    {
+      "id": "right-wall-W1-0..2",
+      "module": "W1",
+      "pivots": [
+        [
+          4.0,
+          0.5
+        ],
+        [
+          4.0,
+          1.5
+        ],
+        [
+          4.0,
+          2.5
+        ]
+      ],
+      "height_bu": 1.62
+    },
+    {
+      "id": "front-ordinary-W1-0..2",
+      "module": "W1",
+      "pivots": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          1.5
+        ],
+        [
+          0.0,
+          2.5
+        ]
+      ],
+      "full_height_bu": 1.62,
+      "cutaway_height_bu": 0.46
+    },
+    {
+      "id": "front-external-corner-E1",
+      "module": "E1",
+      "pivot": [
+        -0.5,
+        0.0
+      ],
+      "height_bu": 1.62
+    },
+    {
+      "id": "front-endcap-CAP1",
+      "module": "CAP1",
+      "pivot": [
+        0.0,
+        3.5
+      ],
+      "height_bu": 1.62
+    },
+    {
+      "id": "interior-order-probe",
+      "module": "review-probe",
+      "pivot": [
+        1.45,
+        2.15
+      ],
+      "review_only": true
+    }
+  ],
+  "render_order": [
+    "far-wall",
+    "interior-object",
+    "front-wall"
+  ],
+  "cutaway_policy": {
+    "ordinary_front_W1_only": 0.46,
+    "full_height_modules": [
+      "D1",
+      "N1",
+      "K2",
+      "E1",
+      "CAP1"
+    ],
+    "design_slice_validation_only": true,
+    "canonical_production_pixel_or_runtime_contract_created": false
+  },
+  "excluded": [
+    "T-junction",
+    "cross-junction",
+    "door-state",
+    "runtime-registration",
+    "catalog-registration"
+  ]
+}

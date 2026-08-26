@@ -1,0 +1,56 @@
+schema_version: 1
+asset_id: anchor/scale
+category: reference
+status: approved
+revision: r01
+approved_source_path: ../../../references/scale/scale_anchor_r01.png
+derived_from:
+  comparison_asset_id: anchor/scale
+  comparison_revision: r02
+  source_path: ../../drafts/reference/scale-anchor_r02.png
+  operation: selected-80px-column-and-cleaned-title-residue
+generation_method: deterministic-raster-crop-and-annotation
+source_canvas_pixels:
+  width: 960
+  height: 1000
+projection_reference:
+  asset_id: anchor/projection
+  revision: r03
+logical_tile_pixels:
+  width: 64
+  height: 32
+selected_character:
+  height_pixels: 80
+  proportion_constraint: 2.5-to-3-heads-tall
+layouts:
+  - name: compact-office
+    tiles: [7, 7]
+  - name: expanded-office
+    tiles: [12, 10]
+occupancy_markers:
+  research-seat-set: [1, 1]
+  coffee-machine: [1, 1]
+  sofa: [2, 1]
+  server-rack: [2, 1]
+  personal-pc: [1, 1]
+  wall-door-edge: perimeter
+shadow:
+  enabled: false
+  baked_into_image: false
+prompt_path: ../../../prompts/reference/scale-calibration.md
+source_sha256: 2E498927AFD72CA9237544787F6AAE0B36018EA5E7AA9AA606EE3FF24414ADF4
+review:
+  technical: passed
+  visual: passed
+  user_approval_date: 2026-08-13
+known_limitations:
+  - Furniture and character forms are occupancy placeholders; approve their form anchors separately.
+superseded_calibrations:
+  research-seat-set:
+    historical_marker: [1, 1]
+    status: superseded-for-research-seat-set
+    superseded_by: reference/research-seat-footprint-calibration@r01
+    approved_logical_footprint:
+      0: [2, 1]
+      90: [1, 2]
+    note: The approved scale-anchor image remains unchanged; this preserves its historical comparison marker without making it the current research-seat occupancy rule.

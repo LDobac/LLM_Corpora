@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "revision": "R2",
+  "inputs": {
+    "r1_blend": "1C60EBD8FFF4B64576DF072A29B13328B851321B224FC0C8A67B04CAE091704F",
+    "facility_projection": "C62B37198AC9D5D79855B4C35CBEC8D146B7A3B736FB37A653F5629DEE740055",
+    "canonical_authority": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+    "master_handoff": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02"
+  },
+  "modules": {
+    "D1": {
+      "object": "Door_D1_Fixed",
+      "source_collection": "C4P2_D1_O000_BODY",
+      "before_transform": {
+        "translation": [
+          5.5,
+          0.0,
+          0.81
+        ],
+        "rotation_z_degrees": 0
+      },
+      "after_transform": {
+        "translation": [
+          5.0,
+          -0.5,
+          0.0
+        ],
+        "rotation_z_degrees": 0
+      },
+      "world_bbox_after": {
+        "min": [
+          5.0,
+          -0.135,
+          0.0
+        ],
+        "max": [
+          6.0,
+          0.09,
+          1.62
+        ]
+      },
+      "bottom_to_floor_gap_bu": 0.0,
+      "adjacent_wall_connections": [
+        {
+          "object": "FrontY_W1_Full_04",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FrontY_W1_Full_06",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ],
+      "geometry_changed": false,
+      "material_changed": false
+    },
+    "N1": {
+      "object": "Window_N1",
+      "source_collection": "C4P2_N1_O000_BODY",
+      "before_transform": {
+        "translation": [
+          3.5,
+          6.0,
+          0.81
+        ],
+        "rotation_z_degrees": 0
+      },
+      "after_transform": {
+        "translation": [
+          3.0,
+          5.5,
+          0.0
+        ],
+        "rotation_z_degrees": 0
+      },
+      "world_bbox_after": {
+        "min": [
+          3.0,
+          5.865,
+          0.0
+        ],
+        "max": [
+          4.0,
+          6.09,
+          1.62
+        ]
+      },
+      "bottom_to_floor_gap_bu": 0.0,
+      "adjacent_wall_connections": [
+        {
+          "object": "FarY_W1_02",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FarY_W1_04",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ],
+      "geometry_changed": false,
+      "material_changed": false
+    },
+    "E1": {
+      "object": "ExternalCorner_E1",
+      "source_collection": "C4P2_E1_O000_BODY",
+      "before_transform": {
+        "translation": [
+          7.0,
+          0.0,
+          0.81
+        ],
+        "rotation_z_degrees": 0
+      },
+      "after_transform": {
+        "translation": [
+          7.0,
+          0.0,
+          0.0
+        ],
+        "rotation_z_degrees": 0
+      },
+      "world_bbox_after": {
+        "min": [
+          6.89,
+          -0.28,
+          0.0
+        ],
+        "max": [
+          7.78,
+          0.61,
+          1.62
+        ]
+      },
+      "bottom_to_floor_gap_bu": 0.0,
+      "adjacent_wall_connections": [
+        {
+          "object": "FrontY_W1_Full_06",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FarX_W1_00",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ],
+      "geometry_changed": false,
+      "material_changed": false
+    },
+    "CAP1": {
+      "object": "EndCap_CAP1",
+      "source_collection": "C4P2_CAP1_O000_BODY",
+      "before_transform": {
+        "translation": [
+          0.0,
+          6.0,
+          0.81
+        ],
+        "rotation_z_degrees": 0
+      },
+      "after_transform": {
+        "translation": [
+          0.0,
+          5.5,
+          0.0
+        ],
+        "rotation_z_degrees": 0
+      },
+      "world_bbox_after": {
+        "min": [
+          0.0,
+          5.89,
+          0.0
+        ],
+        "max": [
+          1.0,
+          6.11,
+          1.62
+        ]
+      },
+      "bottom_to_floor_gap_bu": 0.0,
+      "adjacent_wall_connections": [
+        {
+          "object": "FarY_W1_01",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        },
+        {
+          "object": "FrontX_W1_Full_05",
+          "xy_bbox_gap_bu": 0.0,
+          "seam_gap_bu": 0.0
+        }
+      ],
+      "geometry_changed": false,
+      "material_changed": false
+    }
+  },
+  "checks": [
+    {
+      "id": "D1-bottom-gap-zero",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "D1-connects-FrontY_W1_Full_04",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "D1-connects-FrontY_W1_Full_06",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "N1-bottom-gap-zero",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "N1-connects-FarY_W1_02",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "N1-connects-FarY_W1_04",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "E1-bottom-gap-zero",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "E1-connects-FrontY_W1_Full_06",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "E1-connects-FarX_W1_00",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "CAP1-bottom-gap-zero",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "CAP1-connects-FarY_W1_01",
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "id": "CAP1-connects-FrontX_W1_Full_05",
+      "pass": true,
+      "value": 0.0
+    }
+  ],
+  "passed": 12,
+  "failed": 0,
+  "status": "PASS"
+}

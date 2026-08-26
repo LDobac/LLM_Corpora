@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/research-seat-l-desk-greybox-0deg",
+  "status": "pass",
+  "checks": {
+    "orientation_is_0_degrees": true,
+    "tabletop_within_2x1": true,
+    "tabletop_uses_both_tiles": true,
+    "tabletop_x_usage_meets_minimum": true,
+    "support_count_is_3": true,
+    "support_roles_match_new_requirement": true,
+    "support_contacts_under_tabletop": true,
+    "support_feet_parallel_to_supported_edges": true,
+    "all_ground_contacts_within_2x1": true,
+    "junction_support_not_over_inset": true,
+    "drawer_within_2x1": true,
+    "drawer_under_side_return": true,
+    "drawer_separate_from_tabletop": true,
+    "drawer_adjacent_to_right_support": true,
+    "drawer_horizontal_start_aligned_to_right_foot": true,
+    "camera_basis_matches_approved_research_seat_mapping": true,
+    "no_baked_shadow": true
+  },
+  "measurements": {
+    "tabletop_bounds": [
+      0.08,
+      0.11,
+      1.94,
+      0.9
+    ],
+    "tabletop_x_usage_percent": 93.0,
+    "tabletop_y_usage_percent": 79.0,
+    "support_foot_bounds": {
+      "S1": [
+        0.135,
+        0.47000000000000003,
+        0.22499999999999998,
+        0.8700000000000001
+      ],
+      "S2": [
+        1.12,
+        0.48500000000000004,
+        1.46,
+        0.5750000000000001
+      ],
+      "S3": [
+        1.5,
+        0.16,
+        1.94,
+        0.24000000000000002
+      ]
+    },
+    "support_axis_cross_products": {
+      "S1": 0,
+      "S2": 0,
+      "S3": 0
+    },
+    "junction_support_distance_to_inside_corner": 0.084853,
+    "drawer_bounds": [
+      1.5,
+      0.27,
+      1.72,
+      0.49
+    ],
+    "drawer_to_right_support_gap": 0.03,
+    "drawer_air_gap_below_tabletop": 0.2,
+    "camera_orthographic_scale": 4.529902817
+  }
+}

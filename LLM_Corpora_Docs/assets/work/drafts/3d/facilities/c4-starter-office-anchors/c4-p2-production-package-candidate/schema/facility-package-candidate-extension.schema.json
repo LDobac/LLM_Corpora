@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "title": "C4 facility package candidate extension (non-authoritative)",
+  "description": "Fail-closed proposal. This does not amend or satisfy runtime-package-contract v1.0.0.",
+  "oneOf": [
+    { "$ref": "#/$defs/package" },
+    { "$ref": "#/$defs/orientationMetadata" },
+    { "$ref": "#/$defs/preacceptance" }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "point": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "pixel_scale", "file", "sha256", "pixels"],
+      "properties": {
+        "resolution": { "enum": ["1x", "2x"] },
+        "pixel_scale": { "enum": [1, 2] },
+        "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*\\.png$" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "pixels": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "shadow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "baked_into_body", "authority_status", "parameters"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "baked_into_body": { "const": false },
+        "authority_status": { "enum": ["confirmed-floor-disabled", "scoped-decision-approved-architectural-disabled", "per-module-s2-decision-pending"] },
+        "parameters": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["shape", "ring_count", "blend_mode", "color_srgb", "formula"],
+              "properties": {
+                "shape": { "const": "8-ring-ellipse" },
+                "ring_count": { "const": 8 },
+                "blend_mode": { "const": "normal-source-over" },
+                "color_srgb": { "const": "#0B1722" },
+                "formula": { "const": "p=1-(1-alpha)^(1/8); draw outer-to-inner" }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "enabled": { "const": true } }, "required": ["enabled"] },
+          "then": { "properties": { "parameters": { "type": "object" } } }
+        },
+        {
+          "if": { "properties": { "enabled": { "const": false } }, "required": ["enabled"] },
+          "then": { "properties": { "parameters": { "type": "null" } } }
+        }
+      ]
+    },
+    "orientationMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "module_id", "orientation", "authority_class", "raster_alias_of", "facility_occupancy", "representations", "origin_1x", "world_depth", "alpha_bounds_1x", "visible_bounds_1x", "hit_polygon_1x", "occlusion", "shadow", "source_lock"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-package-candidate-extension:0.1.0" },
+        "document_type": { "const": "facility-orientation-metadata-candidate" },
+        "status": { "enum": ["scoped-decision-approved-source-locked", "scoped-decision-approved-packaging-projection", "scoped-decision-approved-segment-policy-runtime-blocked"] },
+        "module_id": { "enum": ["B", "W1", "K2", "F1", "D1", "N1", "E1", "CAP1"] },
+        "orientation": { "enum": ["o000", "o090", "o180", "o270"] },
+        "authority_class": { "enum": ["immutable-approved-source-pixels", "p1-approved-geometry-packaging-projection"] },
+        "raster_alias_of": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^(B|W1)/(o000|o090)$" }
+          ]
+        },
+        "facility_occupancy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "boundary_length_bu", "wall_height_bu", "wall_thickness_bu", "v1_axis_mapping_copied"],
+          "properties": {
+            "kind": { "enum": ["floor-1x1", "boundary-edge-1x1", "corner-1x1", "segmented-cutaway-3x3-evidence"] },
+            "boundary_length_bu": { "type": ["number", "null"] },
+            "wall_height_bu": { "type": ["number", "null"] },
+            "wall_thickness_bu": { "type": ["number", "null"] },
+            "v1_axis_mapping_copied": { "const": false }
+          }
+        },
+        "representations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/representation" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "origin_1x": { "$ref": "#/$defs/point" },
+        "world_depth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["basis", "anchor_1x", "sort_participation", "authority_status"],
+          "properties": {
+            "basis": { "const": "shared-world-depth" },
+            "anchor_1x": { "$ref": "#/$defs/point" },
+            "sort_participation": { "type": "boolean" },
+            "authority_status": { "enum": ["approved-source", "candidate-projection-unapproved", "segment-binding-pending"] }
+          }
+        },
+        "alpha_bounds_1x": { "$ref": "#/$defs/bounds" },
+        "visible_bounds_1x": { "$ref": "#/$defs/bounds" },
+        "hit_polygon_1x": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/point" },
+          "minItems": 3
+        },
+        "occlusion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "order", "front_visible_height_bu", "renderer_implemented", "part_texture_binding_status", "unresolved_roles"],
+          "properties": {
+            "mode": { "enum": ["single-body", "segmented-required"] },
+            "order": {
+              "type": "array",
+              "items": { "enum": ["far", "interior", "front", "joint-post"] },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "front_visible_height_bu": { "type": ["number", "null"] },
+            "renderer_implemented": { "const": false },
+            "part_texture_binding_status": { "enum": ["not-applicable", "scoped-contract-selected-assets-not-emitted"] },
+            "unresolved_roles": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          }
+        },
+        "shadow": { "$ref": "#/$defs/shadow" },
+        "source_lock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "source_sha256", "geometry_modified", "material_modified", "rigid_rotation_only"],
+          "properties": {
+            "source": { "type": "string", "minLength": 1 },
+            "source_sha256": { "$ref": "#/$defs/sha256" },
+            "geometry_modified": { "const": false },
+            "material_modified": { "const": false },
+            "rigid_rotation_only": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "moduleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_local_id", "kind", "orientation_policy", "available_orientations", "blocked_orientations", "metadata_files"],
+      "properties": {
+        "candidate_local_id": { "enum": ["B", "W1", "K2", "F1", "D1", "N1", "E1", "CAP1"] },
+        "kind": { "type": "string", "minLength": 1 },
+        "orientation_policy": { "type": "string", "minLength": 1 },
+        "available_orientations": { "type": "array", "items": { "enum": ["o000", "o090", "o180", "o270"] }, "uniqueItems": true },
+        "blocked_orientations": { "type": "array", "items": { "enum": ["o000", "o090", "o180", "o270"] }, "uniqueItems": true },
+        "metadata_files": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*\\.metadata\\.json$" }, "uniqueItems": true }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "authority_status", "contract_reference", "public_identity", "tile_contract", "material_authority", "selected_contract", "modules", "junction_scope", "promotion_allowed"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-package-candidate-extension:0.1.0" },
+        "document_type": { "const": "facility-package-index-candidate" },
+        "status": { "const": "scoped-decisions-approved-production-blocked" },
+        "authority_status": { "const": "non-authoritative-extension-proposal" },
+        "contract_reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "sha256", "schema_sha256", "facility_extension_required", "v1_axis_mapping_copied"],
+          "properties": {
+            "version": { "const": "1.0.0" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "schema_sha256": { "$ref": "#/$defs/sha256" },
+            "facility_extension_required": { "const": true },
+            "v1_axis_mapping_copied": { "const": false }
+          }
+        },
+        "public_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stable_asset_id", "content_id", "package_revision", "stable_instance_id_policy", "key_template", "url_template", "resolved"],
+          "properties": {
+            "stable_asset_id": { "type": "null" },
+            "content_id": { "type": "null" },
+            "package_revision": { "type": "null" },
+            "stable_instance_id_policy": { "const": "topology-derived-persisted-within-layout-namespace-exact-grammar-pending" },
+            "key_template": { "const": "llm.asset::<stable-asset-id>::<package-revision>::<orientation>::<resolution>" },
+            "url_template": { "const": "/assets/runtime/<stable-asset-id>/<package-revision>/<file-name>" },
+            "resolved": { "const": false }
+          }
+        },
+        "tile_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tile_pixels_1x", "projection", "wall_height_bu", "wall_thickness_bu", "k2_post_bu"],
+          "properties": {
+            "tile_pixels_1x": { "const": [64, 32] },
+            "projection": { "const": "orthographic-isometric-2to1" },
+            "wall_height_bu": { "const": 1.62 },
+            "wall_thickness_bu": { "const": 0.18 },
+            "k2_post_bu": { "const": 0.22 }
+          }
+        },
+        "material_authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["look", "approval_sha256", "data_sha256", "final_common_material_authority"],
+          "properties": {
+            "look": { "const": "common-R2-scoped" },
+            "approval_sha256": { "$ref": "#/$defs/sha256" },
+            "data_sha256": { "$ref": "#/$defs/sha256" },
+            "final_common_material_authority": { "const": "pending" }
+          }
+        },
+        "selected_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["front_cutaway", "functional_orientation", "segmented_order", "architectural_shadow", "package_modularity", "approval_date"],
+          "properties": {
+            "front_cutaway": { "const": "structural-front-wall-only-0.46-BU-functional-and-connection-modules-full-height" },
+            "functional_orientation": { "const": "same-approved-shape-rigid-four-no-mirror-door-swing-and-handed-variants-unapproved" },
+            "segmented_order": { "const": ["far-wall", "interior-furniture-and-characters", "front-low-wall"] },
+            "architectural_shadow": { "const": "disabled-no-baked-shadow-movable-S2-separate-scope" },
+            "package_modularity": { "const": "independent-modules-explicit-symmetric-raster-alias" },
+            "approval_date": { "const": "2026-08-15" }
+          }
+        },
+        "modules": { "type": "array", "items": { "$ref": "#/$defs/moduleEntry" }, "minItems": 8, "maxItems": 8 },
+        "junction_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["t_junction", "cross_junction", "proof"],
+          "properties": {
+            "t_junction": { "const": "not-required-for-current-minimum" },
+            "cross_junction": { "const": "not-required-for-current-minimum" },
+            "proof": { "type": "string", "minLength": 1 }
+          }
+        },
+        "promotion_allowed": { "const": false }
+      }
+    },
+    "preacceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "detached", "scoped_decision_approved", "production_accepted", "blockers", "prohibited_effects"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-package-candidate-extension:0.1.0" },
+        "document_type": { "const": "facility-package-preacceptance-draft" },
+        "status": { "const": "SCOPED_DECISIONS_APPROVED_PRODUCTION_BLOCKED" },
+        "detached": { "const": true },
+        "scoped_decision_approved": { "const": true },
+        "production_accepted": { "const": false },
+        "blockers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
+        "prohibited_effects": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true }
+      }
+    }
+  }
+}

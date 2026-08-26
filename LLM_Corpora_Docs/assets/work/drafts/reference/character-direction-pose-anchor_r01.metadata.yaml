@@ -1,0 +1,108 @@
+schema_version: 1
+asset_id: reference/character-direction-pose
+category: reference
+status: retired
+revision: r01
+superseded_by:
+  - reference/character-direction@r01
+  - reference/character-seated-pose@r01
+generation_method: Codex-built-in-ImageGen
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/character-direction-pose-anchor.md
+references:
+  - asset_id: anchor/character
+    revision: c-r01
+    path: ../../../references/characters/character_form_anchor_c_r01.png
+    role: identity-preserve edit target and C form invariant
+  - asset_id: anchor/projection
+    revision: r03
+    path: ../../../references/scale/projection_anchor_r03.png
+    role: orthographic 2:1 isometric direction system
+  - asset_id: anchor/scale
+    revision: r01
+    path: ../../../references/scale/scale_anchor_r01.png
+    role: 80px relative scale intent
+  - asset_id: main-visual-concept
+    revision: r01
+    path: ../../../references/main_visual_concept.png
+    role: restrained cold-office workwear direction
+direction_sheet:
+  raw_image_path: ./character-direction-anchor_r01.png
+  alpha_image_path: ./character-direction-anchor_r01_alpha.png
+  raw_canvas_pixels: [1672, 941]
+  direction_mapping_left_to_right:
+    - front
+    - right
+    - back
+    - left
+  direction_naming: character-facing-direction
+  direction_definitions:
+    front: character-facing-front-isometric-diagonal
+    right: character-facing-own-right-isometric-diagonal
+    back: character-facing-back-isometric-diagonal
+    left: character-facing-own-left-isometric-diagonal
+  source_silhouette_bounds_pixels:
+    front: [76, 104, 324, 658]
+    right: [537, 109, 233, 661]
+    back: [900, 110, 281, 663]
+    left: [1334, 113, 209, 673]
+  calibrated_standing_height_pixels: 80
+  calibrated_silhouette_width_pixels:
+    front: 39
+    right: 28
+    back: 34
+    left: 25
+  origin: [0.5, 1.0]
+  ground_contact: foot-contact-at-64x32-tile-center
+  raw_sha256: 90F93DAF117D4F69635A7FA2A6D174EDFFC158F65160AE2DA7BADF5A71F6A5B9
+  alpha_sha256: 0A92BCA52C1BA1F4619041022DE1C5058E347FDE52240FD3310586DDD435D668
+pose_sheet:
+  raw_image_path: ./character-pose-anchor_r01.png
+  alpha_image_path: ./character-pose-anchor_r01_alpha.png
+  raw_canvas_pixels: [1536, 1024]
+  poses:
+    - sit-idle
+    - work
+  facing: right
+  readability_preview:
+    label: 80px-readability-preview
+    not_a_final_pose_height_or_runtime_canvas: true
+    intended_actual_pose_scale: same-source-to-runtime-scale-as-standing-character
+    requires_recalibration_with_approved_chair_and_desk: true
+  raw_sha256: E1544415A390AC973C28B5C17EF76856A50719C88287F8ACDFA3B89D307D1D7A
+  alpha_sha256: 4A05EEA2CDD9A8247DEA76251AA896BB28D8A1B5A569A31A42C49E729AD3A22C
+postprocessing:
+  original_images_modified: false
+  chroma_key_removal:
+    tool: C:\Users\yikol\.codex\skills\.system\imagegen\scripts\remove_chroma_key.py
+    key_sampling: auto-key-border
+    soft_matte: true
+    transparent_threshold: 12
+    opaque_threshold: 220
+    despill: true
+  alpha_validation:
+    direction_corners_alpha: [0, 0, 0, 0]
+    pose_corners_alpha: [0, 0, 0, 0]
+  review_composite:
+    path: ../../review/reference/character-direction-pose-anchor_r01_review.png
+    sha256: 9E1A7CBA76907B40C082DB50D076F006082677B36E676735FCDFD011537CF07C
+  calibration_overlay:
+    path: ../../review/reference/character-direction-pose-anchor_r02_calibration.png
+    sha256: 2D8A94DDA0753F54B4D0AAC5BCFC9E05C343F3EE3885B0B7328EB9B73FE84476
+    source_images_modified: false
+    tile_pixels: [64, 32]
+    standing_height_pixels: 80
+    origin: [0.5, 1.0]
+review:
+  visual: superseded-by-split-review-records
+  technical:
+    chroma-key-alpha: passed-for-review
+    four-direction-identity: pending-user-review
+    seated-pose-readability-preview-at-80px: passed-for-review
+    runtime-sprite-suitability: not-applicable
+known_limitations:
+  - Historic combined review record only; current review records are split between character-direction and character-seated-pose.
+  - This is a direction and static-pose review anchor, not a final runtime sprite set or animation sheet.
+  - The work wire guide reads as a large wireframe box rather than a thin desk-height guide; use it only to judge approximate hand reach and do not promote it as furniture.
+  - Character material and color finish remain provisional until the material anchor is approved.
+  - Front/right/back/left are character-facing directions, not screen positions; the standing review remains pending user approval.

@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/research-seat-mannequin-seated-contact-rigid-pair",
+  "gate": "4C",
+  "revision": "r01",
+  "status": "pass",
+  "checks": {
+    "source_scene_passes": true,
+    "target_scene_passes": true,
+    "same_mannequin_meshes": true,
+    "same_mannequin_child_local_matrices": true,
+    "same_mannequin_joint_pose": true,
+    "same_desk_meshes_and_common_rigid_transform": true,
+    "same_chair_meshes_and_common_rigid_transform": true,
+    "mannequin_uses_same_common_rigid_transform": true,
+    "whole_target_assembly_declares_one_transform": true,
+    "target_furniture_matches_approved_4b_r02": true,
+    "desk_inverse_chair_relative_transform_preserved": true,
+    "desk_inverse_mannequin_relative_transform_preserved": true,
+    "contact_clearance_and_reach_distances_preserved": true,
+    "footprints_pass_0deg_2x1_and_90deg_1x2": true,
+    "camera_matrix_and_scale_unchanged": true,
+    "production_states_remain_unapproved": true
+  },
+  "rigid_transform": {
+    "formula": [
+      "x'=y",
+      "y'=2-x",
+      "z'=z"
+    ],
+    "matrix": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "manual_screen_offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "object_evidence": {
+    "desk": {
+      "names_match": true,
+      "count": 11,
+      "mesh_hash_matches": 11,
+      "local_matrix_matches": 11,
+      "rigid_world_matches": 11,
+      "all_mesh_hashes_match": true,
+      "all_local_matrices_match": true,
+      "all_world_matrices_use_common_transform": true
+    },
+    "chair": {
+      "names_match": true,
+      "count": 25,
+      "mesh_hash_matches": 25,
+      "local_matrix_matches": 25,
+      "rigid_world_matches": 25,
+      "all_mesh_hashes_match": true,
+      "all_local_matrices_match": true,
+      "all_world_matrices_use_common_transform": true
+    },
+    "mannequin": {
+      "names_match": true,
+      "count": 15,
+      "mesh_hash_matches": 15,
+      "local_matrix_matches": 15,
+      "rigid_world_matches": 15,
+      "all_mesh_hashes_match": true,
+      "all_local_matrices_match": true,
+      "all_world_matrices_use_common_transform": true
+    },
+    "target_against_approved_4b_r02": {
+      "desk": {
+        "names_match": true,
+        "count": 11,
+        "mesh_hash_matches": 11,
+        "world_matrix_matches": 11,
+        "all_match": true
+      },
+      "chair": {
+        "names_match": true,
+        "count": 25,
+        "mesh_hash_matches": 25,
+        "world_matrix_matches": 25,
+        "all_match": true
+      },
+      "approved_manifest_blend": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_90deg-greybox_r02.blend",
+        "sha256": "D8EA7215179E7533FFE3911DB2202C41434590A23400CF93B4BE0D7F4A1AE6A1"
+      }
+    }
+  },
+  "preserved_measurements": {
+    "pelvis_seat_surface_distance": {
+      "source": 0.0,
+      "target": 0.0,
+      "delta": 0.0
+    },
+    "back_backrest_surface_distance": {
+      "source": 0.0,
+      "target": 3e-08,
+      "delta": 3e-08
+    },
+    "backrest_height_above_tabletop": {
+      "source": 0.230000019,
+      "target": 0.230000019,
+      "delta": 0.0
+    },
+    "standing_projection_height_pixels_1x": {
+      "source": 79.99999702,
+      "target": 79.99999091,
+      "delta": -6.110000001058324e-06
+    },
+    "foot_floor_gaps.left": {
+      "source": 0.0,
+      "target": 0.0,
+      "delta": 0.0
+    },
+    "knee_tabletop_clearances.left": {
+      "source": 0.125000067,
+      "target": 0.125000067,
+      "delta": 0.0
+    },
+    "knee_drawer_clearances.left": {
+      "source": 0.671810958,
+      "target": 0.67181101,
+      "delta": 5.1999999972629496e-08
+    },
+    "hand_reach_margin.left": {
+      "source": 0.083611085,
+      "target": 0.083611143,
+      "delta": 5.7999999997226936e-08
+    },
+    "foot_floor_gaps.right": {
+      "source": 0.0,
+      "target": 0.0,
+      "delta": 0.0
+    },
+    "knee_tabletop_clearances.right": {
+      "source": 0.125000067,
+      "target": 0.125000067,
+      "delta": 0.0
+    },
+    "knee_drawer_clearances.right": {
+      "source": 0.531104651,
+      "target": 0.531104689,
+      "delta": 3.7999999924487327e-08
+    },
+    "hand_reach_margin.right": {
+      "source": 0.3786359,
+      "target": 0.378635869,
+      "delta": -3.1000000011438544e-08
+    }
+  },
+  "projection": {
+    "standing_reference_pixels_1x": 79.99999702,
+    "seated_pixels_1x": {
+      "0deg": 73.937411159,
+      "90deg": 73.93739894
+    }
+  },
+  "observational_depth_not_forced_equal": {
+    "0deg": {
+      "acceptance_role": "actual-depth-presence-pass; exact-hit-counts-observational",
+      "backrest_torso_projected_overlap": [
+        0.4849855899810791,
+        0.533787190914154,
+        0.5299538969993591,
+        0.6286719441413879
+      ],
+      "backrest_torso_first_hits": {
+        "armrest": 8,
+        "backrest": 721,
+        "lower_arm": 3,
+        "torso": 6,
+        "pelvis": 1,
+        "upper_arm": 7,
+        "hand": 1,
+        "tabletop": 35,
+        "head": 179
+      },
+      "head_tabletop_projected_overlap": [
+        0.4473590552806854,
+        0.6134359240531921,
+        0.5326412320137024,
+        0.7137933373451233
+      ],
+      "head_tabletop_first_hits": {
+        "miss": 323,
+        "head": 588,
+        "backrest": 12,
+        "tabletop": 38
+      }
+    },
+    "90deg": {
+      "acceptance_role": "actual-depth-presence-pass; exact-hit-counts-observational",
+      "backrest_torso_projected_overlap": [
+        0.3350463807582855,
+        0.5400310754776001,
+        0.3800146281719208,
+        0.634915828704834
+      ],
+      "backrest_torso_first_hits": {
+        "desk_support": 158,
+        "miss": 21,
+        "backrest": 643,
+        "tabletop": 113,
+        "head": 26
+      },
+      "head_tabletop_projected_overlap": [
+        0.33235904574394226,
+        0.6196798086166382,
+        0.41764122247695923,
+        0.7122322916984558
+      ],
+      "head_tabletop_first_hits": {
+        "tabletop": 184,
+        "backrest": 26,
+        "head": 514,
+        "miss": 237
+      }
+    },
+    "interpretation": "both views use the same 3D scene depth and fixed camera; direction-specific hit counts may differ"
+  },
+  "scope_boundary": {
+    "approved_by_this_report": "review-candidate-only-awaiting-user-approval",
+    "not_included": [
+      "sit-idle-expression",
+      "typing-work-pose",
+      "keyboard-contact",
+      "production-character-materials",
+      "final-origin",
+      "runtime-registration"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-0deg-material-detail
+category: reference
+status: review
+revision: r03
+operation: deterministic-material-and-functional-detail-render
+imagegen_used: false
+derived_from:
+  approved_structure: ../../approved/reference/research-seat-angular-l-desk_0deg_orthographic-structure_r01.png
+  approved_structure_sha256: 2C3D0DE7B7C8FEA627D87AE989494C30A846525DCBA55528439117757FB32B7A
+  geometry_script: ./research-seat-angular-l-desk_0deg_orthographic-structure_r05.py
+camera:
+  type: orthographic
+  tile_ratio: [2,1]
+  tile_pixels_at_1x: [64,32]
+  inspection_scale: 4
+  canvas_pixels: [1024,820]
+  perspective_convergence: none
+orientation: 0
+logical_footprint: [2,1]
+unchanged_structure:
+  tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  supports: { S1: [0.17,0.67], S2: [1.64,0.83], S3: [1.64,0.19] }
+  support_axes: { S1: [0,1], S2: [1,0], S3: [1,0] }
+  drawer_footprint: [[1.50,0.24],[1.71,0.24],[1.71,0.48],[1.50,0.48]]
+  drawer_front_screen_direction: lower-left
+changed_only:
+  - matte-cool-white-laminate-tone-and-subtle-top-gradient
+  - black-powder-coated-steel-tone-and-internal-column-highlight
+  - restrained-mounting-bolts
+  - subtle-drawer-front-seam-highlight
+verification:
+  exact_canvas_preserved: pass
+  exact_background_and_grid_pixels_outside_furniture_preserved: pass
+  approved_furniture_silhouette_mask_pixel-identical: pass
+  tabletop_count: 1
+  visible_T_support_count: 3
+  independent_drawer_count: 1
+  structure_or_coordinate_change: false
+  baked_shadow: false
+readability_preview:
+  type: furniture-bounding-box-height-normalized-preview
+  source_bbox_pixels: [328,298,656,610]
+  preview_object_pixels: [84,80]
+  target_height_pixels: 80
+  result: pass-tabletop-supports-and-drawer-distinguishable
+  limitation: not-final-runtime-scale-or-Phaser-origin-approval
+output:
+  review_image: ../../review/reference/research-seat-angular-l-desk_0deg_material-detail_r03.png
+  review_sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49
+  readability_preview: ../../review/reference/research-seat-angular-l-desk_0deg_material-detail_r03_readability-preview.png
+  readability_preview_sha256: 195141951BC3DC2B8D3D90B06F53C629710C9E4CA2491B61D928AA17AC5761BE
+decision_boundary: >-
+  Review candidate only. User approval is required before material approval or
+  any actual 90-degree derivation. Final runtime scale, origin, chair,
+  character, shadow metadata and alpha remain unresolved.
+not_approved:
+  - user-r03-material-detail-approval
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - shadow-metadata
+  - runtime-alpha

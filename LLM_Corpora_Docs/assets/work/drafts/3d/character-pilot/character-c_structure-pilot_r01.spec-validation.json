@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-3d-structure",
+  "gate": "character-P1-structure",
+  "status": "pass",
+  "checks": {
+    "approved_c_form_reference_is_fixed": true,
+    "approved_direction_reference_is_fixed": true,
+    "approved_4c_is_reference_only": true,
+    "single_mesh_and_single_armature": true,
+    "approved_head_count_range": true,
+    "approved_standing_projection": true,
+    "approved_camera_basis": true,
+    "four_named_directions": true,
+    "quarter_turn_root_rotations": true,
+    "no_direction_specific_edits": true,
+    "existing_character_origin_is_preserved": true,
+    "no_baked_shadow": true,
+    "structure_gate_does_not_approve_identity": true
+  },
+  "measurements": {
+    "head_count_ratio": 2.916059218,
+    "standing_height_world": 2.041241452,
+    "standing_projection_pixels_1x": 80.0
+  }
+}

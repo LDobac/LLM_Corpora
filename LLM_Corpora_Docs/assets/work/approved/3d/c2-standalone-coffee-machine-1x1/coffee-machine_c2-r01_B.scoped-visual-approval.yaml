@@ -1,0 +1,142 @@
+schema_version: 1
+approval_id: coffee-machine-c2-r01-b-scoped-visual-approval
+calibration_id: preproduction/C2-freestanding-coffee-machine-1x1
+candidate_id: C2-B-portal-frame
+candidate_revision: c2-r01
+decision:
+  status: approved
+  kind: scoped-visual-approval
+  user_response: "B 승인"
+  decision_date: 2026-08-15
+  recommendation_at_visual_gate: C2-A-stepped-bay
+  user_selected_candidate: C2-B-portal-frame
+
+approved_scope:
+  - B-portal-frame-freestanding-coffee-machine-silhouette
+  - logical-one-by-one-footprint-at-o000-and-o090
+  - canonical-mesh-set-with-negative-ninety-degree-root-rigid-turn
+  - current-R2-scoped-candidate-material-assignment-on-C2-B-only
+  - front-panel-display-dispense-bay-spout-and-tray-actual-one-x-readability
+  - metal-plastic-value-and-roughness-hierarchy-as-rendered
+  - fixed-two-to-one-orthographic-64x32-tile-and-80px-character-reference
+  - self-AO-body-and-engine-separate-S2-shadow-boundary
+  - current-origin-depth-footprint-shadow-overlay-visual-result
+
+locked_geometry:
+  logical_footprint:
+    o000: [1, 1]
+    o090: [1, 1]
+  mounting: freestanding-floor-equipment
+  rigid_transform_formula: [y, 1-x, z]
+  rigid_transform_pivot: [0.5, 0.5, 0.0]
+  o090_root_rotation_z_degrees: -90.0
+  body_size_bu: [0.72, 0.58, 1.28]
+  base_size_bu: [0.76, 0.66, 0.12]
+  bevel_tier: B1
+  bevel_range_bu: [0.008, 0.012]
+  excluded_geometry: [text, micro-icons, cup, consumables, character-interaction, wall-mounting]
+
+pixel_contract_measured_1x:
+  canvas_pixels: [256, 205]
+  o000:
+    visible_bounds: {x_min: 105, x_max: 150, y_min: 61, y_max: 141}
+    origin: [128.000046, 130.718167]
+    depth_anchor: [128.960052, 121.598167]
+    value_bins_32_levels: 4
+    luminance_percentiles_10_50_90: [100.930, 154.920, 186.315]
+  o090:
+    visible_bounds: {x_min: 105, x_max: 150, y_min: 61, y_max: 141}
+    origin: [128.000046, 130.718167]
+    depth_anchor: [127.040047, 121.598167]
+    value_bins_32_levels: 6
+    luminance_percentiles_10_50_90: [94.147, 161.983, 186.315]
+  engine_shadow:
+    render_layer: engine-separate
+    kernel: S2-8-ring-ellipse
+    center: [129.000045, 141.838161]
+    radius: [18.240005, 3.0]
+    alpha: 0.19
+    baked_into_body_png: false
+
+material_scope:
+  source: common-lookdev-anchor-R2-scoped-candidate
+  assignment_status: approved-for-this-C2-B-visual-candidate-only
+  production_material_authority: false
+  mapping:
+    outer_body: molded_plastic_steel_blue
+    dark_structure: powder_coated_steel
+    inner_bay: molded_plastic_graphite
+    metal_trim: anodized_aluminum
+    display: frosted_glass
+
+technical_validation:
+  status: pass
+  full_validation: {passed: 25, failed: 0, total: 25}
+  saved_scene_inspection: {passed: 21, failed: 0, total: 21}
+  spec_unit_tests: {passed: 5, failed: 0, total: 5}
+  canonical_blender_downsample_replay: {passed: 8, failed: 0, total: 8}
+  deterministic_render_replay: {passed: 16, failed: 0, total: 16}
+  saved_scene_semantics_identical: true
+  blender_save_container_bytes_stable: false
+  blender_save_container_boundary: blend-and-manifest-container-hash-variation-recorded-not-claimed-deterministic
+
+evidence_sha256:
+  blender_source:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_candidates.blend
+    sha256: 441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B
+  B_o000_master_4x:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_B_o000_r2_master-4x.png
+    sha256: 65D7A53132B8472AFEB1F10950073FC6B9C6FA99DBEC3EC4AB47F6D5AD012EA3
+  B_o000_actual_1x:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_B_o000_r2_1x.png
+    sha256: FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2
+  B_o090_master_4x:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_B_o090_r2_master-4x.png
+    sha256: 6320A92A0C25F4E4CF478F46688C501BF8C921464B3EA0AD157947D9C5C26046
+  B_o090_actual_1x:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_B_o090_r2_1x.png
+    sha256: 03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F
+  validation:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/validation/coffee-machine_c2-r01.validation.json
+    sha256: D6A062B54CF6E050586AD3C34283EC8E3EBF5B379392E9CFA28741476B15FA00
+  saved_scene_inspection:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/validation/coffee-machine_c2-r01.saved-scene-inspection.json
+    sha256: 7EAF50DB243AE6CBC50D139CA2016F118647EF18F241BF777E1B8FA5BE45AFF6
+  deterministic_replay:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/validation/coffee-machine_c2-r01.determinism-audit.json
+    sha256: D6A0D2C9CAFE7E181CDBE2826F8E9DF6F47D89E6C123316B879AC760511C27F2
+  canonical_downsample_replay:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/validation/coffee-machine_c2-r01.downsample-blender-audit.json
+    sha256: 1B6D3DAE7D8B8ECE1D27BC77A2D685E260DB269EC05CF809CCA5F2E15480D7D9
+  provenance_manifest:
+    path: ../../../drafts/3d/c2-standalone-coffee-machine-1x1/validation/coffee-machine_c2-r01.provenance.sha256.json
+    sha256: E285EC1B5BE5D46C91321A453706AA19B5914FCB29FFF06A95377AA2723430E2
+  visual_gate_sheet:
+    path: ../../../review/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_visual-gate.png
+    sha256: 989DB312199C2471DEA2536240626F4717783C0E6A1857A0BDF7F34B319F4B79
+  actual_1x_comparison_sheet:
+    path: ../../../review/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_r2-o000-o090-actual-1x-comparison.png
+    sha256: 93DF4DB4C1F929B0E63BAE76C0E55429A200BA53426E433223185547D7E2308F
+  origin_depth_footprint_shadow_overlay:
+    path: ../../../review/3d/c2-standalone-coffee-machine-1x1/coffee-machine_c2-r01_origin-depth-footprint-shadow-overlay.png
+    sha256: C60253D924C41BE9AB23F1D49FC4E2D3C6BED3CC0ABA7B670B24D60706B264C4
+  execution_brief:
+    path: ../../../prompts/3d/c2-standalone-coffee-machine-1x1/c2-standalone-coffee-machine-execution-brief_r01.md
+    sha256: A36A8C5DB224F0A88C4C801D9643B8D484590EB99AD4B42A08DE511D13AF43DA
+
+disposition:
+  C2-B-portal-frame: scoped-visual-approved-selected-candidate
+  C2-A-stepped-bay: retained-as-technically-valid-unselected-comparison-history
+
+not_approved:
+  - stable-production-asset-or-content-id
+  - catalog-promotion-or-status-change
+  - runtime-package-copy-or-acceptance
+  - Phaser-registration-loading-or-game-code-change
+  - common-lookdev-or-per-asset-material-final-production-authority
+  - production-origin-depth-shadow-metadata-authority
+  - cup-consumables-character-interaction-or-animation
+  - mass-production-or-derived-variants
+
+next_gate: explicit-stable-identity-production-authority-and-runtime-promotion-decision
+approval_boundary: scoped-C2-B-visual-approval-only-not-production-or-runtime-promotion

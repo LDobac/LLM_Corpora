@@ -1,0 +1,190 @@
+{
+  "sync_revision": "c4p2-r01p02",
+  "payload_revision": "c4p2-r01p01",
+  "status": "PASS",
+  "checks_total": 36,
+  "checks_passed": 36,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "strict-positive:facility-package_c4p2-r01p02.authority-pointer-sync-manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-package_c4p2-r01p02.detached-pointer-sync-acceptance.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:valid-sync-acceptance.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:valid-sync-manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:payload-rebuild-required.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:payload-rebuilt.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:png-changed.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:runtime-registered.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:unknown-manifest-field.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:wrong-activation.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:wrong-canonical-authority.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:wrong-sync-revision.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "authority-chain-hash:historical_invalid_r02",
+      "passed": true,
+      "detail": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+    },
+    {
+      "name": "authority-chain-hash:correction_approval",
+      "passed": true,
+      "detail": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2"
+    },
+    {
+      "name": "authority-chain-hash:canonical_r02c01",
+      "passed": true,
+      "detail": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "name": "authority-chain-hash:yaml_1_2_validation",
+      "passed": true,
+      "detail": "3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990"
+    },
+    {
+      "name": "yaml-1.2-validation-18-of-18",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "yaml-validation-canonical-pointer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "yaml-validation-old-invalid-history",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "predecessor-hash-unchanged:acceptance",
+      "passed": true,
+      "detail": "AECFF12A64FFE1C9AC1576438E1BEE087F148ED0E2BEDD6F3D7C933FCEB821A0"
+    },
+    {
+      "name": "predecessor-hash-unchanged:index",
+      "passed": true,
+      "detail": "3606D8B65E3E950DC8762E84B2A32340206FADAFBF00F16831CC484387A0ACDC"
+    },
+    {
+      "name": "predecessor-hash-unchanged:schema",
+      "passed": true,
+      "detail": "BE7E22ED2E50DCFA650D2EAF6453286280A9585369BFF0ADE6935F4F46CA26D1"
+    },
+    {
+      "name": "predecessor-hash-unchanged:validation",
+      "passed": true,
+      "detail": "E8F4EA40BDCD476417F992D0E9B0DAC64C7A2027D8C366CF58B7786D4B96DB70"
+    },
+    {
+      "name": "predecessor-hash-unchanged:provenance",
+      "passed": true,
+      "detail": "FB15FC0AD6652B29A78BAFD560ED09CFE6DE7268E049C8B4B1062226038F4C7B"
+    },
+    {
+      "name": "predecessor-hash-unchanged:handoff",
+      "passed": true,
+      "detail": "2FC5B1DAEB35ADE7F4F2D78CDE2F0DF3B85E9708A00389733EAB5C6809ED3329"
+    },
+    {
+      "name": "all-61-predecessor-public-files-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "all-46-public-png-bytes-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "predecessor-index-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "all-56-public-key-url-records-unchanged",
+      "passed": true,
+      "detail": "56"
+    },
+    {
+      "name": "public-file-set-digest-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "all-54-candidate-png-unchanged",
+      "passed": true,
+      "detail": "54/54"
+    },
+    {
+      "name": "geometry-lock-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "p1-source-blend-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "acceptance-locks-sync-manifest",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "acceptance-pointer-only",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sync-determinism",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

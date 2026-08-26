@@ -1,0 +1,20 @@
+schema_version: 1
+asset_id: anchor/character/calibration
+category: reference-review
+status: review
+revision: r02
+image_path: ./character-form-anchor_r02_calibration.png
+derived_from: ../../drafts/reference/character-form-anchor_r02.png
+generation_method: deterministic-nondestructive-extraction-and-scaling
+source_modified: false
+displayed_candidates: [A, B, C]
+target_character_height_pixels: 80
+logical_tile_pixels: [64, 32]
+character_origin: [0.5, 1.0]
+ground_contact: tile-center
+overlay_legend:
+  cyan_point: foot-contact-and-origin
+  amber_bracket: 80px-head-to-foot-calibrated-height
+known_limitations:
+  - Background segmentation is only for scale review and is not a reusable runtime alpha matte.
+  - Seated candidates are evaluated in the untouched source form sheet, not duplicated in this standing-scale overlay.

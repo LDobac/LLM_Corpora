@@ -1,0 +1,46 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-90deg-rotation-blockout
+category: reference
+status: approved
+revision: r01
+approval_date: 2026-08-13
+approval_scope: 90-degree-planar-rotation-direction-and-component-mapping
+approved_from:
+  review_revision: r03
+  review_path: ../../review/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r03.png
+  review_sha256: 760E3EF83CB6F6AB382E10C0F5DE9E63219C97630110F12C892421911E113254
+source_0_degree:
+  material_detail: ./research-seat-angular-l-desk_0deg_material-detail_r01.png
+  footprint: [2,1]
+approved_transform:
+  formula: [y,two-minus-x]
+  inverse_formula: [two-minus-y,x]
+  mirror_used: false
+  result_footprint: [1,2]
+approved_90_degree:
+  tabletop: [[0.45,1.90],[0.45,0.75],[0.16,0.75],[0.16,0.10],[0.88,0.10],[0.88,1.90]]
+  planar_bounds: { min_x: 0.16, max_x: 0.88, min_y: 0.10, max_y: 1.90 }
+  supports: { S1: [0.67,1.83], S2: [0.83,0.36], S3: [0.19,0.36] }
+  support_axes: { S1: [1,0], S2: [0,-1], S3: [0,-1] }
+  drawer: [[0.24,0.50],[0.24,0.29],[0.48,0.29],[0.48,0.50]]
+  drawer_contact: [0.36,0.395]
+  drawer_front_normal: [0,1]
+verified:
+  same_approved_screen_basis: true
+  inverse_transform_restores_source_exactly: true
+  component_ids_preserved: true
+  support_axes_rotated: true
+  all_planar_parts_within_1_by_2: true
+approved_source:
+  path: ./research-seat-angular-l-desk_90deg_rotation-blockout_r01.png
+  sha256: 760E3EF83CB6F6AB382E10C0F5DE9E63219C97630110F12C892421911E113254
+scope_boundary: >-
+  Approval covers the 90-degree planar rotation direction and exact transformed
+  component mapping only. The 90-degree visual/material render, final runtime
+  scale and origin, chair, character and runtime alpha remain unresolved.
+not_approved:
+  - 90-degree-visual-material-render
+  - final-runtime-scale-and-origin
+  - chair
+  - character
+  - runtime-alpha

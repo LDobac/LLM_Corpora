@@ -11,7 +11,7 @@ Gameplay content and placeholder balance values are assembled in
 `src/game/content/InitialGameContent.ts` and validated across catalogs by
 `src/game/content/GameContent.ts`. Before adjusting values or adding/removing
 content, read the Korean LLM workflow and schema guide at
-`../LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md`.
+`LLM_Corpora_Docs/technical/콘텐츠_데이터_편집_가이드.md`.
 
 Any change to a content field, supported content kind, ID reference rule, or
 add/remove procedure must update that guide in the same change. Keep runtime
@@ -57,12 +57,13 @@ npm test
 - `src/game/persistence`: IndexedDB save repository boundary.
 - `src/ui`: reusable Phaser canvas UI components.
 - `src/assets`: source assets used by the game.
+- `LLM_Corpora_Docs`: gameplay specifications, implementation checkpoints, research, and source/review asset records.
 
 The current build includes the playable management loop through bankruptcy or
 the singularity ending, persistence with three save slots, isometric placement,
 the in-game management UI, and implemented options and credits screens with
-audio mixer controls and attribution. See `../LLM_Corpora_Docs/TODO.md` for
-completed checkpoints and the sibling documentation folder for the current
+audio mixer controls and attribution. See `LLM_Corpora_Docs/TODO.md` for
+completed checkpoints and the documentation directory for the current
 specification.
 
 ## Tests

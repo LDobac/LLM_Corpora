@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "record_type": "c2-coffee-machine-production-package-index",
+  "stable_asset_id": "furniture/coffee-machine",
+  "content_kind": "furniture",
+  "package_revision": "c2-b-r01p01",
+  "candidate_key": "furniture/coffee-machine.c2-b-r01p01",
+  "selected_visual": "C2-B-portal-frame",
+  "logical_footprint": {
+    "o000": [
+      1,
+      1
+    ],
+    "o090": [
+      1,
+      1
+    ]
+  },
+  "a3_resolution": {
+    "default": "1x",
+    "explicit_2x_pixel_scale": 2,
+    "explicit_2x_display_scale": 0.5,
+    "master_runtime_allowed": false
+  },
+  "identity_audit": {
+    "source": "C:\\Users\\yikol\\.codex\\worktrees\\d015\\LLM_Corpora\\src\\game\\content\\InitialGameContent.ts",
+    "sha256": "E6D0C73D8BA798683AAAC951ED9B043B1695315D12DD22ACDAEEDE0E7EF1897D",
+    "matched_definition": {
+      "id": "coffee-machine",
+      "kind": "furniture",
+      "visualKey": "coffee-machine",
+      "purchaseCostContentId": "furniture/coffee-machine",
+      "footprint": {
+        "width": 1,
+        "height": 1
+      }
+    },
+    "asset_catalog": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\catalog\\assets.yaml",
+    "asset_catalog_sha256": "C42559EE3162441A45E1AAACE47C7649D4032BAA7A8D3E5C46974A13C9B250E1",
+    "dedicated_asset_entry_found": false,
+    "resolution": "preserve-existing-runtime-content-id-and-kind-without-writing-catalog",
+    "superseded_unapproved_visual_stage_proposal": "equipment/standalone-coffee-machine"
+  },
+  "lookdev_dependency": {
+    "revision": "R2",
+    "approval_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+    "approval_sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+    "scope": "scoped-common-candidate-only-not-final-global-production-material-authority",
+    "global_production_authority": false
+  },
+  "deployment": {
+    "public_urls_declared": true,
+    "runtime_files_copied": false,
+    "runtime_registered": false,
+    "catalog_modified": false
+  },
+  "excluded_scope": [
+    "cup",
+    "consumables",
+    "character-interaction",
+    "runtime-Phaser-registration",
+    "mass-production"
+  ]
+}

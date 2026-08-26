@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "record_type": "c2-authority-pointer-sync-validation",
+  "result": "PASS",
+  "summary": {
+    "passed": 15,
+    "total": 15
+  },
+  "checks": {
+    "strict_sync_schema": true,
+    "strict_runtime_manifest_schema": true,
+    "strict_runtime_metadata_schemas": true,
+    "historical_invalid_authority_hash_preserved": true,
+    "canonical_authority_hash": true,
+    "correction_approval_hash": true,
+    "yaml_1_2_validation_hash_and_pass_18_of_18": true,
+    "canonical_data_unchanged": true,
+    "predecessor_acceptance_unchanged": true,
+    "all_payload_hashes_exact": true,
+    "runtime_key_url_contract_exact": true,
+    "payload_geometry_origin_depth_hit_shadow_locked_by_metadata_hashes": true,
+    "payload_pngs_locked_and_not_rebuilt": true,
+    "sync_does_not_reference_successor_acceptance": true,
+    "no_catalog_runtime_src_mutation_claim": true
+  },
+  "sync_manifest": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\authority-sync\\r02c01-s01\\authority-sync-manifest.json",
+    "sha256": "52FCFD70537E0BA1189A1E0BB83974D21567E2869EB43FB4FACD7AF72B8B2111"
+  },
+  "sync_provenance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\authority-sync\\r02c01-s01\\authority-sync-provenance.json",
+    "sha256": "0C1F60D71C2D933190CF48ABFCADD300AEBAE8BAE3320E8044621C2E7B15CBE3"
+  },
+  "payload_rebuilt": false
+}

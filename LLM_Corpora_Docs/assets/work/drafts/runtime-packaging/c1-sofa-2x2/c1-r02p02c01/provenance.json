@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-canonical-authority-pointer-sync-provenance",
+  "stable_asset_id": "furniture/sofa",
+  "pointer_revision": "c1-r02p02c01",
+  "payload_revision": "c1-r02p02",
+  "sync_manifest": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c1-sofa-2x2\\c1-r02p02c01\\authority-pointer-sync.manifest.json",
+    "sha256": "5A75ACA5599E68CA12D9486DCEAE8F03AC06E7F91C6EEF7B719BC573C2BA8FF4"
+  },
+  "inputs": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+      "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+      "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-approval.yaml",
+      "sha256": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-validation.json",
+      "sha256": "3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c1-sofa-2x2\\sofa_c1-r02p02.runtime-package-acceptance.json",
+      "sha256": "667B9FB2648E1A6FE3E963EEEB38A2124D8019890D4EAE650A26F67633A70549"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\manifest.json",
+      "sha256": "B6B20CBA592DF951C44AC2ED1295FDB24CB5889A3C87C8A7A7505A965F4BFFF3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\runtime-handoff-index.json",
+      "sha256": "59874591BB1B529FD62435CAA3CABC5AD83BE788D2E2919EADB74139FE0C938C"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\provenance.json",
+      "sha256": "E1F97F584169F84B2A585315810FC73724D7BAAEE6B9A6B2546CA579A9D6B425"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\validation\\package-validation.json",
+      "sha256": "38996D8BFAE0B5F5613D2496767F15C002C3762EBA443E7FDE8C8089A0702FFD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-pointer-sync-c1-r02p02c01\\authority-pointer-sync.schema.json",
+      "sha256": "99E3642EA596B0D1C660BD6EF89087C1477C32231795E109D48DCED8320BF324"
+    }
+  ],
+  "reproduction_sources": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-pointer-sync-c1-r02p02c01\\c1_pointer_sync_spec.py",
+      "sha256": "09495DF71DB3C94902D9B2040E663B0CE48D8A91702A4399AA6F471341550A60"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-pointer-sync-c1-r02p02c01\\test_c1_pointer_sync_spec.py",
+      "sha256": "F32C5AADE37C8AA1F2179147EC64E62C8829152D49501523504EF73D73CD835B"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-pointer-sync-c1-r02p02c01\\build_c1_pointer_sync.py",
+      "sha256": "C7AD0BF367691CE25BF07DEC5B8E3C2B8021AF3C533F163777677592AF4F0B27"
+    }
+  ],
+  "payload_rebuilt": false,
+  "non_circularity": "does-not-hash-self-or-successor-acceptance"
+}

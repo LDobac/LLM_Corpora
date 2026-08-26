@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "tool": "common_lookdev_blender.downsample_rgba_box",
+  "method": "premultiplied-alpha-4x4-box-through-canonical-Blender-image-loader",
+  "comparisons": {
+    "greybox_A_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o000_greybox_1x.recomputed.png",
+      "expected_sha256": "DFEF2C85C5E210128A1B38DD4DB2D071C1552D6F56AFA96A3A6E523168537E3A",
+      "recomputed_sha256": "DFEF2C85C5E210128A1B38DD4DB2D071C1552D6F56AFA96A3A6E523168537E3A",
+      "byte_identical": true
+    },
+    "r2_A_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o000_r2_1x.recomputed.png",
+      "expected_sha256": "3B2F8ED4004F09F888790671876AAE6FC8B6D5D9342AD9576514DE4D8947DCC2",
+      "recomputed_sha256": "3B2F8ED4004F09F888790671876AAE6FC8B6D5D9342AD9576514DE4D8947DCC2",
+      "byte_identical": true
+    },
+    "greybox_A_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o090_greybox_1x.recomputed.png",
+      "expected_sha256": "EF3555F8C7EF6E9069C080799D548B8C1F72BC3D5B56AF755261E7AFD5E8BC3E",
+      "recomputed_sha256": "EF3555F8C7EF6E9069C080799D548B8C1F72BC3D5B56AF755261E7AFD5E8BC3E",
+      "byte_identical": true
+    },
+    "r2_A_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o090_r2_1x.recomputed.png",
+      "expected_sha256": "7CE46304C2D15803A51FA1926867828DB78B6376AAF8171430CF8D012FC83DB9",
+      "recomputed_sha256": "7CE46304C2D15803A51FA1926867828DB78B6376AAF8171430CF8D012FC83DB9",
+      "byte_identical": true
+    },
+    "greybox_B_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o000_greybox_1x.recomputed.png",
+      "expected_sha256": "15E8015A4A88016CEE88CD94D01E80D414ACD3AB73E4C7ED04D8F5CC201EA3B1",
+      "recomputed_sha256": "15E8015A4A88016CEE88CD94D01E80D414ACD3AB73E4C7ED04D8F5CC201EA3B1",
+      "byte_identical": true
+    },
+    "r2_B_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o000_r2_1x.recomputed.png",
+      "expected_sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+      "recomputed_sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+      "byte_identical": true
+    },
+    "greybox_B_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o090_greybox_1x.recomputed.png",
+      "expected_sha256": "92D802072045595E92905DFF12C743A912076C9C4B9856E52D2B7E51EC2B0830",
+      "recomputed_sha256": "92D802072045595E92905DFF12C743A912076C9C4B9856E52D2B7E51EC2B0830",
+      "byte_identical": true
+    },
+    "r2_B_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o090_r2_1x.recomputed.png",
+      "expected_sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F",
+      "recomputed_sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F",
+      "byte_identical": true
+    }
+  },
+  "summary": {
+    "passed": 8,
+    "total": 8,
+    "status": "pass"
+  }
+}

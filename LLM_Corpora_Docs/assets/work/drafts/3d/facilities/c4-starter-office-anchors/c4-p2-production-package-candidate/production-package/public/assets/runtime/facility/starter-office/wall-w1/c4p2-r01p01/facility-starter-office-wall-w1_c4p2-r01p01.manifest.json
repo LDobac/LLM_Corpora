@@ -1,0 +1,141 @@
+{
+  "schema_id": "urn:llm-corpora:facility-production-package:1.0.0",
+  "document_type": "facility-runtime-manifest",
+  "status": "accepted-package-bytes-runtime-registration-pending",
+  "stable_asset_id": "facility/starter-office/wall-w1",
+  "package_revision": "c4p2-r01p01",
+  "content_id": null,
+  "runtime_registered": false,
+  "catalog_registered": false,
+  "door_gameplay_state": "not-applicable",
+  "orientations": [
+    {
+      "orientation": "o000",
+      "raster_alias_of": null,
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o000::1x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o000_1x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o000_1x.png",
+          "sha256": "48D05E0F705CA03967539639A847881F542F8F9AE1B7B9B42FD1D04E87F36CDF",
+          "pixels": [
+            128,
+            144
+          ],
+          "alias_of_key": null
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o000::2x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o000_2x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o000_2x.png",
+          "sha256": "1AEC7967B45B8C723C72F3E8E9261191E643D2F615A6B1B1D685916C9C9BFC8B",
+          "pixels": [
+            256,
+            288
+          ],
+          "alias_of_key": null
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "raster_alias_of": null,
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o090::1x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o090_1x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o090_1x.png",
+          "sha256": "770B5A5D9074A800C68740D578CCA73138A0A13D7BDD98BF1B2E123160F6F2B8",
+          "pixels": [
+            128,
+            144
+          ],
+          "alias_of_key": null
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o090::2x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o090_2x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o090_2x.png",
+          "sha256": "C07610596CED1D11AE1C336CA0DB4A8A47A2E52EDE02EA7506D4E029B23CA0E6",
+          "pixels": [
+            256,
+            288
+          ],
+          "alias_of_key": null
+        }
+      ]
+    },
+    {
+      "orientation": "o180",
+      "raster_alias_of": "o000",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o180::1x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o000_1x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o000_1x.png",
+          "sha256": "48D05E0F705CA03967539639A847881F542F8F9AE1B7B9B42FD1D04E87F36CDF",
+          "pixels": [
+            128,
+            144
+          ],
+          "alias_of_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o000::1x"
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o180::2x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o000_2x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o000_2x.png",
+          "sha256": "1AEC7967B45B8C723C72F3E8E9261191E643D2F615A6B1B1D685916C9C9BFC8B",
+          "pixels": [
+            256,
+            288
+          ],
+          "alias_of_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o000::2x"
+        }
+      ]
+    },
+    {
+      "orientation": "o270",
+      "raster_alias_of": "o090",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o270::1x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o090_1x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o090_1x.png",
+          "sha256": "770B5A5D9074A800C68740D578CCA73138A0A13D7BDD98BF1B2E123160F6F2B8",
+          "pixels": [
+            128,
+            144
+          ],
+          "alias_of_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o090::1x"
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o270::2x",
+          "public_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01_o090_2x.png",
+          "file_name": "facility-starter-office-wall-w1_c4p2-r01p01_o090_2x.png",
+          "sha256": "C07610596CED1D11AE1C336CA0DB4A8A47A2E52EDE02EA7506D4E029B23CA0E6",
+          "pixels": [
+            256,
+            288
+          ],
+          "alias_of_key": "llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o090::2x"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+schema_version: 1
+record_type: character-workstation-attachment-schema-approval
+asset_id: anchor/character-workstation-attachment
+approved_revision: r01
+status: approved
+approval_date: 2026-08-17
+schema_only: true
+approval_basis_quote: "캐릭터 양산에 필요한 앵커가 부족한 부분도 찾아서 수정"
+technical_spec: ../../../../에셋_기술_규격.md#캐릭터-작업대-상호작용-앵커-계약
+
+approved_scope:
+  - reusable-character-workstation-attachment-schema
+  - semantic-socket-names-and-pairing
+  - deterministic-direction-derivation
+  - fail-closed-profile-compatibility
+  - density-invariant-coordinate-contract
+  - separate-attachment-depth-and-composition-channels
+  - per-frame-contact-collision-gaze-and-occlusion-validation-rules
+
+required_sockets:
+  actor:
+    - root
+    - pelvis-seat
+    - back-contact
+    - sole.L
+    - sole.R
+    - palm.L
+    - palm.R
+    - gaze-origin
+    - gaze-forward
+    - actor-depth
+  actor_diagnostics_not_attachment_alignment:
+    - crown
+    - alpha-bounds
+  workstation:
+    - seat-surface
+    - backrest-contact
+    - floor.L
+    - floor.R
+    - keyboard.L
+    - keyboard.R
+    - monitor-target
+    - monitor-screen-normal
+    - composition-depth
+
+paired_bindings:
+  pelvis-seat: seat-surface
+  back-contact: backrest-contact
+  sole.L: floor.L
+  sole.R: floor.R
+  palm.L: keyboard.L
+  palm.R: keyboard.R
+  gaze-origin+gaze-forward: monitor-target+monitor-screen-normal
+  pair_availability: all-required-no-partial-profile
+
+direction_derivation:
+  source_vector: chair-to-monitor-forward
+  mapping:
+    front: [0, -1]
+    right: [1, 0]
+    back: [0, 1]
+    left: [-1, 0]
+  vector_rule: normalized-exact-cardinal-match
+  stored_direction_role: diagnostic-only
+  stored_vs_derived_mismatch: fail-closed
+
+fail_closed_compatibility:
+  required_identity_fields:
+    - pose_profile_id
+    - pose_profile_revision
+    - pose_profile_sha256
+    - character_structure_id
+    - character_structure_revision
+    - character_mesh_sha256
+    - character_rig_rest_sha256
+    - workstation_id
+    - workstation_revision
+    - workstation_attachment_revision
+    - workstation_attachment_sha256
+  missing_or_mismatched_field: reject-profile-before-render
+  identifier_or_hash_coercion: prohibited
+  fallback_to-screen-offset: prohibited
+
+socket_coordinates:
+  required_coordinate_spaces: [blender-world-BU, frame-local-pixel-1x]
+  pixel_2x_derivation: exact-pixel-1x-times-2
+  manual_pixel_2x_values: prohibited
+  per_socket_coordinate_space_omission: fail-closed
+
+separate_coordinate_channels:
+  attachment_alignment: pelvis-seat-to-seat-surface
+  actor_depth_sort: actor-depth
+  composition_alignment: composition-depth
+  cross_channel_coordinate_reuse: prohibited
+  alpha_bounds_role: crop-and-80px-diagnostic-only
+
+validation_contract:
+  validated_states: [sit-idle, work]
+  validation_scope: every-frame-every-supported-direction-and-density
+  contact:
+    contact_tolerances_required_per_pair: true
+    seat_and_backrest_normals_and_allowed_regions: required
+    bilateral_floor_and_keyboard_targets: required
+    out_of_tolerance_contact: fail-closed
+  collision:
+    allowed_collision_whitelist: required-explicit-per-profile
+    unexpected_collision: fail-closed
+  gaze:
+    gaze_must_intersect_monitor_target: true
+    monitor_screen_normal_compatibility: required
+    gaze_failure: fail-closed
+  occlusion:
+    composition_order_and_semantic_layers_or_masks: required
+    composition_order_each_token_exactly_once: true
+    actor_and_workstation_front_back_roles: required
+    missing_or_duplicate_layer_token: fail-closed
+
+not_approved:
+  - any-concrete-pose-profile
+  - G-connected-human-work-pose
+  - personal-PC-desk-r03-attachment-profile
+  - personal-PC-desk-r03-runtime-package
+  - bridge-bay-assigned-researcher-authority-replacement
+  - runtime-registration
+
+approval_boundary: reusable-schema-and-validation-contract-only
+activation_rule: a-separately-approved-concrete-profile-must-satisfy-every-required-field-and-validation
+immutability: any-schema-field-or-validation-rule-change-requires-a-new-revision-and-record

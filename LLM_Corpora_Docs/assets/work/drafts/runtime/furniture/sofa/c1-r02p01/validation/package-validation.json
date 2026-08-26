@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-runtime-package-validation",
+  "result": "PASS",
+  "summary": {
+    "passed": 16,
+    "total": 16
+  },
+  "checks": {
+    "strict_schema_manifest_and_two_metadata": true,
+    "manifest_identity_and_revision": true,
+    "manifest_o000_o090_exactly": true,
+    "a3_default_1x_explicit_2x_no_runtime_master": true,
+    "public_relative_urls_and_keys": true,
+    "approved_master_hashes_unchanged": true,
+    "approved_actual_1x_bytes_unchanged": true,
+    "all_images_dimensions_alpha_and_zero_bleed": true,
+    "two_x_recomputes_byte_identically": true,
+    "approved_one_x_recomputes_pixel_identically_from_master": true,
+    "metadata_origin_footprint_bounds_hit_depth_shadow": true,
+    "existing_sofa_content_identity_and_2x2_found": true,
+    "r2_scoped_dependency_hash_pinned": true,
+    "scoped_visual_approval_hash_pinned": true,
+    "deterministic_full_package_rebuild": true,
+    "runtime_not_deployed": true
+  },
+  "schema_validation": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\manifest.json",
+      "valid": true,
+      "validator": "PowerShell-Test-Json-JSON-Schema-2020-12",
+      "stderr": ""
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o000_c1-r02p01.metadata.json",
+      "valid": true,
+      "validator": "PowerShell-Test-Json-JSON-Schema-2020-12",
+      "stderr": ""
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o090_c1-r02p01.metadata.json",
+      "valid": true,
+      "validator": "PowerShell-Test-Json-JSON-Schema-2020-12",
+      "stderr": ""
+    }
+  ],
+  "image_reports": {
+    "o000": {
+      "master-4x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o000_c1-r02p01_master-4x.png",
+        "sha256": "53A48B089387F35FCE5DC63489EBEBA1DECC1B8FCABDB1CD8DB25A05A52CBF9C",
+        "dimensions": [
+          1024,
+          820
+        ],
+        "expected_dimensions": [
+          1024,
+          820
+        ],
+        "dimensions_match": true,
+        "has_transparency": true,
+        "has_body": true,
+        "transparent_rgb_zero": true
+      },
+      "1x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o000_c1-r02p01_1x.png",
+        "sha256": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+        "dimensions": [
+          256,
+          205
+        ],
+        "expected_dimensions": [
+          256,
+          205
+        ],
+        "dimensions_match": true,
+        "has_transparency": true,
+        "has_body": true,
+        "transparent_rgb_zero": true
+      },
+      "2x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o000_c1-r02p01_2x.png",
+        "sha256": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+        "dimensions": [
+          512,
+          410
+        ],
+        "expected_dimensions": [
+          512,
+          410
+        ],
+        "dimensions_match": true,
+        "has_transparency": true,
+        "has_body": true,
+        "transparent_rgb_zero": true
+      }
+    },
+    "o090": {
+      "master-4x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o090_c1-r02p01_master-4x.png",
+        "sha256": "776CBD99CB195ADA240C0DC37FD521F02CC3B60DBF3BDB7350E4F1887B95BA58",
+        "dimensions": [
+          1024,
+          820
+        ],
+        "expected_dimensions": [
+          1024,
+          820
+        ],
+        "dimensions_match": true,
+        "has_transparency": true,
+        "has_body": true,
+        "transparent_rgb_zero": true
+      },
+      "1x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o090_c1-r02p01_1x.png",
+        "sha256": "D9B403D2AF3FB09569ECCD3154B53D6F161E1B02AB1E37C1B2B72F978ABC14E6",
+        "dimensions": [
+          256,
+          205
+        ],
+        "expected_dimensions": [
+          256,
+          205
+        ],
+        "dimensions_match": true,
+        "has_transparency": true,
+        "has_body": true,
+        "transparent_rgb_zero": true
+      },
+      "2x": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\furniture_sofa_o090_c1-r02p01_2x.png",
+        "sha256": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+        "dimensions": [
+          512,
+          410
+        ],
+        "expected_dimensions": [
+          512,
+          410
+        ],
+        "dimensions_match": true,
+        "has_transparency": true,
+        "has_body": true,
+        "transparent_rgb_zero": true
+      }
+    }
+  },
+  "metadata_reports": {
+    "o000": {
+      "strict_schema": true,
+      "identity": true,
+      "logical_footprint_2x2": true,
+      "origin": true,
+      "footprint_polygon": true,
+      "alpha_geometry": true,
+      "depth_anchor": true,
+      "single_occlusion_anchor": true,
+      "s2_shadow": true,
+      "source_metadata_hash": true
+    },
+    "o090": {
+      "strict_schema": true,
+      "identity": true,
+      "logical_footprint_2x2": true,
+      "origin": true,
+      "footprint_polygon": true,
+      "alpha_geometry": true,
+      "depth_anchor": true,
+      "single_occlusion_anchor": true,
+      "s2_shadow": true,
+      "source_metadata_hash": true
+    }
+  },
+  "deterministic_replay": {
+    "o000": {
+      "two_x_expected_sha256": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+      "two_x_recomputed_sha256": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+      "two_x_byte_identical": true,
+      "four_x_to_approved_one_x_pixel_identical": true,
+      "four_x_to_approved_one_x_max_channel_delta": 0
+    },
+    "o090": {
+      "two_x_expected_sha256": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+      "two_x_recomputed_sha256": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+      "two_x_byte_identical": true,
+      "four_x_to_approved_one_x_pixel_identical": true,
+      "four_x_to_approved_one_x_max_channel_delta": 0
+    }
+  },
+  "full_package_rebuild": {
+    "returncode": 0,
+    "stdout": "{\n  \"package\": \"C:\\\\Workspace\\\\LLM_Corpora_Docs\\\\assets\\\\work\\\\drafts\\\\runtime\\\\furniture\\\\sofa\\\\c1-r02p01\",\n  \"files\": 12,\n  \"review\": \"C:\\\\Workspace\\\\LLM_Corpora_Docs\\\\assets\\\\work\\\\review\\\\runtime\\\\furniture\\\\sofa\\\\c1-r02p01\\\\sofa_c1-r02p01_package-1x-2x-pixel-lock.png\"\n}",
+    "stderr": "",
+    "hashes_before": {
+      "authoring-index.json": "21041D55B18D44098AEABBB792293F5B637DFBF5D79D49481942D6223ED8AD3F",
+      "furniture_sofa_o000_c1-r02p01.metadata.json": "5DE819D203E83EBE8A7D0440D19FC555E8B46BC0765984E94D21B6C1AA300A26",
+      "furniture_sofa_o000_c1-r02p01_1x.png": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+      "furniture_sofa_o000_c1-r02p01_2x.png": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+      "furniture_sofa_o000_c1-r02p01_master-4x.png": "53A48B089387F35FCE5DC63489EBEBA1DECC1B8FCABDB1CD8DB25A05A52CBF9C",
+      "furniture_sofa_o090_c1-r02p01.metadata.json": "0513D135A8AD8B6E5E20168EB2D11AD39C402CD58833E0DD103C4C6EEC843F92",
+      "furniture_sofa_o090_c1-r02p01_1x.png": "D9B403D2AF3FB09569ECCD3154B53D6F161E1B02AB1E37C1B2B72F978ABC14E6",
+      "furniture_sofa_o090_c1-r02p01_2x.png": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+      "furniture_sofa_o090_c1-r02p01_master-4x.png": "776CBD99CB195ADA240C0DC37FD521F02CC3B60DBF3BDB7350E4F1887B95BA58",
+      "manifest.json": "4C5C61E8BF77C2F5F0022B6F809612F451E86E99B4C43499C9192AEFA56A5596",
+      "provenance.json": "E4DBE92F78DD81EC6C18EC3A6930C145BB41ABB8AF40AF75F624A139F29DD17A"
+    },
+    "hashes_after": {
+      "authoring-index.json": "21041D55B18D44098AEABBB792293F5B637DFBF5D79D49481942D6223ED8AD3F",
+      "furniture_sofa_o000_c1-r02p01.metadata.json": "5DE819D203E83EBE8A7D0440D19FC555E8B46BC0765984E94D21B6C1AA300A26",
+      "furniture_sofa_o000_c1-r02p01_1x.png": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+      "furniture_sofa_o000_c1-r02p01_2x.png": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938",
+      "furniture_sofa_o000_c1-r02p01_master-4x.png": "53A48B089387F35FCE5DC63489EBEBA1DECC1B8FCABDB1CD8DB25A05A52CBF9C",
+      "furniture_sofa_o090_c1-r02p01.metadata.json": "0513D135A8AD8B6E5E20168EB2D11AD39C402CD58833E0DD103C4C6EEC843F92",
+      "furniture_sofa_o090_c1-r02p01_1x.png": "D9B403D2AF3FB09569ECCD3154B53D6F161E1B02AB1E37C1B2B72F978ABC14E6",
+      "furniture_sofa_o090_c1-r02p01_2x.png": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074",
+      "furniture_sofa_o090_c1-r02p01_master-4x.png": "776CBD99CB195ADA240C0DC37FD521F02CC3B60DBF3BDB7350E4F1887B95BA58",
+      "manifest.json": "4C5C61E8BF77C2F5F0022B6F809612F451E86E99B4C43499C9192AEFA56A5596",
+      "provenance.json": "E4DBE92F78DD81EC6C18EC3A6930C145BB41ABB8AF40AF75F624A139F29DD17A"
+    }
+  },
+  "visual_gate": {
+    "approved_1x_pixel_bytes_changed": false,
+    "stop_required": false
+  },
+  "runtime_deployed": false,
+  "catalog_modified": false
+}

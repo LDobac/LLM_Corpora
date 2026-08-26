@@ -1,0 +1,74 @@
+schema_version: 1
+asset_id: reference/research-seat-0deg-orthographic-structure-render
+category: reference
+status: rejected
+revision: r03
+operation: deterministic-2to1-orthographic-structural-verification-render-r09-screen-direction
+derived_from:
+  approved_structure_anchor: ../../approved/reference/research-seat-angular-l-desk_structural-anchor_r01.png
+  approved_planar_blockout: ../../approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r01.png
+camera:
+  type: orthographic
+  isometric_tile_ratio: [2, 1]
+  basis_x_screen: [32, -16]
+  basis_y_screen: [32, 16]
+  perspective_convergence: none
+orientation: 0deg
+logical_footprint: [2, 1]
+planar_bounds: { min_x: 0.10, max_x: 1.90, min_y: 0.16, max_y: 0.88 }
+long_axis_usage_percent: 90.0
+short_axis_usage_percent: 72.0
+return_to_main_arm_ratio_percent: 62.6
+tabletop_intersects_both_tiles: true
+ground_contacts:
+  T_support_1_main_end: [0.24, 0.68]
+  T_support_2_inside_L_junction: [1.14, 0.48]
+  T_support_3_return_end: [1.72, 0.75]
+  drawer_cabinet_independent: [1.50, 0.61]
+component_check:
+  tabletop: 1
+  T_supports: 3
+  independent_drawer_cabinet: 1
+  result: rejected-structural-roles-and-approved-coordinates-were-changed
+visual_inspection:
+  tabletop_screen_direction: fail-does-not-match-approved-structural-anchor
+  gentle_short_return_outer_curve: not-valid-because-tabletop-structure-was-redesigned
+  main_end_support_column_and_foot_visible: pass
+  inside_L_support_column_and_foot_visible: pass
+  return_end_support_column_and_foot_visible: pass
+  drawer_independent_from_all_supports: pass
+  drawer_does_not_occlude_inside_L_support: pass
+  result: rejected
+floor_occupancy_check:
+  all_planar_parts_within_0_to_2_by_0_to_1: pass
+  both_tiles_used: pass
+  adjacent_cell_planar_intrusion: none
+previous_r02_error:
+  coordinate_count_was_not_visual_identifiability
+  camera_basis_did_not_match_r09_screen_direction
+  drawer_occluded_inside_L_support
+fixed_in_r03:
+  r09_main_left_to_junction_to_return_right_screen_relationship
+  explicit_gentle_return_outer_curve
+  separate_non_occluded_T_support_silhouettes
+  independent_drawer_with_visible_gap
+rejection_reason: >-
+  r03 changed the camera basis, tabletop polygon, inside-L support coordinate,
+  return-end support coordinate, and drawer coordinate/footprint. Making three
+  supports visible by changing approved structural roles and coordinates was a
+  redesign, not a valid correction. The earlier visual pass is withdrawn.
+prohibited_as_input_for:
+  - production-0-degree-render
+  - material-render
+  - actual-90-degree-render
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_0deg_orthographic-structure_r03.png
+  sha256: E11A2EA1FC673E9AB42E02A8A615045B8325F9028EBEC9D702C2A798782B0BEA
+not_approved:
+  - user-orthographic-structure-render-approval
+  - production-material-render
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - runtime-alpha

@@ -1,0 +1,28 @@
+schema_version: 1
+asset_id: reference/projection-visual-style
+category: reference
+status: draft
+revision: r01
+image_path: ./projection-anchor_r01.png
+source_canvas_pixels:
+  width: 1448
+  height: 1086
+source_scale: not-applicable
+projection:
+  status: visual-approximation-only
+primary_light_direction: screen-upper-left-to-lower-right
+shadow:
+  enabled: false
+  baked_into_image: false
+references:
+  - id: main-visual-concept
+    revision: r01
+    role: overall visual direction only
+prompt_path: ../../../prompts/reference/projection-anchor.md
+source_sha256: 9C3EDDF0EE7B2656D09CA705BB357852B8DF11F47A65A58EAC3B58A651F66DB5
+review:
+  visual: pending-user-approval
+  technical: failed-pixel-geometry-anchor
+known_limitations:
+  - Generated tile geometry is not deterministically aligned to the 64px by 32px logical grid.
+  - Do not use as anchor/projection or as a runtime tile source.

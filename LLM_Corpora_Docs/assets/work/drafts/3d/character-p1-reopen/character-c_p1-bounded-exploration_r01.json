@@ -1,0 +1,1677 @@
+{
+  "schema_version": 1,
+  "status": "bounded-coarse-exploration-complete",
+  "pose_grid": {
+    "root_X_BU": [
+      -0.15,
+      -0.1,
+      -0.05,
+      0.0,
+      0.05,
+      0.1,
+      0.15
+    ],
+    "yaw_deg": [
+      -15,
+      0,
+      15
+    ]
+  },
+  "candidate_families": [
+    {
+      "config": {
+        "id": "A-chain",
+        "hip_z_delta": 0.0,
+        "foot_forward_BU": 0.0,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.58,
+          0.78
+        ],
+        "torso_xy": [
+          0.72,
+          0.88
+        ],
+        "thigh_cross": 0.62
+      },
+      "structure": {
+        "thigh_length_BU": 0.403025,
+        "shin_length_BU": 0.454475,
+        "chain_total_BU": 0.8575,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.8325
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": 0,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": -1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.790000081062,
+              0.938501358032,
+              0.98782145977
+            ],
+            "knee": [
+              0.790000081062,
+              1.002618789673,
+              0.589929461479
+            ],
+            "ankle": [
+              0.790000081062,
+              0.938501358032,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999865258,
+              1.000000029308,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.130000114441,
+              0.938501417637,
+              0.987821400166
+            ],
+            "knee": [
+              1.130000114441,
+              1.002619147301,
+              0.58992934227
+            ],
+            "ankle": [
+              1.130000114441,
+              0.938501417637,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000120408,
+              0.999999869239,
+              1.00000047364
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "B-hip",
+        "hip_z_delta": -0.1,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.64,
+          0.82
+        ],
+        "torso_xy": [
+          0.78,
+          0.9
+        ],
+        "thigh_cross": 0.68
+      },
+      "structure": {
+        "thigh_length_BU": 0.359218380756,
+        "shin_length_BU": 0.405076046384,
+        "chain_total_BU": 0.76429442714,
+        "standing_hip_z_BU": 0.72,
+        "seated_target_distance_BU": 0.73929442714
+      },
+      "best": {
+        "root_X_BU": -0.05,
+        "yaw_deg": -15,
+        "collision_pairs": 1,
+        "triangle_pairs": 72,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 72
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 1.19209e-07,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.754351556301,
+              0.981941461563,
+              0.889618098736
+            ],
+            "knee": [
+              0.754351556301,
+              1.083560228348,
+              0.545072793961
+            ],
+            "ankle": [
+              0.754351556301,
+              1.081941485405,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000018044,
+              0.999999913605,
+              0.999999906285
+            ]
+          },
+          "R": {
+            "hip": [
+              1.082766413689,
+              0.893943071365,
+              0.889618039131
+            ],
+            "knee": [
+              1.082766413689,
+              0.995562136173,
+              0.545072793961
+            ],
+            "ankle": [
+              1.082766413689,
+              0.993943095207,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000101044,
+              0.999999916545,
+              0.999999906285
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "C-balanced",
+        "hip_z_delta": -0.05,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.57,
+          0.8
+        ],
+        "torso_xy": [
+          0.75,
+          0.89
+        ],
+        "thigh_cross": 0.65
+      },
+      "structure": {
+        "thigh_length_BU": 0.382516032189,
+        "shin_length_BU": 0.431347866085,
+        "chain_total_BU": 0.813863898274,
+        "standing_hip_z_BU": 0.77,
+        "seated_target_distance_BU": 0.788863898274
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804289698601,
+              0.981710731983,
+              0.938811898232
+            ],
+            "knee": [
+              0.804289698601,
+              1.087809801102,
+              0.571304738522
+            ],
+            "ankle": [
+              0.804289698601,
+              1.08171069622,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000045567,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132704496384,
+              0.893712341785,
+              0.938811898232
+            ],
+            "knee": [
+              1.132704496384,
+              0.999811410904,
+              0.571304738522
+            ],
+            "ankle": [
+              1.132704496384,
+              0.993712365627,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000043612,
+              1.000000068387
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "D-clearance",
+        "hip_z_delta": -0.08,
+        "foot_forward_BU": 0.05,
+        "chain_margin_BU": 0.04,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.54,
+          0.72
+        ],
+        "torso_xy": [
+          0.68,
+          0.84
+        ],
+        "thigh_cross": 0.55
+      },
+      "structure": {
+        "thigh_length_BU": 0.381196464071,
+        "shin_length_BU": 0.412962836077,
+        "chain_total_BU": 0.794159300148,
+        "standing_hip_z_BU": 0.74,
+        "seated_target_distance_BU": 0.754159300148
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804323017597,
+              0.981834948063,
+              0.90923500061
+            ],
+            "knee": [
+              0.804323017597,
+              1.100972533226,
+              0.547134280205
+            ],
+            "ankle": [
+              0.804323017597,
+              1.031834959984,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999839771,
+              1.000000060072,
+              0.999999501031
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132737874985,
+              0.89383649826,
+              0.909234941006
+            ],
+            "knee": [
+              1.132737874985,
+              1.012974262238,
+              0.5471342206
+            ],
+            "ankle": [
+              1.132737874985,
+              0.943836510181,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999987182,
+              1.000000002731,
+              0.999999703658
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "E-chain-soft",
+        "hip_z_delta": 0.0,
+        "foot_forward_BU": 0.0,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.64,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.403025,
+        "shin_length_BU": 0.454475,
+        "chain_total_BU": 0.8575,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.8325
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 2,
+        "triangle_pairs": 58,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Left_Pad",
+            "triangle_pairs": 30
+          },
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 28
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": -1.19209e-07,
+          "right_foot_floor": 1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804204642773,
+              0.981393158436,
+              0.98782145977
+            ],
+            "knee": [
+              0.804204642773,
+              1.045510649681,
+              0.589929461479
+            ],
+            "ankle": [
+              0.804204642773,
+              0.981393158436,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999888193,
+              1.000000047344,
+              1.00000047364
+            ]
+          },
+          "R": {
+            "hip": [
+              1.13261950016,
+              0.893394768238,
+              0.987821400166
+            ],
+            "knee": [
+              1.13261950016,
+              0.957512497902,
+              0.58992934227
+            ],
+            "ankle": [
+              1.13261950016,
+              0.893394768238,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000120408,
+              0.999999869239,
+              1.00000047364
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "F-balanced-soft",
+        "hip_z_delta": -0.05,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.62,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.382516032189,
+        "shin_length_BU": 0.431347866085,
+        "chain_total_BU": 0.813863898274,
+        "standing_hip_z_BU": 0.77,
+        "seated_target_distance_BU": 0.788863898274
+      },
+      "best": {
+        "root_X_BU": 0.05,
+        "yaw_deg": 15,
+        "collision_pairs": 1,
+        "triangle_pairs": 69,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 69
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -6.2943e-08,
+          "left_foot_floor": 1.19209e-07,
+          "right_foot_floor": -1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.837295591831,
+              0.893712103367,
+              0.938811898232
+            ],
+            "knee": [
+              0.837295591831,
+              0.999811172485,
+              0.571304738522
+            ],
+            "ankle": [
+              0.837295591831,
+              0.993712127209,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000043612,
+              1.000000068387
+            ]
+          },
+          "R": {
+            "hip": [
+              1.165710330009,
+              0.981710672379,
+              0.938811898232
+            ],
+            "knee": [
+              1.165710330009,
+              1.087809681892,
+              0.571304738522
+            ],
+            "ankle": [
+              1.165710330009,
+              1.08171069622,
+              0.140000000596
+            ],
+            "scales": [
+              0.99999997454,
+              1.000000041667,
+              1.000000271013
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "G-clearance-soft",
+        "hip_z_delta": -0.08,
+        "foot_forward_BU": 0.05,
+        "chain_margin_BU": 0.04,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.62,
+          0.84
+        ],
+        "torso_xy": [
+          0.82,
+          0.92
+        ],
+        "thigh_cross": 0.75
+      },
+      "structure": {
+        "thigh_length_BU": 0.381196464071,
+        "shin_length_BU": 0.412962836077,
+        "chain_total_BU": 0.794159300148,
+        "standing_hip_z_BU": 0.74,
+        "seated_target_distance_BU": 0.754159300148
+      },
+      "best": {
+        "root_X_BU": 0.05,
+        "yaw_deg": 15,
+        "collision_pairs": 1,
+        "triangle_pairs": 67,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 67
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -6.2943e-08,
+          "left_foot_floor": -2.38419e-07,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.837262332439,
+              0.893836319447,
+              0.90923500061
+            ],
+            "knee": [
+              0.837262332439,
+              1.012974023819,
+              0.547134280205
+            ],
+            "ankle": [
+              0.837262332439,
+              0.943836331367,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999939113,
+              1.000000109222,
+              0.999999501031
+            ]
+          },
+          "R": {
+            "hip": [
+              1.165677070618,
+              0.981834828854,
+              0.909234941006
+            ],
+            "knee": [
+              1.165677070618,
+              1.100972533226,
+              0.5471342206
+            ],
+            "ankle": [
+              1.165677070618,
+              1.031834840775,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999939113,
+              0.999999978156,
+              0.999999501031
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "H-chain-opt59",
+        "hip_z_delta": 0.0,
+        "foot_forward_BU": 0.0,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.59,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.403025,
+        "shin_length_BU": 0.454475,
+        "chain_total_BU": 0.8575,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.8325
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": 0,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": 5.6267e-08,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": -1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.790000081062,
+              0.938501358032,
+              0.98782145977
+            ],
+            "knee": [
+              0.790000081062,
+              1.002618789673,
+              0.589929461479
+            ],
+            "ankle": [
+              0.790000081062,
+              0.938501358032,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999865258,
+              1.000000029308,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.130000114441,
+              0.938501417637,
+              0.987821400166
+            ],
+            "knee": [
+              1.130000114441,
+              1.002619147301,
+              0.58992934227
+            ],
+            "ankle": [
+              1.130000114441,
+              0.938501417637,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000120408,
+              0.999999869239,
+              1.00000047364
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "H-chain-opt58",
+        "hip_z_delta": 0.0,
+        "foot_forward_BU": 0.0,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.58,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.403025,
+        "shin_length_BU": 0.454475,
+        "chain_total_BU": 0.8575,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.8325
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": 0,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": 5.6267e-08,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": -1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.790000081062,
+              0.938501358032,
+              0.98782145977
+            ],
+            "knee": [
+              0.790000081062,
+              1.002618789673,
+              0.589929461479
+            ],
+            "ankle": [
+              0.790000081062,
+              0.938501358032,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999865258,
+              1.000000029308,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.130000114441,
+              0.938501417637,
+              0.987821400166
+            ],
+            "knee": [
+              1.130000114441,
+              1.002619147301,
+              0.58992934227
+            ],
+            "ankle": [
+              1.130000114441,
+              0.938501417637,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000120408,
+              0.999999869239,
+              1.00000047364
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "I-balanced-opt59",
+        "hip_z_delta": -0.05,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.59,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.382516032189,
+        "shin_length_BU": 0.431347866085,
+        "chain_total_BU": 0.813863898274,
+        "standing_hip_z_BU": 0.77,
+        "seated_target_distance_BU": 0.788863898274
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804289698601,
+              0.981710731983,
+              0.938811898232
+            ],
+            "knee": [
+              0.804289698601,
+              1.087809801102,
+              0.571304738522
+            ],
+            "ankle": [
+              0.804289698601,
+              1.08171069622,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000045567,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132704496384,
+              0.893712341785,
+              0.938811898232
+            ],
+            "knee": [
+              1.132704496384,
+              0.999811410904,
+              0.571304738522
+            ],
+            "ankle": [
+              1.132704496384,
+              0.993712365627,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000043612,
+              1.000000068387
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "I-balanced-opt58",
+        "hip_z_delta": -0.05,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.58,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.382516032189,
+        "shin_length_BU": 0.431347866085,
+        "chain_total_BU": 0.813863898274,
+        "standing_hip_z_BU": 0.77,
+        "seated_target_distance_BU": 0.788863898274
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804289698601,
+              0.981710672379,
+              0.938811898232
+            ],
+            "knee": [
+              0.804289698601,
+              1.087809681892,
+              0.571304738522
+            ],
+            "ankle": [
+              0.804289698601,
+              1.08171069622,
+              0.140000000596
+            ],
+            "scales": [
+              0.99999997454,
+              1.000000041667,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132704496384,
+              0.893712282181,
+              0.938811898232
+            ],
+            "knee": [
+              1.132704496384,
+              0.999811351299,
+              0.571304738522
+            ],
+            "ankle": [
+              1.132704496384,
+              0.993712306023,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000043612,
+              1.000000271013
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "J-clearance-opt59",
+        "hip_z_delta": -0.08,
+        "foot_forward_BU": 0.05,
+        "chain_margin_BU": 0.04,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.59,
+          0.84
+        ],
+        "torso_xy": [
+          0.82,
+          0.92
+        ],
+        "thigh_cross": 0.75
+      },
+      "structure": {
+        "thigh_length_BU": 0.381196464071,
+        "shin_length_BU": 0.412962836077,
+        "chain_total_BU": 0.794159300148,
+        "standing_hip_z_BU": 0.74,
+        "seated_target_distance_BU": 0.754159300148
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804323017597,
+              0.981834948063,
+              0.90923500061
+            ],
+            "knee": [
+              0.804323017597,
+              1.100972533226,
+              0.547134280205
+            ],
+            "ankle": [
+              0.804323017597,
+              1.031834959984,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999839771,
+              1.000000060072,
+              0.999999501031
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132737874985,
+              0.89383649826,
+              0.909234941006
+            ],
+            "knee": [
+              1.132737874985,
+              1.012974262238,
+              0.5471342206
+            ],
+            "ankle": [
+              1.132737874985,
+              0.943836510181,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999987182,
+              1.000000002731,
+              0.999999703658
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "J-clearance-opt58",
+        "hip_z_delta": -0.08,
+        "foot_forward_BU": 0.05,
+        "chain_margin_BU": 0.04,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.58,
+          0.84
+        ],
+        "torso_xy": [
+          0.82,
+          0.92
+        ],
+        "thigh_cross": 0.75
+      },
+      "structure": {
+        "thigh_length_BU": 0.381196464071,
+        "shin_length_BU": 0.412962836077,
+        "chain_total_BU": 0.794159300148,
+        "standing_hip_z_BU": 0.74,
+        "seated_target_distance_BU": 0.754159300148
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": 15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.787262380123,
+              0.893836438656,
+              0.90923500061
+            ],
+            "knee": [
+              0.787262380123,
+              1.012974143028,
+              0.547134280205
+            ],
+            "ankle": [
+              0.787262380123,
+              0.943836450577,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999939113,
+              1.000000109222,
+              0.999999501031
+            ]
+          },
+          "R": {
+            "hip": [
+              1.115677118301,
+              0.981834948063,
+              0.909234941006
+            ],
+            "knee": [
+              1.115677118301,
+              1.100972652435,
+              0.5471342206
+            ],
+            "ankle": [
+              1.115677118301,
+              1.031834959984,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999932704,
+              0.999999978156,
+              0.999999501031
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "K-chain-opt61",
+        "hip_z_delta": 0.0,
+        "foot_forward_BU": 0.0,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.61,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.403025,
+        "shin_length_BU": 0.454475,
+        "chain_total_BU": 0.8575,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.8325
+      },
+      "best": {
+        "root_X_BU": 0.05,
+        "yaw_deg": 15,
+        "collision_pairs": 1,
+        "triangle_pairs": 65,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 65
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -6.2943e-08,
+          "left_foot_floor": 1.19209e-07,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.837380707264,
+              0.893394529819,
+              0.98782145977
+            ],
+            "knee": [
+              0.837380707264,
+              0.957512021065,
+              0.589929461479
+            ],
+            "ankle": [
+              0.837380707264,
+              0.893394529819,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999888193,
+              1.000000047344,
+              1.00000047364
+            ]
+          },
+          "R": {
+            "hip": [
+              1.165795445442,
+              0.981393098831,
+              0.987821400166
+            ],
+            "knee": [
+              1.165795445442,
+              1.04551076889,
+              0.58992934227
+            ],
+            "ankle": [
+              1.165795445442,
+              0.981393098831,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000097473,
+              0.999999851203,
+              1.000000271013
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "K-chain-opt60",
+        "hip_z_delta": 0.0,
+        "foot_forward_BU": 0.0,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.6,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.403025,
+        "shin_length_BU": 0.454475,
+        "chain_total_BU": 0.8575,
+        "standing_hip_z_BU": 0.82,
+        "seated_target_distance_BU": 0.8325
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": 0,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": 5.6267e-08,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": -1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.790000081062,
+              0.938501358032,
+              0.98782145977
+            ],
+            "knee": [
+              0.790000081062,
+              1.002618789673,
+              0.589929461479
+            ],
+            "ankle": [
+              0.790000081062,
+              0.938501358032,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999865258,
+              1.000000029308,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.130000114441,
+              0.938501417637,
+              0.987821400166
+            ],
+            "knee": [
+              1.130000114441,
+              1.002619147301,
+              0.58992934227
+            ],
+            "ankle": [
+              1.130000114441,
+              0.938501417637,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000120408,
+              0.999999869239,
+              1.00000047364
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "L-balanced-opt61",
+        "hip_z_delta": -0.05,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.61,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.382516032189,
+        "shin_length_BU": 0.431347866085,
+        "chain_total_BU": 0.813863898274,
+        "standing_hip_z_BU": 0.77,
+        "seated_target_distance_BU": 0.788863898274
+      },
+      "best": {
+        "root_X_BU": 0.05,
+        "yaw_deg": 15,
+        "collision_pairs": 1,
+        "triangle_pairs": 65,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 65
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -6.2943e-08,
+          "left_foot_floor": 1.19209e-07,
+          "right_foot_floor": -1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.837295591831,
+              0.893712103367,
+              0.938811898232
+            ],
+            "knee": [
+              0.837295591831,
+              0.999811172485,
+              0.571304738522
+            ],
+            "ankle": [
+              0.837295591831,
+              0.993712127209,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000043612,
+              1.000000068387
+            ]
+          },
+          "R": {
+            "hip": [
+              1.165710330009,
+              0.981710672379,
+              0.938811898232
+            ],
+            "knee": [
+              1.165710330009,
+              1.087809681892,
+              0.571304738522
+            ],
+            "ankle": [
+              1.165710330009,
+              1.08171069622,
+              0.140000000596
+            ],
+            "scales": [
+              0.99999997454,
+              1.000000041667,
+              1.000000271013
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "L-balanced-opt60",
+        "hip_z_delta": -0.05,
+        "foot_forward_BU": 0.1,
+        "chain_margin_BU": 0.025,
+        "thigh_ratio": 0.47,
+        "pelvis_xy": [
+          0.6,
+          0.86
+        ],
+        "torso_xy": [
+          0.84,
+          0.94
+        ],
+        "thigh_cross": 0.8
+      },
+      "structure": {
+        "thigh_length_BU": 0.382516032189,
+        "shin_length_BU": 0.431347866085,
+        "chain_total_BU": 0.813863898274,
+        "standing_hip_z_BU": 0.77,
+        "seated_target_distance_BU": 0.788863898274
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 1.19209e-07
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804289698601,
+              0.981710731983,
+              0.938811898232
+            ],
+            "knee": [
+              0.804289698601,
+              1.087809801102,
+              0.571304738522
+            ],
+            "ankle": [
+              0.804289698601,
+              1.08171069622,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000045567,
+              1.000000271013
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132704496384,
+              0.893712341785,
+              0.938811898232
+            ],
+            "knee": [
+              1.132704496384,
+              0.999811410904,
+              0.571304738522
+            ],
+            "ankle": [
+              1.132704496384,
+              0.993712365627,
+              0.140000000596
+            ],
+            "scales": [
+              1.000000015913,
+              1.000000043612,
+              1.000000068387
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "M-clearance-opt61",
+        "hip_z_delta": -0.08,
+        "foot_forward_BU": 0.05,
+        "chain_margin_BU": 0.04,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.61,
+          0.84
+        ],
+        "torso_xy": [
+          0.82,
+          0.92
+        ],
+        "thigh_cross": 0.75
+      },
+      "structure": {
+        "thigh_length_BU": 0.381196464071,
+        "shin_length_BU": 0.412962836077,
+        "chain_total_BU": 0.794159300148,
+        "standing_hip_z_BU": 0.74,
+        "seated_target_distance_BU": 0.754159300148
+      },
+      "best": {
+        "root_X_BU": 0.05,
+        "yaw_deg": 15,
+        "collision_pairs": 1,
+        "triangle_pairs": 64,
+        "pairs": [
+          {
+            "pair": "pelvis|Chair_Armrest_Right_Pad",
+            "triangle_pairs": 64
+          }
+        ],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -6.2943e-08,
+          "left_foot_floor": -2.38419e-07,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.837262332439,
+              0.893836319447,
+              0.90923500061
+            ],
+            "knee": [
+              0.837262332439,
+              1.012974023819,
+              0.547134280205
+            ],
+            "ankle": [
+              0.837262332439,
+              0.943836331367,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999939113,
+              1.000000109222,
+              0.999999501031
+            ]
+          },
+          "R": {
+            "hip": [
+              1.165677070618,
+              0.981834828854,
+              0.909234941006
+            ],
+            "knee": [
+              1.165677070618,
+              1.100972533226,
+              0.5471342206
+            ],
+            "ankle": [
+              1.165677070618,
+              1.031834840775,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999939113,
+              0.999999978156,
+              0.999999501031
+            ]
+          }
+        }
+      }
+    },
+    {
+      "config": {
+        "id": "M-clearance-opt60",
+        "hip_z_delta": -0.08,
+        "foot_forward_BU": 0.05,
+        "chain_margin_BU": 0.04,
+        "thigh_ratio": 0.48,
+        "pelvis_xy": [
+          0.6,
+          0.84
+        ],
+        "torso_xy": [
+          0.82,
+          0.92
+        ],
+        "thigh_cross": 0.75
+      },
+      "structure": {
+        "thigh_length_BU": 0.381196464071,
+        "shin_length_BU": 0.412962836077,
+        "chain_total_BU": 0.794159300148,
+        "standing_hip_z_BU": 0.74,
+        "seated_target_distance_BU": 0.754159300148
+      },
+      "best": {
+        "root_X_BU": 0.0,
+        "yaw_deg": -15,
+        "collision_pairs": 0,
+        "triangle_pairs": 0,
+        "pairs": [],
+        "contacts": {
+          "pelvis_seat": -1.9073e-08,
+          "back_backrest": -3.338e-09,
+          "left_foot_floor": 0.0,
+          "right_foot_floor": 0.0
+        },
+        "scale_pass": true,
+        "leg_targets": {
+          "L": {
+            "hip": [
+              0.804323017597,
+              0.981834948063,
+              0.90923500061
+            ],
+            "knee": [
+              0.804323017597,
+              1.100972533226,
+              0.547134280205
+            ],
+            "ankle": [
+              0.804323017597,
+              1.031834959984,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999839771,
+              1.000000060072,
+              0.999999501031
+            ]
+          },
+          "R": {
+            "hip": [
+              1.132737874985,
+              0.89383649826,
+              0.909234941006
+            ],
+            "knee": [
+              1.132737874985,
+              1.012974262238,
+              0.5471342206
+            ],
+            "ankle": [
+              1.132737874985,
+              0.943836510181,
+              0.140000000596
+            ],
+            "scales": [
+              0.999999987182,
+              1.000000002731,
+              0.999999703658
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "approval_boundary": "diagnostic-only-no-P1-P2-approval-or-fixed-input-change"
+}

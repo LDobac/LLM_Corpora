@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-runtime-package-supersession",
+  "stable_asset_id": "furniture/sofa",
+  "predecessor": {
+    "package_revision": "c1-r02p01",
+    "acceptance_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c1-sofa-2x2\\sofa_c1-r02p01.runtime-package-acceptance.json",
+    "acceptance_sha256": "08DEA0F6744AECCBA63486826FE2BA333D500B85DA3253763E34B6529746F6A0",
+    "disposition": "preserved-immutable-history"
+  },
+  "successor": {
+    "package_revision": "c1-r02p02",
+    "candidate_key": "furniture/sofa.c1-r02p02"
+  },
+  "reason": "sync-existing-C1-allowlist-role-mapping-to-promoted-common-R2-production-material-authority",
+  "authority_sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+  "pixel_geometry_origin_depth_hit_shadow_change": false,
+  "runtime_deployed": false
+}

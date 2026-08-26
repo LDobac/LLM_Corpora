@@ -1,0 +1,53 @@
+schema_version: 1
+asset_id: reference/character-direction
+category: reference
+status: approved
+revision: r01
+approval_date: 2026-08-14
+approval_scope: standing-four-direction-identity
+approved_source_path: ../../review/reference/character-direction-anchor_r01_review.png
+derived_from_metadata: ../../drafts/reference/character-direction-anchor_r01.metadata.yaml
+prompt_path: ../../../prompts/reference/character-direction-pose-anchor.md
+references:
+  - { asset_id: anchor/character, revision: c-r01, role: approved identity and proportion source }
+  - { asset_id: anchor/projection, revision: r03, role: orthographic 2:1 isometric direction system }
+  - { asset_id: anchor/scale, revision: r01, role: approved 80px standing-height reference }
+approved_scope:
+  - same-C-researcher-standing-identity
+  - front-right-back-left-character-facing-direction-order
+  - head-hair-face-jacket-limb-hand-foot-identity-consistency
+  - standing-height-80px
+  - character-origin-0.5-1.0-and-foot-contact-calibration
+direction_naming: character-facing-direction
+direction_mapping_left_to_right:
+  - front
+  - right
+  - back
+  - left
+calibration:
+  standing_height_pixels: 80
+  tile_pixels: [64, 32]
+  origin: [0.5, 1.0]
+  ground_contact: foot-contact-at-tile-center
+  silhouette_width_pixels: { front: 39, right: 28, back: 34, left: 25 }
+  width_difference_decision: approved-as-natural-directional-foreshortening
+technical_review:
+  complete_uncropped_figures: passed
+  alpha_corners: [0, 0, 0, 0]
+  source_hashes_match_review_metadata: true
+hashes:
+  raw: 90F93DAF117D4F69635A7FA2A6D174EDFFC158F65160AE2DA7BADF5A71F6A5B9
+  alpha: 0A92BCA52C1BA1F4619041022DE1C5058E347FDE52240FD3310586DDD435D668
+  approved_review: EA53540617AB360707B8EFED9473D7CA9E629DCAA3F54090B94EDAFCF47FF33D
+  calibration: 2D8A94DDA0753F54B4D0AAC5BCFC9E05C343F3EE3885B0B7328EB9B73FE84476
+not_approved:
+  - material-finish
+  - sit-idle
+  - work
+  - seated-contact-and-hand-reach
+  - animation-frames
+  - final-runtime-canvas
+  - runtime-alpha-package
+known_limitations:
+  - This is a standing direction and identity anchor, not a runtime sprite sheet.
+  - Seated poses remain dependent on the approved 3D desk-chair scale, placement and contact result.

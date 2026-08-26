@@ -1,0 +1,76 @@
+schema_version: 1
+asset_id: pilot/c0-research-seat-2x2-character-contact-decision-r02
+review_gate: C0-2x2-P2-quantitative-decision-diagnostic
+revision: r02
+status: diagnostic-complete-blocked-unapproved-user-decision-required
+created_at: 2026-08-15
+
+scope:
+  diagnostic_only: true
+  temporary_scene_clone_only: true
+  formal_P2_blend_saved: false
+  formal_P2_render_created: false
+  option_applied: false
+  approval_or_catalog_status_changed: false
+
+canonical_C0_input:
+  footprint: { 0deg: [2, 2], 90deg: [2, 2] }
+  center_0deg: [0.960, 0.896]
+  center_90deg: [0.896, 1.040]
+  rearward_offset_BU: 0.614
+  rigid_transform: [y, 2-x, z]
+
+quantitative_findings:
+  actual_chair_intersection_pairs: 15
+  grouped_pairs: { armrest_clothing: 6, backrest_clothing: 1, seat_clothing: 4, caster_clothing: 2, caster_shoe: 2 }
+  pair_translation_search: { resolution_BU: 0.001, limit_BU: 0.500, axes: [+X, -X, +Y, -Y, +Z, -Z] }
+  character_envelope_search: { scale_resolution: 0.001, minimum_scale_tested: 0.200 }
+  common_chair_character_translation: { tested_Y_BU: [-0.500, -0.250, 0.000, 0.250, 0.500], resolved_pairs: 0, remaining_pairs: 15 }
+  left_hand_reach_margin_BU: -0.265219934
+  minimum_table_plane_workpoint_shift_BU: 0.284096219
+  additional_rearward_0_300_reach_margin_BU: -0.471266699
+  nonunit_bones: 12
+  maximum_recorded_bone_length_scale: 2.776415777
+  unit_scale_tolerance: 0.00001
+  normalized_clone_foot_floor_gap_BU: 0.528460503
+  normalized_clone_unexpected_chair_pairs: 7
+  verified_joint_pareto_candidates: 0
+
+decision_boundary:
+  first_decision: choose-one-approval-domain-to-reopen-for-combined-temporary-validation
+  choices:
+    - P1-character-structure-envelope
+    - 4B-furniture-mesh-plus-derived-C0-revalidation
+    - contact-pose-rules-with-no-stretch-preserved
+  excluded_policy_change: relax-no-stretch-is-not-a-physical-solution
+
+source_integrity:
+  P1_blend: { sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0, unchanged: true }
+  4B_blend: { sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE, unchanged: true }
+  C0_0deg_blend: { sha256: F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B, unchanged: true }
+  C0_90deg_blend: { sha256: 7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452, unchanged: true }
+  C0_approval: { sha256: C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55, unchanged: true }
+
+outputs:
+  decision_json: { path: ./c0-research-seat_2x2-character-contact-decision_r02.json, sha256: 5BA03F4FC81758D95A4A9FEA8F11C6B425CF47CCFD8CFDBCC5F0CDF01864A17D }
+  decision_sheet: { path: ../../../review/3d/c0-research-seat-2x2/c0-research-seat_2x2-character-contact-decision_r02.png, sha256: E50E77F3298963DA3B8DA35AE8B2361FDC44D3B97FCB1C53651BC73F91A5873A }
+
+reproducibility:
+  blender_version: 5.1.1
+  repeated_run_count: 2
+  repeated_JSON_sha256: 5BA03F4FC81758D95A4A9FEA8F11C6B425CF47CCFD8CFDBCC5F0CDF01864A17D
+  repeated_JSON_hash_match: true
+  diagnostic_script: { path: ./quantify_character_c_p2_decisions_blender_r02.py, sha256: A5E10C50B424203AA251A922F6CC3B93773AF6A9397F25C568F675FDE7CBBD86 }
+  sheet_script: { path: ./make_character_c_p2_decision_sheet_r02.py, sha256: 38FFE8894692FF36FC623E15E0D12E018B8783033C4AEA54F5CA66AADD8D2FC1 }
+  tests: { path: ./test_character_c_p2_decision_r02.py, sha256: 69CCD7AF7CC8902C86F736EF91BE8F9F2DA23E1A99B7814F70E56C90791A60D9 }
+  tests_passed: 19/19
+
+not_approved:
+  - any-P2-candidate
+  - any-chair-intersection-fix
+  - any-left-reach-fix
+  - any-rig-scale-or-rest-length-change
+  - any-P1-4B-4C-C0-change
+  - any-production-blend-render-or-runtime-package
+
+approval_boundary: diagnostic-only-no-option-applied-user-must-choose-one-reopened-domain

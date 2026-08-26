@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "revision": "R1",
+  "status": "PASS",
+  "passed": 24,
+  "failed": 0,
+  "total": 24,
+  "checks": {
+    "dimension::starter-office_R1_full-wall_actual-1x.png": true,
+    "transparent-corner::starter-office_R1_full-wall_actual-1x.png": true,
+    "dimension::starter-office_R1_cutaway_actual-1x.png": true,
+    "transparent-corner::starter-office_R1_cutaway_actual-1x.png": true,
+    "dimension::starter-office_R1_full-wall_nearest-4x.png": true,
+    "dimension::starter-office_R1_cutaway_nearest-4x.png": true,
+    "dimension::starter-office_R1_footprint-overlay_actual-1x.png": true,
+    "dimension::starter-office_R1_origin-depth-overlay_actual-1x.png": true,
+    "dimension::starter-office_R1_asset-closeups_nearest.png": true,
+    "dimension::starter-office_R0-R1_cutaway-direct-compare_actual-1x.png": true,
+    "dimension::starter-office_R1_full-vs-cutaway_actual-1x.png": true,
+    "dimension::starter-office_R1_S2-contact-shadow_separate_actual-1x.png": true,
+    "layout::revision-r1": true,
+    "layout::office-7x6": true,
+    "layout::four-approved-movable-assets": true,
+    "camera::64x32-declared": true,
+    "cutaway::ordinary-front-0.46": true,
+    "cutaway::functional-modules-full-height": true,
+    "projection::one-tile-diamond-64x32": true,
+    "layout::movable-footprints-do-not-overlap": true,
+    "facility-layout::required-output-exists": true,
+    "facility-layout::floor-instance-count-42": true,
+    "facility-layout::five-functional-full-height-modules": true,
+    "facility-layout::cutaway-height-0.46": true
+  },
+  "artifacts": [
+    {
+      "file": "starter-office_R0_cutaway_actual-1x.png",
+      "sha256": "F0241D411B9C34DA8CD40E0B00376E0C79A1ACFF642C76DC1EBDD51DCA18166B",
+      "bytes": 151572
+    },
+    {
+      "file": "starter-office_R0_cutaway_master-4x.png",
+      "sha256": "946F8CBF99D544583F60CC7A5E12357B51587BB003F56D14D0304A8811ECFBBB",
+      "bytes": 1896488
+    },
+    {
+      "file": "starter-office_R0_cutaway_nearest-4x.png",
+      "sha256": "84BBA08431587F8541909635AC8982D5E8CE55E901FA5B942AECD5834ED445DC",
+      "bytes": 338115
+    },
+    {
+      "file": "starter-office_R0_full-wall_actual-1x.png",
+      "sha256": "08C23EB42649F7B250421ADC62284F3ADF460C47BE3B5CD9F4DC801D6E759952",
+      "bytes": 144914
+    },
+    {
+      "file": "starter-office_R0_full-wall_master-4x.png",
+      "sha256": "764BA2F12474C8D14938CE2BA03E996100E08587C4613F3C7169CD1DFFDD216F",
+      "bytes": 1825531
+    },
+    {
+      "file": "starter-office_R0_full-wall_nearest-4x.png",
+      "sha256": "81C6AAE902CE914999D1D55FB2C9FFD722069E59F8EBCCB61E537D6EA29E2D66",
+      "bytes": 322805
+    },
+    {
+      "file": "starter-office_R0-R1_cutaway-direct-compare_actual-1x.png",
+      "sha256": "70F36725902C6EAD9968566CC69062070B3292ACE9FFFFFDEB6ADE6706E00146",
+      "bytes": 180811
+    },
+    {
+      "file": "starter-office_R0.blend",
+      "sha256": "9911E44F90908EEDF5C7E49391533B0B8309BAFDC6251004C1CA12B23BC90025",
+      "bytes": 280387
+    },
+    {
+      "file": "starter-office_R0.layout.json",
+      "sha256": "24996F5E825E7871FBAD6A9E7F2BEC0EFCBBBA2C9016E0F4335111595575A2D4",
+      "bytes": 6925
+    },
+    {
+      "file": "starter-office_R1_asset-closeups_nearest.png",
+      "sha256": "E4ECF30EFD2BA8F4509E74A9C8D28D322D5E4C70B9C24D69DCAA0409F722A906",
+      "bytes": 141777
+    },
+    {
+      "file": "starter-office_R1_cutaway_actual-1x.png",
+      "sha256": "B9DF619382134FF246590F7CD67CD2688E487A68F28D36906916D62DFDC23484",
+      "bytes": 152686
+    },
+    {
+      "file": "starter-office_R1_cutaway_master-4x.png",
+      "sha256": "DCD272AFE0E08108273F47BA0E410AC29100FEED3B5C1C3B0251BDB20ADD7EC2",
+      "bytes": 1908348
+    },
+    {
+      "file": "starter-office_R1_cutaway_nearest-4x.png",
+      "sha256": "CB250D5BBC323C0B7B9E787ABA364EE467B073CE54DB2733621A21BCF85EF762",
+      "bytes": 348012
+    },
+    {
+      "file": "starter-office_R1_footprint-overlay_actual-1x.png",
+      "sha256": "52F210D9A4DDCAB245EBF8D37FA734D39DF3EAF30A59B6F805D822A1B95B0A5A",
+      "bytes": 159120
+    },
+    {
+      "file": "starter-office_R1_full-vs-cutaway_actual-1x.png",
+      "sha256": "45C02580D91A0EB32D28EBDB8A848AA310CA00998E891E0D6FBFB628808F5893",
+      "bytes": 192034
+    },
+    {
+      "file": "starter-office_R1_full-wall_actual-1x.png",
+      "sha256": "9910A465038618F669E10D218E56617700A980AF1B2C0973AB7A1CF588EEE5A2",
+      "bytes": 145262
+    },
+    {
+      "file": "starter-office_R1_full-wall_master-4x.png",
+      "sha256": "3DEFAB32E7C373A63E6995586785E6FB58411FD2FB0EF103759E92D522FBB091",
+      "bytes": 1838941
+    },
+    {
+      "file": "starter-office_R1_full-wall_nearest-4x.png",
+      "sha256": "64BA95ED22DC7022C89FB7B6B261B0F098967065D8D2B421752125836680D0B4",
+      "bytes": 332578
+    },
+    {
+      "file": "starter-office_R1_origin-depth-overlay_actual-1x.png",
+      "sha256": "460721C5247E30FB89254958B28498C66F272494954F545D19C083C231B514A4",
+      "bytes": 155951
+    },
+    {
+      "file": "starter-office_R1_S2-contact-shadow_separate_actual-1x.png",
+      "sha256": "D764F7EC57109D3C918CFCF524F42880243B25A7D768A8FF27C26A7D254EC85D",
+      "bytes": 2181
+    },
+    {
+      "file": "starter-office_R1_S2-contact-shadow_separate_nearest-4x.png",
+      "sha256": "DFE9679A05CA4FF9C26EAEB4B203D7E1BC1EDD3F57694A517DD060EB00EE0D03",
+      "bytes": 13749
+    },
+    {
+      "file": "starter-office_R1.blend",
+      "sha256": "1C60EBD8FFF4B64576DF072A29B13328B851321B224FC0C8A67B04CAE091704F",
+      "bytes": 280323
+    },
+    {
+      "file": "starter-office_R1.facility-layout.json",
+      "sha256": "A555C67E7E3747FAA9FD81E1CE5235C3C83AA0ACCC75FB38BF6DEEC437E9492E",
+      "bytes": 2294
+    },
+    {
+      "file": "starter-office_R1.layout.json",
+      "sha256": "DD08F2BEC0AFA148E279A4E9B73639E0324A2E57DCC901F7490800AC7AF714A9",
+      "bytes": 6925
+    }
+  ]
+}

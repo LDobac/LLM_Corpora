@@ -1,0 +1,84 @@
+schema_version: 1
+asset_id: reference/research-seat-0deg-orthographic-structure-render
+category: reference
+status: rejected
+revision: r04
+operation: deterministic-fixed-coordinates-with-approved-vertical-axis-mapping
+imagegen_used: false
+derived_from:
+  approved_structure_anchor: ../../approved/reference/research-seat-angular-l-desk_structural-anchor_r01.png
+  approved_planar_blockout: ../../approved/reference/research-seat-angular-l-desk_0deg_planar-blockout_r01.png
+  approved_axis_mapping: ../../approved/reference/research-seat-angular-l-desk_direction-axis-mapping_r01.png
+prohibited_inputs: [orthographic-structure-r02, orthographic-structure-r03]
+camera:
+  type: orthographic
+  isometric_tile_ratio: [2, 1]
+  source_tile_px: [64, 32]
+  inspection_scale: 4
+  column_vector_pixels_at_1x: [32, -16]
+  row_vector_pixels_at_1x: [-32, -16]
+  perspective_convergence: none
+orientation: 0deg
+logical_footprint: [2, 1]
+tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+planar_bounds: { min_x: 0.10, max_x: 1.90, min_y: 0.16, max_y: 0.88 }
+long_axis_usage_percent: 90.0
+short_axis_usage_percent: 72.0
+return_to_main_arm_ratio_percent: 62.6
+tabletop_intersects_both_tiles: true
+ground_contacts:
+  T_support_1_main_end: [0.24, 0.67]
+  T_support_2_inside_L_junction: [1.27, 0.49]
+  T_support_3_return_end: [1.72, 0.35]
+  drawer_cabinet_independent: [1.49, 0.66]
+drawer_provisional_volume:
+  contact_semantics: approved-representative-floor-contact
+  footprint: [[1.36,0.51],[1.62,0.51],[1.62,0.78],[1.36,0.78]]
+  footprint_source: approved-planar-blockout-renderer-r01
+  final_size_and_origin_approved: false
+component_check:
+  tabletop: 1
+  T_supports: 3
+  independent_drawer_cabinet: 1
+  structural_roles_and_contacts_changed: false
+  result: rejected-support-foot-orientation-and-S2-drawer-structural-placement
+visual_inspection:
+  tabletop_screen_direction_matches_structural_anchor: pass
+  S1_main_end_column_and_T_foot_identifiable: pass
+  S2_inside_L_column_and_T_foot_identifiable: pass
+  S3_return_end_column_and_T_foot_identifiable: pass
+  drawer_visually_separate_from_S2_and_S3: pass
+  support_foot_long_axes_parallel_to_corresponding_edges: fail-user-visual-verdict
+  S2_directly_below_structural_L_corner: fail-too-far-into-user-central-space
+  drawer_inside_and_immediately_adjacent_to_S3: fail-drawer-reads-near-S2-central-area
+  drawer_inside_of_return_end_support: fail
+  contact_markers_used_as_component_evidence: false
+  result: rejected
+floor_occupancy_check:
+  all_planar_parts_within_x_0_to_2_y_0_to_1: pass
+  both_tiles_used: pass
+  adjacent_cell_planar_intrusion: none
+known_limitations:
+  - The approved six-point planar polygon is rendered exactly; this neutral blockout does not finalize the structural anchor's gentle return-edge finish.
+  - Drawer footprint is preserved from the approved planar blockout but its final origin and runtime depth order remain unresolved.
+rejection_reason: >-
+  The three T-foot long axes do not read parallel to their corresponding nearby
+  tabletop edges. S2 reads too far into the central/user space, and the drawer
+  does not read immediately adjacent to the inner side of S3. Visibility of
+  three columns alone was incorrectly treated as sufficient; the prior pass is
+  withdrawn.
+prohibited_as_input_for:
+  - revised-0-degree-structure-render
+  - material-render
+  - actual-90-degree-render
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_0deg_orthographic-structure_r04.png
+  sha256: 3207429FBA90277EAA82DDA162CF27D4BA77E1283D2740BE9660463E4F8D59F6
+not_approved:
+  - user-orthographic-structure-render-approval
+  - production-material-render
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - runtime-alpha

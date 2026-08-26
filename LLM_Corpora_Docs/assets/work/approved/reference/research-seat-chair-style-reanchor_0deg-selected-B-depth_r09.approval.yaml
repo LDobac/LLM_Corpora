@@ -1,0 +1,28 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-selected-B-depth
+decision_type: sub-reference-approval
+status: approved
+revision: r09
+approval_date: 2026-08-14
+approved_scope:
+  - grid-center-0.96-0.51-at-current-review-scale
+  - zero-degree-pairwise-depth-order
+  - continuous-backrest-foreground
+  - tabletop-occlusion-of-seat-and-armrests
+source:
+  image: ../../review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.png
+  image_sha256: 44CD20C3E53BDD64E0034464623154380790CD235E389EBFEBD91CB6CC79C47A
+  metadata: ../../drafts/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.metadata.yaml
+preserved_approval:
+  - chair-design-identity
+  - zero-degree-direction
+not_approved:
+  - scale-204x240-as-canonical-runtime-scale
+  - shadow
+  - canonical-chair-replacement
+  - 90-degree-direction-pair
+  - character-seated-contact
+  - sit-idle-and-work
+  - final-origin
+  - runtime-alpha-package
+

@@ -1,0 +1,54 @@
+schema_version: 1
+asset_id: anchor/scale
+category: reference
+status: review
+revision: r02
+image_path: ./scale-calibration_r02.png
+generation_method: deterministic-raster-drawing-and-annotation
+projection_reference:
+  asset_id: anchor/projection
+  revision: r03
+  source_path: ../../../references/scale/projection_anchor_r03.png
+source_canvas_pixels:
+  width: 2760
+  height: 1000
+logical_tile_pixels:
+  width: 64
+  height: 32
+character_candidates:
+  - height_pixels: 80
+    head_size_pixels: 29
+    heads_tall: 2.76
+  - height_pixels: 88
+    head_size_pixels: 32
+    heads_tall: 2.75
+    recommendation: current-working-hypothesis
+  - height_pixels: 96
+    head_size_pixels: 35
+    heads_tall: 2.74
+layouts:
+  - name: compact-office
+    tiles: [7, 7]
+  - name: expanded-office
+    tiles: [12, 10]
+occupancy_markers:
+  research-seat-set: [1, 1]
+  coffee-machine: [1, 1]
+  sofa: [2, 1]
+  server-rack: [2, 1]
+  personal-pc: [1, 1]
+  wall-door-edge: perimeter
+asset_scope:
+  furniture_and_character_forms: placeholder-only
+  material_and_lighting: placeholder-only
+  baked_shadow: false
+prompt_path: ../../../prompts/reference/scale-calibration.md
+source_sha256: 0FC37EC1142C051079A2B047532DF9CD2057588EF62E667F6F5DFE4A76370FEA
+review:
+  technical: passed
+  visual: pending-user-selection
+unresolved:
+  - selected_character_height_pixels
+  - furniture_specific_origins
+  - furniture_form_anchor
+  - character_identity_anchor

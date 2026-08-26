@@ -1,0 +1,1238 @@
+{
+  "schema_version": 1,
+  "asset_id": "reference/common-lookdev-anchor-r02-review-candidate",
+  "revision": "R2",
+  "source_revision": "R1",
+  "status": "pass",
+  "checks": {
+    "r1_source_hashes_preserved": true,
+    "gate_4b_source_hash_matches": true,
+    "gate_4c_start_gate_is_approved": true,
+    "material_inventory_complete": true,
+    "coupon_inventory_complete": true,
+    "camera_agx_and_three_light_rig_fixed": true,
+    "all_coupon_geometry_is_imported_from_r1": true,
+    "b3_default_and_applied_widths_respect_existing_range_and_thickness_caps": true,
+    "all_outputs_exist": true,
+    "all_body_render_corners_are_transparent": true,
+    "all_transparent_pixels_have_zero_rgb": true,
+    "frosted_glass_has_semitransparent_1x_pixels": true,
+    "no_floor_geometry": true,
+    "body_png_has_no_baked_floor_shadow": true,
+    "revision_stops_at_r2_before_t1": true
+  },
+  "r1_source_hashes_before": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.blend": "957015D9D4F8D36AB9C41239B93B2C5C6472466D8285E005ACC18C98EC504B06",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.metadata.yaml": "FC2056286E7ED7589E77EFC3D0D55A202C2F2C9CBB50D588D615B1F50C49FFC8",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.scene-inspection.json": "2B350B0BAFACDF04C7682D2B3EED6D895B902F5759649D7CAA9B24EC8E390592",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.validation.json": "02B2249F61F4B2AB7D2ACA953AFB2EEF9D4C31DC51568C14CCD303EB8E755288",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01-comparison.png": "ECB23B2B389DE2BC5E38F61D48C8FC8630D747A8A9DE03E991ECEC83D7D3ABE5",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01-readability-1x.png": "53C68E6787F6B2B6C66B2E2624573544E9C94C84CEC075769EDA493FAD4CAEEA",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_0deg_1x.png": "A4375CFBC85DC064E0C264BAC19E4C45A86CE78F840CF60E4929128201A08D80",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_0deg_4x.png": "3A213E17EB7C0AC588F3DD61D243EBA5F11219F4B6E5D64F4186CA273F3AFEAB",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_90deg_1x.png": "23AAEABC0C8C887B7A4A96D9DF6ADF730A82F3F0B0AE0436C94F6142DBFEEE84",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_90deg_4x.png": "F213B950D02316EE049882D635A195DCEFC0BF2DF85F7ED732993CF0443C1FBF",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_0deg_1x.png": "17BC9C7F3A7A8AD17701361904735AFE700B23903863F88AF2BFB748726413DA",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_0deg_4x.png": "58D08D180C435B2262EDA64A8A6287EE4A062F9050FDDC51F171408811EC8B04",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_90deg_1x.png": "81E2BA615112264029C2DAFBD93319DB1EEF2B2AAFB7B1759E6BD670B028EE12",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_90deg_4x.png": "EFC477E253080D86D4AFDEDEC2B8566D7DABB4EF10E1B983F1A2623F9FFB0DF4",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_0deg_1x.png": "89630C04D2D1443B684B29FF14C0377A53DCC4BBFBAAACD19A52B10225BB86F5",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_0deg_4x.png": "CF84374E88AECFD0CD850337F45700233CEC2067F60A68A32CDF9322EBC50EE3",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_90deg_1x.png": "466D50AF7771D5407B6DFB889AF4E619BCFA68375E2875F7A7AAC39EB65F6EB9",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_90deg_4x.png": "0F89B71089B24FB4673FC4B20B17787971D546169B9779B3F8016BAF04D49987",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_0deg_1x.png": "8B958B26E93777601FE6B1DB461DEC6358C1BE7C928ED5D0F543573CE932832E",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_0deg_4x.png": "2D7DD534CA0EEE78561DA1860A8A4A4D2A6AA4943644E393DB3E5B74279478FE",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_90deg_1x.png": "839EE2FF30FA91B671C422C18873A92EF7639D8DC92DF5CC8267CBD7420C42AF",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_90deg_4x.png": "81DCE54533DC2F0DC7B2A8060FCFA6D4D8A084EC994344299D96DF0EBA8031D0",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_0deg_1x.png": "973C03E98180735825DFD29014EF867D5E8447FC4E4978C36297716C909E26F5",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_0deg_4x.png": "19DAE08D92CBF90C5F44D2D524DB508C7CEEEBCFB9E2E76E6425670542A09CD0",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_90deg_1x.png": "FE1D488BF72B9F959042304D4AFD41153FC7CFD9ED89A75A0A48D701F81018F6",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_90deg_4x.png": "1EDE6C4CF07DAF0B2DAE897DD6E6125B2E3CF8A4836C6B4A59E2255513017D27"
+  },
+  "r1_source_hashes_after": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.blend": "957015D9D4F8D36AB9C41239B93B2C5C6472466D8285E005ACC18C98EC504B06",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.metadata.yaml": "FC2056286E7ED7589E77EFC3D0D55A202C2F2C9CBB50D588D615B1F50C49FFC8",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.scene-inspection.json": "2B350B0BAFACDF04C7682D2B3EED6D895B902F5759649D7CAA9B24EC8E390592",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01.validation.json": "02B2249F61F4B2AB7D2ACA953AFB2EEF9D4C31DC51568C14CCD303EB8E755288",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01-comparison.png": "ECB23B2B389DE2BC5E38F61D48C8FC8630D747A8A9DE03E991ECEC83D7D3ABE5",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01-readability-1x.png": "53C68E6787F6B2B6C66B2E2624573544E9C94C84CEC075769EDA493FAD4CAEEA",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_0deg_1x.png": "A4375CFBC85DC064E0C264BAC19E4C45A86CE78F840CF60E4929128201A08D80",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_0deg_4x.png": "3A213E17EB7C0AC588F3DD61D243EBA5F11219F4B6E5D64F4186CA273F3AFEAB",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_90deg_1x.png": "23AAEABC0C8C887B7A4A96D9DF6ADF730A82F3F0B0AE0436C94F6142DBFEEE84",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_facility-wall-window_90deg_4x.png": "F213B950D02316EE049882D635A195DCEFC0BF2DF85F7ED732993CF0443C1FBF",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_0deg_1x.png": "17BC9C7F3A7A8AD17701361904735AFE700B23903863F88AF2BFB748726413DA",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_0deg_4x.png": "58D08D180C435B2262EDA64A8A6287EE4A062F9050FDDC51F171408811EC8B04",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_90deg_1x.png": "81E2BA615112264029C2DAFBD93319DB1EEF2B2AAFB7B1759E6BD670B028EE12",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_research-seat-control_90deg_4x.png": "EFC477E253080D86D4AFDEDEC2B8566D7DABB4EF10E1B983F1A2623F9FFB0DF4",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_0deg_1x.png": "89630C04D2D1443B684B29FF14C0377A53DCC4BBFBAAACD19A52B10225BB86F5",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_0deg_4x.png": "CF84374E88AECFD0CD850337F45700233CEC2067F60A68A32CDF9322EBC50EE3",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_90deg_1x.png": "466D50AF7771D5407B6DFB889AF4E619BCFA68375E2875F7A7AAC39EB65F6EB9",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_server-rack_90deg_4x.png": "0F89B71089B24FB4673FC4B20B17787971D546169B9779B3F8016BAF04D49987",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_0deg_1x.png": "8B958B26E93777601FE6B1DB461DEC6358C1BE7C928ED5D0F543573CE932832E",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_0deg_4x.png": "2D7DD534CA0EEE78561DA1860A8A4A4D2A6AA4943644E393DB3E5B74279478FE",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_90deg_1x.png": "839EE2FF30FA91B671C422C18873A92EF7639D8DC92DF5CC8267CBD7420C42AF",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_small-equipment_90deg_4x.png": "81DCE54533DC2F0DC7B2A8060FCFA6D4D8A084EC994344299D96DF0EBA8031D0",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_0deg_1x.png": "973C03E98180735825DFD29014EF867D5E8447FC4E4978C36297716C909E26F5",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_0deg_4x.png": "19DAE08D92CBF90C5F44D2D524DB508C7CEEEBCFB9E2E76E6425670542A09CD0",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_90deg_1x.png": "FE1D488BF72B9F959042304D4AFD41153FC7CFD9ED89A75A0A48D701F81018F6",
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01_sofa_90deg_4x.png": "1EDE6C4CF07DAF0B2DAE897DD6E6125B2E3CF8A4836C6B4A59E2255513017D27"
+  },
+  "authority_inputs": {
+    "gate_4b": {
+      "role": "geometry-direction-placement-control",
+      "status": "approved-r02-read-only",
+      "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend",
+      "source_sha256": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "approval": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\research-seat-pilot\\research-seat-pilot_chair_0deg-90deg_rigid-pair_r02.approval.yaml"
+    },
+    "gate_4c": {
+      "role": "start-gate-evidence-only-no-production-character-material",
+      "status": "approved-r01t01-16-of-16",
+      "approval": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\research-seat-pilot\\research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml",
+      "validation_sha256": "4942695734856996D8A53689044D0D49888EE306B675E1EF83C9F628DE910BBC"
+    },
+    "main_visual": {
+      "role": "mood-and-palette-only",
+      "status": "approved-r01",
+      "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\references\\main_visual_concept.png"
+    },
+    "material_detail_0deg": {
+      "role": "research-seat-specific-visual-regression-reference",
+      "status": "approved-r01-not-common-production-authority",
+      "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\reference\\research-seat-angular-l-desk_0deg_material-detail_r01.png"
+    },
+    "material_detail_90deg": {
+      "role": "research-seat-specific-visual-regression-reference",
+      "status": "approved-r01-not-common-production-authority",
+      "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\reference\\research-seat-angular-l-desk_90deg_material-detail_r01.png"
+    },
+    "projection_visual_style": {
+      "role": "history-draft-only",
+      "status": "draft-r01-not-geometry-authority",
+      "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\reference\\projection-anchor_r01.png"
+    }
+  },
+  "camera": {
+    "id": "common-camera-r1",
+    "type": "orthographic-isometric-2to1",
+    "camera_position_direction": [
+      -1.0,
+      -1.0,
+      0.816496580927726
+    ],
+    "azimuth_degrees_from_camera_to_target": 45.0,
+    "elevation_degrees": 30.0,
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "character_reference_height_pixels_1x": 80,
+    "column_vector_pixels_1x": [
+      32,
+      -16
+    ],
+    "row_vector_pixels_1x": [
+      -32,
+      -16
+    ],
+    "render_pixels_1x": [
+      256,
+      205
+    ],
+    "work_scale": 4,
+    "render_pixels_work": [
+      1024,
+      820
+    ],
+    "orthographic_scale": 5.65685424949238,
+    "target": [
+      1.0,
+      0.5,
+      0.6
+    ],
+    "matrix_authority": "gate-4b-fixed-camera-read-only-control"
+  },
+  "color_management": {
+    "view_transform": "AgX",
+    "look": "Medium High Contrast",
+    "blender_look": "AgX - Medium High Contrast",
+    "display_device": "sRGB",
+    "view_settings": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "sequencer_colorspace": "sRGB",
+    "output_color_depth": "8"
+  },
+  "common_rig_fixed_from_r1": {
+    "id": "common-rig-r1",
+    "status": "review-candidate-not-approved",
+    "primary_direction": "screen-upper-left-to-lower-right",
+    "root_policy": "translate-to-footprint-center-only-no-rotation-or-scale",
+    "world_color_srgb": "#101621",
+    "world_strength": 0.18,
+    "lights": {
+      "key": {
+        "name": "Common_Key_Area",
+        "location": [
+          -3.5,
+          -4.0,
+          7.0
+        ],
+        "energy": 850.0,
+        "size": 4.0,
+        "shape": "DISK",
+        "color_srgb": "#EAF2FF"
+      },
+      "fill": {
+        "name": "Common_Fill_Area",
+        "location": [
+          5.0,
+          -1.0,
+          4.0
+        ],
+        "energy": 360.0,
+        "size": 3.0,
+        "shape": "DISK",
+        "color_srgb": "#D4DFED"
+      },
+      "rim": {
+        "name": "Common_Rim_Area",
+        "location": [
+          2.0,
+          5.0,
+          5.0
+        ],
+        "energy": 500.0,
+        "size": 3.0,
+        "shape": "DISK",
+        "color_srgb": "#BDD7FF"
+      }
+    }
+  },
+  "shadow_policy": {
+    "self_ao": {
+      "enabled": true,
+      "method": "material-ambient-occlusion-node-on-opaque-presets",
+      "distance_bu": 0.12,
+      "strength": 0.12,
+      "target_luminance_drop_percent": [
+        6,
+        12
+      ],
+      "maximum_luminance_drop_percent": 15
+    },
+    "body_png": {
+      "color_mode": "RGBA",
+      "film_transparent": true,
+      "baked_floor_shadow": false,
+      "floor_geometry_in_render": false
+    },
+    "ground_contact": {
+      "render_layer": "engine-separate",
+      "alpha_range": [
+        0.16,
+        0.22
+      ],
+      "offset_pixels_1x": [
+        1,
+        2
+      ],
+      "soft_radius_pixels_1x": [
+        2,
+        4
+      ],
+      "included_in_r1_body_render": false
+    }
+  },
+  "bevel_tiers_r2": {
+    "B1": {
+      "range_bu": [
+        0.008,
+        0.012
+      ],
+      "default_bu": 0.01,
+      "segments": 2,
+      "shape_groups": [
+        "panel-lip",
+        "equipment-rail",
+        "small-fastener",
+        "indicator-frame"
+      ],
+      "maximum_fraction_of_local_thickness": 0.25
+    },
+    "B2": {
+      "range_bu": [
+        0.018,
+        0.028
+      ],
+      "default_bu": 0.022,
+      "segments": 3,
+      "shape_groups": [
+        "metal-frame",
+        "cabinet",
+        "tabletop",
+        "facility-panel",
+        "glass-frame"
+      ],
+      "maximum_fraction_of_local_thickness": 0.25
+    },
+    "B3": {
+      "range_bu": [
+        0.04,
+        0.06
+      ],
+      "default_bu": 0.042,
+      "segments": 4,
+      "shape_groups": [
+        "sofa-shell",
+        "seat-cushion",
+        "molded-plastic-shell",
+        "large-friendly-corner"
+      ],
+      "maximum_fraction_of_local_thickness": 0.25
+    }
+  },
+  "material_presets_r2": {
+    "powder_coated_steel": {
+      "label": "Powder-coated steel",
+      "base_color_srgb": "#111A23",
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "ior": 1.5,
+      "transmission_weight": 0.0,
+      "anisotropic": 0.0,
+      "self_ao": true,
+      "default_bevel_tier": "B2",
+      "specular_ior_level": 0.25
+    },
+    "molded_plastic_graphite": {
+      "label": "Molded plastic — graphite",
+      "base_color_srgb": "#0D141C",
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "ior": 1.46,
+      "transmission_weight": 0.0,
+      "anisotropic": 0.0,
+      "self_ao": true,
+      "default_bevel_tier": "B3",
+      "specular_ior_level": 0.22
+    },
+    "molded_plastic_steel_blue": {
+      "label": "Molded plastic — steel blue",
+      "base_color_srgb": "#28465D",
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "ior": 1.46,
+      "transmission_weight": 0.0,
+      "anisotropic": 0.0,
+      "self_ao": true,
+      "default_bevel_tier": "B3",
+      "specular_ior_level": 0.24
+    },
+    "anodized_aluminum": {
+      "label": "Anodized aluminum",
+      "base_color_srgb": "#6C8290",
+      "metallic": 1.0,
+      "roughness": 0.5,
+      "ior": 1.5,
+      "transmission_weight": 0.0,
+      "anisotropic": 0.12,
+      "self_ao": true,
+      "default_bevel_tier": "B1",
+      "specular_ior_level": 0.34
+    },
+    "concrete_resin": {
+      "label": "Concrete resin",
+      "base_color_srgb": "#69757D",
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "ior": 1.47,
+      "transmission_weight": 0.0,
+      "anisotropic": 0.0,
+      "low_frequency_value_variation_percent": 4,
+      "self_ao": true,
+      "default_bevel_tier": "B2",
+      "specular_ior_level": 0.18
+    },
+    "frosted_glass": {
+      "label": "Frosted glass",
+      "base_color_srgb": "#2E4858",
+      "metallic": 0.0,
+      "roughness": 0.68,
+      "ior": 1.45,
+      "transmission_weight": 0.45,
+      "anisotropic": 0.0,
+      "minimum_thickness_bu": 0.025,
+      "maximum_thickness_bu": 0.04,
+      "self_ao": false,
+      "alpha_review": "mandatory-light-and-dark-checkerboard-comparison",
+      "default_bevel_tier": "B2",
+      "specular_ior_level": 0.2
+    }
+  },
+  "bevel_application": [
+    {
+      "object": "Sofa_Frame",
+      "tier": "B2",
+      "r1_width_bu": 0.02199999988079071,
+      "r2_width_bu": 0.02199999988079071
+    },
+    {
+      "object": "Sofa_Seat_Shell",
+      "tier": "B3",
+      "r1_width_bu": 0.05000000074505806,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Sofa_Cushion_Left",
+      "tier": "B3",
+      "r1_width_bu": 0.04500000178813934,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Sofa_Cushion_Right",
+      "tier": "B3",
+      "r1_width_bu": 0.04500000178813934,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Sofa_Back_Left",
+      "tier": "B3",
+      "r1_width_bu": 0.05000000074505806,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Sofa_Back_Right",
+      "tier": "B3",
+      "r1_width_bu": 0.05000000074505806,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Sofa_Arm_Left",
+      "tier": "B3",
+      "r1_width_bu": 0.05000000074505806,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Sofa_Arm_Right",
+      "tier": "B3",
+      "r1_width_bu": 0.05000000074505806,
+      "r2_width_bu": 0.042
+    },
+    {
+      "object": "Equipment_MainBody",
+      "tier": "B2",
+      "r1_width_bu": 0.02199999988079071,
+      "r2_width_bu": 0.02199999988079071
+    },
+    {
+      "object": "Equipment_FrontPanel",
+      "tier": "B1",
+      "r1_width_bu": 0.008750000037252903,
+      "r2_width_bu": 0.008750000037252903
+    },
+    {
+      "object": "Equipment_Display",
+      "tier": "B1",
+      "r1_width_bu": 0.005499999970197678,
+      "r2_width_bu": 0.005499999970197678
+    },
+    {
+      "object": "Equipment_Indicator_A",
+      "tier": "B1",
+      "r1_width_bu": 0.006000000052154064,
+      "r2_width_bu": 0.006000000052154064
+    },
+    {
+      "object": "Equipment_Indicator_B",
+      "tier": "B1",
+      "r1_width_bu": 0.006000000052154064,
+      "r2_width_bu": 0.006000000052154064
+    },
+    {
+      "object": "Equipment_Handle_Left",
+      "tier": "B1",
+      "r1_width_bu": 0.009999999776482582,
+      "r2_width_bu": 0.009999999776482582
+    },
+    {
+      "object": "Equipment_Handle_Right",
+      "tier": "B1",
+      "r1_width_bu": 0.009999999776482582,
+      "r2_width_bu": 0.009999999776482582
+    },
+    {
+      "object": "Equipment_Handle_Top",
+      "tier": "B1",
+      "r1_width_bu": 0.009999999776482582,
+      "r2_width_bu": 0.009999999776482582
+    },
+    {
+      "object": "Rack_Carcass",
+      "tier": "B2",
+      "r1_width_bu": 0.02199999988079071,
+      "r2_width_bu": 0.02199999988079071
+    },
+    {
+      "object": "Rack_Recess",
+      "tier": "B1",
+      "r1_width_bu": 0.008750000037252903,
+      "r2_width_bu": 0.008750000037252903
+    },
+    {
+      "object": "Rack_Rail_Left",
+      "tier": "B1",
+      "r1_width_bu": 0.008750000037252903,
+      "r2_width_bu": 0.008750000037252903
+    },
+    {
+      "object": "Rack_Rail_Right",
+      "tier": "B1",
+      "r1_width_bu": 0.008750000037252903,
+      "r2_width_bu": 0.008750000037252903
+    },
+    {
+      "object": "Rack_Module_1",
+      "tier": "B1",
+      "r1_width_bu": 0.0062500000931322575,
+      "r2_width_bu": 0.0062500000931322575
+    },
+    {
+      "object": "Rack_LED_1",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    },
+    {
+      "object": "Rack_Module_2",
+      "tier": "B1",
+      "r1_width_bu": 0.0062500000931322575,
+      "r2_width_bu": 0.0062500000931322575
+    },
+    {
+      "object": "Rack_LED_2",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    },
+    {
+      "object": "Rack_Module_3",
+      "tier": "B1",
+      "r1_width_bu": 0.0062500000931322575,
+      "r2_width_bu": 0.0062500000931322575
+    },
+    {
+      "object": "Rack_LED_3",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    },
+    {
+      "object": "Rack_Module_4",
+      "tier": "B1",
+      "r1_width_bu": 0.0062500000931322575,
+      "r2_width_bu": 0.0062500000931322575
+    },
+    {
+      "object": "Rack_LED_4",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    },
+    {
+      "object": "Rack_Module_5",
+      "tier": "B1",
+      "r1_width_bu": 0.0062500000931322575,
+      "r2_width_bu": 0.0062500000931322575
+    },
+    {
+      "object": "Rack_LED_5",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    },
+    {
+      "object": "Rack_FrostedDoor",
+      "tier": "B2",
+      "r1_width_bu": 0.007000000216066837,
+      "r2_width_bu": 0.007000000216066837
+    },
+    {
+      "object": "Facility_LeftPanel",
+      "tier": "B2",
+      "r1_width_bu": 0.02199999988079071,
+      "r2_width_bu": 0.02199999988079071
+    },
+    {
+      "object": "Facility_RightPanel",
+      "tier": "B2",
+      "r1_width_bu": 0.02199999988079071,
+      "r2_width_bu": 0.02199999988079071
+    },
+    {
+      "object": "Facility_Frame_Left",
+      "tier": "B2",
+      "r1_width_bu": 0.017500000074505806,
+      "r2_width_bu": 0.017500000074505806
+    },
+    {
+      "object": "Facility_Frame_Right",
+      "tier": "B2",
+      "r1_width_bu": 0.017500000074505806,
+      "r2_width_bu": 0.017500000074505806
+    },
+    {
+      "object": "Facility_Frame_Top",
+      "tier": "B1",
+      "r1_width_bu": 0.009999999776482582,
+      "r2_width_bu": 0.009999999776482582
+    },
+    {
+      "object": "Facility_Frame_Bottom",
+      "tier": "B1",
+      "r1_width_bu": 0.009999999776482582,
+      "r2_width_bu": 0.009999999776482582
+    },
+    {
+      "object": "Facility_FrostedWindow",
+      "tier": "B2",
+      "r1_width_bu": 0.007499999832361937,
+      "r2_width_bu": 0.007499999832361937
+    },
+    {
+      "object": "Facility_PanelSeam_Left",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    },
+    {
+      "object": "Facility_PanelSeam_Right",
+      "tier": "B1",
+      "r1_width_bu": 0.0044999998062849045,
+      "r2_width_bu": 0.0044999998062849045
+    }
+  ],
+  "coupons": {
+    "research-seat-control": {
+      "label": "READ-ONLY 4B RESEARCH-SEAT CONTROL",
+      "camera": "common-camera-r1",
+      "rig": "common-rig-r1",
+      "materials": [
+        "powder_coated_steel",
+        "molded_plastic_graphite",
+        "molded_plastic_steel_blue",
+        "anodized_aluminum",
+        "concrete_resin"
+      ],
+      "bevel_tiers": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "non_production_coupon": false,
+      "stable_asset_id": false,
+      "orientation_pair": [
+        0,
+        90
+      ],
+      "role": "geometry-and-camera-regression-control-not-material-approval"
+    },
+    "sofa-coupon": {
+      "label": "SOFA COUPON · B2 FRAME / B3 SHELL+CUSHION",
+      "camera": "common-camera-r1",
+      "rig": "common-rig-r1",
+      "materials": [
+        "powder_coated_steel",
+        "molded_plastic_steel_blue",
+        "concrete_resin"
+      ],
+      "bevel_tiers": [
+        "B2",
+        "B3"
+      ],
+      "non_production_coupon": true,
+      "stable_asset_id": false,
+      "orientation_pair": [
+        0,
+        90
+      ],
+      "role": "broad-highlight-large-radius-and-cushion-seam-stress"
+    },
+    "small-equipment-coupon": {
+      "label": "SMALL EQUIPMENT COUPON · B1 DETAILS / B2 BODY",
+      "camera": "common-camera-r1",
+      "rig": "common-rig-r1",
+      "materials": [
+        "powder_coated_steel",
+        "molded_plastic_graphite",
+        "molded_plastic_steel_blue",
+        "anodized_aluminum"
+      ],
+      "bevel_tiers": [
+        "B1",
+        "B2"
+      ],
+      "non_production_coupon": true,
+      "stable_asset_id": false,
+      "orientation_pair": [
+        0,
+        90
+      ],
+      "role": "compact-material-boundary-panel-line-and-two-pixel-indicator-stress"
+    },
+    "server-rack-coupon": {
+      "label": "SERVER RACK COUPON · B1 RAILS / B2 FRAME+GLASS",
+      "camera": "common-camera-r1",
+      "rig": "common-rig-r1",
+      "materials": [
+        "powder_coated_steel",
+        "molded_plastic_graphite",
+        "anodized_aluminum",
+        "frosted_glass"
+      ],
+      "bevel_tiers": [
+        "B1",
+        "B2"
+      ],
+      "non_production_coupon": true,
+      "stable_asset_id": false,
+      "orientation_pair": [
+        0,
+        90
+      ],
+      "role": "dark-mass-repeated-panel-led-and-frosted-door-stress"
+    },
+    "facility-wall-window-coupon": {
+      "label": "FACILITY WALL/WINDOW · B1 TRIM / B2 PANEL+FRAME",
+      "camera": "common-camera-r1",
+      "rig": "common-rig-r1",
+      "materials": [
+        "powder_coated_steel",
+        "anodized_aluminum",
+        "concrete_resin",
+        "frosted_glass"
+      ],
+      "bevel_tiers": [
+        "B1",
+        "B2"
+      ],
+      "non_production_coupon": true,
+      "stable_asset_id": false,
+      "orientation_pair": [
+        0,
+        90
+      ],
+      "role": "repeat-seam-frame-thickness-and-transparent-window-stress"
+    }
+  },
+  "readability_1x": {
+    "source_scale": 4,
+    "review_scale": 1,
+    "downsample_filter": "premultiplied-alpha-4x4-box",
+    "major_seam_width_pixels": [
+      1,
+      2
+    ],
+    "parallel_seam_spacing_pixels": 3,
+    "indicator_minimum_pixels": [
+      2,
+      2
+    ],
+    "glass_outline_minimum_pixels": 1,
+    "required_backgrounds": [
+      "dark",
+      "light-checkerboard"
+    ],
+    "manual_checks": [
+      "material-family-separation",
+      "edge-highlight-continuity",
+      "assembly-seam-and-panel-readability",
+      "frosted-glass-translucency-and-frame-survival",
+      "no-over-realism",
+      "no-toy-like-simplification"
+    ]
+  },
+  "alpha_reports": {
+    "research-seat-control-0deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 41443,
+      "semi_transparent_pixel_count": 3978,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "research-seat-control-0deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 2401,
+      "semi_transparent_pixel_count": 622,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "research-seat-control-90deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 41315,
+      "semi_transparent_pixel_count": 3998,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "research-seat-control-90deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 2386,
+      "semi_transparent_pixel_count": 623,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "sofa-coupon-0deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 71100,
+      "semi_transparent_pixel_count": 2297,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "sofa-coupon-0deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 4350,
+      "semi_transparent_pixel_count": 331,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "sofa-coupon-90deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 71057,
+      "semi_transparent_pixel_count": 2339,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "sofa-coupon-90deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 4350,
+      "semi_transparent_pixel_count": 331,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "small-equipment-coupon-0deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 31010,
+      "semi_transparent_pixel_count": 1418,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "small-equipment-coupon-0deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 1848,
+      "semi_transparent_pixel_count": 261,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "small-equipment-coupon-90deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 31009,
+      "semi_transparent_pixel_count": 1419,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "small-equipment-coupon-90deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 1848,
+      "semi_transparent_pixel_count": 261,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "server-rack-coupon-0deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 69042,
+      "semi_transparent_pixel_count": 2160,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "server-rack-coupon-0deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 4185,
+      "semi_transparent_pixel_count": 296,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "server-rack-coupon-90deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 68992,
+      "semi_transparent_pixel_count": 2210,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "server-rack-coupon-90deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 4185,
+      "semi_transparent_pixel_count": 296,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "facility-wall-window-coupon-0deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 57239,
+      "semi_transparent_pixel_count": 17531,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "facility-wall-window-coupon-0deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 3423,
+      "semi_transparent_pixel_count": 1385,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "facility-wall-window-coupon-90deg-4x": {
+      "pixels": [
+        1024,
+        820
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 57281,
+      "semi_transparent_pixel_count": 17549,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    },
+    "facility-wall-window-coupon-90deg-1x": {
+      "pixels": [
+        256,
+        205
+      ],
+      "corner_alpha": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "transparent_corners": true,
+      "opaque_pixel_count": 3425,
+      "semi_transparent_pixel_count": 1383,
+      "transparent_rgb_bleed_pixel_count": 0,
+      "transparent_rgb_is_zero": true
+    }
+  },
+  "outputs": {
+    "blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.blend",
+      "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D"
+    },
+    "comparison_sheet": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02-comparison.png",
+      "sha256": "76CFA98929BD6534C48E95C0DBF94563BA21F8CE81385A32C41366C3E4B95D4A"
+    },
+    "readability_sheet": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02-readability-1x.png",
+      "sha256": "0647E8B0C375A56447F985FCDEAC225025312B0EC12291EE28CF805773FDA14E"
+    },
+    "direct_comparison_sheet": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r01-r02-direct-comparison.png",
+      "sha256": "8C6D2957357AB72A5A2580B0D07B27103E3C54A4A7757FA1334FCF181329B70E"
+    }
+  },
+  "individual_renders": {
+    "research-seat-control": {
+      "0deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_research-seat-control_0deg_4x.png",
+          "sha256": "C5849072B1D6B92987E8C0F1E4126D0179A10409486AF674B9C5290CD271F37A"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_research-seat-control_0deg_1x.png",
+          "sha256": "04E57415EB23F67B399CB5871DBD8EDD34DEF65828DD0E4E286493D872E90820"
+        }
+      },
+      "90deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_research-seat-control_90deg_4x.png",
+          "sha256": "1485F8BCF69411B15D43EF059ACAB4B07A1A93004600CC67DAB0339CC6BDBFD3"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_research-seat-control_90deg_1x.png",
+          "sha256": "AC1345E45C7FD0987E6B764E869EB51F854637ECCB3A589B5BCE5BC6B5069BDA"
+        }
+      }
+    },
+    "sofa-coupon": {
+      "0deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_sofa_0deg_4x.png",
+          "sha256": "7DDC48B930035B4A46A40DA2AEFBE62A35D7D724DD138DE8E6D3C0D1D6A9CAE9"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_sofa_0deg_1x.png",
+          "sha256": "EEEFBF93BE7246FB1199CCFD6D86E150D0D994BA207B9A306665F27820BEEB6B"
+        }
+      },
+      "90deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_sofa_90deg_4x.png",
+          "sha256": "9C7649378DB7380F3A3F1663037319A08269A4DC1B276868EB00B7E27DC850F0"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_sofa_90deg_1x.png",
+          "sha256": "5D8F1AD3CA11AF2BC9241363ACB8FB33A9EE4CF3B816BCE661243F6D345BA467"
+        }
+      }
+    },
+    "small-equipment-coupon": {
+      "0deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_small-equipment_0deg_4x.png",
+          "sha256": "1D4A34360CA0881954CA1C11E0C8B9750AB68ADD840C339AA873F9E1AA6DDFDA"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_small-equipment_0deg_1x.png",
+          "sha256": "68A629E63A3F8534C3972BDC8D8D7984F5D96AD724D068213938CC41B2A9B6C8"
+        }
+      },
+      "90deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_small-equipment_90deg_4x.png",
+          "sha256": "58B9184F6E762661A8DEFB9383B735837D6AECA79EC85232071750E55D12533E"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_small-equipment_90deg_1x.png",
+          "sha256": "28C0A2B52AEE7900D63C0B8C7604A8702FBB09F50FC3CBD7BD6C453C35E22E6B"
+        }
+      }
+    },
+    "server-rack-coupon": {
+      "0deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_server-rack_0deg_4x.png",
+          "sha256": "2BFF4E4AE88E6D39D78330B15C7E62F0C9AA7A7334D3DF162362F0337F77B831"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_server-rack_0deg_1x.png",
+          "sha256": "879A1ED9695926450B1BDB59CB1FE4C4540723516D79E38B9546BB2B56E25A34"
+        }
+      },
+      "90deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_server-rack_90deg_4x.png",
+          "sha256": "DF5EBEA306C1693DCAAE6DA295DB54109BDDE20002DF6AF91DF255730B62BA47"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_server-rack_90deg_1x.png",
+          "sha256": "EE5F8567756728819AB7C5C1CDB2462BFB870C5B317C6786355C51DD063D118C"
+        }
+      }
+    },
+    "facility-wall-window-coupon": {
+      "0deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_facility-wall-window_0deg_4x.png",
+          "sha256": "32F6FC2D1100EEEC86EC30DF2078B26D4C9BA41423022E4A3DABFBCE9AD6DBB7"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_facility-wall-window_0deg_1x.png",
+          "sha256": "4292DE1A90629D2DF2FE2C8CB66561BCC4E7EF19133C8F105D0DC17AB9D0ACE4"
+        }
+      },
+      "90deg": {
+        "4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_facility-wall-window_90deg_4x.png",
+          "sha256": "6CA6C9B1AB2FCC8415C86D7728344FBB5CE0D72513999DC98A7EDF9DCF66442E"
+        },
+        "1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02_facility-wall-window_90deg_1x.png",
+          "sha256": "EA7A291525AEE8B8A2131D566F1D62ED338BA5753C9A8C0F129BFDD7336D76DA"
+        }
+      }
+    }
+  },
+  "next_gate": "explicit-user-visual-review-before-T1",
+  "approval_boundary": "common-look-candidate-only-not-production-material-authority",
+  "not_approved": [
+    "production-material-authority",
+    "per-asset-material-assignment",
+    "research-seat-production-materials",
+    "mannequin-or-character-materials",
+    "runtime-png-or-phaser-registration",
+    "coupon-content-or-stable-asset-ids",
+    "T1-targeted-revision"
+  ]
+}

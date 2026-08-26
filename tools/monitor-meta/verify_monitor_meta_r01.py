@@ -21,7 +21,7 @@ except ImportError:
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "monitor-meta" / "r01"
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 BLEND_PATH = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "monitor-meta-r01" / "monitor-meta-r01.blend"
 MANIFEST_PATH = PUBLIC_ROOT / "monitor-meta-r01.manifest.json"
 VALIDATION_PATH = PUBLIC_ROOT / "monitor-meta-r01.technical-validation.json"

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "technical-pass-awaiting-user-visual-selection-unapproved",
+  "validation_json": "character-c_p1-pareto-validation_r04.json",
+  "validation_sha256": "7D96C309D958E8383672F38574B88E585AE4C99D05728396F1163613126025B1",
+  "generated_outputs": [
+    "build_validate_character_c_p1_connected_r04.py",
+    "character-c_p1-G-connected-human-visual-review_r04.json",
+    "character-c_p1-G-connected-human-visual-review_r04.png",
+    "character-c_p1-G-connected-human_draft-unapproved_r04.blend",
+    "character-c_p1-G-connected-human_draft-unapproved_r04.blend1",
+    "character-c_p1-G-connected-human_seated-c0-0deg_r04.png",
+    "character-c_p1-G-connected-human_seated-c0-90deg_r04.png",
+    "character-c_p1-G-connected-human_seated-character-only-0deg_r04.png",
+    "character-c_p1-G-connected-human_seated-character-only-90deg_r04.png",
+    "character-c_p1-G-connected-human_stand-back_r04.png",
+    "character-c_p1-G-connected-human_stand-front_r04.png",
+    "character-c_p1-G-connected-human_stand-left_r04.png",
+    "character-c_p1-G-connected-human_stand-right_r04.png",
+    "character-c_p1-connected-determinism_r04.json",
+    "character-c_p1-connected-exploration-decision_r04.json",
+    "character-c_p1-pareto-validation_r04.json",
+    "character-c_p1-pareto-validation_r04.metadata.json",
+    "make_character_c_p1_connected_review_r04.py",
+    "record_character_c_p1_connected_determinism_r04.py",
+    "test_character_c_p1_connected_r04.py"
+  ],
+  "approval_boundary": "user visual selection required; no P1/P2/catalog/runtime promotion performed"
+}

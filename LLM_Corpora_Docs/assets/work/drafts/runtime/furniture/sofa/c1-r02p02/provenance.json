@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-authority-sync-deterministic-provenance",
+  "stable_asset_id": "furniture/sofa",
+  "package_revision": "c1-r02p02",
+  "authority_binding": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+    "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "canonical_data_sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+    "consumer_allowlist_key": "c1_sofa_A",
+    "role_mapping": {
+      "shell": "molded_plastic_steel_blue",
+      "cushion_visual_proxy": "concrete_resin",
+      "frame": "anodized_aluminum",
+      "underbody": "powder_coated_steel"
+    }
+  },
+  "predecessor_acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c1-sofa-2x2\\sofa_c1-r02p01.runtime-package-acceptance.json",
+    "sha256": "08DEA0F6744AECCBA63486826FE2BA333D500B85DA3253763E34B6529746F6A0"
+  },
+  "inputs": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+      "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c1-sofa-2x2\\sofa_c1-r02p01.runtime-package-acceptance.json",
+      "sha256": "08DEA0F6744AECCBA63486826FE2BA333D500B85DA3253763E34B6529746F6A0"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02.scoped-visual-approval.yaml",
+      "sha256": "3D8E9223A1CF5A3D6199BD2B37B70353C126940792C955317EDF18B34780C0E3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_candidates.blend",
+      "sha256": "296A1142ACA9CCE7FEE579E9D7FB27171DBE7CC4EE3E459F48731489628DD80C"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02.metadata.json",
+      "sha256": "E482C7BD851FED847943BE52B506BE802EF3956EF20FF56524156464F2F52950"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\manifest.json",
+      "sha256": "4C5C61E8BF77C2F5F0022B6F809612F451E86E99B4C43499C9192AEFA56A5596"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p01\\provenance.json",
+      "sha256": "E4DBE92F78DD81EC6C18EC3A6930C145BB41ABB8AF40AF75F624A139F29DD17A"
+    }
+  ],
+  "reproduction_sources": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-sync-c1-r02p02\\c1_authority_sync_spec.py",
+      "sha256": "DAC7A13EFA614C06A6D02CDFD10D14D9DF9AB755687BC6C537A6B872A001DB59"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-sync-c1-r02p02\\test_c1_authority_sync_spec.py",
+      "sha256": "DD7E89C8926ACC5185AAA5014BF47F667962B4C520C0A43F9E27B2B262AC1C8C"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\production-package\\authority-sync-c1-r02p02\\build_c1_authority_sync.py",
+      "sha256": "B06954CF4E7F81F79C33FCC274DB898DD17B83E2D608721D17051AF5D555ACF2"
+    }
+  ],
+  "package_files_before_provenance": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\authoring-index.json",
+      "sha256": "45C1B12BA23597BFEACF93EBD690D6099FAEA92605D2C599A314B24974CC0920"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\authority-source-metadata.json",
+      "sha256": "2485AE30A2E9EE1A75A447595D8077EF9AF5696CEF7A5CC89826E085CD1C6BD6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02.metadata.json",
+      "sha256": "5B25A4725F500DAE42E256AFCC74A659E8034AD1CDB591AA2280DEC454080ECA"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_1x.png",
+      "sha256": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_2x.png",
+      "sha256": "B083B7556DCF668306F64BCEAECFD74BBEA953E794841E56BC0F7881FC1A9938"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_master-4x.png",
+      "sha256": "53A48B089387F35FCE5DC63489EBEBA1DECC1B8FCABDB1CD8DB25A05A52CBF9C"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02.metadata.json",
+      "sha256": "0D2B5B3261CC8EA34A9408A8C523A8B17A257C5A93ECC7644A5B28F5D19836F2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02_1x.png",
+      "sha256": "D9B403D2AF3FB09569ECCD3154B53D6F161E1B02AB1E37C1B2B72F978ABC14E6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02_2x.png",
+      "sha256": "ABA89B3057AC3FE79AA5D340305C1886191E851D84C0C5DD0FF6074A0FBCA074"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o090_c1-r02p02_master-4x.png",
+      "sha256": "776CBD99CB195ADA240C0DC37FD521F02CC3B60DBF3BDB7350E4F1887B95BA58"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\manifest.json",
+      "sha256": "B6B20CBA592DF951C44AC2ED1295FDB24CB5889A3C87C8A7A7505A965F4BFFF3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\runtime-handoff-index.json",
+      "sha256": "59874591BB1B529FD62435CAA3CABC5AD83BE788D2E2919EADB74139FE0C938C"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\supersession.json",
+      "sha256": "113D15EA9FF29CC2E99B19C6172000A97BB60B676A6BFAF00F1AADA4A60EF505"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\validation\\pixel-xor-report.json",
+      "sha256": "FE51515AE4941D0A2B85331A958A2E45A51A246027225E1C3BA793A60F9CBC6E"
+    }
+  ],
+  "pixel_policy": "byte-copy-predecessor-PNGs-and-require-RGBA-XOR-zero",
+  "non_circularity": "does-not-hash-self-or-successor-acceptance; successor-acceptance-hashes-this-provenance",
+  "runtime_deployed": false
+}

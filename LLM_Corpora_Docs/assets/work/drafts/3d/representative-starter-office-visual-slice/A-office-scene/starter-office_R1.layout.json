@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "revision": "R1",
+  "status": "first-pass-design-anchor-visual-slice-not-production-topology-authority",
+  "office_tiles": [
+    7,
+    6
+  ],
+  "canvas_1x": [
+    512,
+    320
+  ],
+  "canvas_4x_master": [
+    2048,
+    1280
+  ],
+  "projection": {
+    "camera_id": "common-camera-r1",
+    "direction": [
+      -0.6123723983764648,
+      -0.6123723983764648,
+      0.5
+    ],
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "canonical_reference_ortho_scale_256": 5.65685424949238,
+    "extended_canvas_ortho_scale": 11.31370849898476,
+    "note": "The approved camera direction and 64x32 pixel density are unchanged; the orthographic frustum is extended in direct proportion to the 512px gameplay-review canvas."
+  },
+  "cutaway": {
+    "front_ordinary_wall_visible_height_bu": 0.46,
+    "door_window_corner_endcap_height_policy": "retain-original-height",
+    "derivation_status": "representative-slice-visual-only-not-pixel-authority"
+  },
+  "placements": [
+    {
+      "instance_id": "furniture/sofa::starter-office::01",
+      "kind": "C1 sofa A",
+      "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_candidates.blend",
+      "source_collection": "C1_SOFA_CANONICAL",
+      "tile_origin": [
+        0,
+        3
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "orientation": "o000",
+      "footprint_polygon_world": [
+        [
+          0,
+          3,
+          0.0
+        ],
+        [
+          2,
+          3,
+          0.0
+        ],
+        [
+          2,
+          5,
+          0.0
+        ],
+        [
+          0,
+          5,
+          0.0
+        ]
+      ],
+      "footprint_polygon_px_1x": [
+        [
+          144.0,
+          242.651
+        ],
+        [
+          208.0,
+          210.651
+        ],
+        [
+          144.0,
+          178.651
+        ],
+        [
+          80.0,
+          210.651
+        ]
+      ],
+      "origin_world": [
+        1.0,
+        4.0,
+        0.0
+      ],
+      "origin_px_1x": [
+        144.0,
+        210.651
+      ],
+      "depth_anchor_world": [
+        2,
+        3,
+        0.0
+      ],
+      "depth_anchor_px_1x": [
+        208.0,
+        210.651
+      ],
+      "notes": "Approved C1 continuous seat/back A; lounge remains unoccupied."
+    },
+    {
+      "instance_id": "furniture/research-seat::starter-office::01",
+      "kind": "Bridge Bay + researcher",
+      "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+      "source_collection": "TF_B_SELECTED_R02_SYSTEM",
+      "tile_origin": [
+        4,
+        3
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "orientation": "o000",
+      "footprint_polygon_world": [
+        [
+          4,
+          3,
+          0.0
+        ],
+        [
+          6,
+          3,
+          0.0
+        ],
+        [
+          6,
+          5,
+          0.0
+        ],
+        [
+          4,
+          5,
+          0.0
+        ]
+      ],
+      "footprint_polygon_px_1x": [
+        [
+          272.0,
+          178.651
+        ],
+        [
+          336.0,
+          146.651
+        ],
+        [
+          272.0,
+          114.651
+        ],
+        [
+          208.0,
+          146.651
+        ]
+      ],
+      "origin_world": [
+        5.0,
+        4.0,
+        0.0
+      ],
+      "origin_px_1x": [
+        272.0,
+        146.651
+      ],
+      "depth_anchor_world": [
+        6,
+        3,
+        0.0
+      ],
+      "depth_anchor_px_1x": [
+        336.0,
+        146.651
+      ],
+      "notes": "Approved Bridge Bay selected r02 with integrated seated researcher."
+    },
+    {
+      "instance_id": "furniture/coffee-machine::starter-office::01",
+      "kind": "C2-B coffee machine",
+      "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_candidates.blend",
+      "source_collection": "C2_B_o000",
+      "tile_origin": [
+        1,
+        1
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "orientation": "o000",
+      "footprint_polygon_world": [
+        [
+          1,
+          1,
+          0.0
+        ],
+        [
+          2,
+          1,
+          0.0
+        ],
+        [
+          2,
+          2,
+          0.0
+        ],
+        [
+          1,
+          2,
+          0.0
+        ]
+      ],
+      "footprint_polygon_px_1x": [
+        [
+          240.0,
+          258.651
+        ],
+        [
+          272.0,
+          242.651
+        ],
+        [
+          240.0,
+          226.651
+        ],
+        [
+          208.0,
+          242.651
+        ]
+      ],
+      "origin_world": [
+        1.5,
+        1.5,
+        0.0
+      ],
+      "origin_px_1x": [
+        240.0,
+        242.651
+      ],
+      "depth_anchor_world": [
+        2,
+        1,
+        0.0
+      ],
+      "depth_anchor_px_1x": [
+        272.0,
+        242.651
+      ],
+      "notes": "Approved C2-B portal frame."
+    },
+    {
+      "instance_id": "equipment/compact-rack::starter-office::01",
+      "kind": "C3-B compact rack",
+      "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_candidates.blend",
+      "source_collection": "C3_B_o000",
+      "tile_origin": [
+        5,
+        1
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "orientation": "o000",
+      "footprint_polygon_world": [
+        [
+          5,
+          1,
+          0.0
+        ],
+        [
+          6,
+          1,
+          0.0
+        ],
+        [
+          6,
+          2,
+          0.0
+        ],
+        [
+          5,
+          2,
+          0.0
+        ]
+      ],
+      "footprint_polygon_px_1x": [
+        [
+          368.0,
+          194.651
+        ],
+        [
+          400.0,
+          178.651
+        ],
+        [
+          368.0,
+          162.651
+        ],
+        [
+          336.0,
+          178.651
+        ]
+      ],
+      "origin_world": [
+        5.5,
+        1.5,
+        0.0
+      ],
+      "origin_px_1x": [
+        368.0,
+        178.651
+      ],
+      "depth_anchor_world": [
+        6,
+        1,
+        0.0
+      ],
+      "depth_anchor_px_1x": [
+        400.0,
+        178.651
+      ],
+      "notes": "Approved C3-B framed stack; gameplay orientation remains o000."
+    }
+  ],
+  "empty_space": {
+    "kind": "unoccupied-lounge-and-circulation",
+    "tile_region": [
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        3
+      ]
+    ]
+  }
+}

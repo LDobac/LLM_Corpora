@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "input": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\A-office-scene\\starter-office_R1_cutaway_actual-1x.png",
+  "marked_regions_px_actual_1x": {
+    "CAP1": [
+      39,
+      72,
+      91,
+      166
+    ],
+    "N1": [
+      125,
+      32,
+      204,
+      128
+    ],
+    "D1": [
+      405,
+      68,
+      475,
+      190
+    ],
+    "E1": [
+      458,
+      42,
+      510,
+      167
+    ]
+  },
+  "identified_modules": [
+    "CAP1",
+    "N1",
+    "D1",
+    "E1"
+  ],
+  "blocking_reason": "bottom gap and wall-plane/run disconnection, not the full-height policy itself"
+}

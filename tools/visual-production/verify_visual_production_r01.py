@@ -8,6 +8,7 @@ import math
 import re
 import statistics
 import struct
+import sys
 import zlib
 from array import array
 from pathlib import Path
@@ -17,6 +18,12 @@ import bpy
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
+TOOLS_ROOT = SCRIPT_DIR.parent
+if str(TOOLS_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOLS_ROOT))
+
+from provenance_relocation import provenance_file_matches, resolve_recorded_path  # noqa: E402
+
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "visual-production" / "r01"
 MANIFEST_PATH = PUBLIC_ROOT / "visual-production-r01.manifest.json"
 VALIDATION_PATH = PUBLIC_ROOT / "visual-production-r01.technical-validation.json"
@@ -1144,10 +1151,14 @@ def main() -> None:
                 errors.append(f"validation server-faceplate color pipeline {key}")
     if validation_source.get("manifestSha256") != sha256(MANIFEST_PATH):
         errors.append("validation manifest source hash")
-    if validation_source.get("scriptSha256") != sha256(BUILD_SCRIPT_PATH):
+    if not provenance_file_matches(
+        validation_source.get("scriptFile", str(BUILD_SCRIPT_PATH)),
+        validation_source.get("scriptSha256"),
+        REPO_ROOT,
+    ):
         errors.append("validation build-script source hash")
     blend_value = validation_source.get("blendFile")
-    blend_path = Path(blend_value) if isinstance(blend_value, str) else None
+    blend_path = resolve_recorded_path(blend_value, REPO_ROOT) if isinstance(blend_value, str) else None
     blend_source_valid = not (
         blend_path is None
         or not blend_path.exists()

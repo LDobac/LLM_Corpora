@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/c0-research-seat-2x2-layout",
+  "gate": "C0-2x2-placement-revision",
+  "candidate": "r01",
+  "status": "pass-candidate-awaiting-user-approval",
+  "checks": {
+    "approved_source_hash_matches": true,
+    "source_mesh_counts_match": true,
+    "zero_degree_mesh_data_unchanged": true,
+    "ninety_degree_mesh_data_unchanged": true,
+    "zero_degree_inside_2x2_footprint": true,
+    "ninety_degree_inside_2x2_footprint": true,
+    "zero_degree_preserves_source_vertical_bounds": true,
+    "ninety_degree_preserves_source_vertical_bounds": true,
+    "zero_degree_desk_chair_collision_free": true,
+    "ninety_degree_desk_chair_collision_free": true,
+    "all_top_level_objects_use_rigid_square_rotation": true,
+    "no_manual_screen_offset": true,
+    "candidate_not_approved": true
+  },
+  "measurements": {
+    "proxy_deficit": 0.285,
+    "minimum_plan_clearance": 0.01,
+    "planar_proxy_offset_with_clearance": 0.295,
+    "actual_mesh_first_clear_offset": 0.604,
+    "selected_rearward_offset": 0.614,
+    "resulting_plan_gap": 0.729,
+    "resulting_proxy_clearance": 0.329,
+    "orientation_0_chair_center": [
+      0.96,
+      0.896
+    ],
+    "orientation_90_chair_center": [
+      0.896,
+      1.04
+    ]
+  },
+  "source": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend",
+    "sha256": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+    "bounds": {
+      "min": [
+        0.079999998,
+        0.109999999,
+        -0.021866523
+      ],
+      "max": [
+        1.940000057,
+        0.906224191,
+        1.430000067
+      ]
+    }
+  },
+  "mesh_counts": {
+    "desk": 11,
+    "chair": 25
+  },
+  "mesh_data_hashes": {
+    "Tabletop_L_Short_Return_Convex_Front": "D43CACADAD5CB94C944E26DBA94612B5D4ACF60916FFE2EA936A32B988120288",
+    "S1_T_Foot": "14F67B179911299354DD4E5C0DFAC7CCE622DB3E7D79D9C1F9F80E57A34CEAC3",
+    "S1_T_Column": "D9790B3B9975BAFC94ED2E9CE5168DA7E1CDAF17FB344DED2669B43D4CD9D0B1",
+    "S1_T_Mount": "0AB2D8357C00C7ECF6A8F4E176E4B799E993C495539E1F45EA8E492811B33ED5",
+    "S2_T_Foot": "8A57E7AC7BCCED4CE393C99119D3E6673B649703AF696A2F199A19937AB23FDB",
+    "S2_T_Column": "D9790B3B9975BAFC94ED2E9CE5168DA7E1CDAF17FB344DED2669B43D4CD9D0B1",
+    "S2_T_Mount": "5D169BD63F08A895789CF28F9352FB13BFF8E1DFEF05DBCBC4B1D6ACE2DB071C",
+    "S3_T_Foot": "4DEE1B7B4FD77F34A7DCAF48E214CADEF3AFF33F0427A1345F2A417CCE44CAA1",
+    "S3_T_Column": "D9790B3B9975BAFC94ED2E9CE5168DA7E1CDAF17FB344DED2669B43D4CD9D0B1",
+    "S3_T_Mount": "5D169BD63F08A895789CF28F9352FB13BFF8E1DFEF05DBCBC4B1D6ACE2DB071C",
+    "D1_Independent_Drawer": "E24A0A50345A17D70F6FD9BEA0475AD6D1CEEAD6EBB842F6EFC11B060DBF79E9",
+    "Chair_Seat_OuterShell": "625B08C87301295BF89AD49EC0F011C9149549E89CB0C394D0CD455964733EFB",
+    "Chair_Seat_SteelBlueInset": "7FE60FBDD0F7F0BC19BDE0E6C2C8568395F875F0DAFD39EB7271DC6E3100E28F",
+    "Chair_Backrest_OuterShell": "41FA02EC71D40DB165CD572911B59A7769048ABC3E409B3113B165C615A583D2",
+    "Chair_Backrest_SteelBlueInset": "7E352DFC95EAC0B9B3240ABA40AAF9EAF4AFFB62DB31C05EB6BD6965113FD870",
+    "Chair_Armrest_Left_Post": "08F9B041323B6F5DA355B653C23F904E391CB317F767DE50D155CDBB2D5D38F1",
+    "Chair_Armrest_Left_Pad": "DD0250C489EC708BAA8C7DDFF9DADF94C4AE1F76CBA4C5AEDA9CBA0D4B95FDCF",
+    "Chair_Armrest_Right_Post": "08F9B041323B6F5DA355B653C23F904E391CB317F767DE50D155CDBB2D5D38F1",
+    "Chair_Armrest_Right_Pad": "DD0250C489EC708BAA8C7DDFF9DADF94C4AE1F76CBA4C5AEDA9CBA0D4B95FDCF",
+    "Chair_CenterColumn": "DE7C88C28E279A9A6C2EFAE9AC72BF5EFC87DFEC104E2FAEBDE81B8E56DB5462",
+    "Chair_BaseHub": "15FB3D2193E682ECAD52F4D91530375D9411300F9D893ABF0B0D43C33CD251F5",
+    "Chair_Spoke_1": "40D53C75A7A02AA16FA093230064FED8A6951AA52EBC9E4F2750AA51BF4F2EE0",
+    "Chair_Caster_1_Fork": "30226E2EDB7DB5A75F7BD46CAA2F3AC8F067877699778DB4427D2DE1D31C705B",
+    "Chair_Caster_1_Wheel": "F139A5C09386AAAB191F8B155BEF9A56274EA7B385975AF67F326021D9C1486A",
+    "Chair_Spoke_2": "40D53C75A7A02AA16FA093230064FED8A6951AA52EBC9E4F2750AA51BF4F2EE0",
+    "Chair_Caster_2_Fork": "30226E2EDB7DB5A75F7BD46CAA2F3AC8F067877699778DB4427D2DE1D31C705B",
+    "Chair_Caster_2_Wheel": "F139A5C09386AAAB191F8B155BEF9A56274EA7B385975AF67F326021D9C1486A",
+    "Chair_Spoke_3": "40D53C75A7A02AA16FA093230064FED8A6951AA52EBC9E4F2750AA51BF4F2EE0",
+    "Chair_Caster_3_Fork": "30226E2EDB7DB5A75F7BD46CAA2F3AC8F067877699778DB4427D2DE1D31C705B",
+    "Chair_Caster_3_Wheel": "F139A5C09386AAAB191F8B155BEF9A56274EA7B385975AF67F326021D9C1486A",
+    "Chair_Spoke_4": "40D53C75A7A02AA16FA093230064FED8A6951AA52EBC9E4F2750AA51BF4F2EE0",
+    "Chair_Caster_4_Fork": "30226E2EDB7DB5A75F7BD46CAA2F3AC8F067877699778DB4427D2DE1D31C705B",
+    "Chair_Caster_4_Wheel": "F139A5C09386AAAB191F8B155BEF9A56274EA7B385975AF67F326021D9C1486A",
+    "Chair_Spoke_5": "40D53C75A7A02AA16FA093230064FED8A6951AA52EBC9E4F2750AA51BF4F2EE0",
+    "Chair_Caster_5_Fork": "30226E2EDB7DB5A75F7BD46CAA2F3AC8F067877699778DB4427D2DE1D31C705B",
+    "Chair_Caster_5_Wheel": "F139A5C09386AAAB191F8B155BEF9A56274EA7B385975AF67F326021D9C1486A"
+  },
+  "zero_degree": {
+    "chair_center": [
+      0.96,
+      0.896
+    ],
+    "bounds": {
+      "min": [
+        0.079999998,
+        0.499775827,
+        -0.021866523
+      ],
+      "max": [
+        1.940000057,
+        1.899999976,
+        1.430000067
+      ]
+    },
+    "desk_chair_collisions": []
+  },
+  "ninety_degree": {
+    "chair_center": [
+      0.896,
+      1.04
+    ],
+    "bounds": {
+      "min": [
+        0.499775827,
+        0.05999995,
+        -0.021866523
+      ],
+      "max": [
+        1.900000095,
+        1.920000076,
+        1.430000067
+      ]
+    },
+    "desk_chair_collisions": []
+  },
+  "rigid_transform": [
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      -1.0,
+      0.0,
+      0.0,
+      2.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "rigid_object_checks": {
+    "Tabletop_L_Short_Return_Convex_Front": true,
+    "S1_T_Foot": true,
+    "S1_T_Column": true,
+    "S1_T_Mount": true,
+    "S2_T_Foot": true,
+    "S2_T_Column": true,
+    "S2_T_Mount": true,
+    "S3_T_Foot": true,
+    "S3_T_Column": true,
+    "S3_T_Mount": true,
+    "D1_Independent_Drawer": true,
+    "Chair_0deg_Root": true
+  },
+  "outputs": {
+    "zero_blend": "c0-research-seat_2x2_0deg-greybox_r01.blend",
+    "ninety_blend": "c0-research-seat_2x2_90deg-greybox_r01.blend",
+    "zero_render": "c0-research-seat_2x2_0deg-greybox_r01.png",
+    "ninety_render": "c0-research-seat_2x2_90deg-greybox_r01.png"
+  },
+  "approval_boundary": "C0-2x2-placement-candidate-only-no-mesh-contact-or-runtime-approval"
+}

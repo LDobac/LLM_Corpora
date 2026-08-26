@@ -1,0 +1,2257 @@
+{
+  "schema_version": 2,
+  "asset_id": "experimental/integrated-research-workstation/bridge-bay-selected",
+  "revision": "r02",
+  "status": "selected-refinement-candidate-final-visual-gate-unapproved",
+  "selection": {
+    "source_concept": "B",
+    "gate": "first-visual-choice",
+    "record": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\B_SELECTION_RECORD.md",
+    "final_refined_visual_approval": "pending"
+  },
+  "authority_boundary": "no-P1-4B-4C-C0-R2-catalog-runtime-replacement",
+  "hard_constraints": {
+    "logical_footprint": {
+      "o000": [
+        2,
+        2
+      ],
+      "o090": [
+        2,
+        2
+      ]
+    },
+    "projection": "orthographic-isometric-2to1",
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "standing_projection_px_1x": 80,
+    "character_directions": [
+      "front",
+      "right",
+      "back",
+      "left"
+    ],
+    "orientation_formula": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "pivot": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "projection": {
+    "type": "orthographic-isometric-2to1",
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "render_pixels_1x": [
+      256,
+      205
+    ],
+    "render_pixels_4x": [
+      1024,
+      820
+    ],
+    "orthographic_scale": 5.65685424949238,
+    "column_vector_pixels_1x": [
+      32,
+      -16
+    ],
+    "row_vector_pixels_1x": [
+      -32,
+      -16
+    ],
+    "standing_anchor_projected_pixels_1x": 79.99997300000001,
+    "camera_matrix": [
+      0.707106829,
+      0.353553444,
+      -0.612372398,
+      -3.898979187,
+      -0.707106769,
+      0.353553295,
+      -0.612372518,
+      -3.898979187,
+      -1.39e-07,
+      0.866025448,
+      0.49999997,
+      4.820000172,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "rigid_orientation": {
+    "formula": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "pivot": [
+      1.0,
+      1.0,
+      0.0
+    ],
+    "matrix": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "same_system_root": true,
+    "manual_screen_offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "design": {
+    "id": "bridge-bay-selected",
+    "label": "B — BRIDGE BAY · SELECTED REFINEMENT",
+    "short": "straight bridge / sled chair / front-center approach",
+    "recommendation": "Alternative: broadest, calmest seated body and simplest access logic",
+    "topology": "bridge",
+    "accent": "#61A8E8",
+    "desk": {
+      "work_surface_top": 1.285,
+      "work_surface_under": 1.135,
+      "keyboard_top": 1.3,
+      "monitor_center": [
+        1.0,
+        1.7,
+        1.7
+      ],
+      "workpoints": {
+        "L": [
+          0.85,
+          1.43,
+          1.365
+        ],
+        "R": [
+          1.15,
+          1.43,
+          1.365
+        ]
+      }
+    },
+    "chair": {
+      "center": [
+        1.0,
+        0.9
+      ],
+      "seat_size": [
+        0.82,
+        0.7,
+        0.15
+      ],
+      "seat_top": 0.64,
+      "back_front_y": 0.735,
+      "back_size": [
+        0.78,
+        0.18,
+        0.68
+      ],
+      "back_center_z": 1.0,
+      "movement": "straight sled travel 0.30 BU along the centerline"
+    },
+    "character": {
+      "head_count": 2.58,
+      "standing_height_bu": 2.0412407980755742,
+      "head_diameter": 0.7911786039052613,
+      "shoulder_width": 0.69,
+      "torso_depth": 0.38,
+      "torso_height": 0.66,
+      "pelvis_width": 0.53,
+      "pelvis_depth": 0.37,
+      "pelvis_height": 0.3,
+      "thigh_radius": 0.145,
+      "shin_radius": 0.122,
+      "upper_arm_radius": 0.105,
+      "lower_arm_radius": 0.088,
+      "hand_size": [
+        0.18,
+        0.21,
+        0.13
+      ],
+      "foot_size": [
+        0.26,
+        0.35,
+        0.15
+      ],
+      "seated": {
+        "pelvis": [
+          1.0,
+          0.92,
+          0.79
+        ],
+        "spine": [
+          1.0,
+          0.925,
+          1.15
+        ],
+        "head": [
+          1.0,
+          0.965,
+          1.68
+        ],
+        "shoulder.L": [
+          0.665,
+          0.96,
+          1.34
+        ],
+        "shoulder.R": [
+          1.335,
+          0.96,
+          1.34
+        ],
+        "elbow.L": [
+          0.71,
+          1.22,
+          1.18
+        ],
+        "elbow.R": [
+          1.29,
+          1.22,
+          1.18
+        ],
+        "hand.L": [
+          0.85,
+          1.43,
+          1.365
+        ],
+        "hand.R": [
+          1.15,
+          1.43,
+          1.365
+        ],
+        "hip.L": [
+          0.805,
+          0.985,
+          0.78
+        ],
+        "hip.R": [
+          1.195,
+          0.985,
+          0.78
+        ],
+        "knee.L": [
+          0.805,
+          1.285,
+          0.49
+        ],
+        "knee.R": [
+          1.195,
+          1.285,
+          0.49
+        ],
+        "ankle.L": [
+          0.805,
+          1.405,
+          0.15
+        ],
+        "ankle.R": [
+          1.195,
+          1.405,
+          0.15
+        ]
+      }
+    },
+    "interaction": {
+      "access_side": "front-center",
+      "path": [
+        [
+          1.0,
+          0.08
+        ],
+        [
+          1.0,
+          0.3
+        ],
+        [
+          1.0,
+          0.52
+        ],
+        [
+          1.0,
+          0.7
+        ],
+        [
+          1.0,
+          0.9
+        ]
+      ],
+      "chair_adjust": [
+        [
+          1.0,
+          0.6
+        ],
+        [
+          1.0,
+          0.9
+        ]
+      ],
+      "clearance_radius": 0.32
+    },
+    "delta_summary": [
+      "new straight bridge with an open knee bay; no L-return or five-caster chair",
+      "broad 2.58-head body and deep 0.82×0.70 BU seat read as one scale family",
+      "centerline sled movement makes approach and exit explicit"
+    ],
+    "source_concept": "B",
+    "source_revision": "r01",
+    "revision": "r02",
+    "status": "selected-refinement-candidate-final-visual-gate-unapproved",
+    "authority": {
+      "production": false,
+      "replaces_existing": false,
+      "runtime_or_catalog_change": false,
+      "final_visual_approval_required": true
+    },
+    "chair_motion": {
+      "axis": "y",
+      "in_center_y": 0.9,
+      "out_center_y": 0.6,
+      "travel_bu": 0.3,
+      "mechanism": "coherent-sled-centerline-pull"
+    },
+    "clearance": {
+      "knee_bay_x": [
+        0.42,
+        1.58
+      ],
+      "desk_under_z": 1.135,
+      "minimum_thigh_to_underside_bu": 0.2,
+      "body_clearance_radius_bu": 0.32
+    },
+    "refinement_deltas": [
+      "single canonical bound character rig replaces feasibility-only armature",
+      "sled base gains cross-brace and seat/back support as one movable assembly",
+      "bridge underside and support edges are normalized for knee and chair travel clearance",
+      "interaction states cover approach, pre-sit, seated pull-in, work, pull-out and departure"
+    ]
+  },
+  "interaction": {
+    "path_o000": [
+      [
+        1.0,
+        0.02,
+        0.0
+      ],
+      [
+        1.0,
+        0.3,
+        0.0
+      ],
+      [
+        1.0,
+        0.52,
+        0.0
+      ],
+      [
+        1.0,
+        0.6,
+        0.0
+      ],
+      [
+        1.0,
+        0.9,
+        0.0
+      ]
+    ],
+    "path_o090": [
+      [
+        0.02,
+        1.0,
+        0.0
+      ],
+      [
+        0.3,
+        1.0,
+        0.0
+      ],
+      [
+        0.52,
+        1.0,
+        0.0
+      ],
+      [
+        0.6,
+        1.0,
+        0.0
+      ],
+      [
+        0.9,
+        1.0,
+        0.0
+      ]
+    ],
+    "actions": {
+      "rig_action": "BridgeBay_Interaction_Sequence_r02",
+      "chair_action": "BridgeBay_Chair_Travel_r02",
+      "frame_range": [
+        1,
+        75
+      ],
+      "states": {
+        "stand_review": {
+          "frame": 1,
+          "chair_center_y": 0.9,
+          "pose_scale_unit": true
+        },
+        "approach": {
+          "frame": 10,
+          "chair_center_y": 0.6,
+          "pose_scale_unit": true
+        },
+        "pre_sit": {
+          "frame": 20,
+          "chair_center_y": 0.6,
+          "pose_scale_unit": true
+        },
+        "sit_out": {
+          "frame": 30,
+          "chair_center_y": 0.6,
+          "pose_scale_unit": true
+        },
+        "work": {
+          "frame": 45,
+          "chair_center_y": 0.9,
+          "pose_scale_unit": true
+        },
+        "exit_sit": {
+          "frame": 60,
+          "chair_center_y": 0.6,
+          "pose_scale_unit": true
+        },
+        "depart": {
+          "frame": 75,
+          "chair_center_y": 0.6,
+          "pose_scale_unit": true
+        }
+      }
+    },
+    "chair_travel": {
+      "axis": "y",
+      "in_center_y": 0.9,
+      "out_center_y": 0.6,
+      "travel_bu": 0.3,
+      "mechanism": "coherent-sled-centerline-pull"
+    }
+  },
+  "contacts": {
+    "o000": {
+      "pelvis_seat": {
+        "world": [
+          1.0,
+          0.92,
+          0.64
+        ],
+        "pixel_1x": [
+          130.560028,
+          110.83456
+        ]
+      },
+      "back_backrest": {
+        "world": [
+          1.0,
+          0.735,
+          1.15
+        ],
+        "pixel_1x": [
+          136.480026,
+          93.806717
+        ]
+      },
+      "left_foot_floor": {
+        "world": [
+          0.805,
+          1.475,
+          0.0
+        ],
+        "pixel_1x": [
+          106.560036,
+          130.157336
+        ]
+      },
+      "right_foot_floor": {
+        "world": [
+          1.195,
+          1.475,
+          0.0
+        ],
+        "pixel_1x": [
+          119.040039,
+          123.917337
+        ]
+      },
+      "left_hand_work": {
+        "world": [
+          0.85,
+          1.43,
+          1.365
+        ],
+        "pixel_1x": [
+          109.440033,
+          76.660484
+        ]
+      },
+      "right_hand_work": {
+        "world": [
+          1.15,
+          1.43,
+          1.365
+        ],
+        "pixel_1x": [
+          119.040031,
+          71.860476
+        ]
+      }
+    },
+    "o090": {
+      "pelvis_seat": {
+        "world": [
+          0.92,
+          1.0,
+          0.64
+        ],
+        "pixel_1x": [
+          125.440033,
+          110.83456
+        ]
+      },
+      "back_backrest": {
+        "world": [
+          0.735,
+          1.0,
+          1.15
+        ],
+        "pixel_1x": [
+          119.520027,
+          93.806729
+        ]
+      },
+      "left_foot_floor": {
+        "world": [
+          1.475,
+          1.1949999999999998,
+          0.0
+        ],
+        "pixel_1x": [
+          136.960037,
+          123.917337
+        ]
+      },
+      "right_foot_floor": {
+        "world": [
+          1.475,
+          0.8049999999999999,
+          0.0
+        ],
+        "pixel_1x": [
+          149.440033,
+          130.157336
+        ]
+      },
+      "left_hand_work": {
+        "world": [
+          1.43,
+          1.15,
+          1.365
+        ],
+        "pixel_1x": [
+          136.960037,
+          71.860476
+        ]
+      },
+      "right_hand_work": {
+        "world": [
+          1.43,
+          0.8500000000000001,
+          1.365
+        ],
+        "pixel_1x": [
+          146.560028,
+          76.660484
+        ]
+      }
+    }
+  },
+  "contact_gaps_bu": {
+    "pelvis_seat_surface_gap_bu": 0.0,
+    "back_backrest_surface_gap_bu": 1.1102230246251565e-16,
+    "left_foot_floor_gap_bu": 0.0,
+    "right_foot_floor_gap_bu": 0.0,
+    "left_hand_keyboard_surface_gap_bu": 0.0,
+    "right_hand_keyboard_surface_gap_bu": 0.0
+  },
+  "rig_and_binding": {
+    "armature": "BridgeBay_Selected_Rig",
+    "total_bones": 16,
+    "deform_bones": 15,
+    "expected_deform_bones": 15,
+    "binding": {
+      "mesh_objects": 18,
+      "bound_mesh_objects": 18,
+      "all_vertices_weighted": true,
+      "bindings": [
+        {
+          "object": "B2_Pelvis",
+          "bone": "pelvis",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Torso",
+          "bone": "spine",
+          "vertices": 8,
+          "weighted_vertices": 8,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Head",
+          "bone": "head",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Hair",
+          "bone": "head",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Eye_+y_0",
+          "bone": "head",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Eye_+y_1",
+          "bone": "head",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_UpperArm_L",
+          "bone": "upper_arm.L",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Hand_L",
+          "bone": "hand.L",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Shin_L",
+          "bone": "shin.L",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Foot_L",
+          "bone": "foot.L",
+          "vertices": 8,
+          "weighted_vertices": 8,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_UpperArm_R",
+          "bone": "upper_arm.R",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Hand_R",
+          "bone": "hand.R",
+          "vertices": 362,
+          "weighted_vertices": 362,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Shin_R",
+          "bone": "shin.R",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Foot_R",
+          "bone": "foot.R",
+          "vertices": 8,
+          "weighted_vertices": 8,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_LowerArm_L",
+          "bone": "lower_arm.L",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Thigh_L",
+          "bone": "thigh.L",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_LowerArm_R",
+          "bone": "lower_arm.R",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        },
+        {
+          "object": "B2_Thigh_R",
+          "bone": "thigh.R",
+          "vertices": 40,
+          "weighted_vertices": 40,
+          "armature_modifier": "BridgeBay_Canonical_Armature"
+        }
+      ]
+    },
+    "pose_scale": {
+      "all_states_unit": true,
+      "states": {
+        "stand_review": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "approach": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pre_sit": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "sit_out": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "work": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "exit_sit": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "depart": {
+          "all_unit": true,
+          "scales": {
+            "root": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "pelvis": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "spine": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "head": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "upper_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "lower_arm.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hand.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.L": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "thigh.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shin.R": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "foot.R": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "normalized_transform_report": {
+      "mesh_objects": 45,
+      "unit_scale_objects": 45,
+      "all_mesh_object_scales_unit": true,
+      "objects": [
+        {
+          "object": "B2_Bridge_Top",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Pedestal_0.27",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Foot_0.27",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Pedestal_1.73",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Foot_1.73",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Monitor_Body",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Monitor_Screen",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Monitor_Stem",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Keyboard",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Keybar_0",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Keybar_1",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Keybar_2",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Underside_Rail",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Left_Gusset",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Bridge_Right_Gusset",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_Seat",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_SeatWing_0.54",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_SeatWing_1.46",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_Back",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            -0.052359879,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_SledRail_0.60",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_RearPost_0.60",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_SeatBracket_0.60",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_SledRail_1.40",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_RearPost_1.40",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_SeatBracket_1.40",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_UnderseatCrossBrace",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Chair_BackSpine",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            -0.052359879,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Pelvis",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Torso",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Head",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Hair",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Eye_+y_0",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Eye_+y_1",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_UpperArm_L",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Hand_L",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Shin_L",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Foot_L",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_UpperArm_R",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Hand_R",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Shin_R",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Foot_R",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_LowerArm_L",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Thigh_L",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_LowerArm_R",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        },
+        {
+          "object": "B2_Thigh_R",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "unit_scale": true
+        }
+      ]
+    },
+    "mesh_binding_status": "canonical-rig-bound-rigid-weighted-refined-candidate"
+  },
+  "collision_validation": {
+    "states": {
+      "approach": {
+        "checked_character_objects": 18,
+        "checked_furniture_chair_objects": 27,
+        "blocking_pair_count": 0,
+        "blocking_pairs": [],
+        "intended_contact_triangle_pairs": [],
+        "policy": "adjacent character-piece overlaps excluded; inappropriate character/furniture/chair overlap must be zero"
+      },
+      "pre_sit": {
+        "checked_character_objects": 18,
+        "checked_furniture_chair_objects": 27,
+        "blocking_pair_count": 0,
+        "blocking_pairs": [],
+        "intended_contact_triangle_pairs": [],
+        "policy": "adjacent character-piece overlaps excluded; inappropriate character/furniture/chair overlap must be zero"
+      },
+      "sit_out": {
+        "checked_character_objects": 18,
+        "checked_furniture_chair_objects": 27,
+        "blocking_pair_count": 0,
+        "blocking_pairs": [],
+        "intended_contact_triangle_pairs": [
+          {
+            "character": "B2_Pelvis",
+            "character_role": "pelvis-seat-contact",
+            "other": "B2_Chair_Seat",
+            "other_role": "seat-contact-surface",
+            "triangle_pairs": 24
+          },
+          {
+            "character": "B2_Torso",
+            "character_role": "torso-back-contact",
+            "other": "B2_Chair_Back",
+            "other_role": "back-contact-surface",
+            "triangle_pairs": 12
+          }
+        ],
+        "policy": "adjacent character-piece overlaps excluded; inappropriate character/furniture/chair overlap must be zero"
+      },
+      "work": {
+        "checked_character_objects": 18,
+        "checked_furniture_chair_objects": 27,
+        "blocking_pair_count": 0,
+        "blocking_pairs": [],
+        "intended_contact_triangle_pairs": [
+          {
+            "character": "B2_Pelvis",
+            "character_role": "pelvis-seat-contact",
+            "other": "B2_Chair_Seat",
+            "other_role": "seat-contact-surface",
+            "triangle_pairs": 24
+          },
+          {
+            "character": "B2_Torso",
+            "character_role": "torso-back-contact",
+            "other": "B2_Chair_Back",
+            "other_role": "back-contact-surface",
+            "triangle_pairs": 12
+          },
+          {
+            "character": "B2_Hand_L",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keyboard",
+            "other_role": "keyboard-workpoint",
+            "triangle_pairs": 24
+          },
+          {
+            "character": "B2_Hand_L",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keybar_0",
+            "other_role": "keyboard-readability-detail",
+            "triangle_pairs": 20
+          },
+          {
+            "character": "B2_Hand_L",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keybar_1",
+            "other_role": "keyboard-readability-detail",
+            "triangle_pairs": 80
+          },
+          {
+            "character": "B2_Hand_L",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keybar_2",
+            "other_role": "keyboard-readability-detail",
+            "triangle_pairs": 26
+          },
+          {
+            "character": "B2_Hand_R",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keyboard",
+            "other_role": "keyboard-workpoint",
+            "triangle_pairs": 24
+          },
+          {
+            "character": "B2_Hand_R",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keybar_0",
+            "other_role": "keyboard-readability-detail",
+            "triangle_pairs": 20
+          },
+          {
+            "character": "B2_Hand_R",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keybar_1",
+            "other_role": "keyboard-readability-detail",
+            "triangle_pairs": 80
+          },
+          {
+            "character": "B2_Hand_R",
+            "character_role": "hand-work-contact",
+            "other": "B2_Keybar_2",
+            "other_role": "keyboard-readability-detail",
+            "triangle_pairs": 26
+          }
+        ],
+        "policy": "adjacent character-piece overlaps excluded; inappropriate character/furniture/chair overlap must be zero"
+      },
+      "exit_sit": {
+        "checked_character_objects": 18,
+        "checked_furniture_chair_objects": 27,
+        "blocking_pair_count": 0,
+        "blocking_pairs": [],
+        "intended_contact_triangle_pairs": [
+          {
+            "character": "B2_Pelvis",
+            "character_role": "pelvis-seat-contact",
+            "other": "B2_Chair_Seat",
+            "other_role": "seat-contact-surface",
+            "triangle_pairs": 24
+          },
+          {
+            "character": "B2_Torso",
+            "character_role": "torso-back-contact",
+            "other": "B2_Chair_Back",
+            "other_role": "back-contact-surface",
+            "triangle_pairs": 12
+          }
+        ],
+        "policy": "adjacent character-piece overlaps excluded; inappropriate character/furniture/chair overlap must be zero"
+      },
+      "depart": {
+        "checked_character_objects": 18,
+        "checked_furniture_chair_objects": 27,
+        "blocking_pair_count": 0,
+        "blocking_pairs": [],
+        "intended_contact_triangle_pairs": [],
+        "policy": "adjacent character-piece overlaps excluded; inappropriate character/furniture/chair overlap must be zero"
+      }
+    },
+    "blocking_state_count": 0,
+    "blocking_states": [],
+    "all_interaction_states_clear": true
+  },
+  "dimensions": {
+    "system_world_bounds_work_o000": {
+      "min": [
+        0.09,
+        0.537329,
+        -0.0
+      ],
+      "max": [
+        1.91,
+        1.92,
+        2.075589
+      ]
+    },
+    "seat_top_bu": 0.64,
+    "desk_top_bu": 1.285,
+    "desk_under_bu": 1.135,
+    "keyboard_top_bu": 1.3,
+    "chair_travel_bu": 0.3,
+    "head_count": 2.58
+  },
+  "outputs": {
+    "work_o000_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o000_4x_r02.png",
+    "work_o000_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o000_1x_r02.png",
+    "work_o090_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o090_4x_r02.png",
+    "work_o090_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o090_1x_r02.png",
+    "character_front_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-front_4x_r02.png",
+    "character_front_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-front_1x_r02.png",
+    "character_right_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-right_4x_r02.png",
+    "character_right_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-right_1x_r02.png",
+    "character_back_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-back_4x_r02.png",
+    "character_back_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-back_1x_r02.png",
+    "character_left_4x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-left_4x_r02.png",
+    "character_left_1x": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_character-left_1x_r02.png",
+    "state_approach": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_state-approach_r02.png",
+    "state_pre_sit": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_state-pre_sit_r02.png",
+    "state_sit_out": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_state-sit_out_r02.png",
+    "state_work": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_state-work_r02.png",
+    "state_exit_sit": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_state-exit_sit_r02.png",
+    "state_depart": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_state-depart_r02.png",
+    "structure_top": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_structure-top_r02.png",
+    "structure_front": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_structure-front_r02.png",
+    "structure_side": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_structure-side_r02.png",
+    "blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend"
+  },
+  "source_provenance": {
+    "selected_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\bridge_bay_selected_spec.py",
+      "sha256": "EC222B69CA76A3B40A0E8971A0CF6B5AAFD702B863496B0C21588812E5FB26F0"
+    },
+    "selected_spec_tests": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\test_bridge_bay_selected_spec.py",
+      "sha256": "553ADC47EBA04A9C9E60D24326B6947999A8BE7A77F480D9EF3119E258C84262"
+    },
+    "builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\build_bridge_bay_selected_refinement.py",
+      "sha256": "AC6F6E5CDE1BDEAD49581FF1B1B8F8E33CD43CDA3E9B9802B88EE7085253B8C3"
+    },
+    "selection_record": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\B_SELECTION_RECORD.md",
+      "sha256": "69418B17CB3BAE6A18DC17393B7479B304333A35BFD699A445E534EF6647634D"
+    },
+    "refinement_prompt": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\3d\\integrated-research-workstation-tf\\bridge-bay-selected-refinement_r02.md",
+      "sha256": "3C0EA015DEEA489C95847E3A60F406069409EC343D70AAD7BAB9CB261B51B3E8"
+    },
+    "source_r01_metadata": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay_r01.metadata.json",
+      "sha256": "CCE3E44FD8ADB7E32D96B10EABF8E764FBD8FEB9AFAD9C2B86BA21CEFD6478F0"
+    },
+    "source_r01_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay_r01.blend",
+      "sha256": "5B8D43428F417E17C4C47C840E60B5ECADD97840A6FF1209E202AD72BE6FDDEA"
+    },
+    "lookdev_data_read_only": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "lookdev_approval_read_only": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    }
+  },
+  "output_sha256": {
+    "work_o000_4x": "0B653C937FA7E5C894AE6D16CD3BF475C40079FA5762235FA0CE831FF935658A",
+    "work_o000_1x": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2",
+    "work_o090_4x": "A5FA64F101020DD6A26B375A08500DFD24EAA192F012B7885E2920119E18AE8E",
+    "work_o090_1x": "17C2A1E9C469D85F9E8ADB745A07CA22BA6157970AB435633F01F4550F2FE44F",
+    "character_front_4x": "008E382B4D7BC301C14A635476AD8C87D79FA8191FBCD54AA03F74447B975452",
+    "character_front_1x": "D4B930B8DC65C6667036739D1A364656F01D4B73A115926263264167C5FBC922",
+    "character_right_4x": "50BB2EFDF1803D3965D02934B6926CB6F676CE34218AD818293716D31C964EE4",
+    "character_right_1x": "83D0C182123373C4A4643876FF9FCD988B5A93AFD37215A3B32EA69340590A28",
+    "character_back_4x": "5F8116E668A923074FB7B9CAA2B471413414E773105D073E391B097BD167E4C5",
+    "character_back_1x": "4C7AFECBD12D09126FE72820A04107E39EFFA644AF4D1FED5CD4292A78C06F99",
+    "character_left_4x": "5ADB667E7848643E150A6D4D723669AC78AA125D5E03D6034CBFDFF8E56774DB",
+    "character_left_1x": "83291E1584BC38271B7D39FDE5218C6FC8CB3B8EB87FD71F2B5F71CEFADF564F",
+    "state_approach": "87A3742BCE1FF540340684A788862A95E52D9C550CB050EB795EFEC9E12497DC",
+    "state_pre_sit": "2ECD93ABA27F06222AD5DC9117ED7520CB5A56A8D8DFCA9014BB291F928ACE3D",
+    "state_sit_out": "F3E8683B7376584B25E8A52866E1FBA6D61D18E15999DFFD15B03B80F2952988",
+    "state_work": "D678AC5D0FA19BDCF04972C97AE97BB1B67D5541BC6860E1F5680298E5CF4B84",
+    "state_exit_sit": "F3E8683B7376584B25E8A52866E1FBA6D61D18E15999DFFD15B03B80F2952988",
+    "state_depart": "87A3742BCE1FF540340684A788862A95E52D9C550CB050EB795EFEC9E12497DC",
+    "structure_top": "40A804380BCB4963E97B0B168081D4C77CEB2C85D3E42CF59B051A7A35F371D9",
+    "structure_front": "761C48103B5032F5C69B46A87E82CD3619DEF93186A9CD8300DCC487FA43B37A",
+    "structure_side": "E3655F8CDFE10961B060FEA5A0CFB31811CD694DFDF7FDDA3E7EB9E16ED66E81",
+    "blend": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526"
+  },
+  "blender_version": "5.1.1",
+  "visual_vs_technical_approval": {
+    "concept_visual_selection": "B selected",
+    "refined_final_visual_approval": "pending",
+    "technical_approval": "pending external validation script"
+  }
+}

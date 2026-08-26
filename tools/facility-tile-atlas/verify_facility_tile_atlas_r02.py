@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import struct
+import sys
 from array import array
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,13 @@ import bpy
 SCRIPT_PATH = Path(__file__).resolve()
 SCRIPT_DIR = SCRIPT_PATH.parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+TOOLS_ROOT = SCRIPT_DIR.parent
+if str(TOOLS_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOLS_ROOT))
+
+from provenance_relocation import provenance_file_matches, resolve_recorded_path  # noqa: E402
+
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 PACKAGE_REVISION = "facility-tile-atlas-r02"
 PUBLIC_REVISION = "r02"
 ATLAS_COLUMNS = 3
@@ -559,15 +566,23 @@ def main() -> None:
     source = validation.get("source", {})
     if source.get("manifestSha256") != sha256(MANIFEST_PATH):
         errors.append("build-time manifest lock")
-    if source.get("scriptSha256") != sha256(BUILD_SCRIPT_PATH):
+    if not provenance_file_matches(
+        source.get("scriptFile", str(BUILD_SCRIPT_PATH)),
+        source.get("scriptSha256"),
+        REPO_ROOT,
+    ):
         errors.append("build script lock")
-    if source.get("baseScriptSha256") != sha256(R01_BUILD_SCRIPT_PATH):
+    if not provenance_file_matches(
+        source.get("baseScriptFile", str(R01_BUILD_SCRIPT_PATH)),
+        source.get("baseScriptSha256"),
+        REPO_ROOT,
+    ):
         errors.append("R01 base script lock")
     if source.get("designAnchorSha256") != sha256(DESIGN_ANCHOR_PATH):
         errors.append("build-time design anchor lock")
     r01_source = r01_validation.get("source", {})
     r01_blend_value = r01_source.get("blendFile")
-    r01_blend_path = Path(r01_blend_value) if isinstance(r01_blend_value, str) and r01_blend_value else None
+    r01_blend_path = resolve_recorded_path(r01_blend_value, REPO_ROOT) if isinstance(r01_blend_value, str) and r01_blend_value else None
     if r01_blend_path is None or not r01_blend_path.is_file() or r01_source.get("blendSha256") != sha256(r01_blend_path):
         errors.append("R01 baseline blend lock")
     if not BLEND_PATH.exists() or source.get("blendSha256") != sha256(BLEND_PATH):

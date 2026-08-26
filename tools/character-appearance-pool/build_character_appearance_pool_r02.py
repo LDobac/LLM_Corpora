@@ -23,7 +23,7 @@ from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 BRIDGE_ROOT = DOCS_ROOT / "assets/work/drafts/3d/integrated-research-workstation-tf"
 LOOKDEV_ROOT = DOCS_ROOT / "assets/work/drafts/3d/common-lookdev-anchor"
 SOURCE_BLEND = BRIDGE_ROOT / "concept-b_bridge-bay-selected_r02.blend"

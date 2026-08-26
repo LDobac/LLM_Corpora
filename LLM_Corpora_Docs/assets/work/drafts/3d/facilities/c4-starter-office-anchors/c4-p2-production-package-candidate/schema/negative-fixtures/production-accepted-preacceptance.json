@@ -1,0 +1,24 @@
+{
+  "schema_id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "document_type": "facility-package-preacceptance-draft",
+  "status": "SCOPED_DECISIONS_APPROVED_PRODUCTION_BLOCKED",
+  "detached": true,
+  "scoped_decision_approved": true,
+  "production_accepted": true,
+  "blockers": [
+    "concrete stable asset/content IDs and package revision unresolved",
+    "stableInstanceId exact grammar pending",
+    "segmented part texture assets not emitted",
+    "runtime segmented renderer unimplemented and unapproved",
+    "final common material authority pending"
+  ],
+  "prohibited_effects": [
+    "runtime registration",
+    "catalog registration",
+    "public URL publication",
+    "Phaser renderer implementation",
+    "segmented renderer enablement",
+    "production acceptance",
+    "full office production"
+  ]
+}

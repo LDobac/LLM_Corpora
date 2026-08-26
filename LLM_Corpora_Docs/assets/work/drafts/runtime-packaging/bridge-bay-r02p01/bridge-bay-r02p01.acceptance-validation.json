@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-acceptance-validation",
+  "result": "PASS",
+  "acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\research-seat_bridge-bay-r02p01.runtime-package-acceptance.json",
+    "sha256": "BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED"
+  },
+  "locked_files": 179,
+  "checks": {
+    "identity_and_revision": true,
+    "authority_is_runtime_package_promotion_authority": true,
+    "locked_path_set_exact": true,
+    "all_locked_hashes_match": true,
+    "acceptance_is_detached": true,
+    "authority_record_locked": true,
+    "visual_approval_locked": true,
+    "contract_schema_locked": true,
+    "all_runtime_package_files_locked": true,
+    "not_claimed_deployed_before_runtime_handoff": true
+  },
+  "hash_mismatches": []
+}

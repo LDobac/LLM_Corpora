@@ -1,0 +1,59 @@
+schema_version: 1
+asset_id: reference/character-direction
+category: reference
+status: review
+revision: r01
+derived_from_metadata: ./character-direction-pose-anchor_r01.metadata.yaml
+generation_method: Codex-built-in-ImageGen
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/character-direction-pose-anchor.md
+references:
+  - { asset_id: anchor/character, revision: c-r01, role: identity-preserve edit target and C form invariant }
+  - { asset_id: anchor/projection, revision: r03, role: orthographic 2:1 isometric direction system }
+  - { asset_id: anchor/scale, revision: r01, role: 80px relative scale intent }
+  - { asset_id: main-visual-concept, revision: r01, role: restrained cold-office workwear direction }
+raw_image_path: ./character-direction-anchor_r01.png
+alpha_image_path: ./character-direction-anchor_r01_alpha.png
+review_image_path: ../../review/reference/character-direction-anchor_r01_review.png
+calibration_image_path: ../../review/reference/character-direction-pose-anchor_r02_calibration.png
+direction_naming: character-facing-direction
+direction_mapping_left_to_right:
+  - front
+  - right
+  - back
+  - left
+direction_definitions:
+  front: character-facing-front-isometric-diagonal
+  right: character-facing-own-right-isometric-diagonal
+  back: character-facing-back-isometric-diagonal
+  left: character-facing-own-left-isometric-diagonal
+visual_mapping_verification:
+  result: consistent
+  rationale: left-to-right source studies visibly read as front-facing diagonal, own-right-facing diagonal, back-facing diagonal, and own-left-facing diagonal; labels were not changed.
+source_silhouette_bounds_pixels:
+  front: [76, 104, 324, 658]
+  right: [537, 109, 233, 661]
+  back: [900, 110, 281, 663]
+  left: [1334, 113, 209, 673]
+calibration:
+  standing_height_pixels: 80
+  tile_pixels: [64, 32]
+  origin: [0.5, 1.0]
+  ground_contact: foot-contact-at-tile-center
+  calibrated_silhouette_width_pixels: { front: 39, right: 28, back: 34, left: 25 }
+postprocessing:
+  original_images_modified: false
+  alpha_validation: { corners_alpha: [0, 0, 0, 0] }
+  chroma_key_removal: { auto_key_border: true, soft_matte: true, despill: true }
+hashes:
+  raw: 90F93DAF117D4F69635A7FA2A6D174EDFFC158F65160AE2DA7BADF5A71F6A5B9
+  alpha: 0A92BCA52C1BA1F4619041022DE1C5058E347FDE52240FD3310586DDD435D668
+  review: EA53540617AB360707B8EFED9473D7CA9E629DCAA3F54090B94EDAFCF47FF33D
+  calibration: 2D8A94DDA0753F54B4D0AAC5BCFC9E05C343F3EE3885B0B7328EB9B73FE84476
+review:
+  visual: pending-user-standing-direction-approval
+  technical: passed-for-review
+unresolved:
+  - user-standing-direction-approval
+known_limitations:
+  - Review anchor only; it does not replace the approved C form source.

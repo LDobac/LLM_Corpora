@@ -1,0 +1,1171 @@
+{
+  "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend",
+  "source_blend_sha256": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+  "modules": {
+    "D1": {
+      "o000": {
+        "geometry": [
+          {
+            "source_object": "D1_frame_0.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_frame_1.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_frame_header.001",
+            "source_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "copy_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_handle.001",
+            "source_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "copy_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_header.001",
+            "source_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "copy_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_leaf.001",
+            "source_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "copy_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_left-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "D1_right-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_d1_o000_1x.png",
+            "sha256": "5ACBEA1F814DFBE5FDD7FECEFB51F9A2DC7A4C034587E9E77EDA17880F4167DF"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_d1_o000_2x.png",
+            "sha256": "2D4ACFDED9CBD2C8B194454BF151CC89D3AFFDB2A3714549023D67E812AA4BAB"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o090": {
+        "geometry": [
+          {
+            "source_object": "D1_frame_0.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_frame_1.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_frame_header.001",
+            "source_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "copy_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_handle.001",
+            "source_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "copy_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_header.001",
+            "source_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "copy_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_leaf.001",
+            "source_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "copy_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_left-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "D1_right-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_d1_o090_1x.png",
+            "sha256": "30877D3B9CE6ECD57455F82A1EF4B8C14413D013653BCBF817EF11BB5C6B7ECC"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_d1_o090_2x.png",
+            "sha256": "66BBE60F82B95F9358F569EB6D08639921EE7A6E95351B014B0818B813A9A52C"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o180": {
+        "geometry": [
+          {
+            "source_object": "D1_frame_0.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_frame_1.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_frame_header.001",
+            "source_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "copy_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_handle.001",
+            "source_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "copy_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_header.001",
+            "source_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "copy_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_leaf.001",
+            "source_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "copy_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_left-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "D1_right-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_d1_o180_1x.png",
+            "sha256": "B2C664E98E3B137F836A40027845939E4FC8C7AE65782A83FE71D21ABE85C3F2"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_d1_o180_2x.png",
+            "sha256": "CCCE41036E01432EBA6C92AEC5F9B9A24DCA89B628E9EEF29BDC297AE5670BDB"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o270": {
+        "geometry": [
+          {
+            "source_object": "D1_frame_0.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_frame_1.001",
+            "source_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "copy_mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_frame_header.001",
+            "source_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "copy_mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_handle.001",
+            "source_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "copy_mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_header.001",
+            "source_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "copy_mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_leaf.001",
+            "source_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "copy_mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_left-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "D1_right-pier.001",
+            "source_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "copy_mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_d1_o270_1x.png",
+            "sha256": "F5E2B114D602F7942F30E98FC190310D68C5844A89D84F94D63B0B68B7B67649"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_d1_o270_2x.png",
+            "sha256": "9DC5462D79581AFC42786FB058584B442A079752DAD5C359AE9FF95777E4466C"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      }
+    },
+    "N1": {
+      "o000": {
+        "geometry": [
+          {
+            "source_object": "N1_frame_0.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_frame_1.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_frame_head.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_frame_sill.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_glass.001",
+            "source_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "copy_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_header.001",
+            "source_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "copy_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_left-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_right-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "N1_sill-wall.001",
+            "source_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "copy_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_n1_o000_1x.png",
+            "sha256": "1427E35D8FF1E223DDB9CA2B8388CB89E2D967CB612BFCA51110F50DE7AB6FB2"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_n1_o000_2x.png",
+            "sha256": "CBE82A027A73EA1C04ACEBF75AC65BE01111CFEA5ECBF1F9B4136BBBEE1E2384"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o090": {
+        "geometry": [
+          {
+            "source_object": "N1_frame_0.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_frame_1.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_frame_head.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_frame_sill.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_glass.001",
+            "source_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "copy_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_header.001",
+            "source_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "copy_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_left-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_right-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "N1_sill-wall.001",
+            "source_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "copy_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_n1_o090_1x.png",
+            "sha256": "4CFDF25A0978CDEAC2E88BC4880EEA853847C1E1FB3770CF0CFA150B5B7E15B0"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_n1_o090_2x.png",
+            "sha256": "533D0256EF473834D122C2F462BAE0E168BC3B4CC0C652226D324E5F6888D6E6"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o180": {
+        "geometry": [
+          {
+            "source_object": "N1_frame_0.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_frame_1.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_frame_head.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_frame_sill.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_glass.001",
+            "source_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "copy_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_header.001",
+            "source_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "copy_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_left-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_right-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "N1_sill-wall.001",
+            "source_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "copy_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_n1_o180_1x.png",
+            "sha256": "D241DDEC84E8EC62EB0F43349C08A11E972C5CE85D392E5249E9634DA62AF875"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_n1_o180_2x.png",
+            "sha256": "BABC6BE8C2A7467D090F61592330B4611B765C241DCCBBC13164F9C01DA9AD9F"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o270": {
+        "geometry": [
+          {
+            "source_object": "N1_frame_0.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_frame_1.001",
+            "source_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "copy_mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_frame_head.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_frame_sill.001",
+            "source_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "copy_mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_glass.001",
+            "source_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "copy_mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_header.001",
+            "source_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "copy_mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_left-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_right-pier.001",
+            "source_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "copy_mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "N1_sill-wall.001",
+            "source_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "copy_mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_n1_o270_1x.png",
+            "sha256": "C08B5BBA650A5CBF7ECE0608B2301A4702282C470CC249CD5F462C084BEE65B0"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_n1_o270_2x.png",
+            "sha256": "F9F97AE3D699D47F79D92775386ECFD5965337F929D15FF1776D2FA6D37F42E4"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      }
+    },
+    "E1": {
+      "o000": {
+        "geometry": [
+          {
+            "source_object": "C4P1_E1_Horizontal.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_E1_Post.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_E1_Vertical.001",
+            "source_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "copy_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_e1_o000_1x.png",
+            "sha256": "1846D67D899806BE5D37131D370C98E5293E45BEF14F494BCA5705C699EECBB9"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_e1_o000_2x.png",
+            "sha256": "8A4CB91A0A5BA78BC5A7F0173C7C3B4059D71B9DC7D741B0D23282152E043C26"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o090": {
+        "geometry": [
+          {
+            "source_object": "C4P1_E1_Horizontal.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "C4P1_E1_Post.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "C4P1_E1_Vertical.001",
+            "source_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "copy_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_e1_o090_1x.png",
+            "sha256": "1FF46BC31963AD30405FA2C4F373AD698F0578E188753FC4042674CFC66A7DCF"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_e1_o090_2x.png",
+            "sha256": "B9DFC9153B24BAADFA76F063A9B80616AB6604293DE89F1E21F9438E5F563B49"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o180": {
+        "geometry": [
+          {
+            "source_object": "C4P1_E1_Horizontal.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "C4P1_E1_Post.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "C4P1_E1_Vertical.001",
+            "source_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "copy_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_e1_o180_1x.png",
+            "sha256": "5B6F6BF12CCFE9E80BEB95E07C8EB04E6C3DAE7EC3D96A6704AACFAC620AF958"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_e1_o180_2x.png",
+            "sha256": "9292357785B327D6FEAA727D667267BFADE97822F0B1181A49A8B9F4F45E04DE"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o270": {
+        "geometry": [
+          {
+            "source_object": "C4P1_E1_Horizontal.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "C4P1_E1_Post.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "C4P1_E1_Vertical.001",
+            "source_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "copy_mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_e1_o270_1x.png",
+            "sha256": "C5E9BFF0A955BC6D8D2468C636A54B3B0D1862ED8CF5FDD61FED79A34D4236A6"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_e1_o270_2x.png",
+            "sha256": "631171132C2B89D940B8056D16D2532A49CF5A4B99F905EC8B3891E541893526"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      }
+    },
+    "CAP1": {
+      "o000": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CAP1_Cap.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CAP1_Wall.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_cap1_o000_1x.png",
+            "sha256": "2C9519233889B2B3E2F6259CA378AE895C828B6D93EC43A3F3799EDFA91F1EB4"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_cap1_o000_2x.png",
+            "sha256": "2B21ED52EB7CB74C5DCAAEF8924EAA27B93A84FB52386EE4F4B528414BC93519"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o090": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CAP1_Cap.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          },
+          {
+            "source_object": "C4P1_CAP1_Wall.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 90
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_cap1_o090_1x.png",
+            "sha256": "19475A44E59056EC861E13A4A6AF728D09737A469253B9CBEADF1FDBE102BE95"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_cap1_o090_2x.png",
+            "sha256": "D38D6547C25D5A85039DB831DD81B812867D824B5002D252FF959140F02C3ABB"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o180": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CAP1_Cap.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          },
+          {
+            "source_object": "C4P1_CAP1_Wall.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 180
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_cap1_o180_1x.png",
+            "sha256": "A71EF16C18D1280AB2288D1D83934E8E0EC1FE4520B6340DF1BA5D983E293FC1"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_cap1_o180_2x.png",
+            "sha256": "964A375D2F6FBFFA3C3697C0249B3A31D766534741BFBDC6CBA9EF411565E171"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      },
+      "o270": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CAP1_Cap.001",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          },
+          {
+            "source_object": "C4P1_CAP1_Wall.001",
+            "source_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "copy_mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 270
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_cap1_o270_1x.png",
+            "sha256": "132EE742B84A865F56280FE4B4F1D2C43BE2883CDB50533BAD6B70D85E789F4C"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_cap1_o270_2x.png",
+            "sha256": "BE9FB413437DF704D08202800E8B33C3BF8E875B157DF98EC3FE8DD984782A58"
+          },
+          "canvas_1x": [
+            128,
+            144
+          ],
+          "origin_1x": [
+            64,
+            124
+          ]
+        }
+      }
+    },
+    "F1": {
+      "o000": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CUTAWAY_O000_F1_K2_Post",
+            "component_role": "joint-post-far",
+            "source_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "copy_mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O000_F1_horizontal",
+            "component_role": "far-horizontal-occlusion-segment",
+            "source_mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+            "copy_mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O000_F1_vertical",
+            "component_role": "far-vertical-occlusion-segment",
+            "source_mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+            "copy_mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_f1_o000_1x.png",
+            "sha256": "F32F49E4C5E0571ADFB5D1524A89285B4FEB200BCDC22B6383672A61D4D142DF"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_f1_o000_2x.png",
+            "sha256": "A7AF8EB072EEF2CD3F9991C63F36D97A246F476C54380CD15F28DE0893736605"
+          },
+          "canvas_1x": [
+            256,
+            192
+          ],
+          "origin_1x": [
+            128,
+            160
+          ]
+        }
+      },
+      "o090": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CUTAWAY_O090_F1_K2_Post",
+            "component_role": "joint-post-front",
+            "source_mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+            "copy_mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O090_F1_horizontal",
+            "component_role": "far-horizontal-occlusion-segment",
+            "source_mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+            "copy_mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O090_F1_vertical",
+            "component_role": "front-vertical-occlusion-segment",
+            "source_mesh_digest": "839CE27831CF034E20D6B16CC37A1E84FF69694506A5E1790735E82BA4522EF1",
+            "copy_mesh_digest": "839CE27831CF034E20D6B16CC37A1E84FF69694506A5E1790735E82BA4522EF1",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_f1_o090_1x.png",
+            "sha256": "412D5A80986199E278D77C59676057D8C9946907C626D964ED8C5FE422488ABB"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_f1_o090_2x.png",
+            "sha256": "E6F2754BD3D0D67E20937830DC92D0F9A6BC7CA4E5C300CB305A484319E37D70"
+          },
+          "canvas_1x": [
+            256,
+            192
+          ],
+          "origin_1x": [
+            128,
+            160
+          ]
+        }
+      },
+      "o180": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CUTAWAY_O180_F1_K2_Post",
+            "component_role": "joint-post-front",
+            "source_mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+            "copy_mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O180_F1_horizontal",
+            "component_role": "front-horizontal-occlusion-segment",
+            "source_mesh_digest": "E76235E377645BC30707E01DF81E3A1B7735D102EB17A6A440066A9EA0D7859D",
+            "copy_mesh_digest": "E76235E377645BC30707E01DF81E3A1B7735D102EB17A6A440066A9EA0D7859D",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O180_F1_vertical",
+            "component_role": "front-vertical-occlusion-segment",
+            "source_mesh_digest": "839CE27831CF034E20D6B16CC37A1E84FF69694506A5E1790735E82BA4522EF1",
+            "copy_mesh_digest": "839CE27831CF034E20D6B16CC37A1E84FF69694506A5E1790735E82BA4522EF1",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_f1_o180_1x.png",
+            "sha256": "24F0304E9952BF5935CED3EF13E4C69196BC58D85562236E40B740386985CCBA"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_f1_o180_2x.png",
+            "sha256": "39EB9B1B6E1404C5F66A0411F4E197678973D4175F48E74BA0381E10B36F040B"
+          },
+          "canvas_1x": [
+            256,
+            192
+          ],
+          "origin_1x": [
+            128,
+            160
+          ]
+        }
+      },
+      "o270": {
+        "geometry": [
+          {
+            "source_object": "C4P1_CUTAWAY_O270_F1_K2_Post",
+            "component_role": "joint-post-front",
+            "source_mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+            "copy_mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O270_F1_horizontal",
+            "component_role": "front-horizontal-occlusion-segment",
+            "source_mesh_digest": "E76235E377645BC30707E01DF81E3A1B7735D102EB17A6A440066A9EA0D7859D",
+            "copy_mesh_digest": "E76235E377645BC30707E01DF81E3A1B7735D102EB17A6A440066A9EA0D7859D",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          },
+          {
+            "source_object": "C4P1_CUTAWAY_O270_F1_vertical",
+            "component_role": "far-vertical-occlusion-segment",
+            "source_mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+            "copy_mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+            "same_mesh_datablock": true,
+            "rigid_rotation_degrees": 0
+          }
+        ],
+        "render": {
+          "one_x": {
+            "file": "facility-package_c4p2-r01_f1_o270_1x.png",
+            "sha256": "2E5B819CE438311111156D800E72968D5261865D2ABB11A9111F27AD8BA88E55"
+          },
+          "two_x": {
+            "file": "facility-package_c4p2-r01_f1_o270_2x.png",
+            "sha256": "0216D0F8B34F199BA90A88E7E0CBF244B2DE32318573B36C15E6357591033063"
+          },
+          "canvas_1x": [
+            256,
+            192
+          ],
+          "origin_1x": [
+            128,
+            160
+          ]
+        }
+      }
+    }
+  },
+  "projection_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p2-production-package-candidate\\facility-package_c4p2-r01_projection.blend",
+  "projection_blend_sha256": "C62B37198AC9D5D79855B4C35CBEC8D146B7A3B736FB37A653F5629DEE740055",
+  "source_blend_unchanged": true
+}

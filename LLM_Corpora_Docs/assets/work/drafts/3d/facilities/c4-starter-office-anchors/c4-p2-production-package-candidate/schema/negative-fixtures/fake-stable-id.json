@@ -1,0 +1,202 @@
+{
+  "schema_id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "document_type": "facility-package-index-candidate",
+  "status": "scoped-decisions-approved-production-blocked",
+  "authority_status": "non-authoritative-extension-proposal",
+  "contract_reference": {
+    "version": "1.0.0",
+    "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6",
+    "schema_sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738",
+    "facility_extension_required": true,
+    "v1_axis_mapping_copied": false
+  },
+  "public_identity": {
+    "stable_asset_id": "facility/wall/w1",
+    "content_id": null,
+    "package_revision": null,
+    "stable_instance_id_policy": "topology-derived-persisted-within-layout-namespace-exact-grammar-pending",
+    "key_template": "llm.asset::<stable-asset-id>::<package-revision>::<orientation>::<resolution>",
+    "url_template": "/assets/runtime/<stable-asset-id>/<package-revision>/<file-name>",
+    "resolved": false
+  },
+  "tile_contract": {
+    "tile_pixels_1x": [
+      64,
+      32
+    ],
+    "projection": "orthographic-isometric-2to1",
+    "wall_height_bu": 1.62,
+    "wall_thickness_bu": 0.18,
+    "k2_post_bu": 0.22
+  },
+  "material_authority": {
+    "look": "common-R2-scoped",
+    "approval_sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+    "data_sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+    "final_common_material_authority": "pending"
+  },
+  "selected_contract": {
+    "front_cutaway": "structural-front-wall-only-0.46-BU-functional-and-connection-modules-full-height",
+    "functional_orientation": "same-approved-shape-rigid-four-no-mirror-door-swing-and-handed-variants-unapproved",
+    "segmented_order": [
+      "far-wall",
+      "interior-furniture-and-characters",
+      "front-low-wall"
+    ],
+    "architectural_shadow": "disabled-no-baked-shadow-movable-S2-separate-scope",
+    "package_modularity": "independent-modules-explicit-symmetric-raster-alias",
+    "approval_date": "2026-08-15"
+  },
+  "modules": [
+    {
+      "candidate_local_id": "B",
+      "kind": "floor",
+      "orientation_policy": "one approved bitmap with explicit O090/O180/O270 raster aliases",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_b_o000.metadata.json",
+        "facility-package_c4p2-r01_b_o090.metadata.json",
+        "facility-package_c4p2-r01_b_o180.metadata.json",
+        "facility-package_c4p2-r01_b_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "W1",
+      "kind": "straight-wall",
+      "orientation_policy": "O000/O090 canonical rasters with explicit O180\u2192O000 and O270\u2192O090 aliases",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_w1_o000.metadata.json",
+        "facility-package_c4p2-r01_w1_o090.metadata.json",
+        "facility-package_c4p2-r01_w1_o180.metadata.json",
+        "facility-package_c4p2-r01_w1_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "K2",
+      "kind": "inner-corner",
+      "orientation_policy": "four approved unique orientations",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_k2_o000.metadata.json",
+        "facility-package_c4p2-r01_k2_o090.metadata.json",
+        "facility-package_c4p2-r01_k2_o180.metadata.json",
+        "facility-package_c4p2-r01_k2_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "F1",
+      "kind": "cutaway-policy",
+      "orientation_policy": "four semantic entries; structural front wall only at 0.46 BU; runtime part emission/interleave blocked",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_f1_o000.metadata.json",
+        "facility-package_c4p2-r01_f1_o090.metadata.json",
+        "facility-package_c4p2-r01_f1_o180.metadata.json",
+        "facility-package_c4p2-r01_f1_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "D1",
+      "kind": "door",
+      "orientation_policy": "approved rigid-four, no mirror; door swing/handed variants out of scope",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_d1_o000.metadata.json",
+        "facility-package_c4p2-r01_d1_o090.metadata.json",
+        "facility-package_c4p2-r01_d1_o180.metadata.json",
+        "facility-package_c4p2-r01_d1_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "N1",
+      "kind": "window",
+      "orientation_policy": "approved rigid-four, no mirror, full-height under cutaway policy",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_n1_o000.metadata.json",
+        "facility-package_c4p2-r01_n1_o090.metadata.json",
+        "facility-package_c4p2-r01_n1_o180.metadata.json",
+        "facility-package_c4p2-r01_n1_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "E1",
+      "kind": "external-corner",
+      "orientation_policy": "approved rigid-four, no mirror, full-height under cutaway policy",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_e1_o000.metadata.json",
+        "facility-package_c4p2-r01_e1_o090.metadata.json",
+        "facility-package_c4p2-r01_e1_o180.metadata.json",
+        "facility-package_c4p2-r01_e1_o270.metadata.json"
+      ]
+    },
+    {
+      "candidate_local_id": "CAP1",
+      "kind": "wall-end-cap",
+      "orientation_policy": "approved rigid-four, no mirror, full-height under cutaway policy",
+      "available_orientations": [
+        "o000",
+        "o090",
+        "o180",
+        "o270"
+      ],
+      "blocked_orientations": [],
+      "metadata_files": [
+        "facility-package_c4p2-r01_cap1_o000.metadata.json",
+        "facility-package_c4p2-r01_cap1_o090.metadata.json",
+        "facility-package_c4p2-r01_cap1_o180.metadata.json",
+        "facility-package_c4p2-r01_cap1_o270.metadata.json"
+      ]
+    }
+  ],
+  "junction_scope": {
+    "t_junction": "not-required-for-current-minimum",
+    "cross_junction": "not-required-for-current-minimum",
+    "proof": "A single rectangular complete-office boundary is a degree-2 closed cycle. B fills cells; W1/D1/N1 substitute boundary edges; K2/E1 turn corners; CAP1 terminates an optional open run. No degree-3 or degree-4 branch exists."
+  },
+  "promotion_allowed": false
+}

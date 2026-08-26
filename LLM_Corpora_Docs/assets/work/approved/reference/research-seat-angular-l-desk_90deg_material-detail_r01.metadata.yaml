@@ -1,0 +1,64 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-90deg-material-detail
+category: reference
+status: approved
+revision: r01
+approval_date: 2026-08-13
+approval_scope: 90-degree-projection-correct-material-and-closed-drawer-finish
+approved_from:
+  review_revision: r04
+  review_path: ../../review/reference/research-seat-angular-l-desk_90deg_material-detail_r04.png
+  review_sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397
+rotation_reference:
+  path: ./research-seat-angular-l-desk_90deg_rotation-blockout_r01.png
+  transform: [y, two-minus-x]
+material_reference:
+  path: ./research-seat-angular-l-desk_0deg_material-detail_r01.png
+  sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49
+approved_geometry:
+  orientation: 90
+  logical_footprint: [1, 2]
+  tabletop: [[0.45,1.90],[0.45,0.75],[0.16,0.75],[0.16,0.10],[0.88,0.10],[0.88,1.90]]
+  supports: { S1: [0.67,1.83], S2: [0.83,0.36], S3: [0.19,0.36] }
+  support_axes: { S1: [1,0], S2: [0,-1], S3: [0,-1] }
+  drawer_footprint: [[0.24,0.50],[0.24,0.29],[0.48,0.29],[0.48,0.50]]
+camera:
+  type: orthographic-isometric-2to1
+  column_vector_pixels_at_1x: [32,-16]
+  row_vector_pixels_at_1x: [-32,-16]
+  tile_pixels_at_1x: [64,32]
+  canvas_pixels: [1024,820]
+drawer_finish:
+  visible_faces: [top, side_neg_x, closed_back_neg_y]
+  hidden_faces: [access_front_pos_y, side_pos_x, bottom]
+  access_front_grid_normal: [0,1]
+  visible_closed_back_grid_normal: [0,-1]
+  visible_closed_back: solid-no-seams-no-gap-no-opening
+  visible_ground_silhouette_edges: [[0,1],[1,2]]
+  hidden_face_render_count: 0
+  hidden_only_edge_render_count: 0
+verified_invariants:
+  same_source_true_90_degree_rotation: true
+  mirror_used: false
+  component_counts: { tabletop: 1, T_supports: 3, independent_closed_drawer: 1 }
+  structure_camera_material_movement_from_review_r04: false
+approved_source:
+  path: ./research-seat-angular-l-desk_90deg_material-detail_r01.png
+  sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397
+supporting_review_outputs:
+  projection_validation:
+    path: ../../review/reference/research-seat-angular-l-desk_90deg_drawer-projection-validation_r04.png
+    sha256: A3133D2CE2DC6F370370312E7E8BD9934F63650C61DEE2E601B5450C6ED311A1
+  pair_comparison:
+    path: ../../review/reference/research-seat-angular-l-desk_0deg-90deg_material-comparison_r04.png
+    sha256: 28D9726286443EABEFE4B20AD2CB73BACBD42BAF35436B0FA5B45037CC57A616
+scope_boundary: >-
+  Approval covers the 90-degree projection, same-source structure, material
+  match and closed drawer finish only. It does not approve chair placement,
+  character pose, final runtime scale or origin, shadow metadata or runtime alpha.
+not_approved:
+  - chair-placement-and-form
+  - character
+  - final-runtime-scale-and-origin
+  - shadow-metadata
+  - runtime-alpha

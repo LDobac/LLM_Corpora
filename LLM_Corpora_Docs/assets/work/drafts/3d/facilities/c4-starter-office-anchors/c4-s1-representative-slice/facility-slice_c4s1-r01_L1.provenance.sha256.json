@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "algorithm": "SHA-256",
+  "self_hash_excluded": true,
+  "files": {
+    "authority_c4a_floor_B_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B.scoped-visual-approval.yaml",
+      "sha256": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10",
+      "bytes": 3650
+    },
+    "authority_c4a_floor_builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\build_c4a_floor_candidates.py",
+      "sha256": "D551D69F4B50C11DFF99A2C1A83B07AE2B7F2E1739530E68D088602AA4D54594",
+      "bytes": 25581
+    },
+    "authority_c4a_floor_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\c4a_floor_spec.py",
+      "sha256": "1986E0B575B890FCFA237DE0B6AC175519B55CF10457B8FB2551900D80515625",
+      "bytes": 8738
+    },
+    "authority_c4b_approved_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_candidates.blend",
+      "sha256": "B0A378C1C80009E9909E2B86E2FB742BEBE6B5196FF9021F9880DC840A321D60",
+      "bytes": 170759
+    },
+    "authority_c4b_wall_W1_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-b-straight-wall\\facility-wall_c4b-r01_W1.scoped-visual-approval.yaml",
+      "sha256": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726",
+      "bytes": 4709
+    },
+    "authority_c4c_approved_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_candidates.blend",
+      "sha256": "4F3E17C1FD070EA14358B7CBFA25367DD2D50A658A6E203600A7BEC7564E3B03",
+      "bytes": 222905
+    },
+    "authority_c4c_corner_K2_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\facility-corner_c4c-r01_K2.scoped-visual-approval.yaml",
+      "sha256": "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9",
+      "bytes": 6348
+    },
+    "authority_c4c_corner_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-c-inner-corner\\c4c_corner_spec.py",
+      "sha256": "FEDCB84408380B4C2205A1D197812F8DB2B822A2E803F91E1F6DD8E728BF87A7",
+      "bytes": 13491
+    },
+    "authority_c4s1_scope_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-s1-representative-facility-slice-scope-proposal_2026-08-15.md",
+      "sha256": "91D533F9291C691EC78877F383F6CFA91A76834A6C5DBE67EC6A23BDD6B29348",
+      "bytes": 3176
+    },
+    "authority_common_lookdev_r2_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "bytes": 6568
+    },
+    "authority_common_lookdev_r2_data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "bytes": 2745
+    },
+    "authority_review_font_bold": {
+      "path": "C:\\Windows\\Fonts\\segoeuib.ttf",
+      "sha256": "AEB9E4A6EC5CC59F4D72DF8189032D7DBB28F45161CF1552174818B5465DAC4E",
+      "bytes": 947092
+    },
+    "authority_review_font_regular": {
+      "path": "C:\\Windows\\Fonts\\segoeui.ttf",
+      "sha256": "8134DBCD09E7B123C9A7F229D49CFFBCB01352CC72EA5E1076B65D0DCA9F73CD",
+      "bytes": 959752
+    },
+    "blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.blend",
+      "sha256": "4B99E432B21E5A8D370B8D339EDC0FC6684A34F4B772698CF264E161B5CBC3D3",
+      "bytes": 110979
+    },
+    "build_orchestrator": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\build_c4s1_all.ps1",
+      "sha256": "58E4B178BC8F4B3D8668E01A91D048D0C533C16292D0413F803581C2518F52FF",
+      "bytes": 659
+    },
+    "builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\build_c4s1_slice.py",
+      "sha256": "A8F90AEAB5E85D44EC5082601D2ECA3533A8F28ACC0BF05869785D7729C265BF",
+      "bytes": 27477
+    },
+    "depth_overlay": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1-origin-depth-segments-overlay.png",
+      "sha256": "3895AD46EF6838F7CEB6849F8C582B52A3A1903055A99B9BFBD22A3B3F632CF4",
+      "bytes": 4843
+    },
+    "execution_brief": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-s1-representative-facility-slice-execution-brief_r01.md",
+      "sha256": "DBF9559529F32CB9F33C5E09F42EAD16D210F5F0E0A3C0F0EB8F5AE6DBB66B86",
+      "bytes": 4207
+    },
+    "metadata": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.metadata.json",
+      "sha256": "4FD215B23A85039C19F8976F5D5F4C065324677DF57ECC202170310E9BDE4BE4",
+      "bytes": 29718
+    },
+    "output_base_full": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_base_full-frame-4x.png",
+      "sha256": "71C3973F5908B20933AC100BA2BF6463020EF931D74D613B1F55772BA60A46AA",
+      "bytes": 99585
+    },
+    "output_base_master": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_base_master-4x.png",
+      "sha256": "1E378D3679DEDE7F78B09072AD7E773E9025FCE5B2CF136B7F690F5D4E58AF78",
+      "bytes": 73229
+    },
+    "output_base_one": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_base_1x.png",
+      "sha256": "49E7040AD7F2F373750ECB81C9B4220141DBDA80250D991901BD82FF0C114F53",
+      "bytes": 3401
+    },
+    "output_body_full": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_body_full-frame-4x.png",
+      "sha256": "62C1699BF9DA1A2250D8EE15ABE934A2B903EA9192322C01C61C82FA64031B19",
+      "bytes": 145168
+    },
+    "output_body_master": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_body_master-4x.png",
+      "sha256": "E79603D1883CDF70F500D97DF51853B23F0FD12341891D910FDE7C7DBBC021DF",
+      "bytes": 100588
+    },
+    "output_body_one": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_body_1x.png",
+      "sha256": "AEDADA8059D11F15040412395F29D2A1E8B049C841E6D5EFD0900D81C30D7A66",
+      "bytes": 4604
+    },
+    "output_composite_full": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_composite_full-frame-4x.png",
+      "sha256": "D5068DD7887AD1F1EDC7EC43F896378E7F16DA1FE943EFEA3E064E2D2003179E",
+      "bytes": 232220
+    },
+    "output_composite_master": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_composite_master-4x.png",
+      "sha256": "4C4B8859143615C823EE85A543AF63935F72A67AEB2A542BCBB1E17F597498A6",
+      "bytes": 163690
+    },
+    "output_composite_one": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1_composite_1x.png",
+      "sha256": "38AFEA603CB006D8BFAB0081DD3E44C59CFED8A30E4E4F3CA16B0102639FEB18",
+      "bytes": 6986
+    },
+    "review_builder": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\build_c4s1_review_sheet.py",
+      "sha256": "935A2D1C739C2687E0002CAB6D49542B08A85FDD257BDE2E2DD1A569D18A10D1",
+      "bytes": 4642
+    },
+    "review_sheet": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1-visual-gate.png",
+      "sha256": "6543FD30BBC636AB9F9AF583619A3DB7241D2AB3B78D070B4D8E218E6A43FD31",
+      "bytes": 145059
+    },
+    "scene_manifest": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.scene-manifest.json",
+      "sha256": "7855772F121800FF33678ECDA0B9B3482DC01244C71F33D59A5F261770A905B4",
+      "bytes": 24319
+    },
+    "scene_test": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\test_c4s1_slice_scene.py",
+      "sha256": "374A25F646A3FBF56C8E9EE63319DFDC3E9F83AB9192313E26527B3DD0DDE005",
+      "bytes": 3878
+    },
+    "spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\c4s1_slice_spec.py",
+      "sha256": "9AFB6174D55A614A9A4E704C3947EC6ED632E619BEFAE17F8F5B595F3D3C2BC0",
+      "bytes": 9790
+    },
+    "spec_test": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\test_c4s1_slice_spec.py",
+      "sha256": "3339445699C33347E3281CD609A95E76815F8F57021B5E0ECD56F98ECF74826E",
+      "bytes": 4461
+    },
+    "validation": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\facility-slice_c4s1-r01_L1.validation.json",
+      "sha256": "E571BE42BF63191E6D03D60FE0308980F409727464FEA83189194D974C50E7E8",
+      "bytes": 72346
+    },
+    "validator": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-s1-representative-slice\\validate_c4s1_slice.py",
+      "sha256": "75400E534D8F86D1E37B6B6055F06676FF42BBCB49295871D70566973184C91F",
+      "bytes": 18464
+    }
+  }
+}

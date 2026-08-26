@@ -1,0 +1,1513 @@
+{
+  "source_scene": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\A-office-scene\\starter-office_R1.blend",
+  "records": {
+    "FarY_W1_00": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        0.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          0.0,
+          5.91,
+          0.0
+        ],
+        "max": [
+          1.0,
+          6.09,
+          1.62
+        ]
+      }
+    },
+    "FarY_W1_01": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          1.0,
+          5.91,
+          0.0
+        ],
+        "max": [
+          2.0,
+          6.09,
+          1.62
+        ]
+      }
+    },
+    "FarY_W1_02": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        2.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          2.0,
+          5.91,
+          0.0
+        ],
+        "max": [
+          3.0,
+          6.09,
+          1.62
+        ]
+      }
+    },
+    "FarY_W1_04": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        4.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          4.0,
+          5.91,
+          0.0
+        ],
+        "max": [
+          5.0,
+          6.09,
+          1.62
+        ]
+      }
+    },
+    "FarY_W1_05": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        5.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          5.0,
+          5.91,
+          0.0
+        ],
+        "max": [
+          6.0,
+          6.09,
+          1.62
+        ]
+      }
+    },
+    "FarY_W1_06": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        6.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.0,
+          5.91,
+          0.0
+        ],
+        "max": [
+          7.0,
+          6.09,
+          1.62
+        ]
+      }
+    },
+    "FarX_W1_00": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.91,
+          -0.0,
+          0.0
+        ],
+        "max": [
+          7.09,
+          1.0,
+          1.62
+        ]
+      }
+    },
+    "FarX_W1_01": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        8.0,
+        1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.91,
+          1.0,
+          0.0
+        ],
+        "max": [
+          7.09,
+          2.0,
+          1.62
+        ]
+      }
+    },
+    "FarX_W1_02": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        8.0,
+        2.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.91,
+          2.0,
+          0.0
+        ],
+        "max": [
+          7.09,
+          3.0,
+          1.62
+        ]
+      }
+    },
+    "FarX_W1_03": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        8.0,
+        3.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.91,
+          3.0,
+          0.0
+        ],
+        "max": [
+          7.09,
+          4.0,
+          1.62
+        ]
+      }
+    },
+    "FarX_W1_04": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        8.0,
+        4.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.91,
+          4.0,
+          0.0
+        ],
+        "max": [
+          7.09,
+          5.0,
+          1.62
+        ]
+      }
+    },
+    "FarX_W1_05": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        8.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.91,
+          5.0,
+          0.0
+        ],
+        "max": [
+          7.09,
+          6.0,
+          1.62
+        ]
+      }
+    },
+    "Door_D1_Fixed": {
+      "collection": "C4P2_D1_O000_BODY",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        5.5,
+        0.0,
+        0.81
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          5.5,
+          0.365,
+          0.81
+        ],
+        "max": [
+          6.5,
+          0.59,
+          2.43
+        ]
+      },
+      "nearest_w1": [
+        {
+          "object": "FrontY_W1_Full_06",
+          "xy_bbox_gap": 0.275,
+          "bbox": {
+            "min": [
+              6.0,
+              -0.09,
+              0.0
+            ],
+            "max": [
+              7.0,
+              0.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FrontY_W1_Cut_06",
+          "xy_bbox_gap": 0.275,
+          "bbox": {
+            "min": [
+              6.0,
+              -0.09,
+              0.0
+            ],
+            "max": [
+              7.0,
+              0.09,
+              0.46
+            ]
+          }
+        },
+        {
+          "object": "FarX_W1_00",
+          "xy_bbox_gap": 0.41,
+          "bbox": {
+            "min": [
+              6.91,
+              -0.0,
+              0.0
+            ],
+            "max": [
+              7.09,
+              1.0,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FrontY_W1_Full_04",
+          "xy_bbox_gap": 0.570636,
+          "bbox": {
+            "min": [
+              4.0,
+              -0.09,
+              0.0
+            ],
+            "max": [
+              5.0,
+              0.09,
+              1.62
+            ]
+          }
+        }
+      ],
+      "bottom_to_floor_gap": 0.81
+    },
+    "Window_N1": {
+      "collection": "C4P2_N1_O000_BODY",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        3.5,
+        6.0,
+        0.81
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          3.5,
+          6.365,
+          0.81
+        ],
+        "max": [
+          4.5,
+          6.59,
+          2.43
+        ]
+      },
+      "nearest_w1": [
+        {
+          "object": "FarY_W1_04",
+          "xy_bbox_gap": 0.275,
+          "bbox": {
+            "min": [
+              4.0,
+              5.91,
+              0.0
+            ],
+            "max": [
+              5.0,
+              6.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FarY_W1_02",
+          "xy_bbox_gap": 0.570636,
+          "bbox": {
+            "min": [
+              2.0,
+              5.91,
+              0.0
+            ],
+            "max": [
+              3.0,
+              6.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FarY_W1_05",
+          "xy_bbox_gap": 0.570636,
+          "bbox": {
+            "min": [
+              5.0,
+              5.91,
+              0.0
+            ],
+            "max": [
+              6.0,
+              6.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FarY_W1_01",
+          "xy_bbox_gap": 1.525,
+          "bbox": {
+            "min": [
+              1.0,
+              5.91,
+              0.0
+            ],
+            "max": [
+              2.0,
+              6.09,
+              1.62
+            ]
+          }
+        }
+      ],
+      "bottom_to_floor_gap": 0.81
+    },
+    "ExternalCorner_E1": {
+      "collection": "C4P2_E1_O000_BODY",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        7.0,
+        0.0,
+        0.81
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.89,
+          -0.28,
+          0.81
+        ],
+        "max": [
+          7.78,
+          0.61,
+          2.43
+        ]
+      },
+      "nearest_w1": [
+        {
+          "object": "FarX_W1_00",
+          "xy_bbox_gap": 0.0,
+          "bbox": {
+            "min": [
+              6.91,
+              -0.0,
+              0.0
+            ],
+            "max": [
+              7.09,
+              1.0,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FrontY_W1_Full_06",
+          "xy_bbox_gap": 0.0,
+          "bbox": {
+            "min": [
+              6.0,
+              -0.09,
+              0.0
+            ],
+            "max": [
+              7.0,
+              0.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FrontY_W1_Cut_06",
+          "xy_bbox_gap": 0.0,
+          "bbox": {
+            "min": [
+              6.0,
+              -0.09,
+              0.0
+            ],
+            "max": [
+              7.0,
+              0.09,
+              0.46
+            ]
+          }
+        },
+        {
+          "object": "FarX_W1_01",
+          "xy_bbox_gap": 0.39,
+          "bbox": {
+            "min": [
+              6.91,
+              1.0,
+              0.0
+            ],
+            "max": [
+              7.09,
+              2.0,
+              1.62
+            ]
+          }
+        }
+      ],
+      "bottom_to_floor_gap": 0.81
+    },
+    "EndCap_CAP1": {
+      "collection": "C4P2_CAP1_O000_BODY",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        0.0,
+        6.0,
+        0.81
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          0.0,
+          6.39,
+          0.81
+        ],
+        "max": [
+          1.0,
+          6.61,
+          2.43
+        ]
+      },
+      "nearest_w1": [
+        {
+          "object": "FarY_W1_00",
+          "xy_bbox_gap": 0.3,
+          "bbox": {
+            "min": [
+              0.0,
+              5.91,
+              0.0
+            ],
+            "max": [
+              1.0,
+              6.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FarY_W1_01",
+          "xy_bbox_gap": 0.3,
+          "bbox": {
+            "min": [
+              1.0,
+              5.91,
+              0.0
+            ],
+            "max": [
+              2.0,
+              6.09,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FrontX_W1_Full_05",
+          "xy_bbox_gap": 0.39,
+          "bbox": {
+            "min": [
+              -0.09,
+              5.0,
+              0.0
+            ],
+            "max": [
+              0.09,
+              6.0,
+              1.62
+            ]
+          }
+        },
+        {
+          "object": "FrontX_W1_Cut_05",
+          "xy_bbox_gap": 0.39,
+          "bbox": {
+            "min": [
+              -0.09,
+              5.0,
+              0.0
+            ],
+            "max": [
+              0.09,
+              6.0,
+              0.46
+            ]
+          }
+        }
+      ],
+      "bottom_to_floor_gap": 0.81
+    },
+    "FrontY_W1_Full_00": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          0.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          1.0,
+          0.09,
+          1.62
+        ]
+      }
+    },
+    "FrontY_W1_Full_01": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          1.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          2.0,
+          0.09,
+          1.62
+        ]
+      }
+    },
+    "FrontY_W1_Full_02": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        2.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          2.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          3.0,
+          0.09,
+          1.62
+        ]
+      }
+    },
+    "FrontY_W1_Full_03": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        3.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          3.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          4.0,
+          0.09,
+          1.62
+        ]
+      }
+    },
+    "FrontY_W1_Full_04": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        4.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          4.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          5.0,
+          0.09,
+          1.62
+        ]
+      }
+    },
+    "FrontY_W1_Full_06": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        6.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          6.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          7.0,
+          0.09,
+          1.62
+        ]
+      }
+    },
+    "FrontX_W1_Full_00": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          -0.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          1.0,
+          1.62
+        ]
+      }
+    },
+    "FrontX_W1_Full_01": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          1.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          2.0,
+          1.62
+        ]
+      }
+    },
+    "FrontX_W1_Full_02": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          2.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          3.0,
+          1.62
+        ]
+      }
+    },
+    "FrontX_W1_Full_03": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        3.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          3.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          4.0,
+          1.62
+        ]
+      }
+    },
+    "FrontX_W1_Full_04": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        4.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          4.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          5.0,
+          1.62
+        ]
+      }
+    },
+    "FrontX_W1_Full_05": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          5.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          6.0,
+          1.62
+        ]
+      }
+    },
+    "FrontY_W1_Cut_00": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          0.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          1.0,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    "FrontY_W1_Cut_01": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          1.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          2.0,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    "FrontY_W1_Cut_02": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        2.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          2.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          3.0,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    "FrontY_W1_Cut_03": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        3.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          3.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          4.0,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    "FrontY_W1_Cut_04": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        4.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          4.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          5.0,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    "FrontY_W1_Cut_06": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        6.0,
+        -1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 0.0,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          6.0,
+          -0.09,
+          0.0
+        ],
+        "max": [
+          7.0,
+          0.09,
+          0.46
+        ]
+      }
+    },
+    "FrontX_W1_Cut_00": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          -0.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          1.0,
+          0.46
+        ]
+      }
+    },
+    "FrontX_W1_Cut_01": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          1.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          2.0,
+          0.46
+        ]
+      }
+    },
+    "FrontX_W1_Cut_02": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          2.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          3.0,
+          0.46
+        ]
+      }
+    },
+    "FrontX_W1_Cut_03": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        3.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          3.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          4.0,
+          0.46
+        ]
+      }
+    },
+    "FrontX_W1_Cut_04": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        4.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          4.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          5.0,
+          0.46
+        ]
+      }
+    },
+    "FrontX_W1_Cut_05": {
+      "collection": "C4B_W1_O000_SINGLE_WALL_BODY_COMMON_WORLD_DEPTH",
+      "collection_instance_offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "location": [
+        1.0,
+        5.0,
+        0.0
+      ],
+      "rotation_z_degrees": 90.000003,
+      "scale": [
+        1.0,
+        1.0,
+        0.283951
+      ],
+      "bbox": {
+        "min": [
+          -0.09,
+          5.0,
+          0.0
+        ],
+        "max": [
+          0.09,
+          6.0,
+          0.46
+        ]
+      }
+    }
+  }
+}

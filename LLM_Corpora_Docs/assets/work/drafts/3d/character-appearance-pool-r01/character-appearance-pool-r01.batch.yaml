@@ -1,0 +1,140 @@
+schema: character-appearance-pool-batch-r01
+status: sit-work-production-candidate-review
+batch_id: character-appearance-pool-r01
+created_at: 2026-08-17
+
+scope:
+  kind: reusable-appearance-pool
+  fixed_gameplay_roster: false
+  runtime_registration: false
+  names_are_asset_identity_labels_only: true
+  gender_has_gameplay_effect: false
+  changes_domain_save_or_ui: false
+  changes_furniture_or_chair: false
+
+structure_authority:
+  asset_id: pilot/character-c-3d-structure
+  revision: r04
+  candidate_id: G-connected-human
+  blend_sha256: 89CC81C77C5CFD558011503514C833B45619B87A9841BA38E00573431569047D
+  usage: common-proportions-rig-envelope-and-semantic-anchor-basis-only
+
+identity_anchor:
+  file: character-appearance-pool-r01.identity-anchor.png
+  sha256: 701281A254D7C3910D41500F267D713556C676574A4C381793EDC20B06BB85EA
+  mode: imagegen-stylized-concept
+  production_asset: false
+  grid_order:
+    top: [founder-kang-dohyeon, researcher-seo-yuna, researcher-han-jimin, researcher-oh-minseo, researcher-kim-taeo]
+    bottom: [researcher-park-junho, researcher-lee-doyun, researcher-choi-hyunwoo, researcher-kang-minjae, researcher-lim-sion, researcher-bae-jihun]
+
+shared_production_constraints:
+  - preserve G r04 height, body envelope, limb lengths, joint placement, and connected silhouette
+  - use one common armature/rest-pose contract and the approved semantic anchor names
+  - vary identity through modular hair, facial hair, glasses, clothing, and restrained palette only
+  - keep all characters clearly adult and readable at the 80 px 1x target
+  - derive four directions by rigid root rotation, never independent remodeled direction bodies
+  - emit variant-specific source and appearance hashes during Blender production
+  - do not author, edit, split, or package any chair or workstation geometry in this batch
+
+profiles:
+  - id: founder-kang-dohyeon
+    display_name: 강도현
+    role: founder
+    gender: male
+    appearance:
+      hair: very-shaggy-dark-brown
+      facial_hair: full-bushy-beard-and-moustache
+      eyewear: round-black-glasses
+      top: muted-red-navy-check-flannel-over-charcoal-tshirt
+      bottom: dark-chinos
+      footwear: worn-neutral-sneakers
+      read: warm-sleep-deprived-capable-developer-nerd
+
+  - id: researcher-seo-yuna
+    display_name: 서윤아
+    role: researcher-appearance
+    gender: female
+    appearance: { hair: chin-length-black-bob, eyewear: round-glasses, top: teal-cardigan-over-cream-blouse, bottom: navy-trousers }
+
+  - id: researcher-han-jimin
+    display_name: 한지민
+    role: researcher-appearance
+    gender: female
+    appearance: { hair: long-dark-low-ponytail, eyewear: none, top: rust-turtleneck-with-charcoal-cropped-jacket, bottom: dark-trousers }
+
+  - id: researcher-oh-minseo
+    display_name: 오민서
+    role: researcher-appearance
+    gender: female
+    appearance: { hair: short-soft-dark-waves, eyewear: none, top: lilac-overshirt-over-white-top, bottom: slate-trousers }
+
+  - id: researcher-kim-taeo
+    display_name: 김태오
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: clean-side-part, eyewear: square-glasses, top: muted-blue-oxford-rolled-sleeves, bottom: charcoal-trousers }
+
+  - id: researcher-park-junho
+    display_name: 박준호
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: dense-curly-crop, eyewear: none, top: mustard-sweater-vest-over-pale-shirt, bottom: brown-trousers }
+
+  - id: researcher-lee-doyun
+    display_name: 이도윤
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: close-buzz-cut, eyewear: none, top: olive-field-overshirt-over-black-tshirt, bottom: dark-trousers }
+
+  - id: researcher-choi-hyunwoo
+    display_name: 최현우
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: medium-dark-waves, eyewear: none, top: muted-cobalt-hoodie-under-charcoal-casual-blazer, bottom: black-trousers }
+
+  - id: researcher-kang-minjae
+    display_name: 강민재
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: dark-center-part, eyewear: slim-rectangular-glasses, top: charcoal-turtleneck, bottom: muted-beige-trousers }
+
+  - id: researcher-lim-sion
+    display_name: 임시온
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: short-textured-spiky, eyewear: none, top: moss-green-work-shirt-over-offwhite-tshirt, bottom: navy-trousers }
+
+  - id: researcher-bae-jihun
+    display_name: 배지훈
+    role: researcher-appearance
+    gender: male
+    appearance: { hair: short-shaved-sides, eyewear: none, top: burgundy-cardigan-over-pale-blue-shirt, bottom: charcoal-trousers }
+
+researcher_pool_invariants:
+  total: 10
+  female: 3
+  male: 7
+  unique_profile_ids: true
+  unique_display_names: true
+
+not_approved:
+  - final Blender appearance meshes and materials
+  - idle walk sit-idle or work animation sheets
+  - personal-PC or research-seat concrete attachment profiles
+  - runtime preload selection save UI or gameplay integration
+  - any furniture or chair change
+
+sit_work_production_candidate:
+  user_scope: founder-1-plus-researcher-appearance-pool-10
+  clip: { semantic_name: sit-work, runtime_state: work, frames: 8, fps: 8, repeat: -1 }
+  outputs: actor-only
+  furniture_outputs: forbidden
+  profile_blends: 11
+  runtime_pngs: 176
+  technical_status: pass
+  runtime_accepted: false
+  manifest_sha256: C7FFB94488BBFBB102DF1BE2C646A8512BA902222298B62BB59B8A8E08CEC9BD
+  validation_sha256: 216091A8AF8EAE92F4443C90632E668125ECC60175C97C295FE7A3B0680BBDC7
+  review_sha256: 5725BA68E1C6477DE0C1C49E37314347217BCB23DA091DF2EC81C2F0C53B29A4
+  review_gate: user-sit-work-appearance-review-required

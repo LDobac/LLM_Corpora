@@ -1,0 +1,1536 @@
+{
+  "schema_version": 1,
+  "calibration_id": "preproduction/C4-A-floor-anchor",
+  "status": "pass",
+  "technical_validation_only": true,
+  "visual_approval": "pending-user-decision",
+  "summary": {
+    "passed": 95,
+    "failed": 0,
+    "total": 95
+  },
+  "authority_hashes": {
+    "asset_technical_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\에셋_기술_규격.md",
+      "expected": "B5E6F2AD2B5A674FEA5F640B60173678AC18BBD8BD7BE76B4B1E20EDCDCEB2BB",
+      "actual": "B5E6F2AD2B5A674FEA5F640B60173678AC18BBD8BD7BE76B4B1E20EDCDCEB2BB"
+    },
+    "c4_calibration_batch": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\preproduction-calibration\\calibration-batch.yaml",
+      "expected": "2AD5E178FC73883122657912F896A9A3EF9686DF8AA0E7F1294F47FA51B6973A",
+      "actual": "2AD5E178FC73883122657912F896A9A3EF9686DF8AA0E7F1294F47FA51B6973A"
+    },
+    "common_lookdev_r2_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "actual": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    "common_lookdev_r2_data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "actual": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "runtime_depth_shadow_draft": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c0-runtime-package-contract-decision_draft_2026-08-15.md",
+      "expected": "D14F01AB0CBE5CF2AA79B155E15B96D2649D5C4C330714B463158DEFAA44060E",
+      "actual": "D14F01AB0CBE5CF2AA79B155E15B96D2649D5C4C330714B463158DEFAA44060E"
+    },
+    "runtime_depth_shadow_user_decision": {
+      "path": null,
+      "status": "user-decision-no-file"
+    }
+  },
+  "projection": {
+    "A": {
+      "source_basis_4x": [
+        [
+          128.0,
+          -64.000012
+        ],
+        [
+          -128.0,
+          -63.999963
+        ]
+      ],
+      "projected_vertices_1x": [
+        [
+          36.000046,
+          4.015132
+        ],
+        [
+          68.000046,
+          20.015123
+        ],
+        [
+          36.000046,
+          36.015126
+        ],
+        [
+          4.000046,
+          20.015135
+        ]
+      ]
+    },
+    "B": {
+      "source_basis_4x": [
+        [
+          128.0,
+          -64.000012
+        ],
+        [
+          -128.0,
+          -63.999963
+        ]
+      ],
+      "projected_vertices_1x": [
+        [
+          36.000046,
+          4.015132
+        ],
+        [
+          68.000046,
+          20.015123
+        ],
+        [
+          36.000046,
+          36.015126
+        ],
+        [
+          4.000046,
+          20.015135
+        ]
+      ]
+    }
+  },
+  "alpha": {
+    "A": {
+      "single_1x": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1152,
+        "opaque_pixel_count": 1024,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 36
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 35
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      },
+      "repeat_2x2_1x": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4352,
+        "opaque_pixel_count": 4096,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 68
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 67
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      },
+      "single_master_4x": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 15,
+          "y_max_bottom": 144
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 16,
+          "y_max_bottom": 143
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    "B": {
+      "single_1x": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1153,
+        "opaque_pixel_count": 1022,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 35
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 34
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      },
+      "repeat_2x2_1x": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4353,
+        "opaque_pixel_count": 4094,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 67
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 66
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      },
+      "single_master_4x": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 13,
+          "y_max_bottom": 142
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 14,
+          "y_max_bottom": 141
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    }
+  },
+  "repeat_seam": {
+    "A": {
+      "sample_count": 78,
+      "minimum_alpha": 1.0,
+      "alpha_holes": 0,
+      "center_luma_linear": 0.907189608,
+      "panel_luma_linear": 0.905882418,
+      "panel_minus_seam_luma": -0.001307189
+    },
+    "B": {
+      "sample_count": 78,
+      "minimum_alpha": 1.0,
+      "alpha_holes": 0,
+      "center_luma_linear": 0.85359484,
+      "panel_luma_linear": 0.905882418,
+      "panel_minus_seam_luma": 0.052287579
+    }
+  },
+  "checks": [
+    {
+      "name": "saved-blend-path",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_candidates.blend"
+    },
+    {
+      "name": "authority-asset_technical_spec-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\에셋_기술_규격.md"
+    },
+    {
+      "name": "authority-asset_technical_spec-hash",
+      "passed": true,
+      "details": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\에셋_기술_규격.md",
+        "expected": "B5E6F2AD2B5A674FEA5F640B60173678AC18BBD8BD7BE76B4B1E20EDCDCEB2BB",
+        "actual": "B5E6F2AD2B5A674FEA5F640B60173678AC18BBD8BD7BE76B4B1E20EDCDCEB2BB"
+      }
+    },
+    {
+      "name": "authority-c4_calibration_batch-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\preproduction-calibration\\calibration-batch.yaml"
+    },
+    {
+      "name": "authority-c4_calibration_batch-hash",
+      "passed": true,
+      "details": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\preproduction-calibration\\calibration-batch.yaml",
+        "expected": "2AD5E178FC73883122657912F896A9A3EF9686DF8AA0E7F1294F47FA51B6973A",
+        "actual": "2AD5E178FC73883122657912F896A9A3EF9686DF8AA0E7F1294F47FA51B6973A"
+      }
+    },
+    {
+      "name": "authority-common_lookdev_r2_approval-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml"
+    },
+    {
+      "name": "authority-common_lookdev_r2_approval-hash",
+      "passed": true,
+      "details": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+        "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+        "actual": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+      }
+    },
+    {
+      "name": "authority-common_lookdev_r2_data-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py"
+    },
+    {
+      "name": "authority-common_lookdev_r2_data-hash",
+      "passed": true,
+      "details": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+        "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+        "actual": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+      }
+    },
+    {
+      "name": "authority-runtime_depth_shadow_draft-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c0-runtime-package-contract-decision_draft_2026-08-15.md"
+    },
+    {
+      "name": "authority-runtime_depth_shadow_draft-hash",
+      "passed": true,
+      "details": {
+        "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c0-runtime-package-contract-decision_draft_2026-08-15.md",
+        "expected": "D14F01AB0CBE5CF2AA79B155E15B96D2649D5C4C330714B463158DEFAA44060E",
+        "actual": "D14F01AB0CBE5CF2AA79B155E15B96D2649D5C4C330714B463158DEFAA44060E"
+      }
+    },
+    {
+      "name": "output-blend-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_candidates.blend"
+    },
+    {
+      "name": "output-scene_manifest-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.scene-manifest.json"
+    },
+    {
+      "name": "output-metadata-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.metadata.json"
+    },
+    {
+      "name": "output-review_sheet-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_A-B-visual-gate.png"
+    },
+    {
+      "name": "output-review_overlay_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_A-origin-depth-seam-overlay.png"
+    },
+    {
+      "name": "output-review_overlay_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B-origin-depth-seam-overlay.png"
+    },
+    {
+      "name": "output-execution_brief-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-a-floor-anchor-execution-brief_r01.md"
+    },
+    {
+      "name": "output-handoff-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\C4_FACILITY_ANCHOR_HANDOFF_2026-08-15.md"
+    },
+    {
+      "name": "output-full_single_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_full-frame-4x.png"
+    },
+    {
+      "name": "output-master_single_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_master-4x.png"
+    },
+    {
+      "name": "output-one_single_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_1x.png"
+    },
+    {
+      "name": "output-full_repeat_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_full-frame-4x.png"
+    },
+    {
+      "name": "output-master_repeat_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_master-4x.png"
+    },
+    {
+      "name": "output-one_repeat_A-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_1x.png"
+    },
+    {
+      "name": "output-full_single_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_full-frame-4x.png"
+    },
+    {
+      "name": "output-master_single_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_master-4x.png"
+    },
+    {
+      "name": "output-one_single_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_1x.png"
+    },
+    {
+      "name": "output-full_repeat_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_full-frame-4x.png"
+    },
+    {
+      "name": "output-master_repeat_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_master-4x.png"
+    },
+    {
+      "name": "output-one_repeat_B-exists",
+      "passed": true,
+      "details": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_1x.png"
+    },
+    {
+      "name": "A-single-scene",
+      "passed": true,
+      "details": "C4A_A_SINGLE"
+    },
+    {
+      "name": "A-repeat-scene",
+      "passed": true,
+      "details": "C4A_A_REPEAT_2X2"
+    },
+    {
+      "name": "A-single-ortho",
+      "passed": true,
+      "details": "ORTHO"
+    },
+    {
+      "name": "A-single-ortho-scale",
+      "passed": true,
+      "details": 5.656854152679443
+    },
+    {
+      "name": "A-single-base-pass",
+      "passed": true,
+      "details": true
+    },
+    {
+      "name": "A-single-not-common-sort",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "A-single-no-engine-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "A-single-no-baked-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "A-repeat-ortho",
+      "passed": true,
+      "details": "ORTHO"
+    },
+    {
+      "name": "A-repeat-ortho-scale",
+      "passed": true,
+      "details": 5.656854152679443
+    },
+    {
+      "name": "A-repeat-base-pass",
+      "passed": true,
+      "details": true
+    },
+    {
+      "name": "A-repeat-not-common-sort",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "A-repeat-no-engine-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "A-repeat-no-baked-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "A-basis-x",
+      "passed": true,
+      "details": [
+        128.0,
+        -64.00001227855682
+      ]
+    },
+    {
+      "name": "A-basis-y",
+      "passed": true,
+      "details": [
+        -128.0,
+        -63.99996340274811
+      ]
+    },
+    {
+      "name": "A-tile-vertices",
+      "passed": true,
+      "details": {
+        "source_basis_4x": [
+          [
+            128.0,
+            -64.000012
+          ],
+          [
+            -128.0,
+            -63.999963
+          ]
+        ],
+        "projected_vertices_1x": [
+          [
+            36.000046,
+            4.015132
+          ],
+          [
+            68.000046,
+            20.015123
+          ],
+          [
+            36.000046,
+            36.015126
+          ],
+          [
+            4.000046,
+            20.015135
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A-single_1x-transparent-corners",
+      "passed": true,
+      "details": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1152,
+        "opaque_pixel_count": 1024,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 36
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 35
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-single_1x-zero-alpha-rgb",
+      "passed": true,
+      "details": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1152,
+        "opaque_pixel_count": 1024,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 36
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 35
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-single_1x-not-clipped",
+      "passed": true,
+      "details": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1152,
+        "opaque_pixel_count": 1024,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 36
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 35
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-repeat_2x2_1x-transparent-corners",
+      "passed": true,
+      "details": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4352,
+        "opaque_pixel_count": 4096,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 68
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 67
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-repeat_2x2_1x-zero-alpha-rgb",
+      "passed": true,
+      "details": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4352,
+        "opaque_pixel_count": 4096,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 68
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 67
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-repeat_2x2_1x-not-clipped",
+      "passed": true,
+      "details": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4352,
+        "opaque_pixel_count": 4096,
+        "visible_bounds": {
+          "x_min": 4,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 68
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 67
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-single_master_4x-transparent-corners",
+      "passed": true,
+      "details": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 15,
+          "y_max_bottom": 144
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 16,
+          "y_max_bottom": 143
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-single_master_4x-zero-alpha-rgb",
+      "passed": true,
+      "details": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 15,
+          "y_max_bottom": 144
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 16,
+          "y_max_bottom": 143
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-single_master_4x-not-clipped",
+      "passed": true,
+      "details": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 15,
+          "y_max_bottom": 144
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 16,
+          "y_max_bottom": 143
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "A-repeat-seam-alpha-holes",
+      "passed": true,
+      "details": {
+        "sample_count": 78,
+        "minimum_alpha": 1.0,
+        "alpha_holes": 0,
+        "center_luma_linear": 0.907189608,
+        "panel_luma_linear": 0.905882418,
+        "panel_minus_seam_luma": -0.001307189
+      }
+    },
+    {
+      "name": "B-single-scene",
+      "passed": true,
+      "details": "C4A_B_SINGLE"
+    },
+    {
+      "name": "B-repeat-scene",
+      "passed": true,
+      "details": "C4A_B_REPEAT_2X2"
+    },
+    {
+      "name": "B-single-ortho",
+      "passed": true,
+      "details": "ORTHO"
+    },
+    {
+      "name": "B-single-ortho-scale",
+      "passed": true,
+      "details": 5.656854152679443
+    },
+    {
+      "name": "B-single-base-pass",
+      "passed": true,
+      "details": true
+    },
+    {
+      "name": "B-single-not-common-sort",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "B-single-no-engine-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "B-single-no-baked-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "B-repeat-ortho",
+      "passed": true,
+      "details": "ORTHO"
+    },
+    {
+      "name": "B-repeat-ortho-scale",
+      "passed": true,
+      "details": 5.656854152679443
+    },
+    {
+      "name": "B-repeat-base-pass",
+      "passed": true,
+      "details": true
+    },
+    {
+      "name": "B-repeat-not-common-sort",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "B-repeat-no-engine-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "B-repeat-no-baked-shadow",
+      "passed": true,
+      "details": false
+    },
+    {
+      "name": "B-basis-x",
+      "passed": true,
+      "details": [
+        128.0,
+        -64.00001227855682
+      ]
+    },
+    {
+      "name": "B-basis-y",
+      "passed": true,
+      "details": [
+        -128.0,
+        -63.99996340274811
+      ]
+    },
+    {
+      "name": "B-tile-vertices",
+      "passed": true,
+      "details": {
+        "source_basis_4x": [
+          [
+            128.0,
+            -64.000012
+          ],
+          [
+            -128.0,
+            -63.999963
+          ]
+        ],
+        "projected_vertices_1x": [
+          [
+            36.000046,
+            4.015132
+          ],
+          [
+            68.000046,
+            20.015123
+          ],
+          [
+            36.000046,
+            36.015126
+          ],
+          [
+            4.000046,
+            20.015135
+          ]
+        ]
+      }
+    },
+    {
+      "name": "B-single_1x-transparent-corners",
+      "passed": true,
+      "details": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1153,
+        "opaque_pixel_count": 1022,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 35
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 34
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-single_1x-zero-alpha-rgb",
+      "passed": true,
+      "details": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1153,
+        "opaque_pixel_count": 1022,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 35
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 34
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-single_1x-not-clipped",
+      "passed": true,
+      "details": {
+        "size": [
+          72,
+          40
+        ],
+        "visible_pixel_count": 1153,
+        "opaque_pixel_count": 1022,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 67,
+          "y_min_bottom": 3,
+          "y_max_bottom": 35
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 66,
+          "y_min_bottom": 4,
+          "y_max_bottom": 34
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-repeat_2x2_1x-transparent-corners",
+      "passed": true,
+      "details": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4353,
+        "opaque_pixel_count": 4094,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 67
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 66
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-repeat_2x2_1x-zero-alpha-rgb",
+      "passed": true,
+      "details": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4353,
+        "opaque_pixel_count": 4094,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 67
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 66
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-repeat_2x2_1x-not-clipped",
+      "passed": true,
+      "details": {
+        "size": [
+          136,
+          72
+        ],
+        "visible_pixel_count": 4353,
+        "opaque_pixel_count": 4094,
+        "visible_bounds": {
+          "x_min": 3,
+          "x_max": 131,
+          "y_min_bottom": 3,
+          "y_max_bottom": 67
+        },
+        "opaque_bounds": {
+          "x_min": 5,
+          "x_max": 130,
+          "y_min_bottom": 4,
+          "y_max_bottom": 66
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-single_master_4x-transparent-corners",
+      "passed": true,
+      "details": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 13,
+          "y_max_bottom": 142
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 14,
+          "y_max_bottom": 141
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-single_master_4x-zero-alpha-rgb",
+      "passed": true,
+      "details": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 13,
+          "y_max_bottom": 142
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 14,
+          "y_max_bottom": 141
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-single_master_4x-not-clipped",
+      "passed": true,
+      "details": {
+        "size": [
+          288,
+          160
+        ],
+        "visible_pixel_count": 17156,
+        "opaque_pixel_count": 16384,
+        "visible_bounds": {
+          "x_min": 15,
+          "x_max": 272,
+          "y_min_bottom": 13,
+          "y_max_bottom": 142
+        },
+        "opaque_bounds": {
+          "x_min": 17,
+          "x_max": 270,
+          "y_min_bottom": 14,
+          "y_max_bottom": 141
+        },
+        "transparent_corners": true,
+        "corner_alpha": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "zero_alpha_rgb_max": 0.0,
+        "not_clipped": true
+      }
+    },
+    {
+      "name": "B-repeat-seam-alpha-holes",
+      "passed": true,
+      "details": {
+        "sample_count": 78,
+        "minimum_alpha": 1.0,
+        "alpha_holes": 0,
+        "center_luma_linear": 0.85359484,
+        "panel_luma_linear": 0.905882418,
+        "panel_minus_seam_luma": 0.052287579
+      }
+    },
+    {
+      "name": "candidate-single-camera-matrix-invariant",
+      "passed": true,
+      "details": "A/B single"
+    },
+    {
+      "name": "candidate-repeat-camera-matrix-invariant",
+      "passed": true,
+      "details": "A/B repeat"
+    },
+    {
+      "name": "A-has-no-authored-seam-contrast",
+      "passed": true,
+      "details": {
+        "sample_count": 78,
+        "minimum_alpha": 1.0,
+        "alpha_holes": 0,
+        "center_luma_linear": 0.907189608,
+        "panel_luma_linear": 0.905882418,
+        "panel_minus_seam_luma": -0.001307189
+      }
+    },
+    {
+      "name": "B-has-authored-seam-contrast",
+      "passed": true,
+      "details": {
+        "sample_count": 78,
+        "minimum_alpha": 1.0,
+        "alpha_holes": 0,
+        "center_luma_linear": 0.85359484,
+        "panel_luma_linear": 0.905882418,
+        "panel_minus_seam_luma": 0.052287579
+      }
+    },
+    {
+      "name": "floor-shadow-disabled",
+      "passed": true,
+      "details": {
+        "body_pass": "base-surface-separate",
+        "participates_in_common_occludable_world_depth": false,
+        "engine_shadow": "separate-pass-not-baked",
+        "shadow_enabled_for_floor_anchor": false,
+        "body_png_contains_shadow": false,
+        "S2_shadow_kernel_for_future_occludable_modules": {
+          "shape": "8-ring-ellipse",
+          "ring_count": 8,
+          "blend_mode": "normal-source-over",
+          "color_srgb": "#0B1722",
+          "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+        },
+        "overlay_and_ui": "separate-pass",
+        "runtime_implementation_in_scope": false
+      }
+    },
+    {
+      "name": "shared-world-depth-recorded-for-future-modules",
+      "passed": true,
+      "details": {
+        "pixel_coordinate_space": "body-canvas-top-left-logical-1x",
+        "pixel_depth_anchor_1x": [
+          36.0,
+          36.0
+        ],
+        "pixel_depth_anchor_world_local": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pixel_depth_anchor_role": "diagnostic-near-vertex-only",
+        "near_occlusion_baseline_segments_1x": [
+          [
+            [
+              4.0,
+              20.0
+            ],
+            [
+              36.0,
+              36.0
+            ]
+          ],
+          [
+            [
+              36.0,
+              36.0
+            ],
+            [
+              68.0,
+              20.0
+            ]
+          ]
+        ],
+        "floor_occlusion_segments": "diagnostic-only-base-surface-does-not-occlude-bodies",
+        "occludable_sort_scope": "shared-world-depth",
+        "world_depth_formula": "P + (A - O)",
+        "tie_break": [
+          "worldDepthAnchorY",
+          "worldDepthAnchorX",
+          "stableInstanceId"
+        ],
+        "tie_break_order": "ascending-ascending-UTF8-lexical-ascending",
+        "class_band_policy": "prohibited-for-facility-furniture-equipment-character-body-order",
+        "single_anchor_failure_action": "prove-segmented-parts-or-multiple-anchors-in-assembly-review",
+        "front_wall_policy": "future-user-gate-after-c4-evidence"
+      }
+    },
+    {
+      "name": "stable-tie-break-recorded",
+      "passed": true,
+      "details": [
+        "worldDepthAnchorY",
+        "worldDepthAnchorX",
+        "stableInstanceId"
+      ]
+    },
+    {
+      "name": "S2-eight-ring-boundary-recorded",
+      "passed": true,
+      "details": {
+        "body_pass": "base-surface-separate",
+        "participates_in_common_occludable_world_depth": false,
+        "engine_shadow": "separate-pass-not-baked",
+        "shadow_enabled_for_floor_anchor": false,
+        "body_png_contains_shadow": false,
+        "S2_shadow_kernel_for_future_occludable_modules": {
+          "shape": "8-ring-ellipse",
+          "ring_count": 8,
+          "blend_mode": "normal-source-over",
+          "color_srgb": "#0B1722",
+          "formula": "p=1-(1-alpha)^(1/8); draw outer-to-inner"
+        },
+        "overlay_and_ui": "separate-pass",
+        "runtime_implementation_in_scope": false
+      }
+    },
+    {
+      "name": "no-approved-output-path",
+      "passed": true,
+      "details": [
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_candidates.blend",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.scene-manifest.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.metadata.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.validation.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.provenance.sha256.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_A-B-visual-gate.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_A-origin-depth-seam-overlay.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B-origin-depth-seam-overlay.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-a-floor-anchor-execution-brief_r01.md",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\C4_FACILITY_ANCHOR_HANDOFF_2026-08-15.md",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_1x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_1x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_1x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_1x.png"
+      ]
+    },
+    {
+      "name": "no-runtime-output-path",
+      "passed": true,
+      "details": [
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_candidates.blend",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.scene-manifest.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.metadata.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.validation.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01.provenance.sha256.json",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_A-B-visual-gate.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_A-origin-depth-seam-overlay.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_B-origin-depth-seam-overlay.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\prompts\\facilities\\c4-starter-office-anchors\\c4-a-floor-anchor-execution-brief_r01.md",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\C4_FACILITY_ANCHOR_HANDOFF_2026-08-15.md",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_single_1x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_a_repeat-2x2_1x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_1x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_full-frame-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_master-4x.png",
+        "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_repeat-2x2_1x.png"
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "known_boundaries": [
+    "neutral-greybox-only",
+    "common-lookdev-R2-is-validation-input-not-production-material-authority",
+    "runtime-package-and-registration-not-approved",
+    "front-wall-cutaway-policy-future-user-gate",
+    "C4-B-C-single-anchor-sufficiency-not-yet-tested"
+  ]
+}

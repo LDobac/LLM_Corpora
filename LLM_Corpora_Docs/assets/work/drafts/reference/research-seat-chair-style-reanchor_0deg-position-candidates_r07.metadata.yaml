@@ -1,0 +1,75 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-position-candidates
+category: reference
+status: review
+revision: r07
+operation: deterministic-user-side-center-only-collision-clearance-candidates
+imagegen_used: false
+approved_input:
+  r06_mask_and_collision_diagnostic: { status: user-approved-as-valid, metadata: ./research-seat-chair-style-reanchor_0deg-backrest-collision-diagnostic_r06.metadata.yaml }
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315 }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  chair_size_4x: [204, 240]
+  direction: { back: screen-right, seat_front: screen-upper-left, facing: [0, 1] }
+  semantic_partition: r06
+  shadow: none
+movement_rule:
+  axis: grid-y-only
+  direction: negative-y-user-open-side
+  components_move_as_single_rigid-raster: true
+  scale_or_rotation_changed: false
+candidates:
+  A:
+    label: max-move-inside-footprint
+    center: [1.02, 0.50]
+    delta_from_r06: [0.00, -0.01]
+    backrest_proxy_status: collision-risk
+    backrest_overlap_area_grid_squared: 0.0045
+    backrest_minimum_gap_grid: 0.0000
+    caster_bounds: [0.5151, 0.0006, 1.3243, 0.7865]
+    footprint_margin: 0.0006
+    obstacle_clearance: { S1: 0.3786, S2: 0.2453, S3: 0.1839, drawer: 0.1898 }
+    screen_shift_4x: [1, 1]
+    backrest_tabletop_screen_overlap_pixels: 1881
+    disposition: rejected-backrest-proxy-collision-risk
+  B:
+    label: minimum-backrest-tangent
+    center: [1.02, 0.33]
+    delta_from_r06: [0.00, -0.18]
+    backrest_proxy_status: tangent
+    backrest_overlap_area_grid_squared: 0.0000
+    backrest_minimum_gap_grid: 0.0000
+    caster_bounds: [0.5151, -0.1694, 1.3243, 0.6165]
+    footprint_margin: -0.1694
+    obstacle_clearance: { S1: 0.4946, S2: 0.3837, S3: 0.2281, drawer: 0.1757 }
+    screen_shift_4x: [23, 12]
+    backrest_tabletop_screen_overlap_pixels: 1075
+    disposition: rejected-footprint-outside-2x1
+  C:
+    label: backrest-0.03-clearance
+    center: [1.02, 0.30]
+    delta_from_r06: [0.00, -0.21]
+    backrest_proxy_status: clear
+    backrest_overlap_area_grid_squared: 0.0000
+    backrest_minimum_gap_grid: 0.0300
+    caster_bounds: [0.5151, -0.1994, 1.3243, 0.5865]
+    footprint_margin: -0.1994
+    obstacle_clearance: { S1: 0.5182, S2: 0.4106, S3: 0.2471, drawer: 0.1757 }
+    screen_shift_4x: [27, 13]
+    backrest_tabletop_screen_overlap_pixels: 874
+    disposition: rejected-footprint-outside-2x1
+proxy_boundary:
+  exact_hidden_3d_available: false
+  backrest_proxy_method: r06-conservative-axis-aligned-grid-proxy
+  caster_contacts: measured-visible-four-plus-structural-estimated-fifth
+  candidate_A_role: maximum-user-side-move-with-nonnegative-footprint-margin-but-backrest-collision-risk-remains
+  candidate_B_role: mathematical-minimum-backrest-tangent-but-strict-footprint-fails
+  candidate_C_role: positive-backrest-proxy-clearance-but-strict-footprint-fails
+  feasible_center_with_both_backrest-clearance-and-strict-footprint: false
+outputs:
+  planar_candidates: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-position-candidates-planar_r07.png, sha256: 8F38A1BAD68E49901D081AB51E3154B111E173CA75C3511C3D569761BA5B1EB6 }
+  visual_candidates: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-position-candidates-visual_r07.png, sha256: 016787B236A2C19C9ABB7E5C586EABED89EE9556FCC2D2196AF2F04B74CB1E77 }
+  metric_table: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-position-candidates-metrics_r07.png, sha256: 75A3C24A5FAFDCA929192E2D768B806C19E8D5FD461FAC415479CC16C7B99E78 }
+decision_boundary: user-position-candidate-selection-required-before-final-depth-composite
+not_approved: [scale-204x240, any-candidate-center, final-depth, shadow, canonical-chair-replacement, 90-degree, character, seated-contact, work, final-origin, runtime-alpha]

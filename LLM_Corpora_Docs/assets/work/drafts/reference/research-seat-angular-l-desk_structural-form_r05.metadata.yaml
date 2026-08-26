@@ -1,0 +1,73 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+category: reference
+status: draft
+revision: r05
+purpose: one-direction structural furniture-form prototype; geometry and construction approval pass only
+derived_from:
+  source_revisions: none
+  excluded_from_reference:
+    - research-seat-angular-l-desk_r03
+    - research-seat-angular-l-desk_structure_r04
+  operation: one-direction-single-candidate-structural-form-generation
+generation_method: Codex-built-in-ImageGen
+generation_model: unspecified-built-in
+generation_count: 1
+reference_images:
+  - path: ./research-seat-structure-reference_user-r01.png
+    sha256: 8125D5FE85E5591EAEF1BF54E428A6D5BAE59E2CB2CFA3477BB15E7397C561E1
+    role: the-only-visual-reference-for-realistic-T-support-construction
+source_image_path: ./research-seat-angular-l-desk_structural-form_r05.png
+source_image_sha256: FB94662970A83C1B299E3C9E32707D862432DA01389728AF406372C36D386874
+visual_scope:
+  object_count: 1
+  viewing_angles: 1
+  camera: fixed-three-quarter-orthographic-style-product-view
+  background: neutral-light-gray-studio
+  output_type: structural-prototype-not-runtime-asset
+required_structure:
+  desktop:
+    count: 1
+    description: continuous-matte-white-L-desktop-with-two-straight-wings-and-one-clear-90-degree-inside-corner
+  T_supports:
+    count: 3
+    finish: black-powder-coated-steel
+    required_locations: [left-wing-outer-end, inside-L-corner-junction, right-wing-outer-end]
+    required_parts_each: [vertical-column, upper-mounting-bracket, horizontal-floor-foot]
+  drawer:
+    count: 1
+    description: independent-matte-white-floor-standing-drawer-cabinet-beneath-right-wing
+    must_not: [touch-desktop, support-desktop, fuse-with-side-panel]
+inspection:
+  performed_after_generation: true
+  success_criteria:
+    - { criterion: exactly-three-distinct-T-supports-visible, result: pass }
+    - { criterion: supports-at-left-end-inside-corner-and-right-end, result: pass }
+    - { criterion: floor-feet-have-deliberate-consistent-nearby-edge-alignment, result: pass }
+    - { criterion: drawer-is-visibly-independent-with-air-gap-and-no-desk-support, result: pass }
+    - { criterion: desktop-supports-drawer-have-plausible-contact-and-thickness, result: pass }
+    - { criterion: only-one-structural-desk-object-group-in-image, result: pass }
+  exclusions_check:
+    result: pass
+    absent: [second-view, rotation-comparison, character, chair, monitor, keyboard, cables, accessories, tile-grid, overlay, text, labels, dimensions, arrows, UI, extra-props]
+status_boundary:
+  does_not_approve: [furniture-form-anchor, material-anchor, final-origin, ground-contact, seated-pose, runtime-asset]
+  next_gate: user-structural-form-approval-before-any-further-form-or-material-work
+known_limitations:
+  - This is a studio structural prototype with a background and product-render lighting; it is not a transparent runtime asset and must not be promoted to runtime.
+  - Tile footprint, 0-degree/90-degree mapping, character contact, final origin, and shadow metadata remain intentionally unvalidated in this one-view structural pass.
+  - No additional image generation was performed after this inspection.
+full_generation_prompt: |-
+  Use case: stylized-concept
+  Asset type: structural furniture-form prototype, not a final game asset.
+  Input image: Image 1 is ONLY a structural reference for believable individual black powder-coated steel T-supports: each has a vertical column, an upper mounting bracket, and a horizontal floor foot aligned along the nearby desktop edge. Do not copy its desk, monitor, background, or any other object.
+
+  Create exactly ONE isolated compact contemporary L-shaped computer desk as ONE object group, from exactly ONE fixed readable three-quarter orthographic-style product-design view. Camera must expose all three support structures and the drawer unit simultaneously. Entire desk and every floor contact visible with generous empty margin. Neutral light-gray studio background; soft neutral light; no dramatic perspective.
+
+  Required geometry: exactly one continuous matte-white L-shaped desktop, made from two straight rectangular wings joined at one unmistakable 90-degree inside corner. Very small practical edge radius only. Plausible consistent desktop thickness. Exactly THREE separate black powder-coated steel T-shaped supports, all visibly distinct and never merged: support 1 directly under the outer end of the left wing; support 2 directly under the structural junction at the inside L-corner; support 3 directly under the outer end of the right wing. Each T-support visibly reaches the floor independently, contacts the desktop underside with its mounting bracket, and has its own horizontal floor foot. Each foot follows the direction of its nearby desk edge, like the provided reference, and never projects awkwardly through the desktop silhouette. No cantilevers, floating parts, intersections, clustered central frame, side panels, or additional legs.
+
+  Add exactly ONE compact matte-white floor-standing drawer cabinet below the right wing. It is independent: it does NOT touch or support the desktop, is NOT fused with a side panel, and has a clearly visible air gap above it and clear separation on both sides. Show two or three simple drawer fronts with subtle gaps and no handles.
+
+  Design language: cold, clean, precise contemporary computer-office furniture; matte white laminate or precise molded plastic desktop and drawer, black powder-coated steel supports; premium stylized miniature-model finish with only slightly softened edges; mechanically plausible. Only functional mounting plates, restrained joints, consistent thickness. No random panel lines, LEDs, vents, fantasy mechanisms, ornamental sci-fi elements.
+
+  Strictly exclude: any second angle or comparison, 0/90 views, characters, chair, monitor, keyboard, cables, accessories, tile grid, footprint, text, labels, measurements, arrows, UI, presentation board, logos, watermarks, extra furniture or props. Do not combine drawer with desktop. Do not replace the three T-supports with a pedestal, clustered frame, four conventional legs, side panels, or drawer support.

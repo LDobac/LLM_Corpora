@@ -1,0 +1,51 @@
+schema_version: 1
+asset_id: reference/research-seat-ergonomic-chair-placement
+category: reference
+status: review
+revision: r03
+operation: imagegen-isolated-chair-pair-chroma-key-alpha-and-deterministic-front-composite
+generation_model: Codex-built-in-imagegen-model-not-exposed
+imagegen_calls: 2
+references:
+  user_form_reference: { path: ./research-seat-chair-form-reference_user-r01.png, sha256: 5ACB36EC626F1DA967CE680B56F3026C5B3A419E106234BAD2112007E0B3F8DB }
+  approved_desk_0: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  approved_desk_90: { path: ../../approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png, sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397 }
+chair_form:
+  fixed_components: { padded_seat: 1, framed_mesh_back: 1, separate_headrest: 1, adjustable_armrests: 2, center_column: 1, caster_spokes: 5, casters: 5 }
+  material_direction: matte-black-fabric-charcoal-frame-gray-mesh-black-base
+  zero_degree_raw: { path: ./research-seat-ergonomic-chair_0deg_r01_raw.png, sha256: C9515C3ACF34A28FF773E8047CFDB31E801F9BF1D98297A05D263BB5FF6C872F }
+  zero_degree_alpha: { path: ./research-seat-ergonomic-chair_0deg_r01_alpha.png, sha256: CFA2E9731BFCC466D7C76A94BB376D940FCD7860EB93E8F86856C1480E614265 }
+  ninety_degree_raw: { path: ./research-seat-ergonomic-chair_90deg_r01_raw.png, sha256: 638976BB92693017EFFF4C9C767F4FB10A0E7E8CDF542BF4575B0722B1B30D98 }
+  ninety_degree_alpha: { path: ./research-seat-ergonomic-chair_90deg_r01_alpha.png, sha256: 636536E4AEDFF23175118AF2FF75EB663E477F0ADFB8A375181D08F2B01E0366 }
+  alpha_method: remove_chroma_key-auto-border-soft-matte-despill
+placement:
+  zero_degree: { center: [0.95,0.25], facing: [0,1], footprint: [2,1] }
+  ninety_degree: { center: [0.25,1.05], facing: [1,0], footprint: [1,2] }
+  transform: [y,two-minus-x]
+  caster_envelope_radius: 0.22
+  turn_review_radius: 0.25
+  normalized_visual_height_pixels_at_4x: 270
+  tabletop_front_edge_y_0deg: 0.45
+  caster_envelope_tuck_under_tabletop: 0.02
+clearance_grid_units:
+  caster: { S1: 0.579, S2: 0.556, S3: 0.331, drawer: 0.330 }
+  turn: { S1: 0.549, S2: 0.526, S3: 0.301, drawer: 0.300 }
+verification:
+  approved_desk_hashes_unchanged: pass
+  chair_in_user-side-front-space: pass
+  chair_faces_toward_desk: pass
+  envelopes_inside_logical_footprints: pass
+  support_or_drawer_ground_collision: absent
+  component_identity_between_directions: visual-pass-for-review
+  exact_mathematical_3d-rotation-proof: unavailable-imagegen-limitation
+known_limitations:
+  - The rear fifth caster/spoke is partially or fully occluded by the chair body in each rear three-quarter view; five-base construction is judged from structure reading rather than five simultaneously visible wheel silhouettes.
+  - The two ImageGen views are identity-matched review candidates, not a deterministic 3D rotation proof.
+  - Final runtime scale, alpha crop, origin, seated contact and armrest-to-desk clearance require later approval gates.
+outputs:
+  form_pair: { path: ../../review/reference/research-seat-ergonomic-chair-form-pair_r03.png, sha256: 16586408D920C56A2F058A237EFFDBF44110E5B71066FFEDA61C52F5905864B4 }
+  composite_0: { path: ../../review/reference/research-seat-ergonomic-chair-placement_0deg_r03.png, sha256: 74DB56D002B4E72FB360357256C0B91027EEA8206B21418118411106FAEC4ED9, paste_xy: [424,303], normalized_size: [193,270] }
+  composite_90: { path: ../../review/reference/research-seat-ergonomic-chair-placement_90deg_r03.png, sha256: BC26494D24C8EA8A30EF678143EBCA35997362EDBE86A3FA2C71177E9F918819, paste_xy: [314,347], normalized_size: [188,270] }
+  review_sheet: { path: ../../review/reference/research-seat-ergonomic-chair-placement_r03.png, sha256: DC0192D5E2B04F5DB06F89E3FC15BC449E747EED38FD11A56D1B0FBE201C6737 }
+decision_boundary: review-only-user-approval-required-before-seated-character
+not_approved: [chair-form-and-placement, seated-character, final-origin, shadow-metadata, runtime-alpha]

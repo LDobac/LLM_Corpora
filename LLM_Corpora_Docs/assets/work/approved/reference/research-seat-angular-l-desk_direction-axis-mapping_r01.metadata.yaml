@@ -1,0 +1,32 @@
+schema_version: 1
+asset_id: reference/research-seat-direction-axis-mapping
+category: reference
+status: approved
+revision: r01
+approval_date: 2026-08-13
+approval_scope: 0-degree-axis-mapping-only
+approved_from:
+  diagnostic_revision: r02
+  review_path: ../../review/reference/research-seat-angular-l-desk_direction-conflict-diagnostic_r02.png
+  review_sha256: 6DBBC532C4EC1B0FBC72EBAA3E9F0E2EB4BC19C0CE691BA5368554F7BAF81420
+approved_decision:
+  panel_B_grid_to_screen_y: 1-minus-grid-y
+  panel_C_column_vector_pixels: [32, -16]
+  panel_C_row_vector_pixels: [-32, -16]
+  approved_planar_coordinates_changed: false
+  structural_roles_changed: false
+scope_boundary: >-
+  This approval resolves only the vertical orientation of the research-seat
+  0-degree asset mapping. It does not replace or modify the global projection
+  anchor and does not approve a 3D render, material, origin or runtime asset.
+approved_source:
+  path: ./research-seat-angular-l-desk_direction-axis-mapping_r01.png
+  sha256: 4786199FF2C8F9E5C006885FED89167A02B1F696DF80AA63C63B3CC9E0AF4CB3
+not_approved:
+  - new-0-degree-structure-render
+  - production-material-render
+  - final-runtime-scale-and-origin
+  - actual-90-degree-render
+  - chair
+  - character
+  - runtime-alpha

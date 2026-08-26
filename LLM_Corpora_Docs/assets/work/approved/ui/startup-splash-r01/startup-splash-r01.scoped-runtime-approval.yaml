@@ -1,0 +1,83 @@
+schema_version: 1
+approval_id: ui-startup-splash-r01-scoped-runtime-use
+asset_id: ui/startup-splash
+revision: startup-splash-r01
+decision:
+  status: approved
+  kind: scoped-runtime-use
+  user_decision: "맨처음 홈페이지 접속시 에셋 로딩 단계에서 해당 이미지가 스플래시 이미지 같은 개념으로 표시되도록 해줘"
+  decision_date: 2026-08-26
+
+source:
+  asset_id: marketing/store-thumbnail
+  revision: r04
+  status: review
+  path: ../../../review/marketing/store-thumbnail-r04/llm-corpora-store-thumbnail-r04.jpg
+  byte_relation: exact-byte-copy
+  sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+
+approved_snapshot:
+  path: ./llm-corpora-startup-splash-r01.jpg
+  format: JPEG
+  dimensions: [1920, 1080]
+  aspect_ratio: "16:9"
+  bytes: 247366
+  sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+
+runtime_representation:
+  repository: LLM_Corpora
+  path: public/assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg
+  public_url: /assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg
+  texture_key: llm.presentation::startup-splash::startup-splash-r01
+  dimensions: [1920, 1080]
+  logical_viewport: [1280, 720]
+  fit:
+    html_bootstrap: centered-contain
+    phaser_logical_viewport: centered-contain
+    phaser_16x9_result: exact-fit-without-crop
+  bytes: 247366
+  sha256: 2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02
+
+approved_scope:
+  - first-page-HTML-bootstrap-splash
+  - BootScene-bulk-asset-loading-and-runtime-validation-background
+  - MainMenuScene-additional-preload-continuity
+  - exact-byte-approved-snapshot-and-runtime-copy
+
+runtime_behavior:
+  html_bootstrap: display-immediately-before-game-bundle
+  boot_scene: scene-pack-image-before-bulk-preload-and-remove-HTML-after-first-canvas-POST_RENDER
+  main_menu: retain-cached-static-image-until-additional-preload-completes
+  progress_ui: lower-canvas-overlay-panel
+  removal_boundary: destroy-before-interactive-main-menu-presentation
+
+verification:
+  package_contract_test:
+    repository: LLM_Corpora
+    path: src/game/assets/StartupSplashPackage.test.ts
+  scene_integration_test:
+    repository: LLM_Corpora
+    path: src/scenes/StartupSplashIntegration.test.ts
+  first_render_handoff_test:
+    repository: LLM_Corpora
+    path: src/scenes/StartupLoadingShell.test.ts
+  required_checks:
+    - exact-SHA256-and-byte-size
+    - texture-dimensions-1920x1080
+    - HTML-BootScene-MainMenuScene-loading-stage-wiring
+    - first-canvas-POST_RENDER-before-HTML-shell-removal
+
+known_limitations:
+  - non-16x9-viewports-may-show-letterboxing-because-the-image-uses-centered-contain
+  - the-image-is-decorative-in-HTML-while-the-initial-loading-progressbar-provides-the-accessible-label
+  - numeric-progress-and-runtime-validation-copy-after-the-HTML-shell-is-removed-are-visual-canvas-information
+  - the-approved-visual-is-static-and-does-not-represent-live-gameplay
+
+not_approved:
+  - marketing/store-thumbnail-status-promotion
+  - Steam-or-other-store-capsule-publication
+  - general-marketing-approval
+  - image-reauthoring-recoloring-or-regeneration-under-this-revision
+  - gameplay-or-in-game-use-outside-startup-loading
+
+approval_boundary: scoped-startup-loading-runtime-use-only-source-marketing-asset-remains-review

@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-authority-sync-validation",
+  "result": "PASS",
+  "checks": {
+    "unit_tests_6_of_6": true,
+    "strict_schema_manifest_and_metadata": true,
+    "authority_record_and_canonical_data_hashes": true,
+    "authority_C3_allowlist_and_role_mapping_exact": true,
+    "historical_p01_acceptance_preserved": true,
+    "approved_source_blend_unchanged": true,
+    "all_o000_o090_1x_2x_pixels_byte_identical_and_XOR_zero": true,
+    "geometry_origin_depth_hit_shadow_unchanged": true,
+    "runtime_keys_URLs_hashes_dimensions_and_index_exact": true,
+    "authority_dependency_is_active_and_non_deployed": true,
+    "supersession_points_to_exact_p01_acceptance": true,
+    "deterministic_rebuild_10_of_10": true,
+    "runtime_handoff_identity_and_scope": true,
+    "no_master_runtime_representation": true
+  },
+  "schema_errors": [],
+  "pixels": {
+    "o000": {
+      "1x": {
+        "byte_identical": true,
+        "xor_channels": 0,
+        "sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+        "dimensions": [
+          256,
+          205
+        ]
+      },
+      "2x": {
+        "byte_identical": true,
+        "xor_channels": 0,
+        "sha256": "9CEF70913399A9B3E79EE61AE089B75B9E51F1FE31AD21D23F74D2A959D33CB4",
+        "dimensions": [
+          512,
+          410
+        ]
+      }
+    },
+    "o090": {
+      "1x": {
+        "byte_identical": true,
+        "xor_channels": 0,
+        "sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+        "dimensions": [
+          256,
+          205
+        ]
+      },
+      "2x": {
+        "byte_identical": true,
+        "xor_channels": 0,
+        "sha256": "BB11ABED496E86377B41160E06C1AFF78A2C111086E4294C2D74C8CB9C699E41",
+        "dimensions": [
+          512,
+          410
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "o000": {
+      "semantic_fields_unchanged": true,
+      "revision_updated_only": true,
+      "origin": [
+        128.000046,
+        137.772694
+      ],
+      "depth": [
+        129.280045,
+        126.892688
+      ],
+      "visible_bounds": {
+        "x": 103,
+        "y": 50,
+        "width": 50,
+        "height": 100
+      },
+      "opaque_bounds": {
+        "x": 103,
+        "y": 51,
+        "width": 50,
+        "height": 99
+      },
+      "hit_polygon_points": 12,
+      "shadow": {
+        "enabled": true,
+        "shape": "ellipse",
+        "center_pixels_1x": [
+          129.000042,
+          150.652687
+        ],
+        "radius_pixels_1x": [
+          21.759998,
+          3.0
+        ],
+        "soft_radius_pixels_1x": 3.0,
+        "alpha": 0.19,
+        "color_srgb": "#0B1722",
+        "blend_mode": "normal-source-over",
+        "ring_count": 8,
+        "baked_into_body_png": false
+      }
+    },
+    "o090": {
+      "semantic_fields_unchanged": true,
+      "revision_updated_only": true,
+      "origin": [
+        128.000046,
+        137.772694
+      ],
+      "depth": [
+        126.720039,
+        126.892688
+      ],
+      "visible_bounds": {
+        "x": 103,
+        "y": 50,
+        "width": 50,
+        "height": 100
+      },
+      "opaque_bounds": {
+        "x": 103,
+        "y": 51,
+        "width": 50,
+        "height": 99
+      },
+      "hit_polygon_points": 12,
+      "shadow": {
+        "enabled": true,
+        "shape": "ellipse",
+        "center_pixels_1x": [
+          129.000042,
+          150.652687
+        ],
+        "radius_pixels_1x": [
+          21.759998,
+          3.0
+        ],
+        "soft_radius_pixels_1x": 3.0,
+        "alpha": 0.19,
+        "color_srgb": "#0B1722",
+        "blend_mode": "normal-source-over",
+        "ring_count": 8,
+        "baked_into_body_png": false
+      }
+    }
+  },
+  "manifest_index_checks": {
+    "o000_metadata_url": true,
+    "o000_index_mirror": true,
+    "o000_1x": true,
+    "o000_2x": true,
+    "o090_metadata_url": true,
+    "o090_index_mirror": true,
+    "o090_1x": true,
+    "o090_2x": true
+  },
+  "summary": {
+    "passed": 14,
+    "total": 14,
+    "status": "pass"
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "audit_id": "common-lookdev-anchor-r02-saved-consumer-scene-cross-audit",
+  "status": "PASS",
+  "passed": 45,
+  "failed": 0,
+  "total": 45,
+  "contract_boundary": {
+    "material_values": "exact R2 preset custom properties",
+    "bevel": "R2 tier range or unchanged local-thickness cap at or below 25 percent",
+    "camera": "orthographic scale and projection basis; downstream review crop is not authority",
+    "shadow": "no baked-floor-shadow true flag; engine S2 remains separate",
+    "facility_floor": "C4 base-surface content is not a shadow catcher and is outside no-floor coupon geometry rule"
+  },
+  "consumers": [
+    {
+      "consumer_id": "bridge_bay",
+      "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+      "blend_sha256": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526",
+      "render_scene_count": 1,
+      "common_material_count": 5,
+      "common_material_preset_ids": [
+        "anodized_aluminum",
+        "concrete_resin",
+        "molded_plastic_graphite",
+        "molded_plastic_steel_blue",
+        "powder_coated_steel"
+      ],
+      "bevel_modifier_count": 30,
+      "bevel_widths_bu": [
+        0.00264,
+        0.00396,
+        0.0154,
+        0.018,
+        0.0198,
+        0.022,
+        0.0242,
+        0.0264,
+        0.033,
+        0.0396,
+        0.04,
+        0.0836
+      ],
+      "checks": {
+        "blend_hash_locked": true,
+        "common_material_inventory_present": true,
+        "common_material_values_exact": true,
+        "orthographic_camera_basis_exact": true,
+        "AgX_contract_exact": true,
+        "transparent_body_enabled": true,
+        "three_area_rig_exact": true,
+        "no_baked_shadow_flag_true": true,
+        "bevel_ranges_or_local_thickness_cap": true
+      },
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "consumer_id": "c1_sofa_A",
+      "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02_candidates.blend",
+      "blend_sha256": "296A1142ACA9CCE7FEE579E9D7FB27171DBE7CC4EE3E459F48731489628DD80C",
+      "render_scene_count": 1,
+      "common_material_count": 4,
+      "common_material_preset_ids": [
+        "anodized_aluminum",
+        "concrete_resin",
+        "molded_plastic_steel_blue",
+        "powder_coated_steel"
+      ],
+      "bevel_modifier_count": 9,
+      "bevel_widths_bu": [
+        0.022,
+        0.042
+      ],
+      "checks": {
+        "blend_hash_locked": true,
+        "common_material_inventory_present": true,
+        "common_material_values_exact": true,
+        "orthographic_camera_basis_exact": true,
+        "AgX_contract_exact": true,
+        "transparent_body_enabled": true,
+        "three_area_rig_exact": true,
+        "no_baked_shadow_flag_true": true,
+        "bevel_ranges_or_local_thickness_cap": true
+      },
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "consumer_id": "c2_portal_frame_B",
+      "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_candidates.blend",
+      "blend_sha256": "441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B",
+      "render_scene_count": 1,
+      "common_material_count": 5,
+      "common_material_preset_ids": [
+        "anodized_aluminum",
+        "frosted_glass",
+        "molded_plastic_graphite",
+        "molded_plastic_steel_blue",
+        "powder_coated_steel"
+      ],
+      "bevel_modifier_count": 48,
+      "bevel_widths_bu": [
+        0.0045,
+        0.006,
+        0.008,
+        0.0085,
+        0.01
+      ],
+      "checks": {
+        "blend_hash_locked": true,
+        "common_material_inventory_present": true,
+        "common_material_values_exact": true,
+        "orthographic_camera_basis_exact": true,
+        "AgX_contract_exact": true,
+        "transparent_body_enabled": true,
+        "three_area_rig_exact": true,
+        "no_baked_shadow_flag_true": true,
+        "bevel_ranges_or_local_thickness_cap": true
+      },
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "consumer_id": "c3_framed_stack_B",
+      "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_candidates.blend",
+      "blend_sha256": "60B26E6BB4EDE2407E4FB6176B144BC96B0EEA2538D73FF741A6B95467AADE88",
+      "render_scene_count": 1,
+      "common_material_count": 5,
+      "common_material_preset_ids": [
+        "anodized_aluminum",
+        "frosted_glass",
+        "molded_plastic_graphite",
+        "molded_plastic_steel_blue",
+        "powder_coated_steel"
+      ],
+      "bevel_modifier_count": 76,
+      "bevel_widths_bu": [
+        0.00625,
+        0.01,
+        0.022
+      ],
+      "checks": {
+        "blend_hash_locked": true,
+        "common_material_inventory_present": true,
+        "common_material_values_exact": true,
+        "orthographic_camera_basis_exact": true,
+        "AgX_contract_exact": true,
+        "transparent_body_enabled": true,
+        "three_area_rig_exact": true,
+        "no_baked_shadow_flag_true": true,
+        "bevel_ranges_or_local_thickness_cap": true
+      },
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "consumer_id": "c4p1_recommended_set",
+      "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend",
+      "blend_sha256": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+      "render_scene_count": 10,
+      "common_material_count": 47,
+      "common_material_preset_ids": [
+        "anodized_aluminum",
+        "concrete_resin",
+        "frosted_glass",
+        "molded_plastic_graphite",
+        "molded_plastic_steel_blue",
+        "powder_coated_steel"
+      ],
+      "bevel_modifier_count": 76,
+      "bevel_widths_bu": [
+        0.005,
+        0.008,
+        0.009,
+        0.011,
+        0.015,
+        0.018,
+        0.04
+      ],
+      "checks": {
+        "blend_hash_locked": true,
+        "common_material_inventory_present": true,
+        "common_material_values_exact": true,
+        "orthographic_camera_basis_exact": true,
+        "AgX_contract_exact": true,
+        "transparent_body_enabled": true,
+        "three_area_rig_exact": true,
+        "no_baked_shadow_flag_true": true,
+        "bevel_ranges_or_local_thickness_cap": true
+      },
+      "passed": 9,
+      "failed": 0
+    }
+  ]
+}

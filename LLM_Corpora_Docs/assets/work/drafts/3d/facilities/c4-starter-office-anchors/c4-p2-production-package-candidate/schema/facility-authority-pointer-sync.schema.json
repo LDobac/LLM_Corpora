@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llm-corpora:facility-authority-pointer-sync:1.0.0",
+  "title": "C4 facility production authority pointer-only successor",
+  "oneOf": [
+    { "$ref": "#/$defs/manifest" },
+    { "$ref": "#/$defs/acceptance" }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "lockedPointer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": { "path": { "type": "string", "minLength": 1 }, "sha256": { "$ref": "#/$defs/sha256" } }
+    },
+    "pngLock": {
+      "type": "object", "additionalProperties": false,
+      "required": ["public_url", "sha256", "bytes"],
+      "properties": {
+        "public_url": { "type": "string", "pattern": "^/assets/runtime/facility/starter-office/.+\\.png$" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "manifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "sync_revision", "payload_package_revision", "sync_kind", "predecessor", "authority_correction_chain", "payload_lock", "mutation_boundary"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-authority-pointer-sync:1.0.0" },
+        "document_type": { "const": "facility-authority-pointer-sync-manifest" },
+        "status": { "const": "accepted-pointer-only-successor" },
+        "sync_revision": { "const": "c4p2-r01p02" },
+        "payload_package_revision": { "const": "c4p2-r01p01" },
+        "sync_kind": { "const": "canonical-material-authority-pointer-only-no-payload-rebuild" },
+        "predecessor": {
+          "type": "object", "additionalProperties": false,
+          "required": ["acceptance", "index", "schema", "validation", "provenance", "handoff"],
+          "properties": {
+            "acceptance": { "$ref": "#/$defs/lockedPointer" }, "index": { "$ref": "#/$defs/lockedPointer" },
+            "schema": { "$ref": "#/$defs/lockedPointer" }, "validation": { "$ref": "#/$defs/lockedPointer" },
+            "provenance": { "$ref": "#/$defs/lockedPointer" }, "handoff": { "$ref": "#/$defs/lockedPointer" }
+          }
+        },
+        "authority_correction_chain": {
+          "type": "object", "additionalProperties": false,
+          "required": ["historical_invalid_r02", "correction_approval", "canonical_r02c01", "yaml_1_2_validation", "canonical_data_sha256"],
+          "properties": {
+            "historical_invalid_r02": { "$ref": "#/$defs/lockedPointer" },
+            "correction_approval": { "$ref": "#/$defs/lockedPointer" },
+            "canonical_r02c01": { "$ref": "#/$defs/lockedPointer" },
+            "yaml_1_2_validation": { "$ref": "#/$defs/lockedPointer" },
+            "canonical_data_sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "payload_lock": {
+          "type": "object", "additionalProperties": false,
+          "required": ["public_locked_file_count", "public_png_count", "public_png_locks", "public_file_set_digest", "public_key_url_digest", "geometry_lock_sha256", "candidate_png_baseline_sha256"],
+          "properties": {
+            "public_locked_file_count": { "const": 61 }, "public_png_count": { "const": 46 },
+            "public_png_locks": { "type": "array", "items": { "$ref": "#/$defs/pngLock" }, "minItems": 46, "maxItems": 46 },
+            "public_file_set_digest": { "$ref": "#/$defs/sha256" }, "public_key_url_digest": { "$ref": "#/$defs/sha256" },
+            "geometry_lock_sha256": { "$ref": "#/$defs/sha256" }, "candidate_png_baseline_sha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "mutation_boundary": {
+          "type": "object", "additionalProperties": false,
+          "required": ["payload_rebuilt", "png_changed", "geometry_changed", "key_changed", "url_changed", "index_changed", "runtime_changed", "catalog_changed", "src_changed"],
+          "properties": {
+            "payload_rebuilt": { "const": false }, "png_changed": { "const": false }, "geometry_changed": { "const": false },
+            "key_changed": { "const": false }, "url_changed": { "const": false }, "index_changed": { "const": false },
+            "runtime_changed": { "const": false }, "catalog_changed": { "const": false }, "src_changed": { "const": false }
+          }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "sync_revision", "payload_package_revision", "sync_manifest_sha256", "predecessor_acceptance_sha256", "canonical_authority_sha256", "correction_approval_sha256", "yaml_1_2_validation_sha256", "activation_result", "payload_rebuild_required", "runtime_registered", "catalog_registered", "renderer_implemented", "remaining_unapproved"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-authority-pointer-sync:1.0.0" },
+        "document_type": { "const": "detached-facility-authority-pointer-sync-acceptance" },
+        "status": { "const": "accepted-pointer-sync-payload-unchanged" },
+        "sync_revision": { "const": "c4p2-r01p02" }, "payload_package_revision": { "const": "c4p2-r01p01" },
+        "sync_manifest_sha256": { "$ref": "#/$defs/sha256" }, "predecessor_acceptance_sha256": { "$ref": "#/$defs/sha256" },
+        "canonical_authority_sha256": { "$ref": "#/$defs/sha256" }, "correction_approval_sha256": { "$ref": "#/$defs/sha256" },
+        "yaml_1_2_validation_sha256": { "$ref": "#/$defs/sha256" },
+        "activation_result": { "const": "canonical-r02c01-pointer-active-for-c4p2-facility-package" },
+        "payload_rebuild_required": { "const": false }, "runtime_registered": { "const": false },
+        "catalog_registered": { "const": false }, "renderer_implemented": { "const": false },
+        "remaining_unapproved": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+      }
+    }
+  }
+}

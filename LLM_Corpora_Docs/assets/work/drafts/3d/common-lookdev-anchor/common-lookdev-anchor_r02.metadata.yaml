@@ -1,0 +1,55 @@
+schema_version: 1
+asset_id: reference/common-lookdev-anchor-r02-review-candidate
+status: approved-scoped-common-candidate
+revision: R2
+source_revision: R1
+validation_status: pass
+visual_approval_status: approved
+visual_approval_date: 2026-08-15
+approval_record: C:\Workspace\LLM_Corpora_Docs\assets\work\approved\3d\common-lookdev-anchor\common-lookdev-anchor_r02.scoped-visual-approval.yaml
+r1_source_blend: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r01.blend
+r1_source_blend_sha256: 957015D9D4F8D36AB9C41239B93B2C5C6472466D8285E005ACC18C98EC504B06
+attempt_history:
+  - { revision: R1, result: technical-pass-visual-r2-requested }
+  - { revision: R2, result: scoped-common-candidate-visual-approved }
+fixed_boundaries:
+  - camera-and-projection
+  - AgX-color-management
+  - common-three-light-rig-values-and-structure
+  - alpha-and-premultiplied-downsample
+  - no-floor-and-no-baked-shadow
+authorized_changes:
+  - common-preset-base-value
+  - common-preset-roughness
+  - common-preset-specular-ior-level
+  - B3-default-within-existing-range
+material_presets:
+  powder_coated_steel: { base_color_srgb: '#111A23', roughness: 0.72, specular_ior_level: 0.25 }
+  molded_plastic_graphite: { base_color_srgb: '#0D141C', roughness: 0.62, specular_ior_level: 0.22 }
+  molded_plastic_steel_blue: { base_color_srgb: '#28465D', roughness: 0.62, specular_ior_level: 0.24 }
+  anodized_aluminum: { base_color_srgb: '#6C8290', roughness: 0.5, specular_ior_level: 0.34 }
+  concrete_resin: { base_color_srgb: '#69757D', roughness: 0.88, specular_ior_level: 0.18 }
+  frosted_glass: { base_color_srgb: '#2E4858', roughness: 0.68, specular_ior_level: 0.2 }
+bevel_tiers:
+  B1: { range_bu: [0.008, 0.012], default_bu: 0.01 }
+  B2: { range_bu: [0.018, 0.028], default_bu: 0.022 }
+  B3: { range_bu: [0.04, 0.06], default_bu: 0.042 }
+outputs:
+  blend: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r02.blend
+  comparison_sheet: C:\Workspace\LLM_Corpora_Docs\assets\work\review\3d\common-lookdev-anchor\common-lookdev-anchor_r02-comparison.png
+  readability_sheet: C:\Workspace\LLM_Corpora_Docs\assets\work\review\3d\common-lookdev-anchor\common-lookdev-anchor_r02-readability-1x.png
+  direct_comparison_sheet: C:\Workspace\LLM_Corpora_Docs\assets\work\review\3d\common-lookdev-anchor\common-lookdev-anchor_r01-r02-direct-comparison.png
+  validation: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r02.validation.json
+  scene_inspection: C:\Workspace\LLM_Corpora_Docs\assets\work\drafts\3d\common-lookdev-anchor\common-lookdev-anchor_r02.scene-inspection.json
+approved_scope:
+  - common-r02-look-candidate
+  - common-material-value-roughness-specular-hierarchy
+  - B3-low-default-within-existing-range
+not_approved:
+  - production-material-authority
+  - per-asset-material-assignment
+  - research-seat-or-mannequin-production-materials
+  - runtime-registration-or-stable-coupon-ids
+  - T1-targeted-revision
+next_consumer: C0-application-vertical-slice-validation
+revision_boundary: R2-approved-as-scoped-common-candidate-no-T1-required

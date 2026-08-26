@@ -1,0 +1,291 @@
+{
+  "schema_id": "urn:llm-corpora:facility-production-package:1.0.0",
+  "document_type": "facility-runtime-metadata",
+  "status": "accepted-package-metadata-runtime-registration-pending",
+  "stable_asset_id": "facility/starter-office/inner-corner-k2",
+  "package_revision": "c4p2-r01p01",
+  "content_id": null,
+  "module_kind": "inner-corner",
+  "occupancy": {
+    "footprint": [
+      1,
+      1
+    ],
+    "boundary_length_bu": 1.0,
+    "wall_height_bu": 1.62,
+    "wall_thickness_bu": 0.18,
+    "v1_c0_axis_mapping_copied": false
+  },
+  "material_authority": {
+    "asset_id": "reference/common-lookdev-anchor",
+    "authority_sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "canonical_data_sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+    "allowlist_consumer": "C4-P1-F1-D1-N1-E1-CAP1-r01"
+  },
+  "material_roles": {
+    "wall": "concrete_resin",
+    "frame": "powder_coated_steel"
+  },
+  "orientation_contract": "o000-o090-o180-o270-rigid-rotation-or-explicit-raster-alias-no-mirror",
+  "orientations": {
+    "o000": {
+      "orientation": "o000",
+      "raster_alias_of": null,
+      "origin_1x": [
+        80.000046,
+        136.022694
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          48.000038,
+          136.022694
+        ],
+        "sort_participation": true
+      },
+      "opaque_bounds_1x": {
+        "x": 45,
+        "y": 53,
+        "width": 70,
+        "height": 84
+      },
+      "visible_bounds_1x": {
+        "x": 44,
+        "y": 52,
+        "width": 72,
+        "height": 86
+      },
+      "hit_polygon_1x": [
+        [
+          45,
+          53
+        ],
+        [
+          115,
+          53
+        ],
+        [
+          115,
+          137
+        ],
+        [
+          45,
+          137
+        ]
+      ],
+      "presentation": {
+        "height_mode": "full-height",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "75EA865880CDB094C981C5D46E36259972A4B089B434D6B25337D7E4A7C95C2A"
+    },
+    "o090": {
+      "orientation": "o090",
+      "raster_alias_of": null,
+      "origin_1x": [
+        80.000046,
+        136.022694
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          80.000046,
+          152.022691
+        ],
+        "sort_participation": true
+      },
+      "opaque_bounds_1x": {
+        "x": 77,
+        "y": 55,
+        "width": 42,
+        "height": 98
+      },
+      "visible_bounds_1x": {
+        "x": 76,
+        "y": 55,
+        "width": 44,
+        "height": 99
+      },
+      "hit_polygon_1x": [
+        [
+          77,
+          55
+        ],
+        [
+          119,
+          55
+        ],
+        [
+          119,
+          153
+        ],
+        [
+          77,
+          153
+        ]
+      ],
+      "presentation": {
+        "height_mode": "full-height",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "505F4E889BA4CC8612D661489FFC33BABD45114CE9245AA2B8C4B3464CC2BC43"
+    },
+    "o180": {
+      "orientation": "o180",
+      "raster_alias_of": null,
+      "origin_1x": [
+        80.000046,
+        136.022694
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          80.000046,
+          152.022691
+        ],
+        "sort_participation": true
+      },
+      "opaque_bounds_1x": {
+        "x": 45,
+        "y": 71,
+        "width": 70,
+        "height": 84
+      },
+      "visible_bounds_1x": {
+        "x": 44,
+        "y": 71,
+        "width": 72,
+        "height": 85
+      },
+      "hit_polygon_1x": [
+        [
+          45,
+          71
+        ],
+        [
+          115,
+          71
+        ],
+        [
+          115,
+          155
+        ],
+        [
+          45,
+          155
+        ]
+      ],
+      "presentation": {
+        "height_mode": "full-height",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "35A6681D85BEA372FD897BB6E9436980AB39B18B392B859281DBAF9D6D0760C7"
+    },
+    "o270": {
+      "orientation": "o270",
+      "raster_alias_of": null,
+      "origin_1x": [
+        80.000046,
+        136.022694
+      ],
+      "world_depth": {
+        "basis": "shared-world-depth",
+        "anchor_1x": [
+          80.000046,
+          152.022691
+        ],
+        "sort_participation": true
+      },
+      "opaque_bounds_1x": {
+        "x": 41,
+        "y": 55,
+        "width": 42,
+        "height": 98
+      },
+      "visible_bounds_1x": {
+        "x": 40,
+        "y": 55,
+        "width": 44,
+        "height": 99
+      },
+      "hit_polygon_1x": [
+        [
+          41,
+          55
+        ],
+        [
+          83,
+          55
+        ],
+        [
+          83,
+          153
+        ],
+        [
+          41,
+          153
+        ]
+      ],
+      "presentation": {
+        "height_mode": "full-height",
+        "front_cutaway_eligible": false,
+        "front_visible_height_bu": null,
+        "segment_order": [
+          "far-wall",
+          "interior-object",
+          "front-cutaway-wall"
+        ],
+        "segmented_renderer_implemented": false
+      },
+      "shadow": {
+        "enabled": false,
+        "baked_into_body": false,
+        "movable_object_s2_scope": "separate"
+      },
+      "source_metadata_sha256": "79391A89A29EB37948F7D70853C501984901A9990996BB25F3601DDA176D0A02"
+    }
+  },
+  "excluded_scope": [
+    "gameplay-content-ID",
+    "runtime-registration",
+    "catalog-registration",
+    "T-junction",
+    "cross-junction"
+  ]
+}

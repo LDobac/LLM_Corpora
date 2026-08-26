@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-manifest",
+  "stable_asset_id": "furniture/research-seat-chair-in",
+  "package_revision": "bridge-bay-r02p01",
+  "candidate_key": "furniture/research-seat-chair-in.bridge-bay-r02p01",
+  "status": "accepted",
+  "logical_pixel_unit": "1x-pixel",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "default_resolution": "1x",
+  "master_runtime_allowed": false,
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata_public_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::1x",
+          "public_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01_1x.png",
+          "sha256": "2A482FFC23080307463C4FD4E0EE6A2B9FC70D43196700D5706CBBEBA4FC6822",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o000::2x",
+          "public_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o000_bridge-bay-r02p01_2x.png",
+          "sha256": "60EFA75F575BF9AE053EAD20D366E10812A0CEFE94BF1C53A6F88DF06EE4103E",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata_public_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::1x",
+          "public_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01_1x.png",
+          "sha256": "77136E1571B0882CF60AD33C77A2E8F647AEB3521CCD5D92C53533F4BE04E55A",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/research-seat-chair-in::bridge-bay-r02p01::o090::2x",
+          "public_url": "/assets/runtime/furniture/research-seat-chair-in/bridge-bay-r02p01/furniture_research-seat-chair-in_o090_bridge-bay-r02p01_2x.png",
+          "sha256": "3647AF089C65A40D627069946B4B0EE2EFEE4BBD805CF5588196242D85E2C371",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ]
+}

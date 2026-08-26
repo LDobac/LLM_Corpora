@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-acceptance",
+  "status": "accepted",
+  "stable_asset_id": "furniture/research-seat",
+  "package_revision": "c0-r02t01",
+  "candidate_key": "furniture/research-seat.c0-r02t01-r2",
+  "accepted_at": "2026-08-15T03:30:00+09:00",
+  "authority": "runtime-package-promotion-authority",
+  "contract_decisions": {
+    "identity_resolution": "A3-revisioned-key-1x-default-explicit-2x-tier",
+    "depth_shadow": "shared-world-depth-Y-X-stable-ID-and-S2-eight-ring-shadow",
+    "schema_acceptance": "strict-production-fail-closed-explicit-dev-fallback-detached-hash-lock"
+  },
+  "locked_files": [
+    {
+      "role": "contract-authority",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6",
+      "runtime_deployed": false
+    },
+    {
+      "role": "contract-schema",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738",
+      "runtime_deployed": false
+    },
+    {
+      "role": "runtime-manifest",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/manifest.json",
+      "sha256": "CF4FF62AD68B7BCF3F9AA92CFDD761360780D96D823A02084295BBAE13843C45",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-metadata-o000",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o000_c0-r02t01.metadata.json",
+      "sha256": "5769271A728C54150373E631BBAE5F3577BFA84DAE1D6E6710C8B48CA9F613E8",
+      "runtime_deployed": true
+    },
+    {
+      "role": "runtime-metadata-o090",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o090_c0-r02t01.metadata.json",
+      "sha256": "65BF34161135A2DF75317B4573246C564600D2FF0D3DD9DD70BE423DA2FAC0ED",
+      "runtime_deployed": true
+    },
+    {
+      "role": "png-o000-1x",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o000_c0-r02t01_1x.png",
+      "sha256": "2CB95E5E96CB1068DFF6847603EBFFB387CBF4DD68B4CBDCC219B577301C0A4A",
+      "runtime_deployed": true
+    },
+    {
+      "role": "png-o000-2x",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o000_c0-r02t01_2x.png",
+      "sha256": "8D94A31783724F9690329F191FD3A1E1E16D2A1510DEE762BFDDB6B528FE7893",
+      "runtime_deployed": true
+    },
+    {
+      "role": "png-o090-1x",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o090_c0-r02t01_1x.png",
+      "sha256": "B316E5A0F8D4FC34EB4A0F1EAF6261DB4484192025CD2ED112B8F7D4B31FFFEB",
+      "runtime_deployed": true
+    },
+    {
+      "role": "png-o090-2x",
+      "path": "/assets/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o090_c0-r02t01_2x.png",
+      "sha256": "B23E84F2D24328C9C7AF3D3703D65D918C33B47325FB7F6940D6F3D4FA631831",
+      "runtime_deployed": true
+    },
+    {
+      "role": "authoring-manifest",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02t01\\manifest.json",
+      "sha256": "8251BE8F8629E05D7EA4E48DF12413BDD028FD6C2ACD46FEC263B865A2F75415",
+      "runtime_deployed": false
+    },
+    {
+      "role": "authoring-metadata-o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02t01\\furniture_research-seat_o000_c0-r02t01.metadata.json",
+      "sha256": "AA6209A5F1055D7280A69771E8F79C7101C152549634A33F8FB801792AC40FC9",
+      "runtime_deployed": false
+    },
+    {
+      "role": "authoring-metadata-o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02t01\\furniture_research-seat_o090_c0-r02t01.metadata.json",
+      "sha256": "226AFF1F93982104B85E4672CAEF942753F749910206BAD0BF2876877D4904BE",
+      "runtime_deployed": false
+    },
+    {
+      "role": "validation",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02t01\\validation.json",
+      "sha256": "4C8DB347B11518333E9847F0F6AF5DA2B3B1D1CCB554B15DE91A7E2EC9E6C675",
+      "runtime_deployed": false
+    },
+    {
+      "role": "scoped-visual-approval",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\research-seat-runtime-candidate\\research-seat_c0-r02t01.scoped-visual-approval.yaml",
+      "sha256": "F45AC895E826DE21B84AE377F9B4871D5C2A0CFCB3FB99F2748B82E1DB838A65",
+      "runtime_deployed": false
+    },
+    {
+      "role": "master-o000-validation-only",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02t01\\furniture_research-seat_o000_c0-r02t01_master-4x.png",
+      "sha256": "CC21E50163C58235EB051573DE95FB175A1759BE43C7BE903AFBD761FAEF1C95",
+      "runtime_deployed": false
+    },
+    {
+      "role": "master-o090-validation-only",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02t01\\furniture_research-seat_o090_c0-r02t01_master-4x.png",
+      "sha256": "02541A7E563CC28844D899E83CAC3A3B5DABD45C01D8D5B25C4BE02A0081A2BD",
+      "runtime_deployed": false
+    }
+  ],
+  "immutability": "any-locked-byte-or-contract-semantic-change-requires-new-package-revision"
+}

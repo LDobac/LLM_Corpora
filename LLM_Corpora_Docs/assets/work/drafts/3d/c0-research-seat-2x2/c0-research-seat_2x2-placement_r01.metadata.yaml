@@ -1,0 +1,93 @@
+schema_version: 1
+asset_id: pilot/c0-research-seat-2x2-layout
+review_gate: C0-2x2-placement-revision
+candidate: r01
+status: approved-exact-C0-2x2-placement
+created_at: 2026-08-15
+approved_at: 2026-08-15
+approval_record: ../../../approved/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement_r01.approval.yaml
+
+user_approved_change_boundary:
+  logical_footprint_0deg: [2, 2]
+  logical_footprint_90deg: [2, 2]
+  furniture_mesh_exterior_change: prohibited
+  chair_rearward_translation: allowed
+
+read_only_source:
+  asset_id: pilot/research-seat-chair-rigid-pair
+  revision: r02
+  path: ../research-seat-pilot/research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+  sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+  source_meshes: { desk: 11, chair: 25 }
+
+candidate_placement:
+  source_footprint: { 0deg: [2, 1], 90deg: [1, 2] }
+  target_footprint: { 0deg: [2, 2], 90deg: [2, 2] }
+  planar_proxy_offset_with_clearance_BU: 0.295
+  actual_mesh_first_desk_clear_offset_BU: 0.604
+  selected_rearward_offset_BU: 0.614
+  selected_safety_clearance_BU: 0.010
+  chair_center_0deg: [0.960, 0.896]
+  chair_center_90deg: [0.896, 1.040]
+  rigid_transform_formula: [y, 2-x, z]
+  square_rotation_pivot: [1.0, 1.0, 0.0]
+  manual_screen_offset: [0.0, 0.0]
+
+automated_layout_validation:
+  status: pass-candidate-snapshot-subsequently-user-approved
+  checks_passed: 13/13
+  mesh_hashes_unchanged: 36/36
+  desk_chair_collisions: { 0deg: 0, 90deg: 0 }
+  footprint_containment: { 0deg: pass, 90deg: pass }
+  report:
+    path: ./c0-research-seat_2x2_rigid-layout-validation_r01.json
+    sha256: 380A3989F0F184638E1B1A3F6792028429D25D6D4692BEAB65D8178B2A59918D
+  specification:
+    path: ./c0-research-seat_2x2-layout-spec_r01.json
+    sha256: 967B8DDCA1D72068E3C45A27D57FB43174AB7E3B3EFC87C47D25A4151F778E95
+
+P2_regression_diagnostic:
+  status: desk-clear-chair-fit-and-reach-open
+  required_contacts_max_absolute_gap_BU: 0.000000019
+  planar_proxy_clearance_BU: 0.329
+  actual_tabletop_intersections: 0
+  actual_other_desk_intersections: 0
+  unexpected_chair_intersections: 15
+  knee_actual_mesh_tabletop_intersection: false
+  knee_vertical_envelope_clearance_BU: -0.032500026
+  lower_arm_or_hand_tabletop_intersection: false
+  arm_armrest_intersection: false
+  pelvis_or_thigh_armrest_intersection: true
+  hand_reach_margin_BU: { left: -0.265219934, right: 0.015291349 }
+  maximum_diagnostic_bone_length_scale: 2.776415769
+  P2_approval: not-approved
+  report:
+    path: ./c0-research-seat_2x2-character-contact-diagnostic_r01.json
+    sha256: 0012F8F0A0A38AACD10EC7CFF30872A9BBA197BF338FCD117AA5EEC7A98F885C
+  render:
+    path: ./c0-research-seat_2x2-character-contact-diagnostic_r01.png
+    sha256: B8B0AC13DCADF87E95BA69D359B8CD8BD0E052DEF9CBF911F9AC48DF1E36F93F
+
+outputs:
+  zero_degree_blend: { path: ./c0-research-seat_2x2_0deg-greybox_r01.blend, sha256: F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B }
+  ninety_degree_blend: { path: ./c0-research-seat_2x2_90deg-greybox_r01.blend, sha256: 7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452 }
+  zero_degree_render: { path: ./c0-research-seat_2x2_0deg-greybox_r01.png, sha256: 488AB311A3E4632E2D0A40FE55101BF726209CB998E1AE8B92DE2153C6BD9029 }
+  ninety_degree_render: { path: ./c0-research-seat_2x2_90deg-greybox_r01.png, sha256: 1BB2D2637AA2200E9F08FB66DB36EF97D2B5CC0043C120A464EA3CED1D0324F3 }
+  review_sheet: { path: ../../../review/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement-review_r01.png, sha256: C8DAF5008CAF976A196D523E3CDF4E8588D9FC6CE1E549567ECCC9DB9180986C }
+
+reproducible_scripts:
+  specification: { path: ./c0_research_seat_2x2_layout.py, sha256: DCA3F5B934E63334F34EE4554C49E19920B436A98E2D36F89FCCB649208CA91E }
+  tests: { path: ./test_c0_research_seat_2x2_layout.py, sha256: C5CF8078B51784E0ADDF13DF336A7CA5D9318E9999159B3C85FF106072F7FBC4 }
+  builder: { path: ./build_c0_research_seat_2x2_layout.py, sha256: 59C5D8B4E00DB24C463D0AC84B61B304C19DF091F150C3FC8C19BE5414EB20F6 }
+  review_sheet: { path: ./make_c0_research_seat_2x2_review_sheet.py, sha256: C65307C6CD1C9016E32475C065CDE5BFE7DCC1111A938A1324B50DF463B9664A }
+  character_contact_diagnostic: { path: ../character-pilot/diagnose_character_seated_contact_blender.py, sha256: 1A3D321737DB0D6035435F1D8CA9DB0E551EF9ABD5084778B8794BFB7E311732 }
+
+not_approved:
+  - replacement-4B-rigid-pair
+  - replacement-4C-contact-anchor
+  - P2-formal-character-seated-contact
+  - production-material-light
+  - final-origin-canvas
+  - runtime-packaging
+
+decision_boundary: exact-C0-placement-approved-P2-formal-character-contact-remains-unapproved

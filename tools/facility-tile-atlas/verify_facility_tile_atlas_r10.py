@@ -16,7 +16,13 @@ import bpy
 SCRIPT_PATH = Path(__file__).resolve()
 SCRIPT_DIR = SCRIPT_PATH.parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+TOOLS_ROOT = SCRIPT_DIR.parent
+if str(TOOLS_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOLS_ROOT))
+
+from provenance_relocation import provenance_file_matches  # noqa: E402
+
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "facility-tile-atlas" / "r10"
 SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r10"
 R09_SOURCE_ROOT = DOCS_ROOT / "assets" / "work" / "drafts" / "3d" / "facility-tile-atlas-r09"
@@ -266,7 +272,16 @@ def verify_manifest(manifest: dict[str, Any], validation: dict[str, Any], errors
         ("designAnchorSha256", DESIGN_ANCHOR_PATH),
         ("manifestSha256", MANIFEST_PATH),
     ):
-        if source.get(key) != sha256(path):
+        matches = (
+            provenance_file_matches(
+                source.get("scriptFile", str(path)),
+                source.get(key),
+                REPO_ROOT,
+            )
+            if key == "scriptSha256"
+            else source.get(key) == sha256(path)
+        )
+        if not matches:
             errors.append(f"validation source {key}")
 
 

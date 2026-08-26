@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "validation_id": "research-seat-bridge-bay-r02p01-authority-pointer-sync-r02c01",
+  "status": "PASS",
+  "validated_on": "2026-08-15",
+  "passed": 13,
+  "failed": 0,
+  "total": 13,
+  "checks": [
+    { "name": "historical-authority-hash-preserved", "passed": true, "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115" },
+    { "name": "canonical-r02c01-authority-hash", "passed": true, "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928" },
+    { "name": "syntax-correction-approval-hash", "passed": true, "sha256": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2" },
+    { "name": "yaml-1.2-validation-hash", "passed": true, "sha256": "3EFAE2E1A6913AA73D36B3DDA53F4C53D9957B5194066BACF1AFCE46C8370990" },
+    { "name": "bridge-bay-active-authority-hash", "passed": true, "sha256": "86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B" },
+    { "name": "predecessor-runtime-acceptance-hash", "passed": true, "sha256": "BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED" },
+    { "name": "unchanged-integrated-index-hash", "passed": true, "sha256": "249C1A052D67961BD934A5B28E2CA044A812468B2689B9AEF0A54716F70F0C1F" },
+    { "name": "sync-manifest-json-parse-and-hash", "passed": true, "sha256": "D826155A6CC293120A6533664E9038E826265FE0EA3F5344D2B2C7CB1B5E73C3" },
+    { "name": "sync-acceptance-json-parse-and-hash", "passed": true, "sha256": "B808DAD5DC64D526419C49013053570F63D58E9C73BB4C8D5C0720C05960858C" },
+    { "name": "public-sync-manifest-byte-identical", "passed": true, "sha256": "D826155A6CC293120A6533664E9038E826265FE0EA3F5344D2B2C7CB1B5E73C3" },
+    { "name": "public-sync-acceptance-byte-identical", "passed": true, "sha256": "B808DAD5DC64D526419C49013053570F63D58E9C73BB4C8D5C0720C05960858C" },
+    { "name": "runtime-payload-key-url-geometry-origin-depth-shadow-unchanged", "passed": true, "measured_changed_existing_payload_files": 0 },
+    { "name": "payload-rebuild-required", "passed": true, "measured": false, "expected": false }
+  ]
+}

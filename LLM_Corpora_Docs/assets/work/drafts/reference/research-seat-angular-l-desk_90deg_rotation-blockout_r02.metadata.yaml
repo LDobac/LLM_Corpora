@@ -1,0 +1,52 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-90deg-rotation-blockout
+category: reference
+status: rejected
+revision: r02
+operation: deterministic-screen-y-basis-correction-only
+derived_from:
+  rejected_diagnostic: ../../review/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r01.png
+  source_script: ./research-seat-angular-l-desk_90deg_rotation-blockout_r01.py
+rejection_history:
+  r01: rejected-zero-degree-panel-vertically-inverted
+changed_only:
+  old_screen_y: origin-y-plus-x-plus-y-times-16
+  new_screen_y: origin-y-minus-x-plus-y-times-16
+  approved_column_vector_pixels_at_1x: [32,-16]
+  approved_row_vector_pixels_at_1x: [-32,-16]
+unchanged:
+  rotation_formula: [one-minus-y,x]
+  source_footprint: [2,1]
+  result_footprint: [1,2]
+  tabletop_0: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  supports_0: { S1: [0.17,0.67], S2: [1.64,0.83], S3: [1.64,0.19] }
+  support_axes_0: { S1: [0,1], S2: [1,0], S3: [1,0] }
+  drawer_0: [[1.50,0.24],[1.71,0.24],[1.71,0.48],[1.50,0.48]]
+  tabletop_90: [[0.55,0.10],[0.55,1.25],[0.84,1.25],[0.84,1.90],[0.12,1.90],[0.12,0.10]]
+  supports_90: { S1: [0.33,0.17], S2: [0.17,1.64], S3: [0.81,1.64] }
+  support_axes_90: { S1: [-1,0], S2: [0,1], S3: [0,1] }
+  drawer_90: [[0.76,1.50],[0.76,1.71],[0.52,1.71],[0.52,1.50]]
+verification:
+  zero_degree_screen_orientation_matches-approved-basis: pass
+  both_panels_use-same-approved-basis: pass
+  geometry-or-coordinate-change: false
+  mirror-used: false
+  imagegen-used: false
+output:
+  path: ../../review/reference/research-seat-angular-l-desk_90deg_rotation-blockout_r02.png
+  sha256: 5ED68C94CF070B140EA2D786A86F00F93CA342B56EAA9E136D0ED71B2653BD50
+decision_boundary: >-
+  Review gate only. The corrected sheet does not approve or create a 90-degree
+  visual/material render. User approval is required before rendering.
+rejection_reason: >-
+  The corrected common screen basis fixed the 0-degree panel, but the assumed
+  clockwise 90-degree transform produced the opposite orientation from the
+  user's intended 90-degree furniture direction. Superseded by r03 using the
+  opposite true 90-degree transform; no mirror or component movement is used.
+not_approved:
+  - user-90-degree-planar-rotation-approval
+  - 90-degree-visual-material-render
+  - final-runtime-scale-and-origin
+  - chair
+  - character
+  - runtime-alpha

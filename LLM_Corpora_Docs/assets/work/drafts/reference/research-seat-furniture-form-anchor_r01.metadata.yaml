@@ -1,0 +1,90 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form
+category: reference
+status: review
+revision: r01
+generation_method: Codex-built-in-ImageGen-plus-deterministic-composite
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/research-seat-furniture-form-anchor.md
+references:
+  - { asset_id: main-visual-concept, revision: r01, role: cold-computer-office-and-rounded-miniature-direction }
+  - { asset_id: anchor/character, revision: c-r01, role: approved-80px-researcher-relative-scale }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-camera }
+  - { asset_id: anchor/scale, revision: r01, role: approved-general-relative-scale-reference-only }
+  - { asset_id: reference/research-seat-footprint-calibration, revision: r02, role: approved-occupancy-0-[2,1]-90-[1,2] }
+  - { asset_id: reference/character-seated-pose, revision: r01, role: provisional-sit-idle-overlay-only-not-approved }
+raw_image_path: ./research-seat-furniture-form-anchor_r01_raw.png
+alpha_image_path: ./research-seat-furniture-form-anchor_r01_alpha.png
+review_image_path: ../../review/reference/research-seat-furniture-form-anchor_r01_review.png
+technical_image_path: ../../review/reference/research-seat-furniture-form-anchor_r01_technical.png
+renderer_path: ./research-seat-furniture-form-anchor_r01.py
+source_canvas_pixels: [1536, 1024]
+source_to_runtime_scale:
+  standing_source_silhouette_pixels: 554
+  standing_runtime_height_pixels: 80
+  ratio: 0.144404
+  seated_overlay_height_normalized: false
+orientation_mapping:
+  A: { 0: bridge-desk-0, 90: bridge-desk-90 }
+  B: { 0: soft-console-0, 90: soft-console-90 }
+  C: { 0: modular-rail-0, 90: modular-rail-90 }
+approved_occupancy:
+  0: [2, 1]
+  90: [1, 2]
+candidate_origin:
+  0: [1.0, 0.5]
+  90: [0.5, 1.0]
+  status: calibration-candidate-not-final-Phaser-origin
+candidates:
+  A:
+    name: Bridge Desk
+    form: thick-straight-bridge-top-rounded-side-supports-central-monitor-detached-rounded-chair
+    visual_assessment: most-legible-traditional-office-silhouette; broad supports produce stable miniature read
+    rotation_assessment: corresponding-views-consistent-enough-for-review; final-pixel-alignment-required
+  B:
+    name: Soft Console
+    form: open-shallow-wrap-desk-side-tech-panel-monitor-arm-low-wide-chair
+    visual_assessment: strongest-integrated-seat-zone-and-character-envelope; risk-of-reading-too-console-like-if-more-enclosed
+    rotation_assessment: corresponding-views-consistent-enough-for-review; final-pixel-alignment-required
+  C:
+    name: Modular Rail
+    form: thick-horizontal-rail-modular-supports-cable-duct-docked-panel-chair
+    visual_assessment: strongest-computer-office-detail-and-long-2x1-read; can become-busy-at-runtime-size
+    rotation_assessment: corresponding-views-consistent-enough-for-review; final-pixel-alignment-required
+postprocessing:
+  original_images_modified: false
+  chroma_key_removal:
+    tool: C:\Users\yikol\.codex\skills\.system\imagegen\scripts\remove_chroma_key.py
+    key_sampling: auto-key-border
+    soft_matte: true
+    transparent_threshold: 12
+    opaque_threshold: 220
+    despill: true
+  alpha_validation:
+    corners_alpha: [0, 0, 0, 0]
+  deterministic_composite:
+    labels_added_outside-ImageGen: true
+    seated_overlay_source: ./character-pose-anchor_r01_alpha.png
+    seated_overlay_scope: seat-height-knee-room-arm-hand-and-eye-guide-only
+hashes:
+  raw: A32B3943F2B6DF1770F1D9BFC80013BA4B81453DD23BA5B192D40FF9ADFB7D26
+  alpha: 932C92B81AF0D1337A27886C34874E8FDFFBFED14C7448AE65B5F768C23C7223
+  review: E512AB26767732089DAE0F4D822AE6A71C3BAE8284D508849F31C8D375BAEE3F
+  technical: 5E5F593D43F7F351E1ADC408075DF9DAFBBF7741F0F73AAC3D9FBE47BF61DC67
+review:
+  visual: pending-user-form-candidate-choice
+  technical: passed-for-form-review-only
+unresolved:
+  - user-research-seat-furniture-form-choice
+  - final-furniture-origin-and-ground-contact
+  - material-anchor
+  - seated-static-pose-with-approved-furniture
+  - runtime-asset-production
+  - game-content-footprint-update-and-tests
+known_limitations:
+  - Candidate 0° and 90° images are generated corresponding views, not mathematically rotated runtime art.
+  - The occupied-tile overlays are deterministic calibration aids; they do not validate final opaque silhouette bounds.
+  - The seated overlay is review-only and does not approve sit-idle/work, chair contact, or hand placement.
+  - No candidate is an approved furniture anchor or runtime asset.
+full_generation_prompt: |-
+  Use case: stylized-concept. Asset type: game furniture form-anchor source sheet, NOT a runtime asset. Create exactly SIX empty furniture studies: three distinct research-seat-set designs, each shown in matching 0-degree and 90-degree isometric rotation pairs. Candidate A Bridge Desk: thick straight desktop, rounded arch supports, centered monitor, simple cable spine and broad rounded chair. Candidate B Soft Console: shallow open wrap desk, side technical panel, monitor arm and low wide chair. Candidate C Modular Rail: horizontal rail desk, refined modular supports, cable duct and matching docked chair. Use a flat #00ff00 chroma-key background, cold matte graphite/steel-blue/cool-gray palette, 2:1 orthographic isometric view, no text, no characters, no shadows, floor, UI, logos, neon, cockpit, hospital equipment or toy blocks.

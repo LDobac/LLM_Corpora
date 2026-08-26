@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+  "master_canvas": [
+    1024,
+    820
+  ],
+  "canvas_1x": [
+    256,
+    205
+  ],
+  "orientations": {
+    "o000": {
+      "origin_1x": [
+        128.000046,
+        118.637338
+      ],
+      "footprint_center_1x": [
+        128.000031,
+        134.637335
+      ],
+      "static_depth_anchor_1x": [
+        121.920044,
+        108.237336
+      ],
+      "chair_depth_anchor_in_1x": [
+        144.000031,
+        129.837333
+      ],
+      "chair_depth_anchor_out_1x": [
+        153.600037,
+        134.637329
+      ],
+      "character_depth_anchor_1x": [
+        137.440033,
+        133.117334
+      ]
+    },
+    "o090": {
+      "origin_1x": [
+        128.000046,
+        118.637338
+      ],
+      "footprint_center_1x": [
+        128.000031,
+        134.637329
+      ],
+      "static_depth_anchor_1x": [
+        180.800034,
+        131.597327
+      ],
+      "chair_depth_anchor_in_1x": [
+        137.600037,
+        142.637327
+      ],
+      "chair_depth_anchor_out_1x": [
+        128.000031,
+        147.437329
+      ],
+      "character_depth_anchor_1x": [
+        131.040039,
+        139.357333
+      ]
+    }
+  }
+}

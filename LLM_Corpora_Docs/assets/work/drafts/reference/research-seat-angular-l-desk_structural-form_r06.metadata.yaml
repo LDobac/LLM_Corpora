@@ -1,0 +1,63 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+category: reference
+status: draft
+revision: r06
+purpose: direct edit attempt of r05 structural furniture-form prototype; not approved
+derived_from:
+  asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+  revision: r05
+  operation: direct-ImageGen-precise-object-edit-side-return-and-drawer-position-only
+generation_method: Codex-built-in-ImageGen-edit
+generation_model: unspecified-built-in
+generation_count: 1
+input_images:
+  - path: ./research-seat-angular-l-desk_structural-form_r05.png
+    sha256: FB94662970A83C1B299E3C9E32707D862432DA01389728AF406372C36D386874
+    role: direct-edit-target
+  - path: ./research-seat-side-return-shape-reference_user-r01.png
+    sha256: 4CE5B4C31C0A5D3E5E537C5CA0DDEAC05BD2D8627BD9785F9180987CDC662DB5
+    role: side-return-length-ratio-and-gentle-front-curve-reference-only
+source_image_path: ./research-seat-angular-l-desk_structural-form_r06.png
+source_image_sha256: F98F767086B49F2D4BED651189B6E151F72264939A0EFC2936076F95E80D33C3
+requested_changes:
+  - shorten-side-return-to-approximately-60-to-70-percent-of-main-desktop-visible-length
+  - add-one-broad-gentle-convex-user-facing-side-return-front-curve
+  - move-side-return-outer-T-support-with-new-return-end
+  - place-independent-drawer-immediately-beside-that-support-with-visible-separation
+preservation_constraints:
+  - main-desktop-form-size-and-position
+  - white-desktop-and-drawer
+  - exactly-three-black-metal-T-supports
+  - remaining-T-support-locations-and-independent-floor-contact
+  - existing-camera-projection-framing-lighting-background-and-style
+  - one-desk-one-view-only
+inspection:
+  performed_after_generation: true
+  acceptance_criteria:
+    - { criterion: side-return-is-clearly-shorter-than-main-desktop, result: fail, evidence: side-return-remains-visually-comparable-to-main-wing-not-clear-60-to-70-percent }
+    - { criterion: user-facing-side-return-front-has-one-gentle-convex-curve, result: pass, evidence: slight-broad-softened-convex-front-outline-visible }
+    - { criterion: desk-remains-clear-L-shape, result: pass }
+    - { criterion: drawer-is-immediately-next-to-T-support, result: pass }
+    - { criterion: drawer-and-support-remain-separate-identifiable-parts, result: pass }
+    - { criterion: other-structure-camera-material-and-style-preserved, result: pass-for-draft-review }
+  overall_result: fail-one-of-six
+  classification: draft-failed-acceptance-not-approved
+  failed_reason: side-return-shortening-did-not-meet-required-clear-proportion
+status_boundary:
+  approved: false
+  no_auto_regeneration: true
+  next_step: user-direction-required-before-another-edit-attempt
+known_limitations:
+  - The outer support movement cannot be accepted independently because the required shortened return was not achieved.
+  - r06 must not be promoted to furniture-form anchor, material anchor, runtime asset, or seated-pose validation input.
+full_generation_prompt: |-
+  Use case: precise-object-edit
+  Asset type: structural furniture-form revision.
+  Input Image 1 is the edit target. Input Image 2 is only a shape reference for a shorter side return and a single very gentle convex user-facing front curve.
+
+  Edit Image 1 only. Preserve its camera angle, orthographic-style projection, framing, studio background, light-gray background, lighting, empty margins, matte-white material, black powder-coated metal material, miniature-render style, the main desktop wing's exact shape/length/location, the three total T-supports' construction, and overall stable construction.
+
+  Make exactly these related edits: shorten the viewer-right side-return wing to 60–70% of the main wing’s visible length; keep the rear junction and 90-degree inside corner, adding only one very gentle broad convex user-facing front curve; move only that return’s outer T-support inward with the new end; move the independent drawer immediately beside it while retaining a narrow material boundary, floor contact, and air gap below the desktop.
+
+  Strictly exclude any support changes other than that outer return support, main desktop changes, chairs, characters, monitors, keyboards, accessories, tiles, labels, text, UI, measurements, extra objects, second views, collages, logos, and watermarks.

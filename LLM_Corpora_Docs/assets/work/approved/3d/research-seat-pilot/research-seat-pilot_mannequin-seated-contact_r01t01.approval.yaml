@@ -1,0 +1,82 @@
+schema_version: 1
+asset_id: reference/research-seat-mannequin-seated-contact
+review_gate: 4C
+approved_revision: r01t01
+status: approved
+approval_date: 2026-08-15
+
+approved_scope:
+  - simple-articulated-mannequin-seated-contact-anchor
+  - anchor-character-c-r01-2.5-to-3-head-proportion-conversion
+  - standing-80px-projection-reference
+  - pelvis-seat-contact
+  - both-feet-floor-contact
+  - back-backrest-contact
+  - knee-tabletop-and-drawer-clearance
+  - elbow-armrest-non-interference
+  - neutral-hand-future-workpoint-reach-range
+  - no-mannequin-desk-penetration
+  - same-mannequin-mesh-and-joint-pose-at-0-and-90-degrees
+  - whole-desk-chair-mannequin-common-rigid-transform
+  - fixed-orthographic-camera-and-actual-3d-depth-occlusion
+
+approved_measurements:
+  head_count_ratio: 2.916059218
+  standing_projection_pixels_1x: 79.999997020
+  seated_projection_pixels_1x: { 0deg: 73.937411159, 90deg: 73.937398940 }
+  pelvis_seat_surface_distance: { 0deg: 0.000000000, 90deg: 0.000000000 }
+  foot_floor_gaps:
+    0deg: { left: 0.000000000, right: 0.000000000 }
+    90deg: { left: 0.000000000, right: 0.000000000 }
+  back_backrest_surface_distance: { 0deg: 0.000000000, 90deg: 0.000000030 }
+  knee_tabletop_clearance: { 0deg: 0.125000067, 90deg: 0.125000067 }
+  elbow_armrest_collisions: { 0deg: [], 90deg: [] }
+  mannequin_desk_collisions: { 0deg: [], 90deg: [] }
+  hand_workpoint_reach_margin:
+    0deg: { left: 0.083611085, right: 0.378635900 }
+    90deg: { left: 0.083611143, right: 0.378635869 }
+
+rigid_evidence:
+  transform_formula: [y, 2-x, z]
+  manual_screen_offset: [0.0, 0.0]
+  desk_meshes: 11/11
+  chair_meshes: 25/25
+  mannequin_meshes: 15/15
+  mannequin_child_local_matrices: 15/15
+  identical_joint_pose: true
+  target_furniture_matches_approved_4b_r02: true
+  fixed_camera: true
+  source_0deg_footprint: [2, 1]
+  target_90deg_footprint: [1, 2]
+
+evidence:
+  source_0deg_blend:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01t01.blend
+    sha256: 5805A5577349646F0FBC5D0007B371D4A79F94A5493031A083C8CE286CFADE55
+  target_90deg_blend:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_90deg-greybox_r01t01.blend
+    sha256: 6853EA59C81F7B09EDEBA73477F05BB623BE93A19A67E7C2AC885E7ADCB7D4E6
+  validation:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_contact-validation_r01t01.json
+    sha256: 4942695734856996D8A53689044D0D49888EE306B675E1EF83C9F628DE910BBC
+  metadata: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin-desk-chair_0deg-90deg_r01t01.metadata.yaml
+  comparison_sheet:
+    path: ../../../review/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_seated-contact-comparison_r01t01.png
+    sha256: 55011F2ACA7DCBF6B869F809BCFFC816203F4E59F4E7B82BBD687EED5A479505
+
+rejected_diagnostic:
+  revision: r01
+  finding: both upper arms penetrated the tabletop front edge
+  correction_in_approved_revision: both shoulders and elbows moved -0.030 BU in source local y
+  direction_specific_edit: false
+
+not_approved:
+  - formal-character-design
+  - sit-idle-expression
+  - typing-work-pose
+  - hand-keyboard-contact
+  - production-character-materials
+  - final-origin
+  - runtime-png-registration
+
+approval_boundary: seated-contact-reference-anchor-only-not-a-runtime-character-asset

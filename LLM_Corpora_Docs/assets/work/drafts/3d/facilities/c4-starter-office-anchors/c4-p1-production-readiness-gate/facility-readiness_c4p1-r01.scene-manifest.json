@@ -1,0 +1,7326 @@
+{
+  "schema_version": 1,
+  "revision": "facility-readiness_c4p1-r01",
+  "scenes": {
+    "C4P1_CUTAWAY_O000_F0": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F0_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O000-F0-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.150000095,
+            0.0,
+            1.0,
+            0.0,
+            2.150000095,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F0_K2_Post",
+          "role": "joint-post-far",
+          "stable_instance_id": "O000-F0-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.001"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F0_horizontal",
+          "role": "far-horizontal-occlusion-segment",
+          "stable_instance_id": "O000-F0-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+          "material": "C4P1_r2_concrete_resin"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F0_vertical",
+          "role": "far-vertical-occlusion-segment",
+          "stable_instance_id": "O000-F0-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            1.620000005
+          ],
+          "mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+          "material": "C4P1_r2_concrete_resin"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O000_F1": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.001",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.002"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.001",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.001"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F1_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O000-F1-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.150000095,
+            0.0,
+            1.0,
+            0.0,
+            2.150000095,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.001"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F1_K2_Post",
+          "role": "joint-post-far",
+          "stable_instance_id": "O000-F1-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.003"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F1_horizontal",
+          "role": "far-horizontal-occlusion-segment",
+          "stable_instance_id": "O000-F1-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+          "material": "C4P1_r2_concrete_resin.001"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O000_F1_vertical",
+          "role": "far-vertical-occlusion-segment",
+          "stable_instance_id": "O000-F1-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            1.620000005
+          ],
+          "mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+          "material": "C4P1_r2_concrete_resin.001"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O090_F0": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.002",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.004"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.002",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.002"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F0_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O090-F0-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.850000024,
+            0.0,
+            1.0,
+            0.0,
+            2.150000095,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.002"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F0_K2_Post",
+          "role": "joint-post-front",
+          "stable_instance_id": "O090-F0-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.005"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F0_horizontal",
+          "role": "far-horizontal-occlusion-segment",
+          "stable_instance_id": "O090-F0-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+          "material": "C4P1_r2_concrete_resin.002"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F0_vertical",
+          "role": "front-vertical-occlusion-segment",
+          "stable_instance_id": "O090-F0-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            1.620000005
+          ],
+          "mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+          "material": "C4P1_r2_concrete_resin.002"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O090_F1": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.003",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.006"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.003",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.003"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F1_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O090-F1-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.850000024,
+            0.0,
+            1.0,
+            0.0,
+            2.150000095,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.003"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F1_K2_Post",
+          "role": "joint-post-front",
+          "stable_instance_id": "O090-F1-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            0.460000008
+          ],
+          "mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+          "material": "C4P1_r2_powder_coated_steel.007"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F1_horizontal",
+          "role": "far-horizontal-occlusion-segment",
+          "stable_instance_id": "O090-F1-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            3.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+          "material": "C4P1_r2_concrete_resin.003"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O090_F1_vertical",
+          "role": "front-vertical-occlusion-segment",
+          "stable_instance_id": "O090-F1-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            0.460000008
+          ],
+          "mesh_digest": "839CE27831CF034E20D6B16CC37A1E84FF69694506A5E1790735E82BA4522EF1",
+          "material": "C4P1_r2_concrete_resin.003"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O180_F0": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.004",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.008"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.004",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.004"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F0_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O180-F0-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.850000024,
+            0.0,
+            1.0,
+            0.0,
+            0.850000024,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.004"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F0_K2_Post",
+          "role": "joint-post-front",
+          "stable_instance_id": "O180-F0-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.009"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F0_horizontal",
+          "role": "front-horizontal-occlusion-segment",
+          "stable_instance_id": "O180-F0-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+          "material": "C4P1_r2_concrete_resin.004"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F0_vertical",
+          "role": "front-vertical-occlusion-segment",
+          "stable_instance_id": "O180-F0-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            1.620000005
+          ],
+          "mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+          "material": "C4P1_r2_concrete_resin.004"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O180_F1": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.005",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.010"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.005",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.005"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F1_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O180-F1-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.850000024,
+            0.0,
+            1.0,
+            0.0,
+            0.850000024,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.005"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F1_K2_Post",
+          "role": "joint-post-front",
+          "stable_instance_id": "O180-F1-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            0.460000008
+          ],
+          "mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+          "material": "C4P1_r2_powder_coated_steel.011"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F1_horizontal",
+          "role": "front-horizontal-occlusion-segment",
+          "stable_instance_id": "O180-F1-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            0.460000008
+          ],
+          "mesh_digest": "E76235E377645BC30707E01DF81E3A1B7735D102EB17A6A440066A9EA0D7859D",
+          "material": "C4P1_r2_concrete_resin.005"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O180_F1_vertical",
+          "role": "front-vertical-occlusion-segment",
+          "stable_instance_id": "O180-F1-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            0.460000008
+          ],
+          "mesh_digest": "839CE27831CF034E20D6B16CC37A1E84FF69694506A5E1790735E82BA4522EF1",
+          "material": "C4P1_r2_concrete_resin.005"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O270_F0": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.006",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.012"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.006",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.006"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F0_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O270-F0-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.150000095,
+            0.0,
+            1.0,
+            0.0,
+            0.850000024,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.006"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F0_K2_Post",
+          "role": "joint-post-front",
+          "stable_instance_id": "O270-F0-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.013"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F0_horizontal",
+          "role": "front-horizontal-occlusion-segment",
+          "stable_instance_id": "O270-F0-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "01287F7DC174AFA7E34BEF602386A5E1082736D20507546BED4A183A702808FC",
+          "material": "C4P1_r2_concrete_resin.006"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F0_vertical",
+          "role": "far-vertical-occlusion-segment",
+          "stable_instance_id": "O270-F0-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            1.620000005
+          ],
+          "mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+          "material": "C4P1_r2_concrete_resin.006"
+        }
+      ]
+    },
+    "C4P1_CUTAWAY_O270_F1": {
+      "kind": "L1-family-front-wall-cutaway-and-segmented-occlusion",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.398979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-00-01_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "15F17BBD27D9B0F0883D0ECE1A845EB77E1F376FD6E88C2FCBBD6D50B4322C9D",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-00-01_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "AF940B4CB4544F81CEF3522911BD939E77AD5BE2AFC6D3696CA77000141AC6E6",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-00-02_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "0DAEB16F428E8CF79629C02212B313A52CCE2291D06553534C5CDBF370E3ECA1",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-00-02_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "940E8548C67B1DB0F581E230C85B47DCC12C7E626999082E1285C83288084D4C",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-01-00_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "1D65B056E6D4C1E127FDE02FF6621B4DAF7851A03AD2E89A11DF1E17997BDC0D",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-01-00_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "33ED74E77966C364599E8AA92DA0041360BBA31C93C8896AF6710D9BD4468213",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-01-01_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "33E5846CB243A1F096E4117E12F03F5CDB48EF1C5A0B21008AA1CB7053F92069",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-01-01_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "8368FDB09FD82477473CC8F3673505133C5935779A68089D8BC36CDC56FE6E49",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-01-02_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "A08405D8D4E73BC786041F86C56043501C6C0737B52FC82CA7429AD686C4BE6A",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-01-02_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "91B6DAC9075115D30910AE7D5E2C66DC995F84BF9ECB7BFCB4C9220BFBF42105",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-02-00_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "2314E0CE2697DC937BBFCD8349CF4680A2BCBEB7CBE4C1BE3002AF6C90557C75",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-02-00_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "188D896E867BFEFF9087740EB4EA0CCF8A5A0AEE6E25A42498845115C5465F81",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-02-01_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "8B74E2E36629EF7AFC88E642244A2D1AF850BACABCD090A5E541AEAE03FA4926",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-02-01_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "7342B28A72369400A332A3AC30F9127A8410B7ACE3B9506B4028D73A0CD930D9",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4A_B_tile-02-02_OpaqueUnderlay.007",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "6F1574FBC11AB8C05159B5A423BC6B4AD3503E8878A16D1AB112E3E5F95C445C",
+          "material": "C4P1_r2_powder_coated_steel.014"
+        },
+        {
+          "name": "C4A_B_tile-02-02_TopSurface.007",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.964000225,
+            0.964000225,
+            0.0
+          ],
+          "mesh_digest": "2203666DB83493F6520E772B47DBCE408CFC1C59A39A69FAC94C35EF1D6259FF",
+          "material": "C4P1_r2_molded_plastic_steel_blue.007"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F1_InteriorProbe",
+          "role": "interior-probe",
+          "stable_instance_id": "O270-F1-probe",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.150000095,
+            0.0,
+            1.0,
+            0.0,
+            0.850000024,
+            0.0,
+            0.0,
+            1.0,
+            0.460000008,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.540000021,
+            0.540000021,
+            0.920000017
+          ],
+          "mesh_digest": "392273DE8BD2508449EB8C06E80F9F4DEEF9C6E17AA4F0A08D8143E4025D78EB",
+          "material": "C4P1_r2_molded_plastic_graphite.007"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F1_K2_Post",
+          "role": "joint-post-front",
+          "stable_instance_id": "O270-F1-k2-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            0.460000008
+          ],
+          "mesh_digest": "EBD37DA8AFBBB4C6385249FA3BC12EC1B13EF4D44B8178BB18632221C9FBAA56",
+          "material": "C4P1_r2_powder_coated_steel.015"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F1_horizontal",
+          "role": "front-horizontal-occlusion-segment",
+          "stable_instance_id": "O270-F1-horizontal",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.230000004,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            3.0,
+            0.180000007,
+            0.460000008
+          ],
+          "mesh_digest": "E76235E377645BC30707E01DF81E3A1B7735D102EB17A6A440066A9EA0D7859D",
+          "material": "C4P1_r2_concrete_resin.007"
+        },
+        {
+          "name": "C4P1_CUTAWAY_O270_F1_vertical",
+          "role": "far-vertical-occlusion-segment",
+          "stable_instance_id": "O270-F1-vertical",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            3.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            3.0,
+            1.620000005
+          ],
+          "mesh_digest": "9A0A87FE9F3B9716D1E1F72F4934E446C405EB22196CAF289E8A253B6E867B15",
+          "material": "C4P1_r2_concrete_resin.007"
+        }
+      ]
+    },
+    "C4P1_MODULES_GREYBOX": {
+      "kind": "functional-and-connection-module-candidates",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.648979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.648979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.008",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_Grey_Seam"
+        },
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.009",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_Grey_Seam"
+        },
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.010",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_Grey_Seam"
+        },
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.011",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_Grey_Seam"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.008",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_Grey_Floor"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.009",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_Grey_Floor"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.010",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_Grey_Floor"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.011",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_Grey_Floor"
+        },
+        {
+          "name": "C4P1_CAP1_Cap",
+          "role": "wall-end-cap",
+          "stable_instance_id": "CAP1-cap",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.390000105,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "C4P1_CAP1_Wall",
+          "role": "wall-end-straight-body",
+          "stable_instance_id": "CAP1-wall",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.889999986,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.779999971,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "C4P1_E1_Horizontal",
+          "role": "external-corner-horizontal-arm",
+          "stable_instance_id": "E1-arm-h",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.389999986,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.779999971,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "C4P1_E1_Post",
+          "role": "external-corner-post",
+          "stable_instance_id": "E1-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "C4P1_E1_Vertical",
+          "role": "external-corner-vertical-arm",
+          "stable_instance_id": "E1-arm-v",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.109999999,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            0.779999971,
+            1.620000005
+          ],
+          "mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "D1_frame_0",
+          "role": "door-frame",
+          "stable_instance_id": "D1-frame-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.140000001,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            0.709999979,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.059999999,
+            0.050000001,
+            1.419999957
+          ],
+          "mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "D1_frame_1",
+          "role": "door-frame",
+          "stable_instance_id": "D1-frame-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.860000014,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            0.709999979,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.059999999,
+            0.050000001,
+            1.419999957
+          ],
+          "mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "D1_frame_header",
+          "role": "door-frame-header",
+          "stable_instance_id": "D1-frame-header",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.389999986,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.720000029,
+            0.050000001,
+            0.059999999
+          ],
+          "mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "D1_handle",
+          "role": "door-handle",
+          "stable_instance_id": "D1-handle",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.74000001,
+            0.0,
+            1.0,
+            0.0,
+            1.919999957,
+            0.0,
+            0.0,
+            1.0,
+            0.790000021,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.055,
+            0.045000002,
+            0.055
+          ],
+          "mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+          "material": "C4P1_Grey_Accent"
+        },
+        {
+          "name": "D1_header",
+          "role": "door-header",
+          "stable_instance_id": "D1-2",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            1.519999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.720000029,
+            0.180000007,
+            0.200000003
+          ],
+          "mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "D1_leaf",
+          "role": "door-leaf",
+          "stable_instance_id": "D1-leaf",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            1.0,
+            0.0,
+            1.970000029,
+            0.0,
+            0.0,
+            1.0,
+            0.709999979,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.670000017,
+            0.055,
+            1.360000014
+          ],
+          "mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+          "material": "C4P1_Grey_Infill"
+        },
+        {
+          "name": "D1_left-pier",
+          "role": "door-left-pier",
+          "stable_instance_id": "D1-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.07,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.140000001,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "D1_right-pier",
+          "role": "door-right-pier",
+          "stable_instance_id": "D1-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.930000007,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.140000001,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "N1_frame_0",
+          "role": "window-frame",
+          "stable_instance_id": "N1-frame-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.690000057,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.019999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.050000001,
+            0.050000001,
+            0.800000012
+          ],
+          "mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "N1_frame_1",
+          "role": "window-frame",
+          "stable_instance_id": "N1-frame-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.309999943,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.019999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.050000001,
+            0.050000001,
+            0.800000012
+          ],
+          "mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "N1_frame_head",
+          "role": "window-frame-head",
+          "stable_instance_id": "N1-frame-head",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.419999957,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.050000001,
+            0.050000001
+          ],
+          "mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "N1_frame_sill",
+          "role": "window-frame-sill",
+          "stable_instance_id": "N1-frame-sill",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            0.620000005,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.050000001,
+            0.050000001
+          ],
+          "mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+          "material": "C4P1_Grey_Frame"
+        },
+        {
+          "name": "N1_glass",
+          "role": "frosted-window-infill",
+          "stable_instance_id": "N1-glass",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.970000029,
+            0.0,
+            0.0,
+            1.0,
+            1.019999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.569999993,
+            0.025,
+            0.75
+          ],
+          "mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+          "material": "C4P1_Grey_Accent"
+        },
+        {
+          "name": "N1_header",
+          "role": "window-header",
+          "stable_instance_id": "N1-3",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            1.519999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.180000007,
+            0.200000003
+          ],
+          "mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "N1_left-pier",
+          "role": "window-left-pier",
+          "stable_instance_id": "N1-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.595000029,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.189999998,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "N1_right-pier",
+          "role": "window-right-pier",
+          "stable_instance_id": "N1-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.404999971,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.189999998,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+          "material": "C4P1_Grey_Wall"
+        },
+        {
+          "name": "N1_sill-wall",
+          "role": "window-sill-wall",
+          "stable_instance_id": "N1-2",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.310000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.180000007,
+            0.620000005
+          ],
+          "mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+          "material": "C4P1_Grey_Wall"
+        }
+      ]
+    },
+    "C4P1_MODULES_R2": {
+      "kind": "functional-and-connection-module-candidates",
+      "camera_matrix": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.648979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -3.648979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.650000095,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "camera_orthographic_scale": 5.656854152679443,
+      "mesh_objects": [
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.012",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.016"
+        },
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.013",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.016"
+        },
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.014",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.016"
+        },
+        {
+          "name": "C4A_B_tile-00-00_OpaqueUnderlay.015",
+          "role": "opaque-repeat-seam-underlay",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            0.0
+          ],
+          "mesh_digest": "5F01948A8510C8187AE2D867455FF26325BB22DA675A4FF39DBE2B3E12098573",
+          "material": "C4P1_r2_powder_coated_steel.016"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.012",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.008"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.013",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            1.5,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.008"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.014",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.008"
+        },
+        {
+          "name": "C4A_B_tile-00-00_TopSurface.015",
+          "role": "walkable-top-surface",
+          "stable_instance_id": null,
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.5,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.963999987,
+            0.963999987,
+            0.0
+          ],
+          "mesh_digest": "C6AD134837A704B61594066A3704A9A11B214FC8ED8071EEEEE1617D9F201C7D",
+          "material": "C4P1_r2_molded_plastic_steel_blue.008"
+        },
+        {
+          "name": "C4P1_CAP1_Cap.001",
+          "role": "wall-end-cap",
+          "stable_instance_id": "CAP1-cap",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.390000105,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "C4P1_CAP1_Wall.001",
+          "role": "wall-end-straight-body",
+          "stable_instance_id": "CAP1-wall",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.889999986,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.779999971,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "C4P1_E1_Horizontal.001",
+          "role": "external-corner-horizontal-arm",
+          "stable_instance_id": "E1-arm-h",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.389999986,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.779999971,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "17541E27CDCD154F85B3F8B1FC52429E42F0706CB0E6004199CEDF34EA9F9517",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "C4P1_E1_Post.001",
+          "role": "external-corner-post",
+          "stable_instance_id": "E1-post",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.219999999,
+            0.219999999,
+            1.620000005
+          ],
+          "mesh_digest": "D76B43943DA52EF60725A616935485711920550D4670D64839268A41737B2221",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "C4P1_E1_Vertical.001",
+          "role": "external-corner-vertical-arm",
+          "stable_instance_id": "E1-arm-v",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.109999999,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.180000007,
+            0.779999971,
+            1.620000005
+          ],
+          "mesh_digest": "C91C27774092EE1E36051323D61DD4B2B0FB14A76CD8947A9A95F5F5C66E715A",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "D1_frame_0.001",
+          "role": "door-frame",
+          "stable_instance_id": "D1-frame-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.140000001,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            0.709999979,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.059999999,
+            0.050000001,
+            1.419999957
+          ],
+          "mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "D1_frame_1.001",
+          "role": "door-frame",
+          "stable_instance_id": "D1-frame-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.860000014,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            0.709999979,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.059999999,
+            0.050000001,
+            1.419999957
+          ],
+          "mesh_digest": "D50C4929C0FBD00159F927BE322DDF567F78DB36A2632D3D42CF3CAABF649D3F",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "D1_frame_header.001",
+          "role": "door-frame-header",
+          "stable_instance_id": "D1-frame-header",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.389999986,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.720000029,
+            0.050000001,
+            0.059999999
+          ],
+          "mesh_digest": "D47428F930B52C2247316292D1164994ACBD859D9DD07EFB0CD16F4DA29757AC",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "D1_handle.001",
+          "role": "door-handle",
+          "stable_instance_id": "D1-handle",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.74000001,
+            0.0,
+            1.0,
+            0.0,
+            1.919999957,
+            0.0,
+            0.0,
+            1.0,
+            0.790000021,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.055,
+            0.045000002,
+            0.055
+          ],
+          "mesh_digest": "7B4DD011CB6C898C89F4E270257F1D3826E5772140AF12ED31FEBD16FFB16571",
+          "material": "C4P1_r2_anodized_aluminum.008"
+        },
+        {
+          "name": "D1_header.001",
+          "role": "door-header",
+          "stable_instance_id": "D1-2",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            1.519999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.720000029,
+            0.180000007,
+            0.200000003
+          ],
+          "mesh_digest": "00DFCD2B4D445997AF9C5E799F44B4638C38C68B3D144D5D903BAC754AFAE049",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "D1_leaf.001",
+          "role": "door-leaf",
+          "stable_instance_id": "D1-leaf",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            1.0,
+            0.0,
+            1.970000029,
+            0.0,
+            0.0,
+            1.0,
+            0.709999979,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.670000017,
+            0.055,
+            1.360000014
+          ],
+          "mesh_digest": "77CA94ECEC0C9A0E8729FF0BBA4966136C8CC089D35054190D682F80D2DB6BFA",
+          "material": "C4P1_r2_molded_plastic_graphite.008"
+        },
+        {
+          "name": "D1_left-pier.001",
+          "role": "door-left-pier",
+          "stable_instance_id": "D1-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.07,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.140000001,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "D1_right-pier.001",
+          "role": "door-right-pier",
+          "stable_instance_id": "D1-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            0.930000007,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.140000001,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "88898063B59EF1F12A96EE9A4DCD4F3E4A4E9E6F1FAA01759E14321E160D7F71",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "N1_frame_0.001",
+          "role": "window-frame",
+          "stable_instance_id": "N1-frame-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.690000057,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.019999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.050000001,
+            0.050000001,
+            0.800000012
+          ],
+          "mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "N1_frame_1.001",
+          "role": "window-frame",
+          "stable_instance_id": "N1-frame-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.309999943,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.019999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.050000001,
+            0.050000001,
+            0.800000012
+          ],
+          "mesh_digest": "85B5C4608A669F2A257E3B7C4E2FB78F8A302CA4048D47E240C9C4CF1853F1F8",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "N1_frame_head.001",
+          "role": "window-frame-head",
+          "stable_instance_id": "N1-frame-head",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            1.419999957,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.050000001,
+            0.050000001
+          ],
+          "mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "N1_frame_sill.001",
+          "role": "window-frame-sill",
+          "stable_instance_id": "N1-frame-sill",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.889999986,
+            0.0,
+            0.0,
+            1.0,
+            0.620000005,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.050000001,
+            0.050000001
+          ],
+          "mesh_digest": "CBE602E2E9A398F3F0B0D643C9CA471186AFFB564D6C2B427E4A58E92D3F7461",
+          "material": "C4P1_r2_powder_coated_steel.017"
+        },
+        {
+          "name": "N1_glass.001",
+          "role": "frosted-window-infill",
+          "stable_instance_id": "N1-glass",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.970000029,
+            0.0,
+            0.0,
+            1.0,
+            1.019999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.569999993,
+            0.025,
+            0.75
+          ],
+          "mesh_digest": "3F62BBAD4EC4021D94E834B9362A9457DA0EE65AD4E77B6C6ED0862D89E7E3CA",
+          "material": "C4P1_r2_frosted_glass.008"
+        },
+        {
+          "name": "N1_header.001",
+          "role": "window-header",
+          "stable_instance_id": "N1-3",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            1.519999981,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.180000007,
+            0.200000003
+          ],
+          "mesh_digest": "B511C79C35B63EEA926251667645B0D319326900D6D88CF951E2E934BAE046B3",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "N1_left-pier.001",
+          "role": "window-left-pier",
+          "stable_instance_id": "N1-0",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            1.595000029,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.189999998,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "N1_right-pier.001",
+          "role": "window-right-pier",
+          "stable_instance_id": "N1-1",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.404999971,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.810000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.189999998,
+            0.180000007,
+            1.620000005
+          ],
+          "mesh_digest": "1E6CF75A83B630233F7CF6E2C9DAAAB6280059ACEEBAD22EFCF8EB6975DA8704",
+          "material": "C4P1_r2_concrete_resin.008"
+        },
+        {
+          "name": "N1_sill-wall.001",
+          "role": "window-sill-wall",
+          "stable_instance_id": "N1-2",
+          "matrix_world": [
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            1.0,
+            0.310000002,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dimensions": [
+            0.620000005,
+            0.180000007,
+            0.620000005
+          ],
+          "mesh_digest": "FC0FC495D5A783CA8466383E8D5E23C19E1E272E9D7C092FABBEC067425708EE",
+          "material": "C4P1_r2_concrete_resin.008"
+        }
+      ]
+    }
+  }
+}

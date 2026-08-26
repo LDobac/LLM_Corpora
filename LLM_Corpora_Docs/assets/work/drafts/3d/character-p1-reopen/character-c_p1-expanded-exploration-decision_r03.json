@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "user-approved-one-time-expanded-exploration-complete-awaiting-visual-selection",
+  "reopened_domain": "P1-character-leg-chain-hip-envelope-only",
+  "one_time_expansion": true,
+  "historical_failed_candidates": {
+    "revision": "r02",
+    "validation_sha256": "889133544585C6D94ED78A13AF0B9BA078E6B96D80CD8DF903D832387713082C",
+    "reuse_as_approval_candidates": false
+  },
+  "fixed_authorities": {
+    "current_P1_sha256": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+    "C0_0deg_sha256": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+    "C0_90deg_sha256": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+    "r04_sha256": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2",
+    "r05_sha256": "F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437"
+  },
+  "passing_candidates": ["D-minimal", "E-balanced", "F-safe"],
+  "recommended_visual_candidate": "D-minimal",
+  "approval_boundary": "draft-unapproved; current P1/P2/catalog/runtime authority unchanged until explicit user visual approval"
+}

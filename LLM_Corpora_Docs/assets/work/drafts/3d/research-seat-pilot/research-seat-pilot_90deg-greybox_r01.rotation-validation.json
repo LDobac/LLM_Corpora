@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/research-seat-l-desk-greybox-90deg",
+  "status": "pass",
+  "source_manifest": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_0deg-greybox_r02.manifest.json",
+  "target_manifest": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_90deg-greybox_r01.manifest.json",
+  "transform": {
+    "formula": [
+      "y",
+      "2-x"
+    ],
+    "matrix": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "determinant": 1,
+    "mirror_used": false
+  },
+  "checks": {
+    "source_orientation_is_0": true,
+    "target_orientation_is_90": true,
+    "source_footprint_is_2x1": true,
+    "target_footprint_is_1x2": true,
+    "same_component_names": true,
+    "same_component_count_11": true,
+    "all_mesh_hashes_identical": true,
+    "all_object_world_matrices_equal_single_rigid_transform": true,
+    "rotation_determinant_is_positive_one": true,
+    "mirror_not_used": true,
+    "mesh_edit_not_used": true,
+    "source_blend_hash_matches_embedded_evidence": true,
+    "camera_matrix_identical": true,
+    "camera_scale_identical": true,
+    "camera_basis_identical": true,
+    "all_rotated_ground_parts_within_1x2": true,
+    "rotated_tabletop_within_1x2": true,
+    "support_foot_axes_rotated": true,
+    "drawer_remains_adjacent_to_S3": true,
+    "rigid_rotation_root_present": true
+  },
+  "mesh_hash_matches": {
+    "D1_Independent_Drawer": true,
+    "S1_T_Column": true,
+    "S1_T_Foot": true,
+    "S1_T_Mount": true,
+    "S2_T_Column": true,
+    "S2_T_Foot": true,
+    "S2_T_Mount": true,
+    "S3_T_Column": true,
+    "S3_T_Foot": true,
+    "S3_T_Mount": true,
+    "Tabletop_L_Short_Return_Convex_Front": true
+  },
+  "object_transform_matches": {
+    "D1_Independent_Drawer": true,
+    "S1_T_Column": true,
+    "S1_T_Foot": true,
+    "S1_T_Mount": true,
+    "S2_T_Column": true,
+    "S2_T_Foot": true,
+    "S2_T_Mount": true,
+    "S3_T_Column": true,
+    "S3_T_Foot": true,
+    "S3_T_Mount": true,
+    "Tabletop_L_Short_Return_Convex_Front": true
+  },
+  "measurements": {
+    "target_planar_bounds": {
+      "D1_Independent_Drawer": [
+        0.2700001,
+        0.279999971,
+        0.490000129,
+        0.5
+      ],
+      "S1_T_Column": [
+        0.61500001,
+        1.765000105,
+        0.725000024,
+        1.875
+      ],
+      "S1_T_Foot": [
+        0.469999999,
+        1.774999976,
+        0.870000005,
+        1.865000129
+      ],
+      "S1_T_Mount": [
+        0.550000012,
+        1.75,
+        0.790000021,
+        1.890000105
+      ],
+      "S2_T_Column": [
+        0.475000083,
+        0.655000031,
+        0.585000098,
+        0.765000045
+      ],
+      "S2_T_Foot": [
+        0.485000074,
+        0.540000021,
+        0.575000107,
+        0.880000055
+      ],
+      "S2_T_Mount": [
+        0.460000068,
+        0.590000033,
+        0.600000083,
+        0.830000043
+      ],
+      "S3_T_Column": [
+        0.14500013,
+        0.224999964,
+        0.255000144,
+        0.334999979
+      ],
+      "S3_T_Foot": [
+        0.160000116,
+        0.059999969,
+        0.240000159,
+        0.49999997
+      ],
+      "S3_T_Mount": [
+        0.130000129,
+        0.159999967,
+        0.27000016,
+        0.399999976
+      ],
+      "Tabletop_L_Short_Return_Convex_Front": [
+        0.110000007,
+        0.05999995,
+        0.900000095,
+        1.920000076
+      ]
+    },
+    "support_foot_axis_checks": {
+      "S1": true,
+      "S2": true,
+      "S3": true
+    },
+    "drawer_to_S3_gap": 0.03,
+    "camera_basis_1x_pixels": {
+      "column": [
+        32.000008,
+        -16.000003
+      ],
+      "row": [
+        -32.0,
+        -15.999997
+      ]
+    }
+  }
+}

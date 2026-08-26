@@ -1,0 +1,43 @@
+schema_version: 1
+record_type: character-appearance-pool-sit-work-runtime-activation
+stable_asset_id: character/appearance-pool
+package_revision: character-appearance-pool-r01
+status: active-sit-work-only
+activation_date: 2026-08-18
+user_decisions:
+  - "일단 sit-work만 작업합시다. 11종 양산해주세요"
+  - "양산 해서 인게임 까지 적용해주세요. 연구원들이 지금 무조건 A,B,C 이런식인데 이름도 정해주고, 외형도 10종 랜덤 정해주고, 창업자 외형도 적용"
+  - "외형은 겹칠 수 있음"
+scope:
+  founder:
+    display_name: 강도현
+    appearance_profile_id: founder-kang-dohyeon
+    station: personal-pc-desk
+    direction: back
+    frames: 8
+  researchers:
+    appearance_pool_size: 10
+    selection: random-with-replacement
+    duplicate_appearances_allowed: true
+    names_persist_from_candidate_to_researcher: true
+    research_seat_clips:
+      o000: right
+      o090: left
+      frames_per_orientation: 8
+  animation_states:
+    active: [sit-work]
+    unchanged_legacy: [idle, walk, sit-idle]
+furniture_boundary:
+  mutation_allowed: false
+  personal_pc_furniture_revision: personal-pc-desk-r02
+  research_seat_furniture_revision: bridge-bay-r02p01
+  generated_package_contains_furniture_layers: false
+runtime_files:
+  appearance_manifest: /assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.manifest.json
+  research_seat_manifest: /assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.research-seat-clips.json
+  research_seat_manifest_sha256: 582703607636F9271834AF000F230F6E10DEB3A87A5D0CD0F339BFA628D9D2EF
+not_approved:
+  - idle appearance variants
+  - walk appearance variants
+  - sit-idle appearance variants
+  - furniture geometry, materials, pixels, or layer decomposition changes

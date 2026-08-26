@@ -1,0 +1,93 @@
+schema_version: 1
+asset_id: pilot/c0-research-seat-2x2-character-contact-pose-combined-r03
+review_gate: C0-2x2-P2-contact-pose-only-combined-temporary-validation
+revision: r03
+status: strict-infeasible-within-search-bounds-blocked-unapproved
+created_at: 2026-08-15
+
+scope:
+  contact_pose_domain_temporarily_reopened: true
+  no_stretch_preserved: true
+  diagnostic_duplicate_only: true
+  approved_source_modified: false
+  catalog_status_modified: false
+  formal_P2_blend_saved: false
+  formal_P2_candidate_promoted: false
+
+search:
+  root_X_BU: { min: -0.150, max: 0.150, step: 0.010 }
+  pelvis_yaw_deg: { min: -45, max: 45, step: 5 }
+  tabletop_workpoint_XY_step_BU: 0.010
+  leg_sagittal_angle_step_deg: 1
+  pose_candidates: 589
+  workpoint_candidates: 14773
+  leg_candidates_per_side: 13741
+
+best_residual:
+  pose_delta: { root_X_BU: -0.140, pelvis_yaw_deg: -15 }
+  workpoint_0deg: [1.049999952, 1.110000014, 1.200000048]
+  workpoint_delta_from_r02: [-0.180000067, -0.360000014, 0.0]
+  reach_margin_BU: { left: 0.121964737, right: 0.033349785 }
+  unit_scale_pass: true
+  pelvis_seat_gap_BU: -0.000000019
+  back_backrest_gap_BU: -0.000000003
+  unit_scale_leg_maximum_drop_BU: 0.680337578
+  required_ankle_drop_BU: 0.824945033
+  analytic_minimum_foot_floor_residual_BU: 0.144607455
+  collision_pairs: { 0deg: 4, 90deg_same_rigid_pose: 15 }
+  all_blockers_simultaneous_pass: false
+
+strict_result:
+  classification: strict-infeasible-within-search-bounds
+  chair_intersections_zero: false
+  both_hands_reach: true
+  every_related_bone_local_scale_1_1_1_within_1e_5: true
+  pelvis_seat_and_back_backrest_contacts: true
+  bilateral_feet_floor_contact: false
+  direction_specific_repose: false
+  foot_floor_relaxation_applied: false
+  foot_floor_relaxation_disposition: policy-change-not-physical-solution-or-approval-candidate
+
+approval_impact:
+  P1_character_structure_direction: preserved
+  4B_furniture_mesh_direction: preserved
+  4C_historical_mannequin_contact: preserved-history-strict-production-contact-not-proven
+  C0_2x2_exact_placement_r01: preserved
+  contact_pose_rule: temporary-diagnostic-reopen-only-no-authority-change
+  no_stretch_unit_scale_rule: preserved
+  R2_material_look: preserved
+  runtime_package: unchanged-not-validated
+
+source_integrity:
+  P1_blend: { sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0, unchanged: true }
+  4B_blend: { sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE, unchanged: true }
+  C0_0deg_blend: { sha256: F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B, unchanged: true }
+  C0_90deg_blend: { sha256: 7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452, unchanged: true }
+  C0_approval: { sha256: C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55, unchanged: true }
+
+outputs:
+  validation_json: { path: ./c0-research-seat_2x2-character-contact-pose-combined_r03.json, sha256: B9286FAF0B2DEA29C9D04CDDBA945BBC454DACD822CEA4A7ADFB12457B64E640 }
+  render_0deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_0deg_r03.png, sha256: 31515B6EF6484610B9BBF80332E227FC07167B32AA40FAAB7B363D87C0DAE5FE }
+  render_90deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_90deg_r03.png, sha256: A4C71546FC7C65E984A8159FEAB40ED29D75D8F47967DDDE64C2CCE44B8DFBF8 }
+  character_only_0deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_0deg-character-only_r03.png, sha256: 872AB0C3E77C962BF531ABBFDE8B1916CC0D6B50AB48D7C5E94D5011B5F433EC }
+  character_only_90deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_90deg-character-only_r03.png, sha256: 9BCBC68BF8AB73A974026EBCCB18DD7C1EB49A44F937802ABBCAF727A6D64AD5 }
+  review_sheet: { path: ../../../review/3d/c0-research-seat-2x2/c0-research-seat_2x2-character-contact-pose-combined-review_r03.png, sha256: 717FD9FA0102F5D7682AFE950423F3C7C6D1F67CEDD5C93AACD2B53207BE21A8 }
+
+reproducibility:
+  blender_version: 5.1.1
+  repeated_final_run_count: 2
+  repeated_JSON_sha256: B9286FAF0B2DEA29C9D04CDDBA945BBC454DACD822CEA4A7ADFB12457B64E640
+  repeated_JSON_hash_match: true
+  validation_script: { path: ./validate_character_c_p2_contact_pose_r03.py, sha256: 1AAB16B8598719B05A629E134207B6424EC2B2CB963BF9DCFB39129AB18DC92A }
+  sheet_script: { path: ./make_character_c_p2_contact_pose_sheet_r03.py, sha256: B8CDF9C2E0FF517EEDA06C10A3A92C402B209D41C099052743BF30A3A95E1DCB }
+  tests: { path: ./test_character_c_p2_contact_pose_r03.py, sha256: 60C2731FFF6B8B8F415AC92BF6ED61EDC79DE66C4CB4DB86483C039D7EF1AC0A }
+  related_tests_passed: 27/27
+
+next_user_decision:
+  decision: accept-contact-pose-only-strict-infeasibility
+  choices_after_acceptance:
+    - close-or-defer-P2
+    - reopen-P1-character-structure-envelope
+    - reopen-4B-furniture-mesh-and-derived-C0-revalidation
+
+approval_boundary: no-choice-applied-no-P2-pose-contact-authority-promotion

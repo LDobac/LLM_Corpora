@@ -1,0 +1,109 @@
+schema_version: 1
+asset_id: experimental/integrated-research-workstation/bridge-bay-selected
+candidate_key: experimental/integrated-research-workstation.bridge-bay-selected-r02
+review_gate: integrated-research-workstation-tf-final-visual
+approved_revision: r02
+status: approved
+approval_kind: scoped-integrated-system-final-visual-approval
+approval_date: 2026-08-15
+user_decision: "승인합니다"
+
+approved_scope:
+  - B-Bridge-Bay-integrated-proportion-and-silhouette
+  - desk-chair-character-co-designed-as-one-two-by-two-system
+  - seated-work-result-at-o000-and-o090
+  - actual-one-x-readability-and-80px-standing-character-anchor
+  - pelvis-seat-back-backrest-both-feet-floor-and-both-hands-keyboard-contact-relationships
+  - approach-chair-adjustment-sit-work-exit-structural-interaction-envelope
+  - canonical-bound-rig-and-normalized-transform-feasibility
+  - zero-blocking-state-BVH-technical-refinement-result
+  - fixed-two-to-one-orthographic-miniature-lookdev-result
+
+approved_values:
+  logical_footprint:
+    o000: [2, 2]
+    o090: [2, 2]
+  rigid_transform_formula: [y, 2-x, z]
+  rigid_transform_pivot: [1.0, 1.0, 0.0]
+  tile_pixels_1x: [64, 32]
+  standing_character_anchor_px_1x: 79.999973
+  work_system_bounds_o000:
+    min: [0.09, 0.537329, 0.0]
+    max: [1.91, 1.92, 2.075589]
+  rig_bones: 16
+  deform_bones: 15
+  bound_mesh_objects: 18
+  interaction_states_bvh_checked: 6
+  blocking_states: 0
+  contact_gaps_bu:
+    pelvis_to_seat: 0.0
+    back_to_backrest: 0.0
+    left_foot_to_floor: 0.0
+    right_foot_to_floor: 0.0
+    left_hand_to_keyboard: 0.0
+    right_hand_to_keyboard: 0.0
+
+interaction_sequence:
+  - approach
+  - pre_sit
+  - sit_out
+  - work
+  - exit_sit
+  - depart
+
+technical_validation:
+  status: pass
+  hard_constraints: pass
+  saved_blend_inspection: pass
+  canonical_rig_and_binding: pass
+  interaction_state_bvh: pass-zero-blocking-states
+  contact_graph: pass
+  deterministic_output_hashes: pass
+
+evidence:
+  blender_source:
+    path: ../../../drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay-selected_r02.blend
+    bytes: 196808
+    sha256: 7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526
+  metadata:
+    path: ../../../drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay-selected_r02.metadata.json
+    bytes: 56023
+    sha256: 8CD41474A4AF86B47B2DDC91694EFF85CBDCF8A73A86D97FB9E231EEE152156C
+  final_review_sheet:
+    path: ../../../review/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_final-review_r02.png
+    bytes: 1022487
+    sha256: EB67B7E639211D9FF7F504D5FF2370E4304E12428745E7121B44DD73F6898257
+  technical_validation:
+    path: ../../../drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_validation_r02.json
+    bytes: 18022
+    sha256: C03919FE4D546F628E44D35ADBEEB1F1F2113B7B6482AD0340A4D4FE3754147B
+  deterministic_provenance:
+    path: ../../../drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_bridge-bay-selected_provenance_r02.json
+    bytes: 8936
+    sha256: CE7637A413961CC54D1C903CA92251AC168E97D0DD7A80C6948B929B1BBA58F0
+
+authority_preservation:
+  P1_character_structure: unchanged-historical-comparison-authority
+  gate_4B_desk_chair: unchanged-historical-comparison-authority
+  gate_4C_seated_contact: unchanged-historical-comparison-authority
+  C0_2x2_placement: unchanged-current-runtime-authority
+  R2_common_lookdev: unchanged
+  runtime_package: unchanged
+  catalog: unchanged
+  game_code: unchanged
+
+supersession_boundary:
+  candidate_status: visually-approved-experimental-replacement-candidate
+  replaces_existing_authority: false
+  promotion_requires_separate_explicit-decision: true
+  existing-authority-files-must-remain-preserved: true
+
+not_approved:
+  - replacement-of-P1-4B-4C-C0-R2-or-current-runtime-authority
+  - production-runtime-package-or-catalog-promotion
+  - game-code-or-asset-registration-changes
+  - production-animation-polish-and-export
+  - destructive-removal-of-historical-candidates-or-approved-evidence
+
+next_gate: explicit-authority-and-runtime-promotion-decision
+approval_boundary: final-visual-approval-of-B-r02-only-not-production-promotion

@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "record_type": "task-C-furniture-character-harmony-integrity-validation",
+  "result": "PASS",
+  "passed": 24,
+  "failed": 0,
+  "total": 24,
+  "checks": [
+    {
+      "id": "canonical-r02c01-hash",
+      "pass": true,
+      "actual": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+      "expected": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "id": "master-handoff-hash",
+      "pass": true,
+      "actual": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02",
+      "expected": "1235BAB8828C7FBCF403A757E8803FAFE4C442299484C864BDECFD9340EEEA02"
+    },
+    {
+      "id": "main-commit",
+      "pass": true,
+      "actual": "9182ad9e6097efe89f0bba9c8c21287b11f8b972",
+      "expected": "9182ad9e6097efe89f0bba9c8c21287b11f8b972"
+    },
+    {
+      "id": "bridge-bay-approved-work-pixel-lock",
+      "pass": true,
+      "actual": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2",
+      "expected": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2"
+    },
+    {
+      "id": "c1-approved-runtime-pixel-lock",
+      "pass": true,
+      "actual": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+      "expected": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13"
+    },
+    {
+      "id": "c2-approved-runtime-pixel-lock",
+      "pass": true,
+      "actual": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+      "expected": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2"
+    },
+    {
+      "id": "c3-approved-runtime-pixel-lock",
+      "pass": true,
+      "actual": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "expected": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000"
+    },
+    {
+      "id": "review-result-pass",
+      "pass": true,
+      "actual": "PASS",
+      "expected": "PASS"
+    },
+    {
+      "id": "blocking-zero",
+      "pass": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "r1-not-created",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "id": "blend-scene-source-unchanged",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "id": "actual-1x-canvas",
+      "pass": true,
+      "actual": "768x432",
+      "expected": "768x432"
+    },
+    {
+      "id": "tile-basis-64x32",
+      "pass": true,
+      "actual": "64x32",
+      "expected": "64x32"
+    },
+    {
+      "id": "required-output:harmony-review_r0.blend",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:renders\\harmony_r0_body_actual-1x.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:renders\\harmony_r0_shadow-preview_actual-1x.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:renders\\harmony_r0_review_actual-1x.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:renders\\harmony_r0_review_4x-nearest.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:renders\\harmony-blend-preview_0001.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:sheets\\harmony_r0_actual-1x_vs_4x.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:sheets\\harmony_r0_asset-closeups.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:overlays\\harmony_r0_footprint-overlay_actual-1x.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "required-output:overlays\\harmony_r0_origin-depth-overlay_actual-1x.png",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "no-r1-artifact",
+      "pass": true,
+      "actual": [
+        null
+      ],
+      "expected": []
+    }
+  ],
+  "outputs": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\harmony-review_r0.blend",
+      "bytes": 98157,
+      "sha256": "8E01B5AD8FF7F6C147B58E39E6491B15DA262157477774B296265665D343EBA0"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\renders\\harmony_r0_body_actual-1x.png",
+      "bytes": 48494,
+      "sha256": "C113379219D483AAC5DFEE9B267D4499D9C7D6336B4591F43E599A8A14093EFF"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\renders\\harmony_r0_shadow-preview_actual-1x.png",
+      "bytes": 2489,
+      "sha256": "AFB46E88675C03E6E308E1B23CC3A28C6FC0CFCDBD81AC30DE835D5E63F1646D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\renders\\harmony_r0_review_actual-1x.png",
+      "bytes": 59197,
+      "sha256": "18D295534578A32667B78571DB20046E36B84A8AF014AAF71BCE28327926A9C6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\renders\\harmony_r0_review_4x-nearest.png",
+      "bytes": 156439,
+      "sha256": "3C6E9613C961A046EEF45BB51CB5F37592F9C217B4B6136289CEB998B639EB77"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\renders\\harmony-blend-preview_0001.png",
+      "bytes": 140946,
+      "sha256": "F260D4FAA4856E53976A0BE839BD8EC35D0FF49C93CB29C25E40D26E29D4357A"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\sheets\\harmony_r0_actual-1x_vs_4x.png",
+      "bytes": 197089,
+      "sha256": "9B256BC044C5ADCDAC19224C2565CB8011B4F55435C7A6F0A75F51B106EED70E"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\sheets\\harmony_r0_asset-closeups.png",
+      "bytes": 143134,
+      "sha256": "F00D0B75E5BF232E1263D8034F5D1995E9054C601A0885C5F45EB9325F54914D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\overlays\\harmony_r0_footprint-overlay_actual-1x.png",
+      "bytes": 51004,
+      "sha256": "ADE97A4D122A1417DB61152E77B7BD4E0F991CE5A36811EB9EFD14369755D3C1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\overlays\\harmony_r0_origin-depth-overlay_actual-1x.png",
+      "bytes": 59134,
+      "sha256": "925324FD34C606B745F550AEF217D33054E5A29DDC9835E973717B6FAFEA167D"
+    }
+  ],
+  "authority_note": "Source thread and worktree paths are tracking context only, never authority."
+}

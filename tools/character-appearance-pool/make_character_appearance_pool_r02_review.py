@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 PUBLIC_ROOT = REPO_ROOT / "public/assets/runtime/character/appearance-pool/r02"
 R01_ROOT = REPO_ROOT / "public/assets/runtime/character/appearance-pool/r01"
 DOCS_R02 = DOCS_ROOT / "assets/work/drafts/3d/character-appearance-pool-r02"

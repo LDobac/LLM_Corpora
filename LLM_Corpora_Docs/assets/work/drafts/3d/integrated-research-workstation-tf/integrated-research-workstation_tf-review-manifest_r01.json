@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "first-visual-gate-generated-unapproved",
+  "concept_sheets": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\integrated-research-workstation-tf\\integrated-research-workstation_concept-a_halo-dock_review_r01.png",
+      "sha256": "C7238126E8623574492B6037AAC546B2FDF22804B182789EBB9007BE58B48DA8"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\integrated-research-workstation-tf\\integrated-research-workstation_concept-b_bridge-bay_review_r01.png",
+      "sha256": "E296E29AC99DAAB093FC499D4C0DF94725B5AD1A7EB87ABBC1AF63DB53D7E98A"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\integrated-research-workstation-tf\\integrated-research-workstation_concept-c_sidecar-step_review_r01.png",
+      "sha256": "B66C19D8A547DF7D90A179653313AE4A289ED079500D882FE4BB1C37CFD9D1A5"
+    }
+  ],
+  "comparison_sheet": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\integrated-research-workstation-tf\\integrated-research-workstation_tf-first-visual-gate_comparison_r01.png",
+    "sha256": "9F06642629A6548F7AC808D1F1091A69A6AF5EC02AECF0389C5248D971904F8D"
+  },
+  "approval_boundary": "visual-choice-only-no-authority-replacement"
+}

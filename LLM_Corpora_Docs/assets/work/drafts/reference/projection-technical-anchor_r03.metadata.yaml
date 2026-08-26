@@ -1,0 +1,48 @@
+schema_version: 1
+asset_id: anchor/projection
+category: reference
+status: review
+revision: r03
+image_path: ./projection-technical-anchor_r03.png
+derived_from:
+  revision: r02
+  source_path: ../../approved/reference/projection-technical-anchor_r02.png
+  crop_rectangle_pixels: [256, 96, 512, 288]
+generation_method: deterministic-lossless-crop
+source_canvas_pixels:
+  width: 512
+  height: 288
+projection:
+  type: orthographic-isometric
+  tile_aspect_ratio: "2:1"
+  logical_tile_pixels:
+    width: 64
+    height: 32
+  grid:
+    columns: 7
+    rows: 7
+    column_vector_pixels: [32, 16]
+    row_vector_pixels: [-32, 16]
+    tile_vertex_offsets_pixels:
+      - [0, 0]
+      - [32, 16]
+      - [0, 32]
+      - [-32, 16]
+tile_origin:
+  normalized: [0.5, 0.5]
+  marked_cell: [3, 3]
+  marked_center_pixels: [256, 144]
+padding_pixels:
+  left: 32
+  right: 32
+  top: 32
+  bottom: 32
+primary_light_direction: screen-upper-left-to-lower-right
+shadow:
+  enabled: false
+  baked_into_image: false
+prompt_path: ../../../prompts/reference/projection-technical-anchor.md
+source_sha256: BD113251B9B0B8F71912BAFF1ABD0D823E45BEA3C2F94559D84B7711C00F71E2
+review:
+  visual: pending-user-approval
+  technical: passed

@@ -14,7 +14,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
-DOCS_ROOT = REPO_ROOT.parent / "LLM_Corpora_Docs"
+DOCS_ROOT = REPO_ROOT / "LLM_Corpora_Docs"
 R03_PATH = REPO_ROOT / "tools/personal-pc-desk/build_personal_pc_desk_r03.py"
 PROFILE_PATH = HERE / "character_appearance_profiles_r01.py"
 PUBLIC_ROOT = REPO_ROOT / "public/assets/runtime/character/appearance-pool/r01"

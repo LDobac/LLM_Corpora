@@ -1,0 +1,51 @@
+schema_version: 1
+asset_id: anchor/character
+category: reference
+status: approved
+revision: c-r01
+approved_source_path: ../../../references/characters/character_form_anchor_c_r01.png
+derived_from:
+  source_asset: character-form-anchor_r02.png
+  source_path: ../../drafts/reference/character-form-anchor_r02.png
+  candidate: C
+  crop_rectangle_pixels: [1024, 56, 400, 904]
+  operation: deterministic-lossless-crop
+generation_method: Codex-built-in-ImageGen-plus-deterministic-crop
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/character-form-anchor.md
+references:
+  - asset_id: main-visual-concept
+    revision: r01
+    role: overall visual direction and restrained office workwear
+  - asset_id: anchor/projection
+    revision: r03
+    role: orthographic 2:1 isometric camera direction only
+  - asset_id: anchor/scale
+    revision: r01
+    role: 80px scale intent only
+selected_form: C
+approved_scope:
+  - 2.5-to-3-head adult researcher proportion
+  - broad rounded jacket silhouette
+  - thick upper arms
+  - simplified distinct hands and feet
+  - neutral standing and seated body volume
+postprocessing:
+  original_image_modified: false
+  approved_anchor_operation: deterministic-lossless-crop
+  alpha_extraction: not-performed
+  calibration_overlay: ../../review/reference/character-form-anchor_r02_calibration.png
+  calibrated_height_pixels: 80
+  origin: [0.5, 1.0]
+  ground_contact: foot-contact
+source_sha256: CF9190B579453BA4E0E646DA1FBC3798D6951C3F9CA9B1FCFA3CC164F542A377
+review:
+  visual: passed
+  technical: passed-for-form-anchor
+  user_approval_date: 2026-08-13
+known_limitations:
+  - This is a form anchor, not a transparent runtime sprite asset.
+  - The generated background contains faint contact shading and is not valid for a later runtime source.
+  - Only one three-quarter view is represented; front/right/back/left identity consistency remains required.
+  - Seated typing pose and animation frames remain required.
+  - Material finish is provisional until the material anchor is approved.

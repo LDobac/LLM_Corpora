@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llm-corpora:runtime-package-contract:1.0.0",
+  "title": "LLM Corpora Phaser Runtime Package Contract 1.0.0",
+  "oneOf": [
+    { "$ref": "#/$defs/manifest" },
+    { "$ref": "#/$defs/metadata" },
+    { "$ref": "#/$defs/acceptance" }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "assetId": { "type": "string", "pattern": "^[a-z0-9]+(?:/[a-z0-9][a-z0-9-]*)+$" },
+    "revision": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "orientation": { "enum": ["o000", "o090", "o180", "o270"] },
+    "resolution": { "enum": ["1x", "2x"] },
+    "vec2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "ivec2": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "pixel_scale", "texture_key", "public_url", "sha256", "dimensions"],
+      "properties": {
+        "resolution": { "$ref": "#/$defs/resolution" },
+        "pixel_scale": { "enum": [1, 2] },
+        "texture_key": { "type": "string", "pattern": "^llm\\.asset::[a-z0-9]+(?:/[a-z0-9][a-z0-9-]*)+::[a-z0-9][a-z0-9-]*::o(?:000|090|180|270)::(?:1x|2x)$" },
+        "public_url": { "type": "string", "pattern": "^/assets/runtime/[a-z0-9/_\\.-]+$" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "dimensions": { "$ref": "#/$defs/ivec2" }
+      }
+    },
+    "manifestOrientation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orientation", "metadata_public_url", "representations"],
+      "properties": {
+        "orientation": { "$ref": "#/$defs/orientation" },
+        "metadata_public_url": { "type": "string", "pattern": "^/assets/runtime/[a-z0-9/_\\.-]+\\.json$" },
+        "representations": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/representation" } }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "record_type", "stable_asset_id", "package_revision", "candidate_key", "status", "logical_pixel_unit", "tile_basis_1x", "default_resolution", "master_runtime_allowed", "orientations"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "record_type": { "const": "runtime-package-manifest" },
+        "stable_asset_id": { "$ref": "#/$defs/assetId" },
+        "package_revision": { "$ref": "#/$defs/revision" },
+        "candidate_key": { "type": "string", "minLength": 1 },
+        "status": { "const": "accepted" },
+        "logical_pixel_unit": { "const": "1x-pixel" },
+        "tile_basis_1x": { "const": [64, 32] },
+        "default_resolution": { "$ref": "#/$defs/resolution" },
+        "master_runtime_allowed": { "const": false },
+        "orientations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/manifestOrientation" } }
+      }
+    },
+    "occlusionAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pixels_1x"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "pixels_1x": { "$ref": "#/$defs/vec2" }
+      }
+    },
+    "occlusionPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "anchor_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "anchor_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "occlusion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy", "anchors"],
+          "properties": {
+            "strategy": { "const": "single-anchor" },
+            "anchors": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/occlusionAnchor" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy", "anchors", "parts"],
+          "properties": {
+            "strategy": { "const": "segmented-parts" },
+            "anchors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/occlusionAnchor" } },
+            "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/occlusionPart" } }
+          }
+        }
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "record_type", "stable_asset_id", "package_revision", "candidate_key", "orientation", "logical_footprint", "canvas_pixels_1x", "pixel_authoritative_origin_1x", "runtime_footprint_polygon_1x", "ground_contact", "alpha_geometry", "depth_anchor", "occlusion", "shadow", "axis_mapping", "source_metadata"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "record_type": { "const": "runtime-orientation-metadata" },
+        "stable_asset_id": { "$ref": "#/$defs/assetId" },
+        "package_revision": { "$ref": "#/$defs/revision" },
+        "candidate_key": { "type": "string", "minLength": 1 },
+        "orientation": { "$ref": "#/$defs/orientation" },
+        "logical_footprint": { "$ref": "#/$defs/ivec2" },
+        "canvas_pixels_1x": { "$ref": "#/$defs/ivec2" },
+        "pixel_authoritative_origin_1x": { "$ref": "#/$defs/vec2" },
+        "runtime_footprint_polygon_1x": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/vec2" } },
+        "ground_contact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["plane_z_bu", "footprint_center_pixels_1x", "physical_support_count", "all_supports_inside_footprint"],
+          "properties": {
+            "plane_z_bu": { "const": 0 },
+            "footprint_center_pixels_1x": { "$ref": "#/$defs/vec2" },
+            "physical_support_count": { "type": "integer", "minimum": 1 },
+            "all_supports_inside_footprint": { "const": true }
+          }
+        },
+        "alpha_geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["visible_bounds_1x", "opaque_bounds_1x", "hit_polygon_pixels_1x", "visible_threshold", "opaque_threshold", "transparent_rgb"],
+          "properties": {
+            "visible_bounds_1x": { "$ref": "#/$defs/bounds" },
+            "opaque_bounds_1x": { "$ref": "#/$defs/bounds" },
+            "hit_polygon_pixels_1x": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/vec2" } },
+            "visible_threshold": { "const": 1 },
+            "opaque_threshold": { "const": 128 },
+            "transparent_rgb": { "const": [0, 0, 0] }
+          }
+        },
+        "depth_anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reference", "object", "pixels_1x"],
+          "properties": {
+            "reference": { "const": "physical-ground-support-with-maximum-grid-x-plus-y" },
+            "object": { "type": "string", "minLength": 1 },
+            "pixels_1x": { "$ref": "#/$defs/vec2" }
+          }
+        },
+        "occlusion": { "$ref": "#/$defs/occlusion" },
+        "shadow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "shape", "center_pixels_1x", "radius_pixels_1x", "soft_radius_pixels_1x", "alpha", "color_srgb", "blend_mode", "ring_count", "baked_into_body_png"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "shape": { "const": "ellipse" },
+            "center_pixels_1x": { "$ref": "#/$defs/vec2" },
+            "radius_pixels_1x": { "$ref": "#/$defs/vec2" },
+            "soft_radius_pixels_1x": { "type": "number", "minimum": 0 },
+            "alpha": { "type": "number", "minimum": 0, "maximum": 1 },
+            "color_srgb": { "type": "string", "pattern": "^#[A-F0-9]{6}$" },
+            "blend_mode": { "const": "normal-source-over" },
+            "ring_count": { "type": "integer", "minimum": 1, "maximum": 32 },
+            "baked_into_body_png": { "const": false }
+          }
+        },
+        "axis_mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_basis", "runtime_basis", "source_world_to_runtime_grid_formula", "changes_global_projection"],
+          "properties": {
+            "source_basis": { "const": [[32, -16], [-32, -16]] },
+            "runtime_basis": { "const": [[32, 16], [-32, 16]] },
+            "source_world_to_runtime_grid_formula": { "const": "runtime_x=1.5-source_y; runtime_y=1.5-source_x" },
+            "changes_global_projection": { "const": false }
+          }
+        },
+        "source_metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "sha256"],
+          "properties": { "path": { "type": "string", "minLength": 1 }, "sha256": { "$ref": "#/$defs/sha256" } }
+        }
+      }
+    },
+    "lockedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "path", "sha256", "runtime_deployed"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "runtime_deployed": { "type": "boolean" }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "record_type", "status", "stable_asset_id", "package_revision", "candidate_key", "accepted_at", "authority", "contract_decisions", "locked_files", "immutability"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "record_type": { "const": "runtime-package-acceptance" },
+        "status": { "const": "accepted" },
+        "stable_asset_id": { "$ref": "#/$defs/assetId" },
+        "package_revision": { "$ref": "#/$defs/revision" },
+        "candidate_key": { "type": "string", "minLength": 1 },
+        "accepted_at": { "type": "string", "format": "date-time" },
+        "authority": { "const": "runtime-package-promotion-authority" },
+        "contract_decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["identity_resolution", "depth_shadow", "schema_acceptance"],
+          "properties": {
+            "identity_resolution": { "const": "A3-revisioned-key-1x-default-explicit-2x-tier" },
+            "depth_shadow": { "const": "shared-world-depth-Y-X-stable-ID-and-S2-eight-ring-shadow" },
+            "schema_acceptance": { "const": "strict-production-fail-closed-explicit-dev-fallback-detached-hash-lock" }
+          }
+        },
+        "locked_files": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/lockedFile" } },
+        "immutability": { "const": "any-locked-byte-or-contract-semantic-change-requires-new-package-revision" }
+      }
+    }
+  }
+}

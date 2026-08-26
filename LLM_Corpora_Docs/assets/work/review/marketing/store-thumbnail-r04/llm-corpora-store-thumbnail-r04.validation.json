@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "assetId": "marketing/store-thumbnail",
+  "revision": "r04",
+  "status": "review",
+  "validatedAt": "2026-08-26",
+  "candidate": {
+    "file": "llm-corpora-store-thumbnail-r04.jpg",
+    "format": "JPEG",
+    "dimensions": [1920, 1080],
+    "aspectRatio": "16:9",
+    "bytes": 247366,
+    "sha256": "2f244f015456a0a5cbd4b02e89c786b71216c9719675e020da3154252d1f6f02"
+  },
+  "checks": [
+    { "id": "format-jpeg", "status": "pass" },
+    { "id": "dimensions-1920x1080", "status": "pass" },
+    { "id": "aspect-ratio-16x9", "status": "pass" },
+    { "id": "maximum-file-size-10mb", "status": "pass", "limitBytes": 10485760 },
+    { "id": "essential-elements-inside-safe-area", "status": "pass", "safeArea": [218, 142, 1702, 938] },
+    { "id": "labels-inside-parent-panels", "status": "pass" },
+    { "id": "server-segments-inside-card", "status": "pass" },
+    { "id": "customer-chart-inside-card", "status": "pass" },
+    { "id": "title-research-clearance", "status": "pass" },
+    { "id": "616x353-readability-review", "status": "pass" },
+    { "id": "320x180-primary-readability-review", "status": "pass" },
+    { "id": "no-in-game-3d-modeling-imagery", "status": "pass" },
+    { "id": "no-generated-concept-art", "status": "pass" }
+  ],
+  "renderer": {
+    "path": "C:/Workspace/LLM_Corpora/tools/thumbnail/build_llm_corpora_thumbnail_r04.py",
+    "sha256": "aaf4261978f35cf389362dbf0bbc5422e5fc26195b240157f8176fdad62d8a4b",
+    "layoutAssertions": "pass"
+  },
+  "currentRenderer": {
+    "path": "LLM_Corpora_Docs/assets/work/review/marketing/store-thumbnail-r04/build_llm_corpora_thumbnail_r04.py",
+    "sha256": "2a084fe470b7b5965708c14b4ad8340b875b72fb727a14486090006913c1a949",
+    "verifiedAt": "2026-08-26",
+    "outputsByteExact": true
+  },
+  "approvalBoundary": "Technical and visual review passed; explicit user approval is still required for approved status."
+}

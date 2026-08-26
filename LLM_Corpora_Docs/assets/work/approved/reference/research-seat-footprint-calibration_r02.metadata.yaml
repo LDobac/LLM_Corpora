@@ -1,0 +1,70 @@
+schema_version: 1
+asset_id: reference/research-seat-footprint-calibration
+category: reference
+status: approved
+revision: r02
+approved_source_path: ../../../work/approved/reference/research-seat-footprint-calibration_r02.png
+derived_from:
+  revision: r01
+  approved_source_path: ./research-seat-footprint-calibration_r01.png
+  review_source_path: ../../review/reference/research-seat-footprint-calibration_r01.png
+  operation: deterministic-annotation-and-status-correction
+generation_method: deterministic-code-render
+generation_model: none
+renderer_path: ../../drafts/reference/research-seat-footprint-calibration_r02.py
+prompt_path: ../../../prompts/reference/research-seat-footprint-calibration.md
+references:
+  - { asset_id: anchor/character, revision: c-r01, role: approved-standing-80px-form-reference-only }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-grid }
+  - { asset_id: anchor/scale, revision: r01, role: relative-scale-reference-only; its research-seat-1x1-marker-is-superseded-for-this-asset }
+  - { asset_id: reference/character-seated-pose, revision: r01, role: provisional-sit-idle-overlay-not-approved }
+approval_history:
+  - { revision: r01, status: superseded-by-status-corrected-r02, reason: approved-image-retained-review-stage-annotations }
+  - { revision: r02, status: active, reason: annotation-and-status-correction-only }
+approved_scope:
+  - research-seat-set-logical-occupancy
+  - research-seat-set-0-and-90-axis-swapped-footprint
+  - one-combined-desk-and-chair-furniture-per-researcher-limit-and-assignment-slot
+selected_candidate:
+  id: B
+  name: 2x1-extended-research-seat-set
+  status: selected-occupancy-approved
+  tile_footprint:
+    0: [2, 1]
+    90: [1, 2]
+  logical_origin_candidate:
+    0: [1.0, 0.5]
+    90: [0.5, 1.0]
+  origin_status: calibration-candidate-not-final-Phaser-origin
+rejected_candidate:
+  id: A
+  name: 1x1-compact-research-seat-set
+  status: rejected-for-research-seat-set
+  reason: chair-and-feet-visual-envelope-spills-into-adjacent-tiles-at-approved-character-scale
+approval:
+  user_approval_date: 2026-08-13
+  user_selection: B
+  approval_scope: occupancy-approved-only
+  source_images_modified: false
+hashes:
+  review_r01_sha256: 6D8DC831089C0C61A263991F337B0883407296999B55690F2D79AF5DF2AD8E63
+  approved_r01_sha256: 6D8DC831089C0C61A263991F337B0883407296999B55690F2D79AF5DF2AD8E63
+  approved_r02_sha256: 6E9296A55B7B04A43CBE764F0BC2FD7BB4451EEAFB3D5AD0DD8E3DD076678857
+  review_r01_and_approved_r02_differ: true
+unresolved:
+  - furniture-form-anchor
+  - material-anchor
+  - final-furniture-origin-and-ground-contact
+  - seated-static-pose-with-approved-furniture
+  - runtime-asset-production
+  - game-content-footprint-update-and-tests
+known_limitations:
+  - This approves logical occupancy only, not desk, chair, monitor, keyboard, material, color, grade, or collision geometry.
+  - The sit-idle overlay remains a review-only pose and requires revalidation with the approved furniture form.
+  - The logical-origin candidate must not be used as a final Phaser origin before furniture-form validation.
+  - C:\Workspace\LLM_Corpora\src\game\content\InitialGameContent.ts currently retains a 1x1 research-seat placeholder; implementation must update it to the approved 0° [2, 1] / 90° [1, 2] footprint with tests under AGENTS.md procedure.
+text_review:
+  forbidden_historical_phrases_absent:
+    - REVIEW r01
+    - both unapproved occupancy hypotheses
+    - remain blocked until a user choice

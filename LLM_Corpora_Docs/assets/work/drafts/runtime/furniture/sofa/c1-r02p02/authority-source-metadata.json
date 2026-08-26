@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-production-material-authority-binding",
+  "stable_asset_id": "furniture/sofa",
+  "package_revision": "c1-r02p02",
+  "consumer_allowlist_key": "c1_sofa_A",
+  "approved_consumer": "C1-sofa-A-continuous-r02",
+  "production_material_authority": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+    "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+  },
+  "canonical_material_data": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+    "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+  },
+  "role_mapping": {
+    "shell": "molded_plastic_steel_blue",
+    "cushion_visual_proxy": "concrete_resin",
+    "frame": "anodized_aluminum",
+    "underbody": "powder_coated_steel"
+  },
+  "caveat": "concrete_resin-is-readability-proxy-not-production-fabric-authority",
+  "predecessor_acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c1-sofa-2x2\\sofa_c1-r02p01.runtime-package-acceptance.json",
+    "sha256": "08DEA0F6744AECCBA63486826FE2BA333D500B85DA3253763E34B6529746F6A0"
+  },
+  "scoped_visual_approval": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\furniture\\c1-sofa-2x2\\sofa_c1-r02.scoped-visual-approval.yaml",
+    "sha256": "3D8E9223A1CF5A3D6199BD2B37B70353C126940792C955317EDF18B34780C0E3"
+  },
+  "visual_or_geometry_change": false,
+  "non_circularity": "authority-and-predecessor-are-prior-inputs; orientation-metadata-hashes-this-record; acceptance-hashes-output-without-self-hash"
+}

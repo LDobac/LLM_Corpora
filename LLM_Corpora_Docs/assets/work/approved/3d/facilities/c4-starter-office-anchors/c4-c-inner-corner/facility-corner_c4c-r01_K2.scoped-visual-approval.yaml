@@ -1,0 +1,126 @@
+schema_version: 1
+approval_id: facility-corner-c4c-r01-k2-scoped-visual-approval
+calibration_id: C4-C
+candidate_id: K2
+decision:
+  status: approved
+  kind: scoped-visual-approval
+  user_response: "K2 승인합니다"
+  decision_date: 2026-08-15
+approved_scope:
+  - inner-corner-geometry-greybox
+  - two-wall-arms-plus-0.22-BU-square-corner-post
+  - C4-A-B-floor-and-C4-B-W1-wall-combination
+  - four-rigid-rotation-orientations
+  - W1-to-K2-straight-connection-regression
+  - 2x2-minimum-office-assembly-regression
+locked_geometry:
+  tile_footprint: [1, 1]
+  wall_height_bu: 1.62
+  wall_thickness_bu: 0.18
+  corner_post_size_bu: 0.22
+  bottom_contact_z_bu: 0.0
+  runtime_tile_pixels_1x: [64, 32]
+  body_canvas_pixels_1x: [160, 160]
+pixel_contract_measured_1x:
+  origin: [80.000046, 136.022694]
+  O000:
+    single_depth_anchor: [48.000038, 136.022694]
+    occlusion_baselines:
+      - [[48.000038, 136.022694], [80.000046, 120.022691]]
+      - [[80.000046, 120.022691], [112.000046, 136.022688]]
+    segment_depth_anchors:
+      - [48.000038, 136.022694]
+      - [112.000046, 136.022688]
+    single_anchor_sufficiency: sufficient-both-arms-behind-interior-probe
+  O090:
+    single_depth_anchor: [80.000046, 152.022691]
+    occlusion_baselines:
+      - [[80.000046, 120.022691], [112.000046, 136.022688]]
+      - [[112.000046, 136.022688], [80.000046, 152.022691]]
+    segment_depth_anchors:
+      - [112.000046, 136.022688]
+      - [80.000046, 152.022691]
+    single_anchor_sufficiency: insufficient-mixed-far-front-order
+  O180:
+    single_depth_anchor: [80.000046, 152.022691]
+    single_anchor_sufficiency: sufficient-single-order-both-arms-ahead-cutaway-pending
+  O270:
+    single_depth_anchor: [80.000046, 152.022691]
+    segment_depth_anchors:
+      - [80.000046, 152.022691]
+      - [48.000038, 136.022694]
+    single_anchor_sufficiency: insufficient-mixed-front-far-order
+runtime_boundaries:
+  body_pass: common-occludable-world-depth
+  floor_pass: base-surface-separate
+  world_depth_formula: "P + (A - O)"
+  tie_break: [worldDepthAnchorY, worldDepthAnchorX, stableInstanceId]
+  engine_shadow_enabled_in_geometry_review: false
+  baked_contact_shadow: false
+  shadow_if_enabled_later: S2-renderer-common-8-ring-ellipse
+  required_for_visible-front-arm:
+    minimum: two-wall-arm-occlusion-segments-and-anchors-or-segmented-render-parts
+    K2_post: assign-to-nearer-arm-or-third-joint-part-at-future-runtime-package-gate
+    runtime_implemented: false
+technical_validation:
+  status: pass
+  checks: {passed: 460, failed: 0, total: 460}
+  spec_tests: {passed: 8, failed: 0, total: 8}
+  saved_scene_tests: {passed: 7, failed: 0, total: 7}
+  straight_to_corner_alpha_holes: {K1: 0, K2: 0}
+  minimum_office_connection_alpha_holes: {K1: [0, 0], K2: [0, 0]}
+  maximum_vertical_seam_luma_range_linear: 0.018300653
+  occlusion_proof_overlap_pixels: {far_arm_probe: 1664, front_arm_probe: 1780}
+  provenance_files: 119
+  provenance_mismatches: 0
+evidence_sha256:
+  blender_source:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_candidates.blend
+    sha256: 4F3E17C1FD070EA14358B7CBFA25367DD2D50A658A6E203600A7BEC7564E3B03
+  metadata:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01.metadata.json
+    sha256: 69CAD8FB5B4FD9545E1A1BFEBBF610A647C426E7B659DBA200FCD01AD93DC325
+  validation:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01.validation.json
+    sha256: A100B464516953B87BC8BDD7C794A2F89AA227BE2BEF64559571891743DDC0E9
+  provenance_manifest:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01.provenance.sha256.json
+    sha256: BC110D8F29E58FAB6B7B96C3DD3C1BA4A901FAA12BFEFA05C016CBF4D364F70C
+  execution_brief:
+    path: assets/work/prompts/facilities/c4-starter-office-anchors/c4-c-inner-corner-anchor-execution-brief_r01.md
+    sha256: 09EF54A651BFC117DE0C7BF4E48B0170946B71BD7DFD6D80472A2CF1F4C63D17
+  review_sheet:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_K1-K2-visual-gate.png
+    sha256: F4881D5D5797948A0C761E6A083477E694664838F7F1010CB878DF45D74B2A3A
+  single_anchor_counterexample:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_single-anchor-counterexample.png
+    sha256: 054A5C0701032D20541C9F401953E148E418D968147510AC941BDC4241D2EBF6
+  K2_O000_body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_k2_o000_single_1x.png
+    sha256: F89C91A39F0F09FE05D985DDBECCF9E5FDA4BE566A39FC55B0470E91C7A16DD2
+  K2_O090_body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_k2_o090_single_1x.png
+    sha256: 9F38924925A8F49D313E2A10AAD5D1234A97514148A14006354D99825436749D
+  K2_O000_floor_B_composite_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_k2_o000_floor-B-composite_single_1x.png
+    sha256: B360A149CF1B2856312C629907D46D422EC04A5AF415020AB043D6606BF5BFBD
+  K2_connection_composite_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_k2_connection_composite_1x.png
+    sha256: EC235B955C6D0F16CDC7385A859E6E7BB5322BE0AC01256399660425ADB7C7A4
+  K2_minimum_office_composite_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-c-inner-corner/facility-corner_c4c-r01_k2_office_composite_1x.png
+    sha256: 278DCE7D4CE5F801A0618DA3D506E7752AED4F774C52CB32E048AD30A7D96808
+not_approved:
+  - production-material-or-common-anchor-authority
+  - runtime-package-catalog-or-Phaser-registration
+  - segmented-render-parts-or-multiple-anchor-runtime-implementation
+  - front-wall-cutaway-or-hide-policy
+  - doors-windows-outer-corner-end-caps-T-cross-junctions
+  - full-office-layout
+  - representative-facility-slice-production
+disposition:
+  K2: approved-regression-input-for-minimum-C4-geometry-and-assembly
+  K1: retained-as-comparison-history-not-selected
+minimum_C4_geometry_assembly_status: scoped-pass
+next_gate: C4-S1-representative-facility-slice-scope-approval

@@ -1,0 +1,40 @@
+schema_version: 1
+asset_id: reference/research-seat-direction-conflict-diagnostic
+category: reference
+status: rejected
+revision: r01
+operation: deterministic-three-panel-2d-direction-diagnostic
+imagegen_used: false
+three_d_render_used: false
+panel_A:
+  source: ../../approved/reference/research-seat-angular-l-desk_structural-anchor_r01.png
+  operation: annotated-copy-only
+panel_B:
+  logical_footprint: [2,1]
+  tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  contacts: { S1: [0.24,0.67], S2: [1.27,0.49], S3: [1.72,0.35], D: [1.49,0.66] }
+panel_C:
+  projection_type: orthographic-isometric
+  logical_tile_pixels: [64,32]
+  column_vector_pixels: [32,16]
+  row_vector_pixels: [-32,16]
+  coordinates_changed: false
+comparison:
+  long_main_arm_screen_direction: fail
+  short_return_screen_direction_and_branch_relation: fail
+  inside_concave_corner_screen_relation: fail
+  front_user_open_side_mapping: fail-missing-approved-axis-mapping
+  bounds_and_two_tile_occupancy: pass
+  support_and_drawer_coordinates: pass-plan-only
+root_cause: >-
+  The structural anchor approved screen roles, while the planar blockout approved
+  exact grid coordinates, but no explicit mapping was approved between the
+  anchor's main/return/front/back roles and projection r03's column/row axes.
+decision_candidates:
+  A: keep all planar coordinates; change only the 0-degree camera/axis direction mapping; affects approved projection/orientation mapping and requires reapproval of that scope
+  B: keep projection r03 basis; remap tabletop polygon and S1/S2/S3/D coordinates; affects the approved planar blockout and requires reapproval of planar coordinates
+applied_resolution: none-awaiting-user-decision
+rejection_reason: panels-B-and-C-were-vertically-inverted-relative-to-the-approved-structure-anchor
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_direction-conflict-diagnostic_r01.png
+  sha256: 2B34786CDF897E6387C830CA31E37F4D532092D711C6D44321BCAC085D9E19B2

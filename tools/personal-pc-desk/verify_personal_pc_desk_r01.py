@@ -5,11 +5,18 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+import sys
 from pathlib import Path
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[1]
+TOOLS_ROOT = SCRIPT_DIR.parent
+if str(TOOLS_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOLS_ROOT))
+
+from provenance_relocation import provenance_file_matches  # noqa: E402
+
 PUBLIC_ROOT = REPO_ROOT / "public" / "assets" / "runtime" / "equipment" / "personal-pc-desk" / "r01"
 MANIFEST_PATH = PUBLIC_ROOT / "personal-pc-desk-r01.manifest.json"
 VALIDATION_PATH = PUBLIC_ROOT / "personal-pc-desk-r01.technical-validation.json"
@@ -100,8 +107,7 @@ def main() -> None:
         ("builder", "scriptFile", "scriptSha256"),
         ("manifest", "manifestFile", "manifestSha256"),
     ):
-        source_path = Path(source.get(path_key, ""))
-        if not source_path.exists() or sha256(source_path) != source.get(hash_key):
+        if not provenance_file_matches(source.get(path_key), source.get(hash_key), REPO_ROOT):
             errors.append(f"{label} provenance hash")
 
     result = {

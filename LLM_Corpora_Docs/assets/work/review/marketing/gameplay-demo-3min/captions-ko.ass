@@ -1,0 +1,24 @@
+[Script Info]
+Title: LLM CORPORA 3-minute gameplay demo captions
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Demo,Pretendard SemiBold,52,&H00FFFFFF,&H00FFFFFF,&H00141C23,&H88141C23,0,0,0,0,100,100,0,0,3,16,0,2,120,120,64,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:06.00,Demo,,0,0,0,,LLM CORPORA · AI 기업 경영 시뮬레이션
+Dialogue: 0,0:00:06.00,0:00:16.00,Demo,,0,0,0,,작은 집에서 시작해 연구 · 모델 · 인프라 · 재정을 운영하세요
+Dialogue: 0,0:00:16.00,0:00:34.00,Demo,,0,0,0,,기술을 연구하고 새로운 모델 블럭을 해금합니다
+Dialogue: 0,0:00:34.00,0:01:02.00,Demo,,0,0,0,,블럭 조합 → 성능 비교 → 서비스 적용
+Dialogue: 0,0:01:02.00,0:01:18.00,Demo,,0,0,0,,처리된 고객 요청이 매출이 됩니다
+Dialogue: 0,0:01:18.00,0:01:42.00,Demo,,0,0,0,,요청이 늘면 서버를 확장하세요
+Dialogue: 0,0:01:42.00,0:02:05.00,Demo,,0,0,0,,인력과 공간에 재투자해 연구 속도를 높이세요
+Dialogue: 0,0:02:05.00,0:02:22.00,Demo,,0,0,0,,집에서 더 큰 사무실로 — 성장과 함께 고정비도 커집니다
+Dialogue: 0,0:02:22.00,0:02:32.00,Demo,,0,0,0,,성장과 비용 사이의 경영 판단
+Dialogue: 0,0:02:32.00,0:02:38.00,Demo,,0,0,0,,더 나은 모델. 더 큰 회사. · LLM CORPORA

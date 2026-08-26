@@ -1,0 +1,2014 @@
+{
+  "revision": "facility-package_c4p2-r01",
+  "status": "PASS",
+  "checks_total": 401,
+  "checks_passed": 401,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "schema-positive:facility-package_c4p2-r01.package-index.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01.detached-preacceptance-draft.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_b_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_b_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_b_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_b_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_cap1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_cap1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_cap1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_cap1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_d1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_d1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_d1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_d1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_e1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_e1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_e1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_e1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_f1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_f1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_f1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_f1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_k2_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_k2_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_k2_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_k2_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_n1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_n1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_n1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_n1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_w1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_w1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_w1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:facility-package_c4p2-r01_w1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:valid-orientation-metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:valid-package-index.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-positive:valid-preacceptance-blocked.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:bad-pixel-scale.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:bad-resolution-pair.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:copied-v1-axis-mapping.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:fake-stable-id.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:production-accepted-preacceptance.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:promotion-enabled.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:renderer-enabled.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:resolved-public-identity.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:shadow-without-s2.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "schema-negative-rejected:unknown-property.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "metadata-count-32-including-5-aliases",
+      "passed": true,
+      "detail": "32"
+    },
+    {
+      "name": "png-count-54",
+      "passed": true,
+      "detail": "54"
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_b_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_b_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_b_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_b_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_b_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_b_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_b_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_b_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_b_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_b_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_b_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_b_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_b_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_b_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_b_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_b_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_b_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_cap1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_cap1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_cap1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_cap1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_cap1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_cap1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_cap1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_cap1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_cap1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_cap1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_cap1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_cap1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_cap1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_cap1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_cap1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_cap1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_cap1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_cap1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_cap1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_d1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_d1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_d1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_d1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_d1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_d1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_d1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_d1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_d1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_d1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_d1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_d1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_d1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_d1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_d1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_d1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_d1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_d1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_d1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_e1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_e1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_e1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_e1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_e1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_e1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_e1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_e1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_e1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_e1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_e1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_e1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_e1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_e1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_e1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_e1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_e1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_e1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_e1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_f1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_f1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_f1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_f1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_f1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_f1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_f1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_f1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_f1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_f1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_f1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_f1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_f1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_f1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_f1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_f1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_f1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_f1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_f1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_k2_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_k2_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_k2_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_k2_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_k2_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_k2_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_k2_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_k2_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_k2_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_k2_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_k2_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_k2_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_k2_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_k2_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_k2_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_k2_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_k2_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_k2_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_k2_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_n1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_n1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_n1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_n1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_n1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_n1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_n1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_n1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_n1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_n1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o180_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o180_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_n1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_n1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_n1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_n1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o270_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_n1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_n1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_n1_o270_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_n1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_n1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_w1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_w1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_w1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_w1_o000.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_w1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_w1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_w1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_w1_o090.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_w1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_w1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o000_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o000_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_w1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_w1_o180.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "representation-pair:facility-package_c4p2-r01_w1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel-scale-dimensions:facility-package_c4p2-r01_w1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o090_1x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-exists:facility-package_c4p2-r01_w1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-hash:facility-package_c4p2-r01_w1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset-pixels:facility-package_c4p2-r01_w1_o090_2x.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "shadow-no-dummy:facility-package_c4p2-r01_w1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-v1-axis-copy:facility-package_c4p2-r01_w1_o270.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "explicit-raster-alias-count-5",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "explicit-raster-alias-map",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:B:o000",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:W1:o000",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:W1:o090",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:K2:o000",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:K2:o090",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:K2:o180",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "source-pixel-byte-lock:K2:o270",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "p1-source-blend-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "geometry-digests-unchanged",
+      "passed": true,
+      "detail": "100"
+    },
+    {
+      "name": "rigid-rotation-only",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "authority-hash:C4-A-B",
+      "passed": true,
+      "detail": "244C61728B19F93E0CD8B8F8FE677D3185D9456E9B699B20892AD69A768BEF10"
+    },
+    {
+      "name": "authority-hash:C4-B-W1",
+      "passed": true,
+      "detail": "757673BA8A939CBB9D1FEF8E7CBE71B8CDFD85DB556B65B91297F5398A1F3726"
+    },
+    {
+      "name": "authority-hash:C4-C-K2",
+      "passed": true,
+      "detail": "1373D2B70DDD14A71ED6E41C3CF1B87A2E5D9F7210AD4878DB8995744C0D27F9"
+    },
+    {
+      "name": "authority-hash:C4-S1-L1",
+      "passed": true,
+      "detail": "AA3AF065C23D5F682DA0CCF1636BDEB31E240A0ED7E006191B0BECD86CDC9C1F"
+    },
+    {
+      "name": "authority-hash:C4-P1",
+      "passed": true,
+      "detail": "9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690"
+    },
+    {
+      "name": "render-determinism-54-of-54",
+      "passed": true,
+      "detail": "54/54"
+    },
+    {
+      "name": "package-scoped-approved-production-fail-closed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "selected-contract-five-policies",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "concrete-identities-unresolved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "preacceptance-scoped-approved-production-blocked",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "detached-scoped-approval-exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "approval-production-false",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "approval-preserves-unresolved-identities",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "t-cross-not-generated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owned-external-exists:facility-package_c4p2-r01_single-decision-gate.png",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owned-external-exists:facility-package_c4p2-r01_contract-audit.md",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owned-external-exists:facility-package_c4p2-r01_decision-gate.md",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owned-external-exists:facility-package_c4p2-r01_execution-brief.md",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "review-sheet-pixels-1600x1260",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-runtime-catalog-src-output",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

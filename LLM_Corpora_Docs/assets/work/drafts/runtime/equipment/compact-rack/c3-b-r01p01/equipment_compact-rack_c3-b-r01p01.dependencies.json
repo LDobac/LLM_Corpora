@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-dependencies",
+  "stable_asset_id": "equipment/compact-rack",
+  "package_revision": "c3-b-r01p01",
+  "content_identity": {
+    "definition_id": "compact-rack",
+    "content_kind": "server-rack",
+    "visual_key": "compact-rack",
+    "footprint": [
+      1,
+      1
+    ],
+    "resolution": "exact-existing-game-content-match-no-catalog-write",
+    "source_path": "C:\\Workspace\\LLM_Corpora\\src\\game\\content\\InitialGameContent.ts",
+    "source_sha256": "89F791990B344694F112EE40C5C4ED5E759517FA2FED73D4106234F55D08EF6C",
+    "catalog_write_performed": false
+  },
+  "lookdev_R2": {
+    "status": "scoped-common-candidate-final-production-authority-pending",
+    "approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    "blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.blend",
+      "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D"
+    },
+    "data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "boundary": "current-R2-hash-pin-only-not-global-or-per-asset-final-production-material-authority"
+  },
+  "scope": {
+    "runtime_deployed": false,
+    "phaser_registered": false,
+    "mass_production": false,
+    "excluded": [
+      "cables",
+      "emissive-animation",
+      "maintenance-interaction",
+      "runtime-registration",
+      "derived-variants"
+    ]
+  }
+}

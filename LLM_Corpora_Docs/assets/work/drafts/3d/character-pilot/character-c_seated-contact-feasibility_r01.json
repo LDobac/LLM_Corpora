@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-3d-seated-contact",
+  "gate": "character-P2-seated-contact",
+  "status": "proxy-fail-actual-Blender-mesh-diagnostic-required",
+  "checks": {
+    "approved_P1_structure_is_pinned": true,
+    "approved_4C_contact_reference_is_pinned": true,
+    "same_mesh_and_rig_required": true,
+    "no_direction_specific_repose": true,
+    "single_contact_pose": true,
+    "required_contact_set_is_preserved": true,
+    "torso_fits_between_backrest_contact_and_tabletop": false
+  },
+  "measurements": {
+    "available_backrest_to_tabletop_plan_gap": 0.115,
+    "canonical_torso_depth": 0.4,
+    "required_additional_plan_clearance": 0.285,
+    "back_contact_torso_center_y": 0.555,
+    "back_contact_torso_front_y": 0.755,
+    "tabletop_plan_penetration_depth": 0.285
+  },
+  "conflict": {
+    "existing_rule": "P1 r01 canonical mesh is immutable after structure approval",
+    "required_rule": "4C pelvis/feet/back contacts plus whole torso behind the tabletop edge",
+    "finding": "The 0.400 BU canonical torso depth exceeds the 0.115 BU approved backrest-to-tabletop plan gap by 0.285 BU.",
+    "affected_systems": [
+      "character standing side silhouette and mesh hash",
+      "research-seat chair-to-desk placement",
+      "seated-contact anchor",
+      "sit-idle and work animation",
+      "direction-pair rigid validation"
+    ]
+  },
+  "decision_boundary": "proxy-result-only-do-not-change-approved-inputs-before-actual-Blender-mesh-diagnostic"
+}

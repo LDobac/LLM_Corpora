@@ -1,0 +1,52 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-selected-B-depth
+category: reference
+status: review
+revision: r09
+operation: deterministic-selected-B-explicit-pairwise-depth-composite
+imagegen_used: false
+user_approval:
+  date: 2026-08-14
+  selected_candidate: B
+  approved_scope: [grid-center-0.96-0.51-at-current-review-scale]
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315, approved_scope: [design-identity, zero-degree-direction] }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  chair_size_4x: [204, 240]
+  grid_center: [0.96, 0.51]
+  facing: [0, 1]
+  semantic_partition: r06-user-approved-diagnostic
+  shadow: none
+placement:
+  backrest_proxy_status: clear
+  backrest_proxy_gap_grid: 0.0100
+  caster_bounds: [0.4551, 0.0106, 1.2643, 0.7965]
+  footprint_margin: 0.0106
+partition_validation:
+  missing: 0
+  excess: 0
+  overlap: 0
+  rgba_diff: 0
+  partial_alpha_preserved: true
+depth_rules:
+  base_column_vs_far_structure: chair-foreground
+  seat_and_armrests_vs_tabletop: desk-tabletop-foreground
+  full_backrest_vs_tabletop: chair-backrest-foreground
+  near_support_S1: not-applicable-zero-overlap
+depth_validation:
+  backrest_tabletop_overlap_pixels_4x: 1656
+  backrest_foreground_omissions: 0
+  hidden_seat_arm_pixels_4x: 3150
+  hidden_component_errors: 0
+  near_support_S1_overlap_pixels: 0
+  simple_baseline_changed_pixels: 3069
+  simple_baseline_changed_bbox: [386, 362, 590, 461]
+  far_structure_intersections: { backrest_outer_shell: 1677, backrest_inset: 3107, far_armrest: 27, near_armrest: 0, seat_front: 125, center_column: 0, base_spokes_casters: 5 }
+  tabletop_intersections: { backrest_outer_shell: 1499, backrest_inset: 157, far_armrest: 1279, near_armrest: 837, seat_front: 1034, center_column: 0, base_spokes_casters: 0 }
+outputs:
+  final_4x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_r09.png, sha256: 44CD20C3E53BDD64E0034464623154380790CD235E389EBFEBD91CB6CC79C47A }
+  final_1x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth_runtime-1x_r09.png, sha256: CF89771A414BD3EFFD4CACC532234CCB83C7071698168310219055C199454B7D }
+  depth_diagnostic: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth-diagnostic_r09.png, sha256: 4AA8EE4EF277BB60EF9B4F199AECFE479907842A1332A9A610B311BBF8F8F7D0 }
+  verification_sheet: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-selected-B-depth-verification_r09.png, sha256: DB38616913F6BEB786137888FE5E42106AEBE96F6B685A91B23529DA7F5EBA2D }
+decision_boundary: user-depth-approval-required-before-shadow-or-90-degree-work
+not_approved: [scale-204x240, final-depth, shadow, canonical-chair-replacement, 90-degree, character, seated-contact, work, final-origin, runtime-alpha]

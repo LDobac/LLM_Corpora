@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/research-seat-chair-greybox-0deg",
+  "gate": "4A",
+  "status": "fail",
+  "saved_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r01.blend",
+  "analytic_validation": {
+    "schema_version": 1,
+    "asset_id": "pilot/research-seat-chair-greybox-0deg",
+    "gate": "4A",
+    "status": "pass",
+    "checks": {
+      "approved_identity_is_preserved": true,
+      "approved_0deg_direction_and_position_are_preserved": true,
+      "required_component_counts_match": true,
+      "single_connected_assembly_declared": true,
+      "seat_can_pass_below_tabletop": true,
+      "armrests_can_pass_below_tabletop": true,
+      "backrest_rises_above_tabletop": true,
+      "five_casters_contact_floor": true,
+      "chair_ground_footprint_within_2x1": true,
+      "analytic_ground_clearance_from_desk": true,
+      "identifier_colors_are_not_production_materials": true,
+      "mannequin_is_out_of_scope": true
+    },
+    "measurements": {
+      "required_component_counts": {
+        "seat": 1,
+        "backrest": 1,
+        "armrest": 2,
+        "center_column": 1,
+        "spoke": 5,
+        "caster": 5
+      },
+      "seat_top_z": 0.8325,
+      "seat_clearance_below_tabletop": 0.2475,
+      "armrest_top_z": 1.02,
+      "armrest_clearance_below_tabletop": 0.06,
+      "backrest_top_z": 1.43,
+      "backrest_height_above_tabletop": 0.23,
+      "caster_centers": [
+        [
+          1.235066,
+          0.709847
+        ],
+        [
+          0.854934,
+          0.833359
+        ],
+        [
+          0.62,
+          0.51
+        ],
+        [
+          0.854934,
+          0.186641
+        ],
+        [
+          1.235066,
+          0.310153
+        ]
+      ],
+      "chair_ground_footprint_bounds": [
+        0.565,
+        0.131641,
+        1.290066,
+        0.888359
+      ],
+      "minimum_ground_clearance_from_desk": 0.079847,
+      "ground_clearances": {
+        "caster_1_to_S1": 0.955066,
+        "caster_1_to_S2": 0.079847,
+        "caster_1_to_S3": 0.484394,
+        "caster_1_to_D1": 0.289271,
+        "caster_2_to_S1": 0.574934,
+        "caster_2_to_S2": 0.315148,
+        "caster_2_to_S3": 0.821462,
+        "caster_2_to_D1": 0.675757,
+        "caster_3_to_S1": 0.34,
+        "caster_3_to_S2": 0.445,
+        "caster_3_to_S3": 0.865489,
+        "caster_3_to_D1": 0.825227,
+        "caster_4_to_S1": 0.635731,
+        "caster_4_to_S2": 0.344097,
+        "caster_4_to_S3": 0.590066,
+        "caster_4_to_D1": 0.59543,
+        "caster_5_to_S1": 0.967636,
+        "caster_5_to_S2": 0.119847,
+        "caster_5_to_S3": 0.219065,
+        "caster_5_to_D1": 0.209934
+      }
+    }
+  },
+  "scene_checks": {
+    "actual_required_component_counts_match": true,
+    "actual_all_chair_meshes_parented_to_one_root": true,
+    "actual_chair_mesh_group_is_structurally_connected": true,
+    "actual_five_casters_touch_floor": false,
+    "actual_no_part_below_floor": false,
+    "actual_chair_ground_footprint_within_2x1": true,
+    "actual_seat_below_tabletop_with_clearance": true,
+    "actual_armrests_below_tabletop_with_clearance": true,
+    "actual_backrest_above_tabletop": true,
+    "actual_seat_plan_enters_under_tabletop": true,
+    "actual_no_chair_desk_mesh_collision": false,
+    "actual_backrest_and_tabletop_share_projected_pixels": true,
+    "actual_backrest_is_frontmost_in_shared_projection": true,
+    "actual_tabletop_occludes_inserted_seat_in_shared_projection": true,
+    "actual_camera_basis_remains_fixed_2to1": false,
+    "actual_no_mannequin": true,
+    "actual_no_production_materials": true
+  },
+  "scene_measurements": {
+    "unique_component_counts": {
+      "seat": 1,
+      "backrest": 1,
+      "armrest": 2,
+      "center_column": 1,
+      "spoke": 5,
+      "caster": 5
+    },
+    "chair_object_count": 25,
+    "chair_bounds": [
+      0.565,
+      0.113776,
+      -0.021824,
+      1.310443,
+      0.906224,
+      1.43
+    ],
+    "seat_bounds": [
+      0.71,
+      0.31,
+      0.66,
+      1.21,
+      0.79,
+      0.8325
+    ],
+    "seat_clearance_below_tabletop": 0.2475,
+    "armrest_bounds": [
+      0.705,
+      0.345,
+      0.7375,
+      1.215,
+      0.685,
+      1.02
+    ],
+    "armrest_clearance_below_tabletop": 0.06,
+    "backrest_bounds": [
+      0.68,
+      0.2085,
+      0.78,
+      1.24,
+      0.355,
+      1.43
+    ],
+    "backrest_height_above_tabletop": 0.23,
+    "wheel_minimum_z_values": [
+      -0.021824,
+      -0.014304,
+      -0.0,
+      -0.014304,
+      -0.021824
+    ],
+    "chair_desk_collision_pairs": [
+      [
+        "Chair_Backrest_OuterShell",
+        "Tabletop_L_Short_Return_Convex_Front"
+      ]
+    ],
+    "camera_basis_1x_pixels": {
+      "column": [
+        32.000008,
+        -16.0
+      ],
+      "row": [
+        -32.0,
+        -16.0
+      ]
+    },
+    "projected_normalized_bounds": {
+      "backrest": [
+        0.478125,
+        0.488754,
+        0.563125,
+        0.666094
+      ],
+      "seat": [
+        0.4275,
+        0.474007,
+        0.55,
+        0.577776
+      ],
+      "tabletop": [
+        0.335,
+        0.489522,
+        0.66625,
+        0.719293
+      ],
+      "backrest_tabletop_overlap": [
+        0.478125,
+        0.489522,
+        0.563125,
+        0.666094
+      ],
+      "seat_tabletop_overlap": [
+        0.4275,
+        0.489522,
+        0.55,
+        0.577776
+      ]
+    },
+    "shared_projection_first_hit_samples": {
+      "backrest_vs_tabletop": {
+        "seat": 39,
+        "miss": 144,
+        "desk_support": 20,
+        "drawer": 56,
+        "armrest": 26,
+        "backrest": 400,
+        "tabletop": 276
+      },
+      "seat_vs_tabletop": {
+        "miss": 184,
+        "seat": 159,
+        "center_column": 1,
+        "desk_support": 25,
+        "armrest": 61,
+        "backrest": 357,
+        "tabletop": 174
+      }
+    }
+  },
+  "scope_boundary": {
+    "materials": "flat identifier colors only; production materials are not approved",
+    "origin": "not final",
+    "runtime": "not updated",
+    "mannequin": "not included; deferred to gate 4C",
+    "catalog_and_specifications": "not updated"
+  }
+}

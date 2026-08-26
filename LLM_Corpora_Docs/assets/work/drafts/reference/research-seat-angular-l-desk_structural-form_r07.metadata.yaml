@@ -1,0 +1,49 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+category: reference
+status: draft
+revision: r07
+purpose: direct edit attempt to shorten the side return of r06; not approved
+derived_from:
+  asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+  revision: r06
+  operation: direct-ImageGen-precise-object-edit-shortened-side-return-and-moved-end-support
+generation_method: Codex-built-in-ImageGen-edit
+generation_model: unspecified-built-in
+generation_count: 1
+input_image:
+  path: ./research-seat-angular-l-desk_structural-form_r06.png
+  sha256: F98F767086B49F2D4BED651189B6E151F72264939A0EFC2936076F95E80D33C3
+  role: direct-edit-target
+source_image_path: ./research-seat-angular-l-desk_structural-form_r07.png
+source_image_sha256: 868A5027C0EFBB808963D00D9221570F892DC6AB66F9F84EE4DB373B11AA6DBD
+requested_change:
+  side_return_visible_length_target_vs_main: 60-to-70-percent
+  preserve_main_desktop: true
+  move_outer_return_T_support_with_new_end: true
+  move_independent_drawer_next_to_that_support: true
+inspection:
+  performed_after_generation: true
+  acceptance_criteria:
+    - { criterion: side-return-is-60-to-70-percent-of-main-desktop-visible-length, result: fail, evidence: visual-estimate-is-approximately-75-to-80-percent }
+    - { criterion: main-desktop-is-preserved, result: pass }
+    - { criterion: outer-return-support-moved-inward-with-return-end, result: pass }
+    - { criterion: exactly-three-separate-T-supports-remain, result: pass }
+    - { criterion: drawer-is-adjacent-yet-separate-and-floor-standing, result: pass }
+    - { criterion: camera-material-background-and-single-view-preserved, result: pass }
+  overall_result: fail-one-of-six
+  classification: draft-failed-acceptance-not-approved
+  failed_reason: side-return-still-too-long-for-required-60-to-70-percent-proportion
+status_boundary:
+  approved: false
+  no_auto_regeneration: true
+  next_step: user-direction-required-before-another-edit-attempt
+known_limitations:
+  - No exact pixel or logical scale is approved in this one-view prototype, so the visual proportion criterion is intentionally evaluated conservatively.
+  - This studio render is not a runtime asset and cannot be promoted to the furniture-form anchor.
+full_generation_prompt: |-
+  Use case: precise-object-edit
+  Asset type: structural furniture-form revision.
+  Input Image 1 is the direct edit target. Change only the viewer-right side return and the two components that must move with its new endpoint: its outer black T-support and the adjacent independent drawer cabinet. Preserve every other visible pixel-level design decision as closely as possible.
+
+  The viewer-left wing is the MAIN DESKTOP: preserve its exact length, outline, thickness, position, support, material, lighting, camera, framing, and background. The viewer-right wing is the SIDE RETURN. Shorten it substantially to about 65% of the main desktop visible length, move the new right outer end one third inward, keep the existing L geometry and gentle curve, move only the outer right T-support and adjacent independent drawer inward, and do not make any other edits.

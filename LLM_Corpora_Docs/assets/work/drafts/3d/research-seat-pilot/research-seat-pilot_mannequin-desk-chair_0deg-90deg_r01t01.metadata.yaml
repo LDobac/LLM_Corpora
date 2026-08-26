@@ -1,0 +1,178 @@
+schema_version: 1
+asset_id: pilot/research-seat-mannequin-seated-contact-rigid-pair
+review_gate: 4C
+candidate: r01t01
+status: user-approved-seated-contact-anchor
+created_at: 2026-08-15
+approved_at: 2026-08-15
+approval_record: ../../../approved/3d/research-seat-pilot/research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml
+
+approved_inputs:
+  character_form_anchor:
+    id: anchor/character
+    revision: c-r01
+    role: 2.5-to-3-head proportion and 80px standing-height intent only
+    source_sha256: CF9190B579453BA4E0E646DA1FBC3798D6951C3F9CA9B1FCFA3CC164F542A377
+  furniture_rigid_pair:
+    id: reference/research-seat-chair-3d-rigid-pair
+    revision: r02
+    approval_record: ../../../approved/3d/research-seat-pilot/research-seat-pilot_chair_0deg-90deg_rigid-pair_r02.approval.yaml
+  source_0deg_furniture:
+    path: research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+    sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+  approved_90deg_furniture_reference:
+    path: research-seat-pilot_chair-desk_90deg-greybox_r02.blend
+    sha256: D8EA7215179E7533FFE3911DB2202C41434590A23400CF93B4BE0D7F4A1AE6A1
+
+mannequin_spec:
+  pose_id: seated-contact
+  source_pose_count: 1
+  proportion:
+    standing_height_world: 2.041241452
+    head_height_world: 0.700000000
+    head_count_ratio: 2.916059218
+    standing_projection_pixels_1x: 79.999997020
+    approved_reference_pixels_1x: 80
+  part_counts:
+    head: 1
+    torso: 1
+    pelvis: 1
+    upper_arm: 2
+    lower_arm: 2
+    hand: 2
+    thigh: 2
+    shin: 2
+    foot: 2
+  appearance:
+    face_detail: none
+    clothing_detail: none
+    production_materials: false
+    render_identifier: single-neutral-grey-contact-mannequin-only
+
+attempt_history:
+  - candidate: r01
+    result: rejected-diagnostic
+    finding: both upper-arm meshes penetrated the tabletop front edge in the 0-degree source pose
+    collision_pairs:
+      - [Mannequin_UpperArm_Left, Tabletop_L_Short_Return_Convex_Front]
+      - [Mannequin_UpperArm_Right, Tabletop_L_Short_Return_Convex_Front]
+    preserved_outputs:
+      - research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01.blend
+      - research-seat-pilot_mannequin-desk-chair_90deg-greybox_r01.blend
+      - research-seat-pilot_mannequin_0deg_scene_r01.json
+  - candidate: r01t01
+    result: pass-user-approved
+    correction: move both shoulder and elbow joint centers -0.030 BU in source local y only
+    direction_specific_edit: false
+    direction_specific_repose: false
+    remaining_mannequin_desk_collision_pairs: []
+
+contact_and_clearance_validation:
+  source_0deg:
+    pelvis_seat_surface_distance: 0.000000000
+    foot_floor_gaps: { left: 0.000000000, right: 0.000000000 }
+    back_backrest_surface_distance: 0.000000000
+    knee_tabletop_clearance: { left: 0.125000067, right: 0.125000067 }
+    knee_drawer_clearance: { left: 0.671810958, right: 0.531104651 }
+    elbow_armrest_minimum_surface_distance: 0.008177739
+    elbow_armrest_collisions: []
+    hand_workpoint_reach_margin: { left: 0.083611085, right: 0.378635900 }
+    mannequin_desk_collision_pairs: []
+    backrest_height_above_tabletop: 0.230000019
+    seated_projection_height_pixels_1x: 73.937411159
+    checks_passed: 16/16
+  target_90deg:
+    pelvis_seat_surface_distance: 0.000000000
+    foot_floor_gaps: { left: 0.000000000, right: 0.000000000 }
+    back_backrest_surface_distance: 0.000000030
+    knee_tabletop_clearance: { left: 0.125000067, right: 0.125000067 }
+    knee_drawer_clearance: { left: 0.671811010, right: 0.531104689 }
+    elbow_armrest_minimum_surface_distance: 0.008177747
+    elbow_armrest_collisions: []
+    hand_workpoint_reach_margin: { left: 0.083611143, right: 0.378635869 }
+    mannequin_desk_collision_pairs: []
+    backrest_height_above_tabletop: 0.230000019
+    seated_projection_height_pixels_1x: 73.937398940
+    checks_passed: 16/16
+
+rigid_pair_evidence:
+  transform_formula: [y, 2-x, z]
+  transform_matrix:
+    - [0.0, 1.0, 0.0, 0.0]
+    - [-1.0, 0.0, 0.0, 2.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]
+  manual_screen_offset: [0.0, 0.0]
+  same_desk_meshes_and_world_transform: 11/11
+  same_chair_meshes_and_world_transform: 25/25
+  same_mannequin_meshes_and_world_transform: 15/15
+  same_mannequin_child_local_matrices: 15/15
+  same_joint_pose_json: true
+  desk_inverse_chair_relative_transform_preserved: true
+  desk_inverse_mannequin_relative_transform_preserved: true
+  target_furniture_matches_approved_4b_r02: true
+  camera_matrix_and_orthographic_scale_unchanged: true
+  combined_footprint:
+    0deg: { logical: [2, 1], bounds: [0.079999998, 0.109999999, -0.000000001, 1.940000057, 0.995000005, 1.920000076], result: pass }
+    90deg: { logical: [1, 2], bounds: [0.110000111, 0.059999958, -0.000000001, 0.995000064, 1.920000076, 1.920000076], result: pass }
+
+actual_depth_observation:
+  render_engine: Blender EEVEE 3D depth; no manual 2D compositing
+  fixed_camera: true
+  0deg_backrest_torso_shared_projection_first_hits:
+    backrest: 721
+    head: 179
+    tabletop: 35
+    other_mannequin_parts: 26
+  90deg_backrest_torso_shared_projection_first_hits:
+    backrest: 643
+    desk_support: 158
+    tabletop: 113
+    head: 26
+  acceptance_interpretation: both directions preserve actual 3D depth; direction-specific hit counts are observational and are not forced equal
+
+outputs:
+  source_0deg_blend:
+    path: research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01t01.blend
+    sha256: 5805A5577349646F0FBC5D0007B371D4A79F94A5493031A083C8CE286CFADE55
+  target_90deg_blend:
+    path: research-seat-pilot_mannequin-desk-chair_90deg-greybox_r01t01.blend
+    sha256: 6853EA59C81F7B09EDEBA73477F05BB623BE93A19A67E7C2AC885E7ADCB7D4E6
+  source_render:
+    path: research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01t01.png
+    sha256: D3B3AF193C87AA82C8424BAE14950FFF1F849530EA095979758952CF2892F351
+  target_render:
+    path: research-seat-pilot_mannequin-desk-chair_90deg-greybox_r01t01.png
+    sha256: EE9345D91B9272399A307A3C033EDBEA6F3F2C49FAF41FCDFB8082EF04404037
+  source_scene_manifest:
+    path: research-seat-pilot_mannequin_0deg_scene_r01t01.json
+    sha256: F47F68E13D41A91FDDBEDEC1540359F1E74354E953C480EC2F7BFEE0536B3D84
+  target_scene_manifest:
+    path: research-seat-pilot_mannequin_90deg_scene_r01t01.json
+    sha256: 7D91C670E4496186CA7F9330D48EC64367070BFF47CFD0B61DDE7E8312158B90
+  pair_validation:
+    path: research-seat-pilot_mannequin_0deg-90deg_contact-validation_r01t01.json
+    sha256: 4942695734856996D8A53689044D0D49888EE306B675E1EF83C9F628DE910BBC
+  comparison_sheet:
+    path: ../../../review/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_seated-contact-comparison_r01t01.png
+    sha256: 55011F2ACA7DCBF6B869F809BCFFC816203F4E59F4E7B82BBD687EED5A479505
+
+reproducible_scripts:
+  specification: { path: research_seat_pilot_mannequin.py, sha256: ED7BDFD87D0A03996BEE42FA957393982C19184F855897D5902911412304B9CB }
+  build_0deg: { path: build_research_seat_pilot_mannequin_0deg.py, sha256: 69BFDCC0C805124D7F67AC0196CF265DAAC1239803FC4F2801442FFEE0C5D1B4 }
+  build_90deg: { path: build_research_seat_pilot_mannequin_90deg.py, sha256: 3714585AED403B7C280EF9B73ECD85F8B7D4F6B6CF76030CBE8CE6B6D88B04FC }
+  extract_scene: { path: extract_research_seat_mannequin_scene.py, sha256: 71123B418A89511F824AA0F1BB3C203E0207D910C2225E562578DE02076E5306 }
+  compare_pair: { path: compare_research_seat_mannequin_manifests.py, sha256: 5F4851B8BDB0126FBBD3CE9EBF9FC94017F367E35475042283CB67B4BBAA4E03 }
+  comparison_sheet: { path: make_research_seat_mannequin_0deg_90deg_comparison.ps1, sha256: 10640AEDA22983358B8129B84ADDC601E991CFDB33CE7E2053886CD0CDA6003F }
+
+scope_boundary:
+  approved_scope: simple seated-contact anchor only
+  not_approved:
+    - formal-character-design
+    - sit-idle-expression
+    - typing-work-pose
+    - hand-keyboard-contact
+    - production-character-materials
+    - final-origin
+    - runtime-png-registration
+  catalog_registration: approved-reference-anchor-only-no-runtime-registration

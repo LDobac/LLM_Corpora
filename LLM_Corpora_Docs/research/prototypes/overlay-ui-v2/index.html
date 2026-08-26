@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Corpora Overlay UI v2</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="llmc-overlay-prototype" class="llmc-shell" data-active-menu="research">
+    <svg class="llmc-symbols" aria-hidden="true">
+      <symbol id="icon-calendar" viewBox="0 0 24 24"><path d="M6 2v3M18 2v3M3.5 8.5h17M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/></symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="icon-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-6 10a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L14 8V3M7.5 15h9"/></symbol>
+      <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 2 8 4.5v10L12 21l-8-4.5v-10L12 2Z"/><path d="m4 6.5 8 4.5 8-4.5M12 11v10"/></symbol>
+      <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/></symbol>
+      <symbol id="icon-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/></symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 11a4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-3.87"/></symbol>
+      <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.55-1H3v-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.64h.01A1.7 1.7 0 0 0 10 3.09V3h4v.09A1.7 1.7 0 0 0 15 4.64a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.36 9v.01A1.7 1.7 0 0 0 20.91 10H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></symbol>
+      <symbol id="icon-model" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="m8 7 3 9M16 7l-3 9M8 6h8"/></symbol>
+      <symbol id="icon-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20V7M2 20h22"/></symbol>
+      <symbol id="icon-building" viewBox="0 0 24 24"><path d="M4 21V5l8-3v19M12 8h8v13M2 21h20M7 7h2M7 11h2M7 15h2M15 11h2M15 15h2"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7v7M7 10.5h7"/></symbol>
+      <symbol id="icon-brain" viewBox="0 0 24 24"><path d="M9.5 4.5A3 3 0 0 0 4 6a3 3 0 0 0 .5 5.5A3.5 3.5 0 0 0 8 17h1.5V4.5ZM14.5 4.5A3 3 0 0 1 20 6a3 3 0 0 1-.5 5.5A3.5 3.5 0 0 1 16 17h-1.5V4.5ZM9.5 8H7M14.5 8H17M9.5 13H7M14.5 13H17M9.5 17v4M14.5 17v4"/></symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4Z"/><path d="M12 6v12"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    </svg>
+
+    <div class="llmc-world" aria-hidden="true"></div>
+
+    <header class="llmc-status-bar" aria-label="회사 상태">
+      <div class="llmc-status-cluster llmc-status-time">
+        <span><svg><use href="#icon-calendar"/></svg>2025.05.20</span>
+        <span><svg><use href="#icon-clock"/></svg>11:42</span>
+      </div>
+      <div class="llmc-status-metrics">
+        <div class="llmc-status-metric"><svg><use href="#icon-flask"/></svg><span><small>연구 점수</small><strong>1,250</strong></span></div>
+        <div class="llmc-status-metric"><svg><use href="#icon-cube"/></svg><span><small>GPU 연산력</small><strong>320.5 PFLOPS</strong></span></div>
+        <div class="llmc-status-metric"><svg><use href="#icon-bolt"/></svg><span><small>전력</small><strong>85%</strong></span></div>
+        <div class="llmc-status-metric"><svg><use href="#icon-coins"/></svg><span><small>자금</small><strong>₩ 42,780,000,000</strong></span></div>
+        <div class="llmc-status-metric"><svg><use href="#icon-users"/></svg><span><small>연구원</small><strong>128 / 160</strong></span></div>
+      </div>
+      <div class="llmc-status-actions">
+        <button type="button" aria-label="알림"><svg><use href="#icon-bell"/></svg><span class="llmc-unread"></span></button>
+        <button type="button" aria-label="설정"><svg><use href="#icon-settings"/></svg></button>
+      </div>
+    </header>
+
+    <main class="llmc-overlay-layer">
+      <section class="llmc-workspace-popover" aria-labelledby="workspace-title">
+        <header class="llmc-workspace-heading">
+          <div class="llmc-workspace-heading-icon"><svg><use href="#icon-flask"/></svg></div>
+          <div>
+            <p class="llmc-eyebrow">RESEARCH WORKSPACE</p>
+            <h1 id="workspace-title">연구 트리</h1>
+            <p>전체 연구 흐름과 특이점까지의 선행 관계를 확인합니다.</p>
+          </div>
+          <button class="llmc-close-workspace" type="button" aria-label="연구 트리 닫기"><svg><use href="#icon-close"/></svg></button>
+        </header>
+
+        <div class="llmc-research-layout">
+          <section class="llmc-tree-pane" aria-label="연구 노드 목록">
+            <div class="llmc-tree-legend" aria-label="연구 상태 범례">
+              <span><i class="is-complete"><svg><use href="#icon-check"/></svg></i>완료</span>
+              <span><i class="is-available"></i>연구 가능</span>
+              <span><i class="is-locked"><svg><use href="#icon-lock"/></svg></i>잠김</span>
+            </div>
+            <div class="llmc-tree-canvas">
+              <svg class="llmc-tree-links" viewBox="0 0 760 390" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M84 196H184M242 196H330M388 196H476M534 196H636"/>
+                <path d="M184 196C210 196 210 80 246 80H330M184 196C210 196 210 312 246 312H330"/>
+                <path d="M388 80H476C508 80 508 196 534 196M388 312H476C508 312 508 196 534 196"/>
+              </svg>
+
+              <button class="llmc-node is-complete" type="button" data-node="dataset" style="--node-x: 5%; --node-y: 50%;" aria-label="데이터 기반, 완료">
+                <svg><use href="#icon-coins"/></svg><span>데이터 기반</span>
+              </button>
+              <button class="llmc-node is-complete" type="button" data-node="training" style="--node-x: 26%; --node-y: 50%;" aria-label="학습 파이프라인, 완료">
+                <svg><use href="#icon-chart"/></svg><span>학습 파이프라인</span>
+              </button>
+              <button class="llmc-node is-selected is-available" type="button" data-node="exploration" style="--node-x: 47%; --node-y: 20%;" aria-label="데이터 탐색 I, 연구 가능, 선택됨" aria-pressed="true">
+                <svg><use href="#icon-search"/></svg><span>데이터 탐색 I</span>
+              </button>
+              <button class="llmc-node is-available" type="button" data-node="language" style="--node-x: 47%; --node-y: 50%;" aria-label="언어 추론 I, 연구 가능">
+                <svg><use href="#icon-brain"/></svg><span>언어 추론 I</span>
+              </button>
+              <button class="llmc-node is-available" type="button" data-node="code" style="--node-x: 47%; --node-y: 80%;" aria-label="코드 생성 I, 연구 가능">
+                <svg><use href="#icon-code"/></svg><span>코드 생성 I</span>
+              </button>
+              <button class="llmc-node is-locked" type="button" data-node="alignment" style="--node-x: 68%; --node-y: 20%;" aria-label="안전 정렬 II, 잠김">
+                <svg><use href="#icon-lock"/></svg><span>안전 정렬 II</span>
+              </button>
+              <button class="llmc-node is-locked" type="button" data-node="agents" style="--node-x: 68%; --node-y: 50%;" aria-label="자율 에이전트, 잠김">
+                <svg><use href="#icon-lock"/></svg><span>자율 에이전트</span>
+              </button>
+              <button class="llmc-node is-locked" type="button" data-node="multimodal" style="--node-x: 68%; --node-y: 80%;" aria-label="멀티모달 II, 잠김">
+                <svg><use href="#icon-lock"/></svg><span>멀티모달 II</span>
+              </button>
+              <button class="llmc-node is-locked is-singularity" type="button" data-node="singularity" style="--node-x: 89%; --node-y: 50%;" aria-label="특이점, 잠김">
+                <svg><use href="#icon-bolt"/></svg><span>특이점</span>
+              </button>
+            </div>
+          </section>
+
+          <aside class="llmc-research-detail" aria-live="polite">
+            <div class="llmc-detail-icon"><svg id="detail-icon"><use href="#icon-search"/></svg></div>
+            <p class="llmc-detail-status" id="detail-status">연구 가능</p>
+            <h2 id="detail-title">데이터 탐색 I</h2>
+            <p class="llmc-detail-summary" id="detail-summary">대규모 데이터셋에서 유의미한 패턴을 탐색하고 추출하는 기초 기술입니다.</p>
+
+            <div class="llmc-detail-section">
+              <h3>효과</h3>
+              <ul id="detail-effects">
+                <li>데이터 처리 속도 +10%</li>
+                <li>연구 점수 생성량 +5%</li>
+              </ul>
+            </div>
+
+            <dl class="llmc-requirements">
+              <div><dt>연구 점수</dt><dd id="detail-score">1,000 / 1,000</dd></div>
+              <div><dt>GPU 연산력</dt><dd id="detail-compute">100 PFLOPS</dd></div>
+              <div><dt>연구원</dt><dd id="detail-people">8명</dd></div>
+              <div><dt>예상 시간</dt><dd id="detail-time">02:30:00</dd></div>
+            </dl>
+
+            <button class="llmc-primary-action" id="research-action" type="button"><svg><use href="#icon-flask"/></svg>연구 시작</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <nav class="llmc-bottom-dock" aria-label="주요 메뉴">
+      <button class="llmc-menu-item is-selected" type="button" data-menu="research" aria-pressed="true"><svg><use href="#icon-flask"/></svg><span>연구 트리</span></button>
+      <button class="llmc-menu-item" type="button" data-menu="staff" aria-pressed="false"><svg><use href="#icon-users"/></svg><span>연구원</span></button>
+      <button class="llmc-menu-item" type="button" data-menu="server" aria-pressed="false"><svg><use href="#icon-server"/></svg><span>서버</span></button>
+      <button class="llmc-menu-item" type="button" data-menu="model" aria-pressed="false"><svg><use href="#icon-model"/></svg><span>모델</span></button>
+      <button class="llmc-menu-item" type="button" data-menu="finance" aria-pressed="false"><svg><use href="#icon-chart"/></svg><span>재정</span></button>
+      <button class="llmc-menu-item" type="button" data-menu="facility" aria-pressed="false"><svg><use href="#icon-building"/></svg><span>시설</span></button>
+    </nav>
+  </div>
+  <script src="./prototype.js"></script>
+</body>
+</html>

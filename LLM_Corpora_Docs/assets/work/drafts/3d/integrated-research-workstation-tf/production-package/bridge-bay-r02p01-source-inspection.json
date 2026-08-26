@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+  "scene": "Bridge_Bay_Selected_Refinement",
+  "frame_range": [
+    1,
+    75
+  ],
+  "render_engine": "BLENDER_EEVEE",
+  "render_resolution": [
+    1024,
+    820
+  ],
+  "camera": "TF_Fixed_Orthographic_2to1",
+  "objects": [
+    {
+      "name": "B2_Bridge_Foot_0.27",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "ground-support",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Foot_1.73",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "ground-support",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Left_Gusset",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "desk-gusset",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Pedestal_0.27",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "desk-support",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Pedestal_1.73",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "desk-support",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Right_Gusset",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "desk-gusset",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Top",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "bridge-work-surface",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Bridge_Underside_Rail",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "desk-underbrace",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_Back",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "back-contact-surface",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_BackSpine",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "chair-back-support",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_RearPost_0.60",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "chair-frame",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_RearPost_1.40",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "chair-frame",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_Seat",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "seat-contact-surface",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_SeatBracket_0.60",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "chair-seat-support",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_SeatBracket_1.40",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "chair-seat-support",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_SeatWing_0.54",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "seat-side-wing",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_SeatWing_1.46",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "seat-side-wing",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_SledRail_0.60",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "ground-support",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_SledRail_1.40",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "ground-support",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Chair_UnderseatCrossBrace",
+      "type": "MESH",
+      "validation_group": "chair",
+      "component_role": "chair-underseat-cross-brace",
+      "parent_chain": [
+        "TF_B_Selected_Chair_Travel_Root",
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Eye_+y_0",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "face-eye",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Eye_+y_1",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "face-eye",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Foot_L",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "foot-floor-contact",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Foot_R",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "foot-floor-contact",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Front",
+      "type": "CAMERA",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Hair",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "hair-silhouette",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Hand_L",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "hand-work-contact",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Hand_R",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "hand-work-contact",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Head",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "head",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Keybar_0",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "keyboard-readability-detail",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Keybar_1",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "keyboard-readability-detail",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Keybar_2",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "keyboard-readability-detail",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Keyboard",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "keyboard-workpoint",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_LowerArm_L",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "lower-arm",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_LowerArm_R",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "lower-arm",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Monitor_Body",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "monitor-body",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Monitor_Screen",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "monitor-screen",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Monitor_Stem",
+      "type": "MESH",
+      "validation_group": "furniture",
+      "component_role": "monitor-stand",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Pelvis",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "pelvis-seat-contact",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Shin_L",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "shin",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Shin_R",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "shin",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Side",
+      "type": "CAMERA",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Thigh_L",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "thigh",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Thigh_R",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "thigh",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Top",
+      "type": "CAMERA",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "B2_Torso",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "torso-back-contact",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_UpperArm_L",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "upper-arm",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "B2_UpperArm_R",
+      "type": "MESH",
+      "validation_group": "character",
+      "component_role": "upper-arm",
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "BridgeBay_Selected_Rig",
+      "type": "ARMATURE",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "Common_Fill_Area",
+      "type": "LIGHT",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "Common_Key_Area",
+      "type": "LIGHT",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "Common_Rim_Area",
+      "type": "LIGHT",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "TF_B_Selected_Chair_Travel_Root",
+      "type": "EMPTY",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [
+        "TF_B_Selected_System_Root"
+      ],
+      "hide_render": false
+    },
+    {
+      "name": "TF_B_Selected_System_Root",
+      "type": "EMPTY",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    },
+    {
+      "name": "TF_Fixed_Orthographic_2to1",
+      "type": "CAMERA",
+      "validation_group": null,
+      "component_role": null,
+      "parent_chain": [],
+      "hide_render": false
+    }
+  ]
+}

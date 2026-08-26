@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "gate": "integrated-research-workstation-tf-first-visual-gate",
+  "revision": "r01",
+  "generated_by": "validate_integrated_workstation_concepts.py",
+  "hash_algorithm": "SHA-256",
+  "self_exclusion": "this provenance file is intentionally not self-hashed",
+  "files": {
+    "assets/work/drafts/3d/integrated-research-workstation-tf/TF_BRIEF.md": {
+      "bytes": 5924,
+      "sha256": "F6140149EDCB53708388FE60EC6223BAC401070512C23D3E7F865225697D9BF1"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/build_integrated_workstation_concepts.py": {
+      "bytes": 51350,
+      "sha256": "E5F7190D0DF84B597B9396893AF143E582057AC0909412F37F63867E76C1B66F"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-a_halo-dock_r01.blend": {
+      "bytes": 191738,
+      "sha256": "D9B241D8F7DE1088C902056F138D3DB8B5DE208DF4539E8DA648A31FCB24DD6B"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-a_halo-dock_r01.metadata.json": {
+      "bytes": 32901,
+      "sha256": "D779503C9AC797943D9DF7077396BB39268CBDE6F619E14979971BDEAF9ED7AB"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay_r01.blend": {
+      "bytes": 191746,
+      "sha256": "5B8D43428F417E17C4C47C840E60B5ECADD97840A6FF1209E202AD72BE6FDDEA"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-b_bridge-bay_r01.metadata.json": {
+      "bytes": 32230,
+      "sha256": "CCE3E44FD8ADB7E32D96B10EABF8E764FBD8FEB9AFAD9C2B86BA21CEFD6478F0"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-c_sidecar-step_r01.blend": {
+      "bytes": 195132,
+      "sha256": "BE9F172542358088B9809CC8C7895CE3E52E3167A8A66196238924DA71291C79"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/concept-c_sidecar-step_r01.metadata.json": {
+      "bytes": 32863,
+      "sha256": "AEB37C15FD19BAC4D6E5D1233DEEE44ACB9F6EE16503012E3C7E2821EF72D9A4"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_tf-review-manifest_r01.json": {
+      "bytes": 1320,
+      "sha256": "BE21ABF24968AC73E711238599AA11B8FD279E5BABFB5E4507234791EFE0C45D"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/integrated-research-workstation_tf-validation_r01.json": {
+      "bytes": 26205,
+      "sha256": "736AD53C635AECFAB22D9C0F6208B68E8452DE710DF8A033AF68BD268F0A18F3"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/integrated_workstation_spec.py": {
+      "bytes": 13823,
+      "sha256": "D6A3C666AFC646F9D2F59D1DACA8D7FCF85430C57B274E0ECCD5FBF575851E06"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/make_integrated_workstation_review_sheets.py": {
+      "bytes": 17569,
+      "sha256": "DD16BC7F7C81F7E9C64DB2A1E447439CC367E83C361C98DE263540504CCB1297"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/test_integrated_workstation_spec.py": {
+      "bytes": 2710,
+      "sha256": "EEEE5A73C35238DB556F1205FDD61518E82F838971115C1BB346DD80A8A53E53"
+    },
+    "assets/work/drafts/3d/integrated-research-workstation-tf/validate_integrated_workstation_concepts.py": {
+      "bytes": 15974,
+      "sha256": "993469AB8A46916EA5D493D73B70815923FD65C9DFABCFBF84A85D5F15A0A2E3"
+    },
+    "assets/work/prompts/3d/integrated-research-workstation-tf/integrated-greybox-concepts_r01.md": {
+      "bytes": 3224,
+      "sha256": "4B730909A869BABF33BA82FCCEDAD43772B1009CAF404D6D4B12E0CABAAFCA2D"
+    },
+    "assets/work/review/3d/integrated-research-workstation-tf/integrated-research-workstation_concept-a_halo-dock_review_r01.png": {
+      "bytes": 878367,
+      "sha256": "C7238126E8623574492B6037AAC546B2FDF22804B182789EBB9007BE58B48DA8"
+    },
+    "assets/work/review/3d/integrated-research-workstation-tf/integrated-research-workstation_concept-b_bridge-bay_review_r01.png": {
+      "bytes": 957565,
+      "sha256": "E296E29AC99DAAB093FC499D4C0DF94725B5AD1A7EB87ABBC1AF63DB53D7E98A"
+    },
+    "assets/work/review/3d/integrated-research-workstation-tf/integrated-research-workstation_concept-c_sidecar-step_review_r01.png": {
+      "bytes": 912466,
+      "sha256": "B66C19D8A547DF7D90A179653313AE4A289ED079500D882FE4BB1C37CFD9D1A5"
+    },
+    "assets/work/review/3d/integrated-research-workstation-tf/integrated-research-workstation_tf-first-visual-gate_comparison_r01.png": {
+      "bytes": 517179,
+      "sha256": "9F06642629A6548F7AC808D1F1091A69A6AF5EC02AECF0389C5248D971904F8D"
+    }
+  }
+}

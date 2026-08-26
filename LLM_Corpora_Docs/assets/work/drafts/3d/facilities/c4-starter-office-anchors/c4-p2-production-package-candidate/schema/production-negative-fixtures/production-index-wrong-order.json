@@ -1,0 +1,76 @@
+{
+  "schema_id": "urn:llm-corpora:facility-production-package:1.0.0",
+  "document_type": "facility-public-package-index",
+  "status": "accepted-package-index-runtime-registration-pending",
+  "package_revision": "c4p2-r01p01",
+  "public_root": "/assets/runtime/facility/starter-office",
+  "render_order": [
+    "front-cutaway-wall",
+    "interior-object",
+    "far-wall"
+  ],
+  "stable_instance_id_policy": "topology-derived-persisted-within-layout-namespace",
+  "gameplay_content_ids_created": false,
+  "modules": [
+    {
+      "stable_asset_id": "facility/starter-office/floor-b",
+      "manifest_url": "/assets/runtime/facility/starter-office/floor-b/c4p2-r01p01/facility-starter-office-floor-b_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/floor-b/c4p2-r01p01/facility-starter-office-floor-b_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "199C65DB1F5CD0263FF9E4909AC5BCAC558B94A350E1E83088EA1CF96A0179AB",
+      "metadata_sha256": "AD9ACA92515AD41CC6BB8BB6F976CD6C5E316149118D12834D9045F7CBFB84E5"
+    },
+    {
+      "stable_asset_id": "facility/starter-office/wall-w1",
+      "manifest_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/wall-w1/c4p2-r01p01/facility-starter-office-wall-w1_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "896B5DE88EA82A6D433117A7C58C5A4AAC2536C44660B982DB01FDC19C9331A6",
+      "metadata_sha256": "6A0E9B2B6095EDEFC8A88F67714C41631B8F7D0261322020ECD6ED64594B1441"
+    },
+    {
+      "stable_asset_id": "facility/starter-office/inner-corner-k2",
+      "manifest_url": "/assets/runtime/facility/starter-office/inner-corner-k2/c4p2-r01p01/facility-starter-office-inner-corner-k2_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/inner-corner-k2/c4p2-r01p01/facility-starter-office-inner-corner-k2_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "AFC083CD752E24FC676573E567999FE8AED17AE3DA3BF928FD730AC216AD2AF6",
+      "metadata_sha256": "23547F623966894E022043E1B0E74301100729F5D9F7AE9E41843A87F7F43F92"
+    },
+    {
+      "stable_asset_id": "facility/starter-office/door-d1",
+      "manifest_url": "/assets/runtime/facility/starter-office/door-d1/c4p2-r01p01/facility-starter-office-door-d1_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/door-d1/c4p2-r01p01/facility-starter-office-door-d1_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "5A06E266CE31EC040299A2C7AE3173768FF76900517CF688FFE5EBA52A686D94",
+      "metadata_sha256": "C0989E0429E56FD9337BFF0526C5C222104523B98596437AB7A388DECA38F758"
+    },
+    {
+      "stable_asset_id": "facility/starter-office/window-n1",
+      "manifest_url": "/assets/runtime/facility/starter-office/window-n1/c4p2-r01p01/facility-starter-office-window-n1_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/window-n1/c4p2-r01p01/facility-starter-office-window-n1_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "BB688BCCD4878F1D9EB38EC20398852684F769BB161CD7FCF4255345EB2A46CD",
+      "metadata_sha256": "F3471C82E784C7111968AB5C3CA2FCD9F87D94C09F4C1E338F4849351FAFB013"
+    },
+    {
+      "stable_asset_id": "facility/starter-office/external-corner-e1",
+      "manifest_url": "/assets/runtime/facility/starter-office/external-corner-e1/c4p2-r01p01/facility-starter-office-external-corner-e1_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/external-corner-e1/c4p2-r01p01/facility-starter-office-external-corner-e1_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "D934146D55E930A3F01438CACF16977FA954D5F1E39FF4B1E4600DEEEE80CC02",
+      "metadata_sha256": "EDA1CAE8EB4D15EC6BC0BB0FF25EBB163CB151343011436D63147DA959AC4AB0"
+    },
+    {
+      "stable_asset_id": "facility/starter-office/end-cap-cap1",
+      "manifest_url": "/assets/runtime/facility/starter-office/end-cap-cap1/c4p2-r01p01/facility-starter-office-end-cap-cap1_c4p2-r01p01.manifest.json",
+      "metadata_url": "/assets/runtime/facility/starter-office/end-cap-cap1/c4p2-r01p01/facility-starter-office-end-cap-cap1_c4p2-r01p01.metadata.json",
+      "manifest_sha256": "9E6787C0EBE070B047B701B2F5127105EBC3FA13EC7647CF0B828B553BD7AE19",
+      "metadata_sha256": "8AB6D93CB05C703E3EA49922FEAB1585F9DA6FBA1CE0A33FFA06FD424FF02290"
+    }
+  ],
+  "cutaway_policy": {
+    "ordinary_front_wall_height_bu": 0.46,
+    "full_height_modules": [
+      "door-d1",
+      "window-n1",
+      "inner-corner-k2",
+      "external-corner-e1",
+      "end-cap-cap1"
+    ],
+    "evidence_asset_publication": false
+  }
+}

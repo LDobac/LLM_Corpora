@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "stable_asset_id": "furniture/research-seat",
+  "candidate_key": "furniture/research-seat.c0-r02-r2",
+  "revision": "c0-r02",
+  "lookdev_revision": "R2",
+  "status": "draft-candidate-pending-visual-and-package-approval",
+  "orientations": [
+    "o000",
+    "o090"
+  ],
+  "logical_footprints": {
+    "o000": [
+      2,
+      2
+    ],
+    "o090": [
+      2,
+      2
+    ]
+  },
+  "common_master_crop": {
+    "master_pixels": [
+      1024,
+      820
+    ],
+    "outputs": {
+      "2x": [
+        512,
+        410
+      ],
+      "1x": [
+        256,
+        205
+      ]
+    },
+    "master_scale": 4,
+    "downsample": "premultiplied-alpha-box",
+    "direction_specific_crop_scale_or_offset": false
+  },
+  "asset_axis_mapping": {
+    "source_basis": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtime_basis": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "source_coordinate_convention": "screen-y-up-about-projected-placement-origin",
+    "png_coordinate_convention": "x-right-y-down-top-left",
+    "runtime_coordinate_convention": "screen-x-right-y-down",
+    "changes_global_projection": false
+  },
+  "rigid_transform": {
+    "formula": "x'=y; y'=2-x; z'=z",
+    "matrix_row_major": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "manual_screen_offset_pixels": [
+      0,
+      0
+    ]
+  },
+  "supersedes": {
+    "candidate_key": "furniture/research-seat.c0-r01-r2",
+    "manifest_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\manifest.json",
+    "status": "superseded-pre-canonical-attempt-not-for-approval",
+    "reason": "used 4B 2x1/1x2 placement before explicit C0 2x2 placement approval"
+  },
+  "files": {
+    "blend_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\research-seat_c0-runtime-candidate_o000_r02.blend",
+      "sha256": "C7EE8D55451931DF242CAAAA4F422153D10448ED608FAFA5BFD8F8AFA4D3FDC6"
+    },
+    "blend_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\research-seat_c0-runtime-candidate_o090_r02.blend",
+      "sha256": "E722061D05C6CAEB02B8991C4BA938F72AADFD7C246BE1338F3210205B563FE0"
+    },
+    "master_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o000_c0-r02_master-4x.png",
+      "sha256": "CC21E50163C58235EB051573DE95FB175A1759BE43C7BE903AFBD761FAEF1C95"
+    },
+    "master_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o090_c0-r02_master-4x.png",
+      "sha256": "02541A7E563CC28844D899E83CAC3A3B5DABD45C01D8D5B25C4BE02A0081A2BD"
+    },
+    "png_2x_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o000_c0-r02_2x.png",
+      "sha256": "8D94A31783724F9690329F191FD3A1E1E16D2A1510DEE762BFDDB6B528FE7893"
+    },
+    "png_2x_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o090_c0-r02_2x.png",
+      "sha256": "B23E84F2D24328C9C7AF3D3703D65D918C33B47325FB7F6940D6F3D4FA631831"
+    },
+    "png_1x_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o000_c0-r02_1x.png",
+      "sha256": "2CB95E5E96CB1068DFF6847603EBFFB387CBF4DD68B4CBDCC219B577301C0A4A"
+    },
+    "png_1x_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o090_c0-r02_1x.png",
+      "sha256": "B316E5A0F8D4FC34EB4A0F1EAF6261DB4484192025CD2ED112B8F7D4B31FFFEB"
+    },
+    "metadata_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o000_c0-r02.metadata.json",
+      "sha256": "83CCC89C462A0D5D1D6ACFCF4CF47BA4A5AFC55995B05EE70748E2A3614A9385"
+    },
+    "metadata_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r02\\furniture_research-seat_o090_c0-r02.metadata.json",
+      "sha256": "D99B30C53F5ACCFF9026B83CB8E7A496453F98F4E6A1E34FCED92EF76C12EE0E"
+    },
+    "scene_manifest": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\research-seat_c0-runtime-candidate_scene-manifest_r02.json",
+      "sha256": "5CC623DC9CCFE07ED99B2AA60B283BF0940FF1CB59F747C74C66956481A3D906"
+    },
+    "review_structure": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r02\\research-seat_c0-r02_structure-4x.png",
+      "sha256": "7D574F06005B5EF4AC75FCE04160F5F8C4BACBD87114518A442222C19A5F0103"
+    },
+    "review_1x": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r02\\research-seat_c0-r02_actual-1x.png",
+      "sha256": "C0026F46B9EE17A5C8FAF508458B07BB291D99126D74BAA0A9135D4F035CED59"
+    },
+    "review_overlay": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r02\\research-seat_c0-r02_origin-depth-footprint-shadow-overlay.png",
+      "sha256": "875A1A9441F06F29A0B82C4FD44AA807D84DA4847BBE4A6A89E9B96D1BC0E33C"
+    },
+    "review_comparison": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\furniture\\research-seat\\c0-r02\\research-seat_c0-r02_o000-o090-comparison.png",
+      "sha256": "7DABEC109E7A3923EC302228412324CCE9137BB7DA68535BFB27CE35998D623B"
+    }
+  },
+  "reproduction_scripts": {
+    "c0_research_seat_runtime_spec.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\c0_research_seat_runtime_spec.py",
+      "sha256": "02F4C3E4385B5161C247213F3567020B970D0D2CA89B1CF9EB98B9736A02F862"
+    },
+    "build_c0_research_seat_runtime_candidate.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\build_c0_research_seat_runtime_candidate.py",
+      "sha256": "928EC10D5E07714F6894CB9630BAEF56BF8E177D08E242BB367E5D7D8D559AE7"
+    },
+    "package_c0_research_seat_runtime_candidate.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\package_c0_research_seat_runtime_candidate.py",
+      "sha256": "4D0D9AC7A55C9FB62515AA4756EE939903BFDCA2CD3D1BF1C9B87D1FA257342C"
+    },
+    "validate_c0_research_seat_runtime_candidate.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\validate_c0_research_seat_runtime_candidate.py",
+      "sha256": "53C0CA03627C9D328BE3BE7AE5699F4BB46E809765CB0B9CFEBFA20984531071"
+    },
+    "test_c0_research_seat_runtime_spec.py": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate-c0-r02\\test_c0_research_seat_runtime_spec.py",
+      "sha256": "E091FEB82A1E5282CEFFF2D40CC5FD44CEBF28ABB90DF50162EFF2971AC62EC1"
+    }
+  },
+  "metadata_sha256": {
+    "o000": "83CCC89C462A0D5D1D6ACFCF4CF47BA4A5AFC55995B05EE70748E2A3614A9385",
+    "o090": "D99B30C53F5ACCFF9026B83CB8E7A496453F98F4E6A1E34FCED92EF76C12EE0E"
+  },
+  "not_registered_paths": [
+    "catalog/assets.yaml",
+    "src/runtime",
+    "BootScene",
+    "InitialGameContent",
+    "SaveData"
+  ],
+  "approval_boundary": "visual-and-package-approval-required-before-production-promotion"
+}

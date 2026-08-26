@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "tool": "common_lookdev_blender.downsample_rgba_box",
+  "method": "premultiplied-alpha-4x4-box-through-canonical-Blender-image-loader",
+  "comparisons": {
+    "greybox_A_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o000_greybox_1x.recomputed.png",
+      "expected_sha256": "9948F25708040BB634DF5D848F26B99971D209FAE27A0B0B9CBBC08D7490FD7E",
+      "recomputed_sha256": "9948F25708040BB634DF5D848F26B99971D209FAE27A0B0B9CBBC08D7490FD7E",
+      "byte_identical": true
+    },
+    "r2_A_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o000_r2_1x.recomputed.png",
+      "expected_sha256": "F756EDFCE6CACE92EF18336500CCE9FB6317046D2F900178CB163B9EAF5F1657",
+      "recomputed_sha256": "F756EDFCE6CACE92EF18336500CCE9FB6317046D2F900178CB163B9EAF5F1657",
+      "byte_identical": true
+    },
+    "greybox_A_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o090_greybox_1x.recomputed.png",
+      "expected_sha256": "D6718AACB0B96EFAE0979398A0A48019157F46BCA9A095B08A273214FBC2DCC4",
+      "recomputed_sha256": "D6718AACB0B96EFAE0979398A0A48019157F46BCA9A095B08A273214FBC2DCC4",
+      "byte_identical": true
+    },
+    "r2_A_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o090_r2_1x.recomputed.png",
+      "expected_sha256": "AA08C27E39302C87CA5EB3F8A0578FBCA343E55863478566FF6F35E9E20B6CDB",
+      "recomputed_sha256": "AA08C27E39302C87CA5EB3F8A0578FBCA343E55863478566FF6F35E9E20B6CDB",
+      "byte_identical": true
+    },
+    "greybox_B_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o000_greybox_1x.recomputed.png",
+      "expected_sha256": "35BB775ABB39542858A968756CCAC97281050A17580B1C620D6BBB74BA3B665F",
+      "recomputed_sha256": "35BB775ABB39542858A968756CCAC97281050A17580B1C620D6BBB74BA3B665F",
+      "byte_identical": true
+    },
+    "r2_B_o000": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o000_r2_1x.recomputed.png",
+      "expected_sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "recomputed_sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "byte_identical": true
+    },
+    "greybox_B_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_greybox_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_greybox_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o090_greybox_1x.recomputed.png",
+      "expected_sha256": "A1147757968374E59634C23BA1B292DC49A9E94D309F4166E86B384590FAC248",
+      "recomputed_sha256": "A1147757968374E59634C23BA1B292DC49A9E94D309F4166E86B384590FAC248",
+      "byte_identical": true
+    },
+    "r2_B_o090": {
+      "master": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_master-4x.png",
+      "expected": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_1x.png",
+      "recomputed": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o090_r2_1x.recomputed.png",
+      "expected_sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "recomputed_sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "byte_identical": true
+    }
+  },
+  "summary": {
+    "passed": 8,
+    "total": 8,
+    "status": "pass"
+  }
+}

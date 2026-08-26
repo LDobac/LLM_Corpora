@@ -1,0 +1,102 @@
+{
+  "schema_id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "document_type": "facility-orientation-metadata-candidate",
+  "status": "scoped-decision-approved-source-locked",
+  "module_id": "B",
+  "orientation": "o000",
+  "authority_class": "immutable-approved-source-pixels",
+  "raster_alias_of": null,
+  "facility_occupancy": {
+    "kind": "floor-1x1",
+    "boundary_length_bu": null,
+    "wall_height_bu": null,
+    "wall_thickness_bu": null,
+    "v1_axis_mapping_copied": false
+  },
+  "representations": [
+    {
+      "resolution": "1x",
+      "pixel_scale": 1,
+      "file": "facility-package_c4p2-r01_b_o000_1x.png",
+      "sha256": "2F375F6C559956A6B790383C5F4A1C0AA38BE2B7321588187A4CAF1142C5CF6E",
+      "pixels": [
+        72,
+        40
+      ]
+    },
+    {
+      "resolution": "2x",
+      "pixel_scale": 2,
+      "file": "facility-package_c4p2-r01_b_o000_2x.png",
+      "sha256": "A98D94FEE7054680F9DD873695D9C730A84F76C2DB9F6DCC3CE024945BB2073F",
+      "pixels": [
+        144,
+        80
+      ]
+    }
+  ],
+  "origin_1x": [
+    36.000046,
+    20.015129
+  ],
+  "world_depth": {
+    "basis": "shared-world-depth",
+    "anchor_1x": [
+      36.000046,
+      36.015126
+    ],
+    "sort_participation": false,
+    "authority_status": "approved-source"
+  },
+  "alpha_bounds_1x": {
+    "x": 5,
+    "y": 5,
+    "width": 62,
+    "height": 31
+  },
+  "visible_bounds_1x": {
+    "x": 3,
+    "y": 4,
+    "width": 65,
+    "height": 33
+  },
+  "hit_polygon_1x": [
+    [
+      5,
+      5
+    ],
+    [
+      67,
+      5
+    ],
+    [
+      67,
+      36
+    ],
+    [
+      5,
+      36
+    ]
+  ],
+  "occlusion": {
+    "mode": "single-body",
+    "order": [],
+    "front_visible_height_bu": null,
+    "renderer_implemented": true,
+    "part_texture_binding_status": "not-applicable",
+    "unresolved_roles": []
+  },
+  "shadow": {
+    "enabled": false,
+    "baked_into_body": false,
+    "authority_status": "confirmed-floor-disabled",
+    "parameters": null
+  },
+  "source_lock": {
+    "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-a-floor\\facility-floor_c4a-r01_b_single_1x.png",
+    "source_sha256": "2F375F6C559956A6B790383C5F4A1C0AA38BE2B7321588187A4CAF1142C5CF6E",
+    "geometry_modified": false,
+    "material_modified": false,
+    "rigid_rotation_only": false
+  }
+}

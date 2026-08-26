@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-p1-structure-envelope-reopen",
+  "revision": "r01",
+  "status": "approved-execution-brief-candidate-search-only",
+  "user_decision": "reopen-P1-character-structure-envelope",
+  "authority_boundary": {
+    "reopened": ["P1-character-structure-envelope"],
+    "historical_current_regression_authority": "character-c_structure-pilot_r01",
+    "replacement_authority_created": false,
+    "fixed": [
+      "4B-furniture-mesh-and-direction",
+      "4C-historical-contact-reference",
+      "C0-2x2-canonical-placement",
+      "common-lookdev-R2",
+      "catalog",
+      "runtime-package",
+      "contact-no-stretch-unit-scale-policy"
+    ],
+    "forbidden": [
+      "direction-specific-repose",
+      "bone-stretch-or-non-unit-scale",
+      "furniture-mesh-change",
+      "feet-floor-contact-relaxation",
+      "P1-r01-overwrite-delete-or-demotion",
+      "approval-catalog-runtime-promotion-before-user-visual-approval"
+    ]
+  },
+  "authoritative_diagnostic_inputs": {
+    "r04": "c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.json",
+    "r05": "c0-research-seat_2x2-character-contact-pose-combined_r05.json",
+    "r03": "historical-invalid-diagnostic-do-not-reuse"
+  },
+  "locked_inputs": [
+    {"role": "P1-current-blend", "sha256": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0", "path": "../character-pilot/character-c_structure-pilot_r01.blend"},
+    {"role": "P1-current-manifest", "sha256": "A4275E3AB1B247739EA94166DB80C3CA6D5EB2782BED128A34C8B0C8D142807A", "path": "../character-pilot/character-c_structure-pilot_r01.manifest.json"},
+    {"role": "P1-current-approval", "sha256": "CB0B1AE62904C3083CECA5A6CED7D9F5F53FC71E1B7E3F2E338BC5F46A959E1B", "path": "../../../approved/3d/character-pilot/character-c_structure-pilot_r01.approval.yaml"},
+    {"role": "4B-furniture-blend", "sha256": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE", "path": "../research-seat-pilot/research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend"},
+    {"role": "4B-direction-approval", "sha256": "E18E1C6920438DE1D9EF47D7B11752D332FD4875C1119EAA858981266B7B4959", "path": "../../../approved/3d/research-seat-pilot/research-seat-pilot_chair_0deg-90deg_rigid-pair_r02.approval.yaml"},
+    {"role": "4C-contact-approval", "sha256": "D1ED8199F7C575C5DDDF21B83BE8DD41B06BE448FE85E154C25DABE3BC3B8F7D", "path": "../../../approved/3d/research-seat-pilot/research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml"},
+    {"role": "C0-0deg", "sha256": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B", "path": "../c0-research-seat-2x2/c0-research-seat_2x2_0deg-greybox_r01.blend"},
+    {"role": "C0-90deg", "sha256": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452", "path": "../c0-research-seat-2x2/c0-research-seat_2x2_90deg-greybox_r01.blend"},
+    {"role": "C0-approval", "sha256": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55", "path": "../../../approved/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement_r01.approval.yaml"},
+    {"role": "R2-lookdev-blend", "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D", "path": "../common-lookdev-anchor/common-lookdev-anchor_r02.blend"},
+    {"role": "R2-approval", "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93", "path": "../../../approved/3d/common-lookdev-anchor/common-lookdev-anchor_r02.scoped-visual-approval.yaml"},
+    {"role": "catalog", "sha256": "C42559EE3162441A45E1AAACE47C7649D4032BAA7A8D3E5C46974A13C9B250E1", "path": "../../../../catalog/assets.yaml"},
+    {"role": "runtime-approval", "sha256": "F45AC895E826DE21B84AE377F9B4871D5C2A0CFCB3FB99F2748B82E1DB838A65", "path": "../../../approved/3d/research-seat-runtime-candidate/research-seat_c0-r02t01.scoped-visual-approval.yaml"},
+    {"role": "r04-audit", "sha256": "50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2", "path": "../c0-research-seat-2x2/c0-research-seat_2x2-character-contact-rigid-invariance-audit_r04.json"},
+    {"role": "r05-corrected-validation", "sha256": "F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437", "path": "../c0-research-seat-2x2/c0-research-seat_2x2-character-contact-pose-combined_r05.json"}
+  ],
+  "blocker_lower_bounds": {
+    "unit_scale_leg_chain_current_BU": 0.680337578058,
+    "required_ankle_drop_quantized_BU": 0.824945033,
+    "minimum_chain_or-hip-ankle-geometric_correction_BU": 0.144607454942,
+    "r05_chair_minimum": {"pose_candidates": 589, "object_pairs": 5, "triangle_pairs": 246}
+  },
+  "bounded_structure_variables": {
+    "leg_kinematics": ["hip-rest-placement", "thigh-rest-length", "shin-rest-length", "ankle-foot-offset"],
+    "collision_envelope": ["pelvis-width-depth", "torso-width-depth", "thigh-cross-section"],
+    "preserved": ["head", "face-proxies", "hair", "hands", "materials", "bone-set", "single-mesh-single-rig", "standing-height-80px"]
+  },
+  "candidate_requirements": {
+    "pareto_count": [2, 3],
+    "fresh_clone_lifecycle": true,
+    "immutable_winner": true,
+    "canonical_0deg_90deg_rigid_invariance": true,
+    "chair_object_pairs": 0,
+    "both_hand_reach_margin_min_BU": 0.0,
+    "unit_scale_tolerance": 0.00001,
+    "strict_contacts_tolerance_BU": 0.00001,
+    "standing_projection_pixels_1x": 80,
+    "user_visual_approval_required_before_replacement": true
+  },
+  "approval_boundary": "P1-reopen-candidate-search-only-no-replacement-authority"
+}

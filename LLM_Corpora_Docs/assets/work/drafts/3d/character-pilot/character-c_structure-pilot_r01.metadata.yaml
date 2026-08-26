@@ -1,0 +1,97 @@
+schema_version: 1
+asset_id: pilot/character-c-3d-structure
+review_gate: character-P1-structure
+candidate: r01
+status: approved-P1-standing-structure-and-direction-mapping
+created_at: 2026-08-15
+
+approved_inputs:
+  character_form: { id: anchor/character, revision: c-r01, role: approved-proportion-and-form-identity-reference }
+  character_direction: { id: reference/character-direction, revision: r01, role: approved-standing-direction-and-identity-review-reference }
+  seated_contact: { id: reference/research-seat-mannequin-seated-contact, revision: r01t01, role: contact-feasibility-reference-only }
+  projection: { id: anchor/projection, revision: r03 }
+  scale: { id: anchor/scale, revision: r01 }
+
+candidate_scope:
+  canonical_mesh_count: 1
+  canonical_armature_count: 1
+  pose: stand-neutral
+  directions: [front, right, back, left]
+  direction_operation: root-z-rotation-only
+  direction_specific_mesh_edit: false
+  direction_specific_repose: false
+  direction_specific_scale: false
+  direction_specific_material: false
+  production_materials: false
+  imagegen_used: false
+
+direction_mapping_approved:
+  front: { facing: [0, -1], root_rotation_degrees: 0 }
+  right: { facing: [1, 0], root_rotation_degrees: 90 }
+  back: { facing: [0, 1], root_rotation_degrees: 180 }
+  left: { facing: [-1, 0], root_rotation_degrees: 270 }
+
+scale_and_projection:
+  head_count_ratio: 2.916059218
+  crown_to_ground_projection_pixels_1x: 79.999997
+  phaser_origin: [0.5, 1.0]
+  ground_contact: bilateral-sole-midpoint
+  camera: fixed-orthographic-isometric-2to1
+  camera_basis_1x: { column: [32, -16], row: [-32, -16] }
+  per_direction_rescale: false
+  alpha_bounds_are_reported_for-later-canvas-review-not-used-to-rescale: true
+
+automated_validation:
+  status: pass
+  checks_passed: 14/14
+  manifest: { path: ./character-c_structure-pilot_r01.manifest.json, sha256: A4275E3AB1B247739EA94166DB80C3CA6D5EB2782BED128A34C8B0C8D142807A }
+  specification_validation: { path: ./character-c_structure-pilot_r01.spec-validation.json, sha256: BC1B199DA8E046B5F808E48AD69CA1C211037DD71462D0C8AC70EA468D6CEDF9 }
+  verified:
+    - one-character-mesh
+    - one-armature
+    - required-bones
+    - armature-modifier-target
+    - shared-mesh-hash-all-directions
+    - shared-rig-rest-hash-all-directions
+    - shared-neutral-pose-hash-all-directions
+    - unit-scale-all-directions
+    - 80px-crown-to-ground-projection-all-directions
+    - fixed-camera
+    - fixed-lights
+    - no-baked-shadow
+    - not-production-character
+
+outputs:
+  blend: { path: ./character-c_structure-pilot_r01.blend, sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0 }
+  front: { path: ./character-c_structure-pilot_front_r01.png, sha256: 8EEAC69BDF6C2373448CD8774D09C6EBFDDB2CD15E83C0012AC996516C32592A }
+  right: { path: ./character-c_structure-pilot_right_r01.png, sha256: D31F6AA16E7DC33B16EA30C65DC3CE6F4EAAC928B80D5697EDD204B32E5A80C7 }
+  back: { path: ./character-c_structure-pilot_back_r01.png, sha256: 153E62FACD3EE94628833A2B1D9BCCD7BD50BDE2AA046DE7CBFCAF675EE125F1 }
+  left: { path: ./character-c_structure-pilot_left_r01.png, sha256: DD8E16FA309DDCD237B1659B9F833C093B64A7E855384DA85D1817C430CD3B14 }
+  review_sheet: { path: ../../../review/3d/character-pilot/character-c_structure-pilot_4dir-review_r01.png, sha256: D6F3D9EEDBE68E712084BF877F8169D6DB568B426E288DDF56F89375FCB55665 }
+
+reproducible_scripts:
+  specification: { path: ./character_pilot_spec.py, sha256: CC55205DBEA3AC3327FA748B8CA1AF248BD9A6371042EB896121D4723177C0EC }
+  tests: { path: ./test_character_pilot_spec.py, sha256: F26DC4AC318D8E24EE39E574FB7F5452AC568F4645B90B0BCDDD017040B3E3BC }
+  builder: { path: ./build_character_pilot_structure.py, sha256: 616CE777AF8ED9D4FA4FFD6E8EAE7FD141A5FFD869AE6E865D9802F294F3CA36 }
+  review_sheet: { path: ./make_character_pilot_review_sheet.py, sha256: E442FFD2D7AEB9D9502701B92C9140EDBE350D0F2E176B2AE92B422743A55E90 }
+
+review_notes:
+  - Hair bangs, nose and grayscale materials are structural direction/readability proxies only.
+  - Crown-to-ground is the approved 80px scale measure; full alpha bounds include isometric foot and head depth and are not normalized per direction.
+  - This candidate does not inherit formal-character approval from the 4C mannequin.
+
+not_approved:
+  - formal-C-face-identity
+  - formal-C-clothing-identity
+  - production-character-materials
+  - production-mesh-seated-contact
+  - seat-contact-anchor
+  - sit-idle
+  - work
+  - idle
+  - walk
+  - final-runtime-canvas
+  - runtime-registration
+
+approval_record: ../../../approved/3d/character-pilot/character-c_structure-pilot_r01.approval.yaml
+decision_boundary: P1-approved-next-gate-production-mesh-seated-contact

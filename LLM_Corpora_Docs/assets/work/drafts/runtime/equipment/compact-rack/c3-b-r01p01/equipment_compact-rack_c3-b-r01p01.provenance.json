@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-provenance",
+  "stable_asset_id": "equipment/compact-rack",
+  "package_revision": "c3-b-r01p01",
+  "candidate_key": "equipment/compact-rack.c3-b-r01p01",
+  "generated_at": "2026-08-15T21:13:01+09:00",
+  "determinism": {
+    "serialization": "UTF-8 JSON indent=2 ensure_ascii=false LF-final-newline",
+    "PNG": "approved-1x-byte-copy-and-premultiplied-alpha-2x-box-compress-level-9-optimize-false",
+    "self_reference": "provenance-output-excluded"
+  },
+  "material_dependency": {
+    "status": "scoped-common-candidate-final-production-authority-pending",
+    "boundary": "current-R2-hash-pin-only-not-global-or-per-asset-final-production-material-authority"
+  },
+  "scope": {
+    "runtime_deployed": false,
+    "phaser_registered": false,
+    "catalog_write_performed": false,
+    "mass_production": false
+  },
+  "inputs": [
+    {
+      "role": "R2-blend-pin",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.blend",
+      "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D"
+    },
+    {
+      "role": "R2-data-pin",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    {
+      "role": "R2-scoped-approval-pin",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "role": "approved-source-1x/o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_1x.png",
+      "sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000"
+    },
+    {
+      "role": "approved-source-1x/o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_1x.png",
+      "sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093"
+    },
+    {
+      "role": "approved-source-master/o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_master-4x.png",
+      "sha256": "651AEA2C5C3664537DEE090CF482810CD6B61E39AD294BE6EAABEBDE046DA4A1"
+    },
+    {
+      "role": "approved-source-master/o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_master-4x.png",
+      "sha256": "44931052B56C155669F6C491A17347F5D577898F71B75A2421E8B20BE31A683D"
+    },
+    {
+      "role": "canonical-Blender-2x-downsampler",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\downsample_c3_2x_blender.py",
+      "sha256": "30B3D2376DFF6B4D8FF03685F45FF7F38AC2C2B61CB963D62C877EF15E7BB9D5"
+    },
+    {
+      "role": "contract-authority",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6"
+    },
+    {
+      "role": "contract-schema",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738"
+    },
+    {
+      "role": "determinism-audit",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\validation\\equipment_compact-rack_c3-b-r01p01.determinism-audit.json",
+      "sha256": "1591A3C2A5FC3558B30D3C5A792E4F9F7B29530B26501C8ADC6E0176B4D6C974"
+    },
+    {
+      "role": "determinism-auditor",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\audit_c3_package_determinism.py",
+      "sha256": "9E00BA030130B4E789DD13FED502196E73A2C0E9768296CE1029F6344568CE3B"
+    },
+    {
+      "role": "game-content-identity-source-read-only",
+      "path": "C:\\Workspace\\LLM_Corpora\\src\\game\\content\\InitialGameContent.ts",
+      "sha256": "89F791990B344694F112EE40C5C4ED5E759517FA2FED73D4106234F55D08EF6C"
+    },
+    {
+      "role": "package-builder",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\package_c3_compact_rack.py",
+      "sha256": "B51774F688E81EF41A75DE9F29E7CFBD25033FE41EA666F61ADDB91FCF1A6258"
+    },
+    {
+      "role": "package-dependencies",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_c3-b-r01p01.dependencies.json",
+      "sha256": "58B8A22A3829517E5773A222D72D172871AB9567430A3871B7CDE15800CE2E7D"
+    },
+    {
+      "role": "package-manifest",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_c3-b-r01p01.manifest.json",
+      "sha256": "9D5F95BBD3AB947BEF39745E2310037CCFF8C983CE197DD481AC1F7F3F87140C"
+    },
+    {
+      "role": "package-metadata/o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_o000_c3-b-r01p01.metadata.json",
+      "sha256": "A39EE7D7F969D1E0C1309DB3EF8E8A01CB3D4BD418ACF4A6C6AFBE79B044573C"
+    },
+    {
+      "role": "package-metadata/o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_o090_c3-b-r01p01.metadata.json",
+      "sha256": "9FB2526061E2F499A1FA7A5945905B3DBBA5F9265AFE37C722CAF249EDB0454C"
+    },
+    {
+      "role": "package-png-1x/o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_o000_c3-b-r01p01_1x.png",
+      "sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000"
+    },
+    {
+      "role": "package-png-1x/o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_o090_c3-b-r01p01_1x.png",
+      "sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093"
+    },
+    {
+      "role": "package-png-2x/o000",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_o000_c3-b-r01p01_2x.png",
+      "sha256": "9CEF70913399A9B3E79EE61AE089B75B9E51F1FE31AD21D23F74D2A959D33CB4"
+    },
+    {
+      "role": "package-png-2x/o090",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_o090_c3-b-r01p01_2x.png",
+      "sha256": "BB11ABED496E86377B41160E06C1AFF78A2C111086E4294C2D74C8CB9C699E41"
+    },
+    {
+      "role": "package-review",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\runtime\\equipment\\compact-rack\\c3-b-r01p01\\equipment_compact-rack_c3-b-r01p01_package-proof.png",
+      "sha256": "45205661656DED065ACC3E6800A4B77F097E003E20718101135FAE6FA0CAC4A6"
+    },
+    {
+      "role": "package-spec",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\c3_compact_rack_package_spec.py",
+      "sha256": "760F9C4C2D4BDA3E70472D1239DCDD02697186A8022ED2F243F6BCDA03475141"
+    },
+    {
+      "role": "package-spec-tests",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\test_c3_compact_rack_package_spec.py",
+      "sha256": "E7FA388C9F73D22145DF77EE28FEBE538336C38FEEE2BD7DAF99130A1E43B5B4"
+    },
+    {
+      "role": "package-validation",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\validation\\equipment_compact-rack_c3-b-r01p01.validation.json",
+      "sha256": "BFB5C0E9BF6520F052412487C4ACE070CE8BA8C91EDF8DDBA02F3312F24AECD6"
+    },
+    {
+      "role": "package-validator",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\validate_c3_compact_rack_package.py",
+      "sha256": "360634131848AECAB23E7AE1B85773F7D87D9DA01A7ADCA80020E278408B2858"
+    },
+    {
+      "role": "provenance-generator",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\make_c3_package_provenance.py",
+      "sha256": "59DB71E9F29AA840525DDA83EEEE58D2D2498B84CB16D86810BBFABBDF411F86"
+    },
+    {
+      "role": "scoped-visual-approval",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B.scoped-visual-approval.yaml",
+      "sha256": "4F6A7C592D3644CB834A2E76838F654E9227B37B11616377C11AAF7B332B8BA3"
+    },
+    {
+      "role": "source-scene-manifest",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.scene-manifest.json",
+      "sha256": "629433F4D564A71D0DC37C341910B0DB8723FEBB54897EC603EDA4C0EE8260F1"
+    },
+    {
+      "role": "source-validation",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.validation.json",
+      "sha256": "018B50D970630371D84FA91084AC46D66CD8F9E29F4485C55E4F2E5251CE5E79"
+    },
+    {
+      "role": "strict-schema-validator",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime-packaging\\c3-compact-rack-1x1\\strict_json_schema.py",
+      "sha256": "455B3DC09C1DA85306FFCCE80F054F4BCF73C625C219F42EFED661BE0A2E42E8"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-0deg-depth-composite
+category: reference
+status: review
+revision: r04
+operation: exact-component-partition-and-pairwise-raster-occlusion
+imagegen_used: false
+review_disposition:
+  status: rejected-backrest-height-occlusion-error
+  date: 2026-08-14
+  cause: back-shell-inset-was-clipped-by-tabletop-without-physical-height-separation
+  superseded_for_depth_review_by: r05
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_corrected-0deg_r02_alpha.png, sha256: A854D65D18BEA368557F7B330AEB708CEF0CE08EC0F106BE23A0F3E3C10B9315, user_approved_scope: [design-identity, zero-degree-direction] }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_0deg_material-detail_r01.png, sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49 }
+  chair_size_4x: [204,240]
+  grid_center: [1.02,0.51]
+  direction: { back: screen-right, seat_front: screen-upper-left, facing: [0,1] }
+  shadow: none
+r03_disposition:
+  origin_scale_planar_diagnostics: preserved-review-history
+  depth_composite_and-derived-previews: rejected-depth-mask-not-materially-applied
+  rejected_depth_path: whole-chair-over-desk-then-small-tabletop-patch-and-zero-overlap-S1-restore
+chair_partition_validation:
+  component_count: 6
+  components: ['seat_front', 'far_armrest', 'near_armrest', 'back_shell_inset', 'center_column', 'base_spokes_casters']
+  union_missing_pixels: 0
+  union_excess_pixels: 0
+  component_overlap_pixels: 0
+  alpha_reconstruction_difference_pixels: 0
+  RGBA_reconstruction_difference_pixels: 0
+  partial_alpha_pixels: 3681
+  partial_alpha_preserved: true
+desk_partition:
+  component_count: 6
+  components: ['floor_grid_background', 'far_supports_S2_S3', 'drawer', 'tabletop_top', 'tabletop_fascia', 'near_support_S1']
+  ownership: actual-approved-raster-pixels-assigned-by-approved-render-guides-and-nearest-edge-coverage
+pairwise_overlap_pixels:
+    floor_grid_background: { seat_front: 3255, far_armrest: 1242, near_armrest: 4893, back_shell_inset: 3047, center_column: 974, base_spokes_casters: 6062 }
+    far_supports_S2_S3: { seat_front: 0, far_armrest: 817, near_armrest: 0, back_shell_inset: 2036, center_column: 0, base_spokes_casters: 0 }
+    drawer: { seat_front: 0, far_armrest: 0, near_armrest: 0, back_shell_inset: 2614, center_column: 0, base_spokes_casters: 174 }
+    tabletop_top: { seat_front: 936, far_armrest: 674, near_armrest: 248, back_shell_inset: 67, center_column: 0, base_spokes_casters: 0 }
+    tabletop_fascia: { seat_front: 171, far_armrest: 1207, near_armrest: 1069, back_shell_inset: 786, center_column: 0, base_spokes_casters: 0 }
+    near_support_S1: { seat_front: 0, far_armrest: 0, near_armrest: 0, back_shell_inset: 0, center_column: 0, base_spokes_casters: 0 }
+actual_effects:
+  total_chair_desk_alpha_overlap_pixels: 30272
+  chair_actual_furniture_RGB_overlap_pixels: 10799
+  occluded_chair_by_tabletop: {'seat_front': 1107, 'far_armrest': 1881, 'near_armrest': 1317, 'back_shell_inset': 853, 'center_column': 0, 'base_spokes_casters': 0}
+  visible_desk_pixels_in_chair_overlap_by_component: {'far_supports_S2_S3': 0, 'drawer': 38, 'tabletop_top': 1925, 'tabletop_fascia': 3233, 'near_support_S1': 0}
+  S1_actual_overlap_effect_pixels: 0
+  S1_status: not-applicable-zero-overlap
+  simple_whole-chair_vs_r04_changed_pixels: 5053
+  simple_whole-chair_vs_r04_changed_bbox: (393, 358, 597, 458)
+  r03_vs_r04_changed_pixels: 3737
+  r03_vs_r04_changed_bbox: (393, 358, 597, 458)
+composition:
+  method: component-visible-alpha-admission-with-pairwise-tabletop-occlusion
+  actual_tabletop_occluder: approved-desk-raster-top-and-fascia-ownership
+  source_pixels_modified: false
+  synthetic_backface_or_surface_pixels: false
+  nearest_resampled_final_mask: false
+  original_partial_alpha_used: true
+  final_downsample: one-Lanczos-pass-after-completed-4x-composite
+outputs:
+  component_partition: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-component-partition_r04.png, sha256: 8660E5EEB7D948DD6050E4D7E92E01CE15C1B6C73882E6F187B79F9EB2D52928 }
+  pairwise_matrix: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-pairwise-overlap-matrix_r04.png, sha256: 1DF462E6F1E5614C4C6F82EA2597243822D115DD636123A863C271F972715D10 }
+  zoom_comparison: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-r03-r04-zoom-comparison_r04.png, sha256: 895B81C0BC59DAA2DB207AD02F3D4A702EB8B4FA43CFD132BFEE07D849524F23 }
+  final_stages: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-layer-stages_r04.png, sha256: A8CC8D588CC2CD23EF17AEC54BDBBD6C823326A6AB7CE666A0538C5FDD6BA0EB }
+  difference_sheet: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-r03-r04-difference_r04.png, sha256: 758E8087CD577AD4912E55716E117AECECE0D474F1BD4728357CC33B996ACB54 }
+  final_4x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_r04.png, sha256: 61C956ED5845F42974395043029AAB871CECE1E95F361900D19CFB3BEB34628E }
+  final_1x_no_shadow: { path: ../../review/reference/research-seat-chair-style-reanchor_0deg-depth-composite_runtime-1x_r04.png, sha256: 05F9BADF59CCCCD6DE509BE490A9AD22BA16EC4B8E914635E08A06C7A65FA5D0 }
+known_limitations:
+  - flattened-ImageGen-chair-has-no-hidden-3d-surfaces
+  - component-ownership-is-exhaustive-raster-segmentation-not-3d-geometry-proof
+  - exact-chair-camera-2to1-remains-visual-only
+decision_boundary: rejected-history-not-a-production-or-approval-input
+not_approved: [scale-204x240, center-1.02-0.51, depth-composite-r04, shadow, canonical-chair-replacement, 90-degree, character, seated-contact, work, final-origin, runtime-alpha]

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "validation_id": "common-lookdev-anchor-r02c01-yaml-syntax-correction",
+  "parser": {
+    "library": "ruamel.yaml",
+    "version": "0.18.10",
+    "yaml_version": "1.2",
+    "mode": "safe"
+  },
+  "status": "PASS",
+  "original": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-material-authority.yaml",
+    "sha256": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+    "disposition": "preserved-invalid-YAML-history"
+  },
+  "corrected": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+    "sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+    "disposition": "canonical-production-material-authority"
+  },
+  "approval": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.syntax-correction-approval.yaml",
+    "sha256": "D371698B6207D7DBD7DE8E5081BA617D77CFF7FDEE817D4C16D16145CB1692F2"
+  },
+  "consumer_hash_chain_impact": {
+    "asset_or_runtime_payload_hash_changes": 0,
+    "material_role_mapping_changes": 0,
+    "authority_pointer_change": "r02/2D1D...F115 -> r02c01/645499...4928",
+    "old_sync_package_disposition": "preserve-history-do-not-mutate",
+    "new_sync_manifest_requirement": "required-only-where-old-authority-path-or-hash-is-locked"
+  },
+  "passed": 18,
+  "failed": 0,
+  "total": 18,
+  "checks": [
+    {
+      "name": "original-hash-preserved",
+      "passed": true,
+      "measured": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+      "expected": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+    },
+    {
+      "name": "original-YAML-1.2-defect-reproduced",
+      "passed": true,
+      "measured": {
+        "class": "ScannerError",
+        "line_1_based": 186,
+        "column_1_based": 46
+      },
+      "expected": {
+        "class": "ScannerError",
+        "line_1_based": 186,
+        "column_1_based": 46
+      }
+    },
+    {
+      "name": "corrected-YAML-1.2-parse",
+      "passed": true,
+      "measured": "dict",
+      "expected": "dict"
+    },
+    {
+      "name": "corrected-hash",
+      "passed": true,
+      "measured": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+      "expected": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "name": "corrected-revision",
+      "passed": true,
+      "measured": "r02c01",
+      "expected": "r02c01"
+    },
+    {
+      "name": "correction-scope",
+      "passed": true,
+      "measured": "yaml-syntax-only",
+      "expected": "yaml-syntax-only"
+    },
+    {
+      "name": "original-link",
+      "passed": true,
+      "measured": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+      "expected": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+    },
+    {
+      "name": "canonical-and-consumer-sections-byte-semantic-equivalent",
+      "passed": true,
+      "measured": [],
+      "expected": []
+    },
+    {
+      "name": "no-canonical-contract-change",
+      "passed": true,
+      "measured": false,
+      "expected": false
+    },
+    {
+      "name": "no-consumer-package-change",
+      "passed": true,
+      "measured": false,
+      "expected": false
+    },
+    {
+      "name": "corrected-record-detached",
+      "passed": true,
+      "measured": "self-hash-absent",
+      "expected": "self-hash-absent"
+    },
+    {
+      "name": "approval-YAML-1.2-parse",
+      "passed": true,
+      "measured": "dict",
+      "expected": "dict"
+    },
+    {
+      "name": "approval-status",
+      "passed": true,
+      "measured": "approved",
+      "expected": "approved"
+    },
+    {
+      "name": "approval-corrected-hash",
+      "passed": true,
+      "measured": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+      "expected": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928"
+    },
+    {
+      "name": "approval-original-hash",
+      "passed": true,
+      "measured": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115",
+      "expected": "2D1D289B38DFA8340938A981917ECFEB003F2ED81E552A640A01571DB389F115"
+    },
+    {
+      "name": "consumer-pointer-rule",
+      "passed": true,
+      "measured": "update-to-r02c01-path-and-hash",
+      "expected": "update-to-r02c01-path-and-hash"
+    },
+    {
+      "name": "no-consumer-rebuild",
+      "passed": true,
+      "measured": false,
+      "expected": false
+    },
+    {
+      "name": "existing-source-and-consumer-hashes-preserved",
+      "passed": true,
+      "measured": {
+        "passed": 41,
+        "failed": 0
+      },
+      "expected": {
+        "failed": 0
+      }
+    }
+  ]
+}

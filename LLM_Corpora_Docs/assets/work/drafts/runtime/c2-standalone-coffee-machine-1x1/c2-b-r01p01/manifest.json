@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "runtime-package-manifest",
+  "stable_asset_id": "furniture/coffee-machine",
+  "package_revision": "c2-b-r01p01",
+  "candidate_key": "furniture/coffee-machine.c2-b-r01p01",
+  "status": "accepted",
+  "logical_pixel_unit": "1x-pixel",
+  "tile_basis_1x": [
+    64,
+    32
+  ],
+  "default_resolution": "1x",
+  "master_runtime_allowed": false,
+  "orientations": [
+    {
+      "orientation": "o000",
+      "metadata_public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p01/furniture_coffee-machine_o000_c2-b-r01p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p01::o000::1x",
+          "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p01/furniture_coffee-machine_o000_c2-b-r01p01_1x.png",
+          "sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p01::o000::2x",
+          "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p01/furniture_coffee-machine_o000_c2-b-r01p01_2x.png",
+          "sha256": "380C53DC5DE31CD7DD65ADD812590E440242494A59822DCA9C115C685C0E54CD",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "o090",
+      "metadata_public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p01/furniture_coffee-machine_o090_c2-b-r01p01.metadata.json",
+      "representations": [
+        {
+          "resolution": "1x",
+          "pixel_scale": 1,
+          "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p01::o090::1x",
+          "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p01/furniture_coffee-machine_o090_c2-b-r01p01_1x.png",
+          "sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F",
+          "dimensions": [
+            256,
+            205
+          ]
+        },
+        {
+          "resolution": "2x",
+          "pixel_scale": 2,
+          "texture_key": "llm.asset::furniture/coffee-machine::c2-b-r01p01::o090::2x",
+          "public_url": "/assets/runtime/furniture/coffee-machine/c2-b-r01p01/furniture_coffee-machine_o090_c2-b-r01p01_2x.png",
+          "sha256": "4E44A9F2D842A3BC1189C9C74515E8A5BF3D8D70354859D842F3ED8CC84E3F76",
+          "dimensions": [
+            512,
+            410
+          ]
+        }
+      ]
+    }
+  ]
+}

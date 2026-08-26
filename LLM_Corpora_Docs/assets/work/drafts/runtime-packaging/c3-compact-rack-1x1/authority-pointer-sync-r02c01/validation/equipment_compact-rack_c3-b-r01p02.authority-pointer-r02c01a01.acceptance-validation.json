@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "record_type": "authority-pointer-successor-acceptance-validation",
+  "result": "PASS",
+  "acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c3-compact-rack-1x1\\equipment_compact-rack_c3-b-r01p02.authority-pointer-r02c01a01.runtime-package-acceptance.json",
+    "sha256": "ABAFA3015B35310627B6365F72E70E3A14031DA0958E261C91922457AFE2035D"
+  },
+  "superseded_acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c3-compact-rack-1x1\\equipment_compact-rack_c3-b-r01p02.runtime-package-acceptance.json",
+    "sha256": "316F74DD03AF64DDE4B241CC16B1239DFE7462157F6E78258D72E8A2063A9C9D",
+    "preserved": true
+  },
+  "locked_files": 29,
+  "checks": {
+    "strict_acceptance_schema": true,
+    "package_identity_and_key_URL_revision_unchanged": true,
+    "exact_lock_set_and_hashes": true,
+    "acceptance_detached_and_sidecar_exact": true,
+    "canonical_and_full_correction_chain_locked": true,
+    "historical_p02_acceptance_preserved_and_locked": true,
+    "all_inherited_runtime_payload_locked_without_rebuild": true,
+    "pointer_validation_passed": true,
+    "all_files_not_deployed": true
+  },
+  "schema_error": "",
+  "hash_mismatches": [],
+  "summary": {
+    "passed": 9,
+    "total": 9,
+    "status": "pass"
+  }
+}

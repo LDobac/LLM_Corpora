@@ -1,0 +1,102 @@
+{
+  "schema_id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "document_type": "facility-orientation-metadata-candidate",
+  "status": "scoped-decision-approved-packaging-projection",
+  "module_id": "E1",
+  "orientation": "o090",
+  "authority_class": "p1-approved-geometry-packaging-projection",
+  "raster_alias_of": null,
+  "facility_occupancy": {
+    "kind": "corner-1x1",
+    "boundary_length_bu": 1.0,
+    "wall_height_bu": 1.62,
+    "wall_thickness_bu": 0.18,
+    "v1_axis_mapping_copied": false
+  },
+  "representations": [
+    {
+      "resolution": "1x",
+      "pixel_scale": 1,
+      "file": "facility-package_c4p2-r01_e1_o090_1x.png",
+      "sha256": "1FF46BC31963AD30405FA2C4F373AD698F0578E188753FC4042674CFC66A7DCF",
+      "pixels": [
+        128,
+        144
+      ]
+    },
+    {
+      "resolution": "2x",
+      "pixel_scale": 2,
+      "file": "facility-package_c4p2-r01_e1_o090_2x.png",
+      "sha256": "B9DFC9153B24BAADFA76F063A9B80616AB6604293DE89F1E21F9438E5F563B49",
+      "pixels": [
+        256,
+        288
+      ]
+    }
+  ],
+  "origin_1x": [
+    64,
+    124
+  ],
+  "world_depth": {
+    "basis": "shared-world-depth",
+    "anchor_1x": [
+      64,
+      124
+    ],
+    "sort_participation": true,
+    "authority_status": "candidate-projection-unapproved"
+  },
+  "alpha_bounds_1x": {
+    "x": 52,
+    "y": 0,
+    "width": 56,
+    "height": 80
+  },
+  "visible_bounds_1x": {
+    "x": 52,
+    "y": 0,
+    "width": 56,
+    "height": 80
+  },
+  "hit_polygon_1x": [
+    [
+      52,
+      0
+    ],
+    [
+      108,
+      0
+    ],
+    [
+      108,
+      80
+    ],
+    [
+      52,
+      80
+    ]
+  ],
+  "occlusion": {
+    "mode": "single-body",
+    "order": [],
+    "front_visible_height_bu": null,
+    "renderer_implemented": false,
+    "part_texture_binding_status": "not-applicable",
+    "unresolved_roles": []
+  },
+  "shadow": {
+    "enabled": false,
+    "baked_into_body": false,
+    "authority_status": "scoped-decision-approved-architectural-disabled",
+    "parameters": null
+  },
+  "source_lock": {
+    "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend",
+    "source_sha256": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+    "geometry_modified": false,
+    "material_modified": false,
+    "rigid_rotation_only": true
+  }
+}

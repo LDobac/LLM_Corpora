@@ -1,0 +1,134 @@
+schema_version: 1
+asset_id: proposal/furniture/sofa-2x2-c1
+review_gate: C1-sofa-2x2-continuous-cushion-final-visual
+approved_revision: c1-r02
+status: approved
+approval_kind: scoped-asset-visual-approval
+approval_date: 2026-08-15
+user_decisions:
+  material_direction: "A를 승인합니다."
+  revised_geometry: "R2 형상 승인"
+
+approved_scope:
+  - candidate-A-steel-blue-shell-material-direction
+  - continuous-single-seat-cushion-geometry
+  - continuous-single-back-cushion-geometry
+  - shell-cushion-material-and-value-hierarchy-at-actual-1x
+  - arm-back-shell-cushion-silhouette-readability
+  - o000-o090-rigid-orientation-pair
+  - logical-2x2-footprint-in-both-orientations
+  - fixed-orthographic-2-to-1-camera
+  - fixed-64x32-tile-and-80px-character-reference
+  - B3-0.042-BU-soft-furniture-bevel
+  - transparent-body-RGBA-with-premultiplied-alpha-downsample
+  - self-AO-and-engine-separate-S2-shadow-boundary
+
+approved_values:
+  selected_candidate: A
+  logical_footprint:
+    o000: [2, 2]
+    o090: [2, 2]
+  canonical_mesh_count: 9
+  cushion_geometry:
+    seat: { count: 1, role: continuous-seat-cushion }
+    back: { count: 1, role: continuous-back-cushion }
+  physical_bounds_bu:
+    min: [0.10, 0.18, 0.00]
+    max: [1.90, 1.82, 1.56]
+  rigid_transform_formula: [y, 2-x, z]
+  rigid_transform_pivot: [1.0, 1.0, 0.0]
+  o090_root_rotation_degrees: -90.0
+  manual_screen_offset: [0.0, 0.0]
+  tile_pixels_1x: [64, 32]
+  render_pixels_1x: [256, 205]
+  render_pixels_4x: [1024, 820]
+  bevel_tier: B3
+  bevel_width_bu: 0.042
+  material_assignment:
+    shell: molded_plastic_steel_blue
+    cushion_visual_proxy: concrete_resin
+    frame: anodized_aluminum
+    underbody: powder_coated_steel
+  body_png_contains_floor_or_contact_shadow: false
+  engine_shadow_contract: S2-8-ring-separate-pass
+
+approval_boundaries:
+  common_lookdev_R2: scoped-input-only-not-global-production-material-authority
+  cushion_material: concrete-resin-value-and-roughness-visual-proxy-not-production-fabric-preset
+  catalog_id: proposal-only-not-stable
+  origin_depth_shadow: diagnostic-candidates-not-runtime-authority
+
+automatic_validation:
+  r02_generation_validation: 65/65
+  r02_saved_scene_inspection: 18/18
+  r01_r02_unit_and_output_tests: 14/14
+  repeat_build_body_hashes: 8/8
+  canonical_mesh_hashes: 9/9
+  transparent_corner_cases: 32/32
+  zero_alpha_rgb_bleed_outputs: 8/8
+  clipped_outputs: 0/8
+  body_shadow_pixels: 0
+
+evidence:
+  blend:
+    path: ../../../../drafts/3d/furniture/c1-sofa-2x2/sofa_c1-r02_candidates.blend
+    bytes: 103668
+    sha256: 296A1142ACA9CCE7FEE579E9D7FB27171DBE7CC4EE3E459F48731489628DD80C
+  metadata:
+    path: ../../../../drafts/3d/furniture/c1-sofa-2x2/sofa_c1-r02.metadata.json
+    bytes: 12353
+    sha256: E482C7BD851FED847943BE52B506BE802EF3956EF20FF56524156464F2F52950
+  scene_manifest:
+    path: ../../../../drafts/3d/furniture/c1-sofa-2x2/sofa_c1-r02.scene-manifest.json
+    bytes: 7081
+    sha256: 0E29543F6E7535ADD9524CD6BA142EE9756E8F315973FEE662A4D6DC7B3AE7E6
+  validation:
+    path: ../../../../validation/3d/furniture/c1-sofa-2x2/sofa_c1-r02.validation.json
+    bytes: 22476
+    sha256: DEAA8FB06985C36EC63E249B3840549421102511A968112E0D1B85DA86899BA1
+  saved_scene_inspection:
+    path: ../../../../validation/3d/furniture/c1-sofa-2x2/sofa_c1-r02.scene-inspection.json
+    bytes: 4147
+    sha256: 9C0036724D9F2F1C458AE388FE204466B371C1C22F9FD468752E47B670CAC9CA
+  provenance:
+    path: ../../../../validation/3d/furniture/c1-sofa-2x2/sofa_c1-r02.provenance.sha256.json
+    bytes: 9976
+    sha256: 9EFCA854CF76DA643B130A7920783B025047AB4604BB90EE2436B784BF5E1E9F
+  final_visual_gate:
+    path: ../../../../review/3d/furniture/c1-sofa-2x2/sofa_c1-r02_A-continuous-seat-back_visual-gate.png
+    bytes: 445911
+    sha256: 807BA59D7D0C44B8B117453D1252AD11F8D5F35F37C73694464AA0A4909279CB
+  technical_overlay_sheet:
+    path: ../../../../review/3d/furniture/c1-sofa-2x2/sofa_c1-r02_A-continuous_origin-depth-footprint-shadow.png
+    bytes: 378521
+    sha256: 50E85DB7A65248AA47D29DD87A53589B4AC89F64635061F01788634FE5EB2941
+  greybox_sheet:
+    path: ../../../../review/3d/furniture/c1-sofa-2x2/sofa_c1-r02_continuous-cushion-greybox.png
+    bytes: 306937
+    sha256: 14BBE3229FF024F6DF6229A89B77B00A1EEA0B6B00A368FD94ED8910BA368D65
+  execution_brief:
+    path: ../../../../prompts/3d/furniture/c1-sofa-2x2/c1-sofa-2x2_continuous-cushion-revision_r02.md
+    bytes: 1261
+    sha256: 6F69FD2B06187E9881196F9F5418E81384589377865CEAC3C3252516B029C8FC
+
+authority_preservation:
+  common_lookdev_R2: unchanged-scoped-common-candidate
+  research_seat_approved_sources: unchanged
+  bridge_bay_approved_sources: unchanged
+  facility_approved_sources: unchanged
+  catalog: unchanged
+  runtime_assets: unchanged
+  game_src: unchanged
+
+not_approved:
+  - stable-catalog-id-or-content-id
+  - global-or-production-material-authority
+  - production-fabric-preset
+  - final-runtime-origin-depth-or-shadow-values
+  - runtime-package-or-Phaser-registration
+  - catalog-promotion
+  - seat-count-character-seating-attachment-or-interaction-rules
+  - derived-color-variants-or-mass-production
+
+next_gate: explicit-production-authority-and-runtime-promotion-decision
+approval_boundary: scoped-C1-R2-visual-approval-only-not-production-promotion

@@ -1,0 +1,2291 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/c0-research-seat-2x2-character-contact-decision-r02",
+  "status": "diagnostic-complete-blocked-unapproved-user-decision-required",
+  "canonical_C0_input": {
+    "footprint": {
+      "0deg": [
+        2,
+        2
+      ],
+      "90deg": [
+        2,
+        2
+      ]
+    },
+    "center_0deg": [
+      0.96,
+      0.896
+    ],
+    "center_90deg": [
+      0.896,
+      1.04
+    ],
+    "rigid_transform": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "rearward_offset_BU": 0.614
+  },
+  "source_hashes_before_and_after": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\character-pilot\\character-c_structure-pilot_r01.blend": {
+      "before": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "after": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend": {
+      "before": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "after": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend": {
+      "before": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "after": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_90deg-greybox_r01.blend": {
+      "before": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "after": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-placement_r01.approval.yaml": {
+      "before": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55",
+      "after": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55",
+      "unchanged": true
+    }
+  },
+  "chair_intersection_decomposition": {
+    "baseline_pair_count": 15,
+    "groups": {
+      "armrest|clothing": [
+        "chair-01",
+        "chair-02",
+        "chair-03",
+        "chair-04",
+        "chair-06",
+        "chair-13"
+      ],
+      "backrest|clothing": [
+        "chair-05"
+      ],
+      "caster|clothing": [
+        "chair-07",
+        "chair-08"
+      ],
+      "seat|clothing": [
+        "chair-09",
+        "chair-10",
+        "chair-14",
+        "chair-15"
+      ],
+      "caster|shoe": [
+        "chair-11",
+        "chair-12"
+      ]
+    },
+    "pairs": [
+      {
+        "pair_id": "chair-01",
+        "chair_component": "armrest",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "character_group": "pelvis",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 103,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+X",
+          "direction_vector": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.104,
+          "lower_bound_BU": 0.103,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+X",
+          "direction_vector": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.104,
+          "lower_bound_BU": 0.103,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+X",
+          "direction_vector": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.104,
+          "lower_bound_BU": 0.103,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.602,
+          "required_fractional_contraction": 0.398,
+          "maximum_radial_contraction_BU": 0.103480186,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-02",
+        "chair_component": "armrest",
+        "furniture_object": "Chair_Armrest_Left_Post",
+        "character_group": "pelvis",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 39,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.037,
+          "lower_bound_BU": 0.036,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.037,
+          "lower_bound_BU": 0.036,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.037,
+          "lower_bound_BU": 0.036,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.851,
+          "required_fractional_contraction": 0.149,
+          "maximum_radial_contraction_BU": 0.03874007,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-03",
+        "chair_component": "armrest",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "character_group": "pelvis",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 104,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.104,
+          "lower_bound_BU": 0.103,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.104,
+          "lower_bound_BU": 0.103,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.104,
+          "lower_bound_BU": 0.103,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.602,
+          "required_fractional_contraction": 0.398,
+          "maximum_radial_contraction_BU": 0.103480186,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-04",
+        "chair_component": "armrest",
+        "furniture_object": "Chair_Armrest_Right_Post",
+        "character_group": "pelvis",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 36,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.037,
+          "lower_bound_BU": 0.036,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.037,
+          "lower_bound_BU": 0.036,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.037,
+          "lower_bound_BU": 0.036,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.851,
+          "required_fractional_contraction": 0.149,
+          "maximum_radial_contraction_BU": 0.03874007,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-05",
+        "chair_component": "backrest",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "character_group": "pelvis",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 18,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.006,
+          "lower_bound_BU": 0.005,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.006,
+          "lower_bound_BU": 0.005,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.006,
+          "lower_bound_BU": 0.005,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.97,
+          "required_fractional_contraction": 0.03,
+          "maximum_radial_contraction_BU": 0.007800014,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-06",
+        "chair_component": "armrest",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "character_group": "thigh.L",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 72,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "-Y",
+          "direction_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.14,
+          "lower_bound_BU": 0.139,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "-Y",
+          "direction_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.14,
+          "lower_bound_BU": 0.139,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "-Y",
+          "direction_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.14,
+          "lower_bound_BU": 0.139,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "not-clear-within-limit",
+          "minimum_scale_tested": 0.2,
+          "scale_resolution": 0.001,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-07",
+        "chair_component": "caster",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "character_group": "shin.L",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 72,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.031,
+          "lower_bound_BU": 0.03,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.031,
+          "lower_bound_BU": 0.03,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.031,
+          "lower_bound_BU": 0.03,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.87,
+          "required_fractional_contraction": 0.13,
+          "maximum_radial_contraction_BU": 0.068594184,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-08",
+        "chair_component": "caster",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "character_group": "shin.L",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 55,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.024,
+          "lower_bound_BU": 0.023,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.024,
+          "lower_bound_BU": 0.023,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "-X",
+          "direction_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.024,
+          "lower_bound_BU": 0.023,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.927,
+          "required_fractional_contraction": 0.073,
+          "maximum_radial_contraction_BU": 0.038518273,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-09",
+        "chair_component": "seat",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "character_group": "shin.L",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 60,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.059,
+          "lower_bound_BU": 0.058,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.059,
+          "lower_bound_BU": 0.058,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.059,
+          "lower_bound_BU": 0.058,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.564,
+          "required_fractional_contraction": 0.436,
+          "maximum_radial_contraction_BU": 0.230054341,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-10",
+        "chair_component": "seat",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "character_group": "shin.L",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 40,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.019,
+          "lower_bound_BU": 0.018,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.019,
+          "lower_bound_BU": 0.018,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.019,
+          "lower_bound_BU": 0.018,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.875,
+          "required_fractional_contraction": 0.125,
+          "maximum_radial_contraction_BU": 0.065955946,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-11",
+        "chair_component": "caster",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "character_group": "foot.L",
+        "character_region": "shoe",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 65,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.014,
+          "lower_bound_BU": 0.013,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.014,
+          "lower_bound_BU": 0.013,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.014,
+          "lower_bound_BU": 0.013,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.895,
+          "required_fractional_contraction": 0.105,
+          "maximum_radial_contraction_BU": 0.017287757,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-12",
+        "chair_component": "caster",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "character_group": "foot.L",
+        "character_region": "shoe",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 65,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.042,
+          "lower_bound_BU": 0.041,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.042,
+          "lower_bound_BU": 0.041,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.042,
+          "lower_bound_BU": 0.041,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.688,
+          "required_fractional_contraction": 0.312,
+          "maximum_radial_contraction_BU": 0.051369334,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-13",
+        "chair_component": "armrest",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "character_group": "thigh.R",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 72,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "-Y",
+          "direction_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.14,
+          "lower_bound_BU": 0.139,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "-Y",
+          "direction_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.14,
+          "lower_bound_BU": 0.139,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "-Y",
+          "direction_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.14,
+          "lower_bound_BU": 0.139,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "not-clear-within-limit",
+          "minimum_scale_tested": 0.2,
+          "scale_resolution": 0.001,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-14",
+        "chair_component": "seat",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "character_group": "shin.R",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 60,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.059,
+          "lower_bound_BU": 0.058,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.059,
+          "lower_bound_BU": 0.058,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.059,
+          "lower_bound_BU": 0.058,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.564,
+          "required_fractional_contraction": 0.436,
+          "maximum_radial_contraction_BU": 0.230054364,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      },
+      {
+        "pair_id": "chair-15",
+        "chair_component": "seat",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "character_group": "shin.R",
+        "character_region": "clothing",
+        "actual_mesh_intersection": true,
+        "triangle_overlap_pairs": 42,
+        "pair_local_minimum_relative_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.019,
+          "lower_bound_BU": 0.018,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5
+        },
+        "furniture_component_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.019,
+          "lower_bound_BU": 0.018,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "opposite-of-character-vector",
+          "approval_family": "furniture-mesh/component-arrangement"
+        },
+        "pose_contact_group_translation": {
+          "status": "clear",
+          "direction_axis": "+Y",
+          "direction_vector": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "minimum_clear_delta_BU_at_resolution": 0.019,
+          "lower_bound_BU": 0.018,
+          "resolution_BU": 0.001,
+          "search_limit_BU": 0.5,
+          "direction_interpretation": "character-group-vector",
+          "approval_family": "pose/contact",
+          "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+        },
+        "character_envelope_uniform_contraction": {
+          "status": "clear",
+          "maximum_passing_uniform_scale_at_resolution": 0.875,
+          "required_fractional_contraction": 0.125,
+          "maximum_radial_contraction_BU": 0.065955953,
+          "scale_resolution": 0.001,
+          "minimum_scale_tested": 0.2,
+          "approval_family": "P1-character-envelope"
+        }
+      }
+    ],
+    "common_chair_character_translation_test": {
+      "result": "invariant-all-15-internal-pairs-remain",
+      "samples": [
+        {
+          "common_Y_translation_BU": -0.5,
+          "remaining_pair_ids": [
+            "chair-01",
+            "chair-02",
+            "chair-03",
+            "chair-04",
+            "chair-05",
+            "chair-06",
+            "chair-07",
+            "chair-08",
+            "chair-09",
+            "chair-10",
+            "chair-11",
+            "chair-12",
+            "chair-13",
+            "chair-14",
+            "chair-15"
+          ]
+        },
+        {
+          "common_Y_translation_BU": -0.25,
+          "remaining_pair_ids": [
+            "chair-01",
+            "chair-02",
+            "chair-03",
+            "chair-04",
+            "chair-05",
+            "chair-06",
+            "chair-07",
+            "chair-08",
+            "chair-09",
+            "chair-10",
+            "chair-11",
+            "chair-12",
+            "chair-13",
+            "chair-14",
+            "chair-15"
+          ]
+        },
+        {
+          "common_Y_translation_BU": 0.0,
+          "remaining_pair_ids": [
+            "chair-01",
+            "chair-02",
+            "chair-03",
+            "chair-04",
+            "chair-05",
+            "chair-06",
+            "chair-07",
+            "chair-08",
+            "chair-09",
+            "chair-10",
+            "chair-11",
+            "chair-12",
+            "chair-13",
+            "chair-14",
+            "chair-15"
+          ]
+        },
+        {
+          "common_Y_translation_BU": 0.25,
+          "remaining_pair_ids": [
+            "chair-01",
+            "chair-02",
+            "chair-03",
+            "chair-04",
+            "chair-05",
+            "chair-06",
+            "chair-07",
+            "chair-08",
+            "chair-09",
+            "chair-10",
+            "chair-11",
+            "chair-12",
+            "chair-13",
+            "chair-14",
+            "chair-15"
+          ]
+        },
+        {
+          "common_Y_translation_BU": 0.5,
+          "remaining_pair_ids": [
+            "chair-01",
+            "chair-02",
+            "chair-03",
+            "chair-04",
+            "chair-05",
+            "chair-06",
+            "chair-07",
+            "chair-08",
+            "chair-09",
+            "chair-10",
+            "chair-11",
+            "chair-12",
+            "chair-13",
+            "chair-14",
+            "chair-15"
+          ]
+        }
+      ]
+    },
+    "user_options": [
+      {
+        "id": "translate-furniture-components-pair-locally",
+        "family": "furniture-mesh/component-arrangement",
+        "exact_pair_deltas": [
+          {
+            "pair_id": "chair-01",
+            "status": "clear",
+            "direction_axis": "+X",
+            "direction_vector": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.104,
+            "lower_bound_BU": 0.103,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-02",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.037,
+            "lower_bound_BU": 0.036,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-03",
+            "status": "clear",
+            "direction_axis": "-X",
+            "direction_vector": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.104,
+            "lower_bound_BU": 0.103,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-04",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.037,
+            "lower_bound_BU": 0.036,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-05",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.006,
+            "lower_bound_BU": 0.005,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-06",
+            "status": "clear",
+            "direction_axis": "-Y",
+            "direction_vector": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.14,
+            "lower_bound_BU": 0.139,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-07",
+            "status": "clear",
+            "direction_axis": "-X",
+            "direction_vector": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.031,
+            "lower_bound_BU": 0.03,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-08",
+            "status": "clear",
+            "direction_axis": "-X",
+            "direction_vector": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.024,
+            "lower_bound_BU": 0.023,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-09",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.059,
+            "lower_bound_BU": 0.058,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-10",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.019,
+            "lower_bound_BU": 0.018,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-11",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.014,
+            "lower_bound_BU": 0.013,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-12",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.042,
+            "lower_bound_BU": 0.041,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-13",
+            "status": "clear",
+            "direction_axis": "-Y",
+            "direction_vector": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.14,
+            "lower_bound_BU": 0.139,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-14",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.059,
+            "lower_bound_BU": 0.058,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          },
+          {
+            "pair_id": "chair-15",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.019,
+            "lower_bound_BU": 0.018,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "opposite-of-character-vector",
+            "approval_family": "furniture-mesh/component-arrangement"
+          }
+        ],
+        "verified_resolved_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-06",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-13",
+          "chair-14",
+          "chair-15"
+        ],
+        "remaining": [
+          "combined-component-layout-not-validated",
+          "left-hand-reach",
+          "non-unit-bone-scale"
+        ],
+        "impact_matrix_row": "furniture-component-separation"
+      },
+      {
+        "id": "contract-P1-character-groups-pair-locally",
+        "family": "P1-character-envelope",
+        "exact_pair_contractions": [
+          {
+            "pair_id": "chair-01",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.602,
+            "required_fractional_contraction": 0.398,
+            "maximum_radial_contraction_BU": 0.103480186,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-02",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.851,
+            "required_fractional_contraction": 0.149,
+            "maximum_radial_contraction_BU": 0.03874007,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-03",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.602,
+            "required_fractional_contraction": 0.398,
+            "maximum_radial_contraction_BU": 0.103480186,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-04",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.851,
+            "required_fractional_contraction": 0.149,
+            "maximum_radial_contraction_BU": 0.03874007,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-05",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.97,
+            "required_fractional_contraction": 0.03,
+            "maximum_radial_contraction_BU": 0.007800014,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-06",
+            "status": "not-clear-within-limit",
+            "minimum_scale_tested": 0.2,
+            "scale_resolution": 0.001,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-07",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.87,
+            "required_fractional_contraction": 0.13,
+            "maximum_radial_contraction_BU": 0.068594184,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-08",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.927,
+            "required_fractional_contraction": 0.073,
+            "maximum_radial_contraction_BU": 0.038518273,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-09",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.564,
+            "required_fractional_contraction": 0.436,
+            "maximum_radial_contraction_BU": 0.230054341,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-10",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.875,
+            "required_fractional_contraction": 0.125,
+            "maximum_radial_contraction_BU": 0.065955946,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-11",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.895,
+            "required_fractional_contraction": 0.105,
+            "maximum_radial_contraction_BU": 0.017287757,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-12",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.688,
+            "required_fractional_contraction": 0.312,
+            "maximum_radial_contraction_BU": 0.051369334,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-13",
+            "status": "not-clear-within-limit",
+            "minimum_scale_tested": 0.2,
+            "scale_resolution": 0.001,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-14",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.564,
+            "required_fractional_contraction": 0.436,
+            "maximum_radial_contraction_BU": 0.230054364,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          },
+          {
+            "pair_id": "chair-15",
+            "status": "clear",
+            "maximum_passing_uniform_scale_at_resolution": 0.875,
+            "required_fractional_contraction": 0.125,
+            "maximum_radial_contraction_BU": 0.065955953,
+            "scale_resolution": 0.001,
+            "minimum_scale_tested": 0.2,
+            "approval_family": "P1-character-envelope"
+          }
+        ],
+        "verified_resolved_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-14",
+          "chair-15"
+        ],
+        "remaining_pair_ids": [
+          "chair-06",
+          "chair-13"
+        ],
+        "remaining": [
+          "chair-06",
+          "chair-13",
+          "left-hand-reach",
+          "non-unit-bone-scale"
+        ],
+        "impact_matrix_row": "P1-character-envelope-change"
+      },
+      {
+        "id": "translate-character-groups-as-pose-contact-diagnostic",
+        "family": "pose/contact",
+        "exact_pair_deltas": [
+          {
+            "pair_id": "chair-01",
+            "status": "clear",
+            "direction_axis": "+X",
+            "direction_vector": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.104,
+            "lower_bound_BU": 0.103,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-02",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.037,
+            "lower_bound_BU": 0.036,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-03",
+            "status": "clear",
+            "direction_axis": "-X",
+            "direction_vector": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.104,
+            "lower_bound_BU": 0.103,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-04",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.037,
+            "lower_bound_BU": 0.036,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-05",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.006,
+            "lower_bound_BU": 0.005,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-06",
+            "status": "clear",
+            "direction_axis": "-Y",
+            "direction_vector": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.14,
+            "lower_bound_BU": 0.139,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-07",
+            "status": "clear",
+            "direction_axis": "-X",
+            "direction_vector": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.031,
+            "lower_bound_BU": 0.03,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-08",
+            "status": "clear",
+            "direction_axis": "-X",
+            "direction_vector": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.024,
+            "lower_bound_BU": 0.023,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-09",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.059,
+            "lower_bound_BU": 0.058,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-10",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.019,
+            "lower_bound_BU": 0.018,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-11",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.014,
+            "lower_bound_BU": 0.013,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-12",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.042,
+            "lower_bound_BU": 0.041,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-13",
+            "status": "clear",
+            "direction_axis": "-Y",
+            "direction_vector": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.14,
+            "lower_bound_BU": 0.139,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-14",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.059,
+            "lower_bound_BU": 0.058,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          },
+          {
+            "pair_id": "chair-15",
+            "status": "clear",
+            "direction_axis": "+Y",
+            "direction_vector": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "minimum_clear_delta_BU_at_resolution": 0.019,
+            "lower_bound_BU": 0.018,
+            "resolution_BU": 0.001,
+            "search_limit_BU": 0.5,
+            "direction_interpretation": "character-group-vector",
+            "approval_family": "pose/contact",
+            "limitation": "pair-local lower bound; connected-chain feasibility not proven"
+          }
+        ],
+        "verified_resolved_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-06",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-13",
+          "chair-14",
+          "chair-15"
+        ],
+        "remaining": [
+          "connected-chain-and-required-contact-feasibility-not-validated",
+          "left-hand-reach",
+          "non-unit-bone-scale"
+        ],
+        "impact_matrix_row": "pose-contact-change"
+      }
+    ],
+    "family_summary": {
+      "placement-only": {
+        "resolved_pair_ids": [],
+        "remaining_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-06",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-13",
+          "chair-14",
+          "chair-15"
+        ]
+      },
+      "furniture-mesh-pair-local": {
+        "resolved_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-06",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-13",
+          "chair-14",
+          "chair-15"
+        ],
+        "remaining_pair_ids": [],
+        "limitation": "independent pair-local component translations; no combined furniture candidate applied"
+      },
+      "character-envelope-pair-local": {
+        "resolved_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-14",
+          "chair-15"
+        ],
+        "remaining_pair_ids": [
+          "chair-06",
+          "chair-13"
+        ],
+        "limitation": "independent group contractions; no P1 candidate applied"
+      },
+      "pose-contact-pair-local": {
+        "resolved_pair_ids": [
+          "chair-01",
+          "chair-02",
+          "chair-03",
+          "chair-04",
+          "chair-05",
+          "chair-06",
+          "chair-07",
+          "chair-08",
+          "chair-09",
+          "chair-10",
+          "chair-11",
+          "chair-12",
+          "chair-13",
+          "chair-14",
+          "chair-15"
+        ],
+        "remaining_pair_ids": [],
+        "limitation": "connected-chain/contact feasibility remains unverified"
+      }
+    }
+  },
+  "left_hand_reach": {
+    "reproduced_margin_BU": -0.265219934,
+    "reach_BU": 0.606557157,
+    "shoulder_to_workpoint_BU": 0.871777091,
+    "options": [
+      {
+        "id": "move-workpoint-on-table-plane-toward-left-shoulder",
+        "family": "workpoint-only",
+        "minimum_delta_BU_at_analytic_resolution": 0.284096219,
+        "direction_vector_XY": [
+          -0.781153381,
+          -0.624339223,
+          0.0
+        ],
+        "new_workpoint": [
+          1.008077264,
+          1.292627573,
+          1.200000048
+        ],
+        "solves": [
+          "left-hand-unscaled-reach"
+        ],
+        "remaining": [
+          "chair-intersections",
+          "non-unit-bone-scale"
+        ],
+        "side_effect": "changes work interaction anchor; tabletop containment and animation arc require review",
+        "impact_matrix_row": "workpoint-only-change"
+      },
+      {
+        "id": "extend-P1-left-arm-rest-envelope",
+        "family": "P1-character-envelope",
+        "minimum_total_added_reach_BU": 0.265219934,
+        "direction": "along shoulder-to-workpoint line",
+        "solves": [
+          "left-hand-unscaled-reach"
+        ],
+        "remaining": [
+          "chair-intersections",
+          "non-unit-bone-scale"
+        ],
+        "side_effect": "changes standing silhouette, mesh/rig hashes and four-direction evidence",
+        "impact_matrix_row": "P1-character-envelope-change"
+      },
+      {
+        "id": "translate-left-shoulder-pose-toward-workpoint",
+        "family": "shoulder-elbow-pose",
+        "minimum_delta_BU": 0.265219934,
+        "direction_vector": [
+          0.745603323,
+          0.595925689,
+          -0.298241705
+        ],
+        "solves": [
+          "left-hand-unscaled-reach"
+        ],
+        "remaining": [
+          "chair-intersections",
+          "non-unit-bone-scale"
+        ],
+        "side_effect": "breaks the current upper-body/contact pose and requires new collision validation",
+        "impact_matrix_row": "pose-contact-change"
+      }
+    ],
+    "chair_to_desk_clearance_sweep": [
+      {
+        "additional_chair_rearward_BU": 0.0,
+        "shoulder_to_workpoint_BU": 0.871777232,
+        "reach_margin_BU": -0.265220075
+      },
+      {
+        "additional_chair_rearward_BU": 0.05,
+        "shoulder_to_workpoint_BU": 0.902467178,
+        "reach_margin_BU": -0.295910021
+      },
+      {
+        "additional_chair_rearward_BU": 0.1,
+        "shoulder_to_workpoint_BU": 0.934825368,
+        "reach_margin_BU": -0.328268211
+      },
+      {
+        "additional_chair_rearward_BU": 0.2,
+        "shoulder_to_workpoint_BU": 1.00389308,
+        "reach_margin_BU": -0.397335923
+      },
+      {
+        "additional_chair_rearward_BU": 0.3,
+        "shoulder_to_workpoint_BU": 1.077823856,
+        "reach_margin_BU": -0.471266699
+      }
+    ],
+    "finding": "additional rearward chair clearance monotonically worsens left reach in tested range",
+    "contact_rule_waiver": {
+      "classification": "policy-change-not-physical-reach-solution",
+      "invalidates": [
+        "work-hand-contact-rule",
+        "P2-work-contact-validation"
+      ]
+    }
+  },
+  "unit_scale_normalization": {
+    "related_nonunit_bone_count": 12,
+    "recorded_target_length_scales": {
+      "foot.L": 0.659649152,
+      "foot.R": 0.659649152,
+      "hand.L": 0.500000224,
+      "hand.R": 0.500000385,
+      "lower_arm.L": 0.82556907,
+      "lower_arm.R": 0.82556907,
+      "shin.L": 2.776415777,
+      "shin.R": 2.776415777,
+      "thigh.L": 0.788859218,
+      "thigh.R": 0.788859218,
+      "upper_arm.L": 0.789222002,
+      "upper_arm.R": 0.789221999
+    },
+    "maximum_recorded_scale": 2.776415777,
+    "pass_condition": {
+      "all_related_bone_local_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "absolute_tolerance": 1e-05
+    },
+    "temporary_clone_pass": true,
+    "contacts_after_normalization": {
+      "pelvis_to_seat_surface_gap_BU": 4.1e-08,
+      "back_to_backrest_surface_gap_BU": -3e-09,
+      "left_foot_floor_gap_BU": 0.528460503,
+      "right_foot_floor_gap_BU": 0.528460503
+    },
+    "unexpected_chair_intersections_after_normalization": [
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 103
+      },
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Left_Post",
+        "component": "armrest",
+        "triangle_overlap_pairs": 39
+      },
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 104
+      },
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Right_Post",
+        "component": "armrest",
+        "triangle_overlap_pairs": 36
+      },
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "component": "backrest",
+        "triangle_overlap_pairs": 18
+      },
+      {
+        "character_group": "thigh.L",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72
+      },
+      {
+        "character_group": "thigh.R",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72
+      }
+    ],
+    "silhouette_world_bounds_after_normalization": {
+      "min": [
+        0.526896954,
+        0.547313988,
+        0.528460503
+      ],
+      "max": [
+        1.393102884,
+        1.65051651,
+        2.22351265
+      ]
+    },
+    "options": [
+      {
+        "id": "reauthor-P1-rest-lengths-to-diagnostic-targets",
+        "family": "P1-structure",
+        "exact_rest_length_multipliers": {
+          "foot.L": 0.659649152,
+          "foot.R": 0.659649152,
+          "hand.L": 0.500000224,
+          "hand.R": 0.500000385,
+          "lower_arm.L": 0.82556907,
+          "lower_arm.R": 0.82556907,
+          "shin.L": 2.776415777,
+          "shin.R": 2.776415777,
+          "thigh.L": 0.788859218,
+          "thigh.R": 0.788859218,
+          "upper_arm.L": 0.789222002,
+          "upper_arm.R": 0.789221999
+        },
+        "validation": "kinematic length equivalence only; bind/silhouette must be rebuilt and reapproved",
+        "solves": [
+          "non-unit-bone-scale"
+        ],
+        "remaining": [
+          "chair-intersections",
+          "left-hand-reach"
+        ],
+        "impact_matrix_row": "P1-rest-length-reauthor"
+      },
+      {
+        "id": "unit-normalize-and-add-explicit-footrest-contact",
+        "family": "furniture-plus-contact-rule",
+        "footrest_surface_z_BU": 0.528460503,
+        "validation": "temporary unit-scale mesh has bilateral feet at this exact height while pelvis/back contacts stay within tolerance",
+        "solves": [
+          "non-unit-bone-scale",
+          "bilateral-supported-foot-contact-with-new-footrest"
+        ],
+        "remaining": [
+          "chair-intersections",
+          "left-hand-reach"
+        ],
+        "impact_matrix_row": "footrest-contact-exception"
+      },
+      {
+        "id": "relax-bilateral-foot-floor-rule-after-unit-normalization",
+        "family": "no-stretch/contact-policy",
+        "accepted_foot_gap_BU": 0.528460503,
+        "classification": "policy-change-not-a-physical-solution",
+        "solves": [
+          "scale-rule-compliance-only"
+        ],
+        "remaining": [
+          "chair-intersections",
+          "left-hand-reach",
+          "foot-floor-contact"
+        ],
+        "impact_matrix_row": "relax-no-stretch-or-foot-floor-policy"
+      }
+    ]
+  },
+  "approval_impact_matrix": {
+    "columns": [
+      "P1-character-structure-direction",
+      "4B-furniture-mesh-direction",
+      "4C-historical-mannequin-contact",
+      "C0-2x2-exact-placement-r01",
+      "contact-pose-rule",
+      "no-stretch-unit-scale-rule",
+      "R2-material-look",
+      "runtime-package"
+    ],
+    "rows": {
+      "placement-only-common-translation": {
+        "P1-character-structure-direction": "preserve",
+        "4B-furniture-mesh-direction": "preserve",
+        "4C-historical-mannequin-contact": "preserve",
+        "C0-2x2-exact-placement-r01": "reapprove",
+        "contact-pose-rule": "preserve",
+        "no-stretch-unit-scale-rule": "preserve",
+        "R2-material-look": "preserve",
+        "runtime-package": "revalidate-origin-depth"
+      },
+      "furniture-component-separation": {
+        "P1-character-structure-direction": "preserve",
+        "4B-furniture-mesh-direction": "reapprove",
+        "4C-historical-mannequin-contact": "reapprove-contact",
+        "C0-2x2-exact-placement-r01": "preserve-XY-centers-but-reapprove-derived-layout",
+        "contact-pose-rule": "revalidate",
+        "no-stretch-unit-scale-rule": "preserve",
+        "R2-material-look": "preserve",
+        "runtime-package": "rebuild"
+      },
+      "P1-character-envelope-change": {
+        "P1-character-structure-direction": "reapprove",
+        "4B-furniture-mesh-direction": "preserve",
+        "4C-historical-mannequin-contact": "preserve-historical",
+        "C0-2x2-exact-placement-r01": "preserve",
+        "contact-pose-rule": "revalidate",
+        "no-stretch-unit-scale-rule": "revalidate",
+        "R2-material-look": "revalidate-material-placement",
+        "runtime-package": "rebuild"
+      },
+      "pose-contact-change": {
+        "P1-character-structure-direction": "preserve-if-mesh-rig-rest-unchanged",
+        "4B-furniture-mesh-direction": "preserve",
+        "4C-historical-mannequin-contact": "preserve-historical",
+        "C0-2x2-exact-placement-r01": "preserve",
+        "contact-pose-rule": "reapprove",
+        "no-stretch-unit-scale-rule": "preserve-if-unit",
+        "R2-material-look": "preserve",
+        "runtime-package": "rebuild-animation"
+      },
+      "workpoint-only-change": {
+        "P1-character-structure-direction": "preserve",
+        "4B-furniture-mesh-direction": "preserve",
+        "4C-historical-mannequin-contact": "preserve-historical",
+        "C0-2x2-exact-placement-r01": "preserve",
+        "contact-pose-rule": "reapprove-work-anchor",
+        "no-stretch-unit-scale-rule": "preserve",
+        "R2-material-look": "preserve",
+        "runtime-package": "rebuild-work-animation"
+      },
+      "P1-rest-length-reauthor": {
+        "P1-character-structure-direction": "reapprove",
+        "4B-furniture-mesh-direction": "preserve",
+        "4C-historical-mannequin-contact": "preserve-historical",
+        "C0-2x2-exact-placement-r01": "preserve",
+        "contact-pose-rule": "revalidate",
+        "no-stretch-unit-scale-rule": "preserve-after-unit-proof",
+        "R2-material-look": "revalidate-material-placement",
+        "runtime-package": "rebuild"
+      },
+      "footrest-contact-exception": {
+        "P1-character-structure-direction": "preserve",
+        "4B-furniture-mesh-direction": "reapprove-if-new-furniture",
+        "4C-historical-mannequin-contact": "preserve-historical",
+        "C0-2x2-exact-placement-r01": "reapprove-if-C0-component-added",
+        "contact-pose-rule": "reapprove",
+        "no-stretch-unit-scale-rule": "preserve",
+        "R2-material-look": "preserve",
+        "runtime-package": "rebuild"
+      },
+      "relax-no-stretch-or-foot-floor-policy": {
+        "P1-character-structure-direction": "preserve",
+        "4B-furniture-mesh-direction": "preserve",
+        "4C-historical-mannequin-contact": "preserve-historical",
+        "C0-2x2-exact-placement-r01": "preserve",
+        "contact-pose-rule": "reapprove",
+        "no-stretch-unit-scale-rule": "reapprove-policy",
+        "R2-material-look": "preserve",
+        "runtime-package": "rebuild-animation-validation"
+      }
+    }
+  },
+  "verified_joint_pareto_candidates": [],
+  "pareto_empty_reason": "No combined temporary candidate was proven to clear all chair pairs, restore left reach, preserve required contacts, and pass unit scale simultaneously. Independent lower bounds must not be promoted as a combined solution.",
+  "first_user_decision_bundle": {
+    "decision": "choose exactly one approval domain to reopen for the next combined temporary validation",
+    "choices": [
+      "P1-character-structure/envelope",
+      "4B-furniture-mesh plus derived C0 revalidation",
+      "contact/pose rules while preserving no-stretch"
+    ],
+    "not_a_choice": "relax-no-stretch; this is a separate policy change, not a solution"
+  },
+  "no_option_applied": true,
+  "approval_boundary": "diagnostic-only-no-P1-4B-4C-C0-catalog-or-P2-status-change"
+}

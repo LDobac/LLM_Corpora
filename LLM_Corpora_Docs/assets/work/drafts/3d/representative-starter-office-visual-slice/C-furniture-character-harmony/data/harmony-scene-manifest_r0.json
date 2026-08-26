@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "record_type": "task-C-harmony-review-scene-manifest",
+  "status": "PASS",
+  "blend_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\harmony-review_r0.blend",
+  "blend_sha256": "8E01B5AD8FF7F6C147B58E39E6491B15DA262157477774B296265665D343EBA0",
+  "layout_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\representative-starter-office-visual-slice\\C-furniture-character-harmony\\data\\harmony-layout_r0.json",
+  "layout_sha256": "D3BD415BE9C53E1D1137B9F40D2284ADFBE9A619510DD753FE6491DB7704157A",
+  "canvas_actual_1x": [
+    768,
+    432
+  ],
+  "tile_basis_actual_1x": [
+    64,
+    32
+  ],
+  "projection": "orthographic-isometric-2to1-baked-in-approved-source-pixels",
+  "source_geometry_or_material_modified": false,
+  "assets": [
+    {
+      "id": "bridge-bay-work-with-researcher",
+      "object": "SPRITE_00_bridge-bay-work-with-researcher",
+      "candidate": "Bridge Bay selected r02",
+      "package_revision": "bridge-bay-r02p01",
+      "approved_pixel_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b-selected-r02\\bridge-bay-selected_work-o000_1x_r02.png",
+      "approved_pixel_sha256": "5D0B63844A27E0E23CCA7E05C7222428B465953CA55AA779A9DA07A7E84918A2",
+      "metadata_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\bridge-bay-r02p01\\furniture_research-seat_o000_bridge-bay-r02p01.metadata.json",
+      "metadata_sha256": "E0374644AAAB3DECB238CAF5AEB0A250EAF53562600EF23075C7878A0571C633",
+      "screen_origin_actual_1x": [
+        352,
+        148
+      ],
+      "depth_anchor_actual_1x": [
+        345.919998,
+        137.599998
+      ],
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "c1-sofa",
+      "object": "SPRITE_01_c1-sofa",
+      "candidate": "C1 r02 continuous A",
+      "package_revision": "c1-r02p02",
+      "approved_pixel_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02_1x.png",
+      "approved_pixel_sha256": "D67A4AECAB2081E1057F489D80DF7E33032C9CFE2711EB513068A9A906F13C13",
+      "metadata_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\sofa\\c1-r02p02\\furniture_sofa_o000_c1-r02p02.metadata.json",
+      "metadata_sha256": "5B25A4725F500DAE42E256AFCC74A659E8034AD1CDB591AA2280DEC454080ECA",
+      "screen_origin_actual_1x": [
+        448,
+        196
+      ],
+      "depth_anchor_actual_1x": [
+        474.239998,
+        209.119997
+      ],
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "c2-coffee-machine",
+      "object": "SPRITE_02_c2-coffee-machine",
+      "candidate": "C2-B portal frame",
+      "package_revision": "c2-b-r01p02",
+      "approved_pixel_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p02\\furniture_coffee-machine_o000_c2-b-r01p02_1x.png",
+      "approved_pixel_sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+      "metadata_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p02\\furniture_coffee-machine_o000_c2-b-r01p02.metadata.json",
+      "metadata_sha256": "356E2204FD9A3E6B8864F7C1265C0D3CAD59A514AE00B329261E10EB70E7E9D3",
+      "screen_origin_actual_1x": [
+        256,
+        196
+      ],
+      "depth_anchor_actual_1x": [
+        256.960006,
+        186.88
+      ],
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "c3-compact-rack",
+      "object": "SPRITE_03_c3-compact-rack",
+      "candidate": "C3-B framed stack",
+      "package_revision": "c3-b-r01p02",
+      "approved_pixel_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02_1x.png",
+      "approved_pixel_sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "metadata_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\equipment\\compact-rack\\c3-b-r01p02\\equipment_compact-rack_o000_c3-b-r01p02.metadata.json",
+      "metadata_sha256": "AAE22C125AE6C5B4E1237E4CB99C86FD1BEB5D96A2A56BBADE9B7CDD456FCE6F",
+      "screen_origin_actual_1x": [
+        384,
+        260
+      ],
+      "depth_anchor_actual_1x": [
+        385.279999,
+        249.119994
+      ],
+      "footprint": [
+        1,
+        1
+      ]
+    }
+  ],
+  "collections": [
+    "APPROVED_PIXEL_SPRITES",
+    "ORIGIN_DEPTH_DIAGNOSTICS"
+  ],
+  "diagnostics_hidden_from_render": true,
+  "r1_created": false
+}

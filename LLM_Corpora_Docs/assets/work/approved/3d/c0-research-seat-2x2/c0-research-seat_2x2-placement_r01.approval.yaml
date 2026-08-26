@@ -1,0 +1,61 @@
+schema_version: 1
+asset_id: pilot/c0-research-seat-2x2-layout
+review_gate: C0-2x2-placement-revision
+approved_revision: r01
+status: approved
+approval_date: 2026-08-15
+approval_source: explicit-user-approval
+
+approved_scope:
+  logical_footprint: { 0deg: [2, 2], 90deg: [2, 2] }
+  selected_rearward_offset_BU: 0.614
+  chair_center_0deg: [0.960, 0.896]
+  chair_center_90deg: [0.896, 1.040]
+  rigid_transform_formula: [y, 2-x, z]
+  square_rotation_pivot: [1.0, 1.0, 0.0]
+  manual_screen_offset: [0.0, 0.0]
+  furniture_mesh_exterior_change: none
+  physical_validation:
+    automated_checks: 13/13
+    mesh_hashes_unchanged: 36/36
+    desk_chair_collisions: { 0deg: 0, 90deg: 0 }
+    footprint_containment: { 0deg: pass, 90deg: pass }
+
+derivation:
+  planar_proxy_required_offset_with_clearance_BU: 0.295
+  actual_mesh_first_desk_clear_offset_BU: 0.604
+  selected_safety_clearance_BU: 0.010
+  selected_total_rearward_offset_BU: 0.614
+
+evidence:
+  specification:
+    path: ../../../drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2-layout-spec_r01.json
+    sha256: 967B8DDCA1D72068E3C45A27D57FB43174AB7E3B3EFC87C47D25A4151F778E95
+  validation:
+    path: ../../../drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2_rigid-layout-validation_r01.json
+    sha256: 380A3989F0F184638E1B1A3F6792028429D25D6D4692BEAB65D8178B2A59918D
+  zero_degree_blend:
+    path: ../../../drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2_0deg-greybox_r01.blend
+    sha256: F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B
+  ninety_degree_blend:
+    path: ../../../drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2_90deg-greybox_r01.blend
+    sha256: 7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452
+  review_sheet:
+    path: ../../../review/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement-review_r01.png
+    sha256: C8DAF5008CAF976A196D523E3CDF4E8588D9FC6CE1E549567ECCC9DB9180986C
+  metadata: ../../../drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement_r01.metadata.yaml
+
+preserved_approved_inputs:
+  - 4B-r02-desk-and-chair-meshes
+  - 4B-r02-direction-structure
+  - 4C-r01t01-historical-contact-record
+
+not_approved:
+  - replacement-4B-rigid-pair
+  - replacement-4C-contact-anchor
+  - P2-formal-character-seated-contact
+  - production-material-light
+  - final-origin-canvas
+  - runtime-packaging
+
+approval_boundary: C0-exact-2x2-placement-only-P2-and-existing-4B-4C-approval-statuses-unchanged

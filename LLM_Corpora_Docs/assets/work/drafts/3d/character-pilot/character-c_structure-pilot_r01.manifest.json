@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/character-c-3d-structure",
+  "gate": "character-P1-structure",
+  "candidate": "r01",
+  "status": "pass",
+  "checks": {
+    "exactly_one_character_mesh": true,
+    "exactly_one_character_armature": true,
+    "armature_modifier_targets_canonical_rig": true,
+    "all_required_bones_present": true,
+    "all_mesh_groups_map_to_existing_bones": true,
+    "all_directions_reuse_mesh": true,
+    "all_directions_reuse_rig_rest": true,
+    "all_directions_reuse_neutral_pose": true,
+    "all_directions_use_unit_scale": true,
+    "all_directions_project_crown_to_ground_at_80px": true,
+    "camera_is_fixed_orthographic": true,
+    "lights_are_fixed": true,
+    "no_baked_shadow": true,
+    "not_a_production_character": true
+  },
+  "mesh": {
+    "vertex_count": 5742,
+    "polygon_count": 6180,
+    "material_slots": [
+      "Structure_Skin_Grey",
+      "Structure_Hair_Grey",
+      "Structure_Jacket_Grey",
+      "Structure_Trouser_Grey",
+      "Structure_Shoe_Grey"
+    ],
+    "vertex_groups": [
+      "foot.L",
+      "foot.R",
+      "hand.L",
+      "hand.R",
+      "head",
+      "lower_arm.L",
+      "lower_arm.R",
+      "pelvis",
+      "shin.L",
+      "shin.R",
+      "spine",
+      "thigh.L",
+      "thigh.R",
+      "upper_arm.L",
+      "upper_arm.R"
+    ],
+    "sha256": "9E961EAC4A51216858B75995BD4ADFF57F2F8EEA3A156285BC7FE1F968C2BB88"
+  },
+  "rig": {
+    "bone_count": 17,
+    "bone_names": [
+      "foot.L",
+      "foot.R",
+      "hand.L",
+      "hand.R",
+      "head",
+      "lower_arm.L",
+      "lower_arm.R",
+      "neck",
+      "pelvis",
+      "root",
+      "shin.L",
+      "shin.R",
+      "spine",
+      "thigh.L",
+      "thigh.R",
+      "upper_arm.L",
+      "upper_arm.R"
+    ],
+    "rest_sha256": "7006B87D55867DA9CCD84CB0B28DBB94371CCE060EA39ACD53DE1CE2EE6C6F90",
+    "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D"
+  },
+  "camera": {
+    "type": "ORTHO",
+    "orthographic_scale": 5.656854153,
+    "matrix_world": [
+      [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -4.898979187
+      ],
+      [
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -4.898979187
+      ],
+      [
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        5.020620823
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "column_vector_pixels_1x": [
+      32,
+      -16
+    ],
+    "row_vector_pixels_1x": [
+      -32,
+      -16
+    ]
+  },
+  "lights": {
+    "Key_Area": [
+      [
+        0.752576649,
+        0.494710147,
+        -0.434615046,
+        -3.5
+      ],
+      [
+        -0.658504665,
+        0.565382957,
+        -0.49670285,
+        -4.0
+      ],
+      [
+        2.8e-08,
+        0.660003006,
+        0.751262963,
+        7.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Fill_Area": [
+      [
+        0.196115986,
+        -0.503362,
+        0.841525495,
+        5.0
+      ],
+      [
+        0.980580688,
+        0.100672163,
+        -0.168305054,
+        -1.0
+      ],
+      [
+        1.81e-07,
+        0.858191013,
+        0.513330519,
+        4.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "Rim_Area": [
+      [
+        -0.928476691,
+        -0.223226786,
+        0.296817929,
+        2.0
+      ],
+      [
+        0.37139073,
+        -0.558066785,
+        0.742044747,
+        5.0
+      ],
+      [
+        -3.7e-08,
+        0.799206674,
+        0.601056337,
+        5.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "directions": {
+    "front": {
+      "facing": [
+        0,
+        -1
+      ],
+      "root_rotation_degrees": 0,
+      "root_world_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mesh_sha256": "9E961EAC4A51216858B75995BD4ADFF57F2F8EEA3A156285BC7FE1F968C2BB88",
+      "mesh_matches_canonical": true,
+      "rig_rest_sha256": "7006B87D55867DA9CCD84CB0B28DBB94371CCE060EA39ACD53DE1CE2EE6C6F90",
+      "rig_rest_matches_canonical": true,
+      "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D",
+      "pose_matches_canonical": true,
+      "direction_specific_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "crown_to_ground_projection_pixels_4x": 319.999988,
+      "crown_to_ground_projection_pixels_1x": 79.999997,
+      "alpha_bounds_4x": {
+        "min_x": 441,
+        "min_y": 217,
+        "max_x": 586,
+        "max_y": 585,
+        "width": 146,
+        "height": 369
+      },
+      "render": {
+        "path": "character-c_structure-pilot_front_r01.png",
+        "sha256": "8EEAC69BDF6C2373448CD8774D09C6EBFDDB2CD15E83C0012AC996516C32592A"
+      }
+    },
+    "right": {
+      "facing": [
+        1,
+        0
+      ],
+      "root_rotation_degrees": 90,
+      "root_world_matrix": [
+        [
+          -4.4e-08,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          -4.4e-08,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mesh_sha256": "9E961EAC4A51216858B75995BD4ADFF57F2F8EEA3A156285BC7FE1F968C2BB88",
+      "mesh_matches_canonical": true,
+      "rig_rest_sha256": "7006B87D55867DA9CCD84CB0B28DBB94371CCE060EA39ACD53DE1CE2EE6C6F90",
+      "rig_rest_matches_canonical": true,
+      "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D",
+      "pose_matches_canonical": true,
+      "direction_specific_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "crown_to_ground_projection_pixels_4x": 319.999988,
+      "crown_to_ground_projection_pixels_1x": 79.999997,
+      "alpha_bounds_4x": {
+        "min_x": 441,
+        "min_y": 230,
+        "max_x": 586,
+        "max_y": 580,
+        "width": 146,
+        "height": 351
+      },
+      "render": {
+        "path": "character-c_structure-pilot_right_r01.png",
+        "sha256": "D31F6AA16E7DC33B16EA30C65DC3CE6F4EAAC928B80D5697EDD204B32E5A80C7"
+      }
+    },
+    "back": {
+      "facing": [
+        0,
+        1
+      ],
+      "root_rotation_degrees": 180,
+      "root_world_matrix": [
+        [
+          -1.0,
+          8.7e-08,
+          0.0,
+          0.0
+        ],
+        [
+          -8.7e-08,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mesh_sha256": "9E961EAC4A51216858B75995BD4ADFF57F2F8EEA3A156285BC7FE1F968C2BB88",
+      "mesh_matches_canonical": true,
+      "rig_rest_sha256": "7006B87D55867DA9CCD84CB0B28DBB94371CCE060EA39ACD53DE1CE2EE6C6F90",
+      "rig_rest_matches_canonical": true,
+      "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D",
+      "pose_matches_canonical": true,
+      "direction_specific_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "crown_to_ground_projection_pixels_4x": 319.999988,
+      "crown_to_ground_projection_pixels_1x": 79.999997,
+      "alpha_bounds_4x": {
+        "min_x": 437,
+        "min_y": 230,
+        "max_x": 582,
+        "max_y": 581,
+        "width": 146,
+        "height": 352
+      },
+      "render": {
+        "path": "character-c_structure-pilot_back_r01.png",
+        "sha256": "153E62FACD3EE94628833A2B1D9BCCD7BD50BDE2AA046DE7CBFCAF675EE125F1"
+      }
+    },
+    "left": {
+      "facing": [
+        -1,
+        0
+      ],
+      "root_rotation_degrees": 270,
+      "root_world_matrix": [
+        [
+          1.2e-08,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0,
+          1.2e-08,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mesh_sha256": "9E961EAC4A51216858B75995BD4ADFF57F2F8EEA3A156285BC7FE1F968C2BB88",
+      "mesh_matches_canonical": true,
+      "rig_rest_sha256": "7006B87D55867DA9CCD84CB0B28DBB94371CCE060EA39ACD53DE1CE2EE6C6F90",
+      "rig_rest_matches_canonical": true,
+      "pose_sha256": "84EDB38CFC86A76AF46AA3E94746B3D68F7960099B6EC35A8F19848C0725B79D",
+      "pose_matches_canonical": true,
+      "direction_specific_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "crown_to_ground_projection_pixels_4x": 319.999988,
+      "crown_to_ground_projection_pixels_1x": 79.999997,
+      "alpha_bounds_4x": {
+        "min_x": 437,
+        "min_y": 216,
+        "max_x": 582,
+        "max_y": 585,
+        "width": 146,
+        "height": 370
+      },
+      "render": {
+        "path": "character-c_structure-pilot_left_r01.png",
+        "sha256": "DD8E16FA309DDCD237B1659B9F833C093B64A7E855384DA85D1817C430CD3B14"
+      }
+    }
+  },
+  "scope_boundary": {
+    "approved_by_this_gate": [
+      "single-mesh-rig-structure-candidate",
+      "standing-four-direction-root-rotation-evidence"
+    ],
+    "not_approved": [
+      "production-face-identity",
+      "production-clothing-materials",
+      "seated-contact-on-production-mesh",
+      "sit-idle",
+      "work",
+      "idle",
+      "walk",
+      "final-runtime-canvas",
+      "runtime-registration"
+    ]
+  },
+  "source_references": {
+    "character_form": {
+      "id": "anchor/character",
+      "revision": "c-r01",
+      "role": "approved-proportion-and-form-identity-reference"
+    },
+    "character_direction": {
+      "id": "reference/character-direction",
+      "revision": "r01",
+      "role": "approved-standing-direction-and-identity-review-reference"
+    },
+    "seated_contact": {
+      "id": "reference/research-seat-mannequin-seated-contact",
+      "revision": "r01t01",
+      "role": "contact-feasibility-reference-only"
+    },
+    "projection": {
+      "id": "anchor/projection",
+      "revision": "r03"
+    },
+    "scale": {
+      "id": "anchor/scale",
+      "revision": "r01"
+    }
+  }
+}

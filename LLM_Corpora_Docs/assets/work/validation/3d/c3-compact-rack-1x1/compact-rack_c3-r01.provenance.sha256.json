@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "calibration_id": "preproduction/C3-compact-rack-1x1",
+  "revision": "c3-r01",
+  "hash_algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\audit_c3_determinism.py",
+      "bytes": 3221,
+      "sha256": "94CE7F4A12ED0D4F4745F2EE8AA8CE207BC7D87AF2CACBDBDD26882F75E4A69D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\build_c3_compact_rack.py",
+      "bytes": 20186,
+      "sha256": "20DC4094A1E5264D52B41FE56318A63B133D5169009C35B783044C88FC463AED"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\c3_compact_rack_spec.py",
+      "bytes": 7345,
+      "sha256": "DF2195AE4C0F8949288808FF16E716F143DB6BAFC6EC72B5207703CCB2A28B32"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_greybox_1x.png",
+      "bytes": 6644,
+      "sha256": "9948F25708040BB634DF5D848F26B99971D209FAE27A0B0B9CBBC08D7490FD7E"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_greybox_master-4x.png",
+      "bytes": 99138,
+      "sha256": "0C075CB4306C88AB4AE600456A71533306B47E8FB57F5732E815BF475CF58C77"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_r2_1x.png",
+      "bytes": 10768,
+      "sha256": "F756EDFCE6CACE92EF18336500CCE9FB6317046D2F900178CB163B9EAF5F1657"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o000_r2_master-4x.png",
+      "bytes": 90995,
+      "sha256": "9674BEF5990B494C0280A00ECD2FFC7918B63CF0C01D168422B8AE4151ED5ECD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_greybox_1x.png",
+      "bytes": 6614,
+      "sha256": "D6718AACB0B96EFAE0979398A0A48019157F46BCA9A095B08A273214FBC2DCC4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_greybox_master-4x.png",
+      "bytes": 97675,
+      "sha256": "12D07A158B66BF7059512E7545C391809BBEFD23833D8F450F455D52C88F8B3A"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_r2_1x.png",
+      "bytes": 9767,
+      "sha256": "AA08C27E39302C87CA5EB3F8A0578FBCA343E55863478566FF6F35E9E20B6CDB"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_A_o090_r2_master-4x.png",
+      "bytes": 87735,
+      "sha256": "7B0F8CAE3FDDEF5C6049C72DA48D7CA8119457683CC136C84CB33C4D5FA33399"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_greybox_1x.png",
+      "bytes": 6012,
+      "sha256": "35BB775ABB39542858A968756CCAC97281050A17580B1C620D6BBB74BA3B665F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_greybox_master-4x.png",
+      "bytes": 91124,
+      "sha256": "20319FDD67D23D7BB01AD3ACCA1941E44ECE66207BC385A549772DB3B071E8DE"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_1x.png",
+      "bytes": 10465,
+      "sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o000_r2_master-4x.png",
+      "bytes": 85574,
+      "sha256": "651AEA2C5C3664537DEE090CF482810CD6B61E39AD294BE6EAABEBDE046DA4A1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_greybox_1x.png",
+      "bytes": 6058,
+      "sha256": "A1147757968374E59634C23BA1B292DC49A9E94D309F4166E86B384590FAC248"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_greybox_master-4x.png",
+      "bytes": 90675,
+      "sha256": "80B5B0F3138CA31DE6E6C35606DFF63A2BFA93E6F9A1BEB61B2F4C9DE55C933D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_1x.png",
+      "bytes": 9429,
+      "sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_B_o090_r2_master-4x.png",
+      "bytes": 82656,
+      "sha256": "44931052B56C155669F6C491A17347F5D577898F71B75A2421E8B20BE31A683D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_candidates.blend",
+      "bytes": 131189,
+      "sha256": "60B26E6BB4EDE2407E4FB6176B144BC96B0EEA2538D73FF741A6B95467AADE88"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_candidates.blend1",
+      "bytes": 131197,
+      "sha256": "4CE9792EB41D721816DD252568C3F2779A5FE90F6B87C73C05FC3E90E787C142"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\inspect_c3_saved_scene.py",
+      "bytes": 7521,
+      "sha256": "CE7922693C5540C092257007B7C8F36B876E96E5B4DCAB89C4EF65E4282EFEF3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\make_c3_review_sheets.py",
+      "bytes": 12307,
+      "sha256": "C01FD7A209620149DEFD26E30DDC234219DDA9BDF151060DDE26EFC4B6C7DC2D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\test_c3_compact_rack_spec.py",
+      "bytes": 3584,
+      "sha256": "5D4B6D17DADAF353BC482D47ECFF25EF4A640450090E586C3CD424768C385C95"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\validate_c3_compact_rack.py",
+      "bytes": 12487,
+      "sha256": "EDE5D1C1DA8774187DCED2736AE5D7AE1C263EDAC256A358663899AADBFB6529"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c3-compact-rack-1x1\\validate_c3_downsample_blender.py",
+      "bytes": 2598,
+      "sha256": "4047AF79F378EA874F4404A4F0B48B42C3239C04F330A1037ABDEB992940EADA"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_greybox-comparison.png",
+      "bytes": 64021,
+      "sha256": "4413DF6F0640BF1D38F507B75FC16F83CCC7333574AE705D315DFCFA656210E2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_origin-depth-footprint-shadow-overlay.png",
+      "bytes": 81965,
+      "sha256": "B01183AD5F75219D7519DADF4AB13D38F751034FF043DE10D4AF4B233B62E2D3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_r2-o000-o090-actual-1x-comparison.png",
+      "bytes": 89686,
+      "sha256": "4758AE04116B959AB29B460EE332F177D46EF468F57151B63EE4827EFD4347D1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01_visual-gate.png",
+      "bytes": 245510,
+      "sha256": "9971DB5A576A208DB0FC490DCA557D42A2A0BB075BF3F8257782EC1BBE76550C"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.determinism-audit.json",
+      "bytes": 5875,
+      "sha256": "053F2D36E24E54FF2653716AE91FE8A95F4BAFFE778ABBCEF6A27E2A2CC60AE4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.downsample-blender-audit.json",
+      "bytes": 6033,
+      "sha256": "AB02F8A5BB1FA58426B8E1EC51B93736F90394FEB013C5BAFC706D5854950064"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.saved-scene-inspection.json",
+      "bytes": 87377,
+      "sha256": "B7FFD8AFB55B7334A2AE1E7F41DE26FB3335EB93D162AD5EE364B427AC91B483"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.scene-manifest.json",
+      "bytes": 105735,
+      "sha256": "629433F4D564A71D0DC37C341910B0DB8723FEBB54897EC603EDA4C0EE8260F1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\compact-rack_c3-r01.validation.json",
+      "bytes": 19114,
+      "sha256": "018B50D970630371D84FA91084AC46D66CD8F9E29F4485C55E4F2E5251CE5E79"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o000_greybox_1x.recomputed.png",
+      "bytes": 6644,
+      "sha256": "9948F25708040BB634DF5D848F26B99971D209FAE27A0B0B9CBBC08D7490FD7E"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o000_r2_1x.recomputed.png",
+      "bytes": 10768,
+      "sha256": "F756EDFCE6CACE92EF18336500CCE9FB6317046D2F900178CB163B9EAF5F1657"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o090_greybox_1x.recomputed.png",
+      "bytes": 6614,
+      "sha256": "D6718AACB0B96EFAE0979398A0A48019157F46BCA9A095B08A273214FBC2DCC4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_A_o090_r2_1x.recomputed.png",
+      "bytes": 9767,
+      "sha256": "AA08C27E39302C87CA5EB3F8A0578FBCA343E55863478566FF6F35E9E20B6CDB"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o000_greybox_1x.recomputed.png",
+      "bytes": 6012,
+      "sha256": "35BB775ABB39542858A968756CCAC97281050A17580B1C620D6BBB74BA3B665F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o000_r2_1x.recomputed.png",
+      "bytes": 10465,
+      "sha256": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o090_greybox_1x.recomputed.png",
+      "bytes": 6058,
+      "sha256": "A1147757968374E59634C23BA1B292DC49A9E94D309F4166E86B384590FAC248"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\validation\\3d\\c3-compact-rack-1x1\\recomputed-downsample\\compact-rack_c3-r01_B_o090_r2_1x.recomputed.png",
+      "bytes": 9429,
+      "sha256": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093"
+    }
+  ],
+  "authority_inputs": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "role": "scoped-common-candidate-only-not-final-production-material-authority"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6",
+      "role": "approved-coordinate-depth-shadow-and-packaging-boundary-read-only"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738",
+      "role": "approved-runtime-schema-read-only"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\research-seat_bridge-bay-r02p01.runtime-package-acceptance.json",
+      "sha256": "BC9C14CF277E28C04C379D521EED3ECB0ADCEED9B384DA0D859EE425152A7EED",
+      "role": "completed-prerequisite-and-64x32-package-evidence-only-no-C3-geometry-source"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\reference\\projection-technical-anchor_r03.metadata.yaml",
+      "sha256": "13FB59F2C00B9FBBF52F5294AC39FC86E154F1CEB0FFF35201A2BD517F8812BB",
+      "role": "approved-projection-read-only"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\reference\\scale-anchor_r01.metadata.yaml",
+      "sha256": "6D7F6157CADEBAD2D69F31B5D758384ED0F5DD18F92CD466A9ACCEC1AEBAF702",
+      "role": "approved-80px-scale-reference-read-only"
+    }
+  ],
+  "non_circular_rule": "this-provenance-file-does-not-hash-itself",
+  "approval_boundary": "stop-at-user-visual-gate-no-approved-record-stable-id-catalog-runtime-production-authority-or-mass-production"
+}

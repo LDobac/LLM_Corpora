@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "calibration_id": "preproduction/C2-freestanding-coffee-machine-1x1",
+  "revision": "c2-r01",
+  "status": "pass-review-candidate-awaiting-user-visual-approval",
+  "checks": {
+    "spec_unit_tests_pass": true,
+    "authority_inputs_exist_and_hash_match": true,
+    "stable_id_remains_proposal_only": true,
+    "exactly_two_visual_candidates": true,
+    "recommended_candidate_is_a": true,
+    "saved_scene_inspection_passes_21_of_21": true,
+    "common_camera_matrix_is_identical_for_all_orientations": true,
+    "o000_o090_share_mesh_fingerprints": true,
+    "o000_o090_preserve_child_local_matrices": true,
+    "o090_is_negative_ninety_rigid_turn_about_tile_center": true,
+    "all_ground_supports_are_inside_one_by_one_and_on_z_zero": true,
+    "all_saved_mesh_bounds_fit_one_by_one_tile": true,
+    "all_components_use_b1_within_approved_range": true,
+    "functional_component_roles_exist_without_text_icons_or_cups": true,
+    "body_has_self_ao_and_no_baked_floor_shadow": true,
+    "s2_shadow_contract_is_eight_ring_separate_layer": true,
+    "preflight_overhang_failure_is_preserved": true,
+    "deterministic_replay_has_sixteen_byte_identical_renders_and_identical_saved_scene_semantics": true,
+    "all_sixteen_pngs_match_rgba_dimension_alpha_padding_contract": true,
+    "canonical_blender_helper_recomputes_all_eight_1x_outputs_byte_identically": true,
+    "independent_8bit_audit_matches_visible_rgb_and_alpha_within_one": true,
+    "all_r2_actual_1x_outputs_have_minimum_two_step_value_readability": true,
+    "both_orientation_pairs_have_distinct_rigid_view_results": true,
+    "manifest_output_hashes_match_current_files": true,
+    "all_four_review_sheets_exist": true
+  },
+  "check_summary": {
+    "passed": 25,
+    "total": 25,
+    "status": "pass"
+  },
+  "image_reports": {
+    "greybox_master_A_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_greybox_master-4x.png",
+      "sha256": "DFF8376461F0821DA464E697413580F2391EBC2F6C525BAB596D885BD434BCDD",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 421,
+        "x_max": 604,
+        "y_min": 237,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 421,
+        "right": 419,
+        "top": 237,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1887,
+      "opaque_pixel_count": 47169,
+      "luminance_percentiles": [
+        86.546,
+        152.393,
+        173.465
+      ],
+      "occupied_32_value_bins": 5,
+      "minimum_pixels_per_occupied_bin": 943,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_1x_A_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_greybox_1x.png",
+      "sha256": "DFEF2C85C5E210128A1B38DD4DB2D071C1552D6F56AFA96A3A6E523168537E3A",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 105,
+        "x_max": 151,
+        "y_min": 59,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 105,
+        "right": 104,
+        "top": 59,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 259,
+      "opaque_pixel_count": 2936,
+      "luminance_percentiles": [
+        158.823,
+        202.746,
+        214.52
+      ],
+      "occupied_32_value_bins": 4,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_master_A_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_r2_master-4x.png",
+      "sha256": "324A21F891C6CAC3E41326A56353AB9BAE4A8C40CB79D0F4F1C8D56208292ADD",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 421,
+        "x_max": 604,
+        "y_min": 237,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 421,
+        "right": 419,
+        "top": 237,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1887,
+      "opaque_pixel_count": 47169,
+      "luminance_percentiles": [
+        35.898,
+        88.489,
+        126.685
+      ],
+      "occupied_32_value_bins": 5,
+      "minimum_pixels_per_occupied_bin": 943,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_1x_A_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_r2_1x.png",
+      "sha256": "3B2F8ED4004F09F888790671876AAE6FC8B6D5D9342AD9576514DE4D8947DCC2",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 105,
+        "x_max": 151,
+        "y_min": 59,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 105,
+        "right": 104,
+        "top": 59,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 259,
+      "opaque_pixel_count": 2936,
+      "luminance_percentiles": [
+        104.353,
+        156.133,
+        186.315
+      ],
+      "occupied_32_value_bins": 4,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_master_A_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_greybox_master-4x.png",
+      "sha256": "22DBE414A5BC8D24ABBED8C64A7D8B89C38D3B68A96CA3D2E209DDB26C8CBA9D",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 419,
+        "x_max": 602,
+        "y_min": 237,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 419,
+        "right": 421,
+        "top": 237,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1885,
+      "opaque_pixel_count": 47170,
+      "luminance_percentiles": [
+        86.546,
+        154.125,
+        177.321
+      ],
+      "occupied_32_value_bins": 6,
+      "minimum_pixels_per_occupied_bin": 943,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_1x_A_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_greybox_1x.png",
+      "sha256": "EF3555F8C7EF6E9069C080799D548B8C1F72BC3D5B56AF755261E7AFD5E8BC3E",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 104,
+        "x_max": 150,
+        "y_min": 59,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 104,
+        "right": 105,
+        "top": 59,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 260,
+      "opaque_pixel_count": 2937,
+      "luminance_percentiles": [
+        158.675,
+        203.746,
+        216.52
+      ],
+      "occupied_32_value_bins": 4,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_master_A_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_r2_master-4x.png",
+      "sha256": "07C3AC0DF6836F59DE21CAADC905A45690808A4C3732A6968ED2F54ADF557BAA",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 419,
+        "x_max": 602,
+        "y_min": 237,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 419,
+        "right": 421,
+        "top": 237,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1885,
+      "opaque_pixel_count": 47170,
+      "luminance_percentiles": [
+        30.907,
+        96.426,
+        126.685
+      ],
+      "occupied_32_value_bins": 5,
+      "minimum_pixels_per_occupied_bin": 943,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_1x_A_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_r2_1x.png",
+      "sha256": "7CE46304C2D15803A51FA1926867828DB78B6376AAF8171430CF8D012FC83DB9",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 104,
+        "x_max": 150,
+        "y_min": 59,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 104,
+        "right": 105,
+        "top": 59,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 260,
+      "opaque_pixel_count": 2937,
+      "luminance_percentiles": [
+        101.254,
+        162.911,
+        186.315
+      ],
+      "occupied_32_value_bins": 6,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_master_B_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_greybox_master-4x.png",
+      "sha256": "59D6923361F9A7ABF8B89B5AA36A6A26B78E2ACA22E270205E6779DF0F702625",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 421,
+        "x_max": 603,
+        "y_min": 245,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 421,
+        "right": 420,
+        "top": 245,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1843,
+      "opaque_pixel_count": 46407,
+      "luminance_percentiles": [
+        89.189,
+        152.41,
+        178.605
+      ],
+      "occupied_32_value_bins": 5,
+      "minimum_pixels_per_occupied_bin": 928,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_1x_B_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_greybox_1x.png",
+      "sha256": "15E8015A4A88016CEE88CD94D01E80D414ACD3AB73E4C7ED04D8F5CC201EA3B1",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 105,
+        "x_max": 150,
+        "y_min": 61,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 105,
+        "right": 105,
+        "top": 61,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 256,
+      "opaque_pixel_count": 2941,
+      "luminance_percentiles": [
+        165.32,
+        203.307,
+        217.732
+      ],
+      "occupied_32_value_bins": 4,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_master_B_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_master-4x.png",
+      "sha256": "65D7A53132B8472AFEB1F10950073FC6B9C6FA99DBEC3EC4AB47F6D5AD012EA3",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 421,
+        "x_max": 603,
+        "y_min": 245,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 421,
+        "right": 420,
+        "top": 245,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1843,
+      "opaque_pixel_count": 46407,
+      "luminance_percentiles": [
+        32.315,
+        87.213,
+        126.685
+      ],
+      "occupied_32_value_bins": 5,
+      "minimum_pixels_per_occupied_bin": 928,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_1x_B_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_1x.png",
+      "sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 105,
+        "x_max": 150,
+        "y_min": 61,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 105,
+        "right": 105,
+        "top": 61,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 256,
+      "opaque_pixel_count": 2941,
+      "luminance_percentiles": [
+        100.93,
+        154.92,
+        186.315
+      ],
+      "occupied_32_value_bins": 4,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_master_B_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_greybox_master-4x.png",
+      "sha256": "3A88AACF25B2AAECBD51FD9828950EBA8E5E7C33F33FCC219A30554ED01400FF",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 420,
+        "x_max": 602,
+        "y_min": 245,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 420,
+        "right": 421,
+        "top": 245,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1843,
+      "opaque_pixel_count": 46407,
+      "luminance_percentiles": [
+        87.461,
+        154.125,
+        177.32
+      ],
+      "occupied_32_value_bins": 6,
+      "minimum_pixels_per_occupied_bin": 928,
+      "minimum_two_step_readability_pass": true
+    },
+    "greybox_1x_B_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_greybox_1x.png",
+      "sha256": "92D802072045595E92905DFF12C743A912076C9C4B9856E52D2B7E51EC2B0830",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 105,
+        "x_max": 150,
+        "y_min": 61,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 105,
+        "right": 105,
+        "top": 61,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 256,
+      "opaque_pixel_count": 2941,
+      "luminance_percentiles": [
+        158.895,
+        203.746,
+        216.52
+      ],
+      "occupied_32_value_bins": 4,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_master_B_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_master-4x.png",
+      "sha256": "6320A92A0C25F4E4CF478F46688C501BF8C921464B3EA0AD157947D9C5C26046",
+      "dimensions": [
+        1024,
+        820
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 420,
+        "x_max": 602,
+        "y_min": 245,
+        "y_max": 567
+      },
+      "safe_padding": {
+        "left": 420,
+        "right": 421,
+        "top": 245,
+        "bottom": 252
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 1843,
+      "opaque_pixel_count": 46407,
+      "luminance_percentiles": [
+        25.533,
+        95.71,
+        126.685
+      ],
+      "occupied_32_value_bins": 5,
+      "minimum_pixels_per_occupied_bin": 928,
+      "minimum_two_step_readability_pass": true
+    },
+    "r2_1x_B_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_1x.png",
+      "sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F",
+      "dimensions": [
+        256,
+        205
+      ],
+      "dimensions_match": true,
+      "mode_rgba": true,
+      "visible_bounds": {
+        "x_min": 105,
+        "x_max": 150,
+        "y_min": 61,
+        "y_max": 141
+      },
+      "safe_padding": {
+        "left": 105,
+        "right": 105,
+        "top": 61,
+        "bottom": 63
+      },
+      "transparent_corners": true,
+      "zero_alpha_rgb_bleed_pixels": 0,
+      "partial_alpha_pixels": 256,
+      "opaque_pixel_count": 2941,
+      "luminance_percentiles": [
+        94.147,
+        161.983,
+        186.315
+      ],
+      "occupied_32_value_bins": 6,
+      "minimum_pixels_per_occupied_bin": 59,
+      "minimum_two_step_readability_pass": true
+    }
+  },
+  "exact_downsample": {
+    "greybox_A_o000": false,
+    "r2_A_o000": false,
+    "greybox_A_o090": false,
+    "r2_A_o090": false,
+    "greybox_B_o000": false,
+    "r2_B_o000": false,
+    "greybox_B_o090": false,
+    "r2_B_o090": false
+  },
+  "orientation_visual_difference": {
+    "A": true,
+    "B": true
+  },
+  "saved_scene_inspection": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.saved-scene-inspection.json",
+    "sha256": "7EAF50DB243AE6CBC50D139CA2016F118647EF18F241BF777E1B8FA5BE45AFF6",
+    "summary": {
+      "passed": 21,
+      "total": 21,
+      "status": "pass"
+    }
+  },
+  "recommended_candidate": "A",
+  "recommendation_reason": "stronger-1x-panel-display-dispense-bay-separation-with-cleaner-footprint",
+  "approval_boundary": "stop-at-user-visual-gate-no-approved-record-catalog-runtime-or-production-promotion",
+  "not_approved": [
+    "approved-record",
+    "stable-asset-or-content-id",
+    "catalog-promotion",
+    "runtime-copy",
+    "Phaser-registration",
+    "production-material-authority",
+    "mass-production"
+  ]
+}

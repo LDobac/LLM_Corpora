@@ -1,0 +1,103 @@
+schema_version: 1
+asset_id: pilot/c0-research-seat-2x2-character-contact-pose-combined-r05
+review_gate: C0-2x2-P2-contact-pose-only-corrected-combined-validation
+revision: r05
+status: strict-infeasible-within-declared-search-bounds-blocked-unapproved
+created_at: 2026-08-15
+
+authority:
+  r05: corrected-combined-validation-diagnostic-only
+  r04: accepted-read-only-audit-and-traceability-source
+  r03: historical-invalid-diagnostic-superseded-by-r04-r05-do-not-reuse-numbers-as-authority
+
+scope:
+  contact_pose_domain_temporarily_reopened: true
+  no_stretch_preserved: true
+  unit_scale_tolerance: 0.00001
+  fresh_clone_per_pose_candidate: true
+  immutable_winner_snapshot: true
+  serialized_reloaded_diagnostic_verified: true
+  approved_source_modified: false
+  catalog_status_modified: false
+  formal_P2_blend_saved: false
+  formal_P2_candidate_promoted: false
+
+search:
+  root_X_BU: { min: -0.150, max: 0.150, step: 0.010 }
+  pelvis_yaw_deg: { min: -45, max: 45, step: 5 }
+  tabletop_workpoint_XY_step_BU: 0.010
+  leg_sagittal_angle_step_deg: 1
+  pose_candidates: 589
+  workpoint_candidates: 14773
+  leg_candidates_per_side: 13741
+  conclusion_boundary: strict-infeasible-only-within-declared-parameter-families-and-bounds
+
+corrected_result:
+  winner: { root_X_BU: 0.150, pelvis_yaw_deg: 0 }
+  chair_collision: { object_pairs: 5, triangle_pairs: 246, pass: false }
+  both_hands_reach: { left_margin_BU: 0.119273666798, right_margin_BU: 0.119274125499, pass: true }
+  unit_scale_pass: true
+  pelvis_seat_back_backrest_pass: true
+  both_feet_floor_pass: false
+  raw_analytic_foot_residual_BU: { left: 0.144607454538, right: 0.144607335329 }
+  r04_quantized_bound_reproduction_BU: 0.144607454942
+  all_gates_pass: false
+
+lifecycle_validation:
+  normalized_template_to_fresh_clone: exact-hash-and-zero-vertex-error-pass
+  winner_moment_to_fresh_parameter_reconstruction: exact-hash-and-zero-vertex-error-pass
+  fresh_reconstruction_to_serialized_reload: exact-hash-and-zero-vertex-error-pass
+  group_hashes_contact_collision_equal: true
+
+rigid_validation:
+  transform: [y, 2-x, z]
+  epsilon_values: [0.0, 0.000000001, 0.00000001, 0.0000001, 0.000001, 0.00001]
+  exact_clone_object_pairs: [5, 5]
+  exact_clone_triangle_pairs: [246, 246]
+  pair_set_and_triangle_count_invariant: true
+  canonical_0deg_90deg_furniture_contract_1e_6: true
+  canonical_chair_submesh_count: 25
+  maximum_canonical_vertex_error_BU: 0.000000245756
+  maximum_canonical_matrix_error: 0.000000119209
+
+independent_blockers:
+  - both-feet-floor: unit-scale chain-length lower bound exceeds tolerance
+  - chair-intersections-zero: exhaustive 589-pose grid minimum remains five object pairs
+
+corrected_decision_options:
+  - close-or-defer-P2
+  - reopen-P1-character-structure-envelope-for-new-combined-validation
+excluded_as_single_domain:
+  reopen-4B-furniture: direction contract passes and furniture-only cannot remove foot-floor lower bound
+  relax-contact-rule-only: policy change leaves chair collision blocker
+
+source_integrity:
+  P1_blend: { sha256: ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0, unchanged: true }
+  4B_blend: { sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE, unchanged: true }
+  C0_0deg_blend: { sha256: F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B, unchanged: true }
+  C0_90deg_blend: { sha256: 7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452, unchanged: true }
+  C0_approval: { sha256: C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55, unchanged: true }
+  r03_historical_json: { sha256: B9286FAF0B2DEA29C9D04CDDBA945BBC454DACD822CEA4A7ADFB12457B64E640, unchanged: true }
+  r04_audit_json: { sha256: 50D1639B40AB7D54216D3E04B0034D7E971536ADC0B150568FDF53F8E50540C2, unchanged: true }
+
+outputs:
+  validation_json: { path: ./c0-research-seat_2x2-character-contact-pose-combined_r05.json, sha256: F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437 }
+  render_0deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_0deg_r05.png, sha256: 9F7E5A13DCDDDBDA15A1087A6CC603F5CAC4C2625984B0C467049B80E58FF083 }
+  render_90deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_90deg_r05.png, sha256: B48ED258655185437EE64D965E2DC8FF461D0B5EC870A8C27C36E678C85F0B42 }
+  character_only_0deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_0deg-character-only_r05.png, sha256: 5F5DB18B3A1CAF63B2CA8EF04F3C6E64176C56C3AD1AFCE3B919329FC6C51347 }
+  character_only_90deg: { path: ./c0-research-seat_2x2-character-contact-pose-combined_90deg-character-only_r05.png, sha256: 2CB7C118BA129EF978CDE0C3C8437DACEA581240BFBA19F871EC1AD4A619ED93 }
+  review_sheet: { path: ../../../review/3d/c0-research-seat-2x2/c0-research-seat_2x2-character-contact-pose-combined-review_r05.png, sha256: BE436D5C621D97CA1FD5AE58916653137634329CBFD517471F4559AD1A57C011 }
+
+reproducibility:
+  blender_version: 5.1.1
+  repeated_final_run_count: 2
+  repeated_JSON_sha256: F7D2DB29230C91A44EAA91C183D33B3AD20ED125B8A0B590FE90E561F8AB5437
+  repeated_JSON_hash_match: true
+  repeated_core_numeric_signature_sha256: 3C672D313A9A0B6B8926921AE82B2D84C7A4F319345687884A61D4AF9A7A1B5B
+  repeated_core_numeric_signature_match: true
+  validation_script: { path: ./validate_character_c_p2_contact_pose_r05.py, sha256: 5246D1791E1B42C357186C4ADE7E1E6773AB635F74F735A6BD2AE02055EB6BCD }
+  sheet_script: { path: ./make_character_c_p2_contact_pose_sheet_r05.py, sha256: 41DF8FF4CB36654942105A195740ACAE171076D3A8FD060695424B3E58006618 }
+  tests: { path: ./test_character_c_p2_contact_pose_r05.py, sha256: 25CE9A4FB2A1686A5832F34ECA3B7590DEF0DCAC01061707F0B67138069C0D0B }
+  related_tests_passed: 20/20
+
+approval_boundary: corrected-diagnostic-only-blocked-unapproved-no-authority-or-catalog-promotion

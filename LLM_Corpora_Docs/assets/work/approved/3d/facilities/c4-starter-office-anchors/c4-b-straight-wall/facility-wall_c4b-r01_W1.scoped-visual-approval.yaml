@@ -1,0 +1,91 @@
+schema_version: 1
+approval_id: facility-wall-c4b-r01-w1-scoped-visual-approval
+calibration_id: C4-B
+candidate_id: W1
+decision:
+  status: approved
+  kind: scoped-visual-approval
+  user_response: "C4-B 직선 벽은 W1을 승인합니다."
+  decision_date: 2026-08-15
+approved_scope:
+  - single-tile-straight-wall-geometry-greybox
+  - wall-height-1.62-BU
+  - shared-wall-thickness-0.18-BU
+  - C4-A-B-floor-combination
+  - same-axis-two-module-repeat-regression
+locked_geometry:
+  boundary_length_bu: 1.0
+  wall_height_bu: 1.62
+  wall_thickness_bu: 0.18
+  bottom_contact_z_bu: 0.0
+  runtime_tile_pixels_1x: [64, 32]
+  body_canvas_pixels_1x: [128, 144]
+pixel_contract_measured_1x:
+  origin: [64.000046, 124.022694]
+  O000:
+    depth_anchor: [32.000038, 124.022694]
+    occlusion_baseline: [[32.000038, 124.022694], [64.000046, 108.022691]]
+  O090:
+    depth_anchor: [96.000046, 124.022688]
+    occlusion_baseline: [[64.000046, 108.022691], [96.000046, 124.022688]]
+  projected_wall_height_pixels: 63.490776
+  repeat_alpha_holes: {O000: 0, O090: 0}
+runtime_boundaries:
+  body_pass: common-occludable-world-depth
+  floor_pass: base-surface-separate
+  world_depth_formula: "P + (A - O)"
+  tie_break: [worldDepthAnchorY, worldDepthAnchorX, stableInstanceId]
+  engine_shadow_enabled_in_geometry_review: false
+  baked_contact_shadow: false
+  shadow_if_enabled_later: S2-renderer-common-8-ring-ellipse
+  single_anchor_sufficiency: pending-C4-C-and-minimum-office-assembly-evidence
+technical_validation:
+  status: pass
+  checks: {passed: 294, failed: 0, total: 294}
+  spec_tests: {passed: 8, failed: 0, total: 8}
+  saved_scene_tests: {passed: 7, failed: 0, total: 7}
+evidence_sha256:
+  blender_source:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_candidates.blend
+    sha256: B0A378C1C80009E9909E2B86E2FB742BEBE6B5196FF9021F9880DC840A321D60
+  metadata:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01.metadata.json
+    sha256: DB478A9C51355C932F014FC667057E8E6E856BC31306A5D543911B3B4164E72E
+  validation:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01.validation.json
+    sha256: 0B813BA89BBCCA2E2B9423A346CFE5B98FF67DAC2DBB206861A4C9F9436354FE
+  provenance_manifest:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01.provenance.sha256.json
+    sha256: F7B03E38670768D9CC6432CDA3FFEE1E2B603529149CA33638FE5CCDAFC67AEC
+  review_sheet:
+    path: assets/work/review/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_W1-W2-visual-gate.png
+    sha256: 0A2A6C01BE989A4ABDCF439819011F1120E9D28F07FA0F50B0217E76EC351B60
+  W1_O000_body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_w1_o000_single_1x.png
+    sha256: 48D05E0F705CA03967539639A847881F542F8F9AE1B7B9B42FD1D04E87F36CDF
+  W1_O090_body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_w1_o090_single_1x.png
+    sha256: 770B5A5D9074A800C68740D578CCA73138A0A13D7BDD98BF1B2E123160F6F2B8
+  W1_O000_floor_B_composite_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_w1_o000_floor-B-composite_single_1x.png
+    sha256: 77C24E8B89E93424EDE724ACD40CB5ACC20B28F5CB022FFCD4FBF9E202C4807F
+  W1_O090_floor_B_composite_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_w1_o090_floor-B-composite_single_1x.png
+    sha256: C8BF9A72C294A1A12C0BC804CB295B862AFA3F4FB314E6E7DD12B6BB17D5734E
+  W1_O000_repeat_body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_w1_o000_repeat-2_1x.png
+    sha256: 7DEF0C2B3D667BA67EB547002357775BAB0B14BF77478DD02DEE894A95F6A2C8
+  W1_O090_repeat_body_1x:
+    path: assets/work/drafts/3d/facilities/c4-starter-office-anchors/c4-b-straight-wall/facility-wall_c4b-r01_w1_o090_repeat-2_1x.png
+    sha256: 2901D50CDC779DAD8803FDCE5D1850A2AA2C020C21B7CC1C0760058443DCE4E8
+not_approved:
+  - production-material-or-common-anchor-authority
+  - runtime-package-catalog-or-Phaser-registration
+  - doors-windows-outer-corner-end-caps-T-cross-junctions
+  - front-wall-cutaway-policy
+  - C4-C-inner-corner
+  - segmented-render-parts-or-multiple-anchor-runtime-implementation
+disposition:
+  W1: approved-regression-input-for-C4-C-and-minimum-office-assembly
+  W2: retained-as-comparison-history-not-selected
+next_gate: C4-C-inner-corner-scoped-visual-approval

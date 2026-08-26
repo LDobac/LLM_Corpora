@@ -1,0 +1,97 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk
+category: reference
+status: rejected
+revision: r03
+derived_from:
+  asset_id: reference/research-seat-furniture-form
+  revision: r02
+  candidate: B
+  operation: canonical-single-view-regeneration-and-deterministic-rotation-proxy-scale-correction
+generation_method: Codex-built-in-ImageGen-plus-chroma-key-removal-plus-deterministic-composite
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/research-seat-furniture-form-anchor.md
+references:
+  - { asset_id: main-visual-concept, revision: r01, role: world-style-direction }
+  - { asset_id: anchor/character, revision: c-r01, role: approved-80px-standing-scale }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-camera }
+  - { asset_id: reference/research-seat-footprint-calibration, revision: r02, role: approved-occupancy }
+  - { asset_id: reference/character-seated-pose, revision: r01, role: provisional-scale-reference-only }
+raw_image_path: ./research-seat-angular-l-desk_r03_raw.png
+alpha_image_path: ./research-seat-angular-l-desk_r03_alpha.png
+review_image_path: ../../review/reference/research-seat-angular-l-desk_r03_review.png
+technical_image_path: ../../review/reference/research-seat-angular-l-desk_r03_technical.png
+renderer_path: ./research-seat-angular-l-desk_r03.py
+orientation_mapping:
+  0: canonical-ImageGen-source
+  90: deterministic-horizontal-mirror-geometric-review-proxy
+  status: review-only-not-final-directional-runtime-art
+approved_occupancy:
+  0: [2, 1]
+  90: [1, 2]
+candidate_origin:
+  0: [1.0, 0.5]
+  90: [0.5, 1.0]
+  status: calibration-candidate-not-final-Phaser-origin
+form_definition:
+  name: Angular L-desk
+  desktop: open-90-degree-L-with-straight-runs-and-small-corner-safety-radius
+  chair: black-rounded-modern-task-chair
+  monitor_and_keyboard: black-readable-workstation-volumes
+  support_structure: black-T-leg-and-white-side-storage-support
+material_trial:
+  status: provisional-comparison-only
+  desktop: matte-cool-white-laminate-or-molded-plastic-reading
+  supports_and_chair: matte-black-plastic-and-painted-metal-reading
+  excluded: [spaceship-console, cyberpunk-neon, metal-armor-panels, wood-grain]
+  does_not_approve_material_anchor: true
+source_to_runtime_scale:
+  standing_source_silhouette_pixels: 554
+  standing_runtime_height_pixels: 80
+  ratio: 0.144404
+  inspection_sheet_multiplier: 3
+  seated_overlay_height_normalized: false
+postprocessing:
+  original_images_modified: false
+  chroma_key_removal:
+    tool: C:\Users\yikol\.codex\skills\.system\imagegen\scripts\remove_chroma_key.py
+    key_sampling: auto-key-border
+    soft_matte: true
+    transparent_threshold: 12
+    opaque_threshold: 220
+    despill: true
+  alpha_validation:
+    corners_alpha: [0, 0, 0, 0]
+  deterministic_composite:
+    labels_added_outside-ImageGen: true
+    direction_proxy: 90-degree-view-is-mirrored-from-the-single-canonical-0-degree-source
+    scale_rule: tile-furniture-and-character-all-use-the-same-3x-inspection-multiplier
+hashes:
+  raw: 41ED305C0F2156C4D8D8A59F6061659DCAD1E51E29F85DEA227231466C84760A
+  alpha: FC3F44EEFD0D43BE86269649567384097631C6979A37F9231BA280D91BAC2636
+  review: EDFD4063264C36A520DA11DE267BE92B8EE06CE09C1AB083B4201FC1829DD782
+  technical: EDA6B4F6B9E9706C806E1C92DAA4A0289C92302776F5CFCD1CCC47E75B8C50C8
+review:
+  visual: rejected-by-structural-review
+  technical: rejected-by-structural-review
+rejection:
+  decision_source: user-structural-review
+  reasons:
+    - insufficient-tabletop-support-count
+    - tabletop-plan-overran-approved-tile-footprint
+  replacement_gate: r04-deterministic-structural-blockout
+unresolved:
+  - user-angular-L-desk-form-approval
+  - final-furniture-origin-and-ground-contact
+  - final-0-and-90-directional-runtime-art
+  - material-anchor
+  - seated-static-pose-with-approved-furniture
+  - runtime-asset-production
+  - game-content-footprint-update-and-tests
+known_limitations:
+  - r02 had independently generated left/right views and an oversized, unanchored technical composition; it is preserved as history and superseded for active review.
+  - The r03 90-degree panel is a deterministic geometric proxy, not a physically rendered 90-degree isometric asset.
+  - The seated figure is a scale reference; its chair contact, hand reach, eye line and pose remain unapproved.
+  - Final material selection, opaque silhouette bounds, ground contact and Phaser origin require user form approval and a later runtime validation.
+full_generation_prompt: |-
+  Use case: stylized-concept. Asset type: single canonical research-seat-set form reference for an isometric management game. Generate one empty 0-degree orthographic 2:1 isometric view only. Subject: a compact open 90-degree angular L-shaped modern office workstation fitting a two-by-one logical footprint after deterministic scale calibration. Use a cool matte white laminate or molded-plastic desktop, black monitor arm and monitor, black keyboard, black rounded task chair, one black T-leg, and one small white side-storage support. The inner L corner must be clearly angular, with only a tiny safety radius. Keep the silhouette rounded premium miniature but credible as a contemporary office desk, not a spacecraft console. Lighting is soft and cool from screen upper-left to lower-right. Scene/backdrop: perfectly flat #00ff00 chroma-key background. Constraints: no character, no floor, no cast shadow, no text, no UI, no logo, no wood grain, no neon, no cyberpunk, no cockpit, no sci-fi armor panels.

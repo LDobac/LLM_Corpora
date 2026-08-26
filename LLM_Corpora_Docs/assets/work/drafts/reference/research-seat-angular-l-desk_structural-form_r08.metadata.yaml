@@ -1,0 +1,53 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+category: reference
+status: draft
+revision: r08
+purpose: direct side-return proportion correction candidate from r07; pending explicit structural approval
+derived_from:
+  asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structural-form
+  revision: r07
+  operation: direct-ImageGen-precise-object-edit-side-return-to-approximately-65-percent
+generation_method: Codex-built-in-ImageGen-edit
+generation_model: unspecified-built-in
+generation_count: 1
+input_image:
+  path: ./research-seat-angular-l-desk_structural-form_r07.png
+  sha256: 868A5027C0EFBB808963D00D9221570F892DC6AB66F9F84EE4DB373B11AA6DBD
+  role: direct-edit-target
+source_image_path: ./research-seat-angular-l-desk_structural-form_r08.png
+source_image_sha256: 5D959CFF5EC8B6230B40B60B971D68D7FF8A0E8EA1F41EA2FC4928A9FE43ECC5
+requested_change:
+  preserve_main_desktop: true
+  side_return_visible_length_target_vs_main: 60-to-70-percent
+  target_value: approximately-65-percent
+  move_outer_return_T_support_with_new_end: true
+  move_independent_drawer_next_to_that_support: true
+inspection:
+  performed_after_generation: true
+  acceptance_criteria:
+    - { criterion: side-return-is-60-to-70-percent-of-main-desktop-visible-length, result: pass, evidence: conservative-visual-estimate-approximately-65-percent }
+    - { criterion: main-desktop-is-preserved, result: pass }
+    - { criterion: outer-return-support-moved-inward-with-return-end, result: pass }
+    - { criterion: exactly-three-separate-T-supports-remain, result: pass }
+    - { criterion: drawer-is-adjacent-yet-separate-and-floor-standing, result: pass }
+    - { criterion: camera-material-background-and-single-view-preserved, result: pass }
+  overall_result: pass-for-draft-structural-approval-gate
+  classification: draft-pending-explicit-user-approval
+confirmed-by-user-pending-r08-approval:
+  side_return_rule: retain-60-to-70-percent
+  drawer_rule: adjacent-to-T-support-but-unfused-independent-floor-standing-furniture
+  proposed_structure_anchor_scope: tabletop-outline-gentle-side-return-front-curve-three-T-support-locations-and-drawer-location
+status_boundary:
+  approved: false
+  next_step: explicit-user-structural-approval-then-stage-1-documentation-only
+  prohibited_until_approval: [approved-folder-write, approved-catalog-status, scale-validation, material-edit, 90-degree-production, chair-placement, character-composite, runtime-asset-production]
+known_limitations:
+  - The 65-percent result is a conservative visual estimate in a product-render view, not a tile-space measurement; definitive tile scale validation belongs to the later approved 0-degree scale gate.
+  - This opaque studio render is not a runtime asset and has no final origin, ground-contact, shadow, or alpha decision.
+full_generation_prompt: |-
+  Use case: precise-object-edit
+  Asset type: structural furniture-form revision.
+  Input Image 1 is the direct edit target. Make exactly one targeted structural correction: shorten the viewer-right SIDE RETURN further. Everything else must remain identical.
+
+  The viewer-left desktop wing is the unchanged MAIN DESKTOP. Do not alter it in any way. The viewer-right wing is the SIDE RETURN. Reduce the distance from the fixed inside L corner to the return’s outer end so it visibly measures ABOUT 65% of the fixed main desktop wing’s visible length. This must be unmistakably within 60–70%, never 75% or longer. Move only the outer right T-support inward by the exact same amount and move the independent white drawer cabinet with it, directly beside it with a narrow visible gap. Do not make any other changes.

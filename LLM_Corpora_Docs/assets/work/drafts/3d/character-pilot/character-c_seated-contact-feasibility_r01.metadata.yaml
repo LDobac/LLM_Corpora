@@ -1,0 +1,117 @@
+schema_version: 1
+asset_id: pilot/character-c-3d-seated-contact
+review_gate: character-P2-seated-contact
+candidate: r01-diagnostic
+status: review-diagnostic-complete-user-decision-required
+created_at: 2026-08-15
+
+approved_inputs:
+  character_structure:
+    id: pilot/character-c-3d-structure
+    revision: r01
+    approval_record: ../../../approved/3d/character-pilot/character-c_structure-pilot_r01.approval.yaml
+  seated_contact_reference:
+    id: reference/research-seat-mannequin-seated-contact
+    revision: r01t01
+    approval_record: ../../../approved/3d/research-seat-pilot/research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml
+
+preserved_rules:
+  - same-approved-P1-mesh-and-rig
+  - no-character-mesh-edit
+  - one-shared-seated-contact-pose-across-directions
+  - pelvis-seat-contact
+  - both-feet-floor-contact
+  - back-backrest-contact
+  - whole-torso-behind-tabletop-edge
+
+proxy_validation:
+  status: fail-proxy-overlap
+  method: approved-4C-planar-AABB-clearance-proxy
+  is_actual_mesh_collision_result: false
+  report:
+    path: ./character-c_seated-contact-feasibility_r01.json
+    sha256: 232105269DA734F044C7565F1FAE46482FA32ABCC6E0AAF90E6D33FBA764968F
+
+actual_blender_mesh_validation:
+  status: actual-unwanted-collision-present-in-diagnostic-pose
+  method: evaluated-Blender-mesh-BVH-triangle-intersection
+  is_proxy_result: false
+  source_integrity: P1-mesh-and-rig-rest-hashes-match-approved-r01
+  required_contacts_max_absolute_gap_BU: 0.000000019
+  tabletop_intersecting_character_groups: 10
+  other_desk_intersections: 3
+  unexpected_chair_intersections: 15
+  knee_tabletop_clearance_BU: -0.032500026
+  required_knee_clearance_BU: 0.100000000
+  left_unscaled_hand_reach_margin_BU: -0.099861671
+  right_unscaled_hand_reach_margin_BU: 0.308853413
+  maximum_bone_length_scale: 2.776415769
+  pose_approval: not-approved-diagnostic-only
+  report:
+    path: ./character-c_seated-contact-blender-diagnostic_r01.json
+    sha256: C5B1FBFEDA57C57506191C512E26C9D8D07744917BE6ABABCBB809F8F9416BF9
+  render:
+    path: ./character-c_seated-contact-blender-diagnostic_r01.png
+    sha256: A3000B5BE825C6D2C26100AA41B7CB30F7AC731C902F633BCF2A9422E3B89C16
+  comparison_sheet:
+    path: ../../../review/3d/character-pilot/character-c_seated-contact-diagnostic_r01.png
+    sha256: 4465062CFBB25BBA7A14D5D2E4ADEA8B6A6FB235769830DFE278BDE91A71F835
+
+measurements:
+  approved_backrest_contact_surface_y: 0.355
+  approved_tabletop_occupant_edge_y: 0.470
+  available_plan_gap: 0.115
+  approved_P1_torso_depth: 0.400
+  required_additional_plan_clearance: 0.285
+  projected_tabletop_plan_penetration_at_back_contact: 0.285
+
+reproducible_scripts:
+  specification:
+    path: ./character_seated_contact_spec.py
+    sha256: D5E0CACD623AD4D7FA484A22D4281D3CFCC7FDC050C6DB00CED2EF33BA830FB1
+  tests:
+    path: ./test_character_seated_contact_spec.py
+    sha256: 9CB845117E9BB51FCBC92D648E49C4C5C6C021017F1F3D3D327E1FCC5D7120A3
+  blender_diagnostic:
+    path: ./diagnose_character_seated_contact_blender.py
+    sha256: 1A3D321737DB0D6035435F1D8CA9DB0E551EF9ABD5084778B8794BFB7E311732
+  comparison_sheet:
+    path: ./make_character_seated_contact_diagnostic_sheet.py
+    sha256: 6DBC1A94632D5F2D00620C1EF4CA79D5A8E26F0E5230DB00D8095D0D1E3D4DE9
+
+diagnostic_limitations:
+  - actual-mesh-result-applies-to-one-contact-constrained-diagnostic-pose-not-all-possible-poses
+  - non-unit-bone-length-scale-makes-the-diagnostic-pose-ineligible-for-approval
+  - triangle-overlap-count-is-not-penetration-volume
+  - clothing-labels-identify-P1-geometry-groups-not-approved-formal-materials
+
+minimum_change_options:
+  P1_character_structure:
+    scope: torso-depth-pelvis-width-lower-limb-reach-and-arm-envelope
+    invalidates: [P1-r01-structure-approval, P1-mesh-hash, P1-four-direction-standing-evidence, P2-derived-evidence]
+  C0_furniture_and_layout:
+    scope: chair-desk-clearance-seat-height-seat-width-armrests-and-desk-supports
+    invalidates: [C0-research-seat-boundary, 4B-research-seat-approval, 4C-mannequin-contact-and-reach-evidence]
+  contact_or_pose_rules:
+    scope: back-contact-foot-floor-no-stretch-or-explicit-footrest-exception
+    invalidates: [4C-seated-contact-scope, P2-contact-anchor-assumptions, sit-idle-and-work-contact-validation]
+  proxy_definition_only:
+    scope: replace-planar-AABB-with-actual-mesh-narrow-phase
+    current_disposition: insufficient-because-actual-intersections-are-present-in-this-diagnostic-pose
+    invalidates: [4C-conservative-torso-plan-proxy-definition-only]
+
+affected_systems:
+  - character-standing-side-silhouette-and-mesh-hash
+  - research-seat-chair-to-desk-placement
+  - seated-contact-anchor
+  - sit-idle-and-work-animation
+  - direction-pair-rigid-validation
+
+not_approved:
+  - P2-seated-contact-pose
+  - P2-seat-contact-anchor
+  - sit-idle
+  - work
+  - any-change-to-P1-4B-4C-or-C0
+
+decision_boundary: diagnosis-only-user-choice-required-no-approved-input-modified

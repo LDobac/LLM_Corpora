@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "audit_id": "common-lookdev-anchor-r02-production-authority-cross-audit",
+  "status": "PASS",
+  "passed": 41,
+  "failed": 0,
+  "total": 41,
+  "checks": [
+    {
+      "name": "common-hash:scoped_visual_approval",
+      "passed": true,
+      "measured": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "name": "common-hash:deterministic_data",
+      "passed": true,
+      "measured": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    {
+      "name": "common-hash:blend",
+      "passed": true,
+      "measured": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D",
+      "expected": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D"
+    },
+    {
+      "name": "common-hash:validation",
+      "passed": true,
+      "measured": "7B1917ED5CC52C7ECFF4A7402BA2BF64D0242A83E3D5F17DD88F9BECB7D2B1B3",
+      "expected": "7B1917ED5CC52C7ECFF4A7402BA2BF64D0242A83E3D5F17DD88F9BECB7D2B1B3"
+    },
+    {
+      "name": "common-hash:saved_scene_inspection",
+      "passed": true,
+      "measured": "24F55635485315A8CA98BEAF093E8C64C32EF26839BB481C220DC1A175ECD835",
+      "expected": "24F55635485315A8CA98BEAF093E8C64C32EF26839BB481C220DC1A175ECD835"
+    },
+    {
+      "name": "consumer-hash:bridge_bay:scoped_approval",
+      "passed": true,
+      "measured": "853A730E5AB2EF7B6F596A0599C59323A35931BA91EC13C1ED25B25A9A8E1E00",
+      "expected": "853A730E5AB2EF7B6F596A0599C59323A35931BA91EC13C1ED25B25A9A8E1E00"
+    },
+    {
+      "name": "consumer-hash:bridge_bay:authority",
+      "passed": true,
+      "measured": "86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B",
+      "expected": "86330DC11DB2EAEDD81F98EDC0431589AD44837EB729618050BA11515B061F2B"
+    },
+    {
+      "name": "consumer-hash:bridge_bay:blend",
+      "passed": true,
+      "measured": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526",
+      "expected": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526"
+    },
+    {
+      "name": "consumer-hash:bridge_bay:metadata",
+      "passed": true,
+      "measured": "8CD41474A4AF86B47B2DDC91694EFF85CBDCF8A73A86D97FB9E231EEE152156C",
+      "expected": "8CD41474A4AF86B47B2DDC91694EFF85CBDCF8A73A86D97FB9E231EEE152156C"
+    },
+    {
+      "name": "consumer-hash:bridge_bay:validation",
+      "passed": true,
+      "measured": "C03919FE4D546F628E44D35ADBEEB1F1F2113B7B6482AD0340A4D4FE3754147B",
+      "expected": "C03919FE4D546F628E44D35ADBEEB1F1F2113B7B6482AD0340A4D4FE3754147B"
+    },
+    {
+      "name": "consumer-hash:bridge_bay:approved_pixel_sheet",
+      "passed": true,
+      "measured": "EB67B7E639211D9FF7F504D5FF2370E4304E12428745E7121B44DD73F6898257",
+      "expected": "EB67B7E639211D9FF7F504D5FF2370E4304E12428745E7121B44DD73F6898257"
+    },
+    {
+      "name": "provenance-r2-scoped-approval:bridge_bay",
+      "passed": true,
+      "measured": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "name": "provenance-r2-data:bridge_bay",
+      "passed": true,
+      "measured": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    {
+      "name": "consumer-hash:c1_sofa_A:approval",
+      "passed": true,
+      "measured": "3D8E9223A1CF5A3D6199BD2B37B70353C126940792C955317EDF18B34780C0E3",
+      "expected": "3D8E9223A1CF5A3D6199BD2B37B70353C126940792C955317EDF18B34780C0E3"
+    },
+    {
+      "name": "consumer-hash:c1_sofa_A:blend",
+      "passed": true,
+      "measured": "296A1142ACA9CCE7FEE579E9D7FB27171DBE7CC4EE3E459F48731489628DD80C",
+      "expected": "296A1142ACA9CCE7FEE579E9D7FB27171DBE7CC4EE3E459F48731489628DD80C"
+    },
+    {
+      "name": "consumer-hash:c1_sofa_A:metadata",
+      "passed": true,
+      "measured": "E482C7BD851FED847943BE52B506BE802EF3956EF20FF56524156464F2F52950",
+      "expected": "E482C7BD851FED847943BE52B506BE802EF3956EF20FF56524156464F2F52950"
+    },
+    {
+      "name": "consumer-hash:c1_sofa_A:validation",
+      "passed": true,
+      "measured": "DEAA8FB06985C36EC63E249B3840549421102511A968112E0D1B85DA86899BA1",
+      "expected": "DEAA8FB06985C36EC63E249B3840549421102511A968112E0D1B85DA86899BA1"
+    },
+    {
+      "name": "consumer-hash:c1_sofa_A:approved_pixel_sheet",
+      "passed": true,
+      "measured": "807BA59D7D0C44B8B117453D1252AD11F8D5F35F37C73694464AA0A4909279CB",
+      "expected": "807BA59D7D0C44B8B117453D1252AD11F8D5F35F37C73694464AA0A4909279CB"
+    },
+    {
+      "name": "provenance-r2-scoped-approval:c1_sofa_A",
+      "passed": true,
+      "measured": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "name": "provenance-r2-data:c1_sofa_A",
+      "passed": true,
+      "measured": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    {
+      "name": "consumer-hash:c2_portal_frame_B:approval",
+      "passed": true,
+      "measured": "E1622C50B2F671A1F0B08255CD60E430E15EAA5151E172CE536CCE5789DE80DD",
+      "expected": "E1622C50B2F671A1F0B08255CD60E430E15EAA5151E172CE536CCE5789DE80DD"
+    },
+    {
+      "name": "consumer-hash:c2_portal_frame_B:blend",
+      "passed": true,
+      "measured": "441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B",
+      "expected": "441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B"
+    },
+    {
+      "name": "consumer-hash:c2_portal_frame_B:validation",
+      "passed": true,
+      "measured": "D6A062B54CF6E050586AD3C34283EC8E3EBF5B379392E9CFA28741476B15FA00",
+      "expected": "D6A062B54CF6E050586AD3C34283EC8E3EBF5B379392E9CFA28741476B15FA00"
+    },
+    {
+      "name": "consumer-hash:c2_portal_frame_B:approved_pixel_o000_1x",
+      "passed": true,
+      "measured": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2",
+      "expected": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2"
+    },
+    {
+      "name": "consumer-hash:c2_portal_frame_B:approved_pixel_o090_1x",
+      "passed": true,
+      "measured": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F",
+      "expected": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F"
+    },
+    {
+      "name": "consumer-hash:c2_portal_frame_B:detached_runtime_acceptance",
+      "passed": true,
+      "measured": "0E896B9B822A1E41F0D8F432AA551B13E43F296E25D34A37316F2DEC2827FDE8",
+      "expected": "0E896B9B822A1E41F0D8F432AA551B13E43F296E25D34A37316F2DEC2827FDE8"
+    },
+    {
+      "name": "provenance-r2-scoped-approval:c2_portal_frame_B",
+      "passed": true,
+      "measured": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "name": "consumer-hash:c3_framed_stack_B:approval",
+      "passed": true,
+      "measured": "4F6A7C592D3644CB834A2E76838F654E9227B37B11616377C11AAF7B332B8BA3",
+      "expected": "4F6A7C592D3644CB834A2E76838F654E9227B37B11616377C11AAF7B332B8BA3"
+    },
+    {
+      "name": "consumer-hash:c3_framed_stack_B:blend",
+      "passed": true,
+      "measured": "60B26E6BB4EDE2407E4FB6176B144BC96B0EEA2538D73FF741A6B95467AADE88",
+      "expected": "60B26E6BB4EDE2407E4FB6176B144BC96B0EEA2538D73FF741A6B95467AADE88"
+    },
+    {
+      "name": "consumer-hash:c3_framed_stack_B:validation",
+      "passed": true,
+      "measured": "018B50D970630371D84FA91084AC46D66CD8F9E29F4485C55E4F2E5251CE5E79",
+      "expected": "018B50D970630371D84FA91084AC46D66CD8F9E29F4485C55E4F2E5251CE5E79"
+    },
+    {
+      "name": "consumer-hash:c3_framed_stack_B:provenance",
+      "passed": true,
+      "measured": "5EF7351A5A4C3B7E9E448575AABA74C1D30D3F37C11751531F6F61C5138C8318",
+      "expected": "5EF7351A5A4C3B7E9E448575AABA74C1D30D3F37C11751531F6F61C5138C8318"
+    },
+    {
+      "name": "consumer-hash:c3_framed_stack_B:approved_pixel_o000_1x",
+      "passed": true,
+      "measured": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000",
+      "expected": "1F3E9D0BECCF6B9C1D741E4AC1DF9E904D0FDC7B6D7BFFDA2665AFA30847C000"
+    },
+    {
+      "name": "consumer-hash:c3_framed_stack_B:approved_pixel_o090_1x",
+      "passed": true,
+      "measured": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093",
+      "expected": "ADBB28BBCA1D3E5BA036778A86BDC0DF6E4676EC8DB4769BB0182E3150BC2093"
+    },
+    {
+      "name": "provenance-r2-scoped-approval:c3_framed_stack_B",
+      "passed": true,
+      "measured": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "name": "consumer-hash:c4p1_recommended_set:approval",
+      "passed": true,
+      "measured": "9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690",
+      "expected": "9C06AC916C8AC41167294571E8AE608D937F57F69CCC4DB48D11D5786FBDA690"
+    },
+    {
+      "name": "consumer-hash:c4p1_recommended_set:blend",
+      "passed": true,
+      "measured": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+      "expected": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D"
+    },
+    {
+      "name": "consumer-hash:c4p1_recommended_set:metadata",
+      "passed": true,
+      "measured": "669F94864D5FCB73DF434065D5D359BD2653E1B44B33FE7930A2B59AAA518DA4",
+      "expected": "669F94864D5FCB73DF434065D5D359BD2653E1B44B33FE7930A2B59AAA518DA4"
+    },
+    {
+      "name": "consumer-hash:c4p1_recommended_set:validation",
+      "passed": true,
+      "measured": "51CDF444FC8FEBBF8DE659826B6E84CB5D56FE4CD5E45FDB8405D2D2E235B769",
+      "expected": "51CDF444FC8FEBBF8DE659826B6E84CB5D56FE4CD5E45FDB8405D2D2E235B769"
+    },
+    {
+      "name": "consumer-hash:c4p1_recommended_set:approved_pixel_sheet",
+      "passed": true,
+      "measured": "23702A3F4D72C577B1AF9AC49637C3856CFA13CA76EA0FA50CB06BBD00E1EAB3",
+      "expected": "23702A3F4D72C577B1AF9AC49637C3856CFA13CA76EA0FA50CB06BBD00E1EAB3"
+    },
+    {
+      "name": "provenance-r2-scoped-approval:c4p1_recommended_set",
+      "passed": true,
+      "measured": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "expected": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "name": "provenance-r2-data:c4p1_recommended_set",
+      "passed": true,
+      "measured": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD",
+      "expected": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    }
+  ],
+  "warnings": [
+    {
+      "name": "historical-provenance-drift:c2_portal_frame_B",
+      "visual_approval_declared_sha256": "E285EC1B5BE5D46C91321A453706AA19B5914FCB29FFF06A95377AA2723430E2",
+      "current_sha256": "6D3703835222DF2A1B8355A8BBBA450CF021AAFE742DB2D8BF535ABC5B0C9422",
+      "current_hash_matches_recorded_extension": true,
+      "classification": "append-only-runtime-packaging-provenance-extension-not-pixel-look-or-contract-drift",
+      "authority_resolution": "direct-approved-pixel-source-validation-and-detached-runtime-acceptance-hashes-used"
+    }
+  ],
+  "saved_scene_cross_audit": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.production-authority-scene-audit.json",
+    "sha256": "50F0F258138A3F0ACE05263A0780498455353CC5AB8D3CE6C7D83E5333309443",
+    "status": "PASS",
+    "passed": 45,
+    "failed": 0,
+    "total": 45
+  },
+  "test_run": {
+    "status": "PASS",
+    "passed": 32,
+    "failed": 0,
+    "total": 32,
+    "command_scope": "R1+R2 common-lookdev tests plus production-authority cross-audit tests"
+  },
+  "production_authority_recommendation": "PASS"
+}

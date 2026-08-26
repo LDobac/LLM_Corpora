@@ -1,0 +1,31 @@
+schema_version: 1
+asset_id: reference/research-seat-drawer-position-correction
+category: reference
+status: review
+revision: r03
+operation: deterministic-user-annotation-to-drawer-footprint-proposal
+imagegen_used: false
+three_d_render_used: false
+user_annotation:
+  path: ../../drafts/reference/research-seat-drawer-position-annotation_user-r01.png
+  sha256: 3314A956051CEAFE7C704903D32A35BEE1362E9142748DD8BAC9324389C850C5
+unchanged_supports:
+  contacts: { S1: [0.17,0.67], S2: [1.64,0.83], S3: [1.64,0.19] }
+  axes: { S1: [0,1], S2: [1,0], S3: [1,0] }
+unchanged_tabletop: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+previous_drawer:
+  contact: [1.57,0.35]
+  footprint: [[1.47,0.225],[1.675,0.225],[1.675,0.475],[1.47,0.475]]
+proposal:
+  contact: [1.605,0.36]
+  footprint: [[1.50,0.24],[1.71,0.24],[1.71,0.48],[1.50,0.48]]
+  horizontal_start_alignment_x: 1.50
+measurements_grid_units:
+  previous_drawer_to_S3_foot_min_gap: 0.003
+  proposed_drawer_to_S3_foot_min_gap: 0.018
+  proposed_drawer_to_S2_foot_min_gap: 0.318
+  drawer_start_x_equals_S3_foot_start_x: true
+approval_boundary: drawer-position-and-footprint-proposal-only
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_drawer-position-correction_r03.png
+  sha256: F38848BC86144DEAC5C390818DC9A0B85433F625FC44E738178721ED2C2199B3

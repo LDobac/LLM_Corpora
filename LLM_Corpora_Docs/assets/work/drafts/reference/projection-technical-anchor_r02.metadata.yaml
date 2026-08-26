@@ -1,0 +1,41 @@
+schema_version: 1
+asset_id: anchor/projection
+category: reference
+status: draft
+revision: r02
+image_path: ./projection-technical-anchor_r02.png
+generation_method: deterministic-raster-drawing
+approved_exception: pixel-accurate-technical-anchor
+source_canvas_pixels:
+  width: 1024
+  height: 768
+projection:
+  type: orthographic-isometric
+  tile_aspect_ratio: "2:1"
+  logical_tile_pixels:
+    width: 64
+    height: 32
+  grid:
+    columns: 7
+    rows: 7
+    cell_0_0_top_vertex_pixels: [512, 128]
+    column_vector_pixels: [32, 16]
+    row_vector_pixels: [-32, 16]
+    tile_vertex_offsets_pixels:
+      - [0, 0]
+      - [32, 16]
+      - [0, 32]
+      - [-32, 16]
+tile_origin:
+  normalized: [0.5, 0.5]
+  marked_cell: [3, 3]
+  marked_center_pixels: [512, 240]
+primary_light_direction: screen-upper-left-to-lower-right
+shadow:
+  enabled: false
+  baked_into_image: false
+prompt_path: ../../../prompts/reference/projection-technical-anchor.md
+source_sha256: 199B3569E465623312F32B6C1BB57C5A1CAC2029D27FD0D48A53416E17815637
+review:
+  visual: pending-user-approval
+  technical: pending-user-approval

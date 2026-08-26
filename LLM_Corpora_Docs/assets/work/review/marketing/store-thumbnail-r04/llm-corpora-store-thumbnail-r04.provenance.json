@@ -1,0 +1,77 @@
+{
+  "recordType": "marketing-store-thumbnail-provenance",
+  "assetId": "marketing/store-thumbnail",
+  "category": "marketing",
+  "revision": "r04",
+  "status": "review",
+  "savedAt": "2026-08-26",
+  "sourceScale": 1,
+  "canvasPixels": [1920, 1080],
+  "tileFootprint": null,
+  "orientation": "landscape-16x9",
+  "origin": "not-applicable-marketing-image",
+  "groundContact": "not-applicable-marketing-image",
+  "shadow": "not-applicable-marketing-image",
+  "sourceScene": null,
+  "meshHashes": null,
+  "rigidTransform": null,
+  "camera": "not-applicable-2d-composition",
+  "output": {
+    "file": "llm-corpora-store-thumbnail-r04.jpg",
+    "format": "JPEG",
+    "dimensions": [1920, 1080],
+    "aspectRatio": "16:9",
+    "bytes": 247366,
+    "sha256": "2f244f015456a0a5cbd4b02e89c786b71216c9719675e020da3154252d1f6f02"
+  },
+  "source": {
+    "renderer": "C:/Workspace/LLM_Corpora/tools/thumbnail/build_llm_corpora_thumbnail_r04.py",
+    "rendererSha256": "aaf4261978f35cf389362dbf0bbc5422e5fc26195b240157f8176fdad62d8a4b",
+    "monitorAsset": "C:/Workspace/LLM_Corpora/public/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png",
+    "monitorAssetSha256": "2f316b5ebc75fe8352512a9c41452420cad0fd11003a13e2fa1dde8ae5360371",
+    "uiTheme": "C:/Workspace/LLM_Corpora/src/ui/UiTheme.ts",
+    "uiIcons": "C:/Workspace/LLM_Corpora/src/ui/UiIcon.ts"
+  },
+  "relocation": {
+    "currentRenderer": "LLM_Corpora_Docs/assets/work/review/marketing/store-thumbnail-r04/build_llm_corpora_thumbnail_r04.py",
+    "currentRendererSha256": "2a084fe470b7b5965708c14b4ad8340b875b72fb727a14486090006913c1a949",
+    "currentResearch": "LLM_Corpora_Docs/research/LLM_CORPORA_스토어_썸네일_리서치와_생성안.md",
+    "verifiedAt": "2026-08-26",
+    "outputsByteExact": true
+  },
+  "composition": {
+    "monitorCrop": [256, 144, 2304, 1296],
+    "screenAperture": [116, 66, 1804, 1015],
+    "verifiedContentSafeArea": [218, 142, 1702, 938]
+  },
+  "reviewOutputs": [
+    {
+      "file": "previews/llm-corpora-store-thumbnail-r04-616x353.jpg",
+      "dimensions": [616, 353],
+      "bytes": 49243,
+      "sha256": "3346dbde189217c784d6b39881bed24777afa8c2be11e414660afbdd05a199bb"
+    },
+    {
+      "file": "previews/llm-corpora-store-thumbnail-r04-320x180.jpg",
+      "dimensions": [320, 180],
+      "bytes": 19054,
+      "sha256": "b874302621cdf011165ee49c66e099bcf03d7370c235062c0d5fd724375af2eb"
+    }
+  ],
+  "approval": {
+    "userApproved": false,
+    "boundary": "Saved as a review candidate. Promotion to approved requires an explicit user approval record."
+  },
+  "documentation": {
+    "research": "C:/Workspace/LLM_Corpora_Docs/research/LLM_CORPORA_스토어_썸네일_리서치와_생성안.md",
+    "handoff": "README.md"
+  },
+  "constraints": [
+    "16:9 final output",
+    "maximum 10 MB",
+    "reuse title-menu and in-game UI assets",
+    "no in-game 3D modeling imagery",
+    "no generated concept art",
+    "all essential content inside verified safe area"
+  ]
+}

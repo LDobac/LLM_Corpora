@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/c0-research-seat-2x2-character-contact-pose-combined-r03",
+  "status": "strict-infeasible-within-search-bounds-blocked-unapproved",
+  "no_option_applied_to_approved_sources": true,
+  "search_scope": {
+    "domain": "contact-pose-only-no-stretch",
+    "root_X_BU": {
+      "min": -0.15,
+      "max": 0.15,
+      "step": 0.01
+    },
+    "pelvis_yaw_deg": {
+      "min": -45,
+      "max": 45,
+      "step": 5
+    },
+    "workpoint_tabletop_XY_step_BU": 0.01,
+    "leg_sagittal_angle_step_deg": 1,
+    "pose_candidates_evaluated": 589,
+    "workpoint_candidates_evaluated": 14773,
+    "leg_candidates_evaluated_per_side": 13741
+  },
+  "canonical_C0": {
+    "footprint": {
+      "0deg": [
+        2,
+        2
+      ],
+      "90deg": [
+        2,
+        2
+      ]
+    },
+    "centers": {
+      "0deg": [
+        0.96,
+        0.896
+      ],
+      "90deg": [
+        0.896,
+        1.04
+      ]
+    },
+    "rigid_transform": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "rearward_offset_BU": 0.614
+  },
+  "strict_required_contacts": {
+    "tolerance_BU": 1e-05,
+    "best_pose_contacts": {
+      "pelvis_seat_gap_BU": -1.9e-08,
+      "back_backrest_gap_BU": -3e-09,
+      "left_foot_floor_gap_BU": 0.528460383,
+      "right_foot_floor_gap_BU": 0.528460264
+    },
+    "leg_unit_scale_feasibility": {
+      "L": {
+        "rest_thigh_length_BU": 0.380295932,
+        "rest_shin_length_BU": 0.300041646,
+        "hip_height_BU": 0.972500026,
+        "target_flat_foot_ankle_height_BU": 0.147554994,
+        "required_vertical_drop_BU": 0.824945033,
+        "maximum_unit_scale_chain_drop_BU": 0.680337578,
+        "analytic_minimum_floor_gap_BU": 0.144607455,
+        "grid_best_floor_gap_BU": 0.144607455,
+        "grid_candidates": 13741,
+        "angle_resolution_deg": 1
+      },
+      "R": {
+        "rest_thigh_length_BU": 0.380295932,
+        "rest_shin_length_BU": 0.300041646,
+        "hip_height_BU": 0.972500026,
+        "target_flat_foot_ankle_height_BU": 0.147554994,
+        "required_vertical_drop_BU": 0.824945033,
+        "maximum_unit_scale_chain_drop_BU": 0.680337578,
+        "analytic_minimum_floor_gap_BU": 0.144607455,
+        "grid_best_floor_gap_BU": 0.144607455,
+        "grid_candidates": 13741,
+        "angle_resolution_deg": 1
+      }
+    },
+    "pass": false
+  },
+  "best_pose_delta": {
+    "root_X_BU": -0.14,
+    "pelvis_yaw_deg": -15,
+    "other_pose_translation_or_rotation": "none"
+  },
+  "best_workpoint": {
+    "position_0deg": [
+      1.049999952,
+      1.110000014,
+      1.200000048
+    ],
+    "delta_from_r02_workpoint_0deg": [
+      -0.180000067,
+      -0.360000014,
+      0.0
+    ],
+    "reach_margin_BU": {
+      "L": 0.121964737,
+      "R": 0.033349785
+    },
+    "pass": true
+  },
+  "best_collision_residual": {
+    "unexpected_pair_count": 4,
+    "triangle_overlap_pairs": 209,
+    "pairs": [
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Armrest_Left_Post",
+        "component": "armrest",
+        "triangle_overlap_pairs": 62
+      },
+      {
+        "character_group": "pelvis",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "component": "backrest",
+        "triangle_overlap_pairs": 24
+      },
+      {
+        "character_group": "spine",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 63
+      },
+      {
+        "character_group": "thigh.L",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "component": "armrest",
+        "triangle_overlap_pairs": 60
+      }
+    ],
+    "pass": false
+  },
+  "unit_scale": {
+    "required": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "tolerance": 1e-05,
+    "pass": true
+  },
+  "simultaneous_blocker_pass": {
+    "chair_intersections_zero": false,
+    "both_hand_reach": true,
+    "unit_scale": true,
+    "strict_contacts": false,
+    "all": false
+  },
+  "direction_validation": {
+    "method": "evaluated-unit-scale-pose-baked-then-approved-rigid-world-transform",
+    "direction_specific_repose": false,
+    "0deg_to_90deg_transform": [
+      "y",
+      "2-x",
+      "z"
+    ],
+    "invariant_metrics": [
+      "mesh intersections",
+      "contact distances",
+      "reach distances",
+      "local scale"
+    ],
+    "actual_0deg_unexpected_pair_count": 4,
+    "actual_90deg_unexpected_pair_count": 15,
+    "0deg_reach_margin_BU": {
+      "L": 0.121964737,
+      "R": 0.033349785
+    },
+    "90deg_reach_margin_BU": {
+      "L": 0.121964737,
+      "R": 0.033349785
+    },
+    "actual_pair_count_invariant": false,
+    "reach_invariant_within_tolerance": true,
+    "status": "rigid-transform-only-applied-actual-collision-result-not-invariant"
+  },
+  "nonapproved_contact_rule_comparison": {
+    "unit-normalized_current-pose-foot-gap_BU": 0.528460503,
+    "classification": "foot-floor relaxation is a policy change, not a physical solution or approval candidate",
+    "not_applied": true
+  },
+  "approval_impact": {
+    "P1_character_structure_direction": "preserved",
+    "4B_furniture_mesh_direction": "preserved",
+    "4C_historical_mannequin_contact": "preserved-history; strict production contact not proven",
+    "C0_2x2_exact_placement_r01": "preserved",
+    "contact_pose_rule": "temporarily-reopened-diagnostic-only",
+    "no_stretch_unit_scale_rule": "preserved",
+    "R2_material_look": "preserved",
+    "runtime_package": "unchanged-not-validated"
+  },
+  "source_hashes": {
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\character-pilot\\character-c_structure-pilot_r01.blend": {
+      "before": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "after": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend": {
+      "before": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "after": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend": {
+      "before": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "after": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_90deg-greybox_r01.blend": {
+      "before": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "after": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "unchanged": true
+    },
+    "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2-placement_r01.approval.yaml": {
+      "before": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55",
+      "after": "C77D1CFCB45D6D6497E38D50B1DFA2C1B78CBCC04F5FBA9F5FFFE20667E5BA55",
+      "unchanged": true
+    }
+  },
+  "outputs": {
+    "render_0deg": "c0-research-seat_2x2-character-contact-pose-combined_0deg_r03.png",
+    "render_90deg": "c0-research-seat_2x2-character-contact-pose-combined_90deg_r03.png",
+    "character_only_0deg": "c0-research-seat_2x2-character-contact-pose-combined_0deg-character-only_r03.png",
+    "character_only_90deg": "c0-research-seat_2x2-character-contact-pose-combined_90deg-character-only_r03.png"
+  },
+  "next_user_decision": {
+    "decision": "accept strict contact-pose-only infeasibility and choose whether to close P2 or reopen a different approval domain",
+    "choices_not_executed": [
+      "close-or-defer-P2",
+      "reopen-P1-character-structure-envelope",
+      "reopen-4B-furniture-mesh-derived-C0"
+    ]
+  },
+  "approval_boundary": "temporary-diagnostic-only-no-P2-pose-contact-authority-promotion"
+}

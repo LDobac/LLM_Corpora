@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "record_type": "authority-pointer-sync-validation",
+  "result": "PASS",
+  "checks": {
+    "unit_tests_5_of_5": true,
+    "historical_invalid_authority_hash_preserved": true,
+    "canonical_authority_hash_and_revision_exact": true,
+    "correction_approval_hash_and_pointer_rule_exact": true,
+    "YAML_1_2_validation_hash_and_18_of_18_PASS": true,
+    "base_p02_acceptance_preserved": true,
+    "all_10_runtime_payload_files_match_p02_acceptance": true,
+    "manifest_index_provenance_hashes_unchanged": true,
+    "package_revision_candidate_key_stable": true,
+    "runtime_keys_and_URLs_unchanged": true,
+    "geometry_origin_depth_hit_shadow_unchanged": true,
+    "pointer_manifest_declares_zero_payload_changes": true,
+    "pointer_manifest_determinism_1_of_1": true
+  },
+  "payload_hash_mismatches": [],
+  "geometry": {
+    "o000": {
+      "origin": [
+        128.000046,
+        137.772694
+      ],
+      "depth": [
+        129.280045,
+        126.892688
+      ],
+      "visible_bounds": {
+        "x": 103,
+        "y": 50,
+        "width": 50,
+        "height": 100
+      },
+      "opaque_bounds": {
+        "x": 103,
+        "y": 51,
+        "width": 50,
+        "height": 99
+      },
+      "hit_points": 12,
+      "shadow": {
+        "enabled": true,
+        "shape": "ellipse",
+        "center_pixels_1x": [
+          129.000042,
+          150.652687
+        ],
+        "radius_pixels_1x": [
+          21.759998,
+          3.0
+        ],
+        "soft_radius_pixels_1x": 3.0,
+        "alpha": 0.19,
+        "color_srgb": "#0B1722",
+        "blend_mode": "normal-source-over",
+        "ring_count": 8,
+        "baked_into_body_png": false
+      }
+    },
+    "o090": {
+      "origin": [
+        128.000046,
+        137.772694
+      ],
+      "depth": [
+        126.720039,
+        126.892688
+      ],
+      "visible_bounds": {
+        "x": 103,
+        "y": 50,
+        "width": 50,
+        "height": 100
+      },
+      "opaque_bounds": {
+        "x": 103,
+        "y": 51,
+        "width": 50,
+        "height": 99
+      },
+      "hit_points": 12,
+      "shadow": {
+        "enabled": true,
+        "shape": "ellipse",
+        "center_pixels_1x": [
+          129.000042,
+          150.652687
+        ],
+        "radius_pixels_1x": [
+          21.759998,
+          3.0
+        ],
+        "soft_radius_pixels_1x": 3.0,
+        "alpha": 0.19,
+        "color_srgb": "#0B1722",
+        "blend_mode": "normal-source-over",
+        "ring_count": 8,
+        "baked_into_body_png": false
+      }
+    }
+  },
+  "summary": {
+    "passed": 13,
+    "total": 13,
+    "status": "pass"
+  }
+}

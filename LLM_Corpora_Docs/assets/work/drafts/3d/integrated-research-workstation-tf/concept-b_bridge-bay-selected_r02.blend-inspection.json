@@ -1,0 +1,953 @@
+{
+  "schema_version": 1,
+  "asset_id": "experimental/integrated-research-workstation/bridge-bay-selected",
+  "revision": "r02",
+  "source_blend": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+  "blender_version": "5.1.1",
+  "scene": {
+    "name": "Bridge_Bay_Selected_Refinement",
+    "status": "selected-refinement-candidate-final-visual-gate-unapproved",
+    "selected_source_concept": "B",
+    "production_authority": false,
+    "runtime_or_catalog_change": false,
+    "frame_range": [
+      1,
+      75
+    ]
+  },
+  "projection": {
+    "camera": "TF_Fixed_Orthographic_2to1",
+    "type": "ORTHO",
+    "orthographic_scale": 5.656854152679443,
+    "camera_matrix": [
+      0.707106829,
+      0.353553444,
+      -0.612372398,
+      -3.898979187,
+      -0.707106769,
+      0.353553295,
+      -0.612372518,
+      -3.898979187,
+      -1.39e-07,
+      0.866025448,
+      0.49999997,
+      4.820000172,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "render_resolution": [
+      1024,
+      820
+    ],
+    "film_transparent": true
+  },
+  "system_root": {
+    "object": "TF_B_Selected_System_Root",
+    "location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "rig": {
+    "object": "BridgeBay_Selected_Rig",
+    "total_bones": 16,
+    "deform_bones": 15,
+    "action": "BridgeBay_Interaction_Sequence_r02",
+    "pose_markers": {
+      "stand_review": 1,
+      "approach": 10,
+      "pre_sit": 20,
+      "sit_out": 30,
+      "work": 45,
+      "exit_sit": 60,
+      "depart": 75
+    },
+    "all_pose_scales_unit": true,
+    "pose_states": {
+      "stand_review": {
+        "frame": 1,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "approach": {
+        "frame": 10,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "pre_sit": {
+        "frame": 20,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "sit_out": {
+        "frame": 30,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "work": {
+        "frame": 45,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "exit_sit": {
+        "frame": 60,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "depart": {
+        "frame": 75,
+        "all_pose_bone_scales_unit": true,
+        "scales": {
+          "root": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pelvis": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spine": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "head": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "upper_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "lower_arm.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hand.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.L": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "thigh.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shin.R": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "foot.R": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  },
+  "chair": {
+    "root": "TF_B_Selected_Chair_Travel_Root",
+    "action": "BridgeBay_Chair_Travel_r02",
+    "saved_location": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "binding": {
+    "character_mesh_objects": 18,
+    "all_bound_to_canonical_rig": true,
+    "all_vertices_weighted": true,
+    "objects": [
+      {
+        "object": "B2_Eye_+y_0",
+        "bound_bone": "head",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Eye_+y_1",
+        "bound_bone": "head",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Foot_L",
+        "bound_bone": "foot.L",
+        "vertices": 8,
+        "weighted_vertices": 8,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Foot_R",
+        "bound_bone": "foot.R",
+        "vertices": 8,
+        "weighted_vertices": 8,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Hair",
+        "bound_bone": "head",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Hand_L",
+        "bound_bone": "hand.L",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Hand_R",
+        "bound_bone": "hand.R",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Head",
+        "bound_bone": "head",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_LowerArm_L",
+        "bound_bone": "lower_arm.L",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_LowerArm_R",
+        "bound_bone": "lower_arm.R",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Pelvis",
+        "bound_bone": "pelvis",
+        "vertices": 362,
+        "weighted_vertices": 362,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Shin_L",
+        "bound_bone": "shin.L",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Shin_R",
+        "bound_bone": "shin.R",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Thigh_L",
+        "bound_bone": "thigh.L",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Thigh_R",
+        "bound_bone": "thigh.R",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_Torso",
+        "bound_bone": "spine",
+        "vertices": 8,
+        "weighted_vertices": 8,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_UpperArm_L",
+        "bound_bone": "upper_arm.L",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "object": "B2_UpperArm_R",
+        "bound_bone": "upper_arm.R",
+        "vertices": 40,
+        "weighted_vertices": 40,
+        "armature_modifier_count": 1,
+        "object_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "normalization": {
+    "mesh_objects": 45,
+    "all_mesh_object_scales_unit": true,
+    "system_root_scale_unit": true,
+    "rig_object_scale_unit": true
+  },
+  "work_bounds_o000": {
+    "min": [
+      0.09,
+      0.537329,
+      -0.0
+    ],
+    "max": [
+      1.91,
+      1.92,
+      2.075589
+    ]
+  },
+  "result": "PASS"
+}

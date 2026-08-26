@@ -1,0 +1,79 @@
+schema_version: 1
+asset_id: reference/research-seat-furniture-form/B-angular-l-desk-structure
+category: reference
+status: draft
+revision: r04
+derived_from:
+  asset_id: reference/research-seat-furniture-form
+  revision: r03
+  operation: deterministic-structural-blockout-after-r03-rejection
+user_reference:
+  path: ./research-seat-structure-reference_user-r01.png
+  sha256: 8125D5FE85E5591EAEF1BF54E428A6D5BAE59E2CB2CFA3477BB15E7397C561E1
+  role: stable-modern-desk-support-and-floor-standing-drawer-reference
+generation_method: deterministic-Pillow-geometry-only
+imagegen_used: false
+renderer_path: ./research-seat-angular-l-desk_structure_r04.py
+blockout_image_path: ./research-seat-angular-l-desk_structure_r04.png
+references:
+  - { asset_id: anchor/character, revision: c-r01, role: approved-character-form-composited-at-chair-plan-anchor }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-camera }
+  - { asset_id: reference/research-seat-footprint-calibration, revision: r02, role: approved-occupancy }
+fixed_component_list:
+  tabletop: { id: tabletop-white-L, count: 1, finish: matte-white }
+  supports:
+    - { id: leg-left-rear, type: black-metal-T-leg, plan_anchor: [0.18, 0.18], connects: tabletop-underside-to-floor }
+    - { id: leg-right-rear, type: black-metal-T-leg, plan_anchor: [1.78, 0.18], connects: tabletop-underside-to-floor }
+    - { id: leg-left-return, type: black-metal-T-leg, plan_anchor: [0.18, 0.80], connects: tabletop-underside-to-floor }
+    - { id: drawer-module-white-floor-standing, type: white-drawer-module, plan_bounds: [1.66, 0.08, 1.92, 0.40], connects: tabletop-underside-to-floor }
+  monitor: { id: monitor-black, count: 1 }
+  monitor_arm: { id: monitor-arm-black-articulated, count: 1, connects: tabletop-to-monitor }
+  chair: { id: chair-black-five-caster, count: 1, plan_anchor: [1.24, 0.70], standalone: true }
+connection_graph:
+  tabletop-white-L:
+    - leg-left-rear
+    - leg-right-rear
+    - leg-left-return
+    - drawer-module-white-floor-standing
+    - monitor-arm-black-articulated
+  monitor-arm-black-articulated:
+    - monitor-black
+  chair-black-five-caster: []
+approved_occupancy:
+  0: [2, 1]
+  90: [1, 2]
+rotation:
+  source_orientation: 0
+  transform_to_90: [x_prime_equals_1_minus_y, y_prime_equals_x]
+  source_of_truth: single-fixed-component-definition
+scale:
+  tile_at_1x_pixels: [64, 32]
+  inspection_multiplier: 3
+  character_standing_runtime_height_at_1x_pixels: 80
+  seated_overlay: source-to-runtime-ratio-only-not-pose-approved
+validation:
+  hard_rules:
+    - exact-component-count
+    - exact-connection-graph
+    - tabletop-within-0-[2,1]-and-90-[1,2]
+    - every-fixed-component-within-footprint
+  result: pass-for-draft-structural-review-only
+  rejection_behavior: any-component-add-delete-or-connection-graph-change-raises-a-rejected-validation-result
+hashes:
+  blockout: ECE130A5CC5F1B655AA7F285480E9A862EE57390DFE8B779B2952896B894A308
+status_boundary:
+  does_not_approve:
+    - furniture-form
+    - material-anchor
+    - final-Phaser-origin
+    - final-ground-contact
+    - seated-pose
+    - runtime-asset
+  next_gate: user-review-of-deterministic-structure-before-any-single-direction-ImageGen-request
+rejected_predecessor:
+  revision: r03
+  status: rejected
+  reasons:
+    - insufficient-tabletop-support-count
+    - tabletop-plan-overran-approved-tile-footprint
+    - independently-generated-views-were-not-a-stable-single-structure

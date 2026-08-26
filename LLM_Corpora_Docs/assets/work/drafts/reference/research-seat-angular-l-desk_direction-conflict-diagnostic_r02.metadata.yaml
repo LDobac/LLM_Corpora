@@ -1,0 +1,37 @@
+schema_version: 1
+asset_id: reference/research-seat-direction-conflict-diagnostic
+category: reference
+status: review
+revision: r02
+operation: deterministic-panel-B-and-C-vertical-display-flip
+derived_from: research-seat-angular-l-desk_direction-conflict-diagnostic_r01
+imagegen_used: false
+three_d_render_used: false
+approved_grid_coordinates_changed: false
+panel_B:
+  display_correction: vertical-flip
+  grid_to_screen_y: 1-minus-grid-y
+  tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  contacts: { S1: [0.24,0.67], S2: [1.27,0.49], S3: [1.72,0.35], D: [1.49,0.66] }
+panel_C:
+  display_correction: vertical-flip
+  projection_type: orthographic-isometric
+  logical_tile_pixels: [64,32]
+  corrected_column_vector_pixels: [32,-16]
+  corrected_row_vector_pixels: [-32,-16]
+  coordinates_changed: false
+comparison:
+  long_main_arm_screen_direction: pass
+  short_return_screen_direction: pass
+  inside_concave_corner_screen_relation: pass
+  front_user_open_side_mapping: pass
+  bounds_and_two_tile_occupancy: pass
+  support_and_drawer_coordinates: pass-plan-only
+scope_boundary: >-
+  This r02 corrects only the diagnostic display and proposes the vertically
+  flipped 0-degree asset axis mapping. It does not modify the global approved
+  projection anchor or approve a new 3D structure render.
+applied_production_resolution: none-awaiting-user-approval
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_direction-conflict-diagnostic_r02.png
+  sha256: 6DBBC532C4EC1B0FBC72EBAA3E9F0E2EB4BC19C0CE691BA5368554F7BAF81420

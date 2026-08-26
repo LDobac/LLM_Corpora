@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/c0-research-seat-2x2-layout",
+  "gate": "C0-2x2-placement-revision",
+  "status": "pass-layout-spec-candidate-not-approved",
+  "checks": {
+    "approved_4B_source_is_pinned": true,
+    "target_footprint_is_2x2": true,
+    "mesh_exterior_change_is_prohibited": true,
+    "rearward_offset_covers_proxy_deficit_and_clearance": true,
+    "rearward_offset_covers_actual_mesh_sweep_and_clearance": true,
+    "direction_pair_uses_one_rigid_transform": true,
+    "scope_stays_placement_only": true
+  },
+  "measurements": {
+    "proxy_deficit": 0.285,
+    "minimum_plan_clearance": 0.01,
+    "planar_proxy_offset_with_clearance": 0.295,
+    "actual_mesh_first_clear_offset": 0.604,
+    "selected_rearward_offset": 0.614,
+    "resulting_plan_gap": 0.729,
+    "resulting_proxy_clearance": 0.329,
+    "orientation_0_chair_center": [
+      0.96,
+      0.896
+    ],
+    "orientation_90_chair_center": [
+      0.896,
+      1.04
+    ]
+  },
+  "scope_boundary": {
+    "candidate_only": true,
+    "approved_by_this_spec": [],
+    "not_approved": [
+      "C0-2x2-exact-placement",
+      "replacement-4B-rigid-pair",
+      "replacement-4C-seated-contact",
+      "P2-character-seated-contact",
+      "production-materials",
+      "final-origin-canvas",
+      "runtime-packaging"
+    ]
+  }
+}

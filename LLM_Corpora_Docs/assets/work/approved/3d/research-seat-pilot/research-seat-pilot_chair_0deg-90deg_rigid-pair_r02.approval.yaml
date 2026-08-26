@@ -1,0 +1,59 @@
+schema_version: 1
+asset_id: pilot/research-seat-chair-rigid-pair
+review_gate: 4B
+approved_revision: r02
+status: approved
+approval_date: 2026-08-15
+
+approved_scope:
+  source_0deg_center: [0.960, 0.510]
+  target_90deg_center: [0.510, 1.040]
+  rigid_transform_formula: [y, 2-x]
+  rigid_transform_matrix:
+    - [0.0, 1.0, 0.0, 0.0]
+    - [-1.0, 0.0, 0.0, 2.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]
+  desk_mesh_reuse: 11/11
+  chair_mesh_reuse: 25/25
+  occupancy:
+    source_0deg: [2, 1]
+    target_90deg: [1, 2]
+  physical_validation:
+    desk_chair_collisions: none
+    seat_enters_below_tabletop: pass
+    backrest_above_tabletop: pass
+    fixed_camera: pass
+
+superseded_for_official_3d_position:
+  legacy_2d_center: [0.540, 1.060]
+  disposition: preserved as a historical manual 2D compositing adjustment only
+
+rejected_diagnostic:
+  revision: r01
+  evaluated_center: [0.0, 2.0]
+  disposition: preserved; not an approved 90-degree result
+
+evidence:
+  source_0deg_blend:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend
+    sha256: 66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE
+  target_90deg_blend:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_90deg-greybox_r02.blend
+    sha256: D8EA7215179E7533FFE3911DB2202C41434590A23400CF93B4BE0D7F4A1AE6A1
+  validation:
+    path: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_chair_0deg-90deg_rigid-validation_r02.json
+    sha256: C964757DBDAE855468A499CEB4FA7AF9DC261880562E6E4FE68FE5403602794D
+  metadata: ../../../drafts/3d/research-seat-pilot/research-seat-pilot_chair-desk_90deg-greybox_r02.metadata.yaml
+  comparison_sheet:
+    path: ../../../review/3d/research-seat-pilot/research-seat-pilot_chair-desk_0deg-90deg-comparison_r02.png
+    sha256: F1DFBB8DEB5E0131A7DC8FB7CE9D8011134A31F80346A7E7ACA34758F6B544DF
+
+not_approved:
+  - production-character-or-mannequin-contact
+  - sit-idle-or-work-pose
+  - production-materials-and-lighting
+  - final-origin
+  - runtime-png-packaging
+
+approval_boundary: structure-direction-and-placement-anchor-only-not-a-production-material-asset

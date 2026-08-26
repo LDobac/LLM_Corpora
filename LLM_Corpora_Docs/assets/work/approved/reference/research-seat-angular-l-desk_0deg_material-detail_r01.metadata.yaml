@@ -1,0 +1,47 @@
+schema_version: 1
+asset_id: reference/research-seat-angular-l-desk-0deg-material-detail
+category: reference
+status: approved
+revision: r01
+approval_date: 2026-08-13
+approval_scope: 0-degree-material-and-functional-detail
+approved_from:
+  review_revision: r03
+  review_path: ../../review/reference/research-seat-angular-l-desk_0deg_material-detail_r03.png
+  review_sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49
+structure_reference:
+  path: ./research-seat-angular-l-desk_0deg_orthographic-structure_r01.png
+  sha256: 2C3D0DE7B7C8FEA627D87AE989494C30A846525DCBA55528439117757FB32B7A
+approved_material_detail:
+  tabletop: cool-matte-white-laminate-or-precise-molded-plastic
+  supports: black-powder-coated-steel
+  drawer: cool-matte-white-with-restrained-front-seams
+  functional_detail:
+    - restrained-mounting-plate-definition
+    - restrained-mounting-bolts
+    - subtle-column-edge-highlight
+  baked_shadow: false
+verified_invariants:
+  canvas_pixels: [1024,820]
+  camera: orthographic-isometric-2to1
+  orientation: 0
+  logical_footprint: [2,1]
+  approved_furniture_silhouette_mask_pixel_identical: true
+  background_and_grid_outside_furniture_pixel_identical: true
+  tabletop_count: 1
+  T_support_count: 3
+  independent_drawer_count: 1
+approved_source:
+  path: ./research-seat-angular-l-desk_0deg_material-detail_r01.png
+  sha256: 09B42FC2778CFFDD2DC519A94A679F6D6B468A086768920F3CC4316F34BB5B49
+scope_boundary: >-
+  Approval covers the 0-degree material and restrained functional detail only.
+  It does not approve the actual 90-degree derivation, final runtime scale or
+  origin, chair, character, shadow metadata or runtime alpha.
+not_approved:
+  - actual-90-degree-derivation-and-render
+  - final-runtime-scale-and-origin
+  - chair
+  - character
+  - shadow-metadata
+  - runtime-alpha

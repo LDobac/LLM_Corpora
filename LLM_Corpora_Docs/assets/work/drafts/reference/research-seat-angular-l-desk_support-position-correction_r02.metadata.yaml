@@ -1,0 +1,34 @@
+schema_version: 1
+asset_id: reference/research-seat-support-position-correction
+category: reference
+status: review
+revision: r02
+operation: deterministic-user-annotation-to-plan-coordinate-proposal
+imagegen_used: false
+three_d_render_used: false
+user_annotation:
+  path: ../../drafts/reference/research-seat-support-position-annotation_user-r01.png
+  sha256: 297EFDB888494FEB51D0454527FDD38439548707F610954D9D115D4832FF780C
+unchanged:
+  tabletop_polygon: [[0.10,0.45],[1.25,0.45],[1.25,0.16],[1.90,0.16],[1.90,0.88],[0.10,0.88]]
+  logical_footprint: [2,1]
+  planar_bounds: { min_x: 0.10, max_x: 1.90, min_y: 0.16, max_y: 0.88 }
+  camera_basis: { column: [32,-16], row: [-32,-16] }
+proposal:
+  contacts: { S1: [0.17,0.67], S2: [1.64,0.83], S3: [1.64,0.19], D: [1.57,0.35] }
+  drawer_footprint: [[1.47,0.225],[1.675,0.225],[1.675,0.475],[1.47,0.475]]
+  support_roles: { S1: left-outer-edge, S2: upper-right-outer-edge, S3: lower-right-outer-edge }
+  support_foot_axes: { S1: [0,1], S2: [1,0], S3: [1,0] }
+  corresponding_edge_vectors: { S1: [0,1], S2: [1,0], S3: [1,0] }
+  cross_products: { S1: 0, S2: 0, S3: 0 }
+measurements_grid_units:
+  drawer_to_S3_foot_min_gap: 0.003
+  drawer_to_S2_foot_min_gap: 0.323
+  drawer_to_S1_foot_min_gap: 1.269
+role_conflict_requiring_approval: >-
+  S2 changes from the previously documented inside-L structural-junction role
+  to the user's annotated upper-right outer-edge role. No approved structure or
+  planar coordinate file is modified by this proposal.
+output:
+  path: C:\Workspace\LLM_Corpora_Docs\assets\work\review\reference\research-seat-angular-l-desk_support-position-correction_r02.png
+  sha256: 8E43E0B9114B84932C8892F61B6F9B0537BC96DF5EEEE780F396446601A71428

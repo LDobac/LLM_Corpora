@@ -1,0 +1,85 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-90deg-position-candidates
+category: reference
+status: review-user-selected-center-C-at-current-review-scale
+revision: r10
+operation: deterministic-90-degree-pivot-contact-and-grid-position-calibration
+imagegen_used: false
+calibration_document: { path: ../../../prompts/reference/research-seat-chair-90deg-position-depth-calibration.md, sha256: E5182F88A774D55F5947FE388A7BB18E277822DDF241E95735780C2BA16B6109 }
+fixed_inputs:
+  chair: { path: ./research-seat-chair-style-reanchor_90deg_r02_attempt02_alpha.png, sha256: 965A06FCD5D6FE46E3B8962A944BBF4D7EA431383FB50CC5D0CDA83B1BA13686, user_approved_scope: [design-identity, 90-degree-direction] }
+  chair_direction_approval: { path: ../../approved/reference/research-seat-chair-style-reanchor_90deg-direction_r02.approval.yaml, sha256: 9D3A12D534990ED825A3932D21A263BBA5D4E78D173E55B33A5E84C0607924BB }
+  desk: { path: ../../approved/reference/research-seat-angular-l-desk_90deg_material-detail_r01.png, sha256: 558094960DD115D0A896D12CECBAB644F10C07DF1472D1E089DC6B3BCB09D397 }
+  footprint: [1, 2]
+  chair_subject_size_4x: [198, 240]
+  scale_status: review-not-approved-equal-subject-height-to-0-degree-review
+  facing: [1, 0]
+  shadow: none
+projection:
+  type: orthographic-isometric-2to1
+  tile_pixels_1x: [64, 32]
+  work_scale: 4
+  column_vector_4x: [128, -64]
+  row_vector_4x: [-128, -64]
+  desk_grid_origin_4x: [510, 700]
+landmarks:
+  source_bbox: [411, 224, 991, 926]
+  source_size: [580, 702]
+  base_pivot_pixel: [290, 550]
+  caster_contact_pixels: { C1: [64, 586], C2: [493, 552], C3: [199, 700], C4: [421, 683], C5_est: [215, 488] }
+  fifth_caster: partly-occluded-conservative-visible-lower-boundary-estimate
+rotated_start_diagnostic:
+  center: [0.51, 1.04]
+  source: transform-of-approved-0deg-center-y-two-minus-x
+  result: fails-actual-90deg-caster-contact-footprint-by-approximately-0.012-grid-x
+proxy_method:
+  seat_and_backrest: exact-90-degree-transform-of-approved-0deg-conservative-proxies
+  hidden_3d_geometry_available: false
+candidates:
+  A:
+    center: [0.523, 1.030]
+    delta_from_rotated_start: [+0.013, -0.010]
+    screen_shift_4x: [3, 0]
+    caster_bounds: [0.0008, 0.4998, 0.7888, 1.2958]
+    footprint_margin: 0.0008
+    backrest_proxy: { status: tangent, gap: 0.0000, overlap_area: 0.0000 }
+    obstacle_clearance: { S1: 0.5022, S2: 0.2537, S3: 0.1207, drawer: 0.0000 }
+    automatic_gate: risk-tangent
+    role: review-alternative
+    status: review-not-approved
+  B:
+    center: [0.530, 1.040]
+    delta_from_rotated_start: [+0.020, +0.000]
+    screen_shift_4x: [3, -1]
+    caster_bounds: [0.0078, 0.5098, 0.7958, 1.3058]
+    footprint_margin: 0.0078
+    backrest_proxy: { status: clear, gap: 0.0100, overlap_area: 0.0000 }
+    obstacle_clearance: { S1: 0.4922, S2: 0.2636, S3: 0.1281, drawer: 0.0098 }
+    automatic_gate: pass
+    role: recommended-smallest-dual-clearance
+    status: review-not-approved
+  C:
+    center: [0.540, 1.060]
+    delta_from_rotated_start: [+0.030, +0.020]
+    screen_shift_4x: [1, -3]
+    caster_bounds: [0.0178, 0.5298, 0.8058, 1.3258]
+    footprint_margin: 0.0178
+    backrest_proxy: { status: clear, gap: 0.0300, overlap_area: 0.0000 }
+    obstacle_clearance: { S1: 0.4722, S2: 0.2836, S3: 0.1409, drawer: 0.0298 }
+    automatic_gate: pass
+    role: review-alternative
+    status: review-not-approved
+recommendation: B-smallest-positive-strict-footprint-and-backrest-clearance
+user_selection:
+  selection_date: 2026-08-14
+  selected_candidate: C
+  center: [0.540, 1.060]
+  approved_scope: 90-degree-grid-center-at-current-review-scale-only
+  scale_status: review-not-approved
+outputs:
+  origin_contact_diagnostic: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-origin-contact-diagnostic_r10.png, sha256: F69076068B0075174539BFD3465692DB16A8B1AFC80BEF0DBFCEF572A2F65B1F }
+  planar_candidates: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-position-candidates-planar_r10.png, sha256: 2CFAD75DD83079FAC7F3D28D46FB64C366F85179632109C710395D2A328E7FF4 }
+  visual_candidates: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-position-candidates-visual_r10.png, sha256: 601BF890E181D5AA6E3B6E4016BAF52702EF7CD9E8E7B572EAFC4F25EDFC5A20 }
+  metric_table: { path: ../../review/reference/research-seat-chair-style-reanchor_90deg-position-candidates-metrics_r10.png, sha256: 4D04C2E01F4D73206B8D44DD727D3525662287C02F27E418B1020674073F8F0C }
+decision_boundary: candidate-C-selected-next-gate-90-degree-semantic-partition-and-pairwise-depth
+not_approved: [scale-198x240, 90-degree-depth, shadow, canonical-chair-replacement, character, seated-contact, work, final-origin, runtime-alpha]

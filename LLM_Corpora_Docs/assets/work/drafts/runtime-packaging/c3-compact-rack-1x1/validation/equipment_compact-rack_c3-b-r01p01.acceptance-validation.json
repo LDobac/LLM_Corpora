@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-acceptance-validation",
+  "result": "PASS",
+  "acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c3-compact-rack-1x1\\equipment_compact-rack_c3-b-r01p01.runtime-package-acceptance.json",
+    "sha256": "AC9443C4B571837147ED3FA82C07361B03D24D548A8622561BB066C0CC66DEB3"
+  },
+  "locked_files": 35,
+  "checks": {
+    "strict_contract_schema": true,
+    "identity_revision_candidate_exact": true,
+    "authority_is_runtime_package_promotion_authority": true,
+    "locked_path_set_exact": true,
+    "all_locked_hashes_match": true,
+    "acceptance_is_detached": true,
+    "acceptance_sidecar_matches": true,
+    "contract_schema_visual_approval_locked": true,
+    "all_runtime_package_files_locked": true,
+    "not_claimed_runtime_deployed": true,
+    "package_validation_passed": true
+  },
+  "schema_error": "",
+  "missing_locked_paths": [],
+  "unexpected_locked_paths": [],
+  "hash_mismatches": [],
+  "summary": {
+    "passed": 11,
+    "total": 11,
+    "status": "pass"
+  }
+}

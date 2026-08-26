@@ -1,0 +1,102 @@
+{
+  "schema_id": "urn:llm-corpora:facility-package-candidate-extension:0.1.0",
+  "document_type": "facility-orientation-metadata-candidate",
+  "status": "scoped-decision-approved-packaging-projection",
+  "module_id": "CAP1",
+  "orientation": "o090",
+  "authority_class": "p1-approved-geometry-packaging-projection",
+  "raster_alias_of": null,
+  "facility_occupancy": {
+    "kind": "boundary-edge-1x1",
+    "boundary_length_bu": 1.0,
+    "wall_height_bu": 1.62,
+    "wall_thickness_bu": 0.18,
+    "v1_axis_mapping_copied": false
+  },
+  "representations": [
+    {
+      "resolution": "1x",
+      "pixel_scale": 1,
+      "file": "facility-package_c4p2-r01_cap1_o090_1x.png",
+      "sha256": "19475A44E59056EC861E13A4A6AF728D09737A469253B9CBEADF1FDBE102BE95",
+      "pixels": [
+        128,
+        144
+      ]
+    },
+    {
+      "resolution": "2x",
+      "pixel_scale": 2,
+      "file": "facility-package_c4p2-r01_cap1_o090_2x.png",
+      "sha256": "D38D6547C25D5A85039DB831DD81B812867D824B5002D252FF959140F02C3ABB",
+      "pixels": [
+        256,
+        288
+      ]
+    }
+  ],
+  "origin_1x": [
+    64,
+    124
+  ],
+  "world_depth": {
+    "basis": "shared-world-depth",
+    "anchor_1x": [
+      64,
+      124
+    ],
+    "sort_participation": true,
+    "authority_status": "candidate-projection-unapproved"
+  },
+  "alpha_bounds_1x": {
+    "x": 45,
+    "y": 0,
+    "width": 38,
+    "height": 78
+  },
+  "visible_bounds_1x": {
+    "x": 44,
+    "y": 0,
+    "width": 39,
+    "height": 78
+  },
+  "hit_polygon_1x": [
+    [
+      45,
+      0
+    ],
+    [
+      83,
+      0
+    ],
+    [
+      83,
+      78
+    ],
+    [
+      45,
+      78
+    ]
+  ],
+  "occlusion": {
+    "mode": "single-body",
+    "order": [],
+    "front_visible_height_bu": null,
+    "renderer_implemented": false,
+    "part_texture_binding_status": "not-applicable",
+    "unresolved_roles": []
+  },
+  "shadow": {
+    "enabled": false,
+    "baked_into_body": false,
+    "authority_status": "scoped-decision-approved-architectural-disabled",
+    "parameters": null
+  },
+  "source_lock": {
+    "source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\facilities\\c4-starter-office-anchors\\c4-p1-production-readiness-gate\\facility-readiness_c4p1-r01.blend",
+    "source_sha256": "BFE373B7AE8EF0A5E5E59CAB9E9E44DBAAAE1C753FDE090CB8AA9866D638654D",
+    "geometry_modified": false,
+    "material_modified": false,
+    "rigid_rotation_only": true
+  }
+}

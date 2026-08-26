@@ -1,0 +1,501 @@
+schema_version: 1
+status: planned
+approval_date: 2026-08-15
+purpose: >-
+  Validate representative furniture, small equipment, server-rack, and facility-module
+  production gates before any stable production asset/content IDs or runtime assets are created.
+
+authoritative_documents:
+  - ../../README.md
+  - ../../에셋_제작_규칙.md
+  - ../../에셋_기술_규격.md
+  - ../../에셋_검수_체크리스트.md
+  - ../../catalog/assets.yaml
+  - ../../runtime/README.md
+  - ../../../content/콘텐츠_제작_체크포인트_로그.md
+
+attempt_policy:
+  maximum_generations: 2
+  maximum_targeted_corrections: 1
+  variables_per_attempt: 1
+  preserve_failed_attempts: true
+  repeated_failure_disposition: no-go-and-user-review
+
+shared_dependencies:
+  - id: research-seat-4c-seated-contact-r01t01
+    status: approved
+    approval_date: 2026-08-15
+    automated_checks:
+      passed: 16
+      total: 16
+      status: pass
+    required_for:
+      - C0
+      - production-go
+    evidence_paths:
+      - ../approved/3d/research-seat-pilot/research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml
+      - ../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_contact-validation_r01t01.json
+      - ../../catalog/assets.yaml
+    boundary: Approved seated-contact reference anchor only; production material/light, final origin/canvas, and runtime packaging remain unapproved.
+
+  - id: c0-production-material-light
+    status: visual-approved-production-authority-pending
+    candidate_revision: c0-r02t01
+    user_visual_gate: approved
+    scoped_visual_approval_record: in-progress
+    production_authority: pending-approval
+    required_for:
+      - C0
+      - production-go
+    depends_on:
+      - common-material-light-anchor
+    evidence_paths:
+      - ../../catalog/assets.yaml
+    boundary: The approved 4C seated-contact reference does not approve production material or light.
+
+  - id: c0-final-origin-canvas
+    status: placement-approved-package-acceptance-pending
+    candidate_revision: c0-r02t01
+    origin_axis_correction: complete
+    automated_technical_validation:
+      status: pass
+      passed: 49
+      total: 49
+    placement_approval: approved
+    package_acceptance: pending-approval
+    required_for:
+      - C0
+      - production-go
+    evidence_paths:
+      - ../../에셋_기술_규격.md
+      - ../../catalog/assets.yaml
+    boundary: c0-r02t01 placement is approved after the origin-axis correction and 49-of-49 validation; package acceptance remains separate and pending.
+
+  - id: c0-runtime-packaging
+    status: package-contract-audit-in-progress
+    candidate_revision: c0-r02t01
+    package_contract_audit: in-progress
+    package_acceptance: pending-approval
+    phaser_registration: pending-approval
+    required_for:
+      - C0
+      - production-go
+    depends_on:
+      - global-phaser-projection
+      - phaser-runtime-packaging-contract
+    evidence_paths:
+      - ../../runtime/README.md
+      - ../../에셋_기술_규격.md
+    boundary: Candidate completion and visual approval do not approve package acceptance, production authority, or Phaser registration.
+
+  - id: common-material-light-anchor
+    status: scoped-R2-approved-final-production-authority-pending
+    R2:
+      status: formal-approved
+      owner_visual_gate: approved
+      approval_scope: C0-production-validation-input
+    production_authority:
+      anchor_material: pending-approval
+      individual_asset_assignment: pending-approval
+    dependency_satisfaction:
+      C0_validation_input: satisfied
+      C0_production_gate: pending-package-acceptance-production-authority-and-phaser-registration
+      C1_through_C4: pending-C0-approval
+    execution_sequence:
+      C0: c0-r02t01-complete-visual-approved-package-contract-audit-in-progress
+      C1_through_C4: not-started-until-C0-approved
+    required_for:
+      - C0
+      - C1
+      - C2
+      - C3
+      - C4
+      - production-go
+    evidence_paths:
+      - ../../catalog/assets.yaml
+      - ../../README.md
+    boundary: R2 is approved only as C0 production-validation input; it does not approve final anchor/material production authority or individual asset assignments, and C1 through C4 must not start before C0 approval.
+
+  - id: global-phaser-projection
+    status: validated-external-pending-main-integration
+    specification:
+      status: approved
+      tile_pixels:
+        width: 64
+        height: 32
+    separate_runtime_task:
+      implementation: complete
+      tests: pass
+      build: pass
+      browser_validation: pass
+      temporary_worktree_path_recorded: false
+    main_checkout_integration: pending
+    runtime_packaging_contract: pending
+    required_for:
+      - C0
+      - C1
+      - C2
+      - C3
+      - C4
+      - production-go
+    evidence_paths:
+      - ../../catalog/assets.yaml
+      - ../../에셋_기술_규격.md
+      - ../../runtime/README.md
+    boundary: The approved 64x32 specification and separate runtime validation do not replace main-checkout integration or runtime-packaging approval.
+
+  - id: phaser-runtime-packaging-contract
+    status: pending-approval
+    required_for:
+      - C0
+      - C1
+      - C2
+      - C3
+      - C4
+      - production-go
+    evidence_paths:
+      - ../../runtime/README.md
+      - ../../에셋_기술_규격.md
+    depends_on:
+      - global-phaser-projection
+    boundary: Runtime status requires actual transparent-PNG packaging and Phaser placement validation.
+
+  - id: starter-office-facility-connection-definition
+    status: approved-for-calibration
+    approval_date: 2026-08-15
+    required_for:
+      - C4
+      - production-go
+    evidence_paths:
+      - ../../에셋_기술_규격.md
+      - ../../에셋_검수_체크리스트.md
+      - ../../../systems/서버와_시설.md
+    approved_definition:
+      coupon_module_composition:
+        - one-1x1-floor-module
+        - one-single-tile-straight-wall-boundary-module
+        - one-inner-corner-module-joining-compatible-straight-wall-boundaries
+      required_neighbor_combinations:
+        - four-floor-modules-in-2x2-repeat
+        - same-axis-straight-wall-repeat
+        - straight-wall-to-inner-corner
+      excluded_from_calibration:
+        - outer-corner
+        - door
+        - window
+    boundary: >-
+      Approves the calibration coupon composition and neighbor coverage only; direction mapping and
+      seam coordinates remain geometry outputs, not pre-approved values.
+
+batches:
+  - calibration_id: preproduction/C0-existing-research-seat
+    role: Existing research-seat reused as the work-seat representative and cross-family baseline.
+    existing_content_id: furniture/research-seat
+    stable_production_asset_id: null
+    stable_production_content_id: furniture/research-seat
+    footprint:
+      unit: tile
+      orientation_0: [2, 2]
+      orientation_90: [2, 2]
+      status: user-approved-exact-placement
+    source_or_candidate:
+      kind: existing-pilot-output
+      reference_paths:
+        - ../../catalog/assets.yaml
+        - ../approved/3d/research-seat-pilot/research-seat-pilot_mannequin-seated-contact_r01t01.approval.yaml
+        - ../drafts/3d/research-seat-pilot/research-seat-pilot_mannequin_0deg-90deg_contact-validation_r01t01.json
+        - ../drafts/3d/c0-research-seat-2x2/c0-research-seat_2x2-placement_r01.metadata.yaml
+    ownership:
+      owner: 3D-miniature-asset-pipeline-pilot
+      mode: derived-placement-revision-only
+      editable_by_this_batch: true
+      edit_boundary: logical-footprint-and-chair-relative-translation-only-no-mesh-or-material-edit
+    geometry_gate:
+      status: approved-2x2-exact-placement-P2-contact-open
+      checks:
+        - exact-0.614-BU-chair-rearward-offset-and-0deg-90deg-centers-approved
+        - c0-r02t01-origin-axis-corrected-and-49-of-49-validation-pass
+        - rerun-formal-character-contact-chair-fit-and-hand-reach-after-placement-approval
+        - retain-canvas-and-transparent-padding-for-package-acceptance-audit
+    style_gate:
+      status: visual-approved-production-authority-pending
+      checks:
+        - c0-r02t01-user-visual-approved
+        - complete-scoped-visual-approval-record
+        - approve-final-anchor-material-production-authority-and-individual-assignment
+    runtime_gate:
+      status: package-contract-audit-in-progress
+      checks:
+        - audit-transparent-rgba-png-and-metadata-package-contract
+        - approve-package-acceptance
+        - validate-canvas-origin-depth-and-runtime-readability
+        - approve-phaser-registration
+    required_outputs:
+      - approved-C0-2x2-placement-revision
+      - approved-formal-character-seated-contact-on-C0-2x2
+      - production-material-light-approval
+      - final-origin-canvas-validation
+      - common-material-light-review-sheet
+      - runtime-packaging-validation
+    blockers:
+      - c0-formal-character-chair-fit-and-left-hand-reach
+      - c0-production-material-light
+      - c0-final-origin-canvas
+      - c0-runtime-packaging
+      - common-material-light-anchor
+      - global-phaser-projection
+      - phaser-runtime-packaging-contract
+    approval_boundary: >-
+      No new work-seat mesh is created. The approved 4B meshes remain read-only while C0 occupancy
+      changes to 2x2 and the 0.614 BU chair relative translation is approved in a separate revision.
+      Historical 4B/4C approval files remain unchanged and do not approve formal-character contact,
+      production material/light, final origin/canvas, or runtime packaging.
+
+  - calibration_id: preproduction/C1-sofa-2x2
+    role: Representative of large soft-form furniture and the non-seat-contact edge of the furniture language.
+    existing_content_id: null
+    stable_production_asset_id: null
+    stable_production_content_id: null
+    footprint:
+      unit: tile
+      orientation_0: [2, 2]
+      orientation_90: [2, 2]
+      status: confirmed-calibration-input
+    source_or_candidate:
+      kind: calibration-candidate
+      description: Sofa-shaped 2x2 geometry coupon; no stable production identity assigned.
+      evidence_paths:
+        - ../../../content/콘텐츠_제작_체크포인트_로그.md
+        - ../../에셋_기술_규격.md
+    ownership:
+      owner: preproduction-calibration
+      mode: new-calibration-only
+      editable_by_this_batch: true
+    geometry_gate:
+      status: planned
+      checks:
+        - substantial-2x2-planar-use
+        - premium-rounded-miniature-silhouette
+        - same-mesh-rigid-0-and-90-orientations
+        - all-base-contacts-grounded
+        - no-character-seated-contact-required
+    style_gate:
+      status: blocked
+      checks:
+        - apply-approved-common-material-light-revision
+        - approve-large-soft-form-material-treatment
+        - compare-with-existing-research-seat-baseline
+    runtime_gate:
+      status: blocked
+      checks:
+        - transparent-rgba-and-no-baked-floor-shadow
+        - validate-canvas-origin-opaque-bounds-and-1x-readability
+        - validate-phaser-placement
+    required_outputs:
+      - deterministic-greybox-source-and-reproduction-description
+      - orientation-manifests-and-validation-report
+      - footprint-and-ground-contact-review
+      - geometry-and-style-review-sheet
+      - runtime-packaging-validation
+    blockers:
+      - common-material-light-anchor
+      - global-phaser-projection
+      - phaser-runtime-packaging-contract
+    approval_boundary: >-
+      Calibrates form, direction, ground contact, style application, and packaging only. It does not
+      approve a stable production asset/content ID, cost, detailed design, or character sitting behavior.
+
+  - calibration_id: preproduction/C2-freestanding-coffee-machine-1x1
+    role: Representative of small readable functional equipment.
+    existing_content_id: null
+    stable_production_asset_id: null
+    stable_production_content_id: null
+    footprint:
+      unit: tile
+      orientation_0: [1, 1]
+      orientation_90: [1, 1]
+      status: confirmed-calibration-input
+    source_or_candidate:
+      kind: calibration-candidate
+      description: Freestanding coffee-machine-shaped 1x1 coupon; not a tabletop prop and no stable identity assigned.
+      evidence_paths:
+        - ../../../content/콘텐츠_제작_체크포인트_로그.md
+        - ../../에셋_기술_규격.md
+    ownership:
+      owner: preproduction-calibration
+      mode: new-calibration-only
+      editable_by_this_batch: true
+    geometry_gate:
+      status: planned
+      checks:
+        - exact-1x1-planar-containment
+        - function-readable-silhouette-at-1x
+        - same-mesh-rigid-0-and-90-orientations
+        - stable-floor-contact
+    style_gate:
+      status: blocked
+      checks:
+        - apply-approved-common-material-light-revision
+        - preserve-approved-small-functional-detail
+        - compare-with-furniture-and-rack-representatives
+    runtime_gate:
+      status: blocked
+      checks:
+        - transparent-rgba-and-no-baked-floor-shadow
+        - validate-canvas-origin-opaque-bounds-and-1x-readability
+        - validate-phaser-placement
+    required_outputs:
+      - deterministic-greybox-source-and-reproduction-description
+      - orientation-manifests-and-validation-report
+      - footprint-ground-contact-and-function-readability-review
+      - geometry-and-style-review-sheet
+      - runtime-packaging-validation
+    blockers:
+      - common-material-light-anchor
+      - global-phaser-projection
+      - phaser-runtime-packaging-contract
+    approval_boundary: >-
+      Calibrates a freestanding small-equipment form without approving a stable production asset/content
+      ID, cost, exact control layout, accessory props, readable text, or detailed design.
+
+  - calibration_id: preproduction/C3-compact-rack-1x1
+    role: Representative of tall server equipment and panel-detail density.
+    existing_content_id: null
+    stable_production_asset_id: null
+    stable_production_content_id: null
+    footprint:
+      unit: tile
+      orientation_0: [1, 1]
+      orientation_90: [1, 1]
+      status: confirmed-calibration-input
+    source_or_candidate:
+      kind: calibration-candidate
+      description: Compact-rack-shaped 1x1 geometry coupon; no stable production identity assigned.
+      evidence_paths:
+        - ../../../content/콘텐츠_제작_체크포인트_로그.md
+        - ../../에셋_기술_규격.md
+    ownership:
+      owner: preproduction-calibration
+      mode: new-calibration-only
+      editable_by_this_batch: true
+    geometry_gate:
+      status: planned
+      checks:
+        - exact-1x1-planar-containment
+        - character-and-door-relative-height
+        - explicit-front-axis-and-panel-rhythm
+        - same-mesh-rigid-0-and-90-orientations
+        - stable-floor-contact
+        - do-not-infer-visible-slot-count-from-6U
+    style_gate:
+      status: blocked
+      checks:
+        - apply-approved-common-material-light-revision
+        - preserve-server-rack-readability-at-1x
+        - compare-detail-density-with-small-equipment
+    runtime_gate:
+      status: blocked
+      checks:
+        - transparent-rgba-and-no-baked-floor-shadow
+        - validate-canvas-origin-opaque-bounds-and-1x-readability
+        - validate-phaser-placement
+    required_outputs:
+      - deterministic-greybox-source-and-reproduction-description
+      - orientation-manifests-and-validation-report
+      - footprint-front-axis-scale-and-ground-contact-review
+      - geometry-and-style-review-sheet
+      - runtime-packaging-validation
+    blockers:
+      - common-material-light-anchor
+      - global-phaser-projection
+      - phaser-runtime-packaging-contract
+    approval_boundary: >-
+      Calibrates tall-equipment form, direction, scale, contact, style, and packaging without approving
+      a stable production asset/content ID, cost, visible U-slot mapping, installed-server variants, or detailed design.
+
+  - calibration_id: preproduction/C4-starter-office-connection-coupon
+    role: Representative of repeatable facility-module connection behavior.
+    existing_content_id: null
+    stable_production_asset_id: null
+    stable_production_content_id: null
+    footprint:
+      unit: tile-or-boundary
+      module_composition:
+        floor:
+          tile_footprint: [1, 1]
+          count_in_coupon: 1
+        straight_wall:
+          boundary_length_tiles: 1
+          count_in_coupon: 1
+        inner_corner:
+          joins: two-compatible-single-tile-straight-wall-boundaries
+          count_in_coupon: 1
+      orientation_variants: same-source-rigid-variants-required-by-approved-neighbor-combinations
+      status: confirmed-calibration-input
+    source_or_candidate:
+      kind: calibration-candidate
+      description: >-
+        Starter-office calibration coupon containing one 1x1 floor, one single-tile straight-wall
+        boundary, and one compatible inner corner; no stable production identity assigned.
+      evidence_paths:
+        - ../../에셋_기술_규격.md
+        - ../../에셋_검수_체크리스트.md
+        - ../../../systems/서버와_시설.md
+    ownership:
+      owner: preproduction-calibration
+      mode: new-calibration-only
+      editable_by_this_batch: true
+    geometry_gate:
+      status: planned
+      checks:
+        - validate-four-floor-modules-in-2x2-repeat
+        - validate-same-axis-straight-wall-repeat
+        - validate-straight-wall-to-inner-corner
+        - validate-projection-connection-points
+        - validate-repeat-seams-and-module-thickness
+    style_gate:
+      status: blocked
+      checks:
+        - apply-approved-common-material-light-revision
+        - compare-facility-scale-with-character-door-and-equipment
+    runtime_gate:
+      status: blocked
+      checks:
+        - approve-facility-module-packaging-contract
+        - validate-transparent-rgba-canvas-origin-and-seam-pixels
+        - validate-phaser-repetition-and-adjacency
+    required_outputs:
+      - approved-coupon-definition
+      - deterministic-greybox-source-and-reproduction-description
+      - connection-coordinate-and-neighbor-matrix
+      - seam-diff-and-repeatability-validation
+      - geometry-and-style-review-sheet
+      - runtime-packaging-validation
+    blockers:
+      - common-material-light-anchor
+      - global-phaser-projection
+      - phaser-runtime-packaging-contract
+    approval_boundary: >-
+      Approves calibration of one 1x1 floor, one single-tile straight-wall boundary, and one inner
+      corner across the three approved neighbor tests. It does not approve outer corners, doors,
+      windows, facility production module IDs, content IDs, costs, full layouts, detailed architecture,
+      direction mapping, seam coordinates, or runtime assets.
+
+production_go_no_go:
+  status: no-go
+  required_conditions:
+    - C0-2x2-exact-placement-approved
+    - C0-2x2-formal-character-seated-contact-approved
+    - C0-production-material-light-approved
+    - C0-final-origin-canvas-approved
+    - C0-runtime-packaging-approved
+    - C1-through-C4-geometry-style-and-runtime-gates-pass
+    - one-approved-common-material-light-revision-used-by-all-batches
+    - approved-64x32-global-projection-implementation-integrated-into-main-checkout
+    - phaser-runtime-packaging-contract-approved-and-pilot-validated
+    - C4-coupon-definition-and-required-neighbor-combinations-approved
+    - all-required-automatic-checks-pass
+    - all-user-visual-approvals-recorded-with-boundaries
+    - zero-unapproved-manual-screen-offsets-or-direction-specific-remodels
+    - stable-production-asset-and-content-IDs-approved-before-mass-production
+  failure_scope: A passing category does not approve or unblock a failing category automatically.

@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "record_type": "c2-coffee-machine-deterministic-provenance",
+  "stable_asset_id": "furniture/coffee-machine",
+  "package_revision": "c2-b-r01p01",
+  "inputs": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_candidates.blend",
+      "sha256": "441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.scene-manifest.json",
+      "sha256": "620B3BC21233513AC3F04802DBD9E56002CA75FE94A3F79C9AC09D273F76D05B"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.validation.json",
+      "sha256": "D6A062B54CF6E050586AD3C34283EC8E3EBF5B379392E9CFA28741476B15FA00"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.determinism-audit.json",
+      "sha256": "D6A0D2C9CAFE7E181CDBE2826F8E9DF6F47D89E6C123316B879AC760511C27F2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.downsample-blender-audit.json",
+      "sha256": "1B6D3DAE7D8B8ECE1D27BC77A2D685E260DB269EC05CF809CCA5F2E15480D7D9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B.scoped-visual-approval.yaml",
+      "sha256": "E1622C50B2F671A1F0B08255CD60E430E15EAA5151E172CE536CCE5789DE80DD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_visual-gate.png",
+      "sha256": "989DB312199C2471DEA2536240626F4717783C0E6A1857A0BDF7F34B319F4B79"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_r2-o000-o090-actual-1x-comparison.png",
+      "sha256": "93DF4DB4C1F929B0E63BAE76C0E55429A200BA53426E433223185547D7E2308F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_origin-depth-footprint-shadow-overlay.png",
+      "sha256": "C60253D924C41BE9AB23F1D49FC4E2D3C6BED3CC0ABA7B670B24D60706B264C4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93"
+    },
+    {
+      "path": "C:\\Users\\yikol\\.codex\\worktrees\\d015\\LLM_Corpora\\src\\game\\content\\InitialGameContent.ts",
+      "sha256": "E6D0C73D8BA798683AAAC951ED9B043B1695315D12DD22ACDAEEDE0E7EF1897D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\catalog\\assets.yaml",
+      "sha256": "C42559EE3162441A45E1AAACE47C7649D4032BAA7A8D3E5C46974A13C9B250E1"
+    }
+  ],
+  "approved_pixel_sources": [
+    {
+      "orientation": "o000",
+      "role": "approved-master-4x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_master-4x.png",
+      "sha256": "65D7A53132B8472AFEB1F10950073FC6B9C6FA99DBEC3EC4AB47F6D5AD012EA3"
+    },
+    {
+      "orientation": "o000",
+      "role": "approved-actual-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_1x.png",
+      "sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2"
+    },
+    {
+      "orientation": "o090",
+      "role": "approved-master-4x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_master-4x.png",
+      "sha256": "6320A92A0C25F4E4CF478F46688C501BF8C921464B3EA0AD157947D9C5C26046"
+    },
+    {
+      "orientation": "o090",
+      "role": "approved-actual-1x",
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_1x.png",
+      "sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F"
+    }
+  ],
+  "reproduction_sources": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\c2_runtime_package_spec.py",
+      "sha256": "DF48DE4D2AD4ECF1CEAA6C8EDDC490E47A985295BE9472DA9A82C7A03067CF31"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\test_c2_runtime_package_spec.py",
+      "sha256": "9723CF4FE7A06B263428CB9687D54F2DC11E71C33475D88EB032135F55ABB9B3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\package_c2_runtime.py",
+      "sha256": "4C02369412B602434A831F03C15057D4AFE92EBD7D7534C43C7D25B00EC094FC"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\validate_c2_runtime.py",
+      "sha256": "2C3109FE5910706D80926F16592E98E9677A37B80973DBA9F3A3296808D71AB0"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\make_c2_acceptance.py",
+      "sha256": "A60778AA53EA3EA2E0BB81BD018E0B7FA4630F97EE0A5E13012CE678B46BC2F4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\validate_c2_acceptance.py",
+      "sha256": "36ED526672D6679DDAE38ED529244B8E97CB75CF16616EF8C719F0E90AF4AB02"
+    }
+  ],
+  "package_files_before_provenance": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\authoring-index.json",
+      "sha256": "546AE1044E7A9678BFA4CAD25B8A69421445F4BD7543A6860C2B9B88AA3D1B3D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o000_c2-b-r01p01.metadata.json",
+      "sha256": "A32833EC0E84C429A4C8F04352F9794422554EB84BB18528A92F40EF725DC0B5"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o000_c2-b-r01p01_1x.png",
+      "sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o000_c2-b-r01p01_2x.png",
+      "sha256": "380C53DC5DE31CD7DD65ADD812590E440242494A59822DCA9C115C685C0E54CD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o000_c2-b-r01p01_master-4x.png",
+      "sha256": "65D7A53132B8472AFEB1F10950073FC6B9C6FA99DBEC3EC4AB47F6D5AD012EA3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o090_c2-b-r01p01.metadata.json",
+      "sha256": "A883536238C733440452A407FC5A31245E8B13464C17812F42A1C4F42686EE59"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o090_c2-b-r01p01_1x.png",
+      "sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o090_c2-b-r01p01_2x.png",
+      "sha256": "4E44A9F2D842A3BC1189C9C74515E8A5BF3D8D70354859D842F3ED8CC84E3F76"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\furniture_coffee-machine_o090_c2-b-r01p01_master-4x.png",
+      "sha256": "6320A92A0C25F4E4CF478F46688C501BF8C921464B3EA0AD157947D9C5C26046"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\c2-standalone-coffee-machine-1x1\\c2-b-r01p01\\manifest.json",
+      "sha256": "F2F663819ED1632DFAA09D586BBB16C63E117FBF8FDB6AD4341BB1C20653ADDA"
+    }
+  ],
+  "downsample_2x": "integer-premultiplied-alpha-2x2-box-round-half-up-zero-rgb-at-zero-alpha",
+  "approved_1x_policy": "byte-copy-approved-C2-B-actual-1x; prior canonical-Blender-4x-replay-remains-authority",
+  "runtime_deployed": false
+}

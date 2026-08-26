@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llm-corpora:facility-production-package:1.0.0",
+  "title": "Starter office facility production package",
+  "oneOf": [
+    { "$ref": "#/$defs/index" },
+    { "$ref": "#/$defs/manifest" },
+    { "$ref": "#/$defs/metadata" },
+    { "$ref": "#/$defs/acceptance" }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" },
+    "stableAssetId": { "type": "string", "pattern": "^facility/starter-office/(floor-b|wall-w1|inner-corner-k2|door-d1|window-n1|external-corner-e1|end-cap-cap1)$" },
+    "orientation": { "enum": ["o000", "o090", "o180", "o270"] },
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "bounds": {
+      "type": "object", "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 }, "y": { "type": "integer", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "representation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resolution", "pixel_scale", "texture_key", "public_url", "file_name", "sha256", "pixels", "alias_of_key"],
+      "properties": {
+        "resolution": { "enum": ["1x", "2x"] },
+        "pixel_scale": { "enum": [1, 2] },
+        "texture_key": { "type": "string", "pattern": "^llm\\.asset::facility/starter-office/[a-z0-9-]+::c4p2-r01p01::o(000|090|180|270)::(1x|2x)$" },
+        "public_url": { "type": "string", "pattern": "^/assets/runtime/facility/starter-office/[a-z0-9-]+/c4p2-r01p01/[a-z0-9._-]+\\.png$" },
+        "file_name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+\\.png$" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "pixels": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+        "alias_of_key": { "type": ["string", "null"] }
+      }
+    },
+    "orientationManifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["orientation", "raster_alias_of", "representations"],
+      "properties": {
+        "orientation": { "$ref": "#/$defs/orientation" },
+        "raster_alias_of": { "type": ["string", "null"] },
+        "representations": { "type": "array", "items": { "$ref": "#/$defs/representation" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "manifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "stable_asset_id", "package_revision", "content_id", "runtime_registered", "catalog_registered", "door_gameplay_state", "orientations"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-production-package:1.0.0" },
+        "document_type": { "const": "facility-runtime-manifest" },
+        "status": { "const": "accepted-package-bytes-runtime-registration-pending" },
+        "stable_asset_id": { "$ref": "#/$defs/stableAssetId" },
+        "package_revision": { "const": "c4p2-r01p01" },
+        "content_id": { "type": "null" },
+        "runtime_registered": { "const": false },
+        "catalog_registered": { "const": false },
+        "door_gameplay_state": { "enum": ["not-applicable", "fixed-visual-no-open-close-interaction-or-gameplay-state"] },
+        "orientations": { "type": "array", "items": { "$ref": "#/$defs/orientationManifest" }, "minItems": 4, "maxItems": 4 }
+      }
+    },
+    "orientationMetadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["orientation", "raster_alias_of", "origin_1x", "world_depth", "opaque_bounds_1x", "visible_bounds_1x", "hit_polygon_1x", "presentation", "shadow", "source_metadata_sha256"],
+      "properties": {
+        "orientation": { "$ref": "#/$defs/orientation" },
+        "raster_alias_of": { "type": ["string", "null"] },
+        "origin_1x": { "$ref": "#/$defs/point" },
+        "world_depth": {
+          "type": "object", "additionalProperties": false,
+          "required": ["basis", "anchor_1x", "sort_participation"],
+          "properties": {
+            "basis": { "const": "shared-world-depth" }, "anchor_1x": { "$ref": "#/$defs/point" }, "sort_participation": { "type": "boolean" }
+          }
+        },
+        "opaque_bounds_1x": { "$ref": "#/$defs/bounds" },
+        "visible_bounds_1x": { "$ref": "#/$defs/bounds" },
+        "hit_polygon_1x": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 3 },
+        "presentation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["height_mode", "front_cutaway_eligible", "front_visible_height_bu", "segment_order", "segmented_renderer_implemented"],
+          "properties": {
+            "height_mode": { "enum": ["floor-surface", "full-height", "structural-front-cutaway-policy"] },
+            "front_cutaway_eligible": { "type": "boolean" },
+            "front_visible_height_bu": { "type": ["number", "null"] },
+            "segment_order": { "const": ["far-wall", "interior-object", "front-cutaway-wall"] },
+            "segmented_renderer_implemented": { "const": false }
+          }
+        },
+        "shadow": {
+          "type": "object", "additionalProperties": false,
+          "required": ["enabled", "baked_into_body", "movable_object_s2_scope"],
+          "properties": {
+            "enabled": { "const": false }, "baked_into_body": { "const": false }, "movable_object_s2_scope": { "const": "separate" }
+          }
+        },
+        "source_metadata_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "stable_asset_id", "package_revision", "content_id", "module_kind", "occupancy", "material_authority", "material_roles", "orientation_contract", "orientations", "excluded_scope"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-production-package:1.0.0" },
+        "document_type": { "const": "facility-runtime-metadata" },
+        "status": { "const": "accepted-package-metadata-runtime-registration-pending" },
+        "stable_asset_id": { "$ref": "#/$defs/stableAssetId" },
+        "package_revision": { "const": "c4p2-r01p01" },
+        "content_id": { "type": "null" },
+        "module_kind": { "enum": ["floor", "straight-wall", "inner-corner", "fixed-visual-door", "fixed-window", "external-corner", "wall-end-cap"] },
+        "occupancy": {
+          "type": "object", "additionalProperties": false,
+          "required": ["footprint", "boundary_length_bu", "wall_height_bu", "wall_thickness_bu", "v1_c0_axis_mapping_copied"],
+          "properties": {
+            "footprint": { "const": [1, 1] }, "boundary_length_bu": { "type": ["number", "null"] },
+            "wall_height_bu": { "type": ["number", "null"] }, "wall_thickness_bu": { "type": ["number", "null"] },
+            "v1_c0_axis_mapping_copied": { "const": false }
+          }
+        },
+        "material_authority": {
+          "type": "object", "additionalProperties": false,
+          "required": ["asset_id", "authority_sha256", "canonical_data_sha256", "allowlist_consumer"],
+          "properties": {
+            "asset_id": { "const": "reference/common-lookdev-anchor" },
+            "authority_sha256": { "$ref": "#/$defs/sha256" }, "canonical_data_sha256": { "$ref": "#/$defs/sha256" },
+            "allowlist_consumer": { "const": "C4-P1-F1-D1-N1-E1-CAP1-r01" }
+          }
+        },
+        "material_roles": { "type": "object", "additionalProperties": { "type": "string" }, "minProperties": 1 },
+        "orientation_contract": { "const": "o000-o090-o180-o270-rigid-rotation-or-explicit-raster-alias-no-mirror" },
+        "orientations": {
+          "type": "object", "additionalProperties": false,
+          "required": ["o000", "o090", "o180", "o270"],
+          "properties": {
+            "o000": { "$ref": "#/$defs/orientationMetadata" }, "o090": { "$ref": "#/$defs/orientationMetadata" },
+            "o180": { "$ref": "#/$defs/orientationMetadata" }, "o270": { "$ref": "#/$defs/orientationMetadata" }
+          }
+        },
+        "excluded_scope": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "moduleIndexEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stable_asset_id", "manifest_url", "metadata_url", "manifest_sha256", "metadata_sha256"],
+      "properties": {
+        "stable_asset_id": { "$ref": "#/$defs/stableAssetId" },
+        "manifest_url": { "type": "string", "pattern": "^/assets/runtime/facility/starter-office/[a-z0-9-]+/c4p2-r01p01/[a-z0-9._-]+\\.manifest\\.json$" },
+        "metadata_url": { "type": "string", "pattern": "^/assets/runtime/facility/starter-office/[a-z0-9-]+/c4p2-r01p01/[a-z0-9._-]+\\.metadata\\.json$" },
+        "manifest_sha256": { "$ref": "#/$defs/sha256" }, "metadata_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "index": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "package_revision", "public_root", "render_order", "stable_instance_id_policy", "gameplay_content_ids_created", "modules", "cutaway_policy"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-production-package:1.0.0" },
+        "document_type": { "const": "facility-public-package-index" },
+        "status": { "const": "accepted-package-index-runtime-registration-pending" },
+        "package_revision": { "const": "c4p2-r01p01" },
+        "public_root": { "const": "/assets/runtime/facility/starter-office" },
+        "render_order": { "const": ["far-wall", "interior-object", "front-cutaway-wall"] },
+        "stable_instance_id_policy": { "const": "topology-derived-persisted-within-layout-namespace" },
+        "gameplay_content_ids_created": { "const": false },
+        "modules": { "type": "array", "items": { "$ref": "#/$defs/moduleIndexEntry" }, "minItems": 7, "maxItems": 7 },
+        "cutaway_policy": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ordinary_front_wall_height_bu", "full_height_modules", "evidence_asset_publication"],
+          "properties": {
+            "ordinary_front_wall_height_bu": { "const": 0.46 },
+            "full_height_modules": { "const": ["door-d1", "window-n1", "inner-corner-k2", "external-corner-e1", "end-cap-cap1"] },
+            "evidence_asset_publication": { "const": false }
+          }
+        }
+      }
+    },
+    "lockedFile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["public_url", "sha256", "bytes"],
+      "properties": {
+        "public_url": { "type": "string", "pattern": "^/assets/runtime/" }, "sha256": { "$ref": "#/$defs/sha256" }, "bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "acceptance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "document_type", "status", "acceptance_scope", "supersedes", "material_authority", "package_index", "locked_files", "runtime_registered", "catalog_registered", "renderer_implemented", "gameplay_content_ids_created", "remaining_unapproved"],
+      "properties": {
+        "schema_id": { "const": "urn:llm-corpora:facility-production-package:1.0.0" },
+        "document_type": { "const": "detached-facility-package-acceptance" },
+        "status": { "const": "accepted-package-artifacts-runtime-registration-pending" },
+        "acceptance_scope": { "const": "public-relative-package-bytes-metadata-and-contract" },
+        "supersedes": { "type": "array", "items": { "$ref": "#/$defs/sha256" }, "minItems": 2, "maxItems": 2 },
+        "material_authority": { "$ref": "#/$defs/sha256" },
+        "package_index": { "$ref": "#/$defs/sha256" },
+        "locked_files": { "type": "array", "items": { "$ref": "#/$defs/lockedFile" }, "minItems": 60 },
+        "runtime_registered": { "const": false }, "catalog_registered": { "const": false }, "renderer_implemented": { "const": false },
+        "gameplay_content_ids_created": { "const": false },
+        "remaining_unapproved": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,634 @@
+{
+  "revision": "c4p2-r01p01",
+  "status": "PASS",
+  "checks_total": 125,
+  "checks_passed": 125,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "strict-positive:c4p2-r01p01.index.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-door-d1_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-door-d1_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-end-cap-cap1_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-end-cap-cap1_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-external-corner-e1_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-external-corner-e1_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-floor-b_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-floor-b_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-inner-corner-k2_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-inner-corner-k2_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-wall-w1_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-wall-w1_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-window-n1_c4p2-r01p01.manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-starter-office-window-n1_c4p2-r01p01.metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:facility-package_c4p2-r01p01.detached-superseding-acceptance.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:valid-acceptance.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:valid-index.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:valid-manifest.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-positive:valid-metadata.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:bad-resolution-pair.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:bad-stable-asset-id.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:bad-texture-key.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:baked-shadow.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:enabled-fixed-shadow.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:invented-content-id.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:production-index-wrong-order.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:renderer-implemented.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:runtime-registered.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strict-negative-rejected:unknown-index-property.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "module-count-7",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-json-count-15",
+      "passed": true,
+      "detail": "15"
+    },
+    {
+      "name": "public-png-count-46",
+      "passed": true,
+      "detail": "46"
+    },
+    {
+      "name": "no-public-f1-evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-seven-independent-modules",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "render-order-far-interior-front",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no-gameplay-content-ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "t-cross-excluded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/floor-b",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/floor-b",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/floor-b::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/wall-w1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/wall-w1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/wall-w1::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/inner-corner-k2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/inner-corner-k2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/inner-corner-k2::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/door-d1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/door-d1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "door-fixed-visual-only",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/door-d1::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/window-n1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/window-n1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/window-n1::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/external-corner-e1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/external-corner-e1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/external-corner-e1::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-manifest-hash:facility/starter-office/end-cap-cap1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "index-metadata-hash:facility/starter-office/end-cap-cap1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o000::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o000::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o090::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o090::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o180::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o180::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o270::1x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-file:llm.asset::facility/starter-office/end-cap-cap1::c4p2-r01p01::o270::2x",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "explicit-alias-contract",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public-pixels-byte-identical-to-approved-package-inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "all-54-approved-candidate-pixels-unchanged",
+      "passed": true,
+      "detail": "54/54"
+    },
+    {
+      "name": "p1-source-blend-unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "projection-geometry-digests-unchanged",
+      "passed": true,
+      "detail": "100"
+    },
+    {
+      "name": "material-authority-hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "immutable-authority:C4-A-B",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "immutable-authority:C4-B-W1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "immutable-authority:C4-C-K2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "immutable-authority:C4-S1-L1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "immutable-authority:C4-P1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "acceptance-locks-all-61-public-files",
+      "passed": true,
+      "detail": "61"
+    },
+    {
+      "name": "acceptance-index-hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "acceptance-supersedes-prior-two",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "acceptance-no-runtime-promotion",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deterministic-production-files",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

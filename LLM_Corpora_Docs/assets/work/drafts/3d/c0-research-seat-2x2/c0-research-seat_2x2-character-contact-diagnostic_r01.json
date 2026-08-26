@@ -1,0 +1,620 @@
+{
+  "schema_version": 1,
+  "asset_id": "pilot/c0-research-seat-2x2-character-contact-diagnostic",
+  "gate": "C0-2x2-P2-regression-diagnostic",
+  "status": "diagnostic-complete-user-decision-required",
+  "source_integrity": {
+    "P1_mesh_hash_matches_approved_manifest": true,
+    "P1_rig_rest_hash_matches_approved_manifest": true,
+    "source_blends_saved": false,
+    "diagnostic_blend_saved": false,
+    "seat_source": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend"
+  },
+  "proxy_test": {
+    "method": "approved-4C-planar-AABB-clearance-proxy",
+    "P1_torso_depth": 0.4,
+    "backrest_contact_surface_to_tabletop_edge_gap": 0.729,
+    "proxy_penetration": 0.0,
+    "proxy_clearance": 0.329,
+    "result": "pass-proxy-clearance",
+    "is_actual_mesh_collision_result": false
+  },
+  "diagnostic_pose": {
+    "purpose": "contact-constrained-collision-diagnostic-not-an-approved-animation-pose",
+    "contacts": {
+      "pelvis_to_seat_surface_gap": -1.9e-08,
+      "back_to_backrest_surface_gap": -3e-09,
+      "left_foot_floor_gap": 0.0,
+      "right_foot_floor_gap": 0.0
+    },
+    "bone_length_scale": {
+      "foot.L": 0.659649152,
+      "foot.R": 0.659649152,
+      "hand.L": 0.500000224,
+      "hand.R": 0.500000385,
+      "head": 1.0,
+      "lower_arm.L": 0.82556907,
+      "lower_arm.R": 0.82556907,
+      "neck": 0.99999815,
+      "pelvis": 0.999999948,
+      "shin.L": 2.776415777,
+      "shin.R": 2.776415777,
+      "spine": 0.999999122,
+      "thigh.L": 0.788859218,
+      "thigh.R": 0.788859218,
+      "upper_arm.L": 0.789222002,
+      "upper_arm.R": 0.789221999
+    },
+    "foot_contact_translation": {
+      "L": 0.024393797,
+      "R": 0.024393797
+    },
+    "non_unit_bone_scale_count": 12
+  },
+  "actual_mesh_test": {
+    "method": "evaluated-Blender-mesh-BVH-triangle-intersection",
+    "is_proxy_result": false,
+    "triangle_overlap_pairs_measure_surface_intersection_not_penetration_volume": true,
+    "all_intersections": [
+      {
+        "character_group": "spine",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "system": "chair",
+        "component": "backrest",
+        "triangle_overlap_pairs": 6,
+        "allowed_contact_pair": true
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 103,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Post",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 39,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 104,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Post",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 36,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "system": "chair",
+        "component": "backrest",
+        "triangle_overlap_pairs": 18,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 28,
+        "allowed_contact_pair": true
+      },
+      {
+        "character_group": "thigh.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 55,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 60,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 40,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "foot.L",
+        "character_material_role": "shoe",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 65,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "foot.L",
+        "character_material_role": "shoe",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 65,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "thigh.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 60,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 42,
+        "allowed_contact_pair": false
+      }
+    ],
+    "tabletop": [],
+    "other_desk": [],
+    "unexpected_chair": [
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 103,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Post",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 39,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 104,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Post",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 36,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "system": "chair",
+        "component": "backrest",
+        "triangle_overlap_pairs": 18,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "thigh.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 55,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 60,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 40,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "foot.L",
+        "character_material_role": "shoe",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 65,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "foot.L",
+        "character_material_role": "shoe",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 65,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "thigh.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 60,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 42,
+        "allowed_contact_pair": false
+      }
+    ],
+    "clothing_and_shoe": [
+      {
+        "character_group": "spine",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "system": "chair",
+        "component": "backrest",
+        "triangle_overlap_pairs": 6,
+        "allowed_contact_pair": true
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 103,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Post",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 39,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 104,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Post",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 36,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Backrest_OuterShell",
+        "system": "chair",
+        "component": "backrest",
+        "triangle_overlap_pairs": 18,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "pelvis",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 28,
+        "allowed_contact_pair": true
+      },
+      {
+        "character_group": "thigh.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Left_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 55,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 60,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.L",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 40,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "foot.L",
+        "character_material_role": "shoe",
+        "furniture_object": "Chair_Caster_2_Fork",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 65,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "foot.L",
+        "character_material_role": "shoe",
+        "furniture_object": "Chair_Caster_2_Wheel",
+        "system": "chair",
+        "component": "caster",
+        "triangle_overlap_pairs": 65,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "thigh.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Armrest_Right_Pad",
+        "system": "chair",
+        "component": "armrest",
+        "triangle_overlap_pairs": 72,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_OuterShell",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 60,
+        "allowed_contact_pair": false
+      },
+      {
+        "character_group": "shin.R",
+        "character_material_role": "clothing",
+        "furniture_object": "Chair_Seat_SteelBlueInset",
+        "system": "chair",
+        "component": "seat",
+        "triangle_overlap_pairs": 42,
+        "allowed_contact_pair": false
+      }
+    ],
+    "component_summary": {
+      "torso_or_pelvis_intersects_tabletop": false,
+      "knee_limb_groups_intersect_tabletop": false,
+      "lower_arms_intersect_tabletop": false,
+      "hands_intersect_tabletop": false,
+      "upper_or_lower_arms_intersect_armrests": false,
+      "pelvis_or_thighs_intersect_armrests": true,
+      "clothing_or_shoes_have_unwanted_intersection": true
+    },
+    "actual_unwanted_collision": true,
+    "actual_desk_collision": false,
+    "actual_unexpected_chair_collision": true
+  },
+  "clearance_and_reach": {
+    "knee_top_z": 1.112500026,
+    "tabletop_bottom_z": 1.08,
+    "knee_vertical_envelope_clearance": -0.032500026,
+    "knee_vertical_envelope_pass": false,
+    "knee_actual_mesh_tabletop_intersection": false,
+    "knee_tabletop_clearance": -0.032500026,
+    "knee_clearance_pass": false,
+    "arms": {
+      "L": {
+        "unscaled_maximum_reach": 0.606557157,
+        "shoulder_to_workpoint_distance": 0.871777091,
+        "unscaled_reach_margin": -0.265219934,
+        "current_hand_center_to_workpoint": 0.515907911,
+        "unscaled_reach_pass": false
+      },
+      "R": {
+        "unscaled_maximum_reach": 0.606557157,
+        "shoulder_to_workpoint_distance": 0.591265808,
+        "unscaled_reach_margin": 0.015291349,
+        "current_hand_center_to_workpoint": 0.411048758,
+        "unscaled_reach_pass": true
+      }
+    },
+    "arm_mesh_intersections": []
+  },
+  "C0_2x2_additional_rearward_sweep": {
+    "method": "actual-evaluated-full-character-mesh-versus-all-desk-meshes",
+    "base_rearward_offset": 0.614,
+    "first_clear_additional_offset": 0.0,
+    "first_clear_total_rearward_offset": 0.614,
+    "search_step_coarse": 0.01,
+    "search_step_refined": 0.001,
+    "search_limit_additional": 0.8,
+    "samples": [
+      {
+        "additional_rearward_offset": 0.0,
+        "triangle_overlap_pairs": 0
+      }
+    ]
+  },
+  "diagnostic_limitations": [
+    "This is an actual-mesh test of one contact-constrained diagnostic pose, not proof that every possible pose collides.",
+    "The diagnostic pose requires non-unit bone-length scale and is not an approvable animation pose.",
+    "Clothing means the P1 jacket, trouser and shoe geometry groups; formal clothing materials remain unapproved.",
+    "BVH triangle-pair counts show intersecting surfaces and are not penetration-volume measurements."
+  ],
+  "minimum_change_options": [
+    {
+      "id": "revise-P1-character-structure",
+      "minimum_scope": "rework torso depth, pelvis/seat width fit, lower-limb reach and arm envelope while preserving 80px and the single-mesh/rig architecture",
+      "invalidates": [
+        "P1 r01 structure approval",
+        "P1 mesh hash and standing four-direction evidence",
+        "all P2 diagnostics derived from P1 r01"
+      ],
+      "preserves": [
+        "approved 4B furniture geometry",
+        "approved 4C mannequin reference"
+      ]
+    },
+    {
+      "id": "revise-C0-furniture-and-layout",
+      "minimum_scope": "increase chair-to-desk clearance and revise seat height/width, armrests or desk supports for the approved P1 body envelope",
+      "invalidates": [
+        "C0 research-seat furniture/layout boundary",
+        "4B approved research-seat pair evidence",
+        "4C mannequin contact and reach evidence"
+      ],
+      "preserves": [
+        "P1 r01 character mesh, rig and standing directions"
+      ]
+    },
+    {
+      "id": "revise-contact-or-pose-rules",
+      "minimum_scope": "relax back contact, bilateral foot-floor contact or no-stretch pose rules, or introduce an explicit footrest/contact exception",
+      "invalidates": [
+        "4C seated-contact approved scope",
+        "P2 contact-anchor assumptions",
+        "sit-idle/work animation contact validation"
+      ],
+      "preserves": [
+        "P1 r01 standing structure",
+        "C0 furniture geometry"
+      ]
+    },
+    {
+      "id": "revise-proxy-definition-only",
+      "minimum_scope": "replace the planar/AABB proxy with an actual-mesh narrow-phase rule",
+      "valid_only_if": "actual Blender mesh intersections are absent",
+      "current_disposition": "not-sufficient-because-this-diagnostic-pose-has-actual-mesh-intersections",
+      "invalidates": [
+        "4C conservative torso-plan proxy definition only"
+      ]
+    }
+  ],
+  "outputs": {
+    "render": "c0-research-seat_2x2-character-contact-diagnostic_r01.png"
+  },
+  "approval_boundary": "C0-2x2-layout-regression-diagnosis-only-candidate-not-approved"
+}

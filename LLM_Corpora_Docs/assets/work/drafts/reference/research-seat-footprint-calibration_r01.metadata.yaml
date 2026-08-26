@@ -1,0 +1,84 @@
+schema_version: 1
+asset_id: reference/research-seat-footprint-calibration
+category: reference
+status: review
+revision: r01
+generation_method: deterministic-code-render
+generation_model: none
+prompt_path: ../../../prompts/reference/research-seat-footprint-calibration.md
+renderer_path: ./research-seat-footprint-calibration_r01.py
+raw_image_path: ./research-seat-footprint-calibration_r01.png
+review_image_path: ../../review/reference/research-seat-footprint-calibration_r01.png
+references:
+  - { asset_id: anchor/character, revision: c-r01, role: approved-standing-80px-form-reference-only }
+  - { asset_id: anchor/projection, revision: r03, role: approved-orthographic-2to1-grid }
+  - { asset_id: anchor/scale, revision: r01, role: approved-relative-scale-reference-only }
+  - { asset_id: reference/character-seated-pose, revision: r01, role: provisional-sit-idle-overlay-not-approved }
+technical_scope:
+  tile_pixels: [64, 32]
+  projection: orthographic-isometric-2to1
+  furniture_orientations: [0, 90]
+  furniture_set_rule: one-combined-desk-and-chair-furniture-providing-one-hiring-limit-and-one-assignment-slot
+  source_to_runtime_scale:
+    standing_source_silhouette_pixels: 554
+    standing_runtime_height_pixels: 80
+    ratio: 0.144404
+    seated_overlay_height_normalized: false
+candidate_footprints:
+  A:
+    name: 1x1-compact-research-seat-set
+    approval: unapproved-hypothesis
+    tile_footprint: [1, 1]
+    logical_origin_candidate:
+      0: [0.5, 0.5]
+      90: [0.5, 0.5]
+    provisional_ground_contact_range_tiles: { x: [0.18, 0.82], y: [0.12, 0.88] }
+    visual_silhouette_assessment: chair-and-feet-spill-into-adjacent-tiles
+  B:
+    name: 2x1-extended-research-seat-set
+    approval: unapproved-hypothesis
+    tile_footprint:
+      0: [2, 1]
+      90: [1, 2]
+    logical_origin_candidate:
+      0: [1.0, 0.5]
+      90: [0.5, 1.0]
+    provisional_ground_contact_range_tiles:
+      0: { x: [0.10, 1.90], y: [0.10, 0.90] }
+      90: { x: [0.10, 0.90], y: [0.10, 1.90] }
+    visual_silhouette_assessment: desk-and-chair-contained-by-two-logical-tiles-in-provisional-volume
+density_comparison:
+  room_tiles: [7, 7]
+  A: { logical_sets_shown: 9, result: visual-envelopes-conflict-across-aisles }
+  B: { logical_sets_shown: 6, result: one-tile-lanes-remain-readable }
+required_revalidation_after_footprint_and_furniture_approval:
+  - final-furniture-origin-and-ground-contact
+  - seat-height
+  - hip-to-seat-contact
+  - foot-position
+  - elbow-angle
+  - hand-to-keyboard-reach
+  - monitor-eye-height
+  - 0-and-90-rotation-centre
+  - adjacent-tile-silhouette-clearance
+hashes:
+  review_image_sha256: 6D8DC831089C0C61A263991F337B0883407296999B55690F2D79AF5DF2AD8E63
+review:
+  visual: user-selected-B-2x1
+  technical: deterministic-grid-and-scale-check-passed-for-review
+unresolved:
+  - furniture-form-anchor
+  - final-furniture-origin-and-ground-contact
+  - seated-static-pose-with-approved-furniture
+known_limitations:
+  - Wire volumes do not specify furniture shape, material, color, grade, or a final collision envelope.
+  - The seated pose source is review-only and must not be promoted from this calibration.
+  - The candidate logical origins are not final runtime Phaser origins.
+decision_record:
+  user_selection_date: 2026-08-13
+  selected_candidate: B
+  approved_logical_footprint:
+    0: [2, 1]
+    90: [1, 2]
+  rejected_candidate: A
+  approval_scope: logical-occupancy-only

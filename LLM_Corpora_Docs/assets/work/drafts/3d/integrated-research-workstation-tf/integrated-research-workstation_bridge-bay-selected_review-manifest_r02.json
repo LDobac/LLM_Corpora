@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "asset_id": "experimental/integrated-research-workstation/bridge-bay-selected",
+  "revision": "r02",
+  "status": "final-visual-gate-unapproved",
+  "sheet": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\integrated-research-workstation-tf\\integrated-research-workstation_bridge-bay-selected_final-review_r02.png",
+    "sha256": "EB67B7E639211D9FF7F504D5FF2370E4304E12428745E7121B44DD73F6898257"
+  },
+  "metadata": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.metadata.json",
+    "sha256": "8CD41474A4AF86B47B2DDC91694EFF85CBDCF8A73A86D97FB9E231EEE152156C"
+  },
+  "blend": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay-selected_r02.blend",
+    "sha256": "7E36FEB8DEC3E8996C1AF840DB2D793B61851E269816BAFEBB24CEC6D260C526"
+  }
+}

@@ -1,0 +1,117 @@
+schema_version: 1
+asset_id: furniture/research-seat
+candidate_key: furniture/research-seat.c0-r02t01-r2
+review_gate: C0-research-seat-runtime-candidate-visual
+approved_revision: c0-r02t01
+lookdev_revision: R2
+status: approved
+approval_kind: scoped-C0-runtime-candidate-visual-approval
+approval_date: 2026-08-15
+
+approved_scope:
+  - c0-r02t01-zero-and-ninety-degree-visual-result
+  - corrected-pixel-authoritative-runtime-origin
+  - canonical-two-by-two-logical-footprint-both-orientations
+  - approved-C0-chair-rearward-shift-0.614-BU
+  - approved-C0-centers-and-whole-pair-rigid-transform
+  - current-R2-candidate-material-assignment-on-research-seat-parts
+  - fixed-R2-camera-light-alpha-and-downsample-visual-result
+  - automated-candidate-validation-49-of-49
+
+approved_values:
+  logical_footprint:
+    o000: [2, 2]
+    o090: [2, 2]
+  chair_rearward_shift_bu: 0.614
+  chair_centers_world:
+    o000: [0.960, 0.896]
+    o090: [0.896, 1.040]
+  rigid_transform_formula: [y, 2-x, z]
+  rigid_transform_pivot: [1.0, 1.0, 0.0]
+  pixel_authoritative_origin_1x:
+    o000: [128.000031, 110.015120]
+    o090: [128.000015, 110.015114]
+  camera: fixed-orthographic-isometric-2to1
+  tile_pixels_1x: [64, 32]
+
+candidate_material_mapping:
+  concrete_resin: 2
+  anodized_aluminum: 13
+  molded_plastic_steel_blue: 2
+  molded_plastic_graphite: 4
+  powder_coated_steel: 15
+  assignment_status: visually-approved-for-this-C0-candidate-only
+
+automatic_validation:
+  status: pass
+  checks: 49/49
+  object_mesh_regression: 36/36
+  shared_rigid_world_matrices: 36/36
+  physical_ground_supports_inside_2x2_guide:
+    o000: 8/8
+    o090: 8/8
+  validation_path: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/validation.json
+
+source_authority_preservation:
+  gate_4b_source: unchanged
+  gate_4c_validation_anchor: unchanged
+  common_lookdev_R2_source: unchanged
+  C0_2x2_placement_approval: unchanged
+
+superseded_history:
+  c0-r02:
+    status: history/superseded-by-c0-r02t01-origin-footprint-fix
+    preservation: retain-all-files
+  c0-r01:
+    status: history/superseded-pre-canonical-attempt-not-for-approval
+    preservation: retain-all-files
+
+evidence:
+  blend_o000:
+    path: ../../../drafts/3d/research-seat-runtime-candidate-c0-r02t01/research-seat_c0-runtime-candidate_o000_r02t01.blend
+    sha256: C7EE8D55451931DF242CAAAA4F422153D10448ED608FAFA5BFD8F8AFA4D3FDC6
+  blend_o090:
+    path: ../../../drafts/3d/research-seat-runtime-candidate-c0-r02t01/research-seat_c0-runtime-candidate_o090_r02t01.blend
+    sha256: E722061D05C6CAEB02B8991C4BA938F72AADFD7C246BE1338F3210205B563FE0
+  scene_manifest:
+    path: ../../../drafts/3d/research-seat-runtime-candidate-c0-r02t01/research-seat_c0-runtime-candidate_scene-manifest_r02t01.json
+    sha256: 62B6EDEBA842CA803FFB41630A89BDDE964C17F3A1E51DD388EEEB8B61818241
+  png_1x_o000:
+    path: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o000_c0-r02t01_1x.png
+    sha256: 2CB95E5E96CB1068DFF6847603EBFFB387CBF4DD68B4CBDCC219B577301C0A4A
+  png_1x_o090:
+    path: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o090_c0-r02t01_1x.png
+    sha256: B316E5A0F8D4FC34EB4A0F1EAF6261DB4484192025CD2ED112B8F7D4B31FFFEB
+  structure_sheet:
+    path: ../../../review/runtime/furniture/research-seat/c0-r02t01/research-seat_c0-r02t01_structure-4x.png
+    sha256: 128E2965FA8FC540DD96C8C4EA8B133FF2C724CF709E110264398C83403BD7AB
+  actual_1x_sheet:
+    path: ../../../review/runtime/furniture/research-seat/c0-r02t01/research-seat_c0-r02t01_actual-1x.png
+    sha256: C0026F46B9EE17A5C8FAF508458B07BB291D99126D74BAA0A9135D4F035CED59
+  origin_depth_footprint_shadow_overlay:
+    path: ../../../review/runtime/furniture/research-seat/c0-r02t01/research-seat_c0-r02t01_origin-depth-footprint-shadow-overlay.png
+    sha256: 8244E9E1210B7FCF18A019DDF543309E5036A06A9E04A908EFA3BEABE73863CE
+  orientation_comparison_sheet:
+    path: ../../../review/runtime/furniture/research-seat/c0-r02t01/research-seat_c0-r02t01_o000-o090-comparison.png
+    sha256: 7C961CF43118E5A5DC7227B944BC9E8ECEC60017951E2CDCE74EB2B68F0D3D4F
+
+canonical_candidate_links:
+  package_manifest: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/manifest.json
+  metadata_o000: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o000_c0-r02t01.metadata.json
+  metadata_o090: ../../../drafts/runtime/furniture/research-seat/c0-r02t01/furniture_research-seat_o090_c0-r02t01.metadata.json
+  approval_record: ./research-seat_c0-r02t01.scoped-visual-approval.yaml
+  provenance_rule: manifest-and-metadata-pin-this-approval-record-by-SHA256; approval-record-does-not-hash-those-files-to-avoid-circular-provenance
+
+not_approved:
+  - final-runtime-package-contract-acceptance
+  - final-anchor-or-origin-production-authority
+  - common-or-per-asset-material-production-authority
+  - catalog-production-promotion
+  - production-asset-path-copy
+  - Phaser-asset-registration-or-BootScene-loading
+  - content-or-save-data-changes
+  - P2-character-seated-contact
+  - sit-idle-work-or-keyboard-contact
+
+next_gate: final-runtime-package-contract-acceptance
+approval_boundary: scoped-visual-approval-only-not-runtime-package-or-production-authority

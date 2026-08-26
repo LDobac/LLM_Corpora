@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "record_type": "c2-authority-pointer-sync-successor-acceptance-validation",
+  "result": "PASS",
+  "summary": {
+    "passed": 9,
+    "total": 9
+  },
+  "acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-b-r01p02-authority-r02c01-s01.runtime-package-acceptance.json",
+    "sha256": "5D290C7F82A9825D641E037A027A20C7A798B76035326AC0058B7A4FE56E18E5"
+  },
+  "checks": {
+    "strict_runtime_acceptance_schema": true,
+    "same_runtime_identity_revision_and_candidate_key": true,
+    "all_locked_hashes_match": true,
+    "successor_acceptance_is_detached": true,
+    "predecessor_acceptance_locked_and_unchanged": true,
+    "canonical_correction_chain_locked": true,
+    "pointer_manifest_provenance_validation_locked": true,
+    "all_payload_files_locked_without_copy": true,
+    "no_runtime_deployment_claim": true
+  },
+  "locked_files": 24,
+  "hash_mismatches": [],
+  "payload_rebuilt": false
+}

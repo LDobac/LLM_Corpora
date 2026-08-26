@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "validation_id": "common-lookdev-anchor-r02-production-authority-record",
+  "status": "PASS",
+  "record_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02c01.production-material-authority.yaml",
+  "record_sha256": "6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928",
+  "brief_path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\prompts\\reference\\common-lookdev-anchor.md",
+  "brief_sha256": "30265546B992EDA5D62A1C53EFCBF5B28EACF1245FB382BFDC73C4766E005ADE",
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "checks": [
+    {
+      "name": "yaml-no-tabs",
+      "passed": true,
+      "measured": "no-tabs",
+      "expected": "no-tabs"
+    },
+    {
+      "name": "yaml-two-space-indentation",
+      "passed": true,
+      "measured": [],
+      "expected": []
+    },
+    {
+      "name": "yaml-unique-top-level-keys",
+      "passed": true,
+      "measured": [],
+      "expected": []
+    },
+    {
+      "name": "required-authority-boundaries",
+      "passed": true,
+      "measured": [],
+      "expected": []
+    },
+    {
+      "name": "relative-paths-resolve",
+      "passed": true,
+      "measured": [],
+      "expected": []
+    },
+    {
+      "name": "recorded-sha256-values-match",
+      "passed": true,
+      "measured": [],
+      "expected": []
+    },
+    {
+      "name": "source-and-consumer-hash-audit",
+      "passed": true,
+      "measured": {
+        "passed": 41,
+        "failed": 0
+      },
+      "expected": {
+        "failed": 0
+      }
+    },
+    {
+      "name": "reference-brief-synchronized",
+      "passed": true,
+      "measured": "30265546B992EDA5D62A1C53EFCBF5B28EACF1245FB382BFDC73C4766E005ADE",
+      "expected": "authority path and exclusion boundary present"
+    },
+    {
+      "name": "detached-record-does-not-hash-itself",
+      "passed": true,
+      "measured": "self-hash-absent",
+      "expected": "self-hash-absent"
+    }
+  ]
+}

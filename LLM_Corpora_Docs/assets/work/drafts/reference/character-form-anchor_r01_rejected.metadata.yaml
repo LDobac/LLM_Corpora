@@ -1,0 +1,28 @@
+schema_version: 1
+asset_id: anchor/character
+category: reference
+status: retired
+revision: r01
+image_path: ./character-form-anchor_r01_rejected.png
+generation_method: Codex-built-in-ImageGen
+generation_model: unspecified-built-in
+prompt_path: ../../../prompts/reference/character-form-anchor.md
+references:
+  - asset_id: main-visual-concept
+    revision: r01
+    role: overall visual direction
+  - asset_id: anchor/projection
+    revision: r03
+    role: camera direction only
+  - asset_id: anchor/scale
+    revision: r01
+    role: 80px relative scale only
+postprocessing:
+  original_image: none
+  alpha_extraction: not-performed
+  calibration_overlay: none
+source_sha256: 97C9CFDBFD685CEC9FB05F911D179E7C67B9FBD27AEECE48F2CEF352EAEE7801
+rejection_reasons:
+  - A/B/C differ primarily through glasses and other incidental details instead of body form.
+  - Head ratio reads too close to a toddler or toy figure.
+  - Not selected for review.

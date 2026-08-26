@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "record_type": "c1-sofa-authority-sync-pixel-xor",
+  "predecessor_revision": "c1-r02p01",
+  "successor_revision": "c1-r02p02",
+  "result": "PASS",
+  "comparisons": {
+    "o000": {
+      "master-4x": {
+        "shape_equal": true,
+        "xor_nonzero_channels": 0,
+        "max_abs_delta": 0
+      },
+      "1x": {
+        "shape_equal": true,
+        "xor_nonzero_channels": 0,
+        "max_abs_delta": 0
+      },
+      "2x": {
+        "shape_equal": true,
+        "xor_nonzero_channels": 0,
+        "max_abs_delta": 0
+      }
+    },
+    "o090": {
+      "master-4x": {
+        "shape_equal": true,
+        "xor_nonzero_channels": 0,
+        "max_abs_delta": 0
+      },
+      "1x": {
+        "shape_equal": true,
+        "xor_nonzero_channels": 0,
+        "max_abs_delta": 0
+      },
+      "2x": {
+        "shape_equal": true,
+        "xor_nonzero_channels": 0,
+        "max_abs_delta": 0
+      }
+    }
+  },
+  "total_nonzero_xor_channels": 0
+}

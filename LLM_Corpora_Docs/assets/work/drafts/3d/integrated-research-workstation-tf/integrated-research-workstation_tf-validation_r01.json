@@ -1,0 +1,690 @@
+{
+  "schema_version": 1,
+  "gate": "integrated-research-workstation-tf-first-visual-gate",
+  "revision": "r01",
+  "generated_by": "validate_integrated_workstation_concepts.py",
+  "status": "PASS-technical-feasibility-unapproved-visual-selection-required",
+  "scope": {
+    "hard_constraints_validated": [
+      "2x2 logical footprint at o000 and o090",
+      "2:1 projection with 64x32 tile vectors",
+      "80px standing character projection anchor",
+      "root-only rigid o000-to-o090 equivalence",
+      "ground/support/contact construction and in-footprint interaction envelope",
+      "normalized mesh transforms and unit pose-bone scale feasibility",
+      "isolated experimental status and authority boundary"
+    ],
+    "visual_reviewed": [
+      "actual-1x seated readability",
+      "natural whole-system proportion and silhouette",
+      "no obvious visible furniture/body interpenetration in review renders",
+      "pelvis/back/feet/hands contact relationship"
+    ],
+    "deferred_until_user_selection": [
+      "final skinned rig and deformation envelopes",
+      "mesh union and triangle/BVH supporting checks",
+      "production materials and high-resolution rendering",
+      "runtime package, catalog, or authority promotion"
+    ]
+  },
+  "visual_vs_technical_approval": {
+    "technical_feasibility": "PASS for first visual gate",
+    "visual_approval": "NOT_GRANTED — explicit user concept selection required"
+  },
+  "concepts": [
+    {
+      "concept": "A",
+      "design_id": "halo-dock",
+      "topology": "halo",
+      "projected_character_height_px_1x": 79.99997300000001,
+      "head_count": 2.72,
+      "world_bounds_o000": {
+        "min": [
+          0.17,
+          0.601269,
+          0.0
+        ],
+        "max": [
+          1.83,
+          1.85,
+          2.065228
+        ]
+      },
+      "contact_gaps_bu": {
+        "pelvis_seat_surface_gap_bu": 0.0,
+        "back_backrest_surface_gap_bu": 0.0,
+        "left_foot_floor_gap_bu": 0.0,
+        "right_foot_floor_gap_bu": 0.0,
+        "left_hand_keyboard_surface_gap_bu": 0.0,
+        "right_hand_keyboard_surface_gap_bu": 0.0
+      },
+      "interaction_waypoints": 5,
+      "rig_feasibility": {
+        "armature": "A_Rig_Feasibility",
+        "bone_count": 12,
+        "all_mesh_object_scales_unit": true,
+        "all_pose_bone_scales_unit": true,
+        "final_binding": "deferred-until-user-selection"
+      },
+      "standing_character_alpha_checks": {
+        "front": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            146,
+            143
+          ],
+          "alpha_bbox_height_px": 93,
+          "transparent_corners": true
+        },
+        "right": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            146,
+            141
+          ],
+          "alpha_bbox_height_px": 91,
+          "transparent_corners": true
+        },
+        "back": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            146,
+            141
+          ],
+          "alpha_bbox_height_px": 91,
+          "transparent_corners": true
+        },
+        "left": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            146,
+            143
+          ],
+          "alpha_bbox_height_px": 93,
+          "transparent_corners": true
+        }
+      },
+      "seated_image_checks": {
+        "seated_o000_4x": {
+          "pixels": [
+            1024,
+            820
+          ],
+          "alpha_bbox": [
+            298,
+            184,
+            605,
+            567
+          ],
+          "alpha_bbox_height_px": 383,
+          "transparent_corners": true
+        },
+        "seated_o090_4x": {
+          "pixels": [
+            1024,
+            820
+          ],
+          "alpha_bbox": [
+            419,
+            184,
+            726,
+            567
+          ],
+          "alpha_bbox_height_px": 383,
+          "transparent_corners": true
+        },
+        "seated_o000_1x": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            74,
+            46,
+            152,
+            142
+          ],
+          "alpha_bbox_height_px": 96,
+          "transparent_corners": true
+        },
+        "seated_o090_1x": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            104,
+            46,
+            182,
+            142
+          ],
+          "alpha_bbox_height_px": 96,
+          "transparent_corners": true
+        }
+      },
+      "outputs": {
+        "seated_o000_4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o000_4x_r01.png",
+          "sha256": "EEFCED89A8ADCCF5082A414FFE0C660EAFDC415FD992FB3013F19417A8AC3306"
+        },
+        "seated_o000_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o000_1x_r01.png",
+          "sha256": "B0843AB565221E555B6826D6902343EA9C4959CF709A4D1FEFE511F975A10419"
+        },
+        "seated_o090_4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o090_4x_r01.png",
+          "sha256": "F5425708750705D4F609C6F899819BDB6864CC98C0F4875AA298AFE9C7CFF3CF"
+        },
+        "seated_o090_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_seated-work_o090_1x_r01.png",
+          "sha256": "F155A513D4B62C7F13B75024DFE432BC1BB87381C12B5B42EE1ED6F401B47E15"
+        },
+        "blend": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-a_halo-dock_r01.blend",
+          "sha256": "D9B241D8F7DE1088C902056F138D3DB8B5DE208DF4539E8DA648A31FCB24DD6B"
+        },
+        "character_front_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-front_1x_r01.png",
+          "sha256": "30FE94D49D4A7D91420EC20156FA38D7886C960E7568212A952067F7EAF2EA7D"
+        },
+        "character_right_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-right_1x_r01.png",
+          "sha256": "4382E53D0947C53C183316535A3870E7E03D43FC3E84C002B88D9F58F4105C7E"
+        },
+        "character_back_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-back_1x_r01.png",
+          "sha256": "3850DC8B196A24742BA358416BE813FE0F27DA1B5381B6C390C37C0AE315EF00"
+        },
+        "character_left_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_character-left_1x_r01.png",
+          "sha256": "2A561CCE4B58FB39C6242247E835A1A66B4BB7C43EBDD8A38FBBE6C295676647"
+        },
+        "structure_top": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_structure-top_r01.png",
+          "sha256": "59CBA1778AD3362B04F7216273A1398217BBE2D65FEDC2B64C4A683127394E40"
+        },
+        "structure_front": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_structure-front_r01.png",
+          "sha256": "18980E993227D96191CEB2EA7BB75656A764054C7A94CD25150F99EBF894179A"
+        },
+        "structure_side": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\a\\concept-a_halo-dock_structure-side_r01.png",
+          "sha256": "BDA7B210E97DE95FD40F72287076993C6561211527A3797F5FBF514D2C2AAFFD"
+        }
+      },
+      "result": "PASS-first-visual-gate-technical-feasibility"
+    },
+    {
+      "concept": "B",
+      "design_id": "bridge-bay",
+      "topology": "bridge",
+      "projected_character_height_px_1x": 79.99997300000001,
+      "head_count": 2.58,
+      "world_bounds_o000": {
+        "min": [
+          0.09,
+          0.537329,
+          0.0
+        ],
+        "max": [
+          1.91,
+          1.92,
+          2.075589
+        ]
+      },
+      "contact_gaps_bu": {
+        "pelvis_seat_surface_gap_bu": 0.0,
+        "back_backrest_surface_gap_bu": 0.0,
+        "left_foot_floor_gap_bu": 0.0,
+        "right_foot_floor_gap_bu": 0.0,
+        "left_hand_keyboard_surface_gap_bu": 0.0,
+        "right_hand_keyboard_surface_gap_bu": 0.0
+      },
+      "interaction_waypoints": 5,
+      "rig_feasibility": {
+        "armature": "B_Rig_Feasibility",
+        "bone_count": 12,
+        "all_mesh_object_scales_unit": true,
+        "all_pose_bone_scales_unit": true,
+        "final_binding": "deferred-until-user-selection"
+      },
+      "standing_character_alpha_checks": {
+        "front": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            146,
+            144
+          ],
+          "alpha_bbox_height_px": 94,
+          "transparent_corners": true
+        },
+        "right": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            147,
+            141
+          ],
+          "alpha_bbox_height_px": 91,
+          "transparent_corners": true
+        },
+        "back": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            146,
+            141
+          ],
+          "alpha_bbox_height_px": 91,
+          "transparent_corners": true
+        },
+        "left": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            110,
+            50,
+            147,
+            144
+          ],
+          "alpha_bbox_height_px": 94,
+          "transparent_corners": true
+        }
+      },
+      "seated_image_checks": {
+        "seated_o000_4x": {
+          "pixels": [
+            1024,
+            820
+          ],
+          "alpha_bbox": [
+            279,
+            175,
+            621,
+            589
+          ],
+          "alpha_bbox_height_px": 414,
+          "transparent_corners": true
+        },
+        "seated_o090_4x": {
+          "pixels": [
+            1024,
+            820
+          ],
+          "alpha_bbox": [
+            403,
+            175,
+            745,
+            589
+          ],
+          "alpha_bbox_height_px": 414,
+          "transparent_corners": true
+        },
+        "seated_o000_1x": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            69,
+            43,
+            155,
+            148
+          ],
+          "alpha_bbox_height_px": 105,
+          "transparent_corners": true
+        },
+        "seated_o090_1x": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            101,
+            43,
+            187,
+            148
+          ],
+          "alpha_bbox_height_px": 105,
+          "transparent_corners": true
+        }
+      },
+      "outputs": {
+        "seated_o000_4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_seated-work_o000_4x_r01.png",
+          "sha256": "802B3DF962E160093923D474F64CB5AC71F64143766577E26DC39FAE59D83692"
+        },
+        "seated_o000_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_seated-work_o000_1x_r01.png",
+          "sha256": "4D61A1FB9A8B366516A9941AC6AD979BE7B15A073500E8B27C042D3FCBF298F6"
+        },
+        "seated_o090_4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_seated-work_o090_4x_r01.png",
+          "sha256": "B27D3640D8E8EFD02104FBCDF2DDDFC996F3A1BD78D9FEA9F90A0EFE3A5035E0"
+        },
+        "seated_o090_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_seated-work_o090_1x_r01.png",
+          "sha256": "16D957B292FAEBD000D968413921934CDA6EC4F55799B3CB348BEEBFF5751F2C"
+        },
+        "blend": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-b_bridge-bay_r01.blend",
+          "sha256": "5B8D43428F417E17C4C47C840E60B5ECADD97840A6FF1209E202AD72BE6FDDEA"
+        },
+        "character_front_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_character-front_1x_r01.png",
+          "sha256": "810CA38AFFB9D8AC0C837A9E99B1CE1DFA7857B609C6E5D816911D64B10E2368"
+        },
+        "character_right_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_character-right_1x_r01.png",
+          "sha256": "6552599315A12170A2C8BD7ECA05367F8C94B87AAB8FA2346174BACFEA44A856"
+        },
+        "character_back_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_character-back_1x_r01.png",
+          "sha256": "03AD8535ECD271116D524A575D590B41DA4A1084D6AEF1BBF9C2BD30CC5C9197"
+        },
+        "character_left_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_character-left_1x_r01.png",
+          "sha256": "44EC61491BE39850CDDA223FCE7014D4FFAD6061D5E38BAA951532A6D31DFE68"
+        },
+        "structure_top": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_structure-top_r01.png",
+          "sha256": "ADD40DC7F593D8D4D56A4C5688BE1FF1EBFA23A04733C5CBC64E6BE9DEAFDCDA"
+        },
+        "structure_front": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_structure-front_r01.png",
+          "sha256": "CD88492CBF28E5B203B08122A506716D46BCCF425463058850AA8078360E798E"
+        },
+        "structure_side": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\b\\concept-b_bridge-bay_structure-side_r01.png",
+          "sha256": "D25CD236D097BC11CC7504D781F8556237B89DBC7EB8608387A75D43308DFF3D"
+        }
+      },
+      "result": "PASS-first-visual-gate-technical-feasibility"
+    },
+    {
+      "concept": "C",
+      "design_id": "sidecar-step",
+      "topology": "sidecar",
+      "projected_character_height_px_1x": 79.99997300000001,
+      "head_count": 2.86,
+      "world_bounds_o000": {
+        "min": [
+          0.11,
+          0.56,
+          0.0
+        ],
+        "max": [
+          1.74,
+          1.9,
+          2.04686
+        ]
+      },
+      "contact_gaps_bu": {
+        "pelvis_seat_surface_gap_bu": 0.0,
+        "back_backrest_surface_gap_bu": 0.0,
+        "left_foot_floor_gap_bu": 0.0,
+        "right_foot_floor_gap_bu": 0.0,
+        "left_hand_keyboard_surface_gap_bu": 0.0,
+        "right_hand_keyboard_surface_gap_bu": 0.0
+      },
+      "interaction_waypoints": 5,
+      "rig_feasibility": {
+        "armature": "C_Rig_Feasibility",
+        "bone_count": 12,
+        "all_mesh_object_scales_unit": true,
+        "all_pose_bone_scales_unit": true,
+        "final_binding": "deferred-until-user-selection"
+      },
+      "standing_character_alpha_checks": {
+        "front": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            111,
+            51,
+            145,
+            143
+          ],
+          "alpha_bbox_height_px": 92,
+          "transparent_corners": true
+        },
+        "right": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            111,
+            51,
+            145,
+            140
+          ],
+          "alpha_bbox_height_px": 89,
+          "transparent_corners": true
+        },
+        "back": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            111,
+            51,
+            145,
+            140
+          ],
+          "alpha_bbox_height_px": 89,
+          "transparent_corners": true
+        },
+        "left": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            111,
+            51,
+            145,
+            143
+          ],
+          "alpha_bbox_height_px": 92,
+          "transparent_corners": true
+        }
+      },
+      "seated_image_checks": {
+        "seated_o000_4x": {
+          "pixels": [
+            1024,
+            820
+          ],
+          "alpha_bbox": [
+            284,
+            187,
+            602,
+            568
+          ],
+          "alpha_bbox_height_px": 381,
+          "transparent_corners": true
+        },
+        "seated_o090_4x": {
+          "pixels": [
+            1024,
+            820
+          ],
+          "alpha_bbox": [
+            399,
+            165,
+            719,
+            556
+          ],
+          "alpha_bbox_height_px": 391,
+          "transparent_corners": true
+        },
+        "seated_o000_1x": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            71,
+            47,
+            151,
+            142
+          ],
+          "alpha_bbox_height_px": 95,
+          "transparent_corners": true
+        },
+        "seated_o090_1x": {
+          "pixels": [
+            256,
+            205
+          ],
+          "alpha_bbox": [
+            100,
+            41,
+            180,
+            139
+          ],
+          "alpha_bbox_height_px": 98,
+          "transparent_corners": true
+        }
+      },
+      "outputs": {
+        "seated_o000_4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_seated-work_o000_4x_r01.png",
+          "sha256": "1E18408B9840C79228C8CAF46DDB6F3B19C5C1E9FE42A2E5D6D557D93F587B89"
+        },
+        "seated_o000_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_seated-work_o000_1x_r01.png",
+          "sha256": "81933B72A2ED645751BD493C86AB4F09276D9D165FB72D6F95A2B3337AF76138"
+        },
+        "seated_o090_4x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_seated-work_o090_4x_r01.png",
+          "sha256": "F1128C86D393A394DDF24DCDBEF0E67BA7AD4E56EFDC26CCE328FC44AA5B4A1C"
+        },
+        "seated_o090_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_seated-work_o090_1x_r01.png",
+          "sha256": "98E9B5913A791F125DB04D3E266E20CF933DD65BFCB1CE6EA69515A81E614A4D"
+        },
+        "blend": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\concept-c_sidecar-step_r01.blend",
+          "sha256": "BE9F172542358088B9809CC8C7895CE3E52E3167A8A66196238924DA71291C79"
+        },
+        "character_front_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_character-front_1x_r01.png",
+          "sha256": "E394A48FA1C030DF78E085ECC947417523380B5647BBDFA39FCB0C9A3F9BC364"
+        },
+        "character_right_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_character-right_1x_r01.png",
+          "sha256": "783B84E0FC0D1455544FB3C3062576FF420D8FC3D789646B61E14D5EC63F5736"
+        },
+        "character_back_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_character-back_1x_r01.png",
+          "sha256": "5912B2E62B557D7A3D78A1B3611453B00E559D5C450B3C7B115633F718599FFA"
+        },
+        "character_left_1x": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_character-left_1x_r01.png",
+          "sha256": "3FC84DE5687E2F6A69492BBC2A1A9A14057DDF64E1E8E534153A55CB4E4BDC07"
+        },
+        "structure_top": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_structure-top_r01.png",
+          "sha256": "1EA6C4A30F7654E1778BCEED6AF53AE4B0CCE3BD81168E79BE19CD659403575C"
+        },
+        "structure_front": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_structure-front_r01.png",
+          "sha256": "FD12BA532FF2460B602EF2BE979FB61621A49007D0895A720501082E8CB05C74"
+        },
+        "structure_side": {
+          "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\integrated-research-workstation-tf\\renders\\c\\concept-c_sidecar-step_structure-side_r01.png",
+          "sha256": "5FCA00767CCCFAEA39FB3443415ED56A4494E0E28DC92648CD17A5D7024D3C29"
+        }
+      },
+      "result": "PASS-first-visual-gate-technical-feasibility"
+    }
+  ],
+  "protected_authority_integrity": {
+    "P1_character_structure": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\character-pilot\\character-c_structure-pilot_r01.blend",
+      "sha256": "ADC1E2B09818B32F38B689CC94B4DA4FD84892E15B21A8DB24DAEAAC5FFB7CF0",
+      "matches_approved_record": true
+    },
+    "4B_chair_desk_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend",
+      "sha256": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE",
+      "matches_approved_record": true
+    },
+    "4B_chair_desk_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_90deg-greybox_r02.blend",
+      "sha256": "D8EA7215179E7533FFE3911DB2202C41434590A23400CF93B4BE0D7F4A1AE6A1",
+      "matches_approved_record": true
+    },
+    "4C_seated_contact_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_mannequin-desk-chair_0deg-greybox_r01t01.blend",
+      "sha256": "5805A5577349646F0FBC5D0007B371D4A79F94A5493031A083C8CE286CFADE55",
+      "matches_approved_record": true
+    },
+    "4C_seated_contact_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_mannequin-desk-chair_90deg-greybox_r01t01.blend",
+      "sha256": "6853EA59C81F7B09EDEBA73477F05BB623BE93A19A67E7C2AC885E7ADCB7D4E6",
+      "matches_approved_record": true
+    },
+    "C0_2x2_o000": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_0deg-greybox_r01.blend",
+      "sha256": "F4AB1B744C68278AEB6FD3CF70C960EC9EE2E2C20899BCC16D84950DF2033B6B",
+      "matches_approved_record": true
+    },
+    "C0_2x2_o090": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c0-research-seat-2x2\\c0-research-seat_2x2_90deg-greybox_r01.blend",
+      "sha256": "7795570E5D077432639AB707897865C8E5F4A5ECD7515ADB89F540BB59716452",
+      "matches_approved_record": true
+    },
+    "R2_common_lookdev": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.blend",
+      "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D",
+      "matches_approved_record": true
+    },
+    "C0_runtime_approval": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\research-seat-runtime-candidate\\research-seat_c0-r02t01.scoped-visual-approval.yaml",
+      "sha256": "F45AC895E826DE21B84AE377F9B4871D5C2A0CFCB3FB99F2748B82E1DB838A65",
+      "matches_approved_record": true
+    }
+  },
+  "review_note": "No obvious visible intersections were found in the generated first-gate sheets. Connected greybox limb primitives intentionally meet at their joints; final skin/BVH normalization is deferred until one concept is selected."
+}

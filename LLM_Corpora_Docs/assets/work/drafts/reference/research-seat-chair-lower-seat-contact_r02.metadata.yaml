@@ -1,0 +1,39 @@
+schema_version: 1
+asset_id: reference/research-seat-chair-lower-seat-contact
+category: reference
+status: draft
+revision: r02
+operation: imagegen-upper-chair-assembly-lowered-and-deterministic-seated-contact-composite
+generation:
+  tool: built-in-imagegen
+  mode: precise-object-edit
+  model_identifier: not-exposed-by-tool
+  direction_calls_are_isolated: true
+  prompt_document: ../../../prompts/reference/research-seat-chair-lower-seat-revision.md
+preserved: [chair-form-identity, visual-0-90-pair, chair-width, back-headrest-size, armrests-2, caster-base-5, planar-centers, facing, approved-desk-pixels]
+changed: [upper-seat-assembly-vertical-position, central-column-length]
+chair_width_4x: { 0: 193, 90: 188 }
+character_height_4x: 356
+seated_character_normalized_to_80px: false
+contact_error_runtime_pixels: { 0: -1.30, 90: -1.24 }
+inputs:
+  approved_chair_0: { path: ../../approved/reference/research-seat-ergonomic-chair_0deg_r01.png, sha256: CFA2E9731BFCC466D7C76A94BB376D940FCD7860EB93E8F86856C1480E614265 }
+  approved_chair_90: { path: ../../approved/reference/research-seat-ergonomic-chair_90deg_r01.png, sha256: 636536E4AEDFF23175118AF2FF75EB663E477F0ADFB8A375181D08F2B01E0366 }
+  raw_revision_0: { path: ./research-seat-ergonomic-chair_0deg_lower-seat_r02_raw.png, sha256: 8C50A5862D4FD29D27FA8A48E05179E4E36BC87E238AF765D329A74DA7F1215F }
+  raw_revision_90: { path: ./research-seat-ergonomic-chair_90deg_lower-seat_r02_raw.png, sha256: FD97B3788528189E5067E8CD96A3842558C90AC0865CEE2C4F1E500273303278 }
+  chair_0: { path: ./research-seat-ergonomic-chair_0deg_lower-seat_r02_alpha.png, sha256: FEB1CCCF36329A2B872BC6EA863568901BF3A087210E0E0144E0608E226433FD }
+  chair_90: { path: ./research-seat-ergonomic-chair_90deg_lower-seat_r02_alpha.png, sha256: 24AFEABAC0209062F0AC061C9257106689FCD08E9664C3F4C239D7EEFCE0B16F }
+  character_0: { path: ./research-seat-character_0deg_sit-idle_r02_alpha.png, sha256: 7C965ADC19C57326268A5A6775B34C234A869209A68FB0088B3CD78956B70F05 }
+  character_90: { path: ./research-seat-character_90deg_sit-idle_r02_alpha.png, sha256: BAAAAC801A1B4D00AD5D8038B83105258F07FB6DC8958263AD58EF8B38E9AE38 }
+output: { path: ../../review/reference/research-seat-chair-lower-seat-contact_r02.png, sha256: D509955974DC89F1EF4D97B42F3B264ED51E329A777EE11EB99325F3C17656EC }
+form_comparison: { path: ../../review/reference/research-seat-chair-lower-seat-form-comparison_r02.png, sha256: E7A4F96CD2C880EB8319B4E7CF359969262AA90A88B4A5CBB0B417E7DE1559FE }
+revision_history:
+  - { revision: r01, status: rejected-insufficient-seat-lowering-about-4-percent-versus-19-percent-target }
+  - { revision: r02, status: stopped-style-family-mismatch-despite-contact-error-within-1.3-runtime-pixels }
+decision_boundary: stopped-history-not-an-input-for-further-seated-pose-work
+not_approved: [lower-seat-chair-revision, seated-contact, work-pose, final-origin, runtime-alpha]
+known_limitations:
+  - approved-desk-and-historical-chair-do-not-read-as-the-same-furniture-family
+  - imagegen-edit-is-not-deterministic-3d-component-proof
+  - slight-foot-floor-penetration-about-1.2-to-1.3-runtime-pixels
+  - work-hand-reach-not-yet-calibrated

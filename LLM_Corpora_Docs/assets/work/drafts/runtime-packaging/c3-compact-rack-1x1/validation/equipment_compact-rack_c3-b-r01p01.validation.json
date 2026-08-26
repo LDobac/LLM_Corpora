@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime-package-validation",
+  "result": "PASS",
+  "identity": {
+    "stable_asset_id": "equipment/compact-rack",
+    "content_definition_id": "compact-rack",
+    "content_kind": "server-rack",
+    "visual_key": "compact-rack",
+    "content_footprint": [
+      1,
+      1
+    ],
+    "package_revision": "c3-b-r01p01",
+    "candidate_key": "equipment/compact-rack.c3-b-r01p01",
+    "accepted_at": "2026-08-15T21:13:01+09:00",
+    "identity_resolution": "exact-existing-game-content-match-no-catalog-write"
+  },
+  "checks": {
+    "unit_tests_7_of_7": true,
+    "strict_contract_schema_manifest_and_metadata": true,
+    "authority_hashes_locked": true,
+    "approved_source_hashes_locked": true,
+    "approved_1x_pixels_unchanged": true,
+    "A3_1x_and_2x_dimensions": true,
+    "alpha_transparency_and_partial_glass": true,
+    "public_keys_urls_hashes_and_dimensions": true,
+    "origin_footprint_depth_hit_and_S2_metadata": true,
+    "determinism_replay_9_of_9": true,
+    "exact_existing_content_identity": true,
+    "catalog_not_written": true,
+    "R2_hash_pin_valid_and_authority_pending": true,
+    "not_runtime_deployed_or_registered": true,
+    "master_not_packaged_or_public": true,
+    "proof_sheet_exists": true
+  },
+  "schema_errors": [],
+  "authority_hashes": {
+    "contract": true,
+    "schema": true,
+    "visual_approval": true,
+    "source_scene_manifest": true,
+    "source_validation": true,
+    "game_content": true
+  },
+  "source_hashes": {
+    "o000_master": true,
+    "o000_approved_1x": true,
+    "o090_master": true,
+    "o090_approved_1x": true
+  },
+  "R2_dependency_hashes": {
+    "approval": true,
+    "blend": true,
+    "data": true
+  },
+  "pixel_checks": {
+    "o000": {
+      "approved_1x_byte_identical": true,
+      "approved_1x_xor_channels": 0,
+      "dimensions_1x": [
+        256,
+        205
+      ],
+      "dimensions_2x": [
+        512,
+        410
+      ],
+      "transparent_rgb_zero_1x": true,
+      "transparent_rgb_zero_2x": true,
+      "partial_alpha_1x": 306,
+      "partial_alpha_2x": 988
+    },
+    "o090": {
+      "approved_1x_byte_identical": true,
+      "approved_1x_xor_channels": 0,
+      "dimensions_1x": [
+        256,
+        205
+      ],
+      "dimensions_2x": [
+        512,
+        410
+      ],
+      "transparent_rgb_zero_1x": true,
+      "transparent_rgb_zero_2x": true,
+      "partial_alpha_1x": 306,
+      "partial_alpha_2x": 988
+    }
+  },
+  "manifest_checks": {
+    "o000_metadata_url": true,
+    "o000_1x": true,
+    "o000_2x": true,
+    "o090_metadata_url": true,
+    "o090_1x": true,
+    "o090_2x": true
+  },
+  "metadata_checks": {
+    "o000_alpha_geometry": true,
+    "o000_logical_footprint": true,
+    "o000_origin_ground": true,
+    "o000_depth_occlusion": true,
+    "o000_S2_separate": true,
+    "o090_alpha_geometry": true,
+    "o090_logical_footprint": true,
+    "o090_origin_ground": true,
+    "o090_depth_occlusion": true,
+    "o090_S2_separate": true
+  },
+  "unit_test_output": {
+    "stdout": "",
+    "stderr": "test_R2_is_pinned_as_dependency_not_final_authority (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_R2_is_pinned_as_dependency_not_final_authority) ... ok\ntest_approved_one_x_sources_are_hash_locked (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_approved_one_x_sources_are_hash_locked) ... ok\ntest_authority_inputs_exist_and_match_hashes (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_authority_inputs_exist_and_match_hashes) ... ok\ntest_existing_game_content_identity_is_preserved (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_existing_game_content_identity_is_preserved) ... ok\ntest_keys_and_public_urls_follow_contract_grammar (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_keys_and_public_urls_follow_contract_grammar) ... ok\ntest_package_is_A3_one_x_default_with_explicit_two_x (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_package_is_A3_one_x_default_with_explicit_two_x) ... ok\ntest_scope_excludes_public_runtime_deployment (test_c3_compact_rack_package_spec.CompactRackPackageSpecTests.test_scope_excludes_public_runtime_deployment) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.003s\n\nOK\n",
+    "returncode": 0
+  },
+  "summary": {
+    "passed": 16,
+    "total": 16,
+    "status": "pass"
+  }
+}

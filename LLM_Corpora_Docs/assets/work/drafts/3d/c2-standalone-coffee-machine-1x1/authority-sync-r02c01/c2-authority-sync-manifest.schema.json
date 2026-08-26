@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "C2 pointer-only production authority sync manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_type", "status", "stable_asset_id", "package_revision", "candidate_key", "sync_revision", "payload_pointer", "authority_pointer", "invariants", "non_circularity"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "record_type": {"const": "c2-runtime-package-authority-pointer-sync"},
+    "status": {"const": "accepted"},
+    "stable_asset_id": {"const": "furniture/coffee-machine"},
+    "package_revision": {"const": "c2-b-r01p02"},
+    "candidate_key": {"const": "furniture/coffee-machine.c2-b-r01p02"},
+    "sync_revision": {"const": "r02c01-s01"},
+    "payload_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package_path", "package_relative_root", "manifest_public_url", "predecessor_acceptance", "package_files", "key_url_entries"],
+      "properties": {
+        "package_path": {"type": "string", "minLength": 1},
+        "package_relative_root": {"const": "furniture/coffee-machine/c2-b-r01p02"},
+        "manifest_public_url": {"const": "/assets/runtime/furniture/coffee-machine/c2-b-r01p02/manifest.json"},
+        "predecessor_acceptance": {"$ref": "#/$defs/lockedPointer"},
+        "package_files": {"type": "array", "minItems": 12, "items": {"$ref": "#/$defs/packageFile"}},
+        "key_url_entries": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/keyUrl"}}
+      }
+    },
+    "authority_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["historical_invalid_r02", "canonical_r02c01", "correction_approval", "yaml_1_2_validation", "canonical_data"],
+      "properties": {
+        "historical_invalid_r02": {"$ref": "#/$defs/lockedPointer"},
+        "canonical_r02c01": {"$ref": "#/$defs/lockedPointer"},
+        "correction_approval": {"$ref": "#/$defs/lockedPointer"},
+        "yaml_1_2_validation": {"$ref": "#/$defs/lockedPointer"},
+        "canonical_data": {"$ref": "#/$defs/lockedPointer"}
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload_rebuilt", "png_bytes_changed", "blend_changed", "geometry_changed", "origin_depth_hit_shadow_changed", "key_url_changed", "catalog_runtime_src_modified", "mapping_semantics"],
+      "properties": {
+        "payload_rebuilt": {"const": false},
+        "png_bytes_changed": {"const": false},
+        "blend_changed": {"const": false},
+        "geometry_changed": {"const": false},
+        "origin_depth_hit_shadow_changed": {"const": false},
+        "key_url_changed": {"const": false},
+        "catalog_runtime_src_modified": {"const": false},
+        "mapping_semantics": {"const": "compatibility-allowlist-match-not-new-individual-asset-assignment-authority"}
+      }
+    },
+    "non_circularity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["predecessor_does_not_reference_sync", "canonical_authority_does_not_reference_sync", "sync_manifest_does_not_hash_successor_acceptance", "successor_acceptance_locks_sync_manifest"],
+      "properties": {
+        "predecessor_does_not_reference_sync": {"const": true},
+        "canonical_authority_does_not_reference_sync": {"const": true},
+        "sync_manifest_does_not_hash_successor_acceptance": {"const": true},
+        "successor_acceptance_locks_sync_manifest": {"const": true}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[A-F0-9]{64}$"},
+    "lockedPointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "disposition"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "disposition": {"type": "string", "minLength": 1}
+      }
+    },
+    "packageFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "keyUrl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orientation", "resolution", "texture_key", "public_url"],
+      "properties": {
+        "orientation": {"enum": ["o000", "o090"]},
+        "resolution": {"enum": ["1x", "2x"]},
+        "texture_key": {"type": "string", "minLength": 1},
+        "public_url": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "record_type": "c2-coffee-machine-runtime-package-acceptance-validation",
+  "result": "PASS",
+  "summary": {
+    "passed": 10,
+    "total": 10
+  },
+  "acceptance": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-b-r01p02.runtime-package-acceptance.json",
+    "sha256": "AF2CC8878857D41F61F1CE3012EFF2CFE8CEE1D90302DA92B1A4D342996BD9A6"
+  },
+  "strict_schema": {
+    "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-b-r01p02.runtime-package-acceptance.json",
+    "valid": true,
+    "validator": "PowerShell-Test-Json-JSON-Schema-2020-12",
+    "stderr": ""
+  },
+  "locked_files": 28,
+  "checks": {
+    "strict_acceptance_schema": true,
+    "identity_and_revision": true,
+    "authority_is_runtime_package_promotion_authority": true,
+    "all_locked_hashes_match": true,
+    "acceptance_is_detached_and_non_circular": true,
+    "all_package_files_locked": true,
+    "contract_schema_visual_and_material_authorities_locked": true,
+    "superseded_acceptance_history_locked_unchanged": true,
+    "approved_one_x_and_generated_two_x_locked": true,
+    "nothing_claimed_runtime_deployed": true
+  },
+  "hash_mismatches": []
+}

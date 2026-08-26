@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "stable_asset_id": "furniture/research-seat",
+  "candidate_key": "furniture/research-seat.c0-r01-r2",
+  "revision": "c0-r01",
+  "lookdev_revision": "R2",
+  "status": "draft-candidate-pending-visual-and-package-approval",
+  "orientation": "o090",
+  "logical_footprint": [
+    1,
+    2
+  ],
+  "canvas_pixels": {
+    "1x": [
+      256,
+      205
+    ],
+    "2x": [
+      512,
+      410
+    ],
+    "master_4x": [
+      1024,
+      820
+    ]
+  },
+  "pixel_authoritative_origin": {
+    "world": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "master_4x_pixels": [
+      448.000092,
+      600.060474
+    ],
+    "2x_pixels": [
+      224.000046,
+      300.030237
+    ],
+    "1x_pixels": [
+      112.000023,
+      150.015118
+    ]
+  },
+  "runtime_footprint_polygon_1x": [
+    [
+      112.000023,
+      134.015118
+    ],
+    [
+      144.000023,
+      150.015118
+    ],
+    [
+      80.000023,
+      182.015118
+    ],
+    [
+      48.000023,
+      166.015118
+    ]
+  ],
+  "ground_contact": {
+    "plane": {
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "offset": 0.0
+    },
+    "footprint_center": {
+      "world": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "master_4x_pixels": [
+        384.000092,
+        504.060467
+      ],
+      "2x_pixels": [
+        192.000046,
+        252.030234
+      ],
+      "1x_pixels": [
+        96.000023,
+        126.015117
+      ]
+    },
+    "physical_support_points": [
+      {
+        "object": "Chair_Caster_1_Wheel",
+        "world": [
+          0.709846973,
+          0.764934182,
+          0.0
+        ],
+        "master_4x_pixels": [
+          440.948944,
+          505.674493
+        ],
+        "2x_pixels": [
+          220.474472,
+          252.837247
+        ],
+        "1x_pixels": [
+          110.237236,
+          126.418623
+        ]
+      },
+      {
+        "object": "Chair_Caster_2_Wheel",
+        "world": [
+          0.833359241,
+          1.145065784,
+          0.0
+        ],
+        "master_4x_pixels": [
+          408.101685,
+          473.441288
+        ],
+        "2x_pixels": [
+          204.050842,
+          236.720644
+        ],
+        "1x_pixels": [
+          102.025421,
+          118.360322
+        ]
+      },
+      {
+        "object": "Chair_Caster_3_Wheel",
+        "world": [
+          0.50999999,
+          1.379999995,
+          0.0
+        ],
+        "master_4x_pixels": [
+          336.640106,
+          479.100496
+        ],
+        "2x_pixels": [
+          168.320053,
+          239.550248
+        ],
+        "1x_pixels": [
+          84.160027,
+          119.775124
+        ]
+      },
+      {
+        "object": "Chair_Caster_4_Wheel",
+        "world": [
+          0.186640769,
+          1.145065665,
+          0.0
+        ],
+        "master_4x_pixels": [
+          325.321716,
+          514.831278
+        ],
+        "2x_pixels": [
+          162.660858,
+          257.415639
+        ],
+        "1x_pixels": [
+          81.330429,
+          128.70782
+        ]
+      },
+      {
+        "object": "Chair_Caster_5_Wheel",
+        "world": [
+          0.310153008,
+          0.764934182,
+          0.0
+        ],
+        "master_4x_pixels": [
+          389.788116,
+          531.254894
+        ],
+        "2x_pixels": [
+          194.894058,
+          265.627447
+        ],
+        "1x_pixels": [
+          97.447029,
+          132.813724
+        ]
+      },
+      {
+        "object": "S1_T_Foot",
+        "world": [
+          0.670000017,
+          1.819999933,
+          0.0
+        ],
+        "master_4x_pixels": [
+          300.80011,
+          440.700508
+        ],
+        "2x_pixels": [
+          150.400055,
+          220.350254
+        ],
+        "1x_pixels": [
+          75.200027,
+          110.175127
+        ]
+      },
+      {
+        "object": "S2_T_Foot",
+        "world": [
+          0.529999971,
+          0.710000038,
+          0.0
+        ],
+        "master_4x_pixels": [
+          424.960083,
+          520.700481
+        ],
+        "2x_pixels": [
+          212.480042,
+          260.35024
+        ],
+        "1x_pixels": [
+          106.240021,
+          130.17512
+        ]
+      },
+      {
+        "object": "S3_T_Foot",
+        "world": [
+          0.200000003,
+          0.279999971,
+          0.0
+        ],
+        "master_4x_pixels": [
+          437.760101,
+          569.340464
+        ],
+        "2x_pixels": [
+          218.880051,
+          284.670232
+        ],
+        "1x_pixels": [
+          109.440025,
+          142.335116
+        ]
+      }
+    ]
+  },
+  "alpha_geometry": {
+    "visible_bounds": {
+      "x": 65,
+      "y": 58,
+      "width": 73,
+      "height": 89
+    },
+    "opaque_bounds": {
+      "x": 66,
+      "y": 59,
+      "width": 71,
+      "height": 87
+    },
+    "hit_polygon_pixels": [
+      [
+        66.5,
+        65.5
+      ],
+      [
+        67.5,
+        64.5
+      ],
+      [
+        77.5,
+        59.5
+      ],
+      [
+        81.5,
+        59.5
+      ],
+      [
+        135.5,
+        86.5
+      ],
+      [
+        136.5,
+        87.5
+      ],
+      [
+        136.5,
+        92.5
+      ],
+      [
+        116.5,
+        144.5
+      ],
+      [
+        115.5,
+        145.5
+      ],
+      [
+        114.5,
+        145.5
+      ],
+      [
+        80.5,
+        128.5
+      ],
+      [
+        79.5,
+        127.5
+      ],
+      [
+        68.5,
+        112.5
+      ],
+      [
+        66.5,
+        68.5
+      ]
+    ],
+    "visible_pixel_count": 3251,
+    "opaque_pixel_count": 2924,
+    "semi_transparent_pixel_count": 649,
+    "alpha_policy": {
+      "visible_threshold": 1,
+      "opaque_threshold": 128,
+      "opaque_bounds": "inclusive-bounds-of-alpha-at-or-above-opaque-threshold",
+      "hit_polygon": "monotonic-chain-convex-hull-of-opaque-pixel-centers",
+      "transparent_rgb": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "depth_ordering": {
+    "reference": "physical-ground-support-with-maximum-grid-x-plus-y",
+    "anchor": {
+      "object": "S1_T_Foot",
+      "world": [
+        0.670000017,
+        1.819999933,
+        0.0
+      ],
+      "master_4x_pixels": [
+        300.80011,
+        440.700508
+      ],
+      "2x_pixels": [
+        150.400055,
+        220.350254
+      ],
+      "1x_pixels": [
+        75.200027,
+        110.175127
+      ]
+    },
+    "grid_x_plus_y": 2.48999995
+  },
+  "engine_contact_shadow": {
+    "enabled": true,
+    "render_layer": "engine-separate",
+    "shape": "ellipse",
+    "center_pixels_1x": [
+      99.5,
+      147.0
+    ],
+    "radius_pixels_1x": [
+      19.5,
+      3
+    ],
+    "alpha": 0.19,
+    "offset_pixels_1x": [
+      1,
+      2
+    ],
+    "soft_radius_pixels_1x": 3,
+    "source_opaque_lower_quartile": {
+      "y_start": 123,
+      "lowest_y": 145,
+      "x_min": 79,
+      "x_max": 117
+    },
+    "derivation": "opaque-alpha-mask-lower-quartile-horizontal-span-and-lowest-opaque-row",
+    "baked_into_body_png": false
+  },
+  "asset_axis_mapping": {
+    "source_basis": [
+      [
+        32,
+        -16
+      ],
+      [
+        -32,
+        -16
+      ]
+    ],
+    "runtime_basis": [
+      [
+        32,
+        16
+      ],
+      [
+        -32,
+        16
+      ]
+    ],
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "source_coordinate_convention": "screen-y-up-about-projected-placement-origin",
+    "png_coordinate_convention": "x-right-y-down-top-left",
+    "runtime_coordinate_convention": "screen-x-right-y-down",
+    "changes_global_projection": false
+  },
+  "render_contract": {
+    "camera": {
+      "camera_id": "common-camera-r1",
+      "projection": "orthographic-isometric-2to1",
+      "orthographic_scale": 5.656854249492381,
+      "target": [
+        1.0,
+        0.5,
+        0.6
+      ],
+      "tile_pixels_1x": [
+        64,
+        32
+      ],
+      "character_reference_height_pixels_1x": 80,
+      "matrix_world": [
+        0.707106829,
+        0.353553444,
+        -0.612372398,
+        -3.898979187,
+        -0.707106769,
+        0.353553295,
+        -0.612372518,
+        -4.398979187,
+        -1.39e-07,
+        0.866025448,
+        0.49999997,
+        4.599999905,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "orthographic_scale_actual": 5.656854152679443
+    },
+    "color_management": "AgX - Medium High Contrast",
+    "light_rig": "common-rig-r1 / three-area-light",
+    "alpha": "straight-RGBA-with-zero-RGB-at-zero-alpha",
+    "downsample": "premultiplied-alpha-box",
+    "floor_geometry": false,
+    "baked_floor_shadow": false,
+    "same_master_crop_for_orientations": true,
+    "direction_specific_crop_scale_or_offset": false
+  },
+  "provenance": {
+    "source_4b_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-pilot\\research-seat-pilot_chair-desk_0deg-greybox_r02t01.blend",
+      "sha256": "66E09CD3B019C39C9E5A3AE1BFFAFE1459144202E0DA3704743A489A6E09ADEE"
+    },
+    "candidate_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\research-seat_c0-runtime-candidate_o090_r01.blend",
+      "sha256": "BB7CA91874F884D51BE0ABC8A63477D94B94231705609B4FC7B1BC44F8F62C1B"
+    },
+    "lookdev_R2_blend": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.blend",
+      "sha256": "FACEF260FBBD89C41CC322CE792DD9949B56E85B73067E0AF6EFE791D74FA63D"
+    },
+    "lookdev_R2_data": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\common-lookdev-anchor\\common_lookdev_r2_data.py",
+      "sha256": "2E6AB45089334F1223D727BCE5E8E32E0B1FE67F22B6946E22E2952A59EB4CCD"
+    },
+    "master_4x": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01_master-4x.png",
+      "sha256": "AE6D4FE82F68961C4582D3AF7038B5D621C23AD36AE1810470948AC711254D61"
+    },
+    "png_2x": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01_2x.png",
+      "sha256": "B3AB93BEF0EBAEB0D485C9DE29509266BD25A3B558354CE450EC0D0928B992B0"
+    },
+    "png_1x": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\runtime\\furniture\\research-seat\\c0-r01\\furniture_research-seat_o090_c0-r01_1x.png",
+      "sha256": "E91586E8B40549A68994335DC841AE3418B79E4675046C7C2BB9B5EF170E43FD"
+    },
+    "downsample_script": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\package_c0_research_seat_runtime_candidate.py",
+      "sha256": "1EA70B2B5B2088AC1C8953482835C9EC67941859661E7457B9622E6E036AAA8D"
+    },
+    "candidate_spec": {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\research-seat-runtime-candidate\\c0_research_seat_runtime_spec.py",
+      "sha256": "D003AA577D27493CB441C21FA1F3E7D01E263B635A9D1B27370C5DC154F08D3C"
+    }
+  },
+  "approval_boundary": "draft-runtime-package-candidate-only",
+  "runtime_registered": false,
+  "production_approved": false
+}

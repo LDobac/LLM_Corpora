@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "calibration_id": "preproduction/C2-freestanding-coffee-machine-1x1",
+  "revision": "c2-r01",
+  "hash_algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\audit_c2_determinism.py",
+      "bytes": 5163,
+      "sha256": "95C3713F18307754797537F20C5B8C39CF280F6CE9C8E300E250846E5CE0D6D0"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\build_c2_coffee_machine.py",
+      "bytes": 18283,
+      "sha256": "152D319AEA683054BF97EBFA97A32EE916F075B9D1A60A54DABD32CA1DC39987"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\c2_coffee_machine_spec.py",
+      "bytes": 7085,
+      "sha256": "E621132561098D4167690FEA138B7CCDCC23024D728EA82F5E9C1895A1CA9D65"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_greybox_1x.png",
+      "bytes": 4948,
+      "sha256": "DFEF2C85C5E210128A1B38DD4DB2D071C1552D6F56AFA96A3A6E523168537E3A"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_greybox_master-4x.png",
+      "bytes": 60521,
+      "sha256": "DFF8376461F0821DA464E697413580F2391EBC2F6C525BAB596D885BD434BCDD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_r2_1x.png",
+      "bytes": 7037,
+      "sha256": "3B2F8ED4004F09F888790671876AAE6FC8B6D5D9342AD9576514DE4D8947DCC2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o000_r2_master-4x.png",
+      "bytes": 61461,
+      "sha256": "324A21F891C6CAC3E41326A56353AB9BAE4A8C40CB79D0F4F1C8D56208292ADD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_greybox_1x.png",
+      "bytes": 5015,
+      "sha256": "EF3555F8C7EF6E9069C080799D548B8C1F72BC3D5B56AF755261E7AFD5E8BC3E"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_greybox_master-4x.png",
+      "bytes": 60216,
+      "sha256": "22DBE414A5BC8D24ABBED8C64A7D8B89C38D3B68A96CA3D2E209DDB26C8CBA9D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_r2_1x.png",
+      "bytes": 6855,
+      "sha256": "7CE46304C2D15803A51FA1926867828DB78B6376AAF8171430CF8D012FC83DB9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_A_o090_r2_master-4x.png",
+      "bytes": 60549,
+      "sha256": "07C3AC0DF6836F59DE21CAADC905A45690808A4C3732A6968ED2F54ADF557BAA"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_greybox_1x.png",
+      "bytes": 4779,
+      "sha256": "15E8015A4A88016CEE88CD94D01E80D414ACD3AB73E4C7ED04D8F5CC201EA3B1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_greybox_master-4x.png",
+      "bytes": 58917,
+      "sha256": "59D6923361F9A7ABF8B89B5AA36A6A26B78E2ACA22E270205E6779DF0F702625"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_1x.png",
+      "bytes": 6762,
+      "sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o000_r2_master-4x.png",
+      "bytes": 59432,
+      "sha256": "65D7A53132B8472AFEB1F10950073FC6B9C6FA99DBEC3EC4AB47F6D5AD012EA3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_greybox_1x.png",
+      "bytes": 4832,
+      "sha256": "92D802072045595E92905DFF12C743A912076C9C4B9856E52D2B7E51EC2B0830"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_greybox_master-4x.png",
+      "bytes": 59428,
+      "sha256": "3A88AACF25B2AAECBD51FD9828950EBA8E5E7C33F33FCC219A30554ED01400FF"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_1x.png",
+      "bytes": 6708,
+      "sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_B_o090_r2_master-4x.png",
+      "bytes": 58013,
+      "sha256": "6320A92A0C25F4E4CF478F46688C501BF8C921464B3EA0AD157947D9C5C26046"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_candidates.blend",
+      "bytes": 119848,
+      "sha256": "441285BDD62469EB587731D837C607D5922DA02A67F25924B4505C9C8E7DA52B"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_candidates.blend1",
+      "bytes": 119841,
+      "sha256": "B4D9963CF7A5F44B82864714ED4B39CFCCF13E6F02916C656003AB5E9B6F589B"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\inspect_c2_saved_scene.py",
+      "bytes": 7460,
+      "sha256": "7C8F38AE3F5684B123CCADC42FE8BD33E7C6D3B4F6D9A55339027FFB4C7E66BD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\make_c2_review_sheets.py",
+      "bytes": 12211,
+      "sha256": "1730735A6B4E346B7B8A3B84D0EFF78A77E40BB449D51669DAF655170C506758"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\c2_runtime_package_spec.py",
+      "bytes": 5415,
+      "sha256": "0FCBE32144E0F98CFC948F51F7BED0BA6447A05C709F6074FBE3792DB20251B9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\make_c2_acceptance.py",
+      "bytes": 3883,
+      "sha256": "A91590DC8580D989AC107600DBC4DB8A4F4282ABB21DE210AE1562572C60D8C9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\package_c2_runtime.py",
+      "bytes": 15354,
+      "sha256": "A76857A311C9796FD8CAB4C39AA3F3015BF272B2A7D4B6606C18468B675C9274"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\test_c2_runtime_package_spec.py",
+      "bytes": 2890,
+      "sha256": "BDE57CBB92EC208328D19EF9B2E3FD9A3E2C21A42D2840D99151773CE23A7CF4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\validate_c2_acceptance.py",
+      "bytes": 3121,
+      "sha256": "E5DBF7780D332C1DF3D304B8C95E2AAF543C156116EE04BD233CE9FB0BF9DDF0"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\validate_c2_runtime.py",
+      "bytes": 10041,
+      "sha256": "1CEB46895A06197B4650A95218098AFB90AE611105E858388E5AB724BD94A76D"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\validation\\coffee-machine_c2-b-r01p01.acceptance-validation.json",
+      "bytes": 1292,
+      "sha256": "01300733F14F8FFFD7E8B98C5724DC32B24504ADC605C8DA1E2C31338562C2F3"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\production-package\\validation\\coffee-machine_c2-b-r01p02.acceptance-validation.json",
+      "bytes": 1361,
+      "sha256": "2B8D63A0DBF0789FA69BEB03777AC7C9D28FFDDAFFF2E616CA45D5A310BFD1AD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\test_c2_coffee_machine_spec.py",
+      "bytes": 2700,
+      "sha256": "69551EF9A60FC8A82856AD181E8BD7504608D800F34C84856B023D259CE484A8"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validate_c2_coffee_machine.py",
+      "bytes": 15829,
+      "sha256": "88CA0B3EB5B59F74F7B9E1BCDE260DA1B124BA5A2D94B05014E1DB3CCF38E0FD"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validate_c2_downsample_blender.py",
+      "bytes": 2741,
+      "sha256": "8EE8FC9E6B8CB800F76F76A3CAC5D0F7E517DC09B5645F5BAF817EE799097D74"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.determinism-audit.json",
+      "bytes": 9150,
+      "sha256": "D6A0D2C9CAFE7E181CDBE2826F8E9DF6F47D89E6C123316B879AC760511C27F2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.determinism-snapshot.json",
+      "bytes": 5432,
+      "sha256": "3266B8D83C9A058B3698322682A12F95BD4E3A11EA1C87F18A4D03639F7345C2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.downsample-blender-audit.json",
+      "bytes": 6457,
+      "sha256": "1B6D3DAE7D8B8ECE1D27BC77A2D685E260DB269EC05CF809CCA5F2E15480D7D9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.saved-scene-inspection.json",
+      "bytes": 52347,
+      "sha256": "7EAF50DB243AE6CBC50D139CA2016F118647EF18F241BF777E1B8FA5BE45AFF6"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.scene-manifest.json",
+      "bytes": 64000,
+      "sha256": "620B3BC21233513AC3F04802DBD9E56002CA75FE94A3F79C9AC09D273F76D05B"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.scene-semantics-snapshot.json",
+      "bytes": 56527,
+      "sha256": "3A8BBDD104481644A0D3C17987559E2ECF893B2F1523A247FD2DF9BB8B0784EB"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01.validation.json",
+      "bytes": 19403,
+      "sha256": "D6A062B54CF6E050586AD3C34283EC8E3EBF5B379392E9CFA28741476B15FA00"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01_failed-external-downsample-audit.validation.json",
+      "bytes": 19170,
+      "sha256": "217E60706561ED5A9B9A5F2DFF33B2732AD415497363DB64A8BE823E67192023"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01_failed-independent-8bit-audit.validation.json",
+      "bytes": 19247,
+      "sha256": "7C8E78957BED42F680299591F110189CD2D307848544C78998907FFD93F6B7F1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\coffee-machine_c2-r01_preflight-tray-overhang.json",
+      "bytes": 888,
+      "sha256": "8FBBE124993E29680EC65A864522D56E4A08554B40FE4B4283BBF6DD1D7E2BA8"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o000_greybox_1x.recomputed.png",
+      "bytes": 4948,
+      "sha256": "DFEF2C85C5E210128A1B38DD4DB2D071C1552D6F56AFA96A3A6E523168537E3A"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o000_r2_1x.recomputed.png",
+      "bytes": 7037,
+      "sha256": "3B2F8ED4004F09F888790671876AAE6FC8B6D5D9342AD9576514DE4D8947DCC2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o090_greybox_1x.recomputed.png",
+      "bytes": 5015,
+      "sha256": "EF3555F8C7EF6E9069C080799D548B8C1F72BC3D5B56AF755261E7AFD5E8BC3E"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_A_o090_r2_1x.recomputed.png",
+      "bytes": 6855,
+      "sha256": "7CE46304C2D15803A51FA1926867828DB78B6376AAF8171430CF8D012FC83DB9"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o000_greybox_1x.recomputed.png",
+      "bytes": 4779,
+      "sha256": "15E8015A4A88016CEE88CD94D01E80D414ACD3AB73E4C7ED04D8F5CC201EA3B1"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o000_r2_1x.recomputed.png",
+      "bytes": 6762,
+      "sha256": "FBF5F61B65CD6487F32C0DE6A88AB77B40F751F95ABA759800F8047077A303C2"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o090_greybox_1x.recomputed.png",
+      "bytes": 4832,
+      "sha256": "92D802072045595E92905DFF12C743A912076C9C4B9856E52D2B7E51EC2B0830"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\drafts\\3d\\c2-standalone-coffee-machine-1x1\\validation\\recomputed-downsample\\coffee-machine_c2-r01_B_o090_r2_1x.recomputed.png",
+      "bytes": 6708,
+      "sha256": "03838A036A45D46A800D47CF411B7EF3DDC1A7B3F9AE1040B5BE183D7040608F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_greybox-comparison.png",
+      "bytes": 59448,
+      "sha256": "8B7EC1E58E6F95316A44BDA7363EFB20130E4AD60D0B8B7C541ABB22E75A78CE"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_origin-depth-footprint-shadow-overlay.png",
+      "bytes": 65787,
+      "sha256": "C60253D924C41BE9AB23F1D49FC4E2D3C6BED3CC0ABA7B670B24D60706B264C4"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_r2-o000-o090-actual-1x-comparison.png",
+      "bytes": 90976,
+      "sha256": "93DF4DB4C1F929B0E63BAE76C0E55429A200BA53426E433223185547D7E2308F"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\review\\3d\\c2-standalone-coffee-machine-1x1\\coffee-machine_c2-r01_visual-gate.png",
+      "bytes": 205091,
+      "sha256": "989DB312199C2471DEA2536240626F4717783C0E6A1857A0BDF7F34B319F4B79"
+    }
+  ],
+  "authority_inputs": [
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\3d\\common-lookdev-anchor\\common-lookdev-anchor_r02.scoped-visual-approval.yaml",
+      "sha256": "C545B063BC3F27DCF07AB1D261A89D44C85D7E55C5D2B010B2F1E16721000A93",
+      "role": "scoped-common-candidate-only-not-final-production-material-authority"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.md",
+      "sha256": "56B37E6423FB1882CE2EA26B5D3743CAECD2A2A01FE309D85F5224449546BDE6",
+      "role": "approved-coordinate-depth-shadow-and-packaging-boundary-read-only"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\runtime-package-contract_v1.0.0.schema.json",
+      "sha256": "CFC12FB413FB6DB9E39A01FA9459FF58E3DB640DF7D5E6C0EEE26CE346F75738",
+      "role": "approved-runtime-schema-read-only"
+    },
+    {
+      "path": "C:\\Workspace\\LLM_Corpora_Docs\\assets\\work\\approved\\runtime-packaging\\c0-research-seat_c0-r02t01.runtime-package-acceptance.json",
+      "sha256": "6A019404C9F0D8315679C52578F6ABC809928A66224CFB6A0606FDD60C154679",
+      "role": "C0-gate-completion-evidence-only-no-C2-geometry-source"
+    }
+  ],
+  "non_circular_rule": "this-provenance-file-does-not-hash-itself",
+  "approval_boundary": "stop-at-user-visual-gate-no-approved-record-catalog-runtime-or-production-promotion"
+}
