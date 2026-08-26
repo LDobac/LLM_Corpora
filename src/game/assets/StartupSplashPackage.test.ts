@@ -48,6 +48,18 @@ describe('startup splash package', () => {
     });
   });
 
+  it('allows the pre-preload scene pack request URL to follow the deployment base', () => {
+    expect(createStartupSplashScenePack((url) => `./${url.slice(1)}`)).toEqual({
+      files: [{
+        type: 'image',
+        key: STARTUP_SPLASH_PACKAGE.textureKey,
+        url: './assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp',
+      }],
+    });
+    expect(STARTUP_SPLASH_PACKAGE.publicUrl)
+      .toBe('/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp');
+  });
+
   it('hash-locks the optimized 16:9 WebP accepted for startup splash use', async () => {
     const bytes = readFileSync(new URL(`../../../public${STARTUP_SPLASH_PACKAGE.publicUrl}`, import.meta.url));
 

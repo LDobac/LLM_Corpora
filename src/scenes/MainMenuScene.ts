@@ -24,6 +24,7 @@ import {
   type RuntimeAssetResidency,
 } from '../game/assets/RuntimeIntegrityCacheLifecycle';
 import { assertSha256 } from '../game/assets/RuntimeAssetIntegrity';
+import { resolveRuntimeAssetRequestUrl } from '../game/assets/RuntimeAssetRequestUrl';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { SaveSlotId } from '../game/domain/SaveSlots';
 import {
@@ -141,7 +142,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.startupSplash = createStartupSplashImage(this);
     for (const item of createUiSoundPreloadPlan()) {
       if (this.cache.audio.exists(item.key)) continue;
-      this.load.audio(item.key, [...item.urls], { instances: item.instances });
+      this.load.audio(item.key, item.urls.map((url) => resolveRuntimeAssetRequestUrl(url)), { instances: item.instances });
     }
   }
 
@@ -762,7 +763,7 @@ export class MainMenuScene extends Phaser.Scene {
       audioKey = plan.key;
       binaryKey = plan.binaryKey;
       await this.startActiveLoaderBatch('background music bytes', () => {
-        this.load.binary(plan.binaryKey, plan.url);
+        this.load.binary(plan.binaryKey, resolveRuntimeAssetRequestUrl(plan.url));
       });
       const verifiedBytes = await verifyAndReleaseRuntimeCacheEntry<ArrayBuffer>(
         {

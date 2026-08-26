@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
 import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import { resolveRuntimeAssetRequestUrl } from '../game/assets/RuntimeAssetRequestUrl';
 import { assertSha256 } from '../game/assets/RuntimeAssetIntegrity';
 import { verifyAndReleaseRuntimeCacheEntry } from '../game/assets/RuntimeIntegrityCacheLifecycle';
 import {
@@ -2146,8 +2147,9 @@ export class UIScene extends Phaser.Scene {
       };
       try {
         for (const image of plan.staging.images) {
-          this.load.image(image.key, image.url);
-          this.load.binary(image.binaryKey, image.url);
+          const requestUrl = resolveRuntimeAssetRequestUrl(image.url);
+          this.load.image(image.key, requestUrl);
+          this.load.binary(image.binaryKey, requestUrl);
         }
         this.load.off(Phaser.Loader.Events.ADD, handleAddFile);
         this.load.start();

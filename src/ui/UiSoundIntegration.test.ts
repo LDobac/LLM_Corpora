@@ -17,7 +17,7 @@ describe('UI sound integration', () => {
     expect(mainMenuSceneSource).toMatch(
       /this\.render\(\);\s+void this\.loadBackgroundMusicInBackground\(\);/,
     );
-    expect(mainMenuSceneSource).toContain('this.load.binary(plan.binaryKey, plan.url)');
+    expect(mainMenuSceneSource).toContain('this.load.binary(plan.binaryKey, resolveRuntimeAssetRequestUrl(plan.url))');
     expect(mainMenuSceneSource).toContain('verifyAndReleaseRuntimeCacheEntry<ArrayBuffer>');
     expect(mainMenuSceneSource).toContain('this.load.audio(plan.key, objectUrl');
     expect(mainMenuSceneSource).toContain('retainBackgroundMusicObjectUrlForAudioCache({');

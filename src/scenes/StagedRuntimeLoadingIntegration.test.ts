@@ -53,7 +53,7 @@ describe('staged runtime loading integration', () => {
     expect(create.indexOf('this.render();'))
       .toBeLessThan(create.indexOf('void this.loadBackgroundMusicInBackground();'));
     expect(backgroundLoad).toContain('this.backgroundMusicLoadGate.begin()');
-    expect(backgroundLoad).toContain('this.load.binary(plan.binaryKey, plan.url);');
+    expect(backgroundLoad).toContain('this.load.binary(plan.binaryKey, resolveRuntimeAssetRequestUrl(plan.url));');
     expect(backgroundLoad).toContain('verifyAndReleaseRuntimeCacheEntry<ArrayBuffer>(');
     expect(backgroundLoad).toContain('this.load.audio(plan.key, objectUrl');
     expect(backgroundLoad.match(/await this\.startActiveLoaderBatch/g)).toHaveLength(2);

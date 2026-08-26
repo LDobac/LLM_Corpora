@@ -5,7 +5,7 @@ import createGameSource from '../game/createGame.ts?raw';
 
 describe('startup splash integration', () => {
   it('loads the splash before BootScene preload and renders it before bulk assets are queued', () => {
-    expect(bootSceneSource).toContain('pack: createStartupSplashScenePack()');
+    expect(bootSceneSource).toContain('pack: createStartupSplashScenePack(resolveRuntimeAssetRequestUrl)');
     const preloadStart = bootSceneSource.indexOf('preload(): void');
     const splashRender = bootSceneSource.indexOf('this.createLoadingScreen();', preloadStart);
     const firstBundleBranch = bootSceneSource.indexOf('if (this.loadingPolicy.loadTitleBundle)', preloadStart);

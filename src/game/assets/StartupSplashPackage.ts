@@ -30,14 +30,16 @@ export const STARTUP_SPLASH_PACKAGE: StartupSplashPackage = Object.freeze({
   logicalDimensions: Object.freeze([1280, 720]) as readonly [1280, 720],
 });
 
-export function createStartupSplashScenePack(): Phaser.Types.Loader.FileTypes.PackFileSection {
+export function createStartupSplashScenePack(
+  resolveUrl: (url: string) => string = (url) => url,
+): Phaser.Types.Loader.FileTypes.PackFileSection {
   // Phaser's documented Scene pack shape is loader input, but its Phaser 4
   // declaration currently exposes the post-normalization FileConfig type.
   return {
     files: [{
       type: 'image',
       key: STARTUP_SPLASH_PACKAGE.textureKey,
-      url: STARTUP_SPLASH_PACKAGE.publicUrl,
+      url: resolveUrl(STARTUP_SPLASH_PACKAGE.publicUrl),
     }],
   } as unknown as Phaser.Types.Loader.FileTypes.PackFileSection;
 }

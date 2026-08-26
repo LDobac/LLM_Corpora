@@ -1,7 +1,18 @@
 import { defineConfig } from 'vitest/config';
 
+interface BasePathEnvironment {
+  readonly LLM_CORPORA_BASE_PATH?: string;
+}
+
+export function resolveBasePath(environment: BasePathEnvironment): string {
+  const configuredBasePath = environment.LLM_CORPORA_BASE_PATH?.trim();
+  return configuredBasePath === undefined || configuredBasePath.length === 0
+    ? './'
+    : configuredBasePath;
+}
+
 export default defineConfig({
-  base: './',
+  base: resolveBasePath(process.env),
   server: {
     strictPort: true,
   },

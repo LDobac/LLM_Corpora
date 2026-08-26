@@ -3,6 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import { UI_THEME } from '../ui/UiTheme';
 import { resolveAssetResolution, resolveRuntimeAssetFailure, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { assertSha256, assertTextSha256 } from '../game/assets/RuntimeAssetIntegrity';
+import { resolveRuntimeAssetRequestUrl } from '../game/assets/RuntimeAssetRequestUrl';
 import {
   resolveBootAssetLoadingPolicy,
   type BootAssetLoadingPolicy,
@@ -172,7 +173,7 @@ export class BootScene extends Phaser.Scene {
   private displayedLoadProgress = 0;
 
   constructor() {
-    super({ key: SCENE_KEYS.boot, pack: createStartupSplashScenePack() });
+    super({ key: SCENE_KEYS.boot, pack: createStartupSplashScenePack(resolveRuntimeAssetRequestUrl) });
   }
 
   init(data?: unknown): void {
@@ -229,7 +230,7 @@ export class BootScene extends Phaser.Scene {
   private queueGameBundle(): void {
     const tutorialTutorLogo = createTutorialAiTutorLogoPreloadPlan(this.resolution);
     this.trackRuntimeTexture(tutorialTutorLogo.key);
-    this.load.atlas(tutorialTutorLogo.key, tutorialTutorLogo.url, tutorialTutorLogo.atlasData);
+    this.load.atlas(tutorialTutorLogo.key, resolveRuntimeAssetRequestUrl(tutorialTutorLogo.url), tutorialTutorLogo.atlasData);
     this.queueBinary(tutorialTutorLogo.binaryKey, tutorialTutorLogo.url);
     this.queueRuntimeItemAtlasManifest();
     this.queueCharacterAppearanceManifest();
@@ -251,7 +252,7 @@ export class BootScene extends Phaser.Scene {
         }
         this.queueRuntimeItemAtlasAssets(data);
       });
-      this.load.text(RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY, RUNTIME_ITEM_ATLAS_MANIFEST_URL);
+      this.load.text(RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY, resolveRuntimeAssetRequestUrl(RUNTIME_ITEM_ATLAS_MANIFEST_URL));
     }
   }
 
@@ -268,7 +269,7 @@ export class BootScene extends Phaser.Scene {
         }
         this.queueCharacterAppearanceAssets(data);
       });
-      this.load.text(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY, CHARACTER_APPEARANCE_POOL_MANIFEST_URL);
+      this.load.text(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY, resolveRuntimeAssetRequestUrl(CHARACTER_APPEARANCE_POOL_MANIFEST_URL));
     }
   }
 
@@ -285,7 +286,7 @@ export class BootScene extends Phaser.Scene {
         }
         this.queueCharacterAppearanceResearchSeatAssets(data);
       });
-      this.load.text(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_URL);
+      this.load.text(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY, resolveRuntimeAssetRequestUrl(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_URL));
     }
   }
 
@@ -302,7 +303,7 @@ export class BootScene extends Phaser.Scene {
         }
         this.queueCharacterThumbnailAssets(data);
       });
-      this.load.text(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY, CHARACTER_THUMBNAIL_MANIFEST_URL);
+      this.load.text(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY, resolveRuntimeAssetRequestUrl(CHARACTER_THUMBNAIL_MANIFEST_URL));
     }
   }
 
@@ -319,7 +320,7 @@ export class BootScene extends Phaser.Scene {
         }
         this.queueFacilityTileAtlasAssets(data);
       });
-      this.load.text(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY, FACILITY_TILE_ATLAS_MANIFEST_URL);
+      this.load.text(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY, resolveRuntimeAssetRequestUrl(FACILITY_TILE_ATLAS_MANIFEST_URL));
     }
   }
 
@@ -336,7 +337,7 @@ export class BootScene extends Phaser.Scene {
         }
         this.queueMonitorMetaAssets(data);
       });
-      this.load.text(MONITOR_META_MANIFEST_CACHE_KEY, MONITOR_META_MANIFEST_URL);
+      this.load.text(MONITOR_META_MANIFEST_CACHE_KEY, resolveRuntimeAssetRequestUrl(MONITOR_META_MANIFEST_URL));
     }
   }
 
@@ -535,7 +536,7 @@ export class BootScene extends Phaser.Scene {
       this.runtimeItemAtlasPlan = createRuntimeItemAtlasPreloadPlan(this.runtimeItemAtlasPackage, this.resolution);
       for (const atlas of this.runtimeItemAtlasPlan.atlases) {
         this.trackRuntimeTexture(atlas.key);
-        this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
+        this.load.atlas(atlas.key, resolveRuntimeAssetRequestUrl(atlas.imageUrl), resolveRuntimeAssetRequestUrl(atlas.atlasUrl));
         this.queueBinary(atlas.imageBinaryKey, atlas.imageUrl);
         this.queueText(atlas.atlasTextKey, atlas.atlasUrl);
       }
@@ -584,7 +585,7 @@ export class BootScene extends Phaser.Scene {
       this.facilityTileAtlasPlan = createFacilityTileAtlasPreloadPlan(this.facilityTileAtlasPackage, this.resolution);
       for (const atlas of this.facilityTileAtlasPlan.atlases) {
         this.trackRuntimeTexture(atlas.key);
-        this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
+        this.load.atlas(atlas.key, resolveRuntimeAssetRequestUrl(atlas.imageUrl), resolveRuntimeAssetRequestUrl(atlas.atlasUrl));
         this.queueBinary(atlas.imageBinaryKey, atlas.imageUrl);
         this.queueText(atlas.atlasTextKey, atlas.atlasUrl);
       }
@@ -607,7 +608,7 @@ export class BootScene extends Phaser.Scene {
       }
       for (const image of this.monitorMetaPlan.images) {
         this.trackRuntimeTexture(image.key);
-        this.load.image(image.key, image.url);
+        this.load.image(image.key, resolveRuntimeAssetRequestUrl(image.url));
         this.queueBinary(image.binaryKey, image.url);
       }
     } catch (error) {
@@ -698,7 +699,7 @@ export class BootScene extends Phaser.Scene {
     if (this.queuedCharacterAtlasKeys.has(atlas.key)) return;
     this.queuedCharacterAtlasKeys.add(atlas.key);
     this.trackRuntimeTexture(atlas.key);
-    this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
+    this.load.atlas(atlas.key, resolveRuntimeAssetRequestUrl(atlas.imageUrl), resolveRuntimeAssetRequestUrl(atlas.atlasUrl));
     this.queueBinary(atlas.imageBinaryKey, atlas.imageUrl);
     this.queueText(atlas.atlasTextKey, atlas.atlasUrl);
   }
@@ -858,12 +859,12 @@ export class BootScene extends Phaser.Scene {
 
   private queueBinary(key: string, url: string): void {
     this.transientBinaryCacheKeys.add(key);
-    this.load.binary(key, url);
+    this.load.binary(key, resolveRuntimeAssetRequestUrl(url));
   }
 
   private queueText(key: string, url: string): void {
     this.transientTextCacheKeys.add(key);
-    this.load.text(key, url);
+    this.load.text(key, resolveRuntimeAssetRequestUrl(url));
   }
 
   private trackRuntimeTexture(key: string): void {

@@ -33,7 +33,8 @@ describe('game host styles', () => {
     expect(indexHtml).toContain('role="progressbar"');
     expect(indexHtml).toContain('aria-label="게임 초기 로딩"');
     expect(indexHtml).toContain('rel="preload" as="image"');
-    expect(indexHtml).toContain('/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp');
+    expect(indexHtml.match(/%BASE_URL%assets\/runtime\/ui\/startup-splash\/r02\/llm-corpora-startup-splash-r02\.webp/g))
+      .toHaveLength(2);
     expect(indexHtml).toContain('class="startup-loading__image"');
     expect(indexHtml).toContain('alt="" aria-hidden="true"');
     expect(indexHtml.indexOf('id="startup-loading"')).toBeLessThan(indexHtml.indexOf('src="/src/main.ts"'));
