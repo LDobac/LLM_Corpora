@@ -6,7 +6,8 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-LFS_ROOT = Path("LLM_Corpora_Docs")
+DOCS_LFS_ROOT = Path("LLM_Corpora_Docs")
+RUNTIME_LFS_ROOT = Path("public/assets/runtime")
 LARGE_RASTER_BYTES = 1024 * 1024
 ALWAYS_LFS_EXTENSIONS = {
     ".blend",
@@ -15,6 +16,13 @@ ALWAYS_LFS_EXTENSIONS = {
     ".wav",
 }
 LARGE_RASTER_EXTENSIONS = {".gif", ".jpeg", ".jpg", ".png", ".webp"}
+RUNTIME_LARGE_BINARY_EXTENSIONS = LARGE_RASTER_EXTENSIONS | {
+    ".m4a",
+    ".mp3",
+    ".ogg",
+    ".wav",
+    ".webm",
+}
 
 
 def git_output(*arguments: str) -> bytes:
@@ -33,13 +41,22 @@ def expected_lfs_paths() -> set[str]:
     expected: set[str] = set()
     for path in tracked_paths():
         full_path = REPO_ROOT / path
-        if not path.is_relative_to(LFS_ROOT) or not full_path.is_file():
+        if not full_path.is_file():
             continue
         extension = path.suffix.lower()
-        if extension in ALWAYS_LFS_EXTENSIONS or (
-            extension in LARGE_RASTER_EXTENSIONS
+        docs_asset = path.is_relative_to(DOCS_LFS_ROOT) and (
+            extension in ALWAYS_LFS_EXTENSIONS
+            or (
+                extension in LARGE_RASTER_EXTENSIONS
+                and full_path.stat().st_size >= LARGE_RASTER_BYTES
+            )
+        )
+        runtime_asset = (
+            path.is_relative_to(RUNTIME_LFS_ROOT)
+            and extension in RUNTIME_LARGE_BINARY_EXTENSIONS
             and full_path.stat().st_size >= LARGE_RASTER_BYTES
-        ):
+        )
+        if docs_asset or runtime_asset:
             expected.add(path.as_posix())
     return expected
 
@@ -92,7 +109,8 @@ class GitLfsPolicyTest(unittest.TestCase):
             "LLM_Corpora_Docs/assets/prompts/reference/common-lookdev-anchor.md",
             "LLM_Corpora_Docs/assets/references/characters/character_form_anchor_c_r01.png",
             "package.json",
-            "public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.technical-validation.json",
+            "public/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json",
+            "public/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp",
         }
         attributes = attributes_for(regular_git)
         lfs_paths = lfs_index_paths()
