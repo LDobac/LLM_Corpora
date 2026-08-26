@@ -46,7 +46,6 @@ import {
 } from '../game/assets/StandaloneRuntimePackages';
 import {
   VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
-  resolveCharacterProjection,
   resolvePlaceableRackForegroundProjection,
   resolvePlaceableProjection,
   resolveServerRackFaceplateProjection,
@@ -55,7 +54,12 @@ import {
   type VisualProductionPackage,
 } from '../game/assets/VisualProductionPackage';
 import {
+  RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY,
+  type RuntimeItemAtlasPackage,
+} from '../game/assets/RuntimeItemAtlasPackage';
+import {
   FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY,
+  resolveFacilityTileAtlasFrameName,
   resolveFacilityTileAtlasProjection,
   type FacilityTileAtlasPackage,
 } from '../game/assets/FacilityTileAtlasPackage';
@@ -82,13 +86,9 @@ import {
   type CharacterAppearanceResearchSeatPackage,
 } from '../game/assets/CharacterAppearanceResearchSeatPackage';
 import {
-  createAmbientOfficeProjection,
   createApprovedResearchSeatComposition,
   createAssignedResearchSeatActorProjections,
-  createCharacterAnimationKey,
   createCharacterHitArea,
-  createFounderWorkstationActorPresentation,
-  createFounderWorkstationActorProjection,
   createFounderWorkstationComposition,
   createProductionPlaceableProjection,
   createResearchSeatActorPresentation,
@@ -102,7 +102,6 @@ import type { ResearcherOfficeTarget } from '../ui/ResearcherOfficeNavigation';
 import { createOfficeBackgroundPresentation } from './OfficeBackgroundPresentation';
 import { getFixedLogicalViewportOffset } from './LogicalViewportLayer';
 import {
-  createPersonalPcDeskR03ActorAnimationConfig,
   resolvePersonalPcDeskR03ActorOnR02FurniturePresentation,
 } from './PersonalPcDeskR03RuntimePresentation';
 import { createFacilityTileBasePass, createFacilityTileLayout, projectFacilityTileLayout } from './FacilityTileLayout';
@@ -166,7 +165,6 @@ import {
 } from './OfficeTutorialTargetPresentation';
 
 const FLOOR_ORIGIN = { x: 525, y: 150 };
-const FIRST_PASS_CHARACTER_GROUND_LINE_RATIO = 0.875;
 const FURNITURE_SELECTION_VISIBLE_ALPHA_THRESHOLD = 1;
 const FALLBACK_RESEARCHER_PRESENTATION = {
   centerOffset: { x: 15, y: -33 },
@@ -175,15 +173,6 @@ const FALLBACK_RESEARCHER_PRESENTATION = {
   fillColor: 0xe7b75b,
   stroke: { width: 2, color: 0xfff0b5, alpha: 0.8 },
 } as const;
-const CHARACTER_SHADOW = {
-  enabled: true,
-  centerPixels1x: [0, 1] as const,
-  radiusPixels1x: [13, 4] as const,
-  softRadiusPixels1x: 2,
-  alpha: 0.16,
-  color: 0x0b1722,
-  ringCount: 8,
-};
 const OFFICE_CAMERA_MAX_INTERACTIVE_ZOOM = 1.65;
 const FURNITURE_PLACEMENT_OVERLAY_DEPTH = 1_000_000;
 export const OFFICE_FOCUS_RESEARCHER_EVENT = 'office-focus-researcher';
@@ -611,6 +600,7 @@ export class OfficeScene extends Phaser.Scene {
     const inputPolicy = createOfficeWorldInputPolicy(this.placement !== null);
     const objectSelectionEnabled = inputPolicy.objectSelectionEnabled;
     const runtimeResolution = (this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY) ?? '1x') as RuntimeAssetResolution;
+    const runtimeItemAtlas = this.registry.get(RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY) as RuntimeItemAtlasPackage | undefined;
     const visualProductionPackage = this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined;
     const facilityTilePackage = this.registry.get(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY) as FacilityTileAtlasPackage | undefined;
     const personalPcDeskPackage = this.registry.get(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY) as PersonalPcDeskPackage | undefined;
@@ -642,7 +632,7 @@ export class OfficeScene extends Phaser.Scene {
           module.worldPosition.x,
           module.worldPosition.y,
           facilityTileAtlas.representation.textureKey,
-          module.frame,
+          resolveFacilityTileAtlasFrameName(facilityTileAtlas.representation, module.frame),
         )
           .setDisplayOrigin(facilityTileAtlas.nativeDisplayOrigin[0], facilityTileAtlas.nativeDisplayOrigin[1])
           .setScale(facilityTileAtlas.displayScale)
@@ -710,7 +700,7 @@ export class OfficeScene extends Phaser.Scene {
           module.worldPosition.x,
           module.worldPosition.y,
           facilityTileAtlas.representation.textureKey,
-          module.frame,
+          resolveFacilityTileAtlasFrameName(facilityTileAtlas.representation, module.frame),
         )
           .setDisplayOrigin(facilityTileAtlas.nativeDisplayOrigin[0], facilityTileAtlas.nativeDisplayOrigin[1])
           .setScale(facilityTileAtlas.displayScale);
@@ -721,12 +711,6 @@ export class OfficeScene extends Phaser.Scene {
     }
     const runtimePackage = this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined;
     const standaloneRuntimePackages = this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined;
-    const ambientProjection = visualProductionPackage === undefined ? undefined : createAmbientOfficeProjection({
-      facilityVisualKey: facility.visualKey,
-      floorTiles: facility.floorTiles,
-      placedItems: facility.placedItems,
-      researchers: display.workforce.researchers,
-    });
     const serverModuleProjections = createServerModuleProjections({
       placedItems: facility.placedItems,
       racks: display.server.racks.filter((rack) => rack.facilityId === facility.id),
@@ -738,16 +722,6 @@ export class OfficeScene extends Phaser.Scene {
       placedItems: facility.placedItems,
       researchers: display.workforce.researchers,
     }).map((actor) => [actor.seatItemId, actor] as const));
-    const founderWorkstationActor = createFounderWorkstationActorProjection({
-      placedItems: facility.placedItems,
-    });
-    const characterLayer = visualProductionPackage === undefined
-      ? undefined
-      : resolveCharacterProjection(visualProductionPackage, runtimeResolution);
-    if (characterLayer !== undefined) {
-      this.registerCharacterAnimations(characterLayer.representation.textureKey, characterLayer.asset.animations);
-    }
-
     for (const item of facility.placedItems) {
       const footprint = item.footprint;
       const base = getIsometricFootprintPolygon(item.origin, footprint, FLOOR_ORIGIN);
@@ -755,6 +729,8 @@ export class OfficeScene extends Phaser.Scene {
         item.fixtureRole === 'founder-workstation'
         && personalPcDeskR03Activation !== undefined
         && personalPcDeskPackage !== undefined
+        && runtimeItemAtlas !== undefined
+        && characterAppearancePool !== undefined
       ) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
         const runtimePackage = personalPcDeskR03Activation.runtimePackage;
@@ -763,8 +739,9 @@ export class OfficeScene extends Phaser.Scene {
           runtimePackage,
           runtimeResolution,
           position,
+          runtimeItemAtlas,
         );
-        const preservedFurniture = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution);
+        const preservedFurniture = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution, runtimeItemAtlas);
         const preservedFurniturePixelScale = preservedFurniture.staticLayer.resolution === '1x' ? 1 : 2;
         drawGroundAttachmentShadow(shadowPass, position, {
           ...preservedFurniture.shadow,
@@ -772,7 +749,12 @@ export class OfficeScene extends Phaser.Scene {
         }, preservedFurniture.origin1x, preservedFurniture.depthAnchor1x);
 
         const furnitureLayerObjects = [presentation.staticLayer, presentation.chairInLayer].map((layer) => (
-          this.add.image(position.x, position.y, layer.key)
+          this.add.image(
+            position.x,
+            position.y,
+            layer.runtimeFrame!.textureKey,
+            layer.runtimeFrame!.frameName,
+          )
             .setDisplayOrigin(
               personalPcDeskPackage.origin1x[0] * preservedFurniturePixelScale,
               personalPcDeskPackage.origin1x[1] * preservedFurniturePixelScale,
@@ -785,23 +767,28 @@ export class OfficeScene extends Phaser.Scene {
           });
         }
 
-        const founderAppearance = characterAppearancePool === undefined
-          ? undefined
-          : resolveCharacterAppearanceSitWorkClip(characterAppearancePool, display.workforce.founderAppearanceProfileId, 'back', runtimeResolution);
-        const founderActorFrames = founderAppearance?.frames ?? presentation.actorFrames;
-        const founderActorPresentation = founderAppearance === undefined
-          ? presentation.actorPresentation
-          : resolveCharacterAppearanceSitWorkPresentation(founderAppearance, {
-              stationWorldPosition: position,
-              stationDisplayOrigin1x: personalPcDeskPackage.origin1x,
-              stationSeatSurface1x: runtimePackage.actorAttachment.stationSockets1x['seat-surface'],
-            }, runtimeResolution);
+        const founderAppearance = resolveCharacterAppearanceSitWorkClip(
+          characterAppearancePool,
+          display.workforce.founderAppearanceProfileId,
+          'back',
+          runtimeResolution,
+        );
+        const founderActorFrames = founderAppearance.frames;
+        const founderActorPresentation = resolveCharacterAppearanceSitWorkPresentation(founderAppearance, {
+          stationWorldPosition: position,
+          stationDisplayOrigin1x: personalPcDeskPackage.origin1x,
+          stationSeatSurface1x: runtimePackage.actorAttachment.stationSockets1x['seat-surface'],
+        }, runtimeResolution);
         const firstActorFrame = founderActorFrames[0]!;
+        const firstActorAtlasFrame = 'frame' in firstActorFrame && typeof firstActorFrame.frame === 'string'
+          ? firstActorFrame.frame
+          : undefined;
         const actorObject = this.add.sprite(
           founderActorPresentation.worldPosition.x,
           founderActorPresentation.worldPosition.y,
           firstActorFrame.key,
-          )
+          firstActorAtlasFrame,
+        )
           .setDisplayOrigin(
             founderActorPresentation.nativeDisplayOrigin[0],
             founderActorPresentation.nativeDisplayOrigin[1],
@@ -816,11 +803,12 @@ export class OfficeScene extends Phaser.Scene {
             researchPower: display.workforce.founderResearchPower,
           });
         }
-        const animation = founderAppearance === undefined
-          ? createPersonalPcDeskR03ActorAnimationConfig(presentation)
-          : {
+        const animation = {
             key: `office-character-appearance::${founderAppearance.profile.id}::sit-work::back::${runtimeResolution}`,
-            frames: founderActorFrames.map((frame) => ({ key: frame.key })),
+            frames: founderActorFrames.map((frame) => ({
+              key: frame.key,
+              ...('frame' in frame && typeof frame.frame === 'string' ? { frame: frame.frame } : {}),
+            })),
             frameRate: 8,
             repeat: -1,
           };
@@ -863,9 +851,9 @@ export class OfficeScene extends Phaser.Scene {
         worldEntries.push({ key, object: composition, dimDuringPlacement: true });
         continue;
       }
-      if (item.fixtureRole === 'founder-workstation' && personalPcDeskPackage !== undefined) {
+      if (item.fixtureRole === 'founder-workstation' && personalPcDeskPackage !== undefined && runtimeItemAtlas !== undefined) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
-        const layers = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution);
+        const layers = resolvePersonalPcDeskComposition(personalPcDeskPackage, runtimeResolution, runtimeItemAtlas);
         const pixelScale = layers.staticLayer.resolution === '1x' ? 1 : 2;
         const projection = createProductionPlaceableProjection(position, {
           origin1x: personalPcDeskPackage.origin1x,
@@ -878,7 +866,12 @@ export class OfficeScene extends Phaser.Scene {
         }, layers.origin1x, layers.depthAnchor1x);
 
         const furnitureLayerObjects = [layers.staticLayer, layers.chairInLayer].map((layer) => (
-          this.add.image(position.x, position.y, layer.key)
+          this.add.image(
+            position.x,
+            position.y,
+            layer.runtimeFrame!.textureKey,
+            layer.runtimeFrame!.frameName,
+          )
             .setDisplayOrigin(
               personalPcDeskPackage.origin1x[0] * pixelScale,
               personalPcDeskPackage.origin1x[1] * pixelScale,
@@ -891,62 +884,8 @@ export class OfficeScene extends Phaser.Scene {
           });
         }
 
-        let actorObject: Phaser.GameObjects.Sprite | null = null;
-        let actorPresentation: ReturnType<typeof createFounderWorkstationActorPresentation> | null = null;
-        if (
-          characterLayer !== undefined
-          && founderWorkstationActor?.workstationItemId === item.itemId
-        ) {
-          actorPresentation = createFounderWorkstationActorPresentation(
-            position,
-            layers.actorAttachment,
-            characterLayer.asset.framePixels1x,
-            characterLayer.representation.pixelScale,
-          );
-          actorObject = this.add.sprite(
-            actorPresentation.worldPosition.x,
-            actorPresentation.worldPosition.y,
-            characterLayer.representation.textureKey,
-          )
-            .setDisplayOrigin(
-              actorPresentation.nativeDisplayOrigin[0],
-              actorPresentation.nativeDisplayOrigin[1],
-            )
-            .setScale(actorPresentation.displayScale);
-          if (inputPolicy.seatedCharacterHoverEnabled) {
-            actorObject.setInteractive({ pixelPerfect: true, alphaTolerance: 16, cursor: 'pointer' });
-            this.bindSeatedCharacterHover(actorObject, {
-              kind: 'founder',
-              displayName: display.workforce.founderDisplayName,
-              appearanceProfileId: display.workforce.founderAppearanceProfileId,
-              researchPower: display.workforce.founderResearchPower,
-            });
-          }
-          actorObject.play(createCharacterAnimationKey(
-            characterLayer.representation.textureKey,
-            actorPresentation.direction,
-            actorPresentation.state,
-          ));
-          this.registerEndingTarget({
-            id: `character:${FOUNDER_PERSON_ID}`,
-            personId: FOUNDER_PERSON_ID,
-            kind: 'seated-character',
-            x: actorPresentation.worldPosition.x,
-            y: actorPresentation.worldPosition.y,
-          }, actorObject);
-        }
-
-        const compositionLayers = actorObject === null
-          ? furnitureLayerObjects
-          : createFounderWorkstationComposition(
-              { component: 'static', value: furnitureLayerObjects[0]! },
-              { component: 'chair-in', value: furnitureLayerObjects[1]! },
-              actorObject,
-            ).map((entry) => entry.value);
-        const composition = this.add.container(0, 0, compositionLayers);
-        const depthAnchor = actorPresentation === null
-          ? projection.worldDepthAnchor
-          : selectFrontmostResearchSeatDepthAnchor([projection, actorPresentation]);
+        const composition = this.add.container(0, 0, furnitureLayerObjects);
+        const depthAnchor = projection.worldDepthAnchor;
         const key = createWorldDepthKey(depthAnchor, `item:${item.itemId}:founder-workstation`);
         composition.setDepth(key.quantizedY);
         this.registerEndingTarget({
@@ -958,9 +897,9 @@ export class OfficeScene extends Phaser.Scene {
         worldEntries.push({ key, object: composition, dimDuringPlacement: true });
         continue;
       }
-      if (isResearchSeatItem(item) && runtimePackage !== undefined) {
+      if (isResearchSeatItem(item) && runtimePackage !== undefined && runtimeItemAtlas !== undefined) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
-        const layers = resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution, item.orientation);
+        const layers = resolveBridgeBayEmptySeatLayers(runtimePackage, runtimeResolution, item.orientation, runtimeItemAtlas);
         const furnitureLayerObjects: Phaser.GameObjects.Image[] = [];
         let actorObject: Phaser.GameObjects.Sprite | null = null;
         let actorPresentation: ReturnType<typeof createResearchSeatActorPresentation> | null = null;
@@ -975,7 +914,12 @@ export class OfficeScene extends Phaser.Scene {
             layer.metadata.pixelAuthoritativeOrigin1x,
             visibleSupportPoint(layer.metadata.visibleBoundsPixels1x),
           );
-          const image = this.add.image(position.x, position.y, layer.representation.texture_key)
+          const image = this.add.image(
+            position.x,
+            position.y,
+            layer.runtimeFrame!.textureKey,
+            layer.runtimeFrame!.frameName,
+          )
             .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
             .setScale(layer.displayScale);
           if (objectSelectionEnabled) {
@@ -986,53 +930,45 @@ export class OfficeScene extends Phaser.Scene {
           }
           furnitureLayerObjects.push(image);
 
-          // Staff C is independent visual production, not approval of a Bridge six-state composition.
-          if (layerIndex === 0 && (characterAppearanceResearchSeat !== undefined || characterLayer !== undefined)) {
+          if (layerIndex === 0 && characterAppearanceResearchSeat !== undefined) {
             const actor = assignedSeatActorBySeatId.get(item.itemId);
             if (actor !== undefined) {
-              const legacyPresentation = characterLayer === undefined ? null : createResearchSeatActorPresentation(
-                position,
-                actor.orientation,
-                characterLayer.asset.framePixels1x,
-                characterLayer.representation.pixelScale,
-              );
               const researcher = display.workforce.researchers.find((candidate) => candidate.id === actor.researcherId);
               if (researcher === undefined) {
                 throw new Error(`Missing researcher display '${actor.researcherId}'.`);
               }
-              const appearanceClip = characterAppearanceResearchSeat === undefined
-                ? undefined
-                : resolveCharacterAppearanceResearchSeatClip(characterAppearanceResearchSeat, researcher.appearanceProfileId, actor.orientation, runtimeResolution);
-              if (appearanceClip === undefined && (legacyPresentation === null || characterLayer === undefined)) continue;
-              const firstAppearanceFrame = appearanceClip?.frames[0];
-              if (appearanceClip !== undefined && firstAppearanceFrame === undefined) {
+              const appearanceClip = resolveCharacterAppearanceResearchSeatClip(
+                characterAppearanceResearchSeat,
+                researcher.appearanceProfileId,
+                actor.orientation,
+                runtimeResolution,
+              );
+              const firstAppearanceFrame = appearanceClip.frames[0];
+              if (firstAppearanceFrame === undefined) {
                 throw new Error(`Missing first ${actor.orientation} sit-work appearance frame for '${researcher.appearanceProfileId}'.`);
               }
-              const presentation = appearanceClip === undefined ? legacyPresentation! : {
+              const presentation = {
                 ...resolveCharacterAppearanceResearchSeatPresentation(appearanceClip, position, runtimeResolution),
                 nativeHitArea: createCharacterHitArea(
                   [
-                    firstAppearanceFrame!.dimensions[0] / firstAppearanceFrame!.pixelScale,
-                    firstAppearanceFrame!.dimensions[1] / firstAppearanceFrame!.pixelScale,
+                    firstAppearanceFrame.dimensions[0] / firstAppearanceFrame.pixelScale,
+                    firstAppearanceFrame.dimensions[1] / firstAppearanceFrame.pixelScale,
                   ],
-                  firstAppearanceFrame!.pixelScale,
+                  firstAppearanceFrame.pixelScale,
                 ),
               };
               actorPresentation = presentation;
               const sprite = this.add.sprite(
                 presentation.worldPosition.x,
                 presentation.worldPosition.y,
-                firstAppearanceFrame?.key ?? characterLayer!.representation.textureKey,
+                firstAppearanceFrame.key,
+                firstAppearanceFrame.frame,
               )
                 .setDisplayOrigin(presentation.nativeDisplayOrigin[0], presentation.nativeDisplayOrigin[1])
                 .setScale(presentation.displayScale);
-              if (appearanceClip === undefined) {
-                sprite.play(createCharacterAnimationKey(characterLayer!.representation.textureKey, presentation.direction, presentation.state));
-              } else {
-                const animation = createCharacterAppearanceResearchSeatAnimationConfig(appearanceClip, runtimeResolution);
-                if (!this.anims.exists(animation.key)) this.anims.create({ ...animation, frames: animation.frames.map((frame) => ({ ...frame })) });
-                sprite.play(animation.key);
-              }
+              const animation = createCharacterAppearanceResearchSeatAnimationConfig(appearanceClip, runtimeResolution);
+              if (!this.anims.exists(animation.key)) this.anims.create({ ...animation, frames: animation.frames.map((frame) => ({ ...frame })) });
+              sprite.play(animation.key);
               if (inputPolicy.seatedCharacterHoverEnabled) {
                 const bounds = presentation.nativeHitArea;
                 sprite.setInteractive(
@@ -1104,13 +1040,14 @@ export class OfficeScene extends Phaser.Scene {
         continue;
       }
 
-      if (standaloneRuntimePackages?.byVisualKey[item.visualKey] !== undefined) {
+      if (standaloneRuntimePackages?.byVisualKey[item.visualKey] !== undefined && runtimeItemAtlas !== undefined) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
         const layer = resolveStandaloneRuntimeProjection(
           standaloneRuntimePackages,
           item.visualKey,
           item.orientation,
           runtimeResolution,
+          runtimeItemAtlas,
         );
         const projection = createResearchSeatProjection(position, layer.metadata, runtimeResolution);
         if (layer.metadata.shadow.enabled) {
@@ -1122,7 +1059,7 @@ export class OfficeScene extends Phaser.Scene {
             visibleSupportPoint(layer.metadata.visibleBoundsPixels1x),
           );
         }
-        const image = this.add.image(position.x, position.y, layer.representation.texture_key)
+        const image = this.add.image(position.x, position.y, layer.runtimeFrame!.textureKey, layer.runtimeFrame!.frameName)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(layer.displayScale);
         this.placedItemVisibleWorldBounds.set(item.itemId, [createAnchoredVisibleWorldRectangle({
@@ -1145,11 +1082,12 @@ export class OfficeScene extends Phaser.Scene {
               item.visualKey,
               item.orientation,
               runtimeResolution,
+              runtimeItemAtlas,
             )
           : undefined;
         const foregroundImage = foregroundLayer === undefined
           ? undefined
-          : this.add.image(position.x, position.y, foregroundLayer.representation.texture_key)
+          : this.add.image(position.x, position.y, foregroundLayer.runtimeFrame!.textureKey, foregroundLayer.runtimeFrame!.frameName)
               .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
               .setScale(foregroundLayer.displayScale);
         const itemLayers: Phaser.GameObjects.Image[] = [
@@ -1164,6 +1102,7 @@ export class OfficeScene extends Phaser.Scene {
             layer.rackMount?.capacityU,
             visualProductionPackage,
             runtimeResolution,
+            runtimeItemAtlas,
             rackSelection,
           ),
         ];
@@ -1181,13 +1120,14 @@ export class OfficeScene extends Phaser.Scene {
         continue;
       }
 
-      if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined) {
+      if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined && runtimeItemAtlas !== undefined) {
         const position = tileToIso(item.origin.x, item.origin.y, FLOOR_ORIGIN);
         const layer = resolvePlaceableProjection(
           visualProductionPackage,
           item.visualKey,
           item.orientation,
           runtimeResolution,
+          runtimeItemAtlas,
         );
         const projection = createProductionPlaceableProjection(
           position,
@@ -1195,7 +1135,7 @@ export class OfficeScene extends Phaser.Scene {
           layer.representation.pixelScale,
         );
         drawProductionPlaceableShadow(shadowPass, position, layer.orientation);
-        const image = this.add.image(position.x, position.y, layer.representation.textureKey)
+        const image = this.add.image(position.x, position.y, layer.runtimeFrame!.textureKey, layer.runtimeFrame!.frameName)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(layer.displayScale);
         this.placedItemVisibleWorldBounds.set(item.itemId, [createAnchoredVisibleWorldRectangle({
@@ -1217,11 +1157,12 @@ export class OfficeScene extends Phaser.Scene {
               item.visualKey,
               item.orientation,
               runtimeResolution,
+              runtimeItemAtlas,
             )
           : undefined;
         const foregroundImage = foregroundLayer === undefined
           ? undefined
-          : this.add.image(position.x, position.y, foregroundLayer.representation.textureKey)
+          : this.add.image(position.x, position.y, foregroundLayer.runtimeFrame!.textureKey, foregroundLayer.runtimeFrame!.frameName)
               .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
               .setScale(foregroundLayer.displayScale);
         const itemLayers: Phaser.GameObjects.Image[] = [
@@ -1236,6 +1177,7 @@ export class OfficeScene extends Phaser.Scene {
             undefined,
             visualProductionPackage,
             runtimeResolution,
+            runtimeItemAtlas,
             rackSelection,
           ),
         ];
@@ -1291,118 +1233,6 @@ export class OfficeScene extends Phaser.Scene {
         y: base[2].y,
       }, itemContainer);
       worldEntries.push({ key, object: itemContainer, dimDuringPlacement: true });
-    }
-
-    if (visualProductionPackage !== undefined && ambientProjection !== undefined && characterLayer !== undefined) {
-      for (const character of ambientProjection.characters) {
-        const point = tileToIso(character.tile.x, character.tile.y, FLOOR_ORIGIN);
-        const characterShadow = this.add.graphics()
-          .setPosition(point.x, point.y)
-          .setAlpha(inputPolicy.placementSurfaceEnabled
-            ? FURNITURE_PLACEMENT_CONTEXT_STYLE.worldObjectAlpha
-            : 1);
-        drawCharacterShadow(characterShadow, { x: 0, y: 0 });
-        root.add(characterShadow);
-        const sprite = this.add.sprite(point.x, point.y, characterLayer.representation.textureKey)
-          .setDisplayOrigin(
-            characterLayer.asset.framePixels1x[0] * characterLayer.representation.pixelScale * 0.5,
-            characterLayer.asset.framePixels1x[1] * characterLayer.representation.pixelScale * FIRST_PASS_CHARACTER_GROUND_LINE_RATIO,
-          )
-          .setScale(characterLayer.displayScale);
-        sprite.play(createCharacterAnimationKey(characterLayer.representation.textureKey, character.direction, character.state));
-        const researcher = character.kind === 'researcher'
-          ? display.workforce.researchers.find((candidate) => candidate.id === character.id)
-          : undefined;
-        if (character.kind === 'researcher' && researcher === undefined) {
-          throw new Error(`Missing researcher display '${character.id}'.`);
-        }
-        if (objectSelectionEnabled && researcher !== undefined) {
-          const bounds = createCharacterHitArea(characterLayer.asset.framePixels1x, characterLayer.representation.pixelScale);
-          sprite.setInteractive(new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height), Phaser.Geom.Rectangle.Contains);
-          sprite.input!.cursor = 'pointer';
-          this.bindOfficeObjectSelection(sprite, {
-            kind: 'researcher',
-            facilityId: facility.id,
-            itemId: researcher.assignment?.seatItemId,
-            researcherId: character.id,
-            label: researcher.displayName,
-          });
-        }
-        const endingTargetId = `ambient-character:${character.kind}:${character.id}`;
-        if (researcher !== undefined && !bonusIndicatorAnchorByResearcherId.has(researcher.id)) {
-          bonusIndicatorAnchorByResearcherId.set(researcher.id, {
-            researcherId: researcher.id,
-            x: point.x,
-            y: point.y,
-            endingTargetId,
-          });
-        }
-        const characterContainer = this.add.container(0, 0, sprite);
-        const key = createWorldDepthKey(point, `character:${character.id}`);
-        characterContainer.setDepth(key.quantizedY);
-        this.registerEndingTarget({
-          id: endingTargetId,
-          personId: character.id,
-          kind: 'ambient-character',
-          x: point.x,
-          y: point.y,
-        }, [characterShadow, characterContainer]);
-        worldEntries.push({ key, object: characterContainer, dimDuringPlacement: true });
-      }
-    } else {
-      for (const researcher of display.workforce.researchers) {
-        const seat = researcher.assignment === null ? undefined : facility.placedItems.find((item) => item.itemId === researcher.assignment?.seatItemId);
-        if (seat === undefined) continue;
-        const point = tileToIso(seat.origin.x, seat.origin.y, FLOOR_ORIGIN);
-        const employee = this.add.circle(
-          point.x + FALLBACK_RESEARCHER_PRESENTATION.centerOffset.x,
-          point.y + FALLBACK_RESEARCHER_PRESENTATION.centerOffset.y,
-          FALLBACK_RESEARCHER_PRESENTATION.radius,
-          FALLBACK_RESEARCHER_PRESENTATION.fillColor,
-          1,
-        )
-          .setStrokeStyle(
-            FALLBACK_RESEARCHER_PRESENTATION.stroke.width,
-            FALLBACK_RESEARCHER_PRESENTATION.stroke.color,
-            FALLBACK_RESEARCHER_PRESENTATION.stroke.alpha,
-          );
-        if (inputPolicy.seatedCharacterHoverEnabled) {
-          employee.setInteractive({ useHandCursor: true });
-          this.bindSeatedCharacterHover(employee, {
-            kind: 'researcher',
-            displayName: researcher.displayName,
-            appearanceProfileId: researcher.appearanceProfileId,
-            rank: researcher.rank,
-            researchPower: researcher.researchPower,
-            monthlySalary: researcher.monthlySalary,
-          });
-        }
-        if (objectSelectionEnabled) {
-          this.bindOfficeObjectSelection(employee, { kind: 'researcher', facilityId: facility.id, itemId: researcher.assignment?.seatItemId, researcherId: researcher.id, label: researcher.displayName });
-        }
-        const endingTargetId = `character:researcher:${researcher.id}`;
-        bonusIndicatorAnchorByResearcherId.set(researcher.id, {
-          researcherId: researcher.id,
-          x: point.x,
-          y: point.y,
-          endingTargetId,
-        });
-        const employeeContainer = this.add.container(0, 0, employee);
-        const depthAnchor = {
-          x: point.x + FALLBACK_RESEARCHER_PRESENTATION.depthAnchorOffset.x,
-          y: point.y + FALLBACK_RESEARCHER_PRESENTATION.depthAnchorOffset.y,
-        };
-        const key = createWorldDepthKey(depthAnchor, `researcher:${researcher.id}`);
-        employeeContainer.setDepth(key.quantizedY);
-        this.registerEndingTarget({
-          id: endingTargetId,
-          personId: researcher.id,
-          kind: 'seated-character',
-          x: depthAnchor.x,
-          y: depthAnchor.y,
-        }, employeeContainer);
-        worldEntries.push({ key, object: employeeContainer, dimDuringPlacement: true });
-      }
     }
 
     worldEntries.sort((left, right) => compareWorldDepth(left.key, right.key));
@@ -1508,6 +1338,7 @@ export class OfficeScene extends Phaser.Scene {
         runtimePackage: this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined,
         standaloneRuntimePackages: this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined,
         visualProductionPackage: this.registry.get(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY) as VisualProductionPackage | undefined,
+        runtimeItemAtlas: this.registry.get(RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY) as RuntimeItemAtlasPackage | undefined,
       });
       for (const preview of previewObjects) {
         preview.object.setAlpha(FURNITURE_PLACEMENT_CONTEXT_STYLE.previewAlpha);
@@ -1660,6 +1491,7 @@ export class OfficeScene extends Phaser.Scene {
     authoredMountCapacityU: number | undefined,
     visualProductionPackage: VisualProductionPackage | undefined,
     runtimeResolution: RuntimeAssetResolution,
+    runtimeItemAtlas: RuntimeItemAtlasPackage,
     rackSelection?: OfficeObjectSelection,
   ): Phaser.GameObjects.Image[] {
     const rackModules = modules.filter((module) => module.rackItemId === rackItemId);
@@ -1686,6 +1518,7 @@ export class OfficeScene extends Phaser.Scene {
           installationBayCapacityU: module.installationBayCapacityU,
           resolution: runtimeResolution,
         },
+        runtimeItemAtlas,
       );
       const presentation = createRackMountedServerPresentation({
         visualKey: module.visualKey,
@@ -1702,7 +1535,8 @@ export class OfficeScene extends Phaser.Scene {
       const faceplate = this.add.image(
         rackPosition.x + presentation.imageTopLeft1x.x,
         rackPosition.y + presentation.imageTopLeft1x.y,
-        faceplateLayer.representation.textureKey,
+        faceplateLayer.runtimeFrame!.textureKey,
+        faceplateLayer.runtimeFrame!.frameName,
       ).setOrigin(0, 0).setScale(faceplateLayer.displayScale);
       if (rackSelection !== undefined) {
         faceplate.setInteractive({
@@ -1764,22 +1598,6 @@ export class OfficeScene extends Phaser.Scene {
       return;
     }
     this.endingTargets.set(source.id, { source, objects });
-  }
-
-  private registerCharacterAnimations(
-    textureKey: string,
-    animations: VisualProductionPackage['character']['animations'],
-  ): void {
-    for (const animation of animations) {
-      const key = createCharacterAnimationKey(textureKey, animation.direction, animation.state);
-      if (this.anims.exists(key)) continue;
-      this.anims.create({
-        key,
-        frames: this.anims.generateFrameNumbers(textureKey, { frames: [...animation.frames] }),
-        frameRate: animation.fps,
-        repeat: animation.repeat,
-      });
-    }
   }
 
   private renderFurnitureBonusRange(
@@ -1880,6 +1698,7 @@ export class OfficeScene extends Phaser.Scene {
     readonly runtimePackage: ParsedBridgeBayRuntimePackage | undefined;
     readonly standaloneRuntimePackages: ParsedStandaloneRuntimePackages | undefined;
     readonly visualProductionPackage: VisualProductionPackage | undefined;
+    readonly runtimeItemAtlas: RuntimeItemAtlasPackage | undefined;
   }): FurniturePlacementPreviewObject[] {
     const position = tileToIso(input.origin.x, input.origin.y, FLOOR_ORIGIN);
     const tintPreview = (image: Phaser.GameObjects.Image): Phaser.GameObjects.Image => image
@@ -1887,11 +1706,16 @@ export class OfficeScene extends Phaser.Scene {
       .setTintMode(Phaser.TintModes.FILL)
       .setAlpha(0.78);
 
-    if (isResearchSeatItem(input.item) && input.runtimePackage !== undefined) {
-      return resolveBridgeBayEmptySeatLayers(input.runtimePackage, input.runtimeResolution, input.orientation)
+    if (isResearchSeatItem(input.item) && input.runtimePackage !== undefined && input.runtimeItemAtlas !== undefined) {
+      return resolveBridgeBayEmptySeatLayers(
+        input.runtimePackage,
+        input.runtimeResolution,
+        input.orientation,
+        input.runtimeItemAtlas,
+      )
         .map((layer) => {
           const projection = createResearchSeatProjection(position, layer.metadata, input.runtimeResolution);
-          const image = tintPreview(this.add.image(position.x, position.y, layer.representation.texture_key)
+          const image = tintPreview(this.add.image(position.x, position.y, layer.runtimeFrame!.textureKey, layer.runtimeFrame!.frameName)
             .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
             .setScale(layer.displayScale));
           return {
@@ -1905,15 +1729,16 @@ export class OfficeScene extends Phaser.Scene {
         });
     }
 
-    if (input.standaloneRuntimePackages?.byVisualKey[input.item.visualKey] !== undefined) {
+    if (input.standaloneRuntimePackages?.byVisualKey[input.item.visualKey] !== undefined && input.runtimeItemAtlas !== undefined) {
       const layer = resolveStandaloneRuntimeProjection(
         input.standaloneRuntimePackages,
         input.item.visualKey,
         input.orientation,
         input.runtimeResolution,
+        input.runtimeItemAtlas,
       );
       const projection = createResearchSeatProjection(position, layer.metadata, input.runtimeResolution);
-      const image = tintPreview(this.add.image(position.x, position.y, layer.representation.texture_key)
+      const image = tintPreview(this.add.image(position.x, position.y, layer.runtimeFrame!.textureKey, layer.runtimeFrame!.frameName)
         .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
         .setScale(layer.displayScale));
       const previewImages = [image];
@@ -1923,8 +1748,9 @@ export class OfficeScene extends Phaser.Scene {
           input.item.visualKey,
           input.orientation,
           input.runtimeResolution,
+          input.runtimeItemAtlas,
         );
-        previewImages.push(tintPreview(this.add.image(position.x, position.y, foregroundLayer.representation.texture_key)
+        previewImages.push(tintPreview(this.add.image(position.x, position.y, foregroundLayer.runtimeFrame!.textureKey, foregroundLayer.runtimeFrame!.frameName)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(foregroundLayer.displayScale)));
       }
@@ -1936,19 +1762,20 @@ export class OfficeScene extends Phaser.Scene {
       return previewImages.map((object) => ({ object, top }));
     }
 
-    if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined) {
+    if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined && input.runtimeItemAtlas !== undefined) {
       const layer = resolvePlaceableProjection(
         input.visualProductionPackage,
         input.item.visualKey,
         input.orientation,
         input.runtimeResolution,
+        input.runtimeItemAtlas,
       );
       const projection = createProductionPlaceableProjection(
         position,
         layer.orientation,
         layer.representation.pixelScale,
       );
-      const image = tintPreview(this.add.image(position.x, position.y, layer.representation.textureKey)
+      const image = tintPreview(this.add.image(position.x, position.y, layer.runtimeFrame!.textureKey, layer.runtimeFrame!.frameName)
         .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
         .setScale(layer.displayScale));
       const previewImages = [image];
@@ -1958,8 +1785,9 @@ export class OfficeScene extends Phaser.Scene {
           input.item.visualKey,
           input.orientation,
           input.runtimeResolution,
+          input.runtimeItemAtlas,
         );
-        previewImages.push(tintPreview(this.add.image(position.x, position.y, foregroundLayer.representation.textureKey)
+        previewImages.push(tintPreview(this.add.image(position.x, position.y, foregroundLayer.runtimeFrame!.textureKey, foregroundLayer.runtimeFrame!.frameName)
           .setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])
           .setScale(foregroundLayer.displayScale)));
       }
@@ -2289,10 +2117,6 @@ function drawGroundAttachmentShadow(
       ring.radiusY * 2,
     );
   }
-}
-
-function drawCharacterShadow(graphics: Phaser.GameObjects.Graphics, position: IsoPoint): void {
-  drawGroundAttachmentShadow(graphics, position, CHARACTER_SHADOW, [0, 0], [0, 0]);
 }
 
 function visibleSupportPoint(bounds: {

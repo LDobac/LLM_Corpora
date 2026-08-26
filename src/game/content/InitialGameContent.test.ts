@@ -4,7 +4,7 @@ import { advanceResearch, createResearchState, startResearch } from '../domain/R
 import { createModelGraphState, getModelGraphDisplay } from '../domain/ModelGraph';
 import { createWorkforceState } from '../domain/Workforce';
 import { parseCharacterAppearancePoolPackage } from '../assets/CharacterAppearancePoolPackage';
-import characterAppearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.manifest.json?raw';
+import characterAppearanceManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-appearance-pool-r03.manifest.json?raw';
 import {
   INITIAL_COMPANY_CONTRACT_CATALOG,
   INITIAL_COST_CATALOG,

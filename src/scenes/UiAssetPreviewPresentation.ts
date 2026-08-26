@@ -4,6 +4,7 @@ import {
 } from '../game/assets/BridgeBayRuntimePackage';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import {
+  resolveFacilityTileAtlasFrameName,
   resolveFacilityTileAtlasProjection,
   type FacilityTileAtlasPackage,
 } from '../game/assets/FacilityTileAtlasPackage';
@@ -21,7 +22,6 @@ import {
   type PersonalPcDeskPackage,
 } from '../game/assets/PersonalPcDeskPackage';
 import {
-  resolveCharacterProjection,
   resolvePlaceableRackForegroundProjection,
   resolvePlaceableProjection,
   resolveServerAssetProjection,
@@ -29,6 +29,7 @@ import {
   type CharacterAnimationState,
   type VisualProductionPackage,
 } from '../game/assets/VisualProductionPackage';
+import type { RuntimeItemAtlasPackage } from '../game/assets/RuntimeItemAtlasPackage';
 import {
   resolveCharacterAppearanceResearchSeatClip,
   type CharacterAppearanceResearchSeatPackage,
@@ -95,6 +96,7 @@ export interface UiAssetPreviewPackages {
   readonly researchSeat: ParsedBridgeBayRuntimePackage | null;
   readonly standalone: ParsedStandaloneRuntimePackages | null;
   readonly personalPcDesk: PersonalPcDeskPackage | null;
+  readonly itemAtlas: RuntimeItemAtlasPackage | null;
   readonly researchSeatAppearances?: CharacterAppearanceResearchSeatPackage | null;
   readonly characterThumbnails?: CharacterThumbnailPackage | null;
 }
@@ -113,14 +115,14 @@ export function createFacilityCardPreview(
   if (runtimePackage === null || runtimePackage.atlasesByVisualKey[source.visualKey as keyof typeof runtimePackage.atlasesByVisualKey] === undefined) return null;
   const projection = resolveFacilityTileAtlasProjection(runtimePackage, source.visualKey, resolution);
   return {
-    ...fitRepresentations(['floor-a', 'rear-corner'].map((frame) => ({
+    ...fitRepresentations((['floor-a', 'rear-corner'] as const).map((frame) => ({
       textureKey: projection.representation.textureKey,
       displayScale: projection.displayScale,
       dimensions: [
         runtimePackage.projection.framePixels1x[0] * projection.representation.pixelScale,
         runtimePackage.projection.framePixels1x[1] * projection.representation.pixelScale,
       ] as const,
-      frame,
+      frame: resolveFacilityTileAtlasFrameName(projection.representation, frame),
     })), bounds),
     facilityTheme: {
       gradient: source.backgroundGradient,
@@ -151,10 +153,11 @@ export function createServerCardPreview(
   bounds: UiAssetPreviewBounds,
 ): UiAssetPreview | null {
   const runtimePackage = runtimePackages.visualProduction;
-  if (runtimePackage === null || runtimePackage.serverAssetsByVisualKey[visualKey] === undefined) return null;
-  const projection = resolveServerAssetProjection(runtimePackage, visualKey, resolution);
+  if (runtimePackage === null || runtimePackages.itemAtlas === null || runtimePackage.serverAssetsByVisualKey[visualKey] === undefined) return null;
+  const projection = resolveServerAssetProjection(runtimePackage, visualKey, resolution, runtimePackages.itemAtlas);
   return fitRepresentations([{
-    textureKey: projection.representation.textureKey,
+    textureKey: projection.runtimeFrame!.textureKey,
+    frame: projection.runtimeFrame!.frameName,
     displayScale: projection.displayScale,
     dimensions: projection.representation.dimensions,
   }], bounds);
@@ -168,35 +171,39 @@ export function createEquipmentCardPreview(
   composition: EquipmentPreviewComposition = 'auto',
 ): UiAssetPreview | null {
   if (composition === 'research-seat-empty') {
-    if (runtimePackages.researchSeat === null) return null;
-    const layers = resolveBridgeBayEmptySeatLayers(runtimePackages.researchSeat, resolution, 'o000');
+    if (runtimePackages.researchSeat === null || runtimePackages.itemAtlas === null) return null;
+    const layers = resolveBridgeBayEmptySeatLayers(runtimePackages.researchSeat, resolution, 'o000', runtimePackages.itemAtlas);
     return fitRepresentations(layers.map((layer) => ({
-      textureKey: layer.representation.texture_key,
+      textureKey: layer.runtimeFrame!.textureKey,
+      frame: layer.runtimeFrame!.frameName,
       displayScale: layer.displayScale,
       dimensions: layer.representation.dimensions,
     })), bounds);
   }
 
-  if (runtimePackages.personalPcDesk?.visualKey === visualKey) {
-    const layers = resolvePersonalPcDeskComposition(runtimePackages.personalPcDesk, resolution);
+  if (runtimePackages.personalPcDesk?.visualKey === visualKey && runtimePackages.itemAtlas !== null) {
+    const layers = resolvePersonalPcDeskComposition(runtimePackages.personalPcDesk, resolution, runtimePackages.itemAtlas);
     return fitRepresentations([layers.staticLayer, layers.chairInLayer].map((layer) => ({
-      textureKey: layer.key,
+      textureKey: layer.runtimeFrame!.textureKey,
+      frame: layer.runtimeFrame!.frameName,
       displayScale: layer.displayScale,
       dimensions: layer.dimensions,
     })), bounds);
   }
 
-  if (runtimePackages.standalone?.byVisualKey[visualKey] !== undefined) {
-    const projection = resolveStandaloneRuntimeProjection(runtimePackages.standalone, visualKey, 'o000', resolution);
+  if (runtimePackages.standalone?.byVisualKey[visualKey] !== undefined && runtimePackages.itemAtlas !== null) {
+    const projection = resolveStandaloneRuntimeProjection(runtimePackages.standalone, visualKey, 'o000', resolution, runtimePackages.itemAtlas);
     const representations = [{
-      textureKey: projection.representation.texture_key,
+      textureKey: projection.runtimeFrame!.textureKey,
+      frame: projection.runtimeFrame!.frameName,
       displayScale: projection.displayScale,
       dimensions: projection.representation.dimensions,
     }];
     if (runtimePackages.standalone.byVisualKey[visualKey]!.manifest.foregroundRepresentations.length > 0) {
-      const foreground = resolveStandaloneRackForegroundProjection(runtimePackages.standalone, visualKey, 'o000', resolution);
+      const foreground = resolveStandaloneRackForegroundProjection(runtimePackages.standalone, visualKey, 'o000', resolution, runtimePackages.itemAtlas);
       representations.push({
-        textureKey: foreground.representation.texture_key,
+        textureKey: foreground.runtimeFrame!.textureKey,
+        frame: foreground.runtimeFrame!.frameName,
         displayScale: foreground.displayScale,
         dimensions: foreground.representation.dimensions,
       });
@@ -205,17 +212,19 @@ export function createEquipmentCardPreview(
   }
 
   const production = runtimePackages.visualProduction;
-  if (production?.placeablesByVisualKey[visualKey] !== undefined) {
-    const projection = resolvePlaceableProjection(production, visualKey, 'o000', resolution);
+  if (production?.placeablesByVisualKey[visualKey] !== undefined && runtimePackages.itemAtlas !== null) {
+    const projection = resolvePlaceableProjection(production, visualKey, 'o000', resolution, runtimePackages.itemAtlas);
     const representations = [{
-      textureKey: projection.representation.textureKey,
+      textureKey: projection.runtimeFrame!.textureKey,
+      frame: projection.runtimeFrame!.frameName,
       displayScale: projection.displayScale,
       dimensions: projection.representation.dimensions,
     }];
     if (projection.orientation.foregroundRepresentations !== undefined) {
-      const foreground = resolvePlaceableRackForegroundProjection(production, visualKey, 'o000', resolution);
+      const foreground = resolvePlaceableRackForegroundProjection(production, visualKey, 'o000', resolution, runtimePackages.itemAtlas);
       representations.push({
-        textureKey: foreground.representation.textureKey,
+        textureKey: foreground.runtimeFrame!.textureKey,
+        frame: foreground.runtimeFrame!.frameName,
         displayScale: foreground.displayScale,
         dimensions: foreground.representation.dimensions,
       });
@@ -231,7 +240,7 @@ export function createEquipmentCardPreview(
 export function createCharacterCardPreview(
   runtimePackages: UiAssetPreviewPackages,
   resolution: RuntimeAssetResolution,
-  role: CharacterCardPreviewRole,
+  _role: CharacterCardPreviewRole,
   stableIdentity: string,
   bounds: UiAssetPreviewBounds,
 ): UiAssetPreview | null {
@@ -240,6 +249,7 @@ export function createCharacterCardPreview(
       const thumbnail = resolveCharacterThumbnail(runtimePackages.characterThumbnails, stableIdentity);
       return fitRepresentations([{
         textureKey: thumbnail.textureKey,
+        frame: thumbnail.frameName,
         displayScale: 1,
         dimensions: thumbnail.dimensions,
       }], bounds);
@@ -252,7 +262,12 @@ export function createCharacterCardPreview(
       const clip = resolveCharacterAppearanceResearchSeatClip(runtimePackages.researchSeatAppearances, stableIdentity, 'o000', resolution);
       const frame = clip.frames[0]!;
       return {
-        ...fitRepresentations([{ textureKey: frame.key, displayScale: frame.displayScale, dimensions: frame.dimensions }], bounds),
+        ...fitRepresentations([{
+          textureKey: frame.key,
+          frame: frame.frame,
+          displayScale: frame.displayScale,
+          dimensions: frame.dimensions,
+        }], bounds),
         state: 'work',
         direction: 'right',
       };
@@ -260,29 +275,7 @@ export function createCharacterCardPreview(
       // Founder and legacy IDs intentionally fall through to the shared sheet.
     }
   }
-  const runtimePackage = runtimePackages.visualProduction;
-  if (runtimePackage === null) return null;
-  const projection = resolveCharacterProjection(runtimePackage, resolution);
-  const state: CharacterAnimationState = role === 'researcher-assigned' ? 'work' : 'idle';
-  const direction: CharacterAnimationDirection = role === 'researcher-assigned' ? 'right' : 'front';
-  const animation = projection.asset.animations.find((candidate) => candidate.state === state && candidate.direction === direction);
-  if (animation === undefined || animation.frames.length === 0) return null;
-  const frame = animation.frames[stableIndex(stableIdentity, animation.frames.length)]!;
-  const frameDimensions = [
-    projection.asset.framePixels1x[0] * projection.representation.pixelScale,
-    projection.asset.framePixels1x[1] * projection.representation.pixelScale,
-  ] as const;
-  return {
-    ...fitRepresentations([{
-      textureKey: projection.representation.textureKey,
-      displayScale: projection.displayScale,
-      dimensions: frameDimensions,
-      frame,
-    }], bounds),
-    frame,
-    state,
-    direction,
-  };
+  return null;
 }
 
 interface PreviewRepresentation {
@@ -310,13 +303,4 @@ function fitRepresentations(
     displayWidth: logicalWidth * fitMultiplier,
     displayHeight: logicalHeight * fitMultiplier,
   };
-}
-
-function stableIndex(value: string, modulo: number): number {
-  let hash = 2_166_136_261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16_777_619);
-  }
-  return (hash >>> 0) % modulo;
 }

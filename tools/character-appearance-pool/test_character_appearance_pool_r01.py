@@ -12,6 +12,10 @@ REPO_ROOT = HERE.parents[1]
 PUBLIC_ROOT = REPO_ROOT / "public/assets/runtime/character/appearance-pool/r01"
 MANIFEST = PUBLIC_ROOT / "character-appearance-pool-r01.manifest.json"
 VALIDATION = PUBLIC_ROOT / "character-appearance-pool-r01.technical-validation.json"
+CURRENT_MANIFEST = (
+    REPO_ROOT
+    / "public/assets/runtime/character/appearance-pool/r03/character-appearance-pool-r03.manifest.json"
+)
 
 
 def sha256(path: Path) -> str:
@@ -28,6 +32,13 @@ def png_header(path: Path) -> tuple[int, int, int, int]:
 class CharacterAppearancePoolR01Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        if not MANIFEST.is_file():
+            if not CURRENT_MANIFEST.is_file():
+                raise FileNotFoundError(CURRENT_MANIFEST)
+            raise unittest.SkipTest(
+                "r01 authoring export was intentionally pruned after the r03 atlas derivation; "
+                "regenerate it before running its deep authoring validation"
+            )
         cls.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         cls.validation = json.loads(VALIDATION.read_text(encoding="utf-8"))
 

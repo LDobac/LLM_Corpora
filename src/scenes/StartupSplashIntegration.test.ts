@@ -8,22 +8,26 @@ describe('startup splash integration', () => {
     expect(bootSceneSource).toContain('pack: createStartupSplashScenePack()');
     const preloadStart = bootSceneSource.indexOf('preload(): void');
     const splashRender = bootSceneSource.indexOf('this.createLoadingScreen();', preloadStart);
-    const firstBulkPlan = bootSceneSource.indexOf('createBridgeBayPreloadPlan(', preloadStart);
+    const firstBundleBranch = bootSceneSource.indexOf('if (this.loadingPolicy.loadTitleBundle)', preloadStart);
 
     expect(preloadStart).toBeGreaterThanOrEqual(0);
     expect(splashRender).toBeGreaterThan(preloadStart);
-    expect(firstBulkPlan).toBeGreaterThan(splashRender);
+    expect(firstBundleBranch).toBeGreaterThan(splashRender);
     expect(bootSceneSource).toContain('createStartupSplashImage(this);');
     expect(bootSceneSource).toContain('Phaser.Core.Events.POST_RENDER');
   });
 
   it('queues integrity bytes and validates the splash before entering the main menu', () => {
     expect(bootSceneSource).toContain('createStartupSplashIntegrityPreloadPlan()');
-    expect(bootSceneSource).toContain('this.load.binary(splash.binaryKey, splash.url);');
+    expect(bootSceneSource).toContain('this.queueBinary(splash.binaryKey, splash.url);');
     expect(bootSceneSource).toContain('await this.validateStartupSplash();');
     expect(bootSceneSource).toContain('assertStartupSplashTextureDimensions(');
-    expect(bootSceneSource.indexOf('await this.validateStartupSplash();'))
-      .toBeLessThan(bootSceneSource.indexOf('this.scene.start(SCENE_KEYS.mainMenu)'));
+    const continuation = bootSceneSource.slice(
+      bootSceneSource.indexOf('private async validateAndContinue'),
+      bootSceneSource.indexOf('private async validateTitleBundle'),
+    );
+    expect(continuation.indexOf('await this.validateTitleBundle();'))
+      .toBeLessThan(continuation.indexOf('this.scene.start(SCENE_KEYS.mainMenu)'));
   });
 
   it('keeps BootScene first so the splash lifecycle ends with the existing main-menu transition', () => {

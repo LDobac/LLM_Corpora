@@ -4,6 +4,10 @@ import {
   type CharacterAppearanceDirection,
   type CharacterAppearancePreloadImage,
   type CharacterAppearanceRepresentation,
+  type CharacterRuntimeAtlas,
+  type CharacterRuntimeAtlasPreload,
+  parseCharacterRuntimeAtlases,
+  resolveCharacterRuntimeAtlasPreload,
 } from './CharacterAppearancePoolPackage';
 import {
   WORKSTATION_ACTOR_SOCKET_NAMES,
@@ -14,10 +18,10 @@ import {
   type WorkstationStationSocketName,
 } from './WorkstationAttachment';
 
-export const CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_URL = '/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.research-seat-clips.json';
-export const CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY = 'llm.character-appearance-pool::research-seat-clips::r02';
-export const CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_SHA256 = '4A61527575BC8E8D8ACD3EB7C32B4E5F613B2278D85ED775C7AA3D32D9EBA58D';
-export const CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY = 'llm.character-appearance-pool::research-seat-runtime::r02';
+export const CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_URL = '/assets/runtime/character/appearance-pool/r03/character-appearance-pool-r03.research-seat-clips.json';
+export const CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY = 'llm.character-appearance-pool::research-seat-clips::r03';
+export const CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_SHA256 = '2C2E2358F85404FA12DA18B68459D3A9AE93A10A4A809DF7F0BB122178EFE7A1';
+export const CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY = 'llm.character-appearance-pool::research-seat-runtime::r03';
 
 export interface CharacterAppearanceResearchSeatWorkstationAuthority {
   readonly stableAssetId: 'furniture/research-seat';
@@ -49,7 +53,13 @@ export interface CharacterAppearanceResearchSeatClip {
 export interface CharacterAppearanceResearchSeatPackage {
   readonly workstationAuthority: CharacterAppearanceResearchSeatWorkstationAuthority;
   readonly orientations: Readonly<Record<'o000' | 'o090', CharacterAppearanceResearchSeatOrientationAttachment>>;
+  readonly atlases: readonly CharacterRuntimeAtlas[];
   readonly profiles: readonly { readonly profileId: string; readonly clips: readonly CharacterAppearanceResearchSeatClip[] }[];
+}
+
+export interface CharacterAppearanceResearchSeatPreloadPlan {
+  readonly atlases: readonly CharacterRuntimeAtlasPreload[];
+  readonly frames: readonly ResolvedCharacterAppearanceResearchSeatFrame[];
 }
 
 export interface ResolvedCharacterAppearanceResearchSeatFrame extends CharacterAppearancePreloadImage {
@@ -74,14 +84,15 @@ export function parseCharacterAppearanceResearchSeatPackage(value: unknown): Cha
   const root = object(value, 'research-seat appearance clips');
   rejectLegacyPositioningFields(root, 'research-seat appearance clips');
   if (
-    root.schemaVersion !== 2
-    || root.packageRevision !== 'character-appearance-pool-r02'
+    root.schemaVersion !== 3
+    || root.packageRevision !== 'character-appearance-pool-r03'
+    || root.sourcePackageRevision !== 'character-appearance-pool-r02'
     || root.state !== 'work'
     || root.semanticName !== 'sit-work'
     || root.actorOnly !== true
     || root.furnitureMutationAllowed !== false
   ) {
-    throw new Error('Invalid r02 research-seat appearance clip contract.');
+    throw new Error('Invalid r03 research-seat appearance atlas contract.');
   }
   if (root.status !== 'runtime-accepted' || root.runtimeAccepted !== true) {
     throw new Error('Research-seat appearance package must be runtime-accepted.');
@@ -89,6 +100,7 @@ export function parseCharacterAppearanceResearchSeatPackage(value: unknown): Cha
 
   const workstationAuthority = parseWorkstationAuthority(root.workstationAuthority);
   const orientations = parseOrientations(root.orientations);
+  const atlases = parseCharacterRuntimeAtlases(root.atlases);
   if (!Array.isArray(root.profiles) || root.profiles.length !== 10) {
     throw new Error('Research-seat appearance clips require ten profiles.');
   }
@@ -104,6 +116,7 @@ export function parseCharacterAppearanceResearchSeatPackage(value: unknown): Cha
       profileIndex,
       clipIndex,
       expectedProfileId,
+      atlases,
     ));
     if (
       clips[0]?.orientation !== 'o000'
@@ -124,15 +137,17 @@ export function parseCharacterAppearanceResearchSeatPackage(value: unknown): Cha
   if (new Set(profiles.map(({ profileId }) => profileId)).size !== 10) {
     throw new Error('Research-seat appearance profile IDs must be unique.');
   }
-  return { workstationAuthority, orientations, profiles };
+  return { workstationAuthority, orientations, atlases, profiles };
 }
 
 export function createCharacterAppearanceResearchSeatPreloadPlan(
-  runtimePackage: Pick<CharacterAppearanceResearchSeatPackage, 'profiles'>,
+  runtimePackage: Pick<CharacterAppearanceResearchSeatPackage, 'atlases' | 'profiles'>,
   resolution: RuntimeAssetResolution,
-): { readonly images: readonly ResolvedCharacterAppearanceResearchSeatFrame[] } {
+): CharacterAppearanceResearchSeatPreloadPlan {
+  const atlas = resolveCharacterRuntimeAtlasPreload(runtimePackage.atlases, resolution);
   return {
-    images: runtimePackage.profiles.flatMap((profile) => profile.clips.flatMap((clip) => clip.frames.map((frame) => {
+    atlases: [atlas],
+    frames: runtimePackage.profiles.flatMap((profile) => profile.clips.flatMap((clip) => clip.frames.map((frame) => {
       const representation = frame.representations.find((candidate) => candidate.resolution === resolution);
       if (representation === undefined) throw new Error(`Missing ${resolution} research-seat frame.`);
       return {
@@ -141,8 +156,7 @@ export function createCharacterAppearanceResearchSeatPreloadPlan(
         frameIndex: frame.frameIndex,
         actorSockets1x: frame.actorSockets1x,
         key: representation.textureKey,
-        url: representation.publicUrl,
-        binaryKey: `${representation.textureKey}::bytes`,
+        frame: representation.frameName,
         displayScale: representation.pixelScale === 1 ? 1 : 0.5,
       };
     }))),
@@ -158,7 +172,10 @@ export function resolveCharacterAppearanceResearchSeatClip(
   const profile = runtimePackage.profiles.find((candidate) => candidate.profileId === profileId);
   const clip = profile?.clips.find((candidate) => candidate.orientation === orientation);
   if (profile === undefined || clip === undefined) throw new Error(`Missing ${orientation} sit-work appearance '${profileId}'.`);
-  const frames = createCharacterAppearanceResearchSeatPreloadPlan({ profiles: [{ profileId, clips: [clip] }] }, resolution).images;
+  const frames = createCharacterAppearanceResearchSeatPreloadPlan({
+    atlases: runtimePackage.atlases,
+    profiles: [{ profileId, clips: [clip] }],
+  }, resolution).frames;
   return { ...runtimePackage.orientations[orientation], profileId, frames };
 }
 
@@ -196,7 +213,7 @@ export function createCharacterAppearanceResearchSeatAnimationConfig(
 ) {
   return {
     key: `office-character-appearance::${clip.profileId}::sit-work::${clip.orientation}::${resolution}`,
-    frames: clip.frames.map((frame) => ({ key: frame.key })),
+    frames: clip.frames.map((frame) => ({ key: frame.key, frame: frame.frame })),
     frameRate: 8,
     repeat: -1,
   } as const;
@@ -269,6 +286,7 @@ function parseClip(
   profileIndex: number,
   clipIndex: number,
   profileId: string,
+  atlases: readonly CharacterRuntimeAtlas[],
 ): CharacterAppearanceResearchSeatClip {
   const clip = object(value, `profiles[${profileIndex}].clips[${clipIndex}]`);
   rejectLegacyPositioningFields(clip, `profiles[${profileIndex}].clips[${clipIndex}]`);
@@ -301,6 +319,7 @@ function parseClip(
         orientation,
         direction,
         frameIndex,
+        atlases,
       )),
     };
   });
@@ -316,19 +335,19 @@ function parseRepresentation(
   orientation: 'o000' | 'o090',
   direction: 'right' | 'left',
   frameIndex: number,
+  atlases: readonly CharacterRuntimeAtlas[],
 ): CharacterAppearanceRepresentation {
   const row = object(value, 'research-seat representation');
   const frameId = String(frameIndex).padStart(2, '0');
-  const expectedTextureKey = `llm.visual::character/appearance-pool::character-appearance-pool-r02::${profileId}::sit-work::${orientation}::${direction}::${frameId}::${row.resolution}`;
-  const expectedPublicUrl = `/assets/runtime/character/appearance-pool/r02/${profileId}_sit-work-${orientation}-${direction}_${frameId}_${row.resolution}.png`;
+  const expectedFrameName = `${profileId}/sit-work/${orientation}/${direction}/${frameId}`;
+  const atlas = atlases.find((candidate) => candidate.resolution === row.resolution);
   if (
-    (row.resolution !== '1x' && row.resolution !== '2x')
-    || row.textureKey !== expectedTextureKey
-    || row.publicUrl !== expectedPublicUrl
-    || typeof row.sha256 !== 'string'
-    || !/^[A-F0-9]{64}$/.test(row.sha256)
+    atlas === undefined
+    || (row.resolution !== '1x' && row.resolution !== '2x')
+    || row.textureKey !== atlas.textureKey
+    || row.frameName !== expectedFrameName
   ) {
-    throw new Error('Invalid research-seat representation.');
+    throw new Error('Invalid research-seat atlas representation.');
   }
   const pixelScale = row.resolution === '1x' ? 1 : 2;
   if (
@@ -342,9 +361,8 @@ function parseRepresentation(
   return {
     resolution: row.resolution,
     pixelScale,
-    textureKey: row.textureKey,
-    publicUrl: row.publicUrl,
-    sha256: row.sha256,
+    textureKey: atlas.textureKey,
+    frameName: expectedFrameName,
     dimensions: [256 * pixelScale, 205 * pixelScale],
   };
 }

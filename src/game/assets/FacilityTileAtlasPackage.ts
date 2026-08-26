@@ -1,8 +1,8 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
-export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json';
-export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r10';
-export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E';
+export const FACILITY_TILE_ATLAS_MANIFEST_URL = '/assets/runtime/facility-tile-atlas/r11/facility-tile-atlas-r11.manifest.json';
+export const FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY = 'llm.facility-tile-atlas::manifest::facility-tile-atlas-r11';
+export const FACILITY_TILE_ATLAS_MANIFEST_SHA256 = '763CA758DDF3EC4660BE128F67EA4BFC144D26C15ACE2C088998F264383BED18';
 export const FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY = 'facility-tile-atlas-runtime-package';
 
 export const FACILITY_TILE_FRAME_NAMES = [
@@ -91,14 +91,23 @@ export const FACILITY_TILE_WINDOW_PAIRS = [
 
 export type FacilityTileFrameName = typeof FACILITY_TILE_FRAME_NAMES[number];
 export type FacilityTileVisualKey = typeof FACILITY_TILE_VISUAL_KEYS[number];
+export type FacilityTileAtlasFrameName = `${FacilityTileVisualKey}/${FacilityTileFrameName}`;
 export type FacilityFloorFrameName = Extract<FacilityTileFrameName, 'floor-a' | 'floor-b' | 'floor-cable'>;
 export type FacilityTileWindowPair = typeof FACILITY_TILE_WINDOW_PAIRS[number];
 
-export interface FacilityTileAtlasFrame {
+export interface FacilityTileAtlasFrameRect {
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
+}
+
+export interface FacilityTileAtlasFrame {
+  readonly frameName: FacilityTileAtlasFrameName;
+  readonly frame: FacilityTileAtlasFrameRect;
+  readonly trimmed: true;
+  readonly spriteSourceSize: FacilityTileAtlasFrameRect;
+  readonly sourceSize: readonly [number, number];
 }
 
 export interface FacilityTileAtlasRepresentation {
@@ -106,10 +115,13 @@ export interface FacilityTileAtlasRepresentation {
   readonly pixelScale: 1 | 2;
   readonly textureKey: string;
   readonly imageUrl: string;
+  readonly imageFormat: 'lossless-webp' | 'png';
   readonly atlasUrl: string;
   readonly imageSha256: string;
+  readonly imageRgbaSha256: string;
   readonly atlasSha256: string;
   readonly dimensions: readonly [number, number];
+  readonly paddingPixels: 2 | 4;
   readonly frames: Readonly<Record<FacilityTileFrameName, FacilityTileAtlasFrame>>;
 }
 
@@ -135,11 +147,21 @@ export interface FacilityTileAtlasLayoutStyle {
 }
 
 export interface FacilityTileAtlasPackage {
-  readonly schemaVersion: '1.0.0';
+  readonly schemaVersion: '1.1.0';
   readonly recordType: 'facility-tile-atlas-runtime-package';
-  readonly packageRevision: 'facility-tile-atlas-r10';
-  readonly status: 'first-pass-integrated';
+  readonly packageRevision: 'facility-tile-atlas-r11';
+  readonly status: 'runtime-optimized';
   readonly authoritySha256: string;
+  readonly sourcePackage: {
+    readonly packageRevision: 'facility-tile-atlas-r10';
+    readonly manifestSha256: '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E';
+  };
+  readonly optimization: {
+    readonly sharedAtlasCountPerResolution: 1;
+    readonly sourceFrameCount: 162;
+    readonly uniqueTrimmedRectCount: 61;
+    readonly logicalPadding1x: 2;
+  };
   readonly projection: {
     readonly tileBasis1x: readonly [64, 32];
     readonly sourceBasis1x: readonly [readonly [32, -16], readonly [-32, -16]];
@@ -180,13 +202,16 @@ export interface FacilityTileAtlasPackage {
 export interface FacilityTileAtlasPreloadEntry {
   readonly key: string;
   readonly imageUrl: string;
+  readonly imageFormat: 'lossless-webp' | 'png';
   readonly atlasUrl: string;
   readonly imageBinaryKey: string;
   readonly atlasTextKey: string;
   readonly imageSha256: string;
+  readonly imageRgbaSha256: string;
   readonly atlasSha256: string;
   readonly dimensions: readonly [number, number];
-  readonly frames: Readonly<Record<FacilityTileFrameName, FacilityTileAtlasFrame>>;
+  readonly paddingPixels: 2 | 4;
+  readonly frames: Readonly<Record<FacilityTileAtlasFrameName, FacilityTileAtlasFrame>>;
 }
 
 export interface FacilityTileAtlasPreloadPlan {
@@ -195,17 +220,29 @@ export interface FacilityTileAtlasPreloadPlan {
 
 export interface LoadedFacilityTileAtlasTexture {
   readonly dimensions: readonly [number, number];
-  readonly frames: Readonly<Record<string, FacilityTileAtlasFrame | undefined>>;
+  readonly frames: Readonly<Record<string, Omit<FacilityTileAtlasFrame, 'frameName'> | undefined>>;
 }
 
 export function parseFacilityTileAtlasPackage(value: unknown): FacilityTileAtlasPackage {
   const root = object(value, 'facility tile atlas manifest');
-  exactKeys(root, ['schemaVersion', 'recordType', 'packageRevision', 'status', 'authoritySha256', 'projection', 'atlases'], 'facility tile atlas manifest');
-  literal(root.schemaVersion, '1.0.0', 'schemaVersion');
+  exactKeys(root, [
+    'schemaVersion',
+    'recordType',
+    'packageRevision',
+    'status',
+    'authoritySha256',
+    'sourcePackage',
+    'optimization',
+    'projection',
+    'atlases',
+  ], 'facility tile atlas manifest');
+  literal(root.schemaVersion, '1.1.0', 'schemaVersion');
   literal(root.recordType, 'facility-tile-atlas-runtime-package', 'recordType');
-  literal(root.packageRevision, 'facility-tile-atlas-r10', 'packageRevision');
-  literal(root.status, 'first-pass-integrated', 'status');
+  literal(root.packageRevision, 'facility-tile-atlas-r11', 'packageRevision');
+  literal(root.status, 'runtime-optimized', 'status');
   const authoritySha256 = sha256(root.authoritySha256, 'authoritySha256');
+  const sourcePackage = parseSourcePackage(root.sourcePackage);
+  const optimization = parseOptimization(root.optimization);
   const projection = parseProjection(root.projection);
   if (!Array.isArray(root.atlases)) throw new Error('Facility tile atlases must be an array.');
   const parsed = root.atlases.map((entry, index) => parseAtlas(entry, projection.framePixels1x, `atlases[${index}]`));
@@ -216,16 +253,114 @@ export function parseFacilityTileAtlasPackage(value: unknown): FacilityTileAtlas
   }
   if (new Set(parsed.map((entry) => entry.visualKey)).size !== parsed.length) throw new Error('Facility tile atlas visual keys must be unique.');
   assertFacilityLayoutProfiles(atlasesByVisualKey);
+  assertSharedAtlasRepresentations(parsed, optimization);
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r10',
-    status: 'first-pass-integrated',
+    packageRevision: 'facility-tile-atlas-r11',
+    status: 'runtime-optimized',
     authoritySha256,
+    sourcePackage,
+    optimization,
     projection,
     atlases: Object.freeze(parsed),
     atlasesByVisualKey: Object.freeze(atlasesByVisualKey),
   };
+}
+
+function parseSourcePackage(value: unknown): FacilityTileAtlasPackage['sourcePackage'] {
+  const source = object(value, 'facility tile atlas sourcePackage');
+  exactKeys(source, ['packageRevision', 'manifestSha256'], 'facility tile atlas sourcePackage');
+  literal(source.packageRevision, 'facility-tile-atlas-r10', 'sourcePackage.packageRevision');
+  literal(
+    source.manifestSha256,
+    '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E',
+    'sourcePackage.manifestSha256',
+  );
+  return {
+    packageRevision: 'facility-tile-atlas-r10',
+    manifestSha256: '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E',
+  };
+}
+
+function parseOptimization(value: unknown): FacilityTileAtlasPackage['optimization'] {
+  const optimization = object(value, 'facility tile atlas optimization');
+  exactKeys(optimization, [
+    'sharedAtlasCountPerResolution',
+    'sourceFrameCount',
+    'uniqueTrimmedRectCount',
+    'logicalPadding1x',
+  ], 'facility tile atlas optimization');
+  literal(optimization.sharedAtlasCountPerResolution, 1, 'optimization.sharedAtlasCountPerResolution');
+  literal(optimization.sourceFrameCount, 162, 'optimization.sourceFrameCount');
+  literal(optimization.uniqueTrimmedRectCount, 61, 'optimization.uniqueTrimmedRectCount');
+  literal(optimization.logicalPadding1x, 2, 'optimization.logicalPadding1x');
+  return {
+    sharedAtlasCountPerResolution: 1,
+    sourceFrameCount: 162,
+    uniqueTrimmedRectCount: 61,
+    logicalPadding1x: 2,
+  };
+}
+
+function assertSharedAtlasRepresentations(
+  atlases: readonly FacilityTileAtlasAsset[],
+  optimization: FacilityTileAtlasPackage['optimization'],
+): void {
+  for (const resolution of ['1x', '2x'] as const) {
+    const representations = atlases.map((atlas) => resolveRepresentation(atlas, resolution));
+    const first = representations[0]!;
+    const commonIdentity = (representation: FacilityTileAtlasRepresentation) => JSON.stringify({
+      textureKey: representation.textureKey,
+      imageUrl: representation.imageUrl,
+      imageFormat: representation.imageFormat,
+      atlasUrl: representation.atlasUrl,
+      imageSha256: representation.imageSha256,
+      imageRgbaSha256: representation.imageRgbaSha256,
+      atlasSha256: representation.atlasSha256,
+      dimensions: representation.dimensions,
+      paddingPixels: representation.paddingPixels,
+    });
+    if (representations.some((representation) => commonIdentity(representation) !== commonIdentity(first))) {
+      throw new Error(`R11 ${resolution} facilities must share one exact atlas representation.`);
+    }
+
+    const frames = representations.flatMap((representation) => Object.values(representation.frames));
+    if (frames.length !== optimization.sourceFrameCount
+      || new Set(frames.map((frame) => frame.frameName)).size !== optimization.sourceFrameCount) {
+      throw new Error(`R11 ${resolution} must expose exactly ${optimization.sourceFrameCount} unique namespaced frames.`);
+    }
+    const framesByRect = new Map<string, FacilityTileAtlasFrame[]>();
+    for (const frame of frames) {
+      const rectKey = JSON.stringify(frame.frame);
+      const aliases = framesByRect.get(rectKey) ?? [];
+      aliases.push(frame);
+      framesByRect.set(rectKey, aliases);
+    }
+    if (framesByRect.size !== optimization.uniqueTrimmedRectCount) {
+      throw new Error(`R11 ${resolution} must pack exactly ${optimization.uniqueTrimmedRectCount} unique trim rectangles.`);
+    }
+    for (const aliases of framesByRect.values()) {
+      const firstAlias = aliases[0]!;
+      if (aliases.some((alias) => JSON.stringify(alias.spriteSourceSize) !== JSON.stringify(firstAlias.spriteSourceSize)
+        || JSON.stringify(alias.sourceSize) !== JSON.stringify(firstAlias.sourceSize))) {
+        throw new Error('R11 aliases may share a packed rectangle only when their trim offsets match.');
+      }
+    }
+  }
+
+  for (const atlas of atlases) {
+    const oneX = resolveRepresentation(atlas, '1x');
+    const twoX = resolveRepresentation(atlas, '2x');
+    for (const logicalFrame of FACILITY_TILE_FRAME_NAMES) {
+      const first = oneX.frames[logicalFrame];
+      const second = twoX.frames[logicalFrame];
+      if (second.frameName !== first.frameName
+        || !sameTuple(second.sourceSize, first.sourceSize.map((value) => value * 2))) {
+        throw new Error(`R11 frame metadata drifts between 1x and 2x for '${atlas.visualKey}/${logicalFrame}'.`);
+      }
+    }
+  }
 }
 
 function assertFacilityLayoutProfiles(
@@ -293,21 +428,28 @@ export function createFacilityTileAtlasPreloadPlan(
   runtimePackage: FacilityTileAtlasPackage,
   resolution: RuntimeAssetResolution,
 ): FacilityTileAtlasPreloadPlan {
+  const representations = FACILITY_TILE_VISUAL_KEYS.map((visualKey) => (
+    resolveRepresentation(runtimePackage.atlasesByVisualKey[visualKey], resolution)
+  ));
+  const representation = representations[0]!;
+  const frames = Object.fromEntries(representations.flatMap((entry) => (
+    Object.values(entry.frames).map((frame) => [frame.frameName, frame] as const)
+  ))) as Record<FacilityTileAtlasFrameName, FacilityTileAtlasFrame>;
   return {
-    atlases: FACILITY_TILE_VISUAL_KEYS.map((visualKey) => {
-      const representation = resolveRepresentation(runtimePackage.atlasesByVisualKey[visualKey], resolution);
-      return {
-        key: representation.textureKey,
-        imageUrl: representation.imageUrl,
-        atlasUrl: representation.atlasUrl,
-        imageBinaryKey: `${representation.textureKey}::integrity-image`,
-        atlasTextKey: `${representation.textureKey}::integrity-atlas`,
-        imageSha256: representation.imageSha256,
-        atlasSha256: representation.atlasSha256,
-        dimensions: representation.dimensions,
-        frames: representation.frames,
-      };
-    }),
+    atlases: [{
+      key: representation.textureKey,
+      imageUrl: representation.imageUrl,
+      imageFormat: representation.imageFormat,
+      atlasUrl: representation.atlasUrl,
+      imageBinaryKey: `${representation.textureKey}::integrity-image`,
+      atlasTextKey: `${representation.textureKey}::integrity-atlas`,
+      imageSha256: representation.imageSha256,
+      imageRgbaSha256: representation.imageRgbaSha256,
+      atlasSha256: representation.atlasSha256,
+      dimensions: representation.dimensions,
+      paddingPixels: representation.paddingPixels,
+      frames,
+    }],
   };
 }
 
@@ -321,11 +463,13 @@ export function assertFacilityTileAtlasTextureContract(
     if (!sameTuple(texture.dimensions, atlas.dimensions)) {
       throw new Error(`${atlas.key} dimensions ${texture.dimensions[0]}x${texture.dimensions[1]} do not match the manifest ${atlas.dimensions[0]}x${atlas.dimensions[1]}.`);
     }
-    for (const frameName of FACILITY_TILE_FRAME_NAMES) {
+    for (const [frameName, expected] of Object.entries(atlas.frames) as [FacilityTileAtlasFrameName, FacilityTileAtlasFrame][]) {
       const actual = texture.frames[frameName];
       if (actual === undefined) throw new Error(`${atlas.key} is missing required '${frameName}' frame.`);
-      const expected = atlas.frames[frameName];
-      if (actual.x !== expected.x || actual.y !== expected.y || actual.width !== expected.width || actual.height !== expected.height) {
+      if (!sameRect(actual.frame, expected.frame)
+        || actual.trimmed !== true
+        || !sameRect(actual.spriteSourceSize, expected.spriteSourceSize)
+        || !sameTuple(actual.sourceSize, expected.sourceSize)) {
         throw new Error(`${atlas.key} '${frameName}' frame does not match the accepted manifest.`);
       }
     }
@@ -349,6 +493,13 @@ export function resolveFacilityTileAtlasProjection(
       runtimePackage.projection.origin1x[1] * representation.pixelScale,
     ] as const,
   };
+}
+
+export function resolveFacilityTileAtlasFrameName(
+  representation: FacilityTileAtlasRepresentation,
+  logicalFrame: FacilityTileFrameName,
+): FacilityTileAtlasFrameName {
+  return representation.frames[logicalFrame].frameName;
 }
 
 function parseProjection(value: unknown): FacilityTileAtlasPackage['projection'] {
@@ -473,20 +624,20 @@ function parseAtlas(value: unknown, framePixels1x: readonly [number, number], co
   if (oneX === undefined || twoX === undefined) throw new Error(`${context} must provide unique 1x and 2x representations.`);
   for (const representation of representations) {
     const resolution = representation.resolution;
-    const expectedTextureKey = `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r10::${resolution}`;
-    const expectedImageUrl = `/assets/runtime/facility-tile-atlas/r10/${visualKey}_${resolution}.png`;
-    const expectedAtlasUrl = `/assets/runtime/facility-tile-atlas/r10/${visualKey}_${resolution}.atlas.json`;
+    const expectedTextureKey = `llm.visual::facility-atlas/shared::facility-tile-atlas-r11::${resolution}`;
+    const expectedImageUrl = `/assets/runtime/facility-tile-atlas/r11/facility-tiles_${resolution}.${representation.imageFormat === 'lossless-webp' ? 'webp' : 'png'}`;
+    const expectedAtlasUrl = `/assets/runtime/facility-tile-atlas/r11/facility-tiles_${resolution}.atlas.json`;
     if (representation.textureKey !== expectedTextureKey
       || representation.imageUrl !== expectedImageUrl
       || representation.atlasUrl !== expectedAtlasUrl) {
-      throw new Error(`${context} must use only its exact R10 texture key and runtime URLs.`);
+      throw new Error(`${context} must use only the shared R11 texture key and runtime URLs.`);
     }
   }
   for (const frameName of FACILITY_TILE_FRAME_NAMES) {
     const first = oneX.frames[frameName];
     const second = twoX.frames[frameName];
-    if (second.x !== first.x * 2 || second.y !== first.y * 2 || second.width !== first.width * 2 || second.height !== first.height * 2) {
-      throw new Error(`${context} frame dimensions drift between 1x and 2x for '${frameName}'.`);
+    if (first.frameName !== `${visualKey}/${frameName}` || second.frameName !== first.frameName) {
+      throw new Error(`${context} must namespace '${frameName}' under '${visualKey}/'.`);
     }
   }
   return { visualKey, stableAssetId: `facility-atlas/${visualKey}`, layoutStyle, representations: [oneX, twoX] };
@@ -570,33 +721,110 @@ function windowPairList(value: unknown, context: string): readonly FacilityTileW
 
 function parseRepresentation(value: unknown, framePixels1x: readonly [number, number], context: string): FacilityTileAtlasRepresentation {
   const record = object(value, context);
-  exactKeys(record, ['resolution', 'pixelScale', 'textureKey', 'imageUrl', 'atlasUrl', 'imageSha256', 'atlasSha256', 'dimensions', 'frames'], context);
+  exactKeys(record, [
+    'resolution',
+    'pixelScale',
+    'textureKey',
+    'imageUrl',
+    'imageFormat',
+    'atlasUrl',
+    'imageSha256',
+    'imageRgbaSha256',
+    'atlasSha256',
+    'dimensions',
+    'paddingPixels',
+    'frames',
+  ], context);
   if (record.resolution !== '1x' && record.resolution !== '2x') throw new Error(`${context}.resolution must be 1x or 2x.`);
   const resolution = record.resolution;
   const pixelScale = resolution === '1x' ? 1 : 2;
   literal(record.pixelScale, pixelScale, `${context}.pixelScale`);
   const textureKey = nonEmptyString(record.textureKey, `${context}.textureKey`);
-  const imageUrl = publicUrl(record.imageUrl, '.png', `${context}.imageUrl`);
+  if (record.imageFormat !== 'lossless-webp' && record.imageFormat !== 'png') {
+    throw new Error(`${context}.imageFormat must be lossless-webp or png.`);
+  }
+  const imageFormat = record.imageFormat;
+  const imageUrl = publicUrl(record.imageUrl, imageFormat === 'lossless-webp' ? '.webp' : '.png', `${context}.imageUrl`);
   const atlasUrl = publicUrl(record.atlasUrl, '.atlas.json', `${context}.atlasUrl`);
   const imageSha256 = sha256(record.imageSha256, `${context}.imageSha256`);
+  const imageRgbaSha256 = sha256(record.imageRgbaSha256, `${context}.imageRgbaSha256`);
   const atlasSha256 = sha256(record.atlasSha256, `${context}.atlasSha256`);
   const dimensions = integerTuple(record.dimensions, `${context}.dimensions`);
+  if (!sameTuple(dimensions, [512 * pixelScale, 512 * pixelScale])) {
+    throw new Error(`${context}.dimensions must fit the accepted shared R11 atlas budget.`);
+  }
+  const paddingPixels = 2 * pixelScale as 2 | 4;
+  literal(record.paddingPixels, paddingPixels, `${context}.paddingPixels`);
   const framesRecord = object(record.frames, `${context}.frames`);
   exactKeys(framesRecord, [...FACILITY_TILE_FRAME_NAMES], `${context}.frames`);
   const frames = Object.fromEntries(FACILITY_TILE_FRAME_NAMES.map((frameName) => {
     const frameRecord = object(framesRecord[frameName], `${context}.frames.${frameName}`);
-    exactKeys(frameRecord, ['x', 'y', 'width', 'height'], `${context}.frames.${frameName}`);
-    const frame = {
-      x: nonNegativeInteger(frameRecord.x, `${context}.frames.${frameName}.x`),
-      y: nonNegativeInteger(frameRecord.y, `${context}.frames.${frameName}.y`),
-      width: positiveInteger(frameRecord.width, `${context}.frames.${frameName}.width`),
-      height: positiveInteger(frameRecord.height, `${context}.frames.${frameName}.height`),
-    };
-    if (frame.width !== framePixels1x[0] * pixelScale || frame.height !== framePixels1x[1] * pixelScale) throw new Error(`${context} frame dimensions must match its pixel scale.`);
+    exactKeys(frameRecord, [
+      'frameName',
+      'frame',
+      'trimmed',
+      'spriteSourceSize',
+      'sourceSize',
+    ], `${context}.frames.${frameName}`);
+    const frameNameValue = nonEmptyString(frameRecord.frameName, `${context}.frames.${frameName}.frameName`);
+    if (!frameNameValue.endsWith(`/${frameName}`)) {
+      throw new Error(`${context}.frames.${frameName}.frameName must end with its logical frame name.`);
+    }
+    literal(frameRecord.trimmed, true, `${context}.frames.${frameName}.trimmed`);
+    const frame = parseFrameRect(frameRecord.frame, `${context}.frames.${frameName}.frame`);
+    const spriteSourceSize = parseFrameRect(
+      frameRecord.spriteSourceSize,
+      `${context}.frames.${frameName}.spriteSourceSize`,
+    );
+    const sourceSize = integerTuple(frameRecord.sourceSize, `${context}.frames.${frameName}.sourceSize`);
+    if (!sameTuple(sourceSize, framePixels1x.map((dimension) => dimension * pixelScale))) {
+      throw new Error(`${context}.frames.${frameName}.sourceSize must preserve the logical canvas.`);
+    }
     if (frame.x + frame.width > dimensions[0] || frame.y + frame.height > dimensions[1]) throw new Error(`${context} frame '${frameName}' exceeds atlas dimensions.`);
-    return [frameName, frame];
+    if (frame.width !== spriteSourceSize.width || frame.height !== spriteSourceSize.height
+      || spriteSourceSize.x + spriteSourceSize.width > sourceSize[0]
+      || spriteSourceSize.y + spriteSourceSize.height > sourceSize[1]) {
+      throw new Error(`${context}.frames.${frameName} has invalid trim metadata.`);
+    }
+    if (spriteSourceSize.x === 0
+      && spriteSourceSize.y === 0
+      && spriteSourceSize.width === sourceSize[0]
+      && spriteSourceSize.height === sourceSize[1]) {
+      throw new Error(`${context}.frames.${frameName} must remove transparent canvas margins.`);
+    }
+    return [frameName, {
+      frameName: frameNameValue as FacilityTileAtlasFrameName,
+      frame,
+      trimmed: true,
+      spriteSourceSize,
+      sourceSize,
+    }];
   })) as Record<FacilityTileFrameName, FacilityTileAtlasFrame>;
-  return { resolution, pixelScale, textureKey, imageUrl, atlasUrl, imageSha256, atlasSha256, dimensions, frames };
+  return {
+    resolution,
+    pixelScale,
+    textureKey,
+    imageUrl,
+    imageFormat,
+    atlasUrl,
+    imageSha256,
+    imageRgbaSha256,
+    atlasSha256,
+    dimensions,
+    paddingPixels,
+    frames,
+  };
+}
+
+function parseFrameRect(value: unknown, context: string): FacilityTileAtlasFrameRect {
+  const record = object(value, context);
+  exactKeys(record, ['x', 'y', 'width', 'height'], context);
+  return {
+    x: nonNegativeInteger(record.x, `${context}.x`),
+    y: nonNegativeInteger(record.y, `${context}.y`),
+    width: positiveInteger(record.width, `${context}.width`),
+    height: positiveInteger(record.height, `${context}.height`),
+  };
 }
 
 function resolveRepresentation(asset: FacilityTileAtlasAsset, resolution: RuntimeAssetResolution): FacilityTileAtlasRepresentation {
@@ -674,4 +902,11 @@ function signedIntegerTuple(value: unknown, context: string): readonly [number, 
 
 function sameTuple(left: readonly number[], right: readonly number[]): boolean {
   return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function sameRect(left: FacilityTileAtlasFrameRect, right: FacilityTileAtlasFrameRect): boolean {
+  return left.x === right.x
+    && left.y === right.y
+    && left.width === right.width
+    && left.height === right.height;
 }

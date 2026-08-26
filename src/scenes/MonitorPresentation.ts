@@ -1,13 +1,13 @@
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 
-export const MONITOR_META_ROOM_PACKAGE_REVISION = 'monitor-meta-r01';
+export const MONITOR_META_ROOM_PACKAGE_REVISION = 'monitor-meta-r02';
 export const MONITOR_STATIC_REFRESH_MS = 52;
 export const MONITOR_STATIC_SEGMENT_COUNT = 54;
 export const MONITOR_ENTRY_FADE_EASE = 'Sine.easeInOut';
 
 export const MONITOR_META_ROOM_TEXTURE_KEYS: Readonly<Record<RuntimeAssetResolution, string>> = {
-  '1x': 'llm.presentation::monitor-meta/room::monitor-meta-r01::1x',
-  '2x': 'llm.presentation::monitor-meta/room::monitor-meta-r01::2x',
+  '1x': 'llm.presentation::monitor-meta/room::monitor-meta-r02::1x',
+  '2x': 'llm.presentation::monitor-meta/room::monitor-meta-r02::2x',
 };
 
 export const MONITOR_META_ROOM_SCREEN_APERTURE_1X = {
@@ -114,7 +114,7 @@ const MONITOR_ROOM_ASSETS: Readonly<Record<RuntimeAssetResolution, MonitorRoomAs
     resolution: '1x',
     pixelScale: 1,
     textureKey: MONITOR_META_ROOM_TEXTURE_KEYS['1x'],
-    publicUrl: '/assets/runtime/monitor-meta/r01/monitor-meta-room_1x.png',
+    publicUrl: '/assets/runtime/monitor-meta/r02/monitor-meta-room_1x.webp',
     dimensions: [1280, 720],
     displayScale: 1,
   },
@@ -122,7 +122,7 @@ const MONITOR_ROOM_ASSETS: Readonly<Record<RuntimeAssetResolution, MonitorRoomAs
     resolution: '2x',
     pixelScale: 2,
     textureKey: MONITOR_META_ROOM_TEXTURE_KEYS['2x'],
-    publicUrl: '/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png',
+    publicUrl: '/assets/runtime/monitor-meta/r02/monitor-meta-room_2x.webp',
     dimensions: [2560, 1440],
     displayScale: 0.5,
   },

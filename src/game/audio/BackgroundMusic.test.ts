@@ -60,7 +60,7 @@ describe('persistent background music', () => {
     expect(ensureBackgroundMusic(host)).toBe(true);
 
     expect(manager.add).toHaveBeenCalledTimes(1);
-    expect(manager.add).toHaveBeenCalledWith('bgm.singularity.oga-2023-06-23.calm', {
+    expect(manager.add).toHaveBeenCalledWith('bgm.singularity.oga-2023-06-23.runtime-r02.calm', {
       loop: true,
       volume: 0.15,
     });

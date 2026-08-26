@@ -129,7 +129,10 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     presentation: CustomerSocialFeedPresentation,
     options: {
-      readonly resolveThumbnailTextureKey: (appearanceProfileId: string) => string;
+      readonly resolveThumbnailTexture: (appearanceProfileId: string) => {
+        readonly key: string;
+        readonly frame: string;
+      };
       readonly onScrollOffsetChange: (offset: number) => void;
       readonly onPointerRelease?: (pointer: Phaser.Input.Pointer) => void;
     },
@@ -198,7 +201,7 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
       scene,
       cardLayer,
       card,
-      options.resolveThumbnailTextureKey(card.post.appearanceProfileId),
+      options.resolveThumbnailTexture(card.post.appearanceProfileId),
     ));
 
     const scrollTrack = presentation.scroll.track === null ? null : scene.add.rectangle(
@@ -254,7 +257,7 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     target: Phaser.GameObjects.Container,
     card: CustomerSocialCardPresentation,
-    thumbnailTextureKey: string,
+    thumbnailTexture: { readonly key: string; readonly frame: string },
   ): void {
     const cardSurface = scene.add.graphics();
     cardSurface.fillStyle(UI_THEME.color.chrome950, 0.07).fillRoundedRect(
@@ -285,7 +288,8 @@ export class CustomerSocialFeedPanel extends Phaser.GameObjects.Container {
     target.add(scene.add.image(
       card.identityRow.thumbnailCenterX,
       card.identityRow.thumbnailCenterY,
-      thumbnailTextureKey,
+      thumbnailTexture.key,
+      thumbnailTexture.frame,
     ).setDisplaySize(card.identityRow.thumbnailSize, card.identityRow.thumbnailSize));
     const thumbnailBorder = scene.add.graphics();
     thumbnailBorder.lineStyle(1, UI_THEME.color.surface300, 1).strokeRoundedRect(

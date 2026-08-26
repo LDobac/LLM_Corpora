@@ -1,9 +1,13 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
+import {
+  resolveRuntimeItemAtlasFrame,
+  type RuntimeItemAtlasFrameProjection,
+  type RuntimeItemAtlasPackage,
+} from './RuntimeItemAtlasPackage';
 
 export {
   PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
   PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
-  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL,
   PERSONAL_PC_DESK_R03_ATTACHMENT_PROFILE_SHA256,
   PERSONAL_PC_DESK_R03_CHARACTER_AUTHORITY,
   PERSONAL_PC_DESK_R03_POSE_PROFILE_SHA256,
@@ -20,7 +24,6 @@ export type {
   PersonalPcDeskR03PreloadImage,
 } from './PersonalPcDeskR03CandidatePackage';
 
-export const PERSONAL_PC_DESK_MANIFEST_URL = '/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json';
 export const PERSONAL_PC_DESK_MANIFEST_CACHE_KEY = 'llm.personal-pc-desk::manifest::personal-pc-desk-r02';
 export const PERSONAL_PC_DESK_MANIFEST_SHA256 = 'DFE325F60E3C69A713F8039E7A9791AE17493BAA552AD97B328DBDE20F7FDAD7';
 export const PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY = 'personal-pc-desk-runtime-package';
@@ -95,19 +98,12 @@ export interface PersonalPcDeskPackage {
   };
 }
 
-export interface PersonalPcDeskPreloadImage {
+export interface PersonalPcDeskRuntimeLayerProjection {
   readonly layer: PersonalPcDeskLayerId;
   readonly resolution: RuntimeAssetResolution;
-  readonly key: string;
-  readonly url: string;
-  readonly sha256: string;
-  readonly binaryKey: string;
   readonly dimensions: readonly [number, number];
   readonly displayScale: 1 | 0.5;
-}
-
-export interface PersonalPcDeskPreloadPlan {
-  readonly images: readonly PersonalPcDeskPreloadImage[];
+  readonly runtimeFrame: RuntimeItemAtlasFrameProjection;
 }
 
 const SHA256 = /^[A-F0-9]{64}$/;
@@ -196,36 +192,31 @@ function parseOrientationIntent(value: unknown): typeof PERSONAL_PC_DESK_ORIENTA
   return PERSONAL_PC_DESK_ORIENTATION_INTENT;
 }
 
-export function createPersonalPcDeskPreloadPlan(
-  runtimePackage: PersonalPcDeskPackage,
-  resolution: RuntimeAssetResolution,
-): PersonalPcDeskPreloadPlan {
-  const images = PERSONAL_PC_DESK_LAYER_IDS.map((layer) => {
-    const representation = runtimePackage.layersById[layer].representations
-      .find((candidate) => candidate.resolution === resolution);
-    if (representation === undefined) throw new Error(`Missing personal PC desk ${layer} ${resolution} representation.`);
-    return {
-      layer,
-      resolution,
-      key: representation.textureKey,
-      url: representation.publicUrl,
-      sha256: representation.sha256,
-      binaryKey: `${representation.textureKey}::integrity-image`,
-      dimensions: representation.dimensions,
-      displayScale: (1 / representation.pixelScale) as 1 | 0.5,
-    };
-  });
-  return { images };
-}
-
 export function resolvePersonalPcDeskComposition(
   runtimePackage: PersonalPcDeskPackage,
   resolution: RuntimeAssetResolution,
+  itemAtlas: RuntimeItemAtlasPackage,
 ) {
-  const plan = createPersonalPcDeskPreloadPlan(runtimePackage, resolution);
-  const staticLayer = plan.images.find((image) => image.layer === 'static');
-  const chairInLayer = plan.images.find((image) => image.layer === 'chair-in');
-  if (staticLayer === undefined || chairInLayer === undefined) throw new Error('Personal PC desk composition requires static and chair-in layers.');
+  const resolveLayer = (layer: PersonalPcDeskLayerId): PersonalPcDeskRuntimeLayerProjection => {
+    const representation = runtimePackage.layersById[layer].representations
+      .find((candidate) => candidate.resolution === resolution);
+    if (representation === undefined) throw new Error(`Missing personal PC desk ${layer} ${resolution} representation.`);
+    const runtimeFrame = resolveRuntimeItemAtlasFrame(itemAtlas, representation.textureKey, resolution);
+    if (runtimeFrame.sourceSha256 !== representation.sha256
+      || runtimeFrame.sourceSize[0] !== representation.dimensions[0]
+      || runtimeFrame.sourceSize[1] !== representation.dimensions[1]) {
+      throw new Error(`Personal PC desk ${layer} ${resolution} atlas frame is detached from its semantic source.`);
+    }
+    return {
+      layer,
+      resolution,
+      dimensions: representation.dimensions,
+      displayScale: (1 / representation.pixelScale) as 1 | 0.5,
+      runtimeFrame,
+    };
+  };
+  const staticLayer = resolveLayer('static');
+  const chairInLayer = resolveLayer('chair-in');
   return {
     staticLayer,
     chairInLayer,
@@ -236,17 +227,67 @@ export function resolvePersonalPcDeskComposition(
   };
 }
 
-export function assertPersonalPcDeskTextureDimensions(
-  plan: PersonalPcDeskPreloadPlan,
-  getDimensions: (textureKey: string) => readonly [number, number] | undefined,
-): void {
-  for (const image of plan.images) {
-    const actual = getDimensions(image.key);
-    if (actual === undefined) throw new Error(`Missing loaded personal PC desk texture '${image.key}'.`);
-    if (actual[0] !== image.dimensions[0] || actual[1] !== image.dimensions[1]) {
-      throw new Error(`${image.key} dimensions ${actual[0]}x${actual[1]} do not match the manifest ${image.dimensions[0]}x${image.dimensions[1]}.`);
+export function createPersonalPcDeskPackageFromItemAtlas(
+  itemAtlas: RuntimeItemAtlasPackage,
+): PersonalPcDeskPackage {
+  const semantic = object(itemAtlas.semanticCatalog.personalPcDeskR02, 'item atlas personal PC desk semantics');
+  const semanticLayers = semantic.layers;
+  if (!Array.isArray(semanticLayers)) throw new Error('Derived personal PC desk layers must be an array.');
+  const layers = semanticLayers.map((layerValue, layerIndex) => {
+    const layer = object(layerValue, `derived personal PC desk layers[${layerIndex}]`);
+    if (!PERSONAL_PC_DESK_LAYER_IDS.includes(layer.layer as PersonalPcDeskLayerId)) {
+      throw new Error(`Derived personal PC desk layer ${layerIndex} is unsupported.`);
     }
-  }
+    const layerId = layer.layer as PersonalPcDeskLayerId;
+    if (!Array.isArray(layer.representations)) {
+      throw new Error(`Derived personal PC desk ${layerId} representations must be an array.`);
+    }
+    return {
+      layer: layerId,
+      representations: layer.representations.map((representationValue, representationIndex) => {
+        const representation = object(
+          representationValue,
+          `derived personal PC desk ${layerId} representations[${representationIndex}]`,
+        );
+        const resolution = representation.resolution;
+        if (resolution !== '1x' && resolution !== '2x') {
+          throw new Error(`Derived personal PC desk ${layerId} resolution is unsupported.`);
+        }
+        const sourceTextureKey = typeof representation.sourceTextureKey === 'string'
+          ? representation.sourceTextureKey
+          : '';
+        const sourceSha256 = typeof representation.sourceSha256 === 'string'
+          ? representation.sourceSha256
+          : '';
+        const sourceSize = representation.sourceSize;
+        if (!Array.isArray(sourceSize) || sourceSize.length !== 2
+          || sourceSize.some((dimension) => !Number.isInteger(dimension) || (dimension as number) <= 0)) {
+          throw new Error(`Derived personal PC desk ${layerId} ${resolution} sourceSize is invalid.`);
+        }
+        const runtimeFrame = resolveRuntimeItemAtlasFrame(itemAtlas, sourceTextureKey, resolution);
+        if (runtimeFrame.sourceSha256 !== sourceSha256
+          || runtimeFrame.sourceSize[0] !== sourceSize[0]
+          || runtimeFrame.sourceSize[1] !== sourceSize[1]) {
+          throw new Error(`Derived personal PC desk ${layerId} ${resolution} is detached from source authority.`);
+        }
+        const atlasFrame = itemAtlas.resolutionsById[resolution].framesBySourceTextureKey[sourceTextureKey];
+        const atlasPage = itemAtlas.resolutionsById[resolution].pages
+          .find(({ pageIndex }) => pageIndex === atlasFrame?.pageIndex);
+        if (atlasPage === undefined) {
+          throw new Error(`Derived personal PC desk ${layerId} ${resolution} references a missing atlas page.`);
+        }
+        return {
+          resolution,
+          pixelScale: resolution === '1x' ? 1 : 2,
+          textureKey: sourceTextureKey,
+          publicUrl: atlasPage.imageUrl,
+          sha256: sourceSha256,
+          dimensions: sourceSize,
+        };
+      }),
+    };
+  });
+  return parsePersonalPcDeskPackage({ ...semantic, layers });
 }
 
 function parseProjection(value: unknown): PersonalPcDeskPackage['projection'] {
@@ -336,15 +377,18 @@ function parseRepresentation(value: unknown, layer: PersonalPcDeskLayerId, conte
   literal(record.pixelScale, pixelScale, `${context}.pixelScale`);
   const expectedTextureKey = `llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::${layer}::${resolution}`;
   literal(record.textureKey, expectedTextureKey, `${context}.textureKey`);
-  const expectedUrl = `/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk_o000_${layer}_${resolution}.png`;
-  literal(record.publicUrl, expectedUrl, `${context}.publicUrl`);
+  const predecessorUrl = ['/assets', 'runtime', 'equipment', 'personal-pc-desk', 'r02', `personal-pc-desk_o000_${layer}_${resolution}.png`].join('/');
+  const itemAtlasPageUrl = `/assets/runtime/item-atlas/r01/runtime-item-atlas-r01_${resolution}_p00.webp`;
+  if (record.publicUrl !== predecessorUrl && record.publicUrl !== itemAtlasPageUrl) {
+    throw new Error(`${context}.publicUrl must preserve predecessor evidence or name the shared item-atlas page.`);
+  }
   if (typeof record.sha256 !== 'string' || !SHA256.test(record.sha256)) throw new Error(`${context}.sha256 must be uppercase SHA-256.`);
   const dimensions = tuple(record.dimensions, resolution === '1x' ? [256, 205] : [512, 410], `${context}.dimensions`) as readonly [number, number];
   return {
     resolution,
     pixelScale,
     textureKey: expectedTextureKey,
-    publicUrl: expectedUrl,
+    publicUrl: record.publicUrl,
     sha256: record.sha256,
     dimensions,
   };

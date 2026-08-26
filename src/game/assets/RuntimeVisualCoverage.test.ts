@@ -1,39 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import {
-  BRIDGE_BAY_RUNTIME_BOOTSTRAP,
-  parseBridgeBayRuntimePackage,
+  createBridgeBayRuntimePackageFromItemAtlas,
   resolveBridgeBayEmptySeatLayers,
-  type BridgeBayRuntimePackageSource,
 } from './BridgeBayRuntimePackage';
 import {
-  STANDALONE_RUNTIME_BOOTSTRAPS,
-  parseStandaloneRuntimePackages,
+  createStandaloneRuntimePackagesFromItemAtlas,
   resolveStandaloneRuntimeProjection,
-  type StandaloneRuntimePackageSource,
 } from './StandaloneRuntimePackages';
 import { parseFacilityTileAtlasPackage, type FacilityTileAtlasPackage } from './FacilityTileAtlasPackage';
-import { parsePersonalPcDeskPackage, type PersonalPcDeskPackage } from './PersonalPcDeskPackage';
+import { createPersonalPcDeskPackageFromItemAtlas, type PersonalPcDeskPackage } from './PersonalPcDeskPackage';
 import {
-  parseVisualProductionPackage,
+  createVisualProductionPackageFromItemAtlas,
   type VisualProductionPackage,
 } from './VisualProductionPackage';
-import visualProductionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
-import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json?raw';
-import personalPcDeskManifestRaw from '../../../public/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json?raw';
+import itemManifestRaw from '../../../public/assets/runtime/item-atlas/r01/runtime-item-atlas-r01.manifest.json?raw';
+import facilityTileAtlasManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r11/facility-tile-atlas-r11.manifest.json?raw';
+import { parseRuntimeItemAtlasPackage } from './RuntimeItemAtlasPackage';
 
 const RESOLUTIONS = ['1x', '2x'] as const;
 const STARTING_EQUIPMENT_VISUAL_KEYS = {
   'personal-pc': 'personal-pc-desk',
 } as const;
-const runtimeJsonTextByPath = import.meta.glob('../../../public/assets/runtime/**/*.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Readonly<Record<string, string>>;
-
-type CoverageKind = 'facility' | 'furniture' | 'rack' | 'server' | 'starting-equipment' | 'character';
-type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r10' | 'personal-pc-desk-r02' | 'visual-production-r01';
+type CoverageKind = 'facility' | 'furniture' | 'rack' | 'server' | 'starting-equipment';
+type RuntimeVisualSource = 'bridge-bay-approved-empty-seat' | 'standalone-accepted' | 'facility-tile-atlas-r11' | 'personal-pc-desk-r02' | 'visual-production-r01';
 
 interface VisualTarget {
   readonly kind: CoverageKind;
@@ -47,11 +37,12 @@ interface RuntimeVisualClaim extends VisualTarget {
 }
 
 describe('runtime visual coverage', () => {
-  const bridgeBayPackage = parseBridgeBayRuntimePackage(loadBridgeBaySource());
-  const standalonePackages = parseStandaloneRuntimePackages(loadStandaloneSources());
+  const itemAtlas = parseRuntimeItemAtlasPackage(JSON.parse(itemManifestRaw) as unknown);
+  const bridgeBayPackage = createBridgeBayRuntimePackageFromItemAtlas(itemAtlas);
+  const standalonePackages = createStandaloneRuntimePackagesFromItemAtlas(itemAtlas);
   const facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(facilityTileAtlasManifestRaw) as unknown);
-  const personalPcDeskPackage = parsePersonalPcDeskPackage(JSON.parse(personalPcDeskManifestRaw) as unknown);
-  const visualProductionPackage = parseVisualProductionPackage(JSON.parse(visualProductionManifestRaw) as unknown);
+  const personalPcDeskPackage = createPersonalPcDeskPackageFromItemAtlas(itemAtlas);
+  const visualProductionPackage = createVisualProductionPackageFromItemAtlas(itemAtlas);
   const catalogTargets = collectCatalogTargets();
   const runtimeClaims = collectRuntimeClaims(bridgeBayPackage, standalonePackages, facilityTileAtlasPackage, personalPcDeskPackage, visualProductionPackage);
 
@@ -64,7 +55,6 @@ describe('runtime visual coverage', () => {
       rack: 4,
       server: 9,
       'starting-equipment': 1,
-      character: 1,
     });
     expect(() => assertExactCoverage(catalogTargets, runtimeClaims)).not.toThrow();
   });
@@ -72,12 +62,12 @@ describe('runtime visual coverage', () => {
   it('keeps the observable catalog-to-source allocation collision-free', () => {
     expect(toAllocation(runtimeClaims)).toEqual({
       facility: {
-        home: 'facility-tile-atlas-r10',
-        'starter-office': 'facility-tile-atlas-r10',
-        'expansion-office': 'facility-tile-atlas-r10',
-        'data-center': 'facility-tile-atlas-r10',
-        'ocean-facility': 'facility-tile-atlas-r10',
-        'space-facility': 'facility-tile-atlas-r10',
+        home: 'facility-tile-atlas-r11',
+        'starter-office': 'facility-tile-atlas-r11',
+        'expansion-office': 'facility-tile-atlas-r11',
+        'data-center': 'facility-tile-atlas-r11',
+        'ocean-facility': 'facility-tile-atlas-r11',
+        'space-facility': 'facility-tile-atlas-r11',
       },
       furniture: {
         'personal-pc-desk': 'personal-pc-desk-r02',
@@ -107,9 +97,6 @@ describe('runtime visual coverage', () => {
       },
       'starting-equipment': {
         'personal-pc-desk': 'personal-pc-desk-r02',
-      },
-      character: {
-        'character/staff-c': 'visual-production-r01',
       },
     });
   });
@@ -218,13 +205,12 @@ function collectCatalogTargets(): readonly VisualTarget[] {
     ...racks,
     ...servers,
     ...startingEquipment,
-    target('character', 'character/staff-c'),
   ];
 }
 
 function collectRuntimeClaims(
-  bridgeBayPackage: ReturnType<typeof parseBridgeBayRuntimePackage>,
-  standalonePackages: ReturnType<typeof parseStandaloneRuntimePackages>,
+  bridgeBayPackage: ReturnType<typeof createBridgeBayRuntimePackageFromItemAtlas>,
+  standalonePackages: ReturnType<typeof createStandaloneRuntimePackagesFromItemAtlas>,
   facilityTileAtlasPackage: FacilityTileAtlasPackage,
   personalPcDeskPackage: PersonalPcDeskPackage,
   visualProductionPackage: VisualProductionPackage,
@@ -272,7 +258,7 @@ function collectRuntimeClaims(
       'facility',
       asset,
       asset.representations,
-      'facility-tile-atlas-r10',
+      'facility-tile-atlas-r11',
     )),
     ...Object.values(visualProductionPackage.placeablesByVisualKey)
       .filter((asset) => asset.visualKey !== 'personal-pc-station')
@@ -282,13 +268,6 @@ function collectRuntimeClaims(
         asset.orientations.flatMap((orientation) => orientation.representations),
       )),
     ...Object.values(visualProductionPackage.serverAssetsByVisualKey).map((asset) => claimFromRepresentations('server', asset, asset.representations)),
-    {
-      kind: 'character',
-      visualKey: visualProductionPackage.character.stableAssetId,
-      source: 'visual-production-r01',
-      stableAssetId: visualProductionPackage.character.stableAssetId,
-      resolutions: new Set(visualProductionPackage.character.representations.map((entry) => entry.resolution)),
-    },
   ];
 
   return [...bridgeClaims, ...standaloneClaims, ...personalPcDeskClaims, ...productionClaims];
@@ -329,50 +308,6 @@ function assertExactCoverage(targets: readonly VisualTarget[], claims: readonly 
   }
 }
 
-function loadBridgeBaySource(): BridgeBayRuntimePackageSource {
-  return {
-    acceptance: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.acceptance.url),
-    index: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.index.url),
-    authoritySyncManifest: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.manifest.url),
-    authoritySyncAcceptance: readPublicJson(BRIDGE_BAY_RUNTIME_BOOTSTRAP.authoritySync.acceptance.url),
-    components: BRIDGE_BAY_RUNTIME_BOOTSTRAP.components.map((component) => ({
-      manifest: readPublicJson(component.manifest.url),
-      metadataByOrientation: {
-        o000: readPublicJson(requireOrientationUrl(component.metadata, 'o000')),
-        o090: readPublicJson(requireOrientationUrl(component.metadata, 'o090')),
-      },
-    })),
-  };
-}
-
-function loadStandaloneSources(): readonly StandaloneRuntimePackageSource[] {
-  return STANDALONE_RUNTIME_BOOTSTRAPS.map((bootstrap) => ({
-    bootstrap,
-    acceptance: readPublicJson(bootstrap.acceptance.url),
-    manifest: readPublicJson(bootstrap.manifest.url),
-    metadataByOrientation: {
-      o000: readPublicJson(requireOrientationUrl(bootstrap.metadata, 'o000')),
-      o090: readPublicJson(requireOrientationUrl(bootstrap.metadata, 'o090')),
-    },
-  }));
-}
-
-function readPublicJson(publicUrl: string): unknown {
-  const modulePath = `../../../public${publicUrl}`;
-  const text = runtimeJsonTextByPath[modulePath];
-  if (text === undefined) throw new Error(`Missing public runtime contract '${publicUrl}'.`);
-  return JSON.parse(text) as unknown;
-}
-
-function requireOrientationUrl(
-  pointers: readonly { readonly orientation: string; readonly url: string }[],
-  orientation: 'o000' | 'o090',
-): string {
-  const pointer = pointers.find((candidate) => candidate.orientation === orientation);
-  if (pointer === undefined) throw new Error(`Missing ${orientation} metadata pointer.`);
-  return pointer.url;
-}
-
 function requireInventoryTarget(kind: 'rack' | 'server', definitionId: string): VisualTarget {
   const inventoryDefinition = INITIAL_GAME_CONTENT.facilityCatalog.inventoryItemsById[definitionId];
   if (inventoryDefinition === undefined) throw new Error(`Missing inventory definition '${definitionId}'.`);
@@ -398,12 +333,12 @@ function countByKind(targets: readonly VisualTarget[]): Record<CoverageKind, num
   return targets.reduce<Record<CoverageKind, number>>((counts, current) => ({
     ...counts,
     [current.kind]: counts[current.kind] + 1,
-  }), { facility: 0, furniture: 0, rack: 0, server: 0, 'starting-equipment': 0, character: 0 });
+  }), { facility: 0, furniture: 0, rack: 0, server: 0, 'starting-equipment': 0 });
 }
 
 function toAllocation(claims: readonly RuntimeVisualClaim[]): Record<CoverageKind, Record<string, RuntimeVisualSource>> {
   return claims.reduce<Record<CoverageKind, Record<string, RuntimeVisualSource>>>((allocation, claim) => ({
     ...allocation,
     [claim.kind]: { ...allocation[claim.kind], [claim.visualKey]: claim.source },
-  }), { facility: {}, furniture: {}, rack: {}, server: {}, 'starting-equipment': {}, character: {} });
+  }), { facility: {}, furniture: {}, rack: {}, server: {}, 'starting-equipment': {} });
 }

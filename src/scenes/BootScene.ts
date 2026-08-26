@@ -1,68 +1,64 @@
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../game/config';
+import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import { UI_THEME } from '../ui/UiTheme';
 import { resolveAssetResolution, resolveRuntimeAssetFailure, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
 import { assertSha256, assertTextSha256 } from '../game/assets/RuntimeAssetIntegrity';
 import {
+  resolveBootAssetLoadingPolicy,
+  type BootAssetLoadingPolicy,
+} from '../game/assets/BootAssetLoadingPolicy';
+import {
+  RUNTIME_ASSET_RESIDENCY_REGISTRY_KEY,
+  createRuntimeAssetResidency,
+  mergeRuntimeAssetResidency,
+  verifyAndReleaseRuntimeCacheEntry,
+  type RuntimeAssetResidency,
+} from '../game/assets/RuntimeIntegrityCacheLifecycle';
+import {
+  STARTUP_SPLASH_PACKAGE,
   assertStartupSplashTextureDimensions,
   createStartupSplashIntegrityPreloadPlan,
   createStartupSplashScenePack,
 } from '../game/assets/StartupSplashPackage';
 import { createTutorialAiTutorLogoPreloadPlan } from '../game/assets/TutorialAiTutorLogoPackage';
 import {
-  BRIDGE_BAY_RUNTIME_BOOTSTRAP,
-  createBridgeBayPreloadPlan,
-  parseBridgeBayRuntimePackage,
-  type BridgeBayRuntimePackageSource,
+  createBridgeBayRuntimePackageFromItemAtlas,
   type ParsedBridgeBayRuntimePackage,
 } from '../game/assets/BridgeBayRuntimePackage';
 import { RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_DEV_FALLBACK_KEY, RUNTIME_ASSET_DIAGNOSTIC_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import { createRuntimeAssetDiagnostic } from '../game/assets/RuntimeAssetDiagnostic';
 import {
-  STANDALONE_RUNTIME_BOOTSTRAPS,
   STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
-  createStandaloneRuntimePreloadPlan,
-  parseStandaloneRuntimePackages,
+  createStandaloneRuntimePackagesFromItemAtlas,
   type ParsedStandaloneRuntimePackages,
 } from '../game/assets/StandaloneRuntimePackages';
 import {
-  VISUAL_PRODUCTION_MANIFEST_CACHE_KEY,
-  VISUAL_PRODUCTION_MANIFEST_SHA256,
-  VISUAL_PRODUCTION_MANIFEST_URL,
   VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
-  assertVisualProductionTextureDimensions,
-  createVisualProductionPreloadPlan,
-  parseVisualProductionPackage,
+  createVisualProductionPackageFromItemAtlas,
   type VisualProductionPackage,
-  type VisualProductionPreloadPlan,
 } from '../game/assets/VisualProductionPackage';
 import {
-  PERSONAL_PC_DESK_MANIFEST_CACHE_KEY,
-  PERSONAL_PC_DESK_MANIFEST_SHA256,
-  PERSONAL_PC_DESK_MANIFEST_URL,
   PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY,
-  assertPersonalPcDeskTextureDimensions,
-  createPersonalPcDeskPreloadPlan,
-  parsePersonalPcDeskPackage,
+  createPersonalPcDeskPackageFromItemAtlas,
   type PersonalPcDeskPackage,
-  type PersonalPcDeskPreloadPlan,
 } from '../game/assets/PersonalPcDeskPackage';
-import {
-  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
-  PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL,
-  assertPersonalPcDeskR03CandidateTextureDimensions,
-  createPersonalPcDeskR03CandidatePreloadPlan,
-  parsePersonalPcDeskR03CandidatePackage,
-  type PersonalPcDeskR03PreloadImage,
-} from '../game/assets/PersonalPcDeskR03CandidatePackage';
 import {
   PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_AUTHORIZATION,
   PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
-  PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY,
-  PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_URL,
-  validatePersonalPcDeskR03ProvisionalActivation,
+  createPersonalPcDeskR03SemanticActivation,
   type PersonalPcDeskR03ProvisionalActivation,
 } from '../game/assets/PersonalPcDeskR03ProvisionalActivation';
+import {
+  RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY,
+  RUNTIME_ITEM_ATLAS_MANIFEST_SHA256,
+  RUNTIME_ITEM_ATLAS_MANIFEST_URL,
+  RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY,
+  assertRuntimeItemAtlasTextureContract,
+  createRuntimeItemAtlasPreloadPlan,
+  parseRuntimeItemAtlasPackage,
+  type RuntimeItemAtlasPackage,
+  type RuntimeItemAtlasPreloadPlan,
+} from '../game/assets/RuntimeItemAtlasPackage';
 import {
   CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY,
   CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256,
@@ -71,7 +67,8 @@ import {
   createCharacterAppearanceRolePreloadPlan,
   parseCharacterAppearancePoolPackage,
   type CharacterAppearancePoolPackage,
-  type CharacterAppearancePreloadImage,
+  type CharacterAppearancePreloadPlan,
+  type CharacterRuntimeAtlasPreload,
 } from '../game/assets/CharacterAppearancePoolPackage';
 import {
   CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY,
@@ -96,7 +93,6 @@ import {
   FACILITY_TILE_ATLAS_MANIFEST_SHA256,
   FACILITY_TILE_ATLAS_MANIFEST_URL,
   FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY,
-  FACILITY_TILE_FRAME_NAMES,
   assertFacilityTileAtlasTextureContract,
   createFacilityTileAtlasPreloadPlan,
   parseFacilityTileAtlasPackage,
@@ -109,10 +105,10 @@ import {
   MONITOR_META_MANIFEST_URL,
   MONITOR_META_PACKAGE_REGISTRY_KEY,
   assertMonitorMetaTextureDimensions,
-  createMonitorMetaPreloadPlan,
+  createMonitorMetaTitlePreloadPlan,
   parseMonitorMetaPackage,
   type MonitorMetaPackage,
-  type MonitorMetaPreloadPlan,
+  type MonitorMetaTitlePreloadPlan,
 } from '../game/assets/MonitorMetaPackage';
 import { getMonitorRoomAsset } from './MonitorPresentation';
 import { applyTextRenderQuality, configureSceneLogicalViewport, getSceneRenderQuality } from './SceneRenderQuality';
@@ -131,19 +127,26 @@ const BOOT_LOADING_PANEL_BORDER_COLOR = 0x285064;
 const BOOT_LOADING_TRACK_COLOR = 0x183341;
 const BOOT_LOADING_FILL_COLOR = 0x58cce9;
 
+type CharacterAtlasPreload = Pick<CharacterRuntimeAtlasPreload,
+  | 'key'
+  | 'imageUrl'
+  | 'imageSha256'
+  | 'atlasUrl'
+  | 'atlasSha256'
+  | 'dimensions'
+  | 'imageBinaryKey'
+  | 'atlasTextKey'
+>;
+
 export class BootScene extends Phaser.Scene {
+  private loadingPolicy: BootAssetLoadingPolicy = resolveBootAssetLoadingPolicy();
   private loadFailed = false;
   private resolution: RuntimeAssetResolution = '1x';
-  private visualProductionPackage?: VisualProductionPackage;
-  private visualProductionPlan?: VisualProductionPreloadPlan;
-  private visualProductionContractError?: Error;
-  private personalPcDeskPackage?: PersonalPcDeskPackage;
-  private personalPcDeskPlan?: PersonalPcDeskPreloadPlan;
-  private personalPcDeskContractError?: Error;
-  private personalPcDeskR03Plan?: { readonly images: readonly PersonalPcDeskR03PreloadImage[] };
-  private personalPcDeskR03ContractError?: Error;
+  private runtimeItemAtlasPackage?: RuntimeItemAtlasPackage;
+  private runtimeItemAtlasPlan?: RuntimeItemAtlasPreloadPlan;
+  private runtimeItemAtlasContractError?: Error;
   private characterAppearancePool?: CharacterAppearancePoolPackage;
-  private characterAppearancePlan?: { readonly images: readonly CharacterAppearancePreloadImage[] };
+  private characterAppearancePlan?: CharacterAppearancePreloadPlan;
   private characterAppearanceContractError?: Error;
   private characterAppearanceResearchSeat?: CharacterAppearanceResearchSeatPackage;
   private characterAppearanceResearchSeatPlan?: ReturnType<typeof createCharacterAppearanceResearchSeatPreloadPlan>;
@@ -151,12 +154,18 @@ export class BootScene extends Phaser.Scene {
   private characterThumbnailPackage?: CharacterThumbnailPackage;
   private characterThumbnailPlan?: ReturnType<typeof createCharacterThumbnailPreloadPlan>;
   private characterThumbnailContractError?: Error;
+  private readonly queuedCharacterAtlasKeys = new Set<string>();
   private facilityTileAtlasPackage?: FacilityTileAtlasPackage;
   private facilityTileAtlasPlan?: FacilityTileAtlasPreloadPlan;
   private facilityTileAtlasContractError?: Error;
   private monitorMetaPackage?: MonitorMetaPackage;
-  private monitorMetaPlan?: MonitorMetaPreloadPlan;
+  private monitorMetaPlan?: MonitorMetaTitlePreloadPlan;
   private monitorMetaContractError?: Error;
+  private readonly queuedRuntimeTextureKeys = new Set<string>();
+  private readonly preexistingRuntimeTextureKeys = new Set<string>();
+  private readonly transientBinaryCacheKeys = new Set<string>();
+  private readonly transientTextCacheKeys = new Set<string>();
+  private readonly validatedCharacterAtlasKeys = new Set<string>();
   private loadingGraphics?: Phaser.GameObjects.Graphics;
   private loadingStatusText?: Phaser.GameObjects.Text;
   private loadingPercentageText?: Phaser.GameObjects.Text;
@@ -166,85 +175,89 @@ export class BootScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.boot, pack: createStartupSplashScenePack() });
   }
 
+  init(data?: unknown): void {
+    this.loadingPolicy = resolveBootAssetLoadingPolicy(data);
+    this.loadFailed = false;
+    this.runtimeItemAtlasPackage = undefined;
+    this.runtimeItemAtlasPlan = undefined;
+    this.runtimeItemAtlasContractError = undefined;
+    this.characterAppearancePool = undefined;
+    this.characterAppearancePlan = undefined;
+    this.characterAppearanceContractError = undefined;
+    this.characterAppearanceResearchSeat = undefined;
+    this.characterAppearanceResearchSeatPlan = undefined;
+    this.characterAppearanceResearchSeatContractError = undefined;
+    this.characterThumbnailPackage = undefined;
+    this.characterThumbnailPlan = undefined;
+    this.characterThumbnailContractError = undefined;
+    this.facilityTileAtlasPackage = undefined;
+    this.facilityTileAtlasPlan = undefined;
+    this.facilityTileAtlasContractError = undefined;
+    this.monitorMetaPackage = undefined;
+    this.monitorMetaPlan = undefined;
+    this.monitorMetaContractError = undefined;
+    this.queuedCharacterAtlasKeys.clear();
+    this.queuedRuntimeTextureKeys.clear();
+    this.preexistingRuntimeTextureKeys.clear();
+    this.transientBinaryCacheKeys.clear();
+    this.transientTextCacheKeys.clear();
+    this.validatedCharacterAtlasKeys.clear();
+    this.loadingGraphics = undefined;
+    this.loadingStatusText = undefined;
+    this.loadingPercentageText = undefined;
+    this.displayedLoadProgress = 0;
+  }
+
   preload(): void {
     this.resolution = resolveAssetResolution(this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY));
-    this.displayedLoadProgress = 0;
     this.createLoadingScreen();
     this.load.on(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.load.off(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
     });
     this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => { this.loadFailed = true; });
+    if (this.loadingPolicy.loadTitleBundle) this.queueTitleBundle();
+    if (this.loadingPolicy.loadGameBundle) this.queueGameBundle();
+  }
+
+  private queueTitleBundle(): void {
     const splash = createStartupSplashIntegrityPreloadPlan();
-    this.load.binary(splash.binaryKey, splash.url);
-    const plans = [
-      createBridgeBayPreloadPlan(BRIDGE_BAY_RUNTIME_BOOTSTRAP, this.resolution),
-      createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution),
-    ];
-    for (const plan of plans) {
-      for (const file of plan.texts) this.load.text(file.key, file.url);
-      for (const image of plan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
-    }
+    this.queueBinary(splash.binaryKey, splash.url);
+    this.queueMonitorMetaManifest();
+  }
+
+  private queueGameBundle(): void {
     const tutorialTutorLogo = createTutorialAiTutorLogoPreloadPlan(this.resolution);
-    this.load.image(tutorialTutorLogo.key, tutorialTutorLogo.url);
-    this.load.binary(tutorialTutorLogo.binaryKey, tutorialTutorLogo.url);
-    const cachedManifest = this.cache.text.get(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY) as string | undefined;
-    if (cachedManifest !== undefined) {
-      this.queueVisualProductionAssets(cachedManifest);
+    this.trackRuntimeTexture(tutorialTutorLogo.key);
+    this.load.atlas(tutorialTutorLogo.key, tutorialTutorLogo.url, tutorialTutorLogo.atlasData);
+    this.queueBinary(tutorialTutorLogo.binaryKey, tutorialTutorLogo.url);
+    this.queueRuntimeItemAtlasManifest();
+    this.queueCharacterAppearanceManifest();
+    this.queueCharacterAppearanceResearchSeatManifest();
+    this.queueCharacterThumbnailManifest();
+    this.queueFacilityTileAtlasManifest();
+  }
+
+  private queueRuntimeItemAtlasManifest(): void {
+    const cachedItemAtlasManifest = this.cache.text.get(RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY) as string | undefined;
+    this.transientTextCacheKeys.add(RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY);
+    if (cachedItemAtlasManifest !== undefined) {
+      this.queueRuntimeItemAtlasAssets(cachedItemAtlasManifest);
     } else {
-      this.load.once(`filecomplete-text-${VISUAL_PRODUCTION_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
+      this.load.once(`filecomplete-text-${RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
         if (typeof data !== 'string') {
-          this.visualProductionContractError = new Error('Visual-production manifest did not load as text.');
+          this.runtimeItemAtlasContractError = new Error('Runtime item atlas manifest did not load as text.');
           return;
         }
-        this.queueVisualProductionAssets(data);
+        this.queueRuntimeItemAtlasAssets(data);
       });
-      this.load.text(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY, VISUAL_PRODUCTION_MANIFEST_URL);
+      this.load.text(RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY, RUNTIME_ITEM_ATLAS_MANIFEST_URL);
     }
-    const cachedPersonalPcDeskManifest = this.cache.text.get(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY) as string | undefined;
-    if (cachedPersonalPcDeskManifest !== undefined) {
-      this.queuePersonalPcDeskAssets(cachedPersonalPcDeskManifest);
-    } else {
-      this.load.once(`filecomplete-text-${PERSONAL_PC_DESK_MANIFEST_CACHE_KEY}`, (_key: string, _type: string, data: unknown) => {
-        if (typeof data !== 'string') {
-          this.personalPcDeskContractError = new Error('Personal PC desk manifest did not load as text.');
-          return;
-        }
-        this.queuePersonalPcDeskAssets(data);
-      });
-      this.load.text(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY, PERSONAL_PC_DESK_MANIFEST_URL);
-    }
-    const cachedPersonalPcDeskR03Manifest = this.cache.text.get(
-      PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
-    ) as string | undefined;
-    if (cachedPersonalPcDeskR03Manifest !== undefined) {
-      this.queuePersonalPcDeskR03Assets(cachedPersonalPcDeskR03Manifest);
-    } else {
-      this.load.once(
-        `filecomplete-text-${PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY}`,
-        (_key: string, _type: string, data: unknown) => {
-          if (typeof data !== 'string') {
-            this.personalPcDeskR03ContractError = new Error('Personal PC desk r03 manifest did not load as text.');
-            return;
-          }
-          this.queuePersonalPcDeskR03Assets(data);
-        },
-      );
-      this.load.text(
-        PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY,
-        PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL,
-      );
-    }
-    if (!this.cache.text.exists(PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY)) {
-      this.load.text(
-        PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY,
-        PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_URL,
-      );
-    }
+  }
+
+  private queueCharacterAppearanceManifest(): void {
     const cachedAppearanceManifest = this.cache.text.get(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY) as string | undefined;
+    this.transientTextCacheKeys.add(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
     if (cachedAppearanceManifest !== undefined) {
       this.queueCharacterAppearanceAssets(cachedAppearanceManifest);
     } else {
@@ -257,7 +270,11 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.text(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY, CHARACTER_APPEARANCE_POOL_MANIFEST_URL);
     }
+  }
+
+  private queueCharacterAppearanceResearchSeatManifest(): void {
     const cachedResearchSeatAppearanceManifest = this.cache.text.get(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY) as string | undefined;
+    this.transientTextCacheKeys.add(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY);
     if (cachedResearchSeatAppearanceManifest !== undefined) {
       this.queueCharacterAppearanceResearchSeatAssets(cachedResearchSeatAppearanceManifest);
     } else {
@@ -270,7 +287,11 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.text(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_URL);
     }
+  }
+
+  private queueCharacterThumbnailManifest(): void {
     const cachedCharacterThumbnailManifest = this.cache.text.get(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY) as string | undefined;
+    this.transientTextCacheKeys.add(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY);
     if (cachedCharacterThumbnailManifest !== undefined) {
       this.queueCharacterThumbnailAssets(cachedCharacterThumbnailManifest);
     } else {
@@ -283,7 +304,11 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.text(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY, CHARACTER_THUMBNAIL_MANIFEST_URL);
     }
+  }
+
+  private queueFacilityTileAtlasManifest(): void {
     const cachedFacilityAtlasManifest = this.cache.text.get(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY) as string | undefined;
+    this.transientTextCacheKeys.add(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY);
     if (cachedFacilityAtlasManifest !== undefined) {
       this.queueFacilityTileAtlasAssets(cachedFacilityAtlasManifest);
     } else {
@@ -296,7 +321,11 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.text(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY, FACILITY_TILE_ATLAS_MANIFEST_URL);
     }
+  }
+
+  private queueMonitorMetaManifest(): void {
     const cachedMonitorMetaManifest = this.cache.text.get(MONITOR_META_MANIFEST_CACHE_KEY) as string | undefined;
+    this.transientTextCacheKeys.add(MONITOR_META_MANIFEST_CACHE_KEY);
     if (cachedMonitorMetaManifest !== undefined) {
       this.queueMonitorMetaAssets(cachedMonitorMetaManifest);
     } else {
@@ -319,8 +348,19 @@ export class BootScene extends Phaser.Scene {
 
   private createLoadingScreen(): void {
     configureSceneLogicalViewport(this);
-    this.cameras.main.setBackgroundColor(BOOT_LOADING_BACKGROUND_COLOR);
-    createStartupSplashImage(this);
+    if (this.loadingPolicy.loadStartupSplash) {
+      this.cameras.main.setBackgroundColor(BOOT_LOADING_BACKGROUND_COLOR);
+      createStartupSplashImage(this);
+    } else {
+      this.add.rectangle(
+        GAME_WIDTH / 2,
+        GAME_HEIGHT / 2,
+        GAME_WIDTH,
+        GAME_HEIGHT,
+        BOOT_LOADING_BACKGROUND_COLOR,
+        0.88,
+      ).setDepth(0);
+    }
     this.loadingGraphics = this.add.graphics().setDepth(1);
     this.loadingStatusText = this.add.text(BOOT_LOADING_LAYOUT.centerX, BOOT_LOADING_LAYOUT.statusY, '', {
       color: '#9fc5d1',
@@ -337,7 +377,7 @@ export class BootScene extends Phaser.Scene {
     const renderQuality = getSceneRenderQuality(this);
     applyTextRenderQuality(this.loadingStatusText, renderQuality);
     applyTextRenderQuality(this.loadingPercentageText, renderQuality);
-    this.dismissStartupLoadingShell();
+    if (this.loadingPolicy.loadStartupSplash) this.dismissStartupLoadingShell();
   }
 
   private handleLoadProgress(progress: number): void {
@@ -395,180 +435,112 @@ export class BootScene extends Phaser.Scene {
   private async validateAndContinue(): Promise<void> {
     try {
       if (this.loadFailed) throw new Error('One or more accepted runtime package files failed to load.');
-      const bridgeBay = await this.validatePackage();
-      const standalone = await this.validateStandalonePackages();
-      const visualProduction = await this.validateVisualProductionPackage();
-      const personalPcDesk = await this.validatePersonalPcDeskPackage();
-      const personalPcDeskR03 = await this.validatePersonalPcDeskR03ProvisionalActivation();
-      const characterAppearancePool = await this.validateCharacterAppearancePool();
-      const characterAppearanceResearchSeat = await this.validateCharacterAppearanceResearchSeat();
-      const characterThumbnails = await this.validateCharacterThumbnailPackage();
-      const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
-      const monitorMeta = await this.validateMonitorMetaPackage();
-      await this.validateTutorialAiTutorLogo();
-      await this.validateStartupSplash();
-      this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
-      this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
-      this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
-      this.registry.set(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY, personalPcDesk);
-      this.registry.set(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY, personalPcDeskR03);
-      this.registry.set(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY, characterAppearancePool);
-      this.registry.set(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY, characterAppearanceResearchSeat);
-      this.registry.set(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY, characterThumbnails);
-      this.registry.set(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY, facilityTileAtlas);
-      this.registry.set(MONITOR_META_PACKAGE_REGISTRY_KEY, monitorMeta);
+      if (this.loadingPolicy.loadTitleBundle) await this.validateTitleBundle();
+      if (this.loadingPolicy.loadGameBundle) await this.validateGameBundle();
+      this.cleanupTransientIntegrityCaches();
       this.registry.remove(RUNTIME_ASSET_DIAGNOSTIC_KEY);
-      this.scene.start(SCENE_KEYS.mainMenu);
+      if (this.loadingPolicy.continuation === 'main-menu') {
+        this.scene.start(SCENE_KEYS.mainMenu);
+      } else {
+        this.scene.stop(SCENE_KEYS.boot);
+        this.loadingPolicy.onReady();
+      }
     } catch (error) {
+      const rejection = error instanceof Error ? error : new Error(String(error));
+      this.cleanupTransientIntegrityCaches();
+      this.removeNewlyQueuedRuntimeTextures();
+      if (this.loadingPolicy.continuation === 'callback') {
+        this.loadingPolicy.onFailure(rejection);
+        this.showFailClosedRejection(rejection);
+        return;
+      }
       const policy = resolveRuntimeAssetFailure({
         production: !import.meta.env.DEV,
         explicitDevelopmentFallback: this.registry.get(RUNTIME_ASSET_DEV_FALLBACK_KEY) === true,
       });
       if (policy === 'graphics-fallback') {
-        const diagnostic = createRuntimeAssetDiagnostic(this.registry, error);
-        console.warn(diagnostic, error);
-        this.registry.remove(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY);
-        this.registry.remove(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY);
-        this.registry.remove(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY);
-        this.registry.remove(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY);
-        this.registry.remove(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY);
-        this.registry.remove(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY);
-        this.registry.remove(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY);
-        this.registry.remove(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY);
-        this.registry.remove(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY);
+        const diagnostic = createRuntimeAssetDiagnostic(this.registry, rejection);
+        console.warn(diagnostic, rejection);
         this.registry.remove(MONITOR_META_PACKAGE_REGISTRY_KEY);
         this.scene.start(SCENE_KEYS.mainMenu);
         return;
       }
-      const message = error instanceof Error ? error.message : String(error);
-      const failureText = this.add.text(32, 32, `Runtime package rejected\n${message}`, { color: '#ffb1bc', fontFamily: 'monospace', fontSize: '16px', wordWrap: { width: 900 } });
-      applyTextRenderQuality(failureText, getSceneRenderQuality(this));
-      console.error('Runtime package rejected (fail-closed).', error);
+      this.showFailClosedRejection(rejection);
     }
   }
 
-  private async validatePackage(): Promise<ParsedBridgeBayRuntimePackage> {
-    const bootstrap = BRIDGE_BAY_RUNTIME_BOOTSTRAP;
-    const acceptanceText = this.requiredText(bootstrap.acceptance.key);
-    const indexText = this.requiredText(bootstrap.index.key);
-    const authoritySyncManifestText = this.requiredText(bootstrap.authoritySync.manifest.key);
-    const authoritySyncAcceptanceText = this.requiredText(bootstrap.authoritySync.acceptance.key);
-    const componentTexts = bootstrap.components.map((component) => ({
-      manifest: this.requiredText(component.manifest.key),
-      metadataByOrientation: Object.fromEntries(component.metadata.map((pointer) => [
-        pointer.orientation,
-        this.requiredText(pointer.key),
-      ])) as Record<'o000' | 'o090', string>,
-    }));
-    const plan = createBridgeBayPreloadPlan(bootstrap, this.resolution);
-    await Promise.all(plan.texts.map((pointer) => assertTextSha256(
-      this.requiredText(pointer.key),
-      pointer.sha256,
-      pointer.key,
-    )));
-    for (const image of plan.images) {
-      const bytes = this.cache.binary.get(image.binaryKey) as ArrayBuffer | undefined;
-      if (bytes === undefined) throw new Error(`Missing integrity bytes for ${image.key}.`);
-      await assertSha256(bytes, image.sha256, image.key);
-      const expected = bootstrap.components.flatMap((component) => component.images)
-        .find((candidate) => candidate.texture_key === image.key);
-      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
-      if (expected === undefined || source.width !== expected.dimensions[0] || source.height !== expected.dimensions[1]) throw new Error(`${image.key} dimensions do not match the accepted manifest.`);
-    }
-    return parseBridgeBayRuntimePackage({
-      acceptance: JSON.parse(acceptanceText) as unknown,
-      index: JSON.parse(indexText) as unknown,
-      authoritySyncManifest: JSON.parse(authoritySyncManifestText) as unknown,
-      authoritySyncAcceptance: JSON.parse(authoritySyncAcceptanceText) as unknown,
-      components: componentTexts.map((component) => ({
-        manifest: JSON.parse(component.manifest) as unknown,
-        metadataByOrientation: {
-          o000: JSON.parse(component.metadataByOrientation.o000) as unknown,
-          o090: JSON.parse(component.metadataByOrientation.o090) as unknown,
-        },
-      })) as unknown as BridgeBayRuntimePackageSource['components'],
+  private async validateTitleBundle(): Promise<void> {
+    const monitorMeta = await this.validateMonitorMetaPackage();
+    await this.validateStartupSplash();
+    this.registry.set(MONITOR_META_PACKAGE_REGISTRY_KEY, monitorMeta);
+    this.publishRuntimeAssetResidency(
+      [STARTUP_SPLASH_PACKAGE.textureKey, ...(this.monitorMetaPlan?.images.map(({ key }) => key) ?? [])],
+      [MONITOR_META_PACKAGE_REGISTRY_KEY],
+    );
+  }
+
+  private async validateGameBundle(): Promise<void> {
+    const runtimeItemAtlas = await this.validateRuntimeItemAtlasPackage();
+    const bridgeBay: ParsedBridgeBayRuntimePackage = createBridgeBayRuntimePackageFromItemAtlas(runtimeItemAtlas);
+    const standalone: ParsedStandaloneRuntimePackages = createStandaloneRuntimePackagesFromItemAtlas(runtimeItemAtlas);
+    const visualProduction: VisualProductionPackage = createVisualProductionPackageFromItemAtlas(runtimeItemAtlas);
+    const personalPcDesk: PersonalPcDeskPackage = createPersonalPcDeskPackageFromItemAtlas(runtimeItemAtlas);
+    const personalPcDeskR03: PersonalPcDeskR03ProvisionalActivation = createPersonalPcDeskR03SemanticActivation(
+      runtimeItemAtlas,
+      PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_AUTHORIZATION,
+    );
+    const characterAppearancePool = await this.validateCharacterAppearancePool();
+    const characterAppearanceResearchSeat = await this.validateCharacterAppearanceResearchSeat();
+    const characterThumbnails = await this.validateCharacterThumbnailPackage();
+    const facilityTileAtlas = await this.validateFacilityTileAtlasPackage();
+    await this.validateTutorialAiTutorLogo();
+    this.registry.set(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, bridgeBay);
+    this.registry.set(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY, standalone);
+    this.registry.set(VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY, visualProduction);
+    this.registry.set(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY, personalPcDesk);
+    this.registry.set(PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY, personalPcDeskR03);
+    this.registry.set(RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY, runtimeItemAtlas);
+    this.registry.set(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY, characterAppearancePool);
+    this.registry.set(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY, characterAppearanceResearchSeat);
+    this.registry.set(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY, characterThumbnails);
+    this.registry.set(FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY, facilityTileAtlas);
+    this.publishRuntimeAssetResidency([...this.queuedRuntimeTextureKeys], [
+      RESEARCH_SEAT_RUNTIME_PACKAGE_KEY,
+      STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY,
+      VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
+      PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY,
+      PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY,
+      RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY,
+      CHARACTER_APPEARANCE_POOL_REGISTRY_KEY,
+      CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY,
+      CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY,
+      FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY,
+    ]);
+  }
+
+  private showFailClosedRejection(error: Error): void {
+    const failureText = this.add.text(32, 32, `Runtime package rejected\n${error.message}`, {
+      color: '#ffb1bc',
+      fontFamily: 'monospace',
+      fontSize: '16px',
+      wordWrap: { width: 900 },
     });
+    applyTextRenderQuality(failureText, getSceneRenderQuality(this));
+    console.error('Runtime package rejected (fail-closed).', error);
   }
 
-  private async validateStandalonePackages(): Promise<ParsedStandaloneRuntimePackages> {
-    const plan = createStandaloneRuntimePreloadPlan(STANDALONE_RUNTIME_BOOTSTRAPS, this.resolution);
-    await Promise.all(plan.texts.map((pointer) => assertTextSha256(
-      this.requiredText(pointer.key),
-      pointer.sha256,
-      pointer.key,
-    )));
-    for (const image of plan.images) {
-      const bytes = this.cache.binary.get(image.binaryKey) as ArrayBuffer | undefined;
-      if (bytes === undefined) throw new Error(`Missing integrity bytes for ${image.key}.`);
-      await assertSha256(bytes, image.sha256, image.key);
-      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
-      if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) throw new Error(`${image.key} dimensions do not match the accepted manifest.`);
-    }
-    return parseStandaloneRuntimePackages(STANDALONE_RUNTIME_BOOTSTRAPS.map((bootstrap) => {
-      JSON.parse(this.requiredText(bootstrap.authoritySync.key)) as unknown;
-      JSON.parse(this.requiredText(bootstrap.index.key)) as unknown;
-      return {
-        bootstrap,
-        acceptance: JSON.parse(this.requiredText(bootstrap.acceptance.key)) as unknown,
-        manifest: JSON.parse(this.requiredText(bootstrap.manifest.key)) as unknown,
-        metadataByOrientation: {
-          o000: JSON.parse(this.requiredText(bootstrap.metadata.find((pointer) => pointer.orientation === 'o000')!.key)) as unknown,
-          o090: JSON.parse(this.requiredText(bootstrap.metadata.find((pointer) => pointer.orientation === 'o090')!.key)) as unknown,
-        },
-      };
-    }));
-  }
-
-  private queueVisualProductionAssets(manifestText: string): void {
+  private queueRuntimeItemAtlasAssets(manifestText: string): void {
     try {
-      this.visualProductionPackage = parseVisualProductionPackage(JSON.parse(manifestText) as unknown);
-      this.visualProductionPlan = createVisualProductionPreloadPlan(this.visualProductionPackage, this.resolution);
-      for (const image of this.visualProductionPlan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
-      for (const spriteSheet of this.visualProductionPlan.spriteSheets) {
-        this.load.spritesheet(spriteSheet.key, spriteSheet.url, {
-          frameWidth: spriteSheet.frameWidth,
-          frameHeight: spriteSheet.frameHeight,
-          endFrame: spriteSheet.endFrame,
-        });
-        this.load.binary(spriteSheet.binaryKey, spriteSheet.url);
+      this.runtimeItemAtlasPackage = parseRuntimeItemAtlasPackage(JSON.parse(manifestText) as unknown);
+      this.runtimeItemAtlasPlan = createRuntimeItemAtlasPreloadPlan(this.runtimeItemAtlasPackage, this.resolution);
+      for (const atlas of this.runtimeItemAtlasPlan.atlases) {
+        this.trackRuntimeTexture(atlas.key);
+        this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
+        this.queueBinary(atlas.imageBinaryKey, atlas.imageUrl);
+        this.queueText(atlas.atlasTextKey, atlas.atlasUrl);
       }
     } catch (error) {
-      this.visualProductionContractError = error instanceof Error ? error : new Error(String(error));
-    }
-  }
-
-  private queuePersonalPcDeskAssets(manifestText: string): void {
-    try {
-      this.personalPcDeskPackage = parsePersonalPcDeskPackage(JSON.parse(manifestText) as unknown);
-      this.personalPcDeskPlan = createPersonalPcDeskPreloadPlan(this.personalPcDeskPackage, this.resolution);
-      for (const image of this.personalPcDeskPlan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
-    } catch (error) {
-      this.personalPcDeskContractError = error instanceof Error ? error : new Error(String(error));
-    }
-  }
-
-  private queuePersonalPcDeskR03Assets(manifestText: string): void {
-    try {
-      const runtimePackage = parsePersonalPcDeskR03CandidatePackage(JSON.parse(manifestText) as unknown);
-      const candidatePlan = createPersonalPcDeskR03CandidatePreloadPlan(runtimePackage, this.resolution);
-      this.personalPcDeskR03Plan = {
-        images: candidatePlan.images.filter(({ component }) => component === 'actor'),
-      };
-      if (this.personalPcDeskR03Plan.images.length !== 8) {
-        throw new Error('Personal PC desk r03 provisional runtime must preload exactly eight actor images.');
-      }
-      for (const image of this.personalPcDeskR03Plan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
-    } catch (error) {
-      this.personalPcDeskR03ContractError = error instanceof Error ? error : new Error(String(error));
+      this.runtimeItemAtlasContractError = error instanceof Error ? error : new Error(String(error));
     }
   }
 
@@ -580,10 +552,7 @@ export class BootScene extends Phaser.Scene {
         'founder',
         this.resolution,
       );
-      for (const image of this.characterAppearancePlan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
+      this.characterAppearancePlan.atlases.forEach((atlas) => this.queueCharacterAtlas(atlas));
     } catch (error) {
       this.characterAppearanceContractError = error instanceof Error ? error : new Error(String(error));
     }
@@ -593,10 +562,7 @@ export class BootScene extends Phaser.Scene {
     try {
       this.characterAppearanceResearchSeat = parseCharacterAppearanceResearchSeatPackage(JSON.parse(manifestText) as unknown);
       this.characterAppearanceResearchSeatPlan = createCharacterAppearanceResearchSeatPreloadPlan(this.characterAppearanceResearchSeat, this.resolution);
-      for (const image of this.characterAppearanceResearchSeatPlan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
+      this.characterAppearanceResearchSeatPlan.atlases.forEach((atlas) => this.queueCharacterAtlas(atlas));
     } catch (error) {
       this.characterAppearanceResearchSeatContractError = error instanceof Error ? error : new Error(String(error));
     }
@@ -606,10 +572,7 @@ export class BootScene extends Phaser.Scene {
     try {
       this.characterThumbnailPackage = parseCharacterThumbnailPackage(JSON.parse(manifestText) as unknown);
       this.characterThumbnailPlan = createCharacterThumbnailPreloadPlan(this.characterThumbnailPackage);
-      for (const image of this.characterThumbnailPlan.images) {
-        this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
-      }
+      this.characterThumbnailPlan.atlases.forEach((atlas) => this.queueCharacterAtlas(atlas));
     } catch (error) {
       this.characterThumbnailContractError = error instanceof Error ? error : new Error(String(error));
     }
@@ -620,9 +583,10 @@ export class BootScene extends Phaser.Scene {
       this.facilityTileAtlasPackage = parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
       this.facilityTileAtlasPlan = createFacilityTileAtlasPreloadPlan(this.facilityTileAtlasPackage, this.resolution);
       for (const atlas of this.facilityTileAtlasPlan.atlases) {
+        this.trackRuntimeTexture(atlas.key);
         this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
-        this.load.binary(atlas.imageBinaryKey, atlas.imageUrl);
-        this.load.text(atlas.atlasTextKey, atlas.atlasUrl);
+        this.queueBinary(atlas.imageBinaryKey, atlas.imageUrl);
+        this.queueText(atlas.atlasTextKey, atlas.atlasUrl);
       }
     } catch (error) {
       this.facilityTileAtlasContractError = error instanceof Error ? error : new Error(String(error));
@@ -632,7 +596,7 @@ export class BootScene extends Phaser.Scene {
   private queueMonitorMetaAssets(manifestText: string): void {
     try {
       this.monitorMetaPackage = parseMonitorMetaPackage(JSON.parse(manifestText) as unknown);
-      this.monitorMetaPlan = createMonitorMetaPreloadPlan(this.monitorMetaPackage, this.resolution);
+      this.monitorMetaPlan = createMonitorMetaTitlePreloadPlan(this.monitorMetaPackage, this.resolution);
       const expectedTitleRoom = getMonitorRoomAsset(this.resolution);
       const actualTitleRoom = this.monitorMetaPlan.titleRoom;
       if (actualTitleRoom.key !== expectedTitleRoom.textureKey
@@ -642,153 +606,163 @@ export class BootScene extends Phaser.Scene {
         throw new Error('Monitor meta title-room representation does not match MonitorPresentation.');
       }
       for (const image of this.monitorMetaPlan.images) {
+        this.trackRuntimeTexture(image.key);
         this.load.image(image.key, image.url);
-        this.load.binary(image.binaryKey, image.url);
+        this.queueBinary(image.binaryKey, image.url);
       }
     } catch (error) {
       this.monitorMetaContractError = error instanceof Error ? error : new Error(String(error));
     }
   }
 
-  private async validateVisualProductionPackage(): Promise<VisualProductionPackage> {
-    if (this.visualProductionContractError !== undefined) throw this.visualProductionContractError;
-    const manifestText = this.requiredText(VISUAL_PRODUCTION_MANIFEST_CACHE_KEY);
-    await assertTextSha256(
-      manifestText,
-      VISUAL_PRODUCTION_MANIFEST_SHA256,
-      VISUAL_PRODUCTION_MANIFEST_CACHE_KEY,
+  private async validateRuntimeItemAtlasPackage(): Promise<RuntimeItemAtlasPackage> {
+    if (this.runtimeItemAtlasContractError !== undefined) throw this.runtimeItemAtlasContractError;
+    const manifestText = await this.verifyRequiredText(
+      RUNTIME_ITEM_ATLAS_MANIFEST_CACHE_KEY,
+      RUNTIME_ITEM_ATLAS_MANIFEST_SHA256,
     );
-    const runtimePackage = this.visualProductionPackage ?? parseVisualProductionPackage(JSON.parse(manifestText) as unknown);
-    const plan = this.visualProductionPlan ?? createVisualProductionPreloadPlan(runtimePackage, this.resolution);
-    const assets = [...plan.images, ...plan.spriteSheets];
-    await Promise.all(assets.map(async (asset) => {
-      const bytes = this.cache.binary.get(asset.binaryKey) as ArrayBuffer | undefined;
-      if (bytes === undefined) throw new Error(`Missing integrity bytes for ${asset.key}.`);
-      await assertSha256(bytes, asset.sha256, asset.key);
-    }));
-    assertVisualProductionTextureDimensions(plan, (textureKey) => {
+    const runtimePackage = this.runtimeItemAtlasPackage
+      ?? parseRuntimeItemAtlasPackage(JSON.parse(manifestText) as unknown);
+    const plan = this.runtimeItemAtlasPlan ?? createRuntimeItemAtlasPreloadPlan(runtimePackage, this.resolution);
+    await Promise.all(plan.atlases.flatMap((atlas) => [
+      this.assertRequiredBinarySha256(atlas.imageBinaryKey, atlas.imageSha256, atlas.key),
+      this.verifyRequiredText(atlas.atlasTextKey, atlas.atlasSha256),
+    ]));
+    assertRuntimeItemAtlasTextureContract(plan, (textureKey) => {
       if (!this.textures.exists(textureKey)) return undefined;
-      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
-      return [source.width, source.height];
+      const texture = this.textures.get(textureKey);
+      const source = texture.getSourceImage() as HTMLImageElement;
+      const expectedAtlas = plan.atlases.find((atlas) => atlas.key === textureKey);
+      if (expectedAtlas === undefined) return undefined;
+      return {
+        dimensions: [source.width, source.height],
+        frames: Object.fromEntries(Object.keys(expectedAtlas.frames).map((frameName) => {
+          if (!texture.has(frameName)) throw new Error(`Missing runtime item atlas frame '${frameName}'.`);
+          const frame = texture.get(frameName);
+          return [frameName, {
+            frame: { x: frame.cutX, y: frame.cutY, width: frame.cutWidth, height: frame.cutHeight },
+            trimmed: frame.trimmed,
+            spriteSourceSize: { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
+            sourceSize: [frame.realWidth, frame.realHeight] as const,
+          }] as const;
+        })),
+      };
     });
     return runtimePackage;
-  }
-
-  private async validatePersonalPcDeskPackage(): Promise<PersonalPcDeskPackage> {
-    if (this.personalPcDeskContractError !== undefined) throw this.personalPcDeskContractError;
-    const manifestText = this.requiredText(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY);
-    await assertTextSha256(
-      manifestText,
-      PERSONAL_PC_DESK_MANIFEST_SHA256,
-      PERSONAL_PC_DESK_MANIFEST_CACHE_KEY,
-    );
-    const runtimePackage = this.personalPcDeskPackage ?? parsePersonalPcDeskPackage(JSON.parse(manifestText) as unknown);
-    const plan = this.personalPcDeskPlan ?? createPersonalPcDeskPreloadPlan(runtimePackage, this.resolution);
-    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
-    assertPersonalPcDeskTextureDimensions(plan, (textureKey) => {
-      if (!this.textures.exists(textureKey)) return undefined;
-      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
-      return [source.width, source.height];
-    });
-    return runtimePackage;
-  }
-
-  private async validatePersonalPcDeskR03ProvisionalActivation(): Promise<PersonalPcDeskR03ProvisionalActivation> {
-    if (this.personalPcDeskR03ContractError !== undefined) throw this.personalPcDeskR03ContractError;
-    const activation = await validatePersonalPcDeskR03ProvisionalActivation({
-      manifestText: this.requiredText(PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY),
-      technicalValidationText: this.requiredText(PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY),
-      resolution: this.resolution,
-      authorization: PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_AUTHORIZATION,
-      getImageBytes: (image) => this.cache.binary.get(image.binaryKey) as ArrayBuffer | undefined,
-    });
-    assertPersonalPcDeskR03CandidateTextureDimensions(activation.preloadPlan, (textureKey) => {
-      if (!this.textures.exists(textureKey)) return undefined;
-      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
-      return [source.width, source.height];
-    });
-    return activation;
   }
 
   private async validateCharacterAppearancePool(): Promise<CharacterAppearancePoolPackage> {
     if (this.characterAppearanceContractError !== undefined) throw this.characterAppearanceContractError;
-    const manifestText = this.requiredText(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
-    await assertTextSha256(manifestText, CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256, CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY);
+    const manifestText = await this.verifyRequiredText(
+      CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY,
+      CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256,
+    );
     const runtimePackage = this.characterAppearancePool ?? parseCharacterAppearancePoolPackage(JSON.parse(manifestText) as unknown);
     const plan = this.characterAppearancePlan
       ?? createCharacterAppearanceRolePreloadPlan(runtimePackage, 'founder', this.resolution);
-    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
-    for (const image of plan.images) {
-      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
-      if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) throw new Error(`${image.key} dimensions do not match the appearance manifest.`);
-    }
+    await this.validateCharacterAtlas(plan.atlases[0]!, plan.frames, 'founder appearance');
     return runtimePackage;
   }
 
   private async validateCharacterAppearanceResearchSeat(): Promise<CharacterAppearanceResearchSeatPackage> {
     if (this.characterAppearanceResearchSeatContractError !== undefined) throw this.characterAppearanceResearchSeatContractError;
-    const manifestText = this.requiredText(CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY);
-    await assertTextSha256(manifestText, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_SHA256, CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY);
+    const manifestText = await this.verifyRequiredText(
+      CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_CACHE_KEY,
+      CHARACTER_APPEARANCE_RESEARCH_SEAT_MANIFEST_SHA256,
+    );
     const runtimePackage = this.characterAppearanceResearchSeat ?? parseCharacterAppearanceResearchSeatPackage(JSON.parse(manifestText) as unknown);
     const plan = this.characterAppearanceResearchSeatPlan ?? createCharacterAppearanceResearchSeatPreloadPlan(runtimePackage, this.resolution);
-    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
-    for (const image of plan.images) {
-      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
-      if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) throw new Error(`${image.key} dimensions do not match the research-seat appearance manifest.`);
-    }
+    await this.validateCharacterAtlas(plan.atlases[0]!, plan.frames, 'research-seat appearance');
     return runtimePackage;
   }
 
   private async validateCharacterThumbnailPackage(): Promise<CharacterThumbnailPackage> {
     if (this.characterThumbnailContractError !== undefined) throw this.characterThumbnailContractError;
-    const manifestText = this.requiredText(CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY);
-    await assertTextSha256(
-      manifestText,
-      CHARACTER_THUMBNAIL_MANIFEST_SHA256,
+    const manifestText = await this.verifyRequiredText(
       CHARACTER_THUMBNAIL_MANIFEST_CACHE_KEY,
+      CHARACTER_THUMBNAIL_MANIFEST_SHA256,
     );
     const runtimePackage = this.characterThumbnailPackage
       ?? parseCharacterThumbnailPackage(JSON.parse(manifestText) as unknown);
     const plan = this.characterThumbnailPlan ?? createCharacterThumbnailPreloadPlan(runtimePackage);
-    await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
-    for (const image of plan.images) {
-      if (!this.textures.exists(image.key)) throw new Error(`Missing character thumbnail texture '${image.key}'.`);
-      const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
-      if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) {
-        throw new Error(`${image.key} dimensions do not match the thumbnail manifest.`);
+    const atlas = plan.atlases[0];
+    await this.validateCharacterAtlas(atlas, runtimePackage.thumbnails.map((thumbnail) => ({
+      key: thumbnail.textureKey,
+      frame: thumbnail.frameName,
+      dimensions: thumbnail.dimensions,
+    })), 'character thumbnail');
+    return runtimePackage;
+  }
+
+  private queueCharacterAtlas(atlas: CharacterAtlasPreload): void {
+    if (this.queuedCharacterAtlasKeys.has(atlas.key)) return;
+    this.queuedCharacterAtlasKeys.add(atlas.key);
+    this.trackRuntimeTexture(atlas.key);
+    this.load.atlas(atlas.key, atlas.imageUrl, atlas.atlasUrl);
+    this.queueBinary(atlas.imageBinaryKey, atlas.imageUrl);
+    this.queueText(atlas.atlasTextKey, atlas.atlasUrl);
+  }
+
+  private async validateCharacterAtlas(
+    atlas: CharacterAtlasPreload,
+    frames: readonly {
+      readonly key: string;
+      readonly frame: string;
+      readonly dimensions: readonly [number, number];
+    }[],
+    label: string,
+  ): Promise<void> {
+    if (!this.validatedCharacterAtlasKeys.has(atlas.key)) {
+      await this.assertRequiredBinarySha256(atlas.imageBinaryKey, atlas.imageSha256, atlas.key);
+      await this.verifyRequiredText(atlas.atlasTextKey, atlas.atlasSha256);
+      this.validatedCharacterAtlasKeys.add(atlas.key);
+    }
+    if (!this.textures.exists(atlas.key)) throw new Error(`Missing ${label} atlas texture '${atlas.key}'.`);
+    const texture = this.textures.get(atlas.key);
+    const source = texture.getSourceImage() as HTMLImageElement;
+    if (source.width !== atlas.dimensions[0] || source.height !== atlas.dimensions[1]) {
+      throw new Error(`${atlas.key} dimensions do not match the ${label} atlas manifest.`);
+    }
+    for (const frameContract of frames) {
+      if (frameContract.key !== atlas.key || !texture.has(frameContract.frame)) {
+        throw new Error(`Missing ${label} atlas frame '${frameContract.frame}'.`);
+      }
+      const frame = texture.get(frameContract.frame);
+      if (frame.realWidth !== frameContract.dimensions[0] || frame.realHeight !== frameContract.dimensions[1]) {
+        throw new Error(`${label} atlas frame '${frameContract.frame}' does not preserve its source canvas.`);
       }
     }
-    return runtimePackage;
   }
 
   private async validateFacilityTileAtlasPackage(): Promise<FacilityTileAtlasPackage> {
     if (this.facilityTileAtlasContractError !== undefined) throw this.facilityTileAtlasContractError;
-    const manifestText = this.requiredText(FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY);
-    await assertTextSha256(
-      manifestText,
-      FACILITY_TILE_ATLAS_MANIFEST_SHA256,
+    const manifestText = await this.verifyRequiredText(
       FACILITY_TILE_ATLAS_MANIFEST_CACHE_KEY,
+      FACILITY_TILE_ATLAS_MANIFEST_SHA256,
     );
     const runtimePackage = this.facilityTileAtlasPackage ?? parseFacilityTileAtlasPackage(JSON.parse(manifestText) as unknown);
     const plan = this.facilityTileAtlasPlan ?? createFacilityTileAtlasPreloadPlan(runtimePackage, this.resolution);
     await Promise.all(plan.atlases.flatMap((atlas) => [
       this.assertRequiredBinarySha256(atlas.imageBinaryKey, atlas.imageSha256, atlas.key),
-      assertTextSha256(
-        this.requiredText(atlas.atlasTextKey),
-        atlas.atlasSha256,
-        atlas.atlasTextKey,
-      ),
+      this.verifyRequiredText(atlas.atlasTextKey, atlas.atlasSha256),
     ]));
     assertFacilityTileAtlasTextureContract(plan, (textureKey) => {
       if (!this.textures.exists(textureKey)) return undefined;
       const texture = this.textures.get(textureKey);
       const source = texture.getSourceImage() as HTMLImageElement;
+      const expectedAtlas = plan.atlases.find((atlas) => atlas.key === textureKey);
+      if (expectedAtlas === undefined) return undefined;
       return {
         dimensions: [source.width, source.height],
-        frames: Object.fromEntries(FACILITY_TILE_FRAME_NAMES.map((frameName) => {
+        frames: Object.fromEntries(Object.keys(expectedAtlas.frames).map((frameName) => {
           if (!texture.has(frameName)) return [frameName, undefined];
           const frame = texture.get(frameName);
-          return [frameName, { x: frame.cutX, y: frame.cutY, width: frame.cutWidth, height: frame.cutHeight }];
+          return [frameName, {
+            frame: { x: frame.cutX, y: frame.cutY, width: frame.cutWidth, height: frame.cutHeight },
+            trimmed: frame.trimmed as true,
+            spriteSourceSize: { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
+            sourceSize: [frame.realWidth, frame.realHeight],
+          }];
         })),
       };
     });
@@ -797,14 +771,12 @@ export class BootScene extends Phaser.Scene {
 
   private async validateMonitorMetaPackage(): Promise<MonitorMetaPackage> {
     if (this.monitorMetaContractError !== undefined) throw this.monitorMetaContractError;
-    const manifestText = this.requiredText(MONITOR_META_MANIFEST_CACHE_KEY);
-    await assertTextSha256(
-      manifestText,
-      MONITOR_META_MANIFEST_SHA256,
+    const manifestText = await this.verifyRequiredText(
       MONITOR_META_MANIFEST_CACHE_KEY,
+      MONITOR_META_MANIFEST_SHA256,
     );
     const runtimePackage = this.monitorMetaPackage ?? parseMonitorMetaPackage(JSON.parse(manifestText) as unknown);
-    const plan = this.monitorMetaPlan ?? createMonitorMetaPreloadPlan(runtimePackage, this.resolution);
+    const plan = this.monitorMetaPlan ?? createMonitorMetaTitlePreloadPlan(runtimePackage, this.resolution);
     await Promise.all(plan.images.map((image) => this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key)));
     assertMonitorMetaTextureDimensions(plan, (textureKey) => {
       if (!this.textures.exists(textureKey)) return undefined;
@@ -816,11 +788,29 @@ export class BootScene extends Phaser.Scene {
 
   private async validateTutorialAiTutorLogo(): Promise<void> {
     const image = createTutorialAiTutorLogoPreloadPlan(this.resolution);
-    await this.assertRequiredBinarySha256(image.binaryKey, image.sha256, image.key);
+    await this.assertRequiredBinarySha256(image.binaryKey, image.imageSha256, image.key);
     if (!this.textures.exists(image.key)) throw new Error(`Missing tutorial AI tutor logo texture '${image.key}'.`);
-    const source = this.textures.get(image.key).getSourceImage() as HTMLImageElement;
-    if (source.width !== image.dimensions[0] || source.height !== image.dimensions[1]) {
-      throw new Error(`${image.key} dimensions do not match the tutorial AI tutor logo package.`);
+    const texture = this.textures.get(image.key);
+    const source = texture.getSourceImage() as HTMLImageElement;
+    if (source.width !== image.pageDimensions[0] || source.height !== image.pageDimensions[1]) {
+      throw new Error(`${image.key} page dimensions do not match the tutorial AI tutor logo package.`);
+    }
+    if (!texture.has(image.frameName)) {
+      throw new Error(`Missing tutorial AI tutor logo frame '${image.frameName}'.`);
+    }
+    const frame = texture.get(image.frameName);
+    if (!frame.trimmed
+      || frame.cutX !== image.paddingPixels
+      || frame.cutY !== image.paddingPixels
+      || frame.cutWidth !== image.trim.w
+      || frame.cutHeight !== image.trim.h
+      || frame.x !== image.trim.x
+      || frame.y !== image.trim.y
+      || frame.width !== image.trim.w
+      || frame.height !== image.trim.h
+      || frame.realWidth !== image.sourceDimensions[0]
+      || frame.realHeight !== image.sourceDimensions[1]) {
+      throw new Error(`${image.key} frame trim does not preserve the tutorial AI tutor logo source canvas.`);
     }
   }
 
@@ -835,14 +825,75 @@ export class BootScene extends Phaser.Scene {
   }
 
   private async assertRequiredBinarySha256(binaryKey: string, sha256: string, label: string): Promise<void> {
-    const bytes = this.cache.binary.get(binaryKey) as ArrayBuffer | undefined;
-    if (bytes === undefined) throw new Error(`Missing integrity bytes for ${label}.`);
-    await assertSha256(bytes, sha256, label);
+    try {
+      await verifyAndReleaseRuntimeCacheEntry<ArrayBuffer>(
+        {
+          get: (key) => this.cache.binary.get(key) as ArrayBuffer | undefined,
+          remove: (key) => this.cache.binary.remove(key),
+        },
+        binaryKey,
+        label,
+        (bytes) => assertSha256(bytes, sha256, label),
+      );
+    } finally {
+      this.transientBinaryCacheKeys.delete(binaryKey);
+    }
   }
 
-  private requiredText(key: string): string {
-    const value = this.cache.text.get(key) as string | undefined;
-    if (value === undefined) throw new Error(`Missing runtime contract document '${key}'.`);
-    return value;
+  private async verifyRequiredText(key: string, sha256: string): Promise<string> {
+    try {
+      return await verifyAndReleaseRuntimeCacheEntry<string>(
+        {
+          get: (cacheKey) => this.cache.text.get(cacheKey) as string | undefined,
+          remove: (cacheKey) => this.cache.text.remove(cacheKey),
+        },
+        key,
+        key,
+        (text) => assertTextSha256(text, sha256, key),
+      );
+    } finally {
+      this.transientTextCacheKeys.delete(key);
+    }
+  }
+
+  private queueBinary(key: string, url: string): void {
+    this.transientBinaryCacheKeys.add(key);
+    this.load.binary(key, url);
+  }
+
+  private queueText(key: string, url: string): void {
+    this.transientTextCacheKeys.add(key);
+    this.load.text(key, url);
+  }
+
+  private trackRuntimeTexture(key: string): void {
+    this.queuedRuntimeTextureKeys.add(key);
+    if (this.textures.exists(key)) this.preexistingRuntimeTextureKeys.add(key);
+  }
+
+  private publishRuntimeAssetResidency(textureKeys: readonly string[], registryKeys: readonly string[]): void {
+    const current = this.registry.get(RUNTIME_ASSET_RESIDENCY_REGISTRY_KEY) as RuntimeAssetResidency | undefined;
+    const incoming = createRuntimeAssetResidency({
+      resolution: this.resolution,
+      textureKeys,
+      registryKeys,
+    });
+    this.registry.set(
+      RUNTIME_ASSET_RESIDENCY_REGISTRY_KEY,
+      mergeRuntimeAssetResidency(current, incoming),
+    );
+  }
+
+  private cleanupTransientIntegrityCaches(): void {
+    this.transientBinaryCacheKeys.forEach((key) => this.cache.binary.remove(key));
+    this.transientTextCacheKeys.forEach((key) => this.cache.text.remove(key));
+    this.transientBinaryCacheKeys.clear();
+    this.transientTextCacheKeys.clear();
+  }
+
+  private removeNewlyQueuedRuntimeTextures(): void {
+    for (const key of this.queuedRuntimeTextureKeys) {
+      if (!this.preexistingRuntimeTextureKeys.has(key) && this.textures.exists(key)) this.textures.remove(key);
+    }
   }
 }

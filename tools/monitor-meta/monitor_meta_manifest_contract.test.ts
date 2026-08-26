@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const manifestPath = fileURLToPath(new URL(
-  '../../public/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json',
+  '../../public/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json',
   import.meta.url,
 ));
 
@@ -44,7 +44,7 @@ interface ViewRecord {
 interface MonitorMetaManifest {
   schemaVersion: '1.0.0';
   recordType: 'monitor-meta-package';
-  packageRevision: 'monitor-meta-r01';
+  packageRevision: 'monitor-meta-r02';
   status: 'first-pass-integrated';
   authoritySha256: string;
   logicalCanvas1x: [1280, 720];
@@ -125,7 +125,7 @@ describe('generated monitor-meta R01 manifest', () => {
     expect(manifest).toMatchObject({
       schemaVersion: '1.0.0',
       recordType: 'monitor-meta-package',
-      packageRevision: 'monitor-meta-r01',
+      packageRevision: 'monitor-meta-r02',
       status: 'first-pass-integrated',
       logicalCanvas1x: [1280, 720],
       cameraPath: {
@@ -222,12 +222,12 @@ describe('generated monitor-meta R01 manifest', () => {
     const oneX = close.representations.find(({ state, resolution }) => state === 'live' && resolution === '1x')!;
     const twoX = close.representations.find(({ state, resolution }) => state === 'live' && resolution === '2x')!;
     expect(oneX).toMatchObject({
-      publicUrl: '/assets/runtime/monitor-meta/r01/monitor-meta-room_1x.png',
-      textureKey: 'llm.presentation::monitor-meta/room::monitor-meta-r01::1x',
+      publicUrl: '/assets/runtime/monitor-meta/r02/monitor-meta-room_1x.webp',
+      textureKey: 'llm.presentation::monitor-meta/room::monitor-meta-r02::1x',
     });
     expect(twoX).toMatchObject({
-      publicUrl: '/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png',
-      textureKey: 'llm.presentation::monitor-meta/room::monitor-meta-r01::2x',
+      publicUrl: '/assets/runtime/monitor-meta/r02/monitor-meta-room_2x.webp',
+      textureKey: 'llm.presentation::monitor-meta/room::monitor-meta-r02::2x',
       displayScale: 0.5,
     });
   });
@@ -250,11 +250,12 @@ describe('generated monitor-meta R01 manifest', () => {
     });
   });
 
-  it('provides exact live/black and 1x/2x representation pairs with locked bytes', () => {
+  it('ships only reachable monitor states with exact 1x/2x locked bytes', () => {
     for (const view of manifest.views) {
-      expect(view.representations).toHaveLength(4);
-      expect(new Set(view.representations.map(({ state }) => state))).toEqual(new Set(['live', 'black']));
-      for (const state of ['live', 'black'] as const) {
+      const shippingStates = view.viewId === 'room-wide' ? ['live', 'black'] as const : ['live'] as const;
+      expect(view.representations).toHaveLength(shippingStates.length * 2);
+      expect(new Set(view.representations.map(({ state }) => state))).toEqual(new Set(shippingStates));
+      for (const state of shippingStates) {
         const stateRecords = view.representations.filter((record) => record.state === state);
         expect(stateRecords.map(({ resolution }) => resolution).sort()).toEqual(['1x', '2x']);
         const oneX = stateRecords.find(({ resolution }) => resolution === '1x')!;

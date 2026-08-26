@@ -18,7 +18,7 @@ describe('monitor presentation', () => {
       resolution: '1x',
       pixelScale: 1,
       textureKey: MONITOR_META_ROOM_TEXTURE_KEYS['1x'],
-      publicUrl: '/assets/runtime/monitor-meta/r01/monitor-meta-room_1x.png',
+      publicUrl: '/assets/runtime/monitor-meta/r02/monitor-meta-room_1x.webp',
       dimensions: [1280, 720],
       displayScale: 1,
     });
@@ -26,7 +26,7 @@ describe('monitor presentation', () => {
       resolution: '2x',
       pixelScale: 2,
       textureKey: MONITOR_META_ROOM_TEXTURE_KEYS['2x'],
-      publicUrl: '/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png',
+      publicUrl: '/assets/runtime/monitor-meta/r02/monitor-meta-room_2x.webp',
       dimensions: [2560, 1440],
       displayScale: 0.5,
     });

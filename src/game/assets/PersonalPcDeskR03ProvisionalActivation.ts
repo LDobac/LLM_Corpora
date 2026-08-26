@@ -4,10 +4,12 @@ import {
   PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
   PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
   createPersonalPcDeskR03CandidatePreloadPlan,
+  createPersonalPcDeskR03SemanticPackageFromItemAtlas,
   parsePersonalPcDeskR03CandidatePackage,
   type PersonalPcDeskR03CandidatePackage,
   type PersonalPcDeskR03PreloadImage,
 } from './PersonalPcDeskR03CandidatePackage';
+import type { RuntimeItemAtlasPackage } from './RuntimeItemAtlasPackage';
 
 export const PERSONAL_PC_DESK_R03_PROVISIONAL_AUTHORIZATION_SCOPE =
   'user-authorized-g-candidate-provisional-in-game-review-only' as const;
@@ -22,8 +24,6 @@ export const PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_REGISTRY_KEY =
   'personal-pc-desk-r03-provisional-runtime-activation' as const;
 export const PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_CACHE_KEY =
   'llm.personal-pc-desk::technical-validation::personal-pc-desk-r03' as const;
-export const PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_URL =
-  '/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.technical-validation.json' as const;
 
 export interface PersonalPcDeskR03ProvisionalActivationAuthorization {
   readonly userDecision: typeof PERSONAL_PC_DESK_R03_PROVISIONAL_AUTHORIZATION_SCOPE;
@@ -66,6 +66,37 @@ export interface PersonalPcDeskR03ProvisionalActivation {
   readonly preloadPlan: {
     readonly images: readonly PersonalPcDeskR03PreloadImage[];
   };
+}
+
+/**
+ * Revalidates the immutable r03 semantic authority carried by the item-atlas
+ * overlay. Rendering bytes are intentionally absent: furniture comes from the
+ * item atlas and the actor comes from the mandatory appearance atlas.
+ */
+export function createPersonalPcDeskR03SemanticActivation(
+  itemAtlas: RuntimeItemAtlasPackage,
+  authorizationValue: unknown = PERSONAL_PC_DESK_R03_PROVISIONAL_ACTIVATION_AUTHORIZATION,
+): PersonalPcDeskR03ProvisionalActivation {
+  const authorization = parseAuthorization(authorizationValue);
+  const runtimePackage = createPersonalPcDeskR03SemanticPackageFromItemAtlas(itemAtlas);
+  if (
+    runtimePackage.status !== 'candidate-awaiting-user-work-pose-visual-review'
+    || runtimePackage.runtimeAccepted !== false
+    || runtimePackage.technicalAcceptance.status !== 'pass'
+    || runtimePackage.technicalAcceptance.validationSha256 !== PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256
+  ) {
+    throw new Error('Derived personal PC desk r03 semantics do not satisfy the provisional runtime gate.');
+  }
+  return Object.freeze({
+    [PROVISIONAL_ACTIVATION_BRAND]: true as const,
+    kind: 'personal-pc-desk-r03-provisional-runtime-activation',
+    runtimeGate: 'passed-user-authorized-candidate-gate',
+    candidateManifestSha256: PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256,
+    technicalValidationSha256: PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
+    authorization,
+    runtimePackage,
+    preloadPlan: Object.freeze({ images: Object.freeze([]) }),
+  });
 }
 
 /**

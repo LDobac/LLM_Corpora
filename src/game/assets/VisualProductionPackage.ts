@@ -1,7 +1,10 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
+import {
+  resolveRuntimeItemAtlasFrame,
+  type RuntimeItemAtlasPackage,
+} from './RuntimeItemAtlasPackage';
 
 export const VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY = 'visual-production-package';
-export const VISUAL_PRODUCTION_MANIFEST_URL = '/assets/runtime/visual-production/r01/visual-production-r01.manifest.json';
 export const VISUAL_PRODUCTION_MANIFEST_CACHE_KEY = 'visual-production::r01::manifest';
 export const VISUAL_PRODUCTION_MANIFEST_SHA256 = '4618C7B2AE2A081D051CDF855CEE15B9EB5A0D67FFD5B1141700F9518A7A259E';
 export const CANONICAL_VISUAL_AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
@@ -194,24 +197,6 @@ export interface VisualProductionPackage {
   readonly character: CharacterManifestEntry;
 }
 
-export interface VisualProductionPreloadAsset {
-  readonly key: string;
-  readonly url: string;
-  readonly sha256: string;
-  readonly binaryKey: string;
-  readonly dimensions: readonly [number, number];
-  readonly displayScale: number;
-}
-
-export interface VisualProductionPreloadPlan {
-  readonly images: readonly VisualProductionPreloadAsset[];
-  readonly spriteSheets: readonly (VisualProductionPreloadAsset & {
-    readonly frameWidth: number;
-    readonly frameHeight: number;
-    readonly endFrame: number;
-  })[];
-}
-
 const EXPECTED_FACILITY_FOOTPRINTS: Readonly<Record<typeof REQUIRED_FACILITY_VISUAL_KEYS[number], readonly [number, number]>> = {
   home: [6, 5],
   'starter-office': [10, 8],
@@ -256,7 +241,7 @@ const EXPECTED_RACK_FACEPLATE_PROFILE_RACKS_BY_SERVER_VISUAL_KEY: Readonly<Recor
 const SHA256 = /^[A-F0-9]{64}$/;
 const STABLE_ASSET_ID = /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+$/;
 const TEXTURE_KEY = /^llm\.visual::[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+::visual-production-r01::(?:(?:o000|o090)::)?(?:1x|2x)$/;
-const PUBLIC_URL = /^\/assets\/runtime\/visual-production\/r01\/[a-z0-9/_\.-]+\.png$/;
+const PUBLIC_URL = /^(?:\/assets\/runtime\/visual-production\/r01\/[a-z0-9/_\.-]+\.png|\/assets\/runtime\/item-atlas\/r01\/runtime-item-atlas-r01_(?:1x|2x)_p\d{2}\.webp)$/;
 
 export function parseVisualProductionPackage(value: unknown): VisualProductionPackage {
   const root = object(value, 'visual production manifest');
@@ -303,49 +288,90 @@ export function parseVisualProductionPackage(value: unknown): VisualProductionPa
   };
 }
 
-export function createVisualProductionPreloadPlan(
-  runtimePackage: VisualProductionPackage,
-  resolution: RuntimeAssetResolution,
-): VisualProductionPreloadPlan {
-  const images = [
-    ...PRELOADED_PLACEABLE_VISUAL_KEYS.flatMap((visualKey) => (
-      runtimePackage.placeablesByVisualKey[visualKey]!.orientations.flatMap((orientation) => [
-        preloadAsset(resolveRepresentation(orientation.representations, resolution)),
-        preloadAsset(resolveRepresentation(
-          requiredRackForegroundRepresentations(orientation, visualKey),
-          resolution,
-        )),
-      ])
-    )),
-    ...Object.values(runtimePackage.serverAssetsByVisualKey).flatMap((asset) => [
-      preloadAsset(resolveRepresentation(asset.representations, resolution)),
-      ...asset.rackFaceplateProfiles.map((profile) => (
-        preloadAsset(resolveRepresentation(profile.representations, resolution))
-      )),
-    ]),
-  ];
-  const characterRepresentation = resolveRepresentation(runtimePackage.character.representations, resolution);
-  const frameScale = characterRepresentation.pixelScale;
-  const spriteSheets = [{
-    ...preloadAsset(characterRepresentation),
-    frameWidth: runtimePackage.character.framePixels1x[0] * frameScale,
-    frameHeight: runtimePackage.character.framePixels1x[1] * frameScale,
-    endFrame: runtimePackage.character.columns * runtimePackage.character.rows - 1,
-  }];
-  return { images, spriteSheets };
+export function createVisualProductionPackageFromItemAtlas(
+  itemAtlas: RuntimeItemAtlasPackage,
+): VisualProductionPackage {
+  const root = object(itemAtlas.semanticCatalog.visualProduction, 'item atlas visual-production semantics');
+  exactKeys(root, [
+    'schemaVersion', 'packageRevision', 'status', 'authoritySha256', 'projection', 'placeables', 'serverAssets',
+  ], 'item atlas visual-production semantics');
+  literal(root.schemaVersion, '1.1.0', 'derived visual-production schemaVersion');
+  literal(root.packageRevision, 'visual-production-r01', 'derived visual-production packageRevision');
+  literal(root.status, 'first-pass-integrated', 'derived visual-production status');
+  literal(root.authoritySha256, CANONICAL_VISUAL_AUTHORITY_SHA256, 'derived visual-production authoritySha256');
+  const projection = parseProjection(root.projection);
+  const textureKeys = new Set<string>();
+  const publicUrls = new Set<string>();
+  const hydratedPlaceables = hydrateDerivedRepresentations(root.placeables, itemAtlas);
+  const placeablesByVisualKey = parseCatalog(
+    hydratedPlaceables,
+    PRELOADED_PLACEABLE_VISUAL_KEYS,
+    'derived placeable',
+    (entry, visualKey) => parsePlaceable(entry, visualKey, textureKeys, publicUrls),
+  );
+  const hydratedServerAssets = hydrateDerivedRepresentations(root.serverAssets, itemAtlas);
+  const serverAssetsByVisualKey = parseCatalog(
+    hydratedServerAssets,
+    REQUIRED_SERVER_VISUAL_KEYS,
+    'derived server asset',
+    (entry, visualKey) => parseServerAsset(entry, visualKey, textureKeys, publicUrls),
+  );
+  return {
+    schemaVersion: '1.1.0',
+    packageRevision: 'visual-production-r01',
+    status: 'first-pass-integrated',
+    authoritySha256: CANONICAL_VISUAL_AUTHORITY_SHA256,
+    projection,
+    facilityShellsByVisualKey: {},
+    placeablesByVisualKey,
+    serverAssetsByVisualKey,
+    character: {
+      stableAssetId: 'pilot/staff-c',
+      framePixels1x: [32, 48],
+      columns: 12,
+      rows: 8,
+      standingHeight1x: projection.characterStandingHeight1x,
+      representations: [],
+      animations: [],
+    },
+  };
 }
 
-export function assertVisualProductionTextureDimensions(
-  plan: VisualProductionPreloadPlan,
-  getDimensions: (textureKey: string) => readonly [number, number] | undefined,
-): void {
-  for (const asset of [...plan.images, ...plan.spriteSheets]) {
-    const actual = getDimensions(asset.key);
-    if (actual === undefined) throw new Error(`Missing loaded visual-production texture '${asset.key}'.`);
-    if (!sameTuple(actual, asset.dimensions)) {
-      throw new Error(`${asset.key} dimensions ${actual[0]}x${actual[1]} do not match the manifest ${asset.dimensions[0]}x${asset.dimensions[1]}.`);
+function hydrateDerivedRepresentations(value: unknown, itemAtlas: RuntimeItemAtlasPackage): unknown {
+  if (Array.isArray(value)) return value.map((entry) => hydrateDerivedRepresentations(entry, itemAtlas));
+  if (typeof value !== 'object' || value === null) return value;
+  const record = value as Record<string, unknown>;
+  if ('sourceTextureKey' in record || 'sourceSha256' in record || 'sourceSize' in record) {
+    exactKeys(record, [
+      'resolution', 'pixelScale', 'sourceTextureKey', 'sourceSha256', 'sourceSize',
+    ], 'derived visual-production representation');
+    const resolution = oneOf(record.resolution, ['1x', '2x'] as const, 'derived representation.resolution');
+    const pixelScale = resolution === '1x' ? 1 : 2;
+    literal(record.pixelScale, pixelScale, 'derived representation.pixelScale');
+    const sourceTextureKey = nonEmptyString(record.sourceTextureKey, 'derived representation.sourceTextureKey');
+    const sourceSha256 = nonEmptyString(record.sourceSha256, 'derived representation.sourceSha256');
+    const sourceSize = positiveIntegerTuple(record.sourceSize, 'derived representation.sourceSize');
+    const runtimeFrame = resolveRuntimeItemAtlasFrame(itemAtlas, sourceTextureKey, resolution);
+    if (runtimeFrame.sourceSha256 !== sourceSha256 || !sameTuple(runtimeFrame.sourceSize, sourceSize)) {
+      throw new Error(`Derived visual-production frame '${sourceTextureKey}' is detached from source authority.`);
     }
+    const atlasFrame = itemAtlas.resolutionsById[resolution].framesBySourceTextureKey[sourceTextureKey];
+    const atlasPage = itemAtlas.resolutionsById[resolution].pages
+      .find(({ pageIndex }) => pageIndex === atlasFrame?.pageIndex);
+    if (atlasPage === undefined) throw new Error(`Derived visual-production frame '${sourceTextureKey}' has no atlas page.`);
+    return {
+      resolution,
+      pixelScale,
+      textureKey: sourceTextureKey,
+      publicUrl: atlasPage.imageUrl,
+      sha256: sourceSha256,
+      dimensions: sourceSize,
+    };
   }
+  return Object.fromEntries(Object.entries(record).map(([key, entry]) => [
+    key,
+    hydrateDerivedRepresentations(entry, itemAtlas),
+  ]));
 }
 
 export function resolveFacilityShellProjection(runtimePackage: VisualProductionPackage, visualKey: string, resolution: RuntimeAssetResolution) {
@@ -357,6 +383,7 @@ export function resolvePlaceableProjection(
   visualKey: string,
   orientation: PlaceableOrientation,
   resolution: RuntimeAssetResolution,
+  itemAtlas?: RuntimeItemAtlasPackage,
 ) {
   const asset = runtimePackage.placeablesByVisualKey[visualKey];
   if (asset === undefined) throw new Error(`No visual-production placeable for '${visualKey}'.`);
@@ -366,7 +393,15 @@ export function resolvePlaceableProjection(
     throw new Error(`Visual-production placeable '${visualKey}' is missing ${effectiveOrientation}.`);
   }
   const representation = resolveRepresentation(orientationEntry.representations, resolution);
-  return { asset, orientation: orientationEntry, representation, displayScale: 1 / representation.pixelScale };
+  return {
+    asset,
+    orientation: orientationEntry,
+    representation,
+    displayScale: 1 / representation.pixelScale,
+    ...(itemAtlas === undefined ? {} : {
+      runtimeFrame: resolveRuntimeItemAtlasFrame(itemAtlas, representation.textureKey, resolution),
+    }),
+  };
 }
 
 export function resolvePlaceableRackForegroundProjection(
@@ -374,8 +409,9 @@ export function resolvePlaceableRackForegroundProjection(
   visualKey: string,
   orientation: PlaceableOrientation,
   resolution: RuntimeAssetResolution,
+  itemAtlas?: RuntimeItemAtlasPackage,
 ) {
-  const projection = resolvePlaceableProjection(runtimePackage, visualKey, orientation, resolution);
+  const projection = resolvePlaceableProjection(runtimePackage, visualKey, orientation, resolution, itemAtlas);
   const representations = requiredRackForegroundRepresentations(projection.orientation, visualKey);
   const representation = resolveRepresentation(representations, resolution);
   return {
@@ -383,11 +419,25 @@ export function resolvePlaceableRackForegroundProjection(
     orientation: projection.orientation.orientation,
     representation,
     displayScale: 1 / representation.pixelScale,
+    ...(itemAtlas === undefined ? {} : {
+      runtimeFrame: resolveRuntimeItemAtlasFrame(itemAtlas, representation.textureKey, resolution),
+    }),
   };
 }
 
-export function resolveServerAssetProjection(runtimePackage: VisualProductionPackage, visualKey: string, resolution: RuntimeAssetResolution) {
-  return resolveProjection(runtimePackage.serverAssetsByVisualKey, visualKey, resolution, 'server asset');
+export function resolveServerAssetProjection(
+  runtimePackage: VisualProductionPackage,
+  visualKey: string,
+  resolution: RuntimeAssetResolution,
+  itemAtlas?: RuntimeItemAtlasPackage,
+) {
+  const projection = resolveProjection(runtimePackage.serverAssetsByVisualKey, visualKey, resolution, 'server asset');
+  return {
+    ...projection,
+    ...(itemAtlas === undefined ? {} : {
+      runtimeFrame: resolveRuntimeItemAtlasFrame(itemAtlas, projection.representation.textureKey, resolution),
+    }),
+  };
 }
 
 export function resolveServerRackFaceplateProjection(
@@ -400,6 +450,7 @@ export function resolveServerRackFaceplateProjection(
     readonly installationBayCapacityU: number;
     readonly resolution: RuntimeAssetResolution;
   },
+  itemAtlas?: RuntimeItemAtlasPackage,
 ) {
   const asset = runtimePackage.serverAssetsByVisualKey[input.serverVisualKey];
   if (asset === undefined) throw new Error(`No visual-production server asset for '${input.serverVisualKey}'.`);
@@ -419,10 +470,21 @@ export function resolveServerRackFaceplateProjection(
     throw new Error(`Visual-production server asset '${input.serverVisualKey}' has no rack-native profile matching installation bay capacity ${input.installationBayCapacityU}U.`);
   }
   const representation = resolveRepresentation(profile.representations, input.resolution);
-  return { asset, profile, representation, displayScale: 1 / representation.pixelScale };
+  return {
+    asset,
+    profile,
+    representation,
+    displayScale: 1 / representation.pixelScale,
+    ...(itemAtlas === undefined ? {} : {
+      runtimeFrame: resolveRuntimeItemAtlasFrame(itemAtlas, representation.textureKey, input.resolution),
+    }),
+  };
 }
 
 export function resolveCharacterProjection(runtimePackage: VisualProductionPackage, resolution: RuntimeAssetResolution) {
+  if (runtimePackage.character.representations.length === 0) {
+    throw new Error('Derived visual-production packages do not carry a staff-c rendering fallback.');
+  }
   const representation = resolveRepresentation(runtimePackage.character.representations, resolution);
   return { asset: runtimePackage.character, representation, displayScale: 1 / representation.pixelScale };
 }
@@ -835,8 +897,9 @@ function parseRepresentations(
     textureKeys.add(textureKey);
     const publicUrl = nonEmptyString(record.publicUrl, 'representation.publicUrl');
     if (!PUBLIC_URL.test(publicUrl) || publicUrl.includes('..') || publicUrl.includes('master')) throw new Error(`Invalid runtime public URL '${publicUrl}'.`);
-    if (publicUrls.has(publicUrl)) throw new Error(`Runtime public URL collision '${publicUrl}'.`);
-    publicUrls.add(publicUrl);
+    const sharedItemAtlasPage = publicUrl.startsWith('/assets/runtime/item-atlas/');
+    if (!sharedItemAtlasPage && publicUrls.has(publicUrl)) throw new Error(`Runtime public URL collision '${publicUrl}'.`);
+    if (!sharedItemAtlasPage) publicUrls.add(publicUrl);
     const hash = nonEmptyString(record.sha256, 'representation.sha256');
     if (!SHA256.test(hash)) throw new Error('representation.sha256 must be uppercase SHA-256.');
     return {
@@ -956,17 +1019,6 @@ function resolveRepresentation(representations: readonly VisualProductionReprese
   const representation = representations.find((candidate) => candidate.resolution === resolution);
   if (representation === undefined) throw new Error(`Missing ${resolution} visual-production representation.`);
   return representation;
-}
-
-function preloadAsset(representation: VisualProductionRepresentation): VisualProductionPreloadAsset {
-  return {
-    key: representation.textureKey,
-    url: representation.publicUrl,
-    sha256: representation.sha256,
-    binaryKey: `${representation.textureKey}::sha256`,
-    dimensions: representation.dimensions,
-    displayScale: 1 / representation.pixelScale,
-  };
 }
 
 function exactKeys(record: Record<string, unknown>, allowed: readonly string[], label: string): void {

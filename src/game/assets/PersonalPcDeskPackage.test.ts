@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import itemManifestRaw from '../../../public/assets/runtime/item-atlas/r01/runtime-item-atlas-r01.manifest.json?raw';
+import personalPcDeskSource from './PersonalPcDeskPackage.ts?raw';
 import {
   PERSONAL_PC_DESK_MANIFEST_CACHE_KEY,
-  PERSONAL_PC_DESK_MANIFEST_URL,
   PERSONAL_PC_DESK_ORIENTATION_INTENT,
   PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY,
-  assertPersonalPcDeskTextureDimensions,
-  createPersonalPcDeskPreloadPlan,
+  createPersonalPcDeskPackageFromItemAtlas,
   parsePersonalPcDeskPackage,
   resolvePersonalPcDeskComposition,
 } from './PersonalPcDeskPackage';
+import { parseRuntimeItemAtlasPackage } from './RuntimeItemAtlasPackage';
 
 describe('personal PC desk runtime package', () => {
   it('accepts only the explicitly rotated o000 two-layer workstation contract', () => {
     const parsed = parsePersonalPcDeskPackage(makeManifest());
 
     expect(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY).toBe('personal-pc-desk-runtime-package');
-    expect(PERSONAL_PC_DESK_MANIFEST_URL).toBe('/assets/runtime/equipment/personal-pc-desk/r02/personal-pc-desk-r02.manifest.json');
     expect(PERSONAL_PC_DESK_MANIFEST_CACHE_KEY).toBe('llm.personal-pc-desk::manifest::personal-pc-desk-r02');
     expect(parsed.visualKey).toBe('personal-pc-desk');
     expect(parsed.stableAssetId).toBe('equipment/personal-pc-desk');
@@ -38,36 +38,26 @@ describe('personal PC desk runtime package', () => {
     expect(Object.keys(parsed.layersById)).toEqual(['static', 'chair-in']);
   });
 
-  it('creates one static and one chair-in preload image for the selected tier', () => {
-    const parsed = parsePersonalPcDeskPackage(makeManifest());
-
-    expect(createPersonalPcDeskPreloadPlan(parsed, '1x').images).toEqual([
-      expect.objectContaining({
-        layer: 'static',
-        key: 'llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::static::1x',
-        displayScale: 1,
-        dimensions: [256, 205],
-      }),
-      expect.objectContaining({
-        layer: 'chair-in',
-        key: 'llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::chair-in::1x',
-        displayScale: 1,
-        dimensions: [256, 205],
-      }),
-    ]);
-    expect(createPersonalPcDeskPreloadPlan(parsed, '2x').images).toEqual([
-      expect.objectContaining({ layer: 'static', displayScale: 0.5, dimensions: [512, 410] }),
-      expect.objectContaining({ layer: 'chair-in', displayScale: 0.5, dimensions: [512, 410] }),
-    ]);
-  });
-
-  it('resolves a deterministic static, actor, chair-in composition without scene offsets', () => {
-    const parsed = parsePersonalPcDeskPackage(makeManifest());
-    const composition = resolvePersonalPcDeskComposition(parsed, '2x');
+  it('resolves a deterministic static, actor, chair-in composition only through item-atlas frames', () => {
+    const itemAtlas = parseRuntimeItemAtlasPackage(JSON.parse(itemManifestRaw) as unknown);
+    const parsed = createPersonalPcDeskPackageFromItemAtlas(itemAtlas);
+    const composition = resolvePersonalPcDeskComposition(parsed, '2x', itemAtlas);
 
     expect(composition.staticLayer.layer).toBe('static');
     expect(composition.chairInLayer.layer).toBe('chair-in');
     expect(composition.staticLayer.displayScale).toBe(0.5);
+    expect(composition.staticLayer.runtimeFrame).toMatchObject({
+      textureKey: 'llm.runtime::item-atlas::runtime-item-atlas-r01::2x::page-00',
+      frameName: 'llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::static::2x',
+    });
+    expect(composition.chairInLayer.runtimeFrame.frameName)
+      .toBe('llm.visual::equipment/personal-pc-desk::personal-pc-desk-r02::o000::chair-in::2x');
+    for (const layer of [composition.staticLayer, composition.chairInLayer]) {
+      expect(layer).not.toHaveProperty('url');
+      expect(layer).not.toHaveProperty('binaryKey');
+      expect(layer).not.toHaveProperty('key');
+      expect(layer).not.toHaveProperty('sha256');
+    }
     expect(composition.actorAttachment).toBe(parsed.actorAttachment);
   });
 
@@ -86,12 +76,27 @@ describe('personal PC desk runtime package', () => {
     }))).toThrow(/actor attachment/i);
   });
 
-  it('fails closed when a selected texture is missing or has unexpected dimensions', () => {
-    const plan = createPersonalPcDeskPreloadPlan(parsePersonalPcDeskPackage(makeManifest()), '1x');
-
-    expect(() => assertPersonalPcDeskTextureDimensions(plan, () => undefined)).toThrow(/missing loaded/i);
-    expect(() => assertPersonalPcDeskTextureDimensions(plan, () => [255, 205])).toThrow(/dimensions/i);
-    expect(() => assertPersonalPcDeskTextureDimensions(plan, () => [256, 205])).not.toThrow();
+  it('removes the predecessor direct-preload API and fails closed on a detached atlas frame', () => {
+    expect(personalPcDeskSource).not.toContain('createPersonalPcDeskPreloadPlan');
+    expect(personalPcDeskSource).not.toContain('PersonalPcDeskPreloadPlan');
+    expect(personalPcDeskSource).not.toContain('source-authority:');
+    const itemAtlas = parseRuntimeItemAtlasPackage(JSON.parse(itemManifestRaw) as unknown);
+    const runtimePackage = createPersonalPcDeskPackageFromItemAtlas(itemAtlas);
+    const detached = {
+      ...runtimePackage,
+      layersById: {
+        ...runtimePackage.layersById,
+        static: {
+          ...runtimePackage.layersById.static,
+          representations: runtimePackage.layersById.static.representations.map((representation) => (
+            representation.resolution === '1x'
+              ? { ...representation, textureKey: 'llm.visual::missing::personal-pc-desk-r02::o000::static::1x' }
+              : representation
+          )),
+        },
+      },
+    };
+    expect(() => resolvePersonalPcDeskComposition(detached, '1x', itemAtlas)).toThrow(/missing.*item atlas frame/i);
   });
 });
 

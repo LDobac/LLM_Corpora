@@ -1,4 +1,3 @@
-public/assets/runtime/furniture/research-seat/bridge-bay-r02p01/authority-pointer-sync-r02c01.*.json text eol=lf
 tools/**/*.py text eol=lf
 LLM_Corpora_Docs/** -text
 
@@ -7,6 +6,9 @@ LLM_Corpora_Docs/**/*.blend filter=lfs diff=lfs merge=lfs -text
 LLM_Corpora_Docs/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 LLM_Corpora_Docs/**/*.otf filter=lfs diff=lfs merge=lfs -text
 LLM_Corpora_Docs/**/*.wav filter=lfs diff=lfs merge=lfs -text
+# Git LFS: runtime binary derivatives currently at least 1 MiB.
+public/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/singularity-calm.mp3 filter=lfs diff=lfs merge=lfs -text
+public/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/singularity-calm.ogg filter=lfs diff=lfs merge=lfs -text
 # Git LFS: document raster assets currently at least 1 MiB.
 LLM_Corpora_Docs/assets/backup/images/01_warm_neo_lab.png filter=lfs diff=lfs merge=lfs -text
 LLM_Corpora_Docs/assets/backup/images/02_retro_future_company.png filter=lfs diff=lfs merge=lfs -text

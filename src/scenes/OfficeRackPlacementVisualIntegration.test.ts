@@ -12,12 +12,12 @@ function sourceBetween(startMarker: string, endMarker: string, fromIndex = 0): s
 describe('OfficeScene rack placement visual integration', () => {
   it('resolves an already placed visual-production rack with its saved orientation', () => {
     const placedRackBranch = sourceBetween(
-      "if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined)",
+      "if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined && runtimeItemAtlas !== undefined)",
       '\n      const itemContainer = this.add.container(0, 0);',
     );
 
     expect(placedRackBranch).toMatch(
-      /resolvePlaceableProjection\(\s*visualProductionPackage,\s*item\.visualKey,\s*item\.orientation,\s*runtimeResolution,?\s*\)/,
+      /resolvePlaceableProjection\(\s*visualProductionPackage,\s*item\.visualKey,\s*item\.orientation,\s*runtimeResolution,\s*runtimeItemAtlas,?\s*\)/,
     );
     expect(placedRackBranch).toMatch(
       /createProductionPlaceableProjection\(\s*position,\s*layer\.orientation,\s*layer\.representation\.pixelScale,?\s*\)/,
@@ -30,6 +30,7 @@ describe('OfficeScene rack placement visual integration', () => {
       '\n        });',
     );
     expect(previewCall).toContain('visualProductionPackage,');
+    expect(previewCall).toContain('runtimeItemAtlas: this.registry.get(RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY)');
 
     const previewHelper = sourceBetween(
       'private createFurniturePlacementPreview(input: {',
@@ -38,9 +39,12 @@ describe('OfficeScene rack placement visual integration', () => {
     expect(previewHelper).toContain(
       'readonly visualProductionPackage: VisualProductionPackage | undefined;',
     );
+    expect(previewHelper).toContain(
+      'readonly runtimeItemAtlas: RuntimeItemAtlasPackage | undefined;',
+    );
 
     const productionBranchStart = previewHelper.indexOf(
-      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined)',
+      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined && input.runtimeItemAtlas !== undefined)',
     );
     const genericPrismStart = previewHelper.indexOf(
       'const base = getIsometricFootprintPolygon(input.origin, input.footprint, FLOOR_ORIGIN);',
@@ -50,13 +54,13 @@ describe('OfficeScene rack placement visual integration', () => {
     const productionBranch = previewHelper.slice(productionBranchStart, genericPrismStart);
 
     expect(productionBranch).toMatch(
-      /resolvePlaceableProjection\(\s*input\.visualProductionPackage,\s*input\.item\.visualKey,\s*input\.orientation,\s*input\.runtimeResolution,?\s*\)/,
+      /resolvePlaceableProjection\(\s*input\.visualProductionPackage,\s*input\.item\.visualKey,\s*input\.orientation,\s*input\.runtimeResolution,\s*input\.runtimeItemAtlas,?\s*\)/,
     );
     expect(productionBranch).toMatch(
       /createProductionPlaceableProjection\(\s*position,\s*layer\.orientation,\s*layer\.representation\.pixelScale,?\s*\)/,
     );
     expect(productionBranch).toContain(
-      'this.add.image(position.x, position.y, layer.representation.textureKey)',
+      'this.add.image(position.x, position.y, layer.runtimeFrame!.textureKey, layer.runtimeFrame!.frameName)',
     );
     expect(productionBranch).toContain(
       '.setDisplayOrigin(projection.nativeDisplayOrigin[0], projection.nativeDisplayOrigin[1])',
@@ -74,7 +78,7 @@ describe('OfficeScene rack placement visual integration', () => {
       '\n  private renderFurniturePlacementControls(',
     );
     const productionBranchStart = previewHelper.indexOf(
-      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined)',
+      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined && input.runtimeItemAtlas !== undefined)',
     );
     const genericPrismStart = previewHelper.indexOf(
       'const base = getIsometricFootprintPolygon(input.origin, input.footprint, FLOOR_ORIGIN);',
@@ -98,10 +102,10 @@ describe('OfficeScene rack placement visual integration', () => {
       '\n  private renderFurniturePlacementControls(',
     );
     const standaloneStart = previewHelper.indexOf(
-      'if (input.standaloneRuntimePackages?.byVisualKey[input.item.visualKey] !== undefined)',
+      'if (input.standaloneRuntimePackages?.byVisualKey[input.item.visualKey] !== undefined && input.runtimeItemAtlas !== undefined)',
     );
     const productionStart = previewHelper.indexOf(
-      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined)',
+      'if (input.visualProductionPackage?.placeablesByVisualKey[input.item.visualKey] !== undefined && input.runtimeItemAtlas !== undefined)',
     );
     const standaloneBranch = previewHelper.slice(standaloneStart, productionStart);
 

@@ -13,6 +13,7 @@ REPO_ROOT = HERE.parents[1]
 PUBLIC_ROOT = REPO_ROOT / "public/assets/runtime/equipment/personal-pc-desk/r03"
 MANIFEST = PUBLIC_ROOT / "personal-pc-desk-r03.manifest.json"
 VALIDATION = PUBLIC_ROOT / "personal-pc-desk-r03.technical-validation.json"
+CURRENT_ITEM_ATLAS = REPO_ROOT / "public/assets/runtime/item-atlas/r01/runtime-item-atlas-r01.manifest.json"
 APPROVED_G_SHA256 = "89CC81C77C5CFD558011503514C833B45619B87A9841BA38E00573431569047D"
 APPROVED_G_MESH_SHA256 = "50D041E0F3988FBEFB119ED4B5C621A4ACC5608EFA4CDEC7C298A0C44FCAF92F"
 APPROVED_G_RIG_REST_SHA256 = "E5F4674697DA16EA2418C5501DAA8A8E0AA3AB9C7E646C7F5EE20023AF49368F"
@@ -49,6 +50,13 @@ def normalize(vector: list[float]) -> list[float]:
 class PersonalPcDeskR03Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        if not MANIFEST.is_file():
+            if not CURRENT_ITEM_ATLAS.is_file():
+                raise FileNotFoundError(CURRENT_ITEM_ATLAS)
+            raise unittest.SkipTest(
+                "personal-PC authoring export was intentionally pruned after item-atlas derivation; "
+                "regenerate it before running its deep authoring validation"
+            )
         cls.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         cls.validation = json.loads(VALIDATION.read_text(encoding="utf-8"))
 

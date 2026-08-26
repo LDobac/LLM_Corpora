@@ -1,0 +1,4558 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "facility-tile-atlas-source-frame-contract",
+  "sourcePackageRevision": "facility-tile-atlas-r10",
+  "sourceManifestSha256": "0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E",
+  "sourceTotalsByResolution": {
+    "1x": {
+      "compressedImageBytes": 218674,
+      "decodedPixelArea": 4608000
+    },
+    "2x": {
+      "compressedImageBytes": 661720,
+      "decodedPixelArea": 18432000
+    }
+  },
+  "framesByResolution": {
+    "1x": {
+      "home/floor-a": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "E8C0C346F15792E5C7C0DEBC3580DBD2C89D038D3B1C9C052B1E8C397A56642F",
+        "trimmedRgbaSha256": "A33B6659A0F72A0B8A0C339393B43979DC57031A1EABE122197690FF8A3A0D75"
+      },
+      "home/floor-b": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "9FCB470CF36032E065CA453DC26A27E94B1CC367BCB4A2DFC43D781B37F4DB87",
+        "trimmedRgbaSha256": "3B47E9F96F9D27064EC54F966128EAAE0FE58627ABAB8E169892509D10F3C6AF"
+      },
+      "home/floor-cable": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "CAC974F5B22731C7EB0108602443793D00B8954EA2560E22D237B5D64508085E",
+        "trimmedRgbaSha256": "5CC092E3A1AAAA1A9CF6657C99DFFA9036C46C094EC28547D19BCB24689930A3"
+      },
+      "home/rear-wall-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "686F99406DFB1ECFC91814758F9CAF466B9D97657CA3DFE4C133949E966B1EAF",
+        "trimmedRgbaSha256": "D934D6E70E0688C486BFA6DB1504330205FEB1CD774B104E54662B0E9E9C6DD0"
+      },
+      "home/rear-wall-x-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "686F99406DFB1ECFC91814758F9CAF466B9D97657CA3DFE4C133949E966B1EAF",
+        "trimmedRgbaSha256": "D934D6E70E0688C486BFA6DB1504330205FEB1CD774B104E54662B0E9E9C6DD0"
+      },
+      "home/rear-wall-x-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "686F99406DFB1ECFC91814758F9CAF466B9D97657CA3DFE4C133949E966B1EAF",
+        "trimmedRgbaSha256": "D934D6E70E0688C486BFA6DB1504330205FEB1CD774B104E54662B0E9E9C6DD0"
+      },
+      "home/rear-wall-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-wall-y-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-wall-y-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 1,
+          "width": 74,
+          "height": 115
+        },
+        "sourceRgbaSha256": "F9C863FBD28A3DDFC245B6C3191861A5FB48B66BE7A22B5F181220A5F185D1FD",
+        "trimmedRgbaSha256": "CD59D5F307C39D96ADDC38A0B473B2FB5F1484E1806EEFE6FBEFD8D1B78B0CC7"
+      },
+      "home/rear-window-y-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 76,
+          "y": 4,
+          "width": 41,
+          "height": 112
+        },
+        "sourceRgbaSha256": "EBC5E610755F0D172F2476452675A5E79B5921D1048200B0A4F106503A3E6866",
+        "trimmedRgbaSha256": "D4164478B45768FDCE33F40F1602032C68385AB0D72BDC9F831B2B99AE39E3EA"
+      },
+      "home/rear-window-y-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 76,
+          "y": 4,
+          "width": 41,
+          "height": 112
+        },
+        "sourceRgbaSha256": "47DD0ACBD738887528BE1D8F3895240C7E4D29C717B2E407CEA317A239BF57B8",
+        "trimmedRgbaSha256": "31198E0C02AE6CCEAE7E9E5EA1C47E5341828558EEC3109231BAB8813023F233"
+      },
+      "home/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-space-round-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-space-round-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 2,
+          "width": 40,
+          "height": 114
+        },
+        "sourceRgbaSha256": "CAF77D275B015CB4CCCC56F59391B2427323E3305D8CEC5E62646BAF1E19B293",
+        "trimmedRgbaSha256": "393FA94BC463B97BD9589FAD52E810A60612173E0ADA5F004E93EF5CF01FCA63"
+      },
+      "home/front-plinth-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 116,
+          "width": 43,
+          "height": 30
+        },
+        "sourceRgbaSha256": "B02D2AAFB8C1FBCAC5863D4DE64296581485DAD756FBA6DA1E567D0F867536D2",
+        "trimmedRgbaSha256": "EA7DC7454479AE778F57A5738780A8C67FB3BE94AC19FD155BA8B410944E4F58"
+      },
+      "home/front-plinth-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 39,
+          "y": 116,
+          "width": 43,
+          "height": 30
+        },
+        "sourceRgbaSha256": "4CDF7B39315F453AE64302D2896B14657F8127C38363E52BCE66BF2263E411DC",
+        "trimmedRgbaSha256": "B884DBBEBA41CEDCE87CB723004FCEA03E7A53D1B6D332B8AE1C727EFE17C33A"
+      },
+      "home/front-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 39,
+          "y": 117,
+          "width": 82,
+          "height": 30
+        },
+        "sourceRgbaSha256": "2477D4B5D3B5F71B683FE9F38E38016FB407F5C07C5A695E6640FCA07AC2CF5C",
+        "trimmedRgbaSha256": "59FB36935EF7CD31662EA7F476458BE500CD49031DED0A8C0985CC33F5CE6171"
+      },
+      "starter-office/floor-a": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "468F48A9C7A38E5273DE69A0CF1C41A36B726CF3DA7B8C37B8B46881A6B4D96A",
+        "trimmedRgbaSha256": "1CE250BCD50C9DE7F861941EDE3685DF4342ADBC31798F5DE929AFB949EF59AA"
+      },
+      "starter-office/floor-b": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "66D8398763293B9170BB59CE01AA363141C9DE8B0981D2A2E1097E8A676F0BC4",
+        "trimmedRgbaSha256": "55DE7A45414B8962CAFE127094B2421AF419D6474A5FB3B59F50E6331F024AC6"
+      },
+      "starter-office/floor-cable": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "13F64E564F3F835854F23D5AE61CF53C7E026CDBDBA85E4AAE558544D2E49F2D",
+        "trimmedRgbaSha256": "E8D38D93BA1E4B957CD8C8DE4C763493A35545FDF0A17A0D6FE9F6E1D6F85C2F"
+      },
+      "starter-office/rear-wall-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B025CBC5FDDD59738ABFCF0525B3F1348C0367FE7FEE27C5E5B87A91D3AB0BDF",
+        "trimmedRgbaSha256": "52EEDE121B49BD78FD1EB365BAB803353E36B4DB83FFEA90F4F31C71D2833DAC"
+      },
+      "starter-office/rear-wall-x-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B025CBC5FDDD59738ABFCF0525B3F1348C0367FE7FEE27C5E5B87A91D3AB0BDF",
+        "trimmedRgbaSha256": "52EEDE121B49BD78FD1EB365BAB803353E36B4DB83FFEA90F4F31C71D2833DAC"
+      },
+      "starter-office/rear-wall-x-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B025CBC5FDDD59738ABFCF0525B3F1348C0367FE7FEE27C5E5B87A91D3AB0BDF",
+        "trimmedRgbaSha256": "52EEDE121B49BD78FD1EB365BAB803353E36B4DB83FFEA90F4F31C71D2833DAC"
+      },
+      "starter-office/rear-wall-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-wall-y-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-wall-y-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 9,
+          "width": 74,
+          "height": 107
+        },
+        "sourceRgbaSha256": "4D0447460260DDB40FFBDBBA0C69057414B6BED0C87B2EA7A6050FCC8043ED97",
+        "trimmedRgbaSha256": "17E83D95FF2A8AB1A5FD3AD8830486FF5F2987E18EB758C02487552B76963A21"
+      },
+      "starter-office/rear-window-y-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "102F033409B88E858C9747A5A7E3BF6D1C352F8A3897CC5624744A91437DB123",
+        "trimmedRgbaSha256": "ECAB8121C0944A7F9347C221CAD8DEF79228F48AD19992EC3710CE83114FCC6B"
+      },
+      "starter-office/rear-window-y-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4DD573761F811D4D9F59C66611244F69ABC63000DF0393F6FFA7ABC59C062A22",
+        "trimmedRgbaSha256": "0AF9F167CC5233E881C6F2CE418DB6B4F4523FE5A7B2E43D610868AA56A5684B"
+      },
+      "starter-office/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-space-round-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-space-round-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "starter-office/front-plinth-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "968B14DD7A56C09249C0E6642E7FFF103A493CF04E5B1AF6383C48B7DCF4E520",
+        "trimmedRgbaSha256": "42E7531445F817B22FFB1FB7E385632C5D6453705D8005A600F71DC52A4E7E3B"
+      },
+      "starter-office/front-plinth-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "B7B4DECA775F715FEC8FD85A417E09ECA3783DA295B16ADA1A966C4A0B428CEA",
+        "trimmedRgbaSha256": "A6B5B80DFD0565CD573F2F6E11B96306F6CF31FBD1CC5714AAAD7042BE352630"
+      },
+      "starter-office/front-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 78,
+          "height": 30
+        },
+        "sourceRgbaSha256": "692BB3C22B3E6EFF28F8631595479C78275829194D3009293CF016DDF76D4303",
+        "trimmedRgbaSha256": "5B8D5ED4CF432C7328CFBDFDAE3D30C0E20175925B68CC8FF2BC1B58CE8C4DE7"
+      },
+      "expansion-office/floor-a": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "468F48A9C7A38E5273DE69A0CF1C41A36B726CF3DA7B8C37B8B46881A6B4D96A",
+        "trimmedRgbaSha256": "1CE250BCD50C9DE7F861941EDE3685DF4342ADBC31798F5DE929AFB949EF59AA"
+      },
+      "expansion-office/floor-b": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "66D8398763293B9170BB59CE01AA363141C9DE8B0981D2A2E1097E8A676F0BC4",
+        "trimmedRgbaSha256": "55DE7A45414B8962CAFE127094B2421AF419D6474A5FB3B59F50E6331F024AC6"
+      },
+      "expansion-office/floor-cable": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "13F64E564F3F835854F23D5AE61CF53C7E026CDBDBA85E4AAE558544D2E49F2D",
+        "trimmedRgbaSha256": "E8D38D93BA1E4B957CD8C8DE4C763493A35545FDF0A17A0D6FE9F6E1D6F85C2F"
+      },
+      "expansion-office/rear-wall-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B025CBC5FDDD59738ABFCF0525B3F1348C0367FE7FEE27C5E5B87A91D3AB0BDF",
+        "trimmedRgbaSha256": "52EEDE121B49BD78FD1EB365BAB803353E36B4DB83FFEA90F4F31C71D2833DAC"
+      },
+      "expansion-office/rear-wall-x-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B025CBC5FDDD59738ABFCF0525B3F1348C0367FE7FEE27C5E5B87A91D3AB0BDF",
+        "trimmedRgbaSha256": "52EEDE121B49BD78FD1EB365BAB803353E36B4DB83FFEA90F4F31C71D2833DAC"
+      },
+      "expansion-office/rear-wall-x-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B025CBC5FDDD59738ABFCF0525B3F1348C0367FE7FEE27C5E5B87A91D3AB0BDF",
+        "trimmedRgbaSha256": "52EEDE121B49BD78FD1EB365BAB803353E36B4DB83FFEA90F4F31C71D2833DAC"
+      },
+      "expansion-office/rear-wall-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-wall-y-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-wall-y-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 9,
+          "width": 74,
+          "height": 107
+        },
+        "sourceRgbaSha256": "4D0447460260DDB40FFBDBBA0C69057414B6BED0C87B2EA7A6050FCC8043ED97",
+        "trimmedRgbaSha256": "17E83D95FF2A8AB1A5FD3AD8830486FF5F2987E18EB758C02487552B76963A21"
+      },
+      "expansion-office/rear-window-y-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "102F033409B88E858C9747A5A7E3BF6D1C352F8A3897CC5624744A91437DB123",
+        "trimmedRgbaSha256": "ECAB8121C0944A7F9347C221CAD8DEF79228F48AD19992EC3710CE83114FCC6B"
+      },
+      "expansion-office/rear-window-y-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4DD573761F811D4D9F59C66611244F69ABC63000DF0393F6FFA7ABC59C062A22",
+        "trimmedRgbaSha256": "0AF9F167CC5233E881C6F2CE418DB6B4F4523FE5A7B2E43D610868AA56A5684B"
+      },
+      "expansion-office/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-space-round-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-space-round-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CB341190022A3B81A54F21FC7C7A747E97128CCDC0C37DA1C45413D4CFD517E8",
+        "trimmedRgbaSha256": "6F99D30CC96993FBFDE26744D9953BAF56EA98739D33CCC1413B0414BAB931B2"
+      },
+      "expansion-office/front-plinth-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "968B14DD7A56C09249C0E6642E7FFF103A493CF04E5B1AF6383C48B7DCF4E520",
+        "trimmedRgbaSha256": "42E7531445F817B22FFB1FB7E385632C5D6453705D8005A600F71DC52A4E7E3B"
+      },
+      "expansion-office/front-plinth-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "B7B4DECA775F715FEC8FD85A417E09ECA3783DA295B16ADA1A966C4A0B428CEA",
+        "trimmedRgbaSha256": "A6B5B80DFD0565CD573F2F6E11B96306F6CF31FBD1CC5714AAAD7042BE352630"
+      },
+      "expansion-office/front-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 78,
+          "height": 30
+        },
+        "sourceRgbaSha256": "692BB3C22B3E6EFF28F8631595479C78275829194D3009293CF016DDF76D4303",
+        "trimmedRgbaSha256": "5B8D5ED4CF432C7328CFBDFDAE3D30C0E20175925B68CC8FF2BC1B58CE8C4DE7"
+      },
+      "data-center/floor-a": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "C1064AA3837E5198DF03A34DD1EFB3A1B45CF73C486B97626F53C5A85AE32092",
+        "trimmedRgbaSha256": "FA885E9A6B3CF6A1B1FA66370F1397552581D3F68F3BDC4A8E188D4694152F56"
+      },
+      "data-center/floor-b": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "F37570A5B5C206741F88F1AD756050DE5CD40CC6582281A8F100376690D5BB55",
+        "trimmedRgbaSha256": "A9F8FEA988287B7B6502747E74E60A06311112F84C5D32316BB5F7D1AAE240B3"
+      },
+      "data-center/floor-cable": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "9E7A7B304D0C1A532B86AB9123CA642DDC8AF9BD0D82DEAB44B36F2F24C874AA",
+        "trimmedRgbaSha256": "E4BDCD6442A89DD4032A30FB28099614846E4FB881B7EACE49F0A27870ED280E"
+      },
+      "data-center/rear-wall-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "35639FA58156F6D35095E835063303B3983CFA15A79ABE7D06A9CFDBE7C4E9C7",
+        "trimmedRgbaSha256": "EC635C0298513E995CEF4EE6F239DE323B2A6BEB9F0A8D1B9F77F5D3ED4F219B"
+      },
+      "data-center/rear-wall-x-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "35639FA58156F6D35095E835063303B3983CFA15A79ABE7D06A9CFDBE7C4E9C7",
+        "trimmedRgbaSha256": "EC635C0298513E995CEF4EE6F239DE323B2A6BEB9F0A8D1B9F77F5D3ED4F219B"
+      },
+      "data-center/rear-wall-x-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "35639FA58156F6D35095E835063303B3983CFA15A79ABE7D06A9CFDBE7C4E9C7",
+        "trimmedRgbaSha256": "EC635C0298513E995CEF4EE6F239DE323B2A6BEB9F0A8D1B9F77F5D3ED4F219B"
+      },
+      "data-center/rear-wall-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-wall-y-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-wall-y-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 9,
+          "width": 74,
+          "height": 107
+        },
+        "sourceRgbaSha256": "E2DC70497F1114C515FDECF4F9585306CBBBB392D63278437BF0FB067CC36858",
+        "trimmedRgbaSha256": "0B232FE76FD076C06BFE7C33B1502F9C3068A88894ED42F2540D48EEC1D8EF91"
+      },
+      "data-center/rear-window-y-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-space-round-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-space-round-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "909EED15F79089120F3817A884E4F2813CEAEE685CC9B0BD096DCDC91F5F81D0",
+        "trimmedRgbaSha256": "6EC85654AA6FF0BB53B364D24542F21363D09131050EAB4C92C89FEF076CDA3E"
+      },
+      "data-center/front-plinth-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "0023424DB9C679A0F4AA44710D0C061B25492114CDA93491F0EDB2C784F3B574",
+        "trimmedRgbaSha256": "AB60677DB87777EB09B6FA542589ED92E369BB90BC26E2076CA45C9116064659"
+      },
+      "data-center/front-plinth-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "09CA8C0AB30577E76935233C3F897F58FE4B64F57C86993FB95D6420E14C65B3",
+        "trimmedRgbaSha256": "57536FFD9F56A85BFA1022F40E369CF85C94A8AA847DA55F1FED1AAE4FF904D9"
+      },
+      "data-center/front-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 78,
+          "height": 30
+        },
+        "sourceRgbaSha256": "F5A26BD6914B126CE0C47189C8DE31126DE0B55C452045177D87A100A609C364",
+        "trimmedRgbaSha256": "8B7E4F3E40AA4557BCA3DDB6821B1CA3028498B8CE626A515FEBFDC94925D817"
+      },
+      "ocean-facility/floor-a": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "1A3F1B5964A30AAD833AE9E41EC746CABCE89ED79FC89865B163E3F6B14C807E",
+        "trimmedRgbaSha256": "83FA30156A36DD24730C91620F776DB9DCE4F4D5DE8AB35764C436D28102E3F9"
+      },
+      "ocean-facility/floor-b": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "FE55DDE8F2285634DA10A4D13B40FADDBEE05E6D705BC83576C7CE8F84E7B667",
+        "trimmedRgbaSha256": "8CE9F05683C88B862EA1842D93BEF6C2DD6C4EA1DCF72C450F7925C966641B0D"
+      },
+      "ocean-facility/floor-cable": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "DDA8CD87FBF7A3061AD696A7EC3FBBB3801CDC794D6CCBA0F4032B6CD0E9EF41",
+        "trimmedRgbaSha256": "E4832B32A49EC500249EEC77AD5F73ABFD110BAE43FC94A78C683EBB69BE9181"
+      },
+      "ocean-facility/rear-wall-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "FB6FF2EB646E9E425A1BF8E4489BFD7F869F51384402E03EDD4FE701004586BA",
+        "trimmedRgbaSha256": "FEC23BF625F642AAE6976A2C5B700C66F77DA54A8EB8ECFCCBE0DA5E945839E1"
+      },
+      "ocean-facility/rear-wall-x-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "FB6FF2EB646E9E425A1BF8E4489BFD7F869F51384402E03EDD4FE701004586BA",
+        "trimmedRgbaSha256": "FEC23BF625F642AAE6976A2C5B700C66F77DA54A8EB8ECFCCBE0DA5E945839E1"
+      },
+      "ocean-facility/rear-wall-x-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "FB6FF2EB646E9E425A1BF8E4489BFD7F869F51384402E03EDD4FE701004586BA",
+        "trimmedRgbaSha256": "FEC23BF625F642AAE6976A2C5B700C66F77DA54A8EB8ECFCCBE0DA5E945839E1"
+      },
+      "ocean-facility/rear-wall-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-wall-y-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-wall-y-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 9,
+          "width": 74,
+          "height": 107
+        },
+        "sourceRgbaSha256": "F0F3A71003B5B009A40266E75DDE426F9325F92452E602D015D0FEEA559ACA16",
+        "trimmedRgbaSha256": "E68D8F4E2A5096292F5F7733E43A75031B8DB6495C8C84075F3FEFFC2165EA7B"
+      },
+      "ocean-facility/rear-window-y-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 10,
+          "width": 40,
+          "height": 106
+        },
+        "sourceRgbaSha256": "8B505E91584B6E6DD2B4BB8E91C8C044B8A6D9255058527BE3B271C866A194A7",
+        "trimmedRgbaSha256": "12085665169A0DFC0A30E64EFFE6DAD830AC6F3EA000347EC01A7393EF8B8108"
+      },
+      "ocean-facility/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "14A8812AEA09604664082F82E387B3E13C780221B4094194646AE64C78C47ECB",
+        "trimmedRgbaSha256": "4DD051ED3D45CF965C41A72741E001ADB9884B0969515A23F9C014DCFAAF5F2D"
+      },
+      "ocean-facility/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 10,
+          "width": 40,
+          "height": 106
+        },
+        "sourceRgbaSha256": "6003739ECD98301E4D6B81B5F96C9C95C8C4D40BB573600968CA01E7B50F89FF",
+        "trimmedRgbaSha256": "B664B7C444756E5F4F09A0E241AB2611D4BF5182947CF93BC771D0A12E267706"
+      },
+      "ocean-facility/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "802AB1FAA862BA200857EC38A81BF988223EF96AF6519F3B6CEA7F388104CDBF",
+        "trimmedRgbaSha256": "D45B56588A2E1DD40B6C4C6ABC2061DAF87BD1539E58C3B339B4320E76DC2F0E"
+      },
+      "ocean-facility/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "DD9AC0AFF60C55AF3553833E591083CA85545C4E87C731EEBEA1F6A38166373F",
+        "trimmedRgbaSha256": "26FE4585660B669478051C69EDD062E1D5261DFD10835559630F3808756FA7EB"
+      },
+      "ocean-facility/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "1464B092D0FC08530309AED38A4C8542E934BA8540E19EE22ABE2846BBB42342",
+        "trimmedRgbaSha256": "7575CA79E9227525A6C8176BFC0D5045B12B5D188C6B3D9FABD37014B561795B"
+      },
+      "ocean-facility/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-space-round-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-space-round-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5A44D53668090DA763C54495240CD4228FE93AE85F168FEDFD96CBAA49F7D95",
+        "trimmedRgbaSha256": "59ABEE05F839A0F7721857341EDD80E362564FAAA52C454CE11FCDDFD252510B"
+      },
+      "ocean-facility/front-plinth-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "A395D7B9E25919BCA491D3BBF60BF09A522A0652CD7B245BE4BCD0394663217A",
+        "trimmedRgbaSha256": "DB1AC3BF81A3BB34CC586AD9BE70397AD37BE73B1FB9BF4C822201493C2968BD"
+      },
+      "ocean-facility/front-plinth-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "A9429197604F3B034913BE534579A17443B3144851E310CDE501B000C6508543",
+        "trimmedRgbaSha256": "A0DB704CD5157E3A910A1BE82A82F3B60218421D87C00CA8D9BF07D26F3A7D28"
+      },
+      "ocean-facility/front-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 78,
+          "height": 30
+        },
+        "sourceRgbaSha256": "AC79DA299BDF4F5B857FA6B1E2D3A9C3A7BC699352FB7930C8A3370557DA3BEF",
+        "trimmedRgbaSha256": "1C1D2649031E832447FFAE71F46B15382579BA73E6AD46A9DF67AE721F69B849"
+      },
+      "space-facility/floor-a": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "0A777BA9370B93773CFC3ABADC6EDC2E3892D219B1919306D026EA767515DE45",
+        "trimmedRgbaSha256": "253B0DC98CEFFF20F1BA99B6E096366BC78524148771A18D99BB7B65F34A660F"
+      },
+      "space-facility/floor-b": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "63ED49601247DD104A1C81DD7D190BEBA7586EB275079776E2E014B641EF4191",
+        "trimmedRgbaSha256": "5F506C777918B30FB80272D431B45E0FC3FAC5A9655642D544A1823B7B32FE78"
+      },
+      "space-facility/floor-cable": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 47,
+          "y": 97,
+          "width": 66,
+          "height": 35
+        },
+        "sourceRgbaSha256": "A16BB079C67506E67B578363E72296491107CF3E459DE80E1B980AD0B36C57C8",
+        "trimmedRgbaSha256": "5BDA718626C0B0941CBE990E7580FA8FC790DA61C9D81EEE63852F235383431F"
+      },
+      "space-facility/rear-wall-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "7D6C2625E208F7C8EF0F07EE6BA588C4BE0C00B2CE9ED95FCE6E4737A9DBA39D",
+        "trimmedRgbaSha256": "FEDFBB7B2DB5F929D6DB304238B80E7BCA70720821CBA866035FA34F819BC4FF"
+      },
+      "space-facility/rear-wall-x-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "7D6C2625E208F7C8EF0F07EE6BA588C4BE0C00B2CE9ED95FCE6E4737A9DBA39D",
+        "trimmedRgbaSha256": "FEDFBB7B2DB5F929D6DB304238B80E7BCA70720821CBA866035FA34F819BC4FF"
+      },
+      "space-facility/rear-wall-x-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "7D6C2625E208F7C8EF0F07EE6BA588C4BE0C00B2CE9ED95FCE6E4737A9DBA39D",
+        "trimmedRgbaSha256": "FEDFBB7B2DB5F929D6DB304238B80E7BCA70720821CBA866035FA34F819BC4FF"
+      },
+      "space-facility/rear-wall-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-wall-y-accent": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-wall-y-terracotta": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 43,
+          "y": 9,
+          "width": 74,
+          "height": 107
+        },
+        "sourceRgbaSha256": "5B98693F5C0738A4B895B30146F9D557559B84AADCF4DB913E85EAB6C4BEC0AA",
+        "trimmedRgbaSha256": "905F2EA7979A89560346BADCA94FA7B04AF9F3A1616CA12075BB8E60E86A8EAD"
+      },
+      "space-facility/rear-window-y-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "4FF691BEC3E1DE7CAD2BD6145F86156D2D01CFF638D80629CFF85D07DEB9998D",
+        "trimmedRgbaSha256": "B9B55EE7FD771701E9FDFEABD6C4EBFEC77B0395CE49433F0E9E54D49930B65A"
+      },
+      "space-facility/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B5D7451CC0AECC05F8339049A0DA641EBB95CF13294CB07FF81F5E48796FF5E0",
+        "trimmedRgbaSha256": "ABFD91A3FFF116BCFE81B68B50EC85D6A7042242B60A0986C6454239EB680F36"
+      },
+      "space-facility/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "CBCED228AA42BCF7BF6364CD9A7F9C003BA26EC0DDA580FB50592A36EADA0BA1",
+        "trimmedRgbaSha256": "78A452DB3C035367062CAC290530BEE1373CD09E68C989D4E5563C28E370E5DB"
+      },
+      "space-facility/rear-window-y-space-round-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 77,
+          "y": 10,
+          "width": 40,
+          "height": 106
+        },
+        "sourceRgbaSha256": "098D38F7BF8711637C68872250513806ED4603A213E0C86F14C739B3A1814650",
+        "trimmedRgbaSha256": "10C5F380F52A2E53E604F45C2A128283A1C56FF422201C6F19E934FC7CFE9E2F"
+      },
+      "space-facility/rear-window-y-space-round-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 10,
+          "width": 38,
+          "height": 106
+        },
+        "sourceRgbaSha256": "12A4B892BCA24EC5B88226A45BF399FB5A8977BCFDB34617AD487987DF35FD8F",
+        "trimmedRgbaSha256": "17FC2DAECA59A650DE12C7957FF4068235B70B20958E76622DBD981D8131FDB8"
+      },
+      "space-facility/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "B247CDF0EA5139CCB1E60DB68965168DAA0CF26E997437B74CB03F4B948568E1",
+        "trimmedRgbaSha256": "A3A04A41BA92829831FAEE0EE9E6AF8067C90E026E59E054E0CBAE4A514B14F9"
+      },
+      "space-facility/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 10,
+          "width": 39,
+          "height": 106
+        },
+        "sourceRgbaSha256": "38EE5F2BFDC778D3F9685410C40314E92723C5C30A8CD84C2E9B588CAEAD2B2A",
+        "trimmedRgbaSha256": "1A853038A2743901F20512A067706DE8C94961028BD8A6156C84C9FA0549551B"
+      },
+      "space-facility/front-plinth-x": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 78,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "D010907CD5E4EF1E763AFEE7F095D6DCC3E5E13ED9679909CB5FA4C05D73EA3F",
+        "trimmedRgbaSha256": "1B27E83C5A7027F525AE69AAB7F1B01F3003093EBE4211FEF296C006E35B8712"
+      },
+      "space-facility/front-plinth-y": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 41,
+          "height": 28
+        },
+        "sourceRgbaSha256": "58D55C83ED0B88BE9E97CD0AC19B22C2B74E8254FA982744F7A0D2AE2903022B",
+        "trimmedRgbaSha256": "5D301D1924D3998AE9D85646D95CE7C77C2F51154560EBA57D435380D0AF02C6"
+      },
+      "space-facility/front-corner": {
+        "sourceSize": [
+          160,
+          160
+        ],
+        "alphaBounds": {
+          "x": 41,
+          "y": 117,
+          "width": 78,
+          "height": 30
+        },
+        "sourceRgbaSha256": "3BF42839EB9A4CDB168596037770FF168E1A8189D653BBB7659EF50F01392455",
+        "trimmedRgbaSha256": "921AAC44E54DEBFC0AE676D8CAB90C4090000FA4B2A13572B9892C8D378DFFE8"
+      }
+    },
+    "2x": {
+      "home/floor-a": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "A843C99067BAB2B28D94C71AAD2D033FA4A50D6A70165BD5CCD9706A9C3173AC",
+        "trimmedRgbaSha256": "653842AEED27DB33DD0BD0CC468957E11E3C0D06B748CE518B963A5A42CBBBE9"
+      },
+      "home/floor-b": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "28CB5EF83B39C5669B0D4EF63086E0727946BB9B2FA3CBB48218CF270B788B43",
+        "trimmedRgbaSha256": "5E30C000BDF845B2EF6BFF3B9B9B54AC3F66AE23025606C7CEA03198CDE9ED6C"
+      },
+      "home/floor-cable": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "DDC79F7C3EE39EC81D118CC96D82038DC942C027BC5137AB70A61EB65BDE2119",
+        "trimmedRgbaSha256": "418FBE2DFF6FA49D6E3F1267B9D9C6B73633858EF8BDE7E9A77984BCB60B5A84"
+      },
+      "home/rear-wall-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87A3C32902678B77AF3F915AE439F9BF46E23477C1B56B0766FFF11528866014",
+        "trimmedRgbaSha256": "522623DB52CF366FB495B05F3DD09A7ECDAE00E68D209D767214EDF18C1C2828"
+      },
+      "home/rear-wall-x-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87A3C32902678B77AF3F915AE439F9BF46E23477C1B56B0766FFF11528866014",
+        "trimmedRgbaSha256": "522623DB52CF366FB495B05F3DD09A7ECDAE00E68D209D767214EDF18C1C2828"
+      },
+      "home/rear-wall-x-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87A3C32902678B77AF3F915AE439F9BF46E23477C1B56B0766FFF11528866014",
+        "trimmedRgbaSha256": "522623DB52CF366FB495B05F3DD09A7ECDAE00E68D209D767214EDF18C1C2828"
+      },
+      "home/rear-wall-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-wall-y-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-wall-y-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 2,
+          "width": 148,
+          "height": 230
+        },
+        "sourceRgbaSha256": "66DA86661F3A561A6C306E78F6FD8A303925F13BBD22BBDA4D496097AB88DEAB",
+        "trimmedRgbaSha256": "3AD1CC813C99B39797A17CA84427C8695A7831B951FEC856F469D56773F6BDEB"
+      },
+      "home/rear-window-y-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 152,
+          "y": 9,
+          "width": 82,
+          "height": 223
+        },
+        "sourceRgbaSha256": "AC264608C75EE67FBB98BD40C9A9140D1842845BCA1F6C95D84EEF7BE86FD7E0",
+        "trimmedRgbaSha256": "FAFA046CD5DADF29B5FDEE275C5DFE0325E1B5F4C4EA7E6E764246A4E127BA95"
+      },
+      "home/rear-window-y-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 152,
+          "y": 9,
+          "width": 82,
+          "height": 223
+        },
+        "sourceRgbaSha256": "93C4FE41FC7015BC1E0699DAA780E6E6DAFE7EBBDF0B3FA0CCDA600507B40536",
+        "trimmedRgbaSha256": "2C80F2D86FB5B66D72C9EC105D2F3F3196C843A9F2B7B14D30E017183BCCC210"
+      },
+      "home/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-space-round-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-space-round-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 154,
+          "y": 5,
+          "width": 80,
+          "height": 227
+        },
+        "sourceRgbaSha256": "87FDAD52D48D00401A233332B79D551BA64FC419ED5182CBD6571DDFE449DBF1",
+        "trimmedRgbaSha256": "62B5D77096414E2A59DCC3E7106FC5C5B396910F6B83EA425F31D5CCF03BF17F"
+      },
+      "home/front-plinth-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 233,
+          "width": 84,
+          "height": 59
+        },
+        "sourceRgbaSha256": "DE021AD868C3F5C714EA630C1C91E0588A2D737BF2E4D8845D5BF3DB247A758B",
+        "trimmedRgbaSha256": "6E6CE94389949BBAD3686B782174C19531CE1A8AA08FBE77CA11B2A6FDDF9B88"
+      },
+      "home/front-plinth-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 233,
+          "width": 84,
+          "height": 59
+        },
+        "sourceRgbaSha256": "A4709148A6CBDD162EBC26152A52F1D9BA366CEEA7B54ADC97C5A14230061540",
+        "trimmedRgbaSha256": "8DFE8879B135A0DA4E6335F793DB9D77285E1CA327666FD22C9BB23D34BC8E98"
+      },
+      "home/front-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 79,
+          "y": 234,
+          "width": 162,
+          "height": 59
+        },
+        "sourceRgbaSha256": "4C37835E7FEE1145430FCFF842BA4D246EEF4301229923C0DDD67648B68EFC35",
+        "trimmedRgbaSha256": "711416190135245BBDBD84986DD543526F7B87EE0A05E006277AB5F008D9B2E1"
+      },
+      "starter-office/floor-a": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "4A3D079BF30BD2C6DD647106815ACB0D7055B56D1690BDBDEEAA0D1452A44DE5",
+        "trimmedRgbaSha256": "8AB430CA90A24C90350FCEA2D3EF7D06FA6E3FCA6DBEB796E34E35C5EF34DF04"
+      },
+      "starter-office/floor-b": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "FA114C9E7690399B91EC210A95AC9282D84E7992F22554CB8B7DFCF63247BE74",
+        "trimmedRgbaSha256": "5B5AD62099DA32DEACE5B76B89F74E0CFB892B30C8A559EAE4E46D11C7F6CC99"
+      },
+      "starter-office/floor-cable": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "2EA1635DDF9AC2D17EE92BD02D0D4AC84A0909841A88DA5524A4A9869DD476F2",
+        "trimmedRgbaSha256": "57CEB6165CAA7B648AD3934CB44567908106642713FEDB043EBB5565294F8812"
+      },
+      "starter-office/rear-wall-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "69B310082B5980364B0D3C3A0F41F4E882E8780AC7245523AABEA0D50FB4987A",
+        "trimmedRgbaSha256": "DF70636FCB2428C0C70A443E6F5DB235656DC59B1FD9FD7B4A55EAF17712AA42"
+      },
+      "starter-office/rear-wall-x-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "69B310082B5980364B0D3C3A0F41F4E882E8780AC7245523AABEA0D50FB4987A",
+        "trimmedRgbaSha256": "DF70636FCB2428C0C70A443E6F5DB235656DC59B1FD9FD7B4A55EAF17712AA42"
+      },
+      "starter-office/rear-wall-x-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "69B310082B5980364B0D3C3A0F41F4E882E8780AC7245523AABEA0D50FB4987A",
+        "trimmedRgbaSha256": "DF70636FCB2428C0C70A443E6F5DB235656DC59B1FD9FD7B4A55EAF17712AA42"
+      },
+      "starter-office/rear-wall-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-wall-y-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-wall-y-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 18,
+          "width": 148,
+          "height": 214
+        },
+        "sourceRgbaSha256": "9378DD2F871563739F3B212897C522CEED7D50EEF91E768457EB7711E135DBAE",
+        "trimmedRgbaSha256": "CDD9AD885AC6D4A8F15D86807948E3CAA23E43519B38BFE62D6CAEF68807F5E4"
+      },
+      "starter-office/rear-window-y-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "68C333B8537611CE92F04B45ACFF63D6D13181E66888FFEA3B340283E1AA5530",
+        "trimmedRgbaSha256": "C08BE5A1DBD4764E6BD6213AEA75B3F07236163A84A0FCA6DF0A978D76CD6A0C"
+      },
+      "starter-office/rear-window-y-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "07869AD3CEA050390C89D194B98EC93DF48D928A0A1E3022E79E1FBE4B319F94",
+        "trimmedRgbaSha256": "778F337351E9DA5ABA25DF356F056ADD0E867C46362537A02B0125E696DA6E8B"
+      },
+      "starter-office/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-space-round-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-space-round-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "starter-office/front-plinth-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "8EFFE5382C1F42265E35245F2F74E5068F7DDDB7C320BDE9B1F315509CB33654",
+        "trimmedRgbaSha256": "6E226140E6E09659B491B6D9F1F53C0AFBF97623457CC92AA71D43F7BBB754CA"
+      },
+      "starter-office/front-plinth-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "DD84C45F3CF5EB839857ACE18E5D44304AFF4CA47B9A3CA0D94C845FBC64C0B9",
+        "trimmedRgbaSha256": "7BDD92F7872EE093EDF2FA20D12A16991EE6A14AD688F951948FF3C8EAE1D6FC"
+      },
+      "starter-office/front-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 235,
+          "width": 154,
+          "height": 58
+        },
+        "sourceRgbaSha256": "C58C183FE642236555DC8B69813B7819BA5C3EF9EF8D1097529D2BE7D7E13D14",
+        "trimmedRgbaSha256": "BAEBF4D093501024B5E3EEE16AC9CB7B8A8559468D22DF401F3D9935B5F67AB8"
+      },
+      "expansion-office/floor-a": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "4A3D079BF30BD2C6DD647106815ACB0D7055B56D1690BDBDEEAA0D1452A44DE5",
+        "trimmedRgbaSha256": "8AB430CA90A24C90350FCEA2D3EF7D06FA6E3FCA6DBEB796E34E35C5EF34DF04"
+      },
+      "expansion-office/floor-b": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "FA114C9E7690399B91EC210A95AC9282D84E7992F22554CB8B7DFCF63247BE74",
+        "trimmedRgbaSha256": "5B5AD62099DA32DEACE5B76B89F74E0CFB892B30C8A559EAE4E46D11C7F6CC99"
+      },
+      "expansion-office/floor-cable": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "2EA1635DDF9AC2D17EE92BD02D0D4AC84A0909841A88DA5524A4A9869DD476F2",
+        "trimmedRgbaSha256": "57CEB6165CAA7B648AD3934CB44567908106642713FEDB043EBB5565294F8812"
+      },
+      "expansion-office/rear-wall-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "69B310082B5980364B0D3C3A0F41F4E882E8780AC7245523AABEA0D50FB4987A",
+        "trimmedRgbaSha256": "DF70636FCB2428C0C70A443E6F5DB235656DC59B1FD9FD7B4A55EAF17712AA42"
+      },
+      "expansion-office/rear-wall-x-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "69B310082B5980364B0D3C3A0F41F4E882E8780AC7245523AABEA0D50FB4987A",
+        "trimmedRgbaSha256": "DF70636FCB2428C0C70A443E6F5DB235656DC59B1FD9FD7B4A55EAF17712AA42"
+      },
+      "expansion-office/rear-wall-x-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "69B310082B5980364B0D3C3A0F41F4E882E8780AC7245523AABEA0D50FB4987A",
+        "trimmedRgbaSha256": "DF70636FCB2428C0C70A443E6F5DB235656DC59B1FD9FD7B4A55EAF17712AA42"
+      },
+      "expansion-office/rear-wall-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-wall-y-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-wall-y-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 18,
+          "width": 148,
+          "height": 214
+        },
+        "sourceRgbaSha256": "9378DD2F871563739F3B212897C522CEED7D50EEF91E768457EB7711E135DBAE",
+        "trimmedRgbaSha256": "CDD9AD885AC6D4A8F15D86807948E3CAA23E43519B38BFE62D6CAEF68807F5E4"
+      },
+      "expansion-office/rear-window-y-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "68C333B8537611CE92F04B45ACFF63D6D13181E66888FFEA3B340283E1AA5530",
+        "trimmedRgbaSha256": "C08BE5A1DBD4764E6BD6213AEA75B3F07236163A84A0FCA6DF0A978D76CD6A0C"
+      },
+      "expansion-office/rear-window-y-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "07869AD3CEA050390C89D194B98EC93DF48D928A0A1E3022E79E1FBE4B319F94",
+        "trimmedRgbaSha256": "778F337351E9DA5ABA25DF356F056ADD0E867C46362537A02B0125E696DA6E8B"
+      },
+      "expansion-office/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-space-round-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-space-round-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "96F00D2C79AD5798D9BD9459AAF07BDA075727F83F8C3385F865DBA1CC60C5F9",
+        "trimmedRgbaSha256": "EA2A5825353392EE9C23BBB6E1519AA2C36181073CB45568BFD4534B975A2417"
+      },
+      "expansion-office/front-plinth-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "8EFFE5382C1F42265E35245F2F74E5068F7DDDB7C320BDE9B1F315509CB33654",
+        "trimmedRgbaSha256": "6E226140E6E09659B491B6D9F1F53C0AFBF97623457CC92AA71D43F7BBB754CA"
+      },
+      "expansion-office/front-plinth-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "DD84C45F3CF5EB839857ACE18E5D44304AFF4CA47B9A3CA0D94C845FBC64C0B9",
+        "trimmedRgbaSha256": "7BDD92F7872EE093EDF2FA20D12A16991EE6A14AD688F951948FF3C8EAE1D6FC"
+      },
+      "expansion-office/front-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 235,
+          "width": 154,
+          "height": 58
+        },
+        "sourceRgbaSha256": "C58C183FE642236555DC8B69813B7819BA5C3EF9EF8D1097529D2BE7D7E13D14",
+        "trimmedRgbaSha256": "BAEBF4D093501024B5E3EEE16AC9CB7B8A8559468D22DF401F3D9935B5F67AB8"
+      },
+      "data-center/floor-a": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "77CB16630BF287537F3A9E87A51822A84857E40A19F1177DCA0E1461D63F10D0",
+        "trimmedRgbaSha256": "E247847E3FB9DE4B637A4D21912C529558D5D1538DFEFD586366E849EFFEC6BA"
+      },
+      "data-center/floor-b": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "8B87BFEF88ADEC61F665450D05B441C98E5BB76C67772E92E24FC4A66E3C8882",
+        "trimmedRgbaSha256": "BD7F01E2D29506BAA16DE8480649B07F5BAFFFF78534A020060C4E4FC45EE030"
+      },
+      "data-center/floor-cable": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "443312E8DECBB75A23409A0AE16C18A2DF3BED3A4D140F465E6F4BBB5E5154D7",
+        "trimmedRgbaSha256": "8EC49858773F1F8EA62B4C96A8177076A416001FDCA6E6F9DEB90B2C9914A71E"
+      },
+      "data-center/rear-wall-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "4D815A3BB72725BED35FD50B0D4296000F543BDA24C392E80EEE1F0C0753CE32",
+        "trimmedRgbaSha256": "BB96F171430992882D129C5DE164F516FE25E69A2DC15C14357658955C02DCFD"
+      },
+      "data-center/rear-wall-x-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "4D815A3BB72725BED35FD50B0D4296000F543BDA24C392E80EEE1F0C0753CE32",
+        "trimmedRgbaSha256": "BB96F171430992882D129C5DE164F516FE25E69A2DC15C14357658955C02DCFD"
+      },
+      "data-center/rear-wall-x-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "4D815A3BB72725BED35FD50B0D4296000F543BDA24C392E80EEE1F0C0753CE32",
+        "trimmedRgbaSha256": "BB96F171430992882D129C5DE164F516FE25E69A2DC15C14357658955C02DCFD"
+      },
+      "data-center/rear-wall-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-wall-y-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-wall-y-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 18,
+          "width": 148,
+          "height": 214
+        },
+        "sourceRgbaSha256": "015F808B290014293933981B7840C7A5FEC2AEABE5E182926008B7C7B4A4DA8C",
+        "trimmedRgbaSha256": "B9F996A65AF0C467975A916AD4CCB256233F58C4128803ED2156CAFC1BF0D3D6"
+      },
+      "data-center/rear-window-y-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-space-round-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-space-round-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "26310BCAAC8128DFB1C13CDDB9DEF385FB64D58C8CB3E5A7455A4AAADFC85EED",
+        "trimmedRgbaSha256": "B3CC270F45C8529EF9D94C9828CDB58119041CEA4E2E35CE8289E44E59A2C6B3"
+      },
+      "data-center/front-plinth-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "5FC2F5525D325CA08C731F00027592DC186259924E2A7415FBD9EE1660A2DD5F",
+        "trimmedRgbaSha256": "9A98C9A09F05CF03A0CB1848EE148581FEFA82DE77D6368F8EF732F523A5E9D1"
+      },
+      "data-center/front-plinth-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "8A24A048C8BBF7A774E531BB9B7370B74B98394868FB56C3CF954E2F6AC87596",
+        "trimmedRgbaSha256": "E6EFF3DF196D244F931A96752A5BFFF56688A1D968703A221DE0BBFD6A83A7A7"
+      },
+      "data-center/front-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 235,
+          "width": 154,
+          "height": 58
+        },
+        "sourceRgbaSha256": "F4593A3BF5A7587181EDF5415C0B20567345E3FBCF657F107871F0118C55DD2C",
+        "trimmedRgbaSha256": "222BA0FB9E638037FADC8653D95302B803D53518309697EE36FA0A2ED167B493"
+      },
+      "ocean-facility/floor-a": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "6ECC752517A85D00495D4668B5C1F2D6C6A7D286F12D36B72A51A57229F1E592",
+        "trimmedRgbaSha256": "436450FE9D13AC96F533370E877D58BE68C6856A9E32443EE6A63806DB317D2E"
+      },
+      "ocean-facility/floor-b": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "6A64F558E154AC52A62F821DF94CF35DD9631974FF3A82D2458B5436F0843065",
+        "trimmedRgbaSha256": "B1FBBD6D3C80C76C846F8C72EE7881B6FE0C33467C07F0363C5C8A867BFEC20A"
+      },
+      "ocean-facility/floor-cable": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "DB1FB393E7AC4003108307EED16728FE450B6D4806F5089A1155F8695619C7DD",
+        "trimmedRgbaSha256": "5CE3C35D20799275818DCC29F47BD214E08728B9E004E1EB1058C3A8F48BEB0C"
+      },
+      "ocean-facility/rear-wall-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "F4FDB8D991E85BC4A8A67B5736F2D40ED6DD29C7119FB72D4DA310007FBD9A24",
+        "trimmedRgbaSha256": "182F691405FAE2C9C3E9F1B8B0267FC3E9781B22A7382F250B02A8546E134F20"
+      },
+      "ocean-facility/rear-wall-x-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "F4FDB8D991E85BC4A8A67B5736F2D40ED6DD29C7119FB72D4DA310007FBD9A24",
+        "trimmedRgbaSha256": "182F691405FAE2C9C3E9F1B8B0267FC3E9781B22A7382F250B02A8546E134F20"
+      },
+      "ocean-facility/rear-wall-x-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "F4FDB8D991E85BC4A8A67B5736F2D40ED6DD29C7119FB72D4DA310007FBD9A24",
+        "trimmedRgbaSha256": "182F691405FAE2C9C3E9F1B8B0267FC3E9781B22A7382F250B02A8546E134F20"
+      },
+      "ocean-facility/rear-wall-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-wall-y-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-wall-y-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 18,
+          "width": 148,
+          "height": 214
+        },
+        "sourceRgbaSha256": "807B29ED7CBE17285B7C7E09BBEF0C330002257D209C51F15276A184F5C447F6",
+        "trimmedRgbaSha256": "DD9025C9CA64ABD2E17A10D951F7202F6ADDC833AB116C25875F27AFED2094C4"
+      },
+      "ocean-facility/rear-window-y-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 155,
+          "y": 21,
+          "width": 79,
+          "height": 211
+        },
+        "sourceRgbaSha256": "19564654B7BE769965AD1F67525F1915DE33F6B4F72F901F8B3AB1EA73FE678B",
+        "trimmedRgbaSha256": "DE690AA4816FA4898D440439F4EEC24F7F27B92DA95B7A3D1265975A441F718F"
+      },
+      "ocean-facility/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "1AA1D1F129483AC12561A8A59847F0EE95E710784E718DB6BCB413F7394C2266",
+        "trimmedRgbaSha256": "1DEEF0D4220E19493C20D14D1978BEA01DD925EB5217E6194133C121ECAF96C5"
+      },
+      "ocean-facility/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 155,
+          "y": 21,
+          "width": 79,
+          "height": 211
+        },
+        "sourceRgbaSha256": "F10075622F5CE420BAE85F484BF008BF24F389F14E18F5D73DB1068611BE4C8B",
+        "trimmedRgbaSha256": "C55C8D8315BCD8EFC8E933BD64654296CCAAC0A6455B26263190DC87B538D4F8"
+      },
+      "ocean-facility/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A356A7385F68CAD76E05F2D8F043D786D13E5E92F6F79BCB319B9F3F728B4BE9",
+        "trimmedRgbaSha256": "58315088CAFB7D290B09169EDFCE41089274EA2929A97B183DEE35A518C8314A"
+      },
+      "ocean-facility/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "2E5B674F5B2E760D32B88FB7B3F7C7F4E03E8365ED52552EC80748A04085DF63",
+        "trimmedRgbaSha256": "4E8545648D860D7FBD95F787FFC4B485B6825649508EBD617C1D8A340E11B73E"
+      },
+      "ocean-facility/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "5696658268A73EFC9612253EB0FF69584072203F73918ADF91239CD9878DF679",
+        "trimmedRgbaSha256": "87A023AE66F642AD5FCB9DBDAD146DFA67FACBE04E7E57ED315462C1E5A9AA79"
+      },
+      "ocean-facility/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-space-round-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-space-round-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "D7F3459DA04EE4E310B7492CBDFCBED432D893DD740139D9D5840B6C3BF0DC0F",
+        "trimmedRgbaSha256": "467186FC0EA0ED2F6AF0D5F4974AD97F7BB2741EE3AB46E57D5730EFE0A46B9C"
+      },
+      "ocean-facility/front-plinth-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "4C48A95FAA5842645490EEAB14C792B7EC7F736DAFBD550C2612B866DA452C34",
+        "trimmedRgbaSha256": "6E7DFAE02AA0D626BE8005341E0D3323A10F57B8F11DCD9B07503C1F74FECCC7"
+      },
+      "ocean-facility/front-plinth-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "3AEE8C0C3A6516B7A10985DFFD3DDBC75D3B55DEC83E91BF40BCE9440F7FA686",
+        "trimmedRgbaSha256": "C327A440D8C8FEEA32FBDACE2299E68F9D4C221CA443AA1924AC695F3C4D5516"
+      },
+      "ocean-facility/front-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 235,
+          "width": 154,
+          "height": 58
+        },
+        "sourceRgbaSha256": "7362A2CC06ADDDCA9DD22EB454F25083C15233B8B4BF044B0B5DA1EAF29252A2",
+        "trimmedRgbaSha256": "E51ECC2447C27393B9BFF1AA2CCA5AFEB5BA1F779210DE9FE7222F43F16ECBDA"
+      },
+      "space-facility/floor-a": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "1DD9C65F01472C3C29DDE839E3A7ED34BBCA35E32C5622F8755DE9582E721395",
+        "trimmedRgbaSha256": "CE6315B79D2FA4836FBAFE3FC60554A5A15260334124C1F1C9564A924D5C7311"
+      },
+      "space-facility/floor-b": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "03E921F51CCBF1BD56426C47022595697884AAE3CCC09052173F37A3BD6BEAD2",
+        "trimmedRgbaSha256": "7DB60EC69A3AAF3C589BAC02F03B2D17BEB45A9300EBB336A8969552D16052FC"
+      },
+      "space-facility/floor-cable": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 95,
+          "y": 194,
+          "width": 130,
+          "height": 69
+        },
+        "sourceRgbaSha256": "AE29AED6B31F446E93E4F4A3FB72D2B1FD61678B848642F691A35FBB52B1DFF8",
+        "trimmedRgbaSha256": "BA735A3BA8A99BFB4DDADA2CD24E39115AE2F8893420C27C2695894484591D07"
+      },
+      "space-facility/rear-wall-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "3FF48C41AFF699984965365537684A746DBB39E35A2C8C6AE5343B47E5CD6EDF",
+        "trimmedRgbaSha256": "BD18B3C9CBE703C5FAA8B3E17F8EF4886CF0F41CBA6653FFAB43AB5EBC66E1D5"
+      },
+      "space-facility/rear-wall-x-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "3FF48C41AFF699984965365537684A746DBB39E35A2C8C6AE5343B47E5CD6EDF",
+        "trimmedRgbaSha256": "BD18B3C9CBE703C5FAA8B3E17F8EF4886CF0F41CBA6653FFAB43AB5EBC66E1D5"
+      },
+      "space-facility/rear-wall-x-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "3FF48C41AFF699984965365537684A746DBB39E35A2C8C6AE5343B47E5CD6EDF",
+        "trimmedRgbaSha256": "BD18B3C9CBE703C5FAA8B3E17F8EF4886CF0F41CBA6653FFAB43AB5EBC66E1D5"
+      },
+      "space-facility/rear-wall-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-wall-y-accent": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-wall-y-terracotta": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 86,
+          "y": 18,
+          "width": 148,
+          "height": 214
+        },
+        "sourceRgbaSha256": "F731F20D426EC88C55B4C4E00C1AEBD7C4FACA21917527AEDA170F9FF547D385",
+        "trimmedRgbaSha256": "B2008725F637BF12343250FDC6739826519EA4AA6CFD74C8223A2A0400D22CC2"
+      },
+      "space-facility/rear-window-y-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-ocean-porthole-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-ocean-porthole-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-ocean-oval-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-ocean-oval-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-ocean-observation-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-ocean-observation-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "A35EDF43EAD6D9F5EBE79C9BC1DC4A28D9B93D374C1886154121B2B3387DB088",
+        "trimmedRgbaSha256": "87B4C1B77798113F9FC747DF9451A2F4EFF112A51D893A09574492AACF952FE0"
+      },
+      "space-facility/rear-window-y-space-angular-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "95B652796BA5E09B64818E4BF63DF680277904A5D010A7753AD975BDD16DE3F9",
+        "trimmedRgbaSha256": "F940EA4ACDF2F695AD8A89410EB37A0A4F6D94A97001F549D7F7BC7EC7EBFEB7"
+      },
+      "space-facility/rear-window-y-space-angular-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "ED9406584579062356B890344536AE5637726D88B33A000D8831CAEB75720BA5",
+        "trimmedRgbaSha256": "F26CABE9A25E3D3CE9E8E1F670A39BCED08C8D1AA5EA3309322012BC4F466AB1"
+      },
+      "space-facility/rear-window-y-space-round-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 155,
+          "y": 21,
+          "width": 79,
+          "height": 211
+        },
+        "sourceRgbaSha256": "915023CA57AD911F2B987944151277A692718D6E2A1C51ED850F8EA6BE7C65B5",
+        "trimmedRgbaSha256": "96F5B4D67F1A1C71CCCB27EEED3C3D83E6F9DB39F0581511D800E5A988C91E27"
+      },
+      "space-facility/rear-window-y-space-round-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 158,
+          "y": 21,
+          "width": 76,
+          "height": 211
+        },
+        "sourceRgbaSha256": "56FA2547694C49F6EAA48879E4B5771BCBE834762A364EE83D2651E170301B6B",
+        "trimmedRgbaSha256": "2DE10619C16314CAD96BD60D1BF03E96A5C6F06C1CF0BA6C9B9667BB05D5027E"
+      },
+      "space-facility/rear-window-y-space-panoramic-left": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "19B603DED9B4BF34B1A3DE2F18F14698544A60CB581CAC92F3D0F099BE186E24",
+        "trimmedRgbaSha256": "133E4B52FCFEC03D62D9B0B24BC01274EC86250E911675C46F37C3530364235C"
+      },
+      "space-facility/rear-window-y-space-panoramic-right": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 21,
+          "width": 77,
+          "height": 211
+        },
+        "sourceRgbaSha256": "9CE1745C3B9E1EFB2BC00CC8DC2C55C4C84F026E81D39CF3E035CB2C9B69623E",
+        "trimmedRgbaSha256": "BDBC30710AF00719F8B9729DD0C8C91BD4AE6324A2129EA3AD15BC3A008883E0"
+      },
+      "space-facility/front-plinth-x": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 157,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "AC71B9B391A65DB3E46A46A9FBD75E8ABBF0A107A5B8B3D0437CF96B3BDD985D",
+        "trimmedRgbaSha256": "44364F01ECFB707D8ED99F6FB3F983AF7C753E5895D40B4C58835CE906DE853E"
+      },
+      "space-facility/front-plinth-y": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 234,
+          "width": 80,
+          "height": 55
+        },
+        "sourceRgbaSha256": "6DA32846BE60AADCD9C0ACA14F2618B118AC6659260E5682F36A1AE730DB8E2A",
+        "trimmedRgbaSha256": "38D36CB9D8FA3ECB8CF6830CC29D4937C0732B244119296302A49AD3D3D27F14"
+      },
+      "space-facility/front-corner": {
+        "sourceSize": [
+          320,
+          320
+        ],
+        "alphaBounds": {
+          "x": 83,
+          "y": 235,
+          "width": 154,
+          "height": 58
+        },
+        "sourceRgbaSha256": "7C832AE5301B78AE10DDF4C7D5D844520A061D2C506ADBD80FD205E84C554C9C",
+        "trimmedRgbaSha256": "5BF69D3202934F0A77E60ECEF7398B7425D7727E07FE2B22F15A22C8FC869838"
+      }
+    }
+  }
+}

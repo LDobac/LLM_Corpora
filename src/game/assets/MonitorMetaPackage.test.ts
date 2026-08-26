@@ -5,17 +5,18 @@ import {
   MONITOR_META_MANIFEST_SHA256,
   MONITOR_META_MANIFEST_URL,
   assertMonitorMetaTextureDimensions,
-  createMonitorMetaPreloadPlan,
+  createMonitorMetaEndingPreloadPlan,
+  createMonitorMetaTitlePreloadPlan,
   parseMonitorMetaPackage,
   resolveMonitorMetaProjection,
 } from './MonitorMetaPackage';
 import { getMonitorRoomAsset } from '../../scenes/MonitorPresentation';
-import manifestRaw from '../../../public/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json?raw';
+import manifestRaw from '../../../public/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json?raw';
 
 describe('monitor meta runtime package', () => {
   it('pins and strictly parses the generated monitor camera-path manifest', async () => {
-    expect(MONITOR_META_MANIFEST_URL).toBe('/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json');
-    expect(MONITOR_META_MANIFEST_CACHE_KEY).toBe('llm.monitor-meta::manifest::monitor-meta-r01');
+    expect(MONITOR_META_MANIFEST_URL).toBe('/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json');
+    expect(MONITOR_META_MANIFEST_CACHE_KEY).toBe('llm.monitor-meta::manifest::monitor-meta-r02');
     await expect(assertTextSha256(
       manifestRaw,
       MONITOR_META_MANIFEST_SHA256,
@@ -56,19 +57,23 @@ describe('monitor meta runtime package', () => {
     });
   });
 
-  it('preloads only title and ending frames for one resolution and keeps the title-room identity exact', () => {
+  it('separates the one-frame title bundle from the three-frame ending bundle', () => {
     const runtimePackage = parseMonitorMetaPackage(JSON.parse(manifestRaw) as unknown);
-    const plan = createMonitorMetaPreloadPlan(runtimePackage, '2x');
+    const titlePlan = createMonitorMetaTitlePreloadPlan(runtimePackage, '2x');
+    const endingPlan = createMonitorMetaEndingPreloadPlan(runtimePackage, '2x');
     const titleAsset = getMonitorRoomAsset('2x');
 
-    expect(plan.images.map(({ viewId, state }) => `${viewId}/${state}`)).toEqual([
-      'monitor-close/live',
+    expect(titlePlan.images.map(({ viewId, state }) => `${viewId}/${state}`)).toEqual(['monitor-close/live']);
+    expect(endingPlan.images.map(({ viewId, state }) => `${viewId}/${state}`)).toEqual([
       'monitor-mid/live',
       'room-wide/live',
       'room-wide/black',
     ]);
-    expect(plan.images.every((image) => image.resolution === '2x' && image.displayScale === 0.5)).toBe(true);
-    expect(plan.titleRoom).toMatchObject({
+    expect([...titlePlan.images, ...endingPlan.images]
+      .every((image) => image.resolution === '2x' && image.displayScale === 0.5)).toBe(true);
+    expect([...titlePlan.images, ...endingPlan.images].every((image) => image.url.endsWith('.webp'))).toBe(true);
+    expect(titlePlan.images.some(({ key }) => endingPlan.images.some((image) => image.key === key))).toBe(false);
+    expect(titlePlan.titleRoom).toMatchObject({
       key: titleAsset.textureKey,
       url: titleAsset.publicUrl,
       dimensions: titleAsset.dimensions,
@@ -78,9 +83,11 @@ describe('monitor meta runtime package', () => {
       view: { viewId: 'room-wide' },
       representation: { state: 'black', resolution: '2x' },
     });
-    const dimensions = new Map(plan.images.map((image) => [image.key, image.dimensions]));
-    expect(() => assertMonitorMetaTextureDimensions(plan, (key) => dimensions.get(key))).not.toThrow();
-    expect(() => assertMonitorMetaTextureDimensions(plan, (key) => key === plan.titleRoom.key ? [1, 1] : dimensions.get(key))).toThrow(/dimensions/i);
+    const dimensions = new Map([...titlePlan.images, ...endingPlan.images]
+      .map((image) => [image.key, image.dimensions] as const));
+    expect(() => assertMonitorMetaTextureDimensions(titlePlan, (key) => dimensions.get(key))).not.toThrow();
+    expect(() => assertMonitorMetaTextureDimensions(endingPlan, (key) => dimensions.get(key))).not.toThrow();
+    expect(() => assertMonitorMetaTextureDimensions(titlePlan, () => [1, 1])).toThrow(/dimensions/i);
   });
 
   it('rejects unknown fields, missing views, identity drift, incomplete home-office cues, disconnected bezel geometry, and duplicate state representations', () => {

@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { createRackMountedServerPresentation } from './RackMountedServerPresentation';
-import compactO000MetadataRaw from '../../public/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o000_c3-b-r02p01.metadata.json?raw';
-import compactO090MetadataRaw from '../../public/assets/runtime/equipment/compact-rack/c3-b-r02p01/equipment_compact-rack_o090_c3-b-r02p01.metadata.json?raw';
-import visualProductionManifestRaw from '../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
+import itemManifestRaw from '../../public/assets/runtime/item-atlas/r01/runtime-item-atlas-r01.manifest.json?raw';
+import { parseRuntimeItemAtlasPackage } from '../game/assets/RuntimeItemAtlasPackage';
+import { createStandaloneRuntimePackagesFromItemAtlas } from '../game/assets/StandaloneRuntimePackages';
+import { createVisualProductionPackageFromItemAtlas } from '../game/assets/VisualProductionPackage';
 
+const ITEM_ATLAS = parseRuntimeItemAtlasPackage(JSON.parse(itemManifestRaw) as unknown);
+const STANDALONE_PACKAGES = createStandaloneRuntimePackagesFromItemAtlas(ITEM_ATLAS);
+const VISUAL_PRODUCTION_PACKAGE = createVisualProductionPackageFromItemAtlas(ITEM_ATLAS);
 const COMPACT_RACK_MOUNTS = {
-  o000: parseStandaloneRackMount(compactO000MetadataRaw),
-  o090: parseStandaloneRackMount(compactO090MetadataRaw),
+  o000: readStandaloneRackMount('o000'),
+  o090: readStandaloneRackMount('o090'),
 } as const;
 const HIGH_DENSITY_O090_MOUNT_BAYS = readProductionMountBays('high-density-rack', 'o090');
 
@@ -286,42 +290,15 @@ interface ProductionFaceplateProfile {
   readonly imageOffsetFromOccupiedBounds1x: readonly [number, number];
 }
 
-function parseStandaloneRackMount(raw: string): RackMountFixture {
-  const metadata = JSON.parse(raw) as {
-    rack_mount: {
-      capacity_u: number;
-      mount_bays_1x: readonly {
-        bay_index: number;
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-      }[];
-    };
-  };
-  return {
-    capacityU: metadata.rack_mount.capacity_u,
-    mountBays1x: metadata.rack_mount.mount_bays_1x.map((bay) => ({
-      bayIndex: bay.bay_index,
-      x: bay.x,
-      y: bay.y,
-      width: bay.width,
-      height: bay.height,
-    })),
-  };
+function readStandaloneRackMount(orientation: 'o000' | 'o090'): RackMountFixture {
+  const rackMount = STANDALONE_PACKAGES.byVisualKey['compact-rack']
+    ?.metadataByOrientation[orientation].rackMount;
+  if (rackMount === undefined) throw new Error(`Missing compact-rack ${orientation} mount authority.`);
+  return rackMount;
 }
 
 function readProductionMountBays(rackVisualKey: string, orientation: 'o000' | 'o090'): RackMountFixture['mountBays1x'] {
-  const manifest = JSON.parse(visualProductionManifestRaw) as {
-    placeables: readonly {
-      visualKey: string;
-      orientations: readonly {
-        orientation: string;
-        mountBays1x?: RackMountFixture['mountBays1x'];
-      }[];
-    }[];
-  };
-  const bays = manifest.placeables.find((rack) => rack.visualKey === rackVisualKey)
+  const bays = VISUAL_PRODUCTION_PACKAGE.placeablesByVisualKey[rackVisualKey]
     ?.orientations.find((candidate) => candidate.orientation === orientation)
     ?.mountBays1x;
   if (bays === undefined) throw new Error(`Missing ${rackVisualKey} ${orientation} mount bays in the production manifest.`);
@@ -333,13 +310,7 @@ function readProductionFaceplateProfile(
   rackVisualKey: string,
   orientation: 'o000' | 'o090',
 ): ProductionFaceplateProfile {
-  const manifest = JSON.parse(visualProductionManifestRaw) as {
-    serverAssets: readonly {
-      visualKey: string;
-      rackFaceplateProfiles: readonly ProductionFaceplateProfile[];
-    }[];
-  };
-  const profileValue = manifest.serverAssets.find((server) => server.visualKey === serverVisualKey)
+  const profileValue = VISUAL_PRODUCTION_PACKAGE.serverAssetsByVisualKey[serverVisualKey]
     ?.rackFaceplateProfiles.find((candidate) => (
       candidate.rackVisualKey === rackVisualKey && candidate.orientation === orientation
     ));

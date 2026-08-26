@@ -1,4 +1,5 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
+import type { RuntimeItemAtlasPackage } from './RuntimeItemAtlasPackage';
 import {
   WORKSTATION_ACTOR_SOCKET_NAMES,
   WORKSTATION_SEMANTIC_SOCKET_PAIRS,
@@ -17,8 +18,6 @@ import {
   type WorkstationStationSocketName,
 } from './WorkstationAttachment';
 
-export const PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_URL =
-  '/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.manifest.json';
 export const PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_CACHE_KEY =
   'llm.personal-pc-desk::candidate-manifest::personal-pc-desk-r03';
 export const PERSONAL_PC_DESK_R03_CANDIDATE_MANIFEST_SHA256 =
@@ -112,7 +111,7 @@ export interface PersonalPcDeskR03CandidatePackage {
   };
   readonly technicalAcceptance: {
     readonly status: 'pass';
-    readonly validationPublicUrl: string;
+    readonly validationPublicUrl?: string;
     readonly validationSha256: string;
     readonly runtimePromotionGate: 'status-runtime-ready-and-runtimeAccepted-true-required';
   };
@@ -159,6 +158,11 @@ export interface PersonalPcDeskR03CandidatePresentation {
   readonly worldCompositionDepthAnchor: { readonly x: number; readonly y: number };
   readonly shadow: PersonalPcDeskR03Shadow;
 }
+
+export type PersonalPcDeskR03SemanticPresentation = Omit<
+  PersonalPcDeskR03CandidatePresentation,
+  'staticLayer' | 'chairInLayer' | 'actorFrames'
+>;
 
 const SHA256 = /^[A-F0-9]{64}$/;
 const FURNITURE_COMPONENTS = ['static', 'chair-in'] as const;
@@ -269,6 +273,111 @@ export function parsePersonalPcDeskR03CandidatePackage(
   };
 }
 
+export function createPersonalPcDeskR03SemanticPackageFromItemAtlas(
+  itemAtlas: RuntimeItemAtlasPackage,
+): PersonalPcDeskR03CandidatePackage {
+  const root = object(itemAtlas.semanticCatalog.personalPcDeskR03, 'item atlas personal PC desk r03 semantics');
+  exactKeys(root, [
+    'schemaVersion', 'recordType', 'packageRevision', 'status', 'runtimeAccepted', 'visualKey',
+    'stableAssetId', 'orientation', 'orientationIntent', 'logicalFootprint', 'projection',
+    'origin1x', 'hitPolygon1x', 'depthAnchor1x', 'depthAnchorRole', 'shadow',
+    'workstationAuthority', 'workstationAttachmentProfile', 'poseProfile', 'actorAttachment',
+    'semanticComposition', 'semanticSocketsWorldBU', 'actorWorkClip', 'technicalAcceptance',
+  ], 'item atlas personal PC desk r03 semantics');
+  literal(root.schemaVersion, '2.0.0', 'derived r03 schemaVersion');
+  literal(root.recordType, 'personal-pc-desk-semantic-character-package', 'derived r03 recordType');
+  literal(root.packageRevision, 'personal-pc-desk-r03', 'derived r03 packageRevision');
+  literal(root.status, 'candidate-awaiting-user-work-pose-visual-review', 'derived r03 status');
+  literal(root.runtimeAccepted, false, 'derived r03 runtimeAccepted');
+  literal(root.visualKey, 'personal-pc-desk', 'derived r03 visualKey');
+  literal(root.stableAssetId, 'equipment/personal-pc-desk', 'derived r03 stableAssetId');
+  literal(root.orientation, 'o000', 'derived r03 orientation');
+  const orientationIntent = parseOrientationIntent(root.orientationIntent);
+  tuple(root.logicalFootprint, [2, 2], 'derived r03 logicalFootprint');
+  const projection = parseProjection(root.projection);
+  const origin1x = point1x(root.origin1x, 'derived r03 origin1x');
+  const hitPolygon1x = points1x(root.hitPolygon1x, 4, 'derived r03 hitPolygon1x');
+  const depthAnchor1x = point1x(root.depthAnchor1x, 'derived r03 depthAnchor1x');
+  literal(
+    root.depthAnchorRole,
+    'historical-furniture-selection-sort-only; semantic actor depth is separate',
+    'derived r03 depthAnchorRole',
+  );
+  const shadow = parseShadow(root.shadow);
+  const workstationAuthority = parseWorkstationAuthority(root.workstationAuthority);
+  const semanticComposition = parseSemanticComposition(root.semanticComposition);
+  const attachment = parseAttachment(root.actorAttachment, workstationAuthority, semanticComposition.layerOrder);
+  const actorWorkClip = parseSemanticActorClip(root.actorWorkClip);
+  assertCharacterAuthority(attachment.characterAuthority, 'derived actorAttachment.characterAuthority');
+  assertCharacterAuthority(actorWorkClip.characterAuthority, 'derived actorWorkClip.characterAuthority');
+  const workstationProfile = parseHashedProfile(root.workstationAttachmentProfile, 'derived workstationAttachmentProfile');
+  if (workstationProfile.sha256 !== workstationAuthority.attachmentProfileSha256) {
+    throw new Error('Derived workstation attachment profile SHA-256 does not match workstation authority.');
+  }
+  const poseProfile = parseHashedProfile(root.poseProfile, 'derived poseProfile');
+  if (poseProfile.sha256 !== attachment.poseProfileSha256) {
+    throw new Error('Derived pose profile SHA-256 does not match actor attachment.');
+  }
+  assertProfilePayloadIdentity(workstationProfile.payload, poseProfile.payload, workstationAuthority, attachment);
+  const semanticSocketsWorldBU = parseSemanticWorldSockets(root.semanticSocketsWorldBU);
+  actorWorkClip.frames.forEach((frame, index) => {
+    const evidence = semanticSocketsWorldBU.actorFrames[index];
+    if (evidence === undefined || evidence.frameIndex !== frame.frameIndex) {
+      throw new Error(`Missing derived world-BU socket evidence for actor frame ${frame.frameIndex}.`);
+    }
+    assertSemanticWorkstationAttachmentContract({
+      attachment,
+      workstationForwardWorldDirection: orientationIntent.chairToWorkSurfaceWorldDirection,
+      actorClip: actorWorkClip,
+      actorFrame: frame,
+      semanticSocketsWorldBU: { station: semanticSocketsWorldBU.station, actor: evidence.actor },
+    });
+  });
+  assertStableActorProjectionSockets(actorWorkClip.frames);
+  const technical = object(root.technicalAcceptance, 'derived r03 technicalAcceptance');
+  exactKeys(technical, ['status', 'validationSha256', 'runtimePromotionGate'], 'derived r03 technicalAcceptance');
+  literal(technical.status, 'pass', 'derived technicalAcceptance.status');
+  literal(
+    technical.validationSha256,
+    PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
+    'derived technicalAcceptance.validationSha256',
+  );
+  literal(
+    technical.runtimePromotionGate,
+    'status-runtime-ready-and-runtimeAccepted-true-required',
+    'derived technicalAcceptance.runtimePromotionGate',
+  );
+  return {
+    schemaVersion: '2.0.0',
+    recordType: 'personal-pc-desk-semantic-character-package',
+    packageRevision: 'personal-pc-desk-r03',
+    status: 'candidate-awaiting-user-work-pose-visual-review',
+    runtimeAccepted: false,
+    visualKey: 'personal-pc-desk',
+    stableAssetId: 'equipment/personal-pc-desk',
+    orientation: 'o000',
+    orientationIntent,
+    logicalFootprint: [2, 2],
+    projection,
+    origin1x,
+    hitPolygon1x,
+    depthAnchor1x,
+    depthAnchorRole: 'historical-furniture-selection-sort-only; semantic actor depth is separate',
+    shadow,
+    workstationAuthority,
+    actorAttachment: attachment,
+    semanticComposition,
+    layersById: { static: [], 'chair-in': [] },
+    actorWorkClip,
+    semanticSocketsWorldBU,
+    technicalAcceptance: {
+      status: 'pass',
+      validationSha256: PERSONAL_PC_DESK_R03_TECHNICAL_VALIDATION_SHA256,
+      runtimePromotionGate: 'status-runtime-ready-and-runtimeAccepted-true-required',
+    },
+  };
+}
+
 export function createPersonalPcDeskR03CandidatePreloadPlan(
   runtimePackage: PersonalPcDeskR03CandidatePackage,
   resolution: RuntimeAssetResolution,
@@ -340,6 +449,49 @@ export function resolvePersonalPcDeskR03CandidatePresentation(
       y * staticLayer.pixelScale,
     ]),
     stationDisplayScale: staticLayer.displayScale,
+    worldCompositionDepthAnchor: resolveSemanticWorkstationCompositionDepthAnchor({
+      stationWorldPosition,
+      stationDisplayOrigin1x: runtimePackage.origin1x,
+      attachment: runtimePackage.actorAttachment,
+    }),
+    shadow: runtimePackage.shadow,
+  };
+}
+
+export function resolvePersonalPcDeskR03SemanticPresentation(
+  runtimePackage: PersonalPcDeskR03CandidatePackage,
+  resolution: RuntimeAssetResolution,
+  stationWorldPosition: { readonly x: number; readonly y: number },
+): PersonalPcDeskR03SemanticPresentation {
+  const pixelScale = resolution === '1x' ? 1 : 2;
+  const frame = runtimePackage.actorWorkClip.frames[0]!;
+  const evidence = runtimePackage.semanticSocketsWorldBU.actorFrames[0]!;
+  const actorPresentation = resolveSemanticWorkstationActorPresentation({
+    stationWorldPosition,
+    stationDisplayOrigin1x: runtimePackage.origin1x,
+    pixelScale,
+    attachment: runtimePackage.actorAttachment,
+    workstationForwardWorldDirection: runtimePackage.orientationIntent.chairToWorkSurfaceWorldDirection,
+    actorClip: runtimePackage.actorWorkClip,
+    actorFrame: frame,
+    semanticSocketsWorldBU: {
+      station: runtimePackage.semanticSocketsWorldBU.station,
+      actor: evidence.actor,
+    },
+  });
+  return {
+    actorPresentation,
+    actorAnimation: {
+      frameRate: runtimePackage.actorWorkClip.frameRate,
+      repeat: runtimePackage.actorWorkClip.repeat,
+    },
+    semanticCompositionOrder: runtimePackage.semanticComposition.layerOrder,
+    nativeStationDisplayOrigin: [
+      runtimePackage.origin1x[0] * pixelScale,
+      runtimePackage.origin1x[1] * pixelScale,
+    ],
+    nativeHitPolygon: runtimePackage.hitPolygon1x.map(([x, y]) => [x * pixelScale, y * pixelScale]),
+    stationDisplayScale: (1 / pixelScale) as 1 | 0.5,
     worldCompositionDepthAnchor: resolveSemanticWorkstationCompositionDepthAnchor({
       stationWorldPosition,
       stationDisplayOrigin1x: runtimePackage.origin1x,
@@ -501,6 +653,52 @@ function parseActorClip(value: unknown): PersonalPcDeskR03ActorClip {
   };
 }
 
+function parseSemanticActorClip(value: unknown): PersonalPcDeskR03ActorClip {
+  const record = object(value, 'derived actorWorkClip');
+  exactKeys(record, [
+    'state', 'poseProfileId', 'poseProfileRevision', 'poseProfileSha256',
+    'characterAuthority', 'frameRate', 'repeat', 'frames',
+  ], 'derived actorWorkClip');
+  literal(record.state, 'work', 'derived actorWorkClip.state');
+  literal(record.poseProfileId, 'character-c/G-connected-human/work-seated-personal-pc-r03', 'derived actorWorkClip.poseProfileId');
+  literal(record.poseProfileRevision, 'r03', 'derived actorWorkClip.poseProfileRevision');
+  const poseProfileSha256 = literal(
+    record.poseProfileSha256,
+    PERSONAL_PC_DESK_R03_POSE_PROFILE_SHA256,
+    'derived actorWorkClip.poseProfileSha256',
+  );
+  const characterAuthority = parseCharacterAuthority(record.characterAuthority, 'derived actorWorkClip.characterAuthority');
+  literal(record.frameRate, 8, 'derived actorWorkClip.frameRate');
+  literal(record.repeat, -1, 'derived actorWorkClip.repeat');
+  if (!Array.isArray(record.frames) || record.frames.length !== 8) {
+    throw new Error('Derived actorWorkClip.frames must contain exactly eight semantic frames.');
+  }
+  const frames = record.frames.map((entry, index): PersonalPcDeskR03ActorFrame => {
+    const frame = object(entry, `derived actorWorkClip.frames[${index}]`);
+    exactKeys(frame, ['frameIndex', 'actorSockets1x'], `derived actorWorkClip.frames[${index}]`);
+    literal(frame.frameIndex, index, `derived actorWorkClip.frames[${index}].frameIndex`);
+    return {
+      frameIndex: index,
+      representations: [],
+      actorSockets1x: parsePointRecord1x(
+        frame.actorSockets1x,
+        WORKSTATION_ACTOR_SOCKET_NAMES,
+        `derived actorWorkClip.frames[${index}].actorSockets1x`,
+      ),
+    };
+  });
+  return {
+    state: 'work',
+    poseProfileId: 'character-c/G-connected-human/work-seated-personal-pc-r03',
+    poseProfileRevision: 'r03',
+    poseProfileSha256,
+    characterAuthority,
+    frameRate: 8,
+    repeat: -1,
+    frames,
+  };
+}
+
 function parseActorFrame(value: unknown, expectedFrameIndex: number): PersonalPcDeskR03ActorFrame {
   const record = object(value, `actorWorkClip.frames[${expectedFrameIndex}]`);
   exactKeys(record, ['frameIndex', 'representations', 'actorSockets1x'], `actorWorkClip.frames[${expectedFrameIndex}]`);
@@ -552,7 +750,7 @@ function parseRepresentations(
     const filename = frameIndex === undefined
       ? `personal-pc-desk_o000_${kind}_${resolution}.png`
       : `personal-pc-desk_o000_actor-work-${String(frameIndex).padStart(2, '0')}_${resolution}.png`;
-    const expectedUrl = `/assets/runtime/equipment/personal-pc-desk/r03/${filename}`;
+    const expectedUrl = legacyPersonalPcDeskR03Url(filename);
     literal(record.publicUrl, expectedUrl, `${context}.publicUrl`);
     const dimensions = tuple(
       record.dimensions,
@@ -650,7 +848,7 @@ function parseTechnicalAcceptance(value: unknown): PersonalPcDeskR03CandidatePac
   }
   const validationPublicUrl = literal(
     record.validationPublicUrl,
-    '/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03.technical-validation.json',
+    legacyPersonalPcDeskR03Url('personal-pc-desk-r03.technical-validation.json'),
     'technicalAcceptance.validationPublicUrl',
   );
   literal(
@@ -884,7 +1082,7 @@ function parseReview(value: unknown): void {
   ], 'review.reviewSheet');
   literal(
     sheet.publicUrl,
-    '/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03_work-pose-review-sheet.png',
+    legacyPersonalPcDeskR03Url('personal-pc-desk-r03_work-pose-review-sheet.png'),
     'review.reviewSheet.publicUrl',
   );
   sha256(sheet.sha256, 'review.reviewSheet.sha256');
@@ -900,7 +1098,7 @@ function parseReview(value: unknown): void {
   exactKeys(sheetRecord, ['publicUrl', 'sha256'], 'review.reviewSheetRecord');
   literal(
     sheetRecord.publicUrl,
-    '/assets/runtime/equipment/personal-pc-desk/r03/personal-pc-desk-r03_work-pose-review-sheet.json',
+    legacyPersonalPcDeskR03Url('personal-pc-desk-r03_work-pose-review-sheet.json'),
     'review.reviewSheetRecord.publicUrl',
   );
   sha256(sheetRecord.sha256, 'review.reviewSheetRecord.sha256');
@@ -917,6 +1115,10 @@ function assertStableActorProjectionSockets(frames: readonly PersonalPcDeskR03Ac
       }
     }
   }
+}
+
+function legacyPersonalPcDeskR03Url(filename: string): string {
+  return ['', 'assets', 'runtime', 'equipment', 'personal-pc-desk', 'r03', filename].join('/');
 }
 
 function toPreloadImage(

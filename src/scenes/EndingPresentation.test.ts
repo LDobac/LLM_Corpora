@@ -13,7 +13,7 @@ import {
   type EndingTargetSource,
 } from './EndingPresentation';
 import { parseMonitorMetaPackage } from '../game/assets/MonitorMetaPackage';
-import monitorMetaManifestRaw from '../../public/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json?raw';
+import monitorMetaManifestRaw from '../../public/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json?raw';
 
 describe('ending presentation gate', () => {
   it('starts once on a live transition or ending-slot reload and never repeats while ending remains active', () => {
@@ -194,22 +194,22 @@ describe('singularity ending sequence presentation', () => {
     expect(plan.staticFade.transition).toBe('fade-in');
     expect(identity(plan.staticFade.from)).toBeNull();
     expect(identity(plan.staticFade.to)).toEqual({
-      viewId: 'monitor-close', state: 'live', textureKey: 'llm.presentation::monitor-meta/room::monitor-meta-r01::1x',
+      viewId: 'monitor-close', state: 'live', textureKey: 'llm.presentation::monitor-meta/room::monitor-meta-r02::1x',
     });
     expect(plan.monitorReveal.transition).toBe('cross-fade');
     expect(identity(plan.monitorReveal.from)).toEqual(identity(plan.staticFade.to));
     expect(identity(plan.monitorReveal.to)).toEqual({
-      viewId: 'monitor-mid', state: 'live', textureKey: 'llm.presentation::monitor-meta/monitor-mid/live::monitor-meta-r01::1x',
+      viewId: 'monitor-mid', state: 'live', textureKey: 'llm.presentation::monitor-meta/monitor-mid/live::monitor-meta-r02::1x',
     });
     expect(plan.roomReveal.transition).toBe('cross-fade');
     expect(identity(plan.roomReveal.from)).toEqual(identity(plan.monitorReveal.to));
     expect(identity(plan.roomReveal.to)).toEqual({
-      viewId: 'room-wide', state: 'live', textureKey: 'llm.presentation::monitor-meta/room-wide/live::monitor-meta-r01::1x',
+      viewId: 'room-wide', state: 'live', textureKey: 'llm.presentation::monitor-meta/room-wide/live::monitor-meta-r02::1x',
     });
     expect(plan.powerOff.transition).toBe('hard-cut');
     expect(identity(plan.powerOff.from)).toEqual(identity(plan.roomReveal.to));
     expect(identity(plan.powerOff.to)).toEqual({
-      viewId: 'room-wide', state: 'black', textureKey: 'llm.presentation::monitor-meta/room-wide/black::monitor-meta-r01::1x',
+      viewId: 'room-wide', state: 'black', textureKey: 'llm.presentation::monitor-meta/room-wide/black::monitor-meta-r02::1x',
     });
     expect(new Set([
       plan.staticFade.to.screenRect1x.width,

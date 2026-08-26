@@ -104,7 +104,7 @@ export interface RuntimePreloadPlan {
 }
 
 const TEXTURE_KEY = /^llm\.asset::[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+::[a-z0-9][a-z0-9-]*::o(?:000|090|180|270)::(?:1x|2x)$/;
-const PUBLIC_URL = /^\/assets\/runtime\/[a-z0-9/_\.-]+$/;
+const PUBLIC_URL = /^(?:\/assets\/runtime\/[a-z0-9/_\.-]+|source-authority:[a-z0-9/:._-]+)$/;
 const SHA256 = /^[A-F0-9]{64}$/;
 const ASSET_ID = /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)+$/;
 const REVISION = /^[a-z0-9][a-z0-9-]*$/;
@@ -541,7 +541,7 @@ function orientationValue(value: unknown, label: string): RuntimeOrientation {
 }
 
 function publicUrl(value: string, label: string): string {
-  if (!PUBLIC_URL.test(value) || value.includes('..') || value.includes('\\')) throw new Error(`${label} '${value}' is not a browser-loadable public URL.`);
+  if (!PUBLIC_URL.test(value) || value.includes('..') || value.includes('\\')) throw new Error(`${label} '${value}' is not a valid runtime or source-authority URL.`);
   return value;
 }
 

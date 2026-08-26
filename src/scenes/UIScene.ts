@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
 import type { ParsedBridgeBayRuntimePackage } from '../game/assets/BridgeBayRuntimePackage';
 import type { RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import { assertSha256 } from '../game/assets/RuntimeAssetIntegrity';
+import { verifyAndReleaseRuntimeCacheEntry } from '../game/assets/RuntimeIntegrityCacheLifecycle';
 import {
   FACILITY_TILE_ATLAS_PACKAGE_REGISTRY_KEY,
   type FacilityTileAtlasPackage,
@@ -18,6 +20,10 @@ import {
   VISUAL_PRODUCTION_PACKAGE_REGISTRY_KEY,
   type VisualProductionPackage,
 } from '../game/assets/VisualProductionPackage';
+import {
+  RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY,
+  type RuntimeItemAtlasPackage,
+} from '../game/assets/RuntimeItemAtlasPackage';
 import { resolveTutorialAiTutorLogo } from '../game/assets/TutorialAiTutorLogoPackage';
 import { OFFICE_GAME_RUNTIME_KEY, RESEARCH_SEAT_RUNTIME_PACKAGE_KEY, RUNTIME_ASSET_RESOLUTION_KEY } from '../game/runtime/RegistryKeys';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
@@ -292,6 +298,9 @@ import {
 import { captureWheelInBounds } from './SceneInputPolicy';
 import {
   MONITOR_META_PACKAGE_REGISTRY_KEY,
+  assertMonitorMetaTextureDimensions,
+  createMonitorMetaEndingPreloadPlan,
+  type MonitorMetaEndingPreloadPlan,
   type MonitorMetaPackage,
 } from '../game/assets/MonitorMetaPackage';
 import {
@@ -311,6 +320,12 @@ import {
   retryCompletedEndingBeforeTitle,
   type EndingFlowRunToken,
 } from './EndingPersistenceFlow';
+import {
+  EndingAssetLoaderBatchLifecycle,
+  EndingPresentationPreparation,
+  createEndingAssetStagingPlan,
+  type CancellableEndingAssetFile,
+} from './EndingAssetPreparationLifecycle';
 import {
   MONITOR_ENTRY_FADE_EASE,
   MONITOR_STATIC_REFRESH_MS,
@@ -572,6 +587,11 @@ interface PendingServerPurchaseAnchor {
   readonly previousLayout: ServerRackRightListLayout;
 }
 
+interface ActiveEndingMonitorPlan {
+  readonly stable: MonitorMetaEndingPreloadPlan;
+  readonly staging: MonitorMetaEndingPreloadPlan;
+}
+
 interface RuntimeHudVolatileInput {
   readonly condition: string;
   readonly onDisable?: () => void;
@@ -702,6 +722,10 @@ export class UIScene extends Phaser.Scene {
   private endingFacilitySequence?: EndingFacilitySequenceController;
   private readonly endingFlowRuns = new EndingFlowRunIdentity();
   private endingFlowRunToken: EndingFlowRunToken = 0;
+  private endingPresentationPreparation = new EndingPresentationPreparation();
+  private endingMonitorLoadGeneration = 0;
+  private endingMonitorPlan?: ActiveEndingMonitorPlan;
+  private cancelEndingMonitorLoader?: () => void;
   private readonly officeSelectionListenerLifecycle = new SceneListenerLifecycle();
   private seatedCharacterHoverRoot?: Phaser.GameObjects.Container;
   private entryFadeInDurationMs = 0;
@@ -818,6 +842,9 @@ export class UIScene extends Phaser.Scene {
     this.endingFadeOutActive = false;
     this.endingFacilitySequence = undefined;
     this.endingFlowRunToken = this.endingFlowRuns.beginRun();
+    this.endingPresentationPreparation = new EndingPresentationPreparation();
+    this.endingMonitorPlan = undefined;
+    this.cancelEndingMonitorLoader = undefined;
     this.seatedCharacterHoverRoot = undefined;
     this.entryFadeInDurationMs = data.entryFadeInDurationMs ?? 0;
     this.facilityTransition = undefined;
@@ -2012,19 +2039,176 @@ export class UIScene extends Phaser.Scene {
   private prepareEndingPresentation(): void {
     if (this.endingPreparationActive || this.endingActive) return;
     const runToken = this.endingFlowRunToken;
+    const preparation = this.endingPresentationPreparation;
     if (!this.endingFlowRuns.isCurrent(runToken)) return;
     this.closeWorkspaceImmediately();
     this.endingPreparationActive = true;
     this.input.enabled = false;
     this.simulationPulseTimer?.remove(false);
     this.simulationPulseTimer = undefined;
-    void persistEndingBeforePresentation(this.runtime, () => {
-      this.endingFlowRuns.runIfCurrent(runToken, () => this.beginEndingPresentation());
-    }).catch(() => {
-      this.endingFlowRuns.runIfCurrent(runToken, () => this.renderEndingPersistenceFailure('ending', runToken));
+    void preparation.prepare(
+      () => persistEndingBeforePresentation(this.runtime, () => undefined),
+      async () => {
+        if (!this.endingFlowRuns.isCurrent(runToken)) {
+          throw new Error('Ending asset preparation belongs to a stale UI scene run.');
+        }
+        await this.loadEndingMonitorAssets(runToken);
+      },
+    ).then((result) => {
+      if (!this.endingFlowRuns.isCurrent(runToken)) return;
+      if (result.status === 'ready') {
+        this.beginEndingPresentation();
+        return;
+      }
+      console.error(`Ending ${result.phase} preparation rejected before presentation (fail-closed).`, result.error);
+      this.releaseEndingMonitorAssets();
+      if (result.phase === 'persistence') {
+        this.renderEndingPreparationFailure('persistence', runToken);
+      } else {
+        this.renderEndingPreparationFailure('assets', runToken);
+      }
     }).finally(() => {
       this.endingFlowRuns.runIfCurrent(runToken, () => { this.endingPreparationActive = false; });
     });
+  }
+
+  private async loadEndingMonitorAssets(runToken: EndingFlowRunToken): Promise<void> {
+    if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    const runtimePackage = this.registry.get(MONITOR_META_PACKAGE_REGISTRY_KEY) as MonitorMetaPackage | undefined;
+    if (runtimePackage === undefined) throw new Error('Required monitor-meta runtime package was not registered.');
+    this.releaseEndingMonitorAssets();
+    const stable = createMonitorMetaEndingPreloadPlan(runtimePackage, this.runtimeAssetResolution());
+    const plan: ActiveEndingMonitorPlan = {
+      stable,
+      staging: createEndingAssetStagingPlan(stable, ++this.endingMonitorLoadGeneration),
+    };
+    this.endingMonitorPlan = plan;
+    try {
+      await this.startEndingMonitorLoader(plan);
+      if (!this.endingFlowRuns.isCurrent(runToken) || this.endingMonitorPlan !== plan) {
+        throw new Error('Ending monitor loading completed for a stale scene run.');
+      }
+      await this.validateEndingMonitorAssets(plan.staging);
+      if (!this.endingFlowRuns.isCurrent(runToken) || this.endingMonitorPlan !== plan) {
+        throw new Error('Ending monitor validation completed for a stale scene run.');
+      }
+      this.promoteEndingMonitorAssets(plan);
+    } catch (error) {
+      this.releaseEndingMonitorAssets(plan);
+      throw error;
+    }
+  }
+
+  private startEndingMonitorLoader(plan: ActiveEndingMonitorPlan): Promise<void> {
+    if (this.load.isLoading()) return Promise.reject(new Error('Ending monitor assets cannot load while another loader batch is active.'));
+    return new Promise((resolve, reject) => {
+      let loadError: Error | undefined;
+      const ownedFiles = new Set(plan.staging.images.flatMap((image) => [
+        `image:${image.key}`,
+        `binary:${image.binaryKey}`,
+      ]));
+      const loaderLifecycle = new EndingAssetLoaderBatchLifecycle({
+        owns: (file) => ownedFiles.has(`${file.type}:${file.key}`),
+        discard: (file) => this.discardEndingMonitorLoaderFile(file),
+        revokeObjectUrl: (objectUrl) => URL.revokeObjectURL(objectUrl),
+      });
+      const handleAddFile = (
+        _key: string,
+        _type: string,
+        _loader: Phaser.Loader.LoaderPlugin,
+        file: Phaser.Loader.File,
+      ): void => {
+        loaderLifecycle.track(file);
+      };
+      const cleanup = (): void => {
+        this.load.off(Phaser.Loader.Events.ADD, handleAddFile);
+        this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, handleFileLoadError);
+        this.load.off(Phaser.Loader.Events.COMPLETE, handleComplete);
+        this.cancelEndingMonitorLoader = undefined;
+      };
+      const handleFileLoadError = (file: Phaser.Loader.File): void => {
+        loadError ??= new Error(`Ending monitor asset '${file.key}' failed to load.`);
+      };
+      const handleComplete = (): void => {
+        cleanup();
+        loaderLifecycle.finish();
+        if (loadError !== undefined) reject(loadError);
+        else resolve();
+      };
+      this.load.on(Phaser.Loader.Events.ADD, handleAddFile);
+      this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, handleFileLoadError);
+      this.load.once(Phaser.Loader.Events.COMPLETE, handleComplete);
+      this.cancelEndingMonitorLoader = () => {
+        cleanup();
+        loaderLifecycle.cancel();
+        this.releaseEndingMonitorAssets(plan);
+        reject(new Error('Ending monitor loading was cancelled because the UI scene shut down.'));
+      };
+      try {
+        for (const image of plan.staging.images) {
+          this.load.image(image.key, image.url);
+          this.load.binary(image.binaryKey, image.url);
+        }
+        this.load.off(Phaser.Loader.Events.ADD, handleAddFile);
+        this.load.start();
+      } catch (error) {
+        cleanup();
+        loaderLifecycle.cancel();
+        this.releaseEndingMonitorAssets(plan);
+        reject(error);
+      }
+    });
+  }
+
+  private async validateEndingMonitorAssets(plan: MonitorMetaEndingPreloadPlan): Promise<void> {
+    await Promise.all(plan.images.map(async (image) => {
+      await verifyAndReleaseRuntimeCacheEntry<ArrayBuffer>(
+        {
+          get: (key) => this.cache.binary.get(key) as ArrayBuffer | undefined,
+          remove: (key) => this.cache.binary.remove(key),
+        },
+        image.binaryKey,
+        image.key,
+        (bytes) => assertSha256(bytes, image.sha256, image.key),
+      );
+    }));
+    assertMonitorMetaTextureDimensions(plan, (textureKey) => {
+      if (!this.textures.exists(textureKey)) return undefined;
+      const source = this.textures.get(textureKey).getSourceImage() as HTMLImageElement;
+      return [source.width, source.height];
+    });
+  }
+
+  private promoteEndingMonitorAssets(plan: ActiveEndingMonitorPlan): void {
+    for (let index = 0; index < plan.stable.images.length; index += 1) {
+      const stable = plan.stable.images[index];
+      const staging = plan.staging.images[index];
+      if (stable === undefined || staging === undefined || !this.textures.exists(staging.key)) {
+        throw new Error(`Ending monitor staging texture ${index} is unavailable for promotion.`);
+      }
+      if (this.textures.exists(stable.key)) this.textures.remove(stable.key);
+      if (!this.textures.renameTexture(staging.key, stable.key)) {
+        throw new Error(`Ending monitor staging texture '${staging.key}' could not be promoted to '${stable.key}'.`);
+      }
+    }
+  }
+
+  private discardEndingMonitorLoaderFile(file: CancellableEndingAssetFile): void {
+    if ((this.sys.game as Phaser.Game & { readonly pendingDestroy?: boolean }).pendingDestroy === true) return;
+    if (file.type === 'binary') {
+      this.cache.binary.remove(file.key);
+      return;
+    }
+    if (file.type === 'image' && this.textures.exists(file.key)) this.textures.remove(file.key);
+  }
+
+  private releaseEndingMonitorAssets(plan: ActiveEndingMonitorPlan | undefined = this.endingMonitorPlan): void {
+    if (plan === undefined || this.endingMonitorPlan !== plan) return;
+    for (const image of [...plan.staging.images, ...plan.stable.images]) {
+      this.cache.binary.remove(image.binaryKey);
+      if (this.textures.exists(image.key)) this.textures.remove(image.key);
+    }
+    this.endingMonitorPlan = undefined;
   }
 
   private renderEndingMonitor(
@@ -2103,33 +2287,47 @@ export class UIScene extends Phaser.Scene {
       }).catch(() => {
         this.endingFlowRuns.runIfCurrent(runToken, () => {
           this.endingCompletionDispatched = false;
-          this.renderEndingPersistenceFailure('completed', runToken);
+          this.renderEndingPreparationFailure('completed', runToken);
         });
       });
     });
   }
 
-  private renderEndingPersistenceFailure(phase: 'ending' | 'completed', runToken: EndingFlowRunToken): void {
+  private renderEndingPreparationFailure(
+    phase: 'persistence' | 'assets' | 'completed',
+    runToken: EndingFlowRunToken,
+  ): void {
     if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    const assetFailure = phase === 'assets';
     this.input.enabled = true;
     this.root?.destroy(true);
     const root = configureLogicalViewportLayer(this.add.container(0, 0));
     this.root = root;
     root.add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x020407, 0.98).setInteractive());
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 38, GAME_TEXT.workspace.saveFailedTitle, {
-      fontFamily: UI_THEME.typography.fontFamily, fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
-    }).setOrigin(0.5));
-    root.add(this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, GAME_TEXT.workspace.saveFailedDescription, {
-      fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: '#b7cae0', align: 'center',
-    }).setOrigin(0.5));
+    root.add(this.add.text(
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2 - 38,
+      assetFailure ? GAME_TEXT.workspace.endingAssetLoadFailedTitle : GAME_TEXT.workspace.saveFailedTitle,
+      {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '28px', color: '#ffbdc6', fontStyle: 'bold', align: 'center',
+      },
+    ).setOrigin(0.5));
+    root.add(this.add.text(
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2 + 4,
+      assetFailure ? GAME_TEXT.workspace.endingAssetLoadFailedDescription : GAME_TEXT.workspace.saveFailedDescription,
+      {
+        fontFamily: UI_THEME.typography.fontFamily, fontSize: '14px', color: '#b7cae0', align: 'center',
+      },
+    ).setOrigin(0.5));
     root.add(new Button(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 66, {
-      label: GAME_TEXT.workspace.retrySave,
+      label: assetFailure ? GAME_TEXT.workspace.retryEndingAssetLoad : GAME_TEXT.workspace.retrySave,
       width: 220,
       height: 40,
       tone: 'accent',
       onClick: () => {
         if (!this.endingFlowRuns.isCurrent(runToken)) return;
-        if (phase === 'ending') {
+        if (phase !== 'completed') {
           this.prepareEndingPresentation();
           return;
         }
@@ -2137,7 +2335,7 @@ export class UIScene extends Phaser.Scene {
         void retryCompletedEndingBeforeTitle(this.runtime, () => {
           this.endingFlowRuns.runIfCurrent(runToken, () => this.playEndingTitleStaticFadeIn(runToken));
         }).catch(() => {
-          this.endingFlowRuns.runIfCurrent(runToken, () => this.renderEndingPersistenceFailure('completed', runToken));
+          this.endingFlowRuns.runIfCurrent(runToken, () => this.renderEndingPreparationFailure('completed', runToken));
         });
       },
     }));
@@ -2183,6 +2381,9 @@ export class UIScene extends Phaser.Scene {
 
   private returnToTitle(runToken: EndingFlowRunToken): void {
     if (!this.endingFlowRuns.isCurrent(runToken)) return;
+    this.root?.destroy(true);
+    this.root = undefined;
+    this.releaseEndingMonitorAssets();
     this.scene.stop(SCENE_KEYS.office);
     this.scene.start(SCENE_KEYS.mainMenu, {
       endingStaticCarryOver: true,
@@ -2372,7 +2573,12 @@ export class UIScene extends Phaser.Scene {
       9,
     );
     root.add(thumbnailFrame);
-    root.add(this.add.image(thumbnailCenterX, thumbnailCenterY, presentation.thumbnailTextureKey)
+    root.add(this.add.image(
+      thumbnailCenterX,
+      thumbnailCenterY,
+      presentation.thumbnailTextureKey,
+      thumbnail.frameName,
+    )
       .setDisplaySize(SEATED_CHARACTER_HOVER_LAYOUT.thumbnailSize - 4, SEATED_CHARACTER_HOVER_LAYOUT.thumbnailSize - 4));
     const textX = panel.x + 16 + SEATED_CHARACTER_HOVER_LAYOUT.thumbnailSize + 14;
     root.add(this.add.text(textX, panel.y + 17, presentation.displayName, {
@@ -2411,6 +2617,13 @@ export class UIScene extends Phaser.Scene {
     this.facilityTransition = undefined;
     disposeUiSceneTransitionTween(this.endingUiExitRoot, (target) => this.tweens.killTweensOf(target));
     this.endingFlowRuns.invalidate(this.endingFlowRunToken);
+    this.cancelEndingMonitorLoader?.();
+    this.cancelEndingMonitorLoader = undefined;
+    if (this.endingMonitorPlan !== undefined) {
+      this.root?.destroy(true);
+      this.root = undefined;
+      this.releaseEndingMonitorAssets();
+    }
     this.officeSelectionListenerLifecycle.dispose();
     this.clearSeatedCharacterHover();
     this.clearCustomerSocialActivityEffects();
@@ -2923,7 +3136,7 @@ export class UIScene extends Phaser.Scene {
     layout: ReturnType<typeof createTutorialTutorPanelLayout>,
   ): void {
     const logo = resolveTutorialAiTutorLogo(this.runtimeAssetResolution());
-    root.add(this.add.image(layout.logo.centerX, layout.logo.centerY, logo.textureKey)
+    root.add(this.add.image(layout.logo.centerX, layout.logo.centerY, logo.textureKey, logo.frameName)
       .setDisplaySize(layout.logo.size, layout.logo.size));
     root.add(this.add.text(layout.speaker.left, layout.speaker.top, tutor.speakerLabel, {
       fontFamily: UI_THEME.typography.fontFamily,
@@ -7855,9 +8068,10 @@ export class UIScene extends Phaser.Scene {
       const thumbnails = this.registry.get(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY) as CharacterThumbnailPackage | undefined;
       if (thumbnails === undefined) throw new Error('Character thumbnail runtime package was not registered.');
       root.add(new CustomerSocialFeedPanel(this, presentation, {
-        resolveThumbnailTextureKey: (appearanceProfileId) => (
-          resolveCharacterThumbnail(thumbnails, appearanceProfileId).textureKey
-        ),
+        resolveThumbnailTexture: (appearanceProfileId) => {
+          const thumbnail = resolveCharacterThumbnail(thumbnails, appearanceProfileId);
+          return { key: thumbnail.textureKey, frame: thumbnail.frameName };
+        },
         onScrollOffsetChange: (offset) => {
           this.customerSocialFeedScrollOffset = offset;
         },
@@ -8471,6 +8685,7 @@ export class UIScene extends Phaser.Scene {
       researchSeat: (this.registry.get(RESEARCH_SEAT_RUNTIME_PACKAGE_KEY) as ParsedBridgeBayRuntimePackage | undefined) ?? null,
       standalone: (this.registry.get(STANDALONE_RUNTIME_PACKAGE_REGISTRY_KEY) as ParsedStandaloneRuntimePackages | undefined) ?? null,
       personalPcDesk: (this.registry.get(PERSONAL_PC_DESK_PACKAGE_REGISTRY_KEY) as PersonalPcDeskPackage | undefined) ?? null,
+      itemAtlas: (this.registry.get(RUNTIME_ITEM_ATLAS_PACKAGE_REGISTRY_KEY) as RuntimeItemAtlasPackage | undefined) ?? null,
       researchSeatAppearances: (this.registry.get(CHARACTER_APPEARANCE_RESEARCH_SEAT_REGISTRY_KEY) as CharacterAppearanceResearchSeatPackage | undefined) ?? null,
       characterThumbnails: (this.registry.get(CHARACTER_THUMBNAIL_PACKAGE_REGISTRY_KEY) as CharacterThumbnailPackage | undefined) ?? null,
     };

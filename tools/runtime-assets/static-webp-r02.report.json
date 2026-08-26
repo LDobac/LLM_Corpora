@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "revision": "static-webp-r02",
+  "codec": {
+    "format": "webp",
+    "quality": 92,
+    "method": 6
+  },
+  "qualityGate": {
+    "minimumPsnrDb": 40.0
+  },
+  "summary": {
+    "files": 10,
+    "sourceBytes": 13231889,
+    "optimizedBytes": 365315,
+    "savedBytes": 12866574,
+    "savedPercent": 97.239
+  },
+  "files": [
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-room_1x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-room_1x.webp",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "sourceBytes": 250262,
+      "optimizedBytes": 9216,
+      "savedBytes": 241046,
+      "psnrDb": 46.0229,
+      "sha256": "A5F84EA69E2584A57A26CAE75931E6ACAF9C459A851526B08560A57FB6C02C95"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-room_2x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-room_2x.webp",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "sourceBytes": 1911398,
+      "optimizedBytes": 30366,
+      "savedBytes": 1881032,
+      "psnrDb": 45.8204,
+      "sha256": "E95AFAF67E3D73B588CC149E6DDA24F3C33B9B019CAE30BA95CB1A4D574C5F1A"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_live_1x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-monitor-mid_live_1x.webp",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "sourceBytes": 440468,
+      "optimizedBytes": 15304,
+      "savedBytes": 425164,
+      "psnrDb": 46.0088,
+      "sha256": "78080EF530A107CD62AD2400B6524418838B75C46383624A24676C98343D0823"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-monitor-mid_live_2x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-monitor-mid_live_2x.webp",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "sourceBytes": 2917940,
+      "optimizedBytes": 54492,
+      "savedBytes": 2863448,
+      "psnrDb": 45.2364,
+      "sha256": "B945B788322FDF9135D49E1D02A9EFD9445B74E3914847826673D7DFD860FF44"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_live_1x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-room-wide_live_1x.webp",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "sourceBytes": 507049,
+      "optimizedBytes": 20612,
+      "savedBytes": 486437,
+      "psnrDb": 46.2576,
+      "sha256": "19365F17F2E8369332E34920613ED8D4209B535EB628C6BBF12CD203FB4012FE"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_live_2x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-room-wide_live_2x.webp",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "sourceBytes": 3165426,
+      "optimizedBytes": 67426,
+      "savedBytes": 3098000,
+      "psnrDb": 45.3766,
+      "sha256": "94A250C85331864D792F75E21021DF4EE691B9F87FC8490F11D18BFB03E491E3"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_black_1x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-room-wide_black_1x.webp",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "sourceBytes": 547400,
+      "optimizedBytes": 20658,
+      "savedBytes": 526742,
+      "psnrDb": 45.9501,
+      "sha256": "F63C68833CB2FBCD15F95058D5F038E41FBA7E16C9109C6C28EC5989ED0CEC4B"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-room-wide_black_2x.png",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-room-wide_black_2x.webp",
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "sourceBytes": 3229838,
+      "optimizedBytes": 68986,
+      "savedBytes": 3160852,
+      "psnrDb": 45.3297,
+      "sha256": "7A983C39AFA868B59554E94A9D632CED1D8C81688483AE8307D1F5C2AE5D733C"
+    },
+    {
+      "source": "public/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json",
+      "target": "public/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json",
+      "sourceBytes": 14742,
+      "optimizedBytes": 12375,
+      "savedBytes": 2367,
+      "sha256": "50EDF66F073E85B28259CF3A986171C1E4C56EDDE8A602C74C998B7F055B9170"
+    },
+    {
+      "source": "public/assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg",
+      "target": "public/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "sourceBytes": 247366,
+      "optimizedBytes": 65880,
+      "savedBytes": 181486,
+      "psnrDb": 41.9514,
+      "sha256": "823E62F82755FAB6809DD97CE7063C8448003F862F58C2FF3CCEB44D7057A14C"
+    }
+  ]
+}

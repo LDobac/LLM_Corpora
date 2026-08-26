@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import licenseText from '../../../public/assets/runtime/audio/third-party/uisfx/v0.4.0/LICENSE-AUDIO?raw';
-import upstreamManifestText from '../../../public/assets/runtime/audio/third-party/uisfx/v0.4.0/upstream-manifest.json?raw';
+import runtimeManifestText from '../../../public/assets/runtime/audio/third-party/uisfx/v0.4.0/runtime-manifest-r01.json?raw';
 import { sha256Hex } from './RuntimeAssetIntegrity';
 import {
   UI_SOUND_PACKAGE,
@@ -83,9 +83,13 @@ describe('UI sound package', () => {
   });
 
   it('locks selected files and playback metadata to the upstream v0.4.0 manifest', async () => {
-    const upstream = JSON.parse(upstreamManifestText) as {
+    const upstream = JSON.parse(runtimeManifestText) as {
       readonly version: string;
       readonly license: { readonly audio: string };
+      readonly upstream: {
+        readonly manifestSha256: string;
+        readonly libraryAssetCount: number;
+      };
       readonly assets: readonly {
         readonly pack: string;
         readonly cue: string;
@@ -96,6 +100,14 @@ describe('UI sound package', () => {
     };
     expect(upstream.version).toBe(UI_SOUND_PACKAGE.version);
     expect(upstream.license.audio).toBe(UI_SOUND_PACKAGE.license);
+    expect(upstream.upstream).toEqual({
+      manifestSha256: '92474AED14675BA62383706EB5F15A2AB048DAACEA166E96F0611FA0BF0ED9CA',
+      sourceCommit: 'cabc0d00eff37770cb5759d36795c33a53ffbdb2',
+      libraryAssetCount: 936,
+    });
+    expect(upstream.assets.map(({ pack, cue }) => `${pack}/${cue}`).sort()).toEqual(
+      [...new Set(UI_SOUND_PACKAGE.definitions.map(({ pack, semanticCue }) => `${pack}/${semanticCue}`))].sort(),
+    );
 
     for (const definition of UI_SOUND_PACKAGE.definitions) {
       const source = upstream.assets.find(

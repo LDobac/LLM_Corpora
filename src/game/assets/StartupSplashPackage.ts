@@ -1,6 +1,6 @@
 export interface StartupSplashPackage {
   readonly stableAssetId: 'ui/startup-splash';
-  readonly packageRevision: 'startup-splash-r01';
+  readonly packageRevision: 'startup-splash-r02';
   readonly sourceAssetId: 'marketing/store-thumbnail';
   readonly sourceRevision: 'r04';
   readonly textureKey: string;
@@ -19,13 +19,13 @@ export interface StartupSplashIntegrityPreloadPlan {
 
 export const STARTUP_SPLASH_PACKAGE: StartupSplashPackage = Object.freeze({
   stableAssetId: 'ui/startup-splash',
-  packageRevision: 'startup-splash-r01',
+  packageRevision: 'startup-splash-r02',
   sourceAssetId: 'marketing/store-thumbnail',
   sourceRevision: 'r04',
-  textureKey: 'llm.presentation::startup-splash::startup-splash-r01',
-  publicUrl: '/assets/runtime/ui/startup-splash/r01/llm-corpora-startup-splash-r01.jpg',
-  sha256: '2F244F015456A0A5CBD4B02E89C786B71216C9719675E020DA3154252D1F6F02',
-  bytes: 247_366,
+  textureKey: 'llm.presentation::startup-splash::startup-splash-r02',
+  publicUrl: '/assets/runtime/ui/startup-splash/r02/llm-corpora-startup-splash-r02.webp',
+  sha256: '823E62F82755FAB6809DD97CE7063C8448003F862F58C2FF3CCEB44D7057A14C',
+  bytes: 65_880,
   dimensions: Object.freeze([1920, 1080]) as readonly [1920, 1080],
   logicalDimensions: Object.freeze([1280, 720]) as readonly [1280, 720],
 });

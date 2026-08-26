@@ -1,6 +1,14 @@
 import Phaser from 'phaser';
 import { GAME_TEXT } from '../game/content/GameText';
-import { createBackgroundMusicPreloadPlan } from '../game/assets/BackgroundMusicPackage';
+import {
+  BACKGROUND_MUSIC_PACKAGE,
+  BackgroundMusicBackgroundLoadGate,
+  createBackgroundMusicBackgroundLoadPlan,
+} from '../game/assets/BackgroundMusicPackage';
+import {
+  retainBackgroundMusicObjectUrlForAudioCache,
+  type BackgroundMusicObjectUrlLease,
+} from '../game/assets/BackgroundMusicObjectUrlLifecycle';
 import { createUiSoundPreloadPlan } from '../game/assets/UiSoundPackage';
 import { applyGameAudioMix } from '../game/audio/AudioMix';
 import {
@@ -8,6 +16,14 @@ import {
   updateBackgroundMusicVolume,
 } from '../game/audio/BackgroundMusic';
 import { resolveAssetResolution, type RuntimeAssetResolution } from '../game/assets/RuntimeAssetContract';
+import { BootGameBundleEntryGate } from '../game/assets/BootAssetLoadingPolicy';
+import {
+  RUNTIME_ASSET_RESIDENCY_REGISTRY_KEY,
+  releaseRuntimeAssetResidency,
+  verifyAndReleaseRuntimeCacheEntry,
+  type RuntimeAssetResidency,
+} from '../game/assets/RuntimeIntegrityCacheLifecycle';
+import { assertSha256 } from '../game/assets/RuntimeAssetIntegrity';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../game/config';
 import type { SaveSlotId } from '../game/domain/SaveSlots';
 import {
@@ -91,12 +107,20 @@ export class MainMenuScene extends Phaser.Scene {
   private titleStaticTimer?: Phaser.Time.TimerEvent;
   private titleStaticSequence?: MonitorStaticSequence;
   private startupSplash?: Phaser.GameObjects.Image;
+  private gameBundleEntryGate = new BootGameBundleEntryGate();
+  private mainMenuRunToken = 0;
+  private pendingOfficeRuntime?: ReturnType<typeof createSlotBoundOfficeGameRuntime>;
+  private pendingSaveSlotId?: SaveSlotId;
+  private backgroundMusicLoadGate = new BackgroundMusicBackgroundLoadGate();
+  private backgroundMusicLoadPromise?: Promise<void>;
+  private cancelBackgroundMusicLoader?: () => void;
 
   constructor() {
     super(SCENE_KEYS.mainMenu);
   }
 
   init(data: MainMenuEntryTransitionData = {}): void {
+    this.mainMenuRunToken += 1;
     const presentation = createMainMenuEntryPresentation(data);
     this.titleFadeInDurationMs = presentation.fadeInDurationMs;
     this.endingStaticCarryOver = data.endingStaticCarryOver === true;
@@ -104,16 +128,18 @@ export class MainMenuScene extends Phaser.Scene {
     this.titleStaticTimer = undefined;
     this.titleStaticSequence = undefined;
     this.startupSplash = undefined;
+    this.gameBundleEntryGate = new BootGameBundleEntryGate();
+    this.pendingOfficeRuntime = undefined;
+    this.pendingSaveSlotId = undefined;
+    this.backgroundMusicLoadGate = new BackgroundMusicBackgroundLoadGate();
+    this.backgroundMusicLoadPromise = undefined;
+    this.cancelBackgroundMusicLoader = undefined;
   }
 
   preload(): void {
     configureSceneLogicalViewport(this);
     this.startupSplash = createStartupSplashImage(this);
     for (const item of createUiSoundPreloadPlan()) {
-      if (this.cache.audio.exists(item.key)) continue;
-      this.load.audio(item.key, [...item.urls], { instances: item.instances });
-    }
-    for (const item of createBackgroundMusicPreloadPlan()) {
       if (this.cache.audio.exists(item.key)) continue;
       this.load.audio(item.key, [...item.urls], { instances: item.instances });
     }
@@ -146,6 +172,7 @@ export class MainMenuScene extends Phaser.Scene {
       ensureBackgroundMusic(this);
     });
     this.render();
+    void this.loadBackgroundMusicInBackground();
     this.interfaceLayer?.setAlpha(titleEntry.interfaceInitialAlpha);
     if (this.titleFadeInActive && this.endingStaticCarryOver) {
       this.playEndingMonitorReturn();
@@ -178,6 +205,8 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private dispose(): void {
+    this.mainMenuRunToken += 1;
+    this.cleanupPendingSlotRuntime();
     this.disposeStartupSplash();
     this.unsubscribe?.();
     this.unsubscribe = undefined;
@@ -188,6 +217,11 @@ export class MainMenuScene extends Phaser.Scene {
     disposeMainMenuTitleFadeCover(this.titleFadeCover, (target) => this.tweens.killTweensOf(target));
     this.stopTitleStaticTimer();
     this.stopStaticTimer();
+    this.cancelBackgroundMusicLoader?.();
+    this.cancelBackgroundMusicLoader = undefined;
+    this.backgroundMusicLoadPromise = undefined;
+    this.backgroundMusicLoadGate.fail();
+    this.gameBundleEntryGate.fail();
     this.entryTransitionActive = false;
     this.titleFadeInActive = false;
     this.titleFadeCover = undefined;
@@ -699,9 +733,127 @@ export class MainMenuScene extends Phaser.Scene {
     this.button(root, CONTENT_CENTER_X, 580, GAME_TEXT.mainMenu.back, () => this.menu.backToMain(), 'normal', true, 176);
   }
 
+  private async loadBackgroundMusicInBackground(): Promise<void> {
+    const activeLoad = this.backgroundMusicLoadPromise;
+    if (activeLoad !== undefined) {
+      await activeLoad;
+      return;
+    }
+    const operation = this.performBackgroundMusicLoad();
+    this.backgroundMusicLoadPromise = operation;
+    try {
+      await operation;
+    } finally {
+      if (this.backgroundMusicLoadPromise === operation) this.backgroundMusicLoadPromise = undefined;
+    }
+  }
+
+  private async performBackgroundMusicLoad(): Promise<void> {
+    if (this.cache.audio.exists(BACKGROUND_MUSIC_PACKAGE.key)) {
+      ensureBackgroundMusic(this);
+      return;
+    }
+    if (!this.backgroundMusicLoadGate.begin()) return;
+    let audioKey: string = BACKGROUND_MUSIC_PACKAGE.key;
+    let binaryKey = `integrity.${BACKGROUND_MUSIC_PACKAGE.key}`;
+    let objectUrlLease: BackgroundMusicObjectUrlLease | undefined;
+    try {
+      const plan = createBackgroundMusicBackgroundLoadPlan(this.sys.game.device.audio);
+      audioKey = plan.key;
+      binaryKey = plan.binaryKey;
+      await this.startActiveLoaderBatch('background music bytes', () => {
+        this.load.binary(plan.binaryKey, plan.url);
+      });
+      const verifiedBytes = await verifyAndReleaseRuntimeCacheEntry<ArrayBuffer>(
+        {
+          get: (key) => this.cache.binary.get(key) as ArrayBuffer | undefined,
+          remove: (key) => this.cache.binary.remove(key),
+        },
+        plan.binaryKey,
+        'background music source',
+        (bytes) => assertSha256(bytes, plan.sha256, 'background music source'),
+      );
+      if (this.backgroundMusicLoadGate.state !== 'loading') {
+        throw new Error('Background music loading was cancelled before audio decoding.');
+      }
+
+      const objectUrl = URL.createObjectURL(new Blob([verifiedBytes], { type: plan.mimeType }));
+      let objectUrlOwnedByLifecycle = false;
+      try {
+        await this.startActiveLoaderBatch('background music audio', () => {
+          this.load.audio(plan.key, objectUrl, { instances: plan.instances });
+        });
+        objectUrlLease = retainBackgroundMusicObjectUrlForAudioCache({
+          objectUrl,
+          html5Audio: this.sound instanceof Phaser.Sound.HTML5AudioSoundManager,
+          audioCacheEntry: this.cache.audio.get(plan.key),
+          gameEvents: this.sys.game.events,
+          requestHtml5AudioUnlock: () => (this.sound as Phaser.Sound.HTML5AudioSoundManager).unlock(),
+          revokeObjectUrl: (url) => URL.revokeObjectURL(url),
+        });
+        objectUrlOwnedByLifecycle = true;
+      } finally {
+        if (!objectUrlOwnedByLifecycle) URL.revokeObjectURL(objectUrl);
+      }
+      if (!this.backgroundMusicLoadGate.complete()) {
+        objectUrlLease.release();
+        this.cache.audio.remove(plan.key);
+        return;
+      }
+      if (!ensureBackgroundMusic(this)) {
+        throw new Error('Background music entered the audio loader cache but could not start.');
+      }
+      objectUrlLease = undefined;
+    } catch (error) {
+      objectUrlLease?.release();
+      this.cache.binary.remove(binaryKey);
+      this.cache.audio.remove(audioKey);
+      this.backgroundMusicLoadGate.fail();
+      console.error('Background music failed integrity-checked background loading; menu remains available.', error);
+    }
+  }
+
+  private startActiveLoaderBatch(label: string, queue: () => void): Promise<void> {
+    if (this.load.isLoading()) return Promise.reject(new Error(`Cannot start ${label} while another loader batch is active.`));
+    return new Promise((resolve, reject) => {
+      let loadError: Error | undefined;
+      const cleanup = (): void => {
+        this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, handleFileLoadError);
+        this.load.off(Phaser.Loader.Events.COMPLETE, handleComplete);
+        this.cancelBackgroundMusicLoader = undefined;
+      };
+      const handleFileLoadError = (file: Phaser.Loader.File): void => {
+        loadError ??= new Error(`${label} failed to load '${file.key}'.`);
+      };
+      const handleComplete = (): void => {
+        cleanup();
+        if (loadError !== undefined) reject(loadError);
+        else resolve();
+      };
+      this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, handleFileLoadError);
+      this.load.once(Phaser.Loader.Events.COMPLETE, handleComplete);
+      this.cancelBackgroundMusicLoader = () => {
+        cleanup();
+        reject(new Error(`${label} was cancelled because the main menu shut down.`));
+      };
+      try {
+        queue();
+        this.load.start();
+      } catch (error) {
+        cleanup();
+        reject(error);
+      }
+    });
+  }
+
   private applyAssetResolution(resolution: RuntimeAssetResolution): void {
     const activeResolution = resolveAssetResolution(this.registry.get(RUNTIME_ASSET_RESOLUTION_KEY));
     if (resolution === activeResolution) return;
+    this.stopStaticTimer();
+    this.root?.destroy(true);
+    this.root = undefined;
+    this.interfaceLayer = undefined;
+    this.releaseRuntimeAssetResidency();
     this.registry.set(RUNTIME_ASSET_RESOLUTION_KEY, resolution);
     applyRuntimeRenderQuality(this.scale, resolution);
     this.scene.start(SCENE_KEYS.boot);
@@ -716,22 +868,134 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private async selectSlot(slotId: SaveSlotId): Promise<void> {
-    if (this.entryTransitionActive) return;
-    const selected = await this.menu.selectSaveSlot(slotId);
-    if (!selected.ok || this.entryTransitionActive) return;
-    const repository = this.registry.get(SAVE_REPOSITORY_KEY) as SaveRepository;
-    const playerSettings = await repository.loadPlayerSettings();
-    this.registry.set(ACTIVE_SAVE_SLOT_KEY, selected.slotId);
-    this.registry.set(OFFICE_GAME_RUNTIME_KEY, createSlotBoundOfficeGameRuntime({
-      repository,
-      slotId: selected.slotId,
-      initialState: selected.state,
-      initialPlayerSettings: playerSettings,
-      developmentCheatsEnabled: import.meta.env.DEV,
-    }));
-    this.playMonitorEntry(() => {
+    if (this.entryTransitionActive || !this.gameBundleEntryGate.beginSelection()) return;
+    const gate = this.gameBundleEntryGate;
+    const runToken = this.mainMenuRunToken;
+    let runtime: ReturnType<typeof createSlotBoundOfficeGameRuntime> | undefined;
+    try {
+      const selected = await this.menu.selectSaveSlot(slotId);
+      if (!this.isSlotSelectionRunCurrent(gate, runToken)) return;
+      if (!selected.ok || this.entryTransitionActive) {
+        gate.cancelSelection();
+        return;
+      }
+      const repository = this.registry.get(SAVE_REPOSITORY_KEY) as SaveRepository;
+      const playerSettings = await repository.loadPlayerSettings();
+      if (!this.isSlotSelectionRunCurrent(gate, runToken)) return;
+      runtime = createSlotBoundOfficeGameRuntime({
+        repository,
+        slotId: selected.slotId,
+        initialState: selected.state,
+        initialPlayerSettings: playerSettings,
+        developmentCheatsEnabled: import.meta.env.DEV,
+      });
+      if (!this.isSlotSelectionRunCurrent(gate, runToken)) return;
+      this.pendingOfficeRuntime = runtime;
+      this.pendingSaveSlotId = selected.slotId;
+      if (!this.isSlotSelectionRunCurrent(gate, runToken)) {
+        this.cleanupPendingSlotRuntime(runtime);
+        return;
+      }
+      this.registry.set(OFFICE_GAME_RUNTIME_KEY, runtime);
+      if (!this.isSlotSelectionRunCurrent(gate, runToken)) {
+        this.cleanupPendingSlotRuntime(runtime);
+        return;
+      }
+      this.registry.set(ACTIVE_SAVE_SLOT_KEY, selected.slotId);
+      if (!this.isSlotSelectionRunCurrent(gate, runToken)) {
+        this.cleanupPendingSlotRuntime(runtime);
+        return;
+      }
+      if (!gate.beginBundleLoad()) {
+        this.cleanupPendingSlotRuntime(runtime);
+        return;
+      }
+      const runtimeForCallbacks = runtime;
+      this.input.enabled = false;
+      this.scene.launch(SCENE_KEYS.boot, {
+        phase: 'game-bundle',
+        onReady: () => {
+          if (this.gameBundleEntryGate !== gate || !gate.complete()) return;
+          this.releasePendingSlotRuntimeOwnership(runtimeForCallbacks);
+          this.playMonitorEntry(() => {
+            this.stopMainMenuAfterBackgroundMusicSettles();
+          });
+        },
+        onFailure: (error: Error) => {
+          if (this.gameBundleEntryGate !== gate || !gate.fail()) return;
+          this.cleanupPendingSlotRuntime(runtimeForCallbacks);
+          console.error('Game bundle rejected before monitor entry (fail-closed).', error);
+        },
+      });
+      this.scene.bringToTop(SCENE_KEYS.boot);
+    } catch (error) {
+      this.cleanupPendingSlotRuntime(runtime);
+      if (this.isSlotSelectionRunCurrent(gate, runToken)) gate.cancelSelection();
+      console.error('Save slot selection failed before game-bundle loading.', error);
+    }
+  }
+
+  private isSlotSelectionRunCurrent(gate: BootGameBundleEntryGate, runToken: number): boolean {
+    return this.mainMenuRunToken === runToken
+      && this.gameBundleEntryGate === gate
+      && gate.state === 'selecting'
+      && this.sys.isActive();
+  }
+
+  private releasePendingSlotRuntimeOwnership(
+    runtime: ReturnType<typeof createSlotBoundOfficeGameRuntime>,
+  ): void {
+    if (this.pendingOfficeRuntime !== runtime) return;
+    this.pendingOfficeRuntime = undefined;
+    this.pendingSaveSlotId = undefined;
+  }
+
+  private cleanupPendingSlotRuntime(
+    runtime: ReturnType<typeof createSlotBoundOfficeGameRuntime> | undefined = this.pendingOfficeRuntime,
+  ): void {
+    if (runtime === undefined || this.pendingOfficeRuntime !== runtime) return;
+    const slotId = this.pendingSaveSlotId;
+    this.pendingOfficeRuntime = undefined;
+    this.pendingSaveSlotId = undefined;
+    if (this.registry.get(OFFICE_GAME_RUNTIME_KEY) !== runtime) return;
+    if (slotId !== undefined && this.registry.get(ACTIVE_SAVE_SLOT_KEY) === slotId) {
+      this.registry.remove(ACTIVE_SAVE_SLOT_KEY);
+    }
+    if (this.registry.get(OFFICE_GAME_RUNTIME_KEY) === runtime) {
+      this.registry.remove(OFFICE_GAME_RUNTIME_KEY);
+    }
+  }
+
+  private stopMainMenuAfterBackgroundMusicSettles(): void {
+    const pendingLoad = this.backgroundMusicLoadPromise;
+    if (pendingLoad === undefined) {
+      this.scene.stop(SCENE_KEYS.mainMenu);
+      return;
+    }
+    void pendingLoad.finally(() => {
+      if (!this.entryTransitionActive) return;
       this.scene.stop(SCENE_KEYS.mainMenu);
     });
+  }
+
+  private releaseRuntimeAssetResidency(): void {
+    const residency = this.registry.get(RUNTIME_ASSET_RESIDENCY_REGISTRY_KEY) as RuntimeAssetResidency | undefined;
+    if (residency === undefined) return;
+    releaseRuntimeAssetResidency(residency, {
+      getAnimationKeysForTexture: (textureKey) => this.textures.exists(textureKey)
+        ? this.anims.getAnimsFromTexture(textureKey)
+        : [],
+      removeAnimation: (animationKey) => {
+        if (this.anims.exists(animationKey)) this.anims.remove(animationKey);
+      },
+      removeTexture: (textureKey) => {
+        if (this.textures.exists(textureKey)) this.textures.remove(textureKey);
+      },
+      removeRegistry: (registryKey) => this.registry.remove(registryKey),
+      removeBinaryCache: (cacheKey) => this.cache.binary.remove(cacheKey),
+      removeTextCache: (cacheKey) => this.cache.text.remove(cacheKey),
+    });
+    this.registry.remove(RUNTIME_ASSET_RESIDENCY_REGISTRY_KEY);
   }
 
   private playMonitorEntry(onComplete: () => void): void {

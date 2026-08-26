@@ -1,86 +1,43 @@
 import { describe, expect, it } from 'vitest';
+import visualProductionSource from './VisualProductionPackage.ts?raw';
 import {
   CHARACTER_ANIMATION_DIRECTIONS,
   CHARACTER_ANIMATION_STATES,
   REQUIRED_FACILITY_VISUAL_KEYS,
   REQUIRED_PLACEABLE_VISUAL_KEYS,
   REQUIRED_SERVER_VISUAL_KEYS,
-  VISUAL_PRODUCTION_MANIFEST_SHA256,
-  assertVisualProductionTextureDimensions,
-  createVisualProductionPreloadPlan,
+  createVisualProductionPackageFromItemAtlas,
   parseVisualProductionPackage,
   resolvePlaceableProjection,
   resolvePlaceableRackForegroundProjection,
+  resolveServerAssetProjection,
   resolveServerRackFaceplateProjection,
   type CharacterAnimationManifestEntry,
   type VisualProductionRepresentation,
   type VisualProductionManifest,
 } from './VisualProductionPackage';
-import { assertTextSha256 } from './RuntimeAssetIntegrity';
-import productionManifestRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.manifest.json?raw';
-import productionValidationRaw from '../../../public/assets/runtime/visual-production/r01/visual-production-r01.technical-validation.json?raw';
+import itemManifestRaw from '../../../public/assets/runtime/item-atlas/r01/runtime-item-atlas-r01.manifest.json?raw';
+import { parseRuntimeItemAtlasPackage } from './RuntimeItemAtlasPackage';
 
 const AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 
 describe('visual production package', () => {
-  it('parses the generated runtime manifest and pins its deployed bytes', async () => {
-    await expect(assertTextSha256(
-      productionManifestRaw,
-      VISUAL_PRODUCTION_MANIFEST_SHA256,
-      'visual-production-r01 manifest',
-    )).resolves.toBeUndefined();
-    const parsed = parseVisualProductionPackage(JSON.parse(productionManifestRaw) as unknown);
-    expect(createVisualProductionPreloadPlan(parsed, '1x').images).toHaveLength(79);
-    expect(createVisualProductionPreloadPlan(parsed, '2x').spriteSheets[0]?.endFrame).toBe(95);
-  });
-
-  it('pins the generated camera-space rack-front readability gate', () => {
-    const validation = JSON.parse(productionValidationRaw) as {
-      checks: { rackFrontFacesUnobstructed?: boolean };
-      rackFrontReadability?: Record<string, Record<'o000' | 'o090', {
-          projectionMethod: string;
-          frontFaceCount: number;
-          auxiliaryCount: number;
-          blockingAuxiliaryNames: string[];
-          frontFacesUnobstructed: boolean;
-        }>>;
-    };
-
-    expect(validation.checks.rackFrontFacesUnobstructed).toBe(true);
-    expect(Object.keys(validation.rackFrontReadability ?? {})).toEqual([
-      'expansion-rack',
-      'high-density-rack',
-    ]);
-    for (const byOrientation of Object.values(validation.rackFrontReadability ?? {})) {
-      expect(Object.keys(byOrientation)).toEqual(['o000', 'o090']);
-      for (const record of Object.values(byOrientation)) {
-        expect(record.projectionMethod).toBe('evaluated-world-bounds-through-common-camera');
-        expect(record.frontFaceCount).toBeGreaterThan(0);
-        expect(record.auxiliaryCount).toBeGreaterThan(0);
-        expect(record.blockingAuxiliaryNames).toEqual([]);
-        expect(record.frontFacesUnobstructed).toBe(true);
-      }
-    }
-  });
-
-  it('pins deterministic assembly for the generated shared character mesh', () => {
-    const validation = JSON.parse(productionValidationRaw) as {
-      character?: { assemblyMethod?: string };
-    };
-
-    expect(validation.character?.assemblyMethod).toBe(
-      'deterministic-quantized-topology-concatenation-v2',
+  it('parses the self-contained item-atlas semantic authority without legacy images', () => {
+    const parsed = createVisualProductionPackageFromItemAtlas(
+      parseRuntimeItemAtlasPackage(JSON.parse(itemManifestRaw) as unknown),
     );
-  });
-
-  it('pins staged PNG writes for repeatable Windows regeneration', () => {
-    const validation = JSON.parse(productionValidationRaw) as {
-      source?: { pngWriteMethod?: string };
-    };
-
-    expect(validation.source?.pngWriteMethod).toBe(
-      'temporary-render-and-staged-replace-v1',
-    );
+    expect(parsed.facilityShellsByVisualKey).toEqual({});
+    expect(parsed.character.animations).toEqual([]);
+    expect(Object.values(parsed.placeablesByVisualKey).flatMap(({ orientations }) => (
+      orientations.flatMap(({ representations, foregroundRepresentations }) => [
+        ...representations,
+        ...(foregroundRepresentations ?? []),
+      ])
+    ))).toHaveLength(24);
+    expect(Object.values(parsed.serverAssetsByVisualKey).flatMap((asset) => [
+      ...asset.representations,
+      ...asset.rackFaceplateProfiles.flatMap((profile) => profile.representations),
+    ])).toHaveLength(134);
   });
 
   it('strictly accepts the complete first-pass facility, placeable, server, and animated-character contract', () => {
@@ -123,32 +80,42 @@ describe('visual production package', () => {
     expect(resolvePlaceableProjection(parsed, 'personal-pc-station', 'o090', '1x').orientation.orientation).toBe('o000');
   });
 
-  it('creates one collision-free representation per asset for the selected 1x or 2x tier', () => {
-    const parsed = parseVisualProductionPackage(makeManifest());
-    const oneX = createVisualProductionPreloadPlan(parsed, '1x');
-    const twoX = createVisualProductionPreloadPlan(parsed, '2x');
+  it('projects every selected visual through item-atlas frames without a direct-preload model', () => {
+    const itemAtlas = parseRuntimeItemAtlasPackage(JSON.parse(itemManifestRaw) as unknown);
+    const parsed = createVisualProductionPackageFromItemAtlas(itemAtlas);
+    const projections = [
+      ...Object.values(parsed.placeablesByVisualKey).flatMap((placeable) => (
+        placeable.orientations.flatMap((orientation) => [
+          resolvePlaceableProjection(parsed, placeable.visualKey, orientation.orientation, '1x', itemAtlas),
+          resolvePlaceableRackForegroundProjection(parsed, placeable.visualKey, orientation.orientation, '1x', itemAtlas),
+        ])
+      )),
+      ...Object.values(parsed.serverAssetsByVisualKey).flatMap((server) => [
+        resolveServerAssetProjection(parsed, server.visualKey, '1x', itemAtlas),
+        ...server.rackFaceplateProfiles
+          .filter((profile) => profile.representations.some(({ resolution }) => resolution === '1x'))
+          .map((profile) => resolveServerRackFaceplateProjection(parsed, {
+            serverVisualKey: server.visualKey,
+            rackVisualKey: profile.rackVisualKey,
+            orientation: profile.orientation,
+            requiredU: profile.authoredRequiredU,
+            installationBayCapacityU: profile.referenceBayCapacityU,
+            resolution: '1x',
+          }, itemAtlas)),
+      ]),
+    ];
 
-    expect(oneX.images).toHaveLength(79);
-    expect(oneX.spriteSheets).toHaveLength(1);
-    expect(twoX.images).toHaveLength(79);
-    expect(twoX.spriteSheets).toHaveLength(1);
-    expect(oneX.images.every((asset) => asset.displayScale === 1)).toBe(true);
-    expect(twoX.images.every((asset) => asset.displayScale === 0.5)).toBe(true);
-    expect(twoX.spriteSheets[0]).toMatchObject({ frameWidth: 256, frameHeight: 256, endFrame: 95, displayScale: 0.5 });
-    expect(new Set([...oneX.images, ...oneX.spriteSheets].map((asset) => asset.key)).size).toBe(80);
-    expect(oneX.images.every((asset) => !asset.key.includes('/facility/') && !asset.key.includes('-shell'))).toBe(true);
-    expect(oneX.images.some((asset) => asset.key.includes('/personal-pc-station::'))).toBe(false);
-    expect([...oneX.images, ...oneX.spriteSheets].some((asset) => asset.url.includes('master'))).toBe(false);
-  });
-
-  it('fails closed when a loaded runtime texture is missing or has different dimensions', () => {
-    const plan = createVisualProductionPreloadPlan(parseVisualProductionPackage(makeManifest()), '1x');
-    const dimensions = new Map([...plan.images, ...plan.spriteSheets].map((asset) => [asset.key, asset.dimensions]));
-
-    expect(() => assertVisualProductionTextureDimensions(plan, (key) => dimensions.get(key))).not.toThrow();
-    const first = plan.images[0]!;
-    expect(() => assertVisualProductionTextureDimensions(plan, (key) => key === first.key ? undefined : dimensions.get(key))).toThrow(/missing.*texture/i);
-    expect(() => assertVisualProductionTextureDimensions(plan, (key) => key === first.key ? [1, 1] : dimensions.get(key))).toThrow(/dimensions/i);
+    expect(projections).toHaveLength(79);
+    expect(projections.every((projection) => (
+      projection.runtimeFrame !== undefined
+      && projection.runtimeFrame.textureKey.startsWith('llm.runtime::item-atlas::')
+      && !('url' in projection)
+      && !('binaryKey' in projection)
+    ))).toBe(true);
+    expect(visualProductionSource).not.toContain('createVisualProductionPreloadPlan');
+    expect(visualProductionSource).not.toContain('assertVisualProductionTextureDimensions');
+    expect(visualProductionSource).not.toContain('VisualProductionPreloadPlan');
+    expect(visualProductionSource).not.toContain('source-authority:');
   });
 
   it('rejects incomplete catalogs, duplicate runtime identities, and unknown schema fields', () => {

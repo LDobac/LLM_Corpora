@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import manifestRaw from '../../public/assets/runtime/character/appearance-pool/r01/character-thumbnails-r01.manifest.json?raw';
+import manifestRaw from '../../public/assets/runtime/character/appearance-pool/r03/character-thumbnails-r02.manifest.json?raw';
 import {
   parseCharacterThumbnailPackage,
   resolveCharacterThumbnail,
@@ -142,7 +142,7 @@ describe('customer social feed presentation', () => {
       },
     ]);
     history.forEach((post) => {
-      expect(resolveCharacterThumbnail(thumbnails, post.appearanceProfileId).textureKey)
+      expect(resolveCharacterThumbnail(thumbnails, post.appearanceProfileId).frameName)
         .toContain(post.appearanceProfileId);
     });
   });

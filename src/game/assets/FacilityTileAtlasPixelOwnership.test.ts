@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import r02ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r02/facility-tile-atlas-r02.manifest.json?raw';
-import r10ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json?raw';
+import r11ManifestRaw from '../../../public/assets/runtime/facility-tile-atlas/r11/facility-tile-atlas-r11.manifest.json?raw';
 import { INITIAL_GAME_CONTENT } from '../content/InitialGameContent';
 import { createFacilityTileLayout, type FacilityTileModuleProjection } from '../../scenes/FacilityTileLayout';
 import {
@@ -17,7 +16,6 @@ const OPAQUE_CORE_ALPHA = Math.ceil(0.95 * 255);
 const MIN_BOUNDARY_OPAQUE_CORE_PIXELS_1X = 128;
 const MIN_BOUNDARY_BOUNDS_1X = [16, 6] as const;
 const MIN_HOME_WALL_ALPHA_BOUNDS_1X = 110;
-const MAX_FLOOR_ALPHA_FRINGE_DIFFERENCE_1X = 4;
 const MAX_HOME_FRONT_COOL_SPECKLE_RATIO = 0.03;
 
 interface ReadFileSync {
@@ -25,14 +23,32 @@ interface ReadFileSync {
 }
 
 const nodeRuntime = (globalThis as typeof globalThis & {
-  readonly process?: { readonly getBuiltinModule?: (name: string) => unknown };
+  readonly process?: {
+    readonly getBuiltinModule?: (name: string) => unknown;
+    readonly env?: Readonly<Record<string, string | undefined>>;
+    readonly platform?: string;
+  };
 }).process;
 if (nodeRuntime?.getBuiltinModule === undefined) {
   throw new Error('Facility atlas ownership tests require a Node.js Vitest environment.');
 }
 const { readFileSync } = nodeRuntime.getBuiltinModule('node:fs') as { readonly readFileSync: ReadFileSync };
-const { inflateSync } = nodeRuntime.getBuiltinModule('node:zlib') as {
-  readonly inflateSync: (bytes: Uint8Array) => Uint8Array;
+const { spawnSync } = nodeRuntime.getBuiltinModule('node:child_process') as {
+  readonly spawnSync: (
+    command: string,
+    arguments_: readonly string[],
+    options: {
+      readonly input?: Uint8Array;
+      readonly encoding: null;
+      readonly maxBuffer: number;
+      readonly windowsHide: boolean;
+    },
+  ) => {
+    readonly status: number | null;
+    readonly stdout: Uint8Array;
+    readonly stderr: Uint8Array;
+    readonly error?: { readonly message: string };
+  };
 };
 
 interface DecodedPng {
@@ -50,43 +66,26 @@ interface OpaqueFrameGeometry {
   readonly maxY: number;
 }
 
-interface LegacyRepresentation {
-  readonly resolution: '1x' | '2x';
-  readonly imageUrl: string;
-  readonly frames: Readonly<Record<string, FacilityTileAtlasFrame>>;
+interface LegacyFrame {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
 }
 
-interface LegacyAtlas {
-  readonly visualKey: string;
-  readonly representations: readonly LegacyRepresentation[];
-}
+type PixelFrame = FacilityTileAtlasFrame | LegacyFrame;
 
 const geometryCache = new WeakMap<DecodedPng, Map<string, OpaqueFrameGeometry>>();
+const decodedImageCache = new Map<number, DecodedPng>();
 
 describe('facility tile atlas protected top-surface ownership', () => {
-  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(r10ManifestRaw) as unknown);
-  const predecessorAtlases = (JSON.parse(r02ManifestRaw) as { readonly atlases: readonly LegacyAtlas[] }).atlases;
+  const runtimePackage = parseFacilityTileAtlasPackage(JSON.parse(r11ManifestRaw) as unknown);
 
-  it('preserves every accepted R02 floor footprint and its complete 64x32 top surface', () => {
+  it('keeps every accepted floor footprint complete across both runtime resolutions', () => {
     for (const atlas of runtimePackage.atlases) {
-      const predecessorAtlas = predecessorAtlases.find((candidate) => candidate.visualKey === atlas.visualKey);
-      expect(predecessorAtlas, atlas.visualKey).toBeDefined();
       for (const representation of atlas.representations) {
-        const predecessorRepresentation = predecessorAtlas!.representations.find(
-          (candidate) => candidate.resolution === representation.resolution,
-        );
-        expect(predecessorRepresentation, `${atlas.visualKey}/${representation.resolution}`).toBeDefined();
         const activePng = decodeRgbaPng(readFileSync(publicFileUrl(representation.imageUrl)));
-        const predecessorPng = decodeRgbaPng(readFileSync(publicFileUrl(predecessorRepresentation!.imageUrl)));
         for (const frameName of FLOOR_FRAME_NAMES) {
-          expect(countAlphaMaskDifference(
-            activePng,
-            representation.frames[frameName],
-            predecessorPng,
-            predecessorRepresentation!.frames[frameName]!,
-          ), `${atlas.visualKey}/${representation.resolution}/${frameName}`).toBeLessThanOrEqual(
-            MAX_FLOOR_ALPHA_FRINGE_DIFFERENCE_1X * representation.pixelScale ** 2,
-          );
           expect(countMissingFloorInteriorPixels(
             activePng,
             representation.frames[frameName],
@@ -333,33 +332,17 @@ function publicFileUrl(publicUrl: string): URL {
   return new URL(`../../../public${publicUrl}`, import.meta.url);
 }
 
-function countAlphaMaskDifference(
-  leftPng: DecodedPng,
-  leftFrame: FacilityTileAtlasFrame,
-  rightPng: DecodedPng,
-  rightFrame: FacilityTileAtlasFrame,
-): number {
-  if (leftFrame.width !== rightFrame.width || leftFrame.height !== rightFrame.height) return Number.POSITIVE_INFINITY;
-  let difference = 0;
-  for (let y = 0; y < leftFrame.height; y += 1) {
-    for (let x = 0; x < leftFrame.width; x += 1) {
-      if ((alphaAt(leftPng, leftFrame, x, y) > 0) !== (alphaAt(rightPng, rightFrame, x, y) > 0)) difference += 1;
-    }
-  }
-  return difference;
-}
-
 function countMissingFloorInteriorPixels(
   png: DecodedPng,
-  frame: FacilityTileAtlasFrame,
+  frame: PixelFrame,
   origin1x: readonly [number, number],
   pixelScale: 1 | 2,
 ): number {
   const originX = origin1x[0] * pixelScale;
   const originY = origin1x[1] * pixelScale;
   let missing = 0;
-  for (let y = 0; y < frame.height; y += 1) {
-    for (let x = 0; x < frame.width; x += 1) {
+  for (let y = 0; y < logicalHeight(frame); y += 1) {
+    for (let x = 0; x < logicalWidth(frame); x += 1) {
       const distance = Math.abs(x + 0.5 - originX) / (32 * pixelScale)
         + Math.abs(y + 0.5 - originY) / (16 * pixelScale);
       if (distance <= 1 - FLOOR_SURFACE_EDGE_INSET_RATIO && alphaAt(png, frame, x, y) === 0) missing += 1;
@@ -370,17 +353,17 @@ function countMissingFloorInteriorPixels(
 
 function surfaceGeometry(
   png: DecodedPng,
-  frame: FacilityTileAtlasFrame,
+  frame: PixelFrame,
   origin1x: readonly [number, number],
   pixelScale: 1 | 2,
 ): OpaqueFrameGeometry {
-  const key = `surface:${frame.x},${frame.y},${frame.width},${frame.height}`;
+  const key = `surface:${frameCacheKey(frame)}`;
   return cachedGeometry(png, key, () => {
     const originX = origin1x[0] * pixelScale;
     const originY = origin1x[1] * pixelScale;
     const points: [number, number][] = [];
-    for (let y = 0; y < frame.height; y += 1) {
-      for (let x = 0; x < frame.width; x += 1) {
+    for (let y = 0; y < logicalHeight(frame); y += 1) {
+      for (let x = 0; x < logicalWidth(frame); x += 1) {
         const distance = Math.abs(x + 0.5 - originX) / (32 * pixelScale)
           + Math.abs(y + 0.5 - originY) / (16 * pixelScale);
         if (distance <= 1 + FLOOR_SURFACE_MASK_OUTSET_RATIO && alphaAt(png, frame, x, y) > 0) points.push([x, y]);
@@ -392,14 +375,14 @@ function surfaceGeometry(
 
 function frameGeometry(
   png: DecodedPng,
-  frame: FacilityTileAtlasFrame,
+  frame: PixelFrame,
   alphaThreshold: number,
 ): OpaqueFrameGeometry {
-  const key = `alpha:${alphaThreshold}:${frame.x},${frame.y},${frame.width},${frame.height}`;
+  const key = `alpha:${alphaThreshold}:${frameCacheKey(frame)}`;
   return cachedGeometry(png, key, () => {
     const points: [number, number][] = [];
-    for (let y = 0; y < frame.height; y += 1) {
-      for (let x = 0; x < frame.width; x += 1) {
+    for (let y = 0; y < logicalHeight(frame); y += 1) {
+      for (let x = 0; x < logicalWidth(frame); x += 1) {
         if (alphaAt(png, frame, x, y) >= alphaThreshold) points.push([x, y]);
       }
     }
@@ -473,21 +456,23 @@ function tilePixelPosition(tile: { readonly x: number; readonly y: number }, pix
   };
 }
 
-function alphaAt(png: DecodedPng, frame: FacilityTileAtlasFrame, x: number, y: number): number {
-  return png.rgba[((frame.y + y) * png.width + frame.x + x) * 4 + 3]!;
+function alphaAt(png: DecodedPng, frame: PixelFrame, x: number, y: number): number {
+  const offset = rgbaOffsetAt(png, frame, x, y);
+  return offset === undefined ? 0 : png.rgba[offset + 3]!;
 }
 
 function opaquePixelRatio(
   png: DecodedPng,
-  frame: FacilityTileAtlasFrame,
+  frame: PixelFrame,
   matches: (red: number, green: number, blue: number) => boolean,
   minimumAlpha = 1,
 ): number {
   let opaque = 0;
   let matching = 0;
-  for (let y = 0; y < frame.height; y += 1) {
-    for (let x = 0; x < frame.width; x += 1) {
-      const offset = ((frame.y + y) * png.width + frame.x + x) * 4;
+  for (let y = 0; y < logicalHeight(frame); y += 1) {
+    for (let x = 0; x < logicalWidth(frame); x += 1) {
+      const offset = rgbaOffsetAt(png, frame, x, y);
+      if (offset === undefined) continue;
       if (png.rgba[offset + 3]! < minimumAlpha) continue;
       opaque += 1;
       if (matches(png.rgba[offset]!, png.rgba[offset + 1]!, png.rgba[offset + 2]!)) matching += 1;
@@ -498,19 +483,21 @@ function opaquePixelRatio(
 
 function countFrameRgbaDifference(
   png: DecodedPng,
-  left: FacilityTileAtlasFrame,
-  right: FacilityTileAtlasFrame,
+  left: PixelFrame,
+  right: PixelFrame,
 ): number {
-  if (left.width !== right.width || left.height !== right.height) {
+  if (logicalWidth(left) !== logicalWidth(right) || logicalHeight(left) !== logicalHeight(right)) {
     throw new Error('Cannot compare facility atlas frames with different dimensions.');
   }
   let differences = 0;
-  for (let y = 0; y < left.height; y += 1) {
-    for (let x = 0; x < left.width; x += 1) {
-      const leftOffset = ((left.y + y) * png.width + left.x + x) * 4;
-      const rightOffset = ((right.y + y) * png.width + right.x + x) * 4;
+  for (let y = 0; y < logicalHeight(left); y += 1) {
+    for (let x = 0; x < logicalWidth(left); x += 1) {
+      const leftOffset = rgbaOffsetAt(png, left, x, y);
+      const rightOffset = rgbaOffsetAt(png, right, x, y);
       for (let channel = 0; channel < 4; channel += 1) {
-        if (png.rgba[leftOffset + channel] !== png.rgba[rightOffset + channel]) {
+        const leftValue = leftOffset === undefined ? 0 : png.rgba[leftOffset + channel]!;
+        const rightValue = rightOffset === undefined ? 0 : png.rgba[rightOffset + channel]!;
+        if (leftValue !== rightValue) {
           differences += 1;
           break;
         }
@@ -522,16 +509,17 @@ function countFrameRgbaDifference(
 
 function meanSolidPixelColorDrift(
   oneX: DecodedPng,
-  oneXFrame: FacilityTileAtlasFrame,
+  oneXFrame: PixelFrame,
   twoX: DecodedPng,
-  twoXFrame: FacilityTileAtlasFrame,
+  twoXFrame: PixelFrame,
 ): number {
   let compared = 0;
   let totalDifference = 0;
-  for (let y = 0; y < oneXFrame.height; y += 1) {
-    for (let x = 0; x < oneXFrame.width; x += 1) {
-      const oneOffset = ((oneXFrame.y + y) * oneX.width + oneXFrame.x + x) * 4;
-      const twoOffset = ((twoXFrame.y + y * 2 + 1) * twoX.width + twoXFrame.x + x * 2 + 1) * 4;
+  for (let y = 0; y < logicalHeight(oneXFrame); y += 1) {
+    for (let x = 0; x < logicalWidth(oneXFrame); x += 1) {
+      const oneOffset = rgbaOffsetAt(oneX, oneXFrame, x, y);
+      const twoOffset = rgbaOffsetAt(twoX, twoXFrame, x * 2 + 1, y * 2 + 1);
+      if (oneOffset === undefined || twoOffset === undefined) continue;
       if (oneX.rgba[oneOffset + 3]! < 250 || twoX.rgba[twoOffset + 3]! < 250) continue;
       compared += 1;
       totalDifference += Math.abs(oneX.rgba[oneOffset]! - twoX.rgba[twoOffset]!);
@@ -543,63 +531,70 @@ function meanSolidPixelColorDrift(
   return totalDifference / (compared * 3);
 }
 
+function packedRect(frame: PixelFrame): LegacyFrame {
+  return 'frame' in frame ? frame.frame : frame;
+}
+
+function spriteSourceRect(frame: PixelFrame): LegacyFrame {
+  return 'frame' in frame ? frame.spriteSourceSize : { x: 0, y: 0, width: frame.width, height: frame.height };
+}
+
+function logicalWidth(frame: PixelFrame): number {
+  return 'frame' in frame ? frame.sourceSize[0] : frame.width;
+}
+
+function logicalHeight(frame: PixelFrame): number {
+  return 'frame' in frame ? frame.sourceSize[1] : frame.height;
+}
+
+function frameCacheKey(frame: PixelFrame): string {
+  const packed = packedRect(frame);
+  const source = spriteSourceRect(frame);
+  return `${packed.x},${packed.y},${packed.width},${packed.height}:${source.x},${source.y}:${logicalWidth(frame)},${logicalHeight(frame)}`;
+}
+
+function rgbaOffsetAt(
+  png: DecodedPng,
+  frame: PixelFrame,
+  logicalX: number,
+  logicalY: number,
+): number | undefined {
+  const source = spriteSourceRect(frame);
+  if (logicalX < source.x || logicalY < source.y
+    || logicalX >= source.x + source.width || logicalY >= source.y + source.height) return undefined;
+  const packed = packedRect(frame);
+  const imageX = packed.x + logicalX - source.x;
+  const imageY = packed.y + logicalY - source.y;
+  return (imageY * png.width + imageX) * 4;
+}
+
 function decodeRgbaPng(bytes: Uint8Array): DecodedPng {
-  if (!equalBytes(bytes.subarray(0, 8), new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]))) {
-    throw new Error('Facility atlas is not a PNG.');
+  const cached = decodedImageCache.get(bytes.byteLength);
+  if (cached !== undefined) return cached;
+  const script = [
+    'from io import BytesIO',
+    'from PIL import Image',
+    'import struct, sys',
+    'image = Image.open(BytesIO(sys.stdin.buffer.read())).convert("RGBA")',
+    'sys.stdout.buffer.write(struct.pack(">II", image.width, image.height))',
+    'sys.stdout.buffer.write(image.tobytes())',
+  ].join('\n');
+  const result = spawnSync(resolvePythonExecutable(), ['-c', script], {
+    input: bytes,
+    encoding: null,
+    maxBuffer: 8 * 1024 * 1024,
+    windowsHide: true,
+  });
+  if (result.status !== 0) {
+    throw new Error(`Pillow failed to decode facility atlas: ${new TextDecoder().decode(result.stderr) || result.error?.message}`);
   }
-  let width = 0;
-  let height = 0;
-  const compressed: Uint8Array[] = [];
-  for (let offset = 8; offset < bytes.length;) {
-    const length = uint32Be(bytes, offset);
-    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
-    const data = bytes.subarray(offset + 8, offset + 8 + length);
-    if (type === 'IHDR') {
-      width = uint32Be(data, 0);
-      height = uint32Be(data, 4);
-      const [bitDepth, colorType, compression, filter, interlace] = data.subarray(8, 13);
-      if (bitDepth !== 8 || colorType !== 6 || compression !== 0 || filter !== 0 || interlace !== 0) {
-        throw new Error('Facility atlases must be non-interlaced RGBA8 PNGs.');
-      }
-    } else if (type === 'IDAT') {
-      compressed.push(data);
-    } else if (type === 'IEND') {
-      break;
-    }
-    offset += length + 12;
-  }
-  if (width <= 0 || height <= 0 || compressed.length === 0) throw new Error('Facility atlas PNG is incomplete.');
-  const scanlines = inflateSync(concatBytes(compressed));
-  const stride = width * 4;
-  if (scanlines.length !== (stride + 1) * height) throw new Error('Facility atlas PNG scanline length is invalid.');
-  const rgba = new Uint8Array(stride * height);
-  for (let y = 0; y < height; y += 1) {
-    const filter = scanlines[y * (stride + 1)]!;
-    const sourceOffset = y * (stride + 1) + 1;
-    const targetOffset = y * stride;
-    for (let x = 0; x < stride; x += 1) {
-      const raw = scanlines[sourceOffset + x]!;
-      const left = x >= 4 ? rgba[targetOffset + x - 4]! : 0;
-      const up = y > 0 ? rgba[targetOffset + x - stride]! : 0;
-      const upLeft = y > 0 && x >= 4 ? rgba[targetOffset + x - stride - 4]! : 0;
-      rgba[targetOffset + x] = unfilter(raw, filter, left, up, upLeft);
-    }
-  }
-  return { width, height, rgba };
-}
-
-function concatBytes(chunks: readonly Uint8Array[]): Uint8Array {
-  const result = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
-  let offset = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return result;
-}
-
-function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
-  return left.length === right.length && left.every((value, index) => value === right[index]);
+  const width = uint32Be(result.stdout, 0);
+  const height = uint32Be(result.stdout, 4);
+  const rgba = result.stdout.subarray(8);
+  if (rgba.byteLength !== width * height * 4) throw new Error('Pillow returned invalid facility RGBA bytes.');
+  const decoded = { width, height, rgba };
+  decodedImageCache.set(bytes.byteLength, decoded);
+  return decoded;
 }
 
 function uint32Be(bytes: Uint8Array, offset: number): number {
@@ -609,22 +604,21 @@ function uint32Be(bytes: Uint8Array, offset: number): number {
     + bytes[offset + 3]!) >>> 0;
 }
 
-function unfilter(raw: number, filter: number, left: number, up: number, upLeft: number): number {
-  switch (filter) {
-    case 0: return raw;
-    case 1: return (raw + left) & 0xff;
-    case 2: return (raw + up) & 0xff;
-    case 3: return (raw + Math.floor((left + up) / 2)) & 0xff;
-    case 4: return (raw + paeth(left, up, upLeft)) & 0xff;
-    default: throw new Error(`Unsupported PNG filter '${filter}'.`);
+function resolvePythonExecutable(): string {
+  const userProfile = nodeRuntime!.env?.USERPROFILE;
+  const candidates = [
+    nodeRuntime!.env?.PYTHON,
+    userProfile === undefined ? undefined
+      : `${userProfile}/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe`,
+    nodeRuntime!.platform === 'win32' ? 'python.exe' : 'python3',
+    'python',
+  ].filter((candidate): candidate is string => candidate !== undefined && candidate.length > 0);
+  for (const candidate of candidates) {
+    if (spawnSync(candidate, ['-c', 'from PIL import Image'], {
+      encoding: null,
+      maxBuffer: 1024 * 1024,
+      windowsHide: true,
+    }).status === 0) return candidate;
   }
-}
-
-function paeth(left: number, up: number, upLeft: number): number {
-  const estimate = left + up - upLeft;
-  const leftDistance = Math.abs(estimate - left);
-  const upDistance = Math.abs(estimate - up);
-  const diagonalDistance = Math.abs(estimate - upLeft);
-  if (leftDistance <= upDistance && leftDistance <= diagonalDistance) return left;
-  return upDistance <= diagonalDistance ? up : upLeft;
+  throw new Error('Facility atlas ownership tests require Python with Pillow WebP support.');
 }

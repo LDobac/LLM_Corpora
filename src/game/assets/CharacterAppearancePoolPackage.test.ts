@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import candidateManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r01/character-appearance-pool-r01.manifest.json?raw';
-import manifestRaw from '../../../public/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.manifest.json?raw';
+import manifestRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-appearance-pool-r03.manifest.json?raw';
+import researchManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-appearance-pool-r03.research-seat-clips.json?raw';
+import oneXAtlasRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-runtime-atlas-r03_1x.atlas.json?raw';
+import twoXAtlasRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-runtime-atlas-r03_2x.atlas.json?raw';
+import thumbnailManifestRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-thumbnails-r02.manifest.json?raw';
+import thumbnailAtlasRaw from '../../../public/assets/runtime/character/appearance-pool/r03/character-thumbnail-atlas-r02.atlas.json?raw';
 import {
   CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256,
   CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY,
@@ -17,14 +21,36 @@ import { assertTextSha256 } from './RuntimeAssetIntegrity';
 const manifest = JSON.parse(manifestRaw) as unknown;
 
 describe('CharacterAppearancePoolPackage', () => {
-  it('hash-locks the exact accepted r02 manifest bytes', async () => {
-    expect(CHARACTER_APPEARANCE_POOL_MANIFEST_URL).toBe('/assets/runtime/character/appearance-pool/r02/character-appearance-pool-r02.manifest.json');
-    expect(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY).toBe('llm.character-appearance-pool::manifest::r02');
-    expect(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY).toBe('llm.character-appearance-pool::runtime::r02');
+  it('ships its manifest as deterministic compact JSON with one trailing newline', () => {
+    expect(manifestRaw.endsWith('\n')).toBe(true);
+    expect(manifestRaw.slice(0, -1)).not.toContain('\n');
+  });
+
+  it('keeps every shipping r03 JSON free of review-only and machine-local paths', () => {
+    const shippingJsonTexts = [
+      manifestRaw,
+      researchManifestRaw,
+      oneXAtlasRaw,
+      twoXAtlasRaw,
+      thumbnailManifestRaw,
+      thumbnailAtlasRaw,
+    ];
+
+    expect(manifestRaw).not.toContain('identityReviewRender');
+    for (const jsonText of shippingJsonTexts) {
+      expect(jsonText).not.toMatch(/[A-Za-z]:[\\/]/);
+      expect(jsonText).not.toContain('../LLM_Corpora_Docs');
+    }
+  });
+
+  it('selects the immutable r03 atlas package', async () => {
+    expect(CHARACTER_APPEARANCE_POOL_MANIFEST_URL).toBe('/assets/runtime/character/appearance-pool/r03/character-appearance-pool-r03.manifest.json');
+    expect(CHARACTER_APPEARANCE_POOL_MANIFEST_CACHE_KEY).toBe('llm.character-appearance-pool::manifest::r03');
+    expect(CHARACTER_APPEARANCE_POOL_REGISTRY_KEY).toBe('llm.character-appearance-pool::runtime::r03');
     await expect(assertTextSha256(
       manifestRaw,
       CHARACTER_APPEARANCE_POOL_MANIFEST_SHA256,
-      'character appearance pool r02 manifest',
+      'character appearance pool r03 manifest',
     )).resolves.toBeUndefined();
   });
 
@@ -32,10 +58,10 @@ describe('CharacterAppearancePoolPackage', () => {
     const parsed = parseCharacterAppearancePoolPackage(manifest);
 
     expect(parsed).toMatchObject({
-      packageRevision: 'character-appearance-pool-r02',
+      packageRevision: 'character-appearance-pool-r03',
       identityAuthority: {
         stableAssetId: 'character/appearance-thumbnails',
-        packageRevision: 'character-thumbnails-r01',
+        packageRevision: 'character-thumbnails-r02',
       },
       workstationAuthority: {
         stableAssetId: 'furniture/research-seat',
@@ -46,7 +72,10 @@ describe('CharacterAppearancePoolPackage', () => {
         packageRevision: 'personal-pc-desk-r03',
       },
     });
-    expect(() => parseCharacterAppearancePoolPackage(JSON.parse(candidateManifestRaw) as unknown)).toThrow(/runtime-accepted/);
+    const candidate = JSON.parse(manifestRaw) as Record<string, unknown>;
+    candidate.status = 'candidate';
+    candidate.runtimeAccepted = false;
+    expect(() => parseCharacterAppearancePoolPackage(candidate)).toThrow(/runtime-accepted/);
   });
 
   it('fails closed when the accepted clip omits a semantic body socket', () => {
@@ -67,8 +96,8 @@ describe('CharacterAppearancePoolPackage', () => {
     expect(() => parseCharacterAppearancePoolPackage(duplicatedResolution)).toThrow(/exactly one 1x and one 2x/);
 
     const wrongIdentity = JSON.parse(manifestRaw) as typeof duplicatedResolution;
-    wrongIdentity.profiles[0]!.frames[0]!.representations[0]!.textureKey = 'llm.visual::character/appearance-pool::character-appearance-pool-r02::wrong-profile::sit-work::back::00::1x';
-    expect(() => parseCharacterAppearancePoolPackage(wrongIdentity)).toThrow(/Invalid r02 appearance representation/);
+    wrongIdentity.profiles[0]!.frames[0]!.representations[0]!.frameName = 'wrong-profile/sit-work/back/00';
+    expect(() => parseCharacterAppearancePoolPackage(wrongIdentity)).toThrow(/Invalid r03 appearance atlas representation/);
   });
 
   it('parses one founder and ten researcher appearances with the requested gender count', () => {
@@ -79,12 +108,20 @@ describe('CharacterAppearancePoolPackage', () => {
     expect(parsed.profiles.filter((profile) => profile.role === 'researcher-appearance' && profile.gender === 'male')).toHaveLength(7);
   });
 
-  it('resolves the founder back sit-work clip and preloads every profile frame for one resolution', () => {
+  it('resolves semantic frames while issuing one shared atlas request per resolution', () => {
     const parsed = parseCharacterAppearancePoolPackage(manifest);
     const clip = resolveCharacterAppearanceSitWorkClip(parsed, 'founder-kang-dohyeon', 'back', '1x');
+    const plan = createCharacterAppearancePoolPreloadPlan(parsed, '2x');
     expect(clip.frames).toHaveLength(8);
-    expect(clip.frames.every((frame) => frame.url.includes('founder-kang-dohyeon'))).toBe(true);
-    expect(createCharacterAppearancePoolPreloadPlan(parsed, '2x').images).toHaveLength(88);
+    expect(clip.frames.every((frame) => frame.key === parsed.atlases[0]!.textureKey)).toBe(true);
+    expect(clip.frames.map((frame) => frame.frame)).toEqual(Array.from(
+      { length: 8 },
+      (_, index) => `founder-kang-dohyeon/sit-work/back/${String(index).padStart(2, '0')}`,
+    ));
+    expect(plan.atlases).toHaveLength(1);
+    expect(plan.atlases[0]!.imageUrl).toMatch(/\.webp$/);
+    expect(plan.frames).toHaveLength(88);
+    expect(new Set(plan.frames.map((frame) => frame.key))).toEqual(new Set([plan.atlases[0]!.key]));
   });
 
   it('binds the founder pelvis to the personal-PC seat without a screen offset at either resolution', () => {
@@ -118,8 +155,9 @@ describe('CharacterAppearancePoolPackage', () => {
 
     const plan = createCharacterAppearanceRolePreloadPlan(parsed, 'founder', '1x');
 
-    expect(plan.images).toHaveLength(8);
-    expect(new Set(plan.images.map((image) => image.profileId))).toEqual(
+    expect(plan.atlases).toHaveLength(1);
+    expect(plan.frames).toHaveLength(8);
+    expect(new Set(plan.frames.map((frame) => frame.profileId))).toEqual(
       new Set(parsed.profiles.filter((profile) => profile.role === 'founder').map((profile) => profile.id)),
     );
   });

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import officeSceneSource from './OfficeScene.ts?raw';
 
 describe('office furniture selection hit areas', () => {
-  it('uses visible texture alpha for legacy placeables whose manifest hit polygon is only the floor footprint', () => {
+  it('uses visible item-atlas texture alpha for placeables whose semantic hit polygon is only the floor footprint', () => {
     const branchStart = officeSceneSource.indexOf(
-      "if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined)",
+      "if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined && runtimeItemAtlas !== undefined)",
     );
     const branchEnd = officeSceneSource.indexOf('\n      const itemContainer = this.add.container(0, 0);', branchStart);
     const branch = officeSceneSource.slice(branchStart, branchEnd);
@@ -21,15 +21,15 @@ describe('office furniture selection hit areas', () => {
     )).toHaveLength(2);
   });
 
-  it('limits per-pixel sampling to legacy texture packages and keeps accepted alpha hulls as polygons', () => {
+  it('limits per-pixel sampling to production item-atlas frames and keeps accepted alpha hulls as polygons', () => {
     const helperStart = officeSceneSource.indexOf('private bindTextureAlphaOfficeObjectSelection(');
     const helperEnd = officeSceneSource.indexOf('\n  private ', helperStart + 1);
     const helper = officeSceneSource.slice(helperStart, helperEnd);
     const standaloneStart = officeSceneSource.indexOf(
-      'if (standaloneRuntimePackages?.byVisualKey[item.visualKey] !== undefined)',
+      'if (standaloneRuntimePackages?.byVisualKey[item.visualKey] !== undefined && runtimeItemAtlas !== undefined)',
     );
     const standaloneEnd = officeSceneSource.indexOf(
-      "if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined)",
+      "if (visualProductionPackage?.placeablesByVisualKey[item.visualKey] !== undefined && runtimeItemAtlas !== undefined)",
       standaloneStart,
     );
     const standaloneBranch = officeSceneSource.slice(standaloneStart, standaloneEnd);

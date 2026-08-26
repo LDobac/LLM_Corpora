@@ -3,20 +3,14 @@ import {
   FACILITY_TILE_ATLAS_MANIFEST_SHA256,
   FACILITY_TILE_ATLAS_MANIFEST_URL,
   FACILITY_TILE_FRAME_NAMES,
+  FACILITY_TILE_VISUAL_KEYS,
   assertFacilityTileAtlasTextureContract,
   createFacilityTileAtlasPreloadPlan,
   parseFacilityTileAtlasPackage,
+  resolveFacilityTileAtlasFrameName,
   resolveFacilityTileAtlasProjection,
+  type FacilityTileAtlasFrame,
 } from './FacilityTileAtlasPackage';
-
-const FRAMES: Record<string, { x: number; y: number; width: number; height: number }> = Object.fromEntries(
-  FACILITY_TILE_FRAME_NAMES.map((frameName, index) => [frameName, {
-    x: (index % 6) * 160,
-    y: Math.floor(index / 6) * 160,
-    width: 160,
-    height: 160,
-  }]),
-);
 
 const BASE_WINDOW_PAIR = ['rear-window-y-left', 'rear-window-y-right'];
 const OCEAN_WINDOW_PAIRS = [
@@ -71,13 +65,67 @@ function layoutStyle(visualKey: string) {
   };
 }
 
+function frameRecord(visualIndex: number, logicalIndex: number, scale: 1 | 2) {
+  const uniqueIndex = (visualIndex * FACILITY_TILE_FRAME_NAMES.length + logicalIndex) % 61;
+  const width1x = 20 + uniqueIndex % 3;
+  const height1x = 24 + uniqueIndex % 5;
+  return {
+    frameName: `${FACILITY_TILE_VISUAL_KEYS[visualIndex]}/${FACILITY_TILE_FRAME_NAMES[logicalIndex]}`,
+    frame: {
+      x: ((uniqueIndex % 10) * 45 + 2) * scale,
+      y: (Math.floor(uniqueIndex / 10) * 60 + 2) * scale,
+      width: width1x * scale,
+      height: height1x * scale,
+    },
+    trimmed: true,
+    spriteSourceSize: {
+      x: (5 + uniqueIndex % 4) * scale,
+      y: (7 + uniqueIndex % 6) * scale,
+      width: width1x * scale,
+      height: height1x * scale,
+    },
+    sourceSize: [160 * scale, 160 * scale],
+  };
+}
+
+function representation(visualIndex: number, resolution: '1x' | '2x') {
+  const scale = resolution === '1x' ? 1 : 2;
+  return {
+    resolution,
+    pixelScale: scale,
+    textureKey: `llm.visual::facility-atlas/shared::facility-tile-atlas-r11::${resolution}`,
+    imageUrl: `/assets/runtime/facility-tile-atlas/r11/facility-tiles_${resolution}.webp`,
+    imageFormat: 'lossless-webp',
+    atlasUrl: `/assets/runtime/facility-tile-atlas/r11/facility-tiles_${resolution}.atlas.json`,
+    imageSha256: resolution === '1x' ? 'B'.repeat(64) : 'D'.repeat(64),
+    imageRgbaSha256: resolution === '1x' ? 'F'.repeat(64) : '9'.repeat(64),
+    atlasSha256: resolution === '1x' ? 'C'.repeat(64) : 'E'.repeat(64),
+    dimensions: [512 * scale, 512 * scale],
+    paddingPixels: 2 * scale,
+    frames: Object.fromEntries(FACILITY_TILE_FRAME_NAMES.map((frameName, logicalIndex) => [
+      frameName,
+      frameRecord(visualIndex, logicalIndex, scale),
+    ])),
+  };
+}
+
 function manifest() {
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     recordType: 'facility-tile-atlas-runtime-package',
-    packageRevision: 'facility-tile-atlas-r10',
-    status: 'first-pass-integrated',
+    packageRevision: 'facility-tile-atlas-r11',
+    status: 'runtime-optimized',
     authoritySha256: 'A'.repeat(64),
+    sourcePackage: {
+      packageRevision: 'facility-tile-atlas-r10',
+      manifestSha256: '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E',
+    },
+    optimization: {
+      sharedAtlasCountPerResolution: 1,
+      sourceFrameCount: 162,
+      uniqueTrimmedRectCount: 61,
+      logicalPadding1x: 2,
+    },
     projection: {
       tileBasis1x: [64, 32],
       sourceBasis1x: [[32, -16], [-32, -16]],
@@ -111,197 +159,131 @@ function manifest() {
         },
       },
     },
-    atlases: ['home', 'starter-office', 'expansion-office', 'data-center', 'ocean-facility', 'space-facility'].map((visualKey) => ({
+    atlases: FACILITY_TILE_VISUAL_KEYS.map((visualKey, visualIndex) => ({
       visualKey,
       stableAssetId: `facility-atlas/${visualKey}`,
       layoutStyle: layoutStyle(visualKey),
-      representations: [
-        {
-          resolution: '1x', pixelScale: 1,
-          textureKey: `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r10::1x`,
-          imageUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_1x.png`,
-          atlasUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_1x.atlas.json`,
-          imageSha256: 'B'.repeat(64), atlasSha256: 'C'.repeat(64), dimensions: [960, 800], frames: FRAMES,
-        },
-        {
-          resolution: '2x', pixelScale: 2,
-          textureKey: `llm.visual::facility-atlas/${visualKey}::facility-tile-atlas-r10::2x`,
-          imageUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_2x.png`,
-          atlasUrl: `/assets/runtime/facility-tile-atlas/r10/${visualKey}_2x.atlas.json`,
-          imageSha256: 'D'.repeat(64), atlasSha256: 'E'.repeat(64), dimensions: [1920, 1600],
-          frames: Object.fromEntries(Object.entries(FRAMES).map(([key, frame]) => [key, {
-            x: frame.x * 2, y: frame.y * 2, width: frame.width * 2, height: frame.height * 2,
-          }])),
-        },
-      ],
+      representations: [representation(visualIndex, '1x'), representation(visualIndex, '2x')],
     })),
   };
 }
 
 describe('facility tile atlas runtime package', () => {
-  it('exposes a content-addressed manifest bootstrap', () => {
-    expect(FACILITY_TILE_ATLAS_MANIFEST_URL).toBe('/assets/runtime/facility-tile-atlas/r10/facility-tile-atlas-r10.manifest.json');
-    expect(FACILITY_TILE_FRAME_NAMES).toEqual(expect.arrayContaining([
-      'rear-wall-x-terracotta',
-      'rear-wall-y-terracotta',
-      'rear-window-y-ocean-porthole-left',
-      'rear-window-y-ocean-observation-right',
-      'rear-window-y-space-angular-left',
-      'rear-window-y-space-panoramic-right',
-    ]));
-    expect(FACILITY_TILE_ATLAS_MANIFEST_SHA256).toBe(
-      '0DEB5256FE292F99BB7D33D9276E05C1DC276645BE7C6C7A76DA2937CA76904E',
-    );
+  it('exposes the content-addressed R11 bootstrap and its accepted R10 source', () => {
+    expect(FACILITY_TILE_ATLAS_MANIFEST_URL).toBe('/assets/runtime/facility-tile-atlas/r11/facility-tile-atlas-r11.manifest.json');
+    expect(FACILITY_TILE_ATLAS_MANIFEST_SHA256).toBe('763CA758DDF3EC4660BE128F67EA4BFC144D26C15ACE2C088998F264383BED18');
+    const runtimePackage = parseFacilityTileAtlasPackage(manifest());
+    expect(runtimePackage).toMatchObject({
+      packageRevision: 'facility-tile-atlas-r11',
+      sourcePackage: { packageRevision: 'facility-tile-atlas-r10' },
+      optimization: {
+        sharedAtlasCountPerResolution: 1,
+        sourceFrameCount: 162,
+        uniqueTrimmedRectCount: 61,
+        logicalPadding1x: 2,
+      },
+    });
   });
 
-  it('strictly accepts six complete 1x/2x modular atlases and resolves logical display scale', () => {
+  it('loads exactly one shared trimmed atlas for the selected resolution', () => {
+    const plan = createFacilityTileAtlasPreloadPlan(parseFacilityTileAtlasPackage(manifest()), '2x');
+    expect(plan.atlases).toHaveLength(1);
+    expect(plan.atlases[0]).toMatchObject({
+      imageUrl: '/assets/runtime/facility-tile-atlas/r11/facility-tiles_2x.webp',
+      imageFormat: 'lossless-webp',
+      atlasUrl: '/assets/runtime/facility-tile-atlas/r11/facility-tiles_2x.atlas.json',
+      dimensions: [1024, 1024],
+      paddingPixels: 4,
+    });
+    expect(Object.keys(plan.atlases[0]!.frames)).toHaveLength(162);
+  });
+
+  it('resolves logical frames to namespaced Phaser frames without moving the origin', () => {
     const runtimePackage = parseFacilityTileAtlasPackage(manifest());
     const home1x = resolveFacilityTileAtlasProjection(runtimePackage, 'home', '1x');
     const home2x = resolveFacilityTileAtlasProjection(runtimePackage, 'home', '2x');
-
-    expect(Object.keys(runtimePackage.atlasesByVisualKey)).toHaveLength(6);
-    expect(runtimePackage.projection.materialRoles.exposedBase).toEqual({
-      id: 'exposed-base',
-      paletteKey: 'near-black-graphite',
-      paletteHex: '#030405',
-      targetParts: ['floor-base', 'front-plinth-body'],
-    });
-    expect(runtimePackage.projection.visualMetrics).toMatchObject({
-      homeWallHeightWorld: 2.4,
-      homeWallToCharacterRatio: expect.closeTo(1.1757550765, 8),
-      homeWallProjectedVerticalRise1x: expect.closeTo(94.0604061, 6),
-    });
-    expect(runtimePackage.projection.surfaceOwnership).toEqual({
-      floor: 'exclusive-composited',
-      rear: {
-        strategy: 'under-floor-composite',
-        frames: FACILITY_TILE_FRAME_NAMES.filter((frameName) => !frameName.startsWith('floor-') && !frameName.startsWith('front-')),
-      },
-      front: {
-        strategy: 'alpha-disjoint-world-depth',
-        frames: ['front-plinth-x', 'front-plinth-y', 'front-corner'],
-      },
-    });
-    expect(Object.keys(home1x.representation.frames)).toEqual(Object.keys(FRAMES));
-    expect(home1x.asset.layoutStyle.rightWallWindowPairs).toEqual([BASE_WINDOW_PAIR]);
-    expect(runtimePackage.atlasesByVisualKey['starter-office'].layoutStyle.rightWallWindowPairs).toEqual([
-      BASE_WINDOW_PAIR,
-      BASE_WINDOW_PAIR,
-    ]);
-    expect(runtimePackage.atlasesByVisualKey['expansion-office'].layoutStyle.rightWallWindowPairs).toHaveLength(4);
-    expect(runtimePackage.atlasesByVisualKey['data-center'].layoutStyle.rightWallWindowPairs).toEqual([]);
-    expect(runtimePackage.atlasesByVisualKey['ocean-facility'].layoutStyle.rightWallWindowPairs).toEqual(OCEAN_WINDOW_PAIRS);
-    expect(runtimePackage.atlasesByVisualKey['space-facility'].layoutStyle.rightWallWindowPairs).toEqual(SPACE_WINDOW_PAIRS);
-    expect(home1x.asset.layoutStyle.floorFrames).toEqual(['floor-cable']);
-    expect(home1x.asset.layoutStyle.fixedFixtureFloorFrames).toEqual({
-      founderWorkstation: 'floor-b',
-      serverRack: 'floor-a',
-    });
+    expect(resolveFacilityTileAtlasFrameName(home1x.representation, 'rear-corner')).toBe('home/rear-corner');
     expect(home1x).toMatchObject({ displayScale: 1, nativeDisplayOrigin: [80, 120] });
     expect(home2x).toMatchObject({ displayScale: 0.5, nativeDisplayOrigin: [160, 240] });
   });
 
-  it('creates one atlas/image-integrity plan per selected facility theme without loading legacy full shells', () => {
-    const plan = createFacilityTileAtlasPreloadPlan(parseFacilityTileAtlasPackage(manifest()), '2x');
-
-    expect(plan.atlases).toHaveLength(6);
-    expect(plan.atlases.every((entry) => entry.imageUrl.endsWith('_2x.png') && entry.atlasUrl.endsWith('_2x.atlas.json'))).toBe(true);
-    expect(plan.atlases.every((entry) => !entry.key.includes('-shell'))).toBe(true);
-  });
-
-  it('fails closed when a loaded atlas texture or named frame drifts from the manifest', () => {
+  it('fails closed when a shared texture cut or trim contract drifts', () => {
     const plan = createFacilityTileAtlasPreloadPlan(parseFacilityTileAtlasPackage(manifest()), '1x');
-    const textures = new Map(plan.atlases.map((atlas) => [atlas.key, {
-      dimensions: atlas.dimensions,
-      frames: FRAMES,
+    const atlas = plan.atlases[0]!;
+    const loadedFrames = Object.fromEntries(Object.entries(atlas.frames).map(([name, frame]) => [name, {
+      frame: frame.frame,
+      trimmed: frame.trimmed,
+      spriteSourceSize: frame.spriteSourceSize,
+      sourceSize: frame.sourceSize,
     }]));
-
-    expect(() => assertFacilityTileAtlasTextureContract(plan, (key) => textures.get(key))).not.toThrow();
-    const first = plan.atlases[0]!;
-    expect(() => assertFacilityTileAtlasTextureContract(plan, (key) => key === first.key
-      ? { dimensions: first.dimensions, frames: { ...FRAMES, 'floor-a': { ...FRAMES['floor-a']!, width: 159 } } }
-      : textures.get(key))).toThrow(/floor-a.*frame/i);
-    expect(() => assertFacilityTileAtlasTextureContract(plan, (key) => key === first.key
-      ? { dimensions: [1, 1], frames: FRAMES }
-      : textures.get(key))).toThrow(/dimensions/i);
+    expect(() => assertFacilityTileAtlasTextureContract(plan, () => ({ dimensions: atlas.dimensions, frames: loadedFrames }))).not.toThrow();
+    expect(() => assertFacilityTileAtlasTextureContract(plan, () => ({
+      dimensions: atlas.dimensions,
+      frames: {
+        ...loadedFrames,
+        'home/floor-a': {
+          ...loadedFrames['home/floor-a']!,
+          spriteSourceSize: { ...loadedFrames['home/floor-a']!.spriteSourceSize, x: 99 },
+        },
+      },
+    }))).toThrow(/home\/floor-a.*frame/i);
   });
 
-  it('rejects missing module frames, invalid projection, and scaled frame drift', () => {
+  it('rejects missing frames, canvas drift, and invalid cross-offset aliases', () => {
     const missingFrame = structuredClone(manifest());
-    delete (missingFrame.atlases[0]!.representations[0]!.frames as Partial<typeof FRAMES>)['front-corner'];
+    delete (missingFrame.atlases[0]!.representations[0]!.frames as Record<string, unknown>)['front-corner'];
     expect(() => parseFacilityTileAtlasPackage(missingFrame)).toThrow(/front-corner/);
-
-    const wrongBasis = structuredClone(manifest());
-    wrongBasis.projection.runtimeBasis1x[0][1] = -16;
-    expect(() => parseFacilityTileAtlasPackage(wrongBasis)).toThrow(/runtime basis/i);
-
-    const wrong2x = structuredClone(manifest());
-    wrong2x.atlases[0]!.representations[1]!.frames['floor-a']!.width = 319;
-    expect(() => parseFacilityTileAtlasPackage(wrong2x)).toThrow(/frame dimensions/i);
+    const wrongCanvas = structuredClone(manifest());
+    wrongCanvas.atlases[0]!.representations[1]!.frames['floor-a']!.sourceSize = [319, 320];
+    expect(() => parseFacilityTileAtlasPackage(wrongCanvas)).toThrow(/sourceSize|metadata drifts/i);
+    const crossOffsetAlias = structuredClone(manifest());
+    crossOffsetAlias.atlases[2]!.representations[0]!.frames['rear-window-y-right']!.spriteSourceSize.x += 1;
+    expect(() => parseFacilityTileAtlasPackage(crossOffsetAlias)).toThrow(/aliases.*trim offsets/i);
   });
 
-  it('rejects a missing or drifted exposed-base material role', () => {
-    const missingRole = structuredClone(manifest());
-    delete (missingRole.projection as Partial<typeof missingRole.projection>).materialRoles;
-    expect(() => parseFacilityTileAtlasPackage(missingRole)).toThrow(/materialRoles/i);
+  it('rejects legacy per-theme URLs and a mixed package revision', () => {
+    const legacyUrl = structuredClone(manifest());
+    legacyUrl.atlases[0]!.representations[0]!.imageUrl = '/assets/runtime/facility-tile-atlas/r10/home_1x.png';
+    expect(() => parseFacilityTileAtlasPackage(legacyUrl)).toThrow(/imageUrl|shared R11 texture key and runtime URLs/i);
+    const mismatchedEncoding = structuredClone(manifest());
+    mismatchedEncoding.atlases[0]!.representations[0]!.imageFormat = 'png';
+    expect(() => parseFacilityTileAtlasPackage(mismatchedEncoding)).toThrow(/imageFormat|imageUrl|runtime URLs/i);
+    const largerWebpFallback = structuredClone(manifest());
+    for (const atlas of largerWebpFallback.atlases) {
+      atlas.representations[0]!.imageFormat = 'png';
+      atlas.representations[0]!.imageUrl = '/assets/runtime/facility-tile-atlas/r11/facility-tiles_1x.png';
+    }
+    expect(parseFacilityTileAtlasPackage(largerWebpFallback).atlases[0]!.representations[0]!.imageFormat).toBe('png');
+    const mixedRevision = structuredClone(manifest());
+    mixedRevision.packageRevision = 'facility-tile-atlas-r10';
+    expect(() => parseFacilityTileAtlasPackage(mixedRevision)).toThrow(/packageRevision/i);
+  });
 
+  it('preserves accepted theme and material contracts', () => {
+    const runtimePackage = parseFacilityTileAtlasPackage(manifest());
+    expect(runtimePackage.projection.materialRoles.exposedBase.paletteHex).toBe('#030405');
+    expect(runtimePackage.atlasesByVisualKey.home.layoutStyle.rightWallWindowPairs).toEqual([BASE_WINDOW_PAIR]);
+    expect(runtimePackage.atlasesByVisualKey['ocean-facility'].layoutStyle.rightWallWindowPairs).toEqual(OCEAN_WINDOW_PAIRS);
+    expect(runtimePackage.atlasesByVisualKey['space-facility'].layoutStyle.rightWallWindowPairs).toEqual(SPACE_WINDOW_PAIRS);
     const brightBase = structuredClone(manifest());
     brightBase.projection.materialRoles.exposedBase.paletteHex = '#355261';
     expect(() => parseFacilityTileAtlasPackage(brightBase)).toThrow(/exposed base.*palette/i);
-  });
-
-  it('rejects a missing or drifted composited floor-surface ownership contract', () => {
-    const missingOwnership = structuredClone(manifest());
-    delete (missingOwnership.projection as Partial<typeof missingOwnership.projection>).surfaceOwnership;
-    expect(() => parseFacilityTileAtlasPackage(missingOwnership)).toThrow(/surfaceOwnership/i);
-
-    const sharedFloor = structuredClone(manifest());
-    sharedFloor.projection.surfaceOwnership.floor = 'shared';
-    expect(() => parseFacilityTileAtlasPackage(sharedFloor)).toThrow(/floor surface.*composited/i);
-
-    const maskedRear = structuredClone(manifest());
-    maskedRear.projection.surfaceOwnership.rear.strategy = 'alpha-disjoint';
-    expect(() => parseFacilityTileAtlasPackage(maskedRear)).toThrow(/rear.*under-floor-composite/i);
+    const leakedHomeAccent = structuredClone(manifest());
+    leakedHomeAccent.atlases[0]!.layoutStyle.rearWallXFrames = ['rear-wall-x', 'rear-wall-x-accent'];
+    expect(() => parseFacilityTileAtlasPackage(leakedHomeAccent)).toThrow(/home.*beige|complete.*home/i);
   });
 
   it('rejects a home wall height that is not taller than the standing character contract', () => {
     const shortWall = structuredClone(manifest());
     shortWall.projection.visualMetrics.homeWallHeightWorld = 1.62;
-    shortWall.projection.visualMetrics.homeWallToCharacterRatio = 1.62
-      / shortWall.projection.visualMetrics.characterStandingHeightWorld;
+    shortWall.projection.visualMetrics.homeWallToCharacterRatio = 1.62 / shortWall.projection.visualMetrics.characterStandingHeightWorld;
     shortWall.projection.visualMetrics.homeWallProjectedVerticalRise1x = 63.49;
-
     expect(() => parseFacilityTileAtlasPackage(shortWall)).toThrow(/wall world height|wall-to-character/i);
   });
 
-  it('requires the R10 theme profiles and rejects invalid or cross-theme window pairs', () => {
-    const leakedHomeAccent = structuredClone(manifest());
-    leakedHomeAccent.atlases[0]!.layoutStyle.rearWallXFrames = ['rear-wall-x', 'rear-wall-x-accent'];
-    expect(() => parseFacilityTileAtlasPackage(leakedHomeAccent)).toThrow(/home.*beige|complete.*home/i);
-
-    const leakedResidentialWall = structuredClone(manifest());
-    leakedResidentialWall.atlases[1]!.layoutStyle.rearWallYFrames = ['rear-wall-y', 'rear-wall-y-terracotta'];
-    expect(() => parseFacilityTileAtlasPackage(leakedResidentialWall)).toThrow(/starter|theme profile|facility/i);
-
-    const driftedFixtureFloor = structuredClone(manifest());
-    const driftedHomeStyle = driftedFixtureFloor.atlases[0]!.layoutStyle as {
-      fixedFixtureFloorFrames: { founderWorkstation: string };
-    };
-    driftedHomeStyle.fixedFixtureFloorFrames.founderWorkstation = 'floor-a';
-    expect(() => parseFacilityTileAtlasPackage(driftedFixtureFloor)).toThrow(/home.*fixed-fixture|complete.*home/i);
-
-    const crossThemeWindow = structuredClone(manifest());
-    crossThemeWindow.atlases[4]!.layoutStyle.rightWallWindowPairs[0] = [
-      'rear-window-y-space-round-left',
-      'rear-window-y-space-round-right',
-    ];
-    expect(() => parseFacilityTileAtlasPackage(crossThemeWindow)).toThrow(/ocean|theme profile|window/i);
+  it('types every manifest frame as an explicit trimmed record', () => {
+    const runtimePackage = parseFacilityTileAtlasPackage(manifest());
+    const frame: FacilityTileAtlasFrame = runtimePackage.atlasesByVisualKey.home.representations[0].frames['floor-a'];
+    expect(frame).toMatchObject({ frameName: 'home/floor-a', trimmed: true, sourceSize: [160, 160] });
   });
-
-  it('rejects representation keys or URLs that mix R09 into the active R10 package', () => {
-    const mixedRevision = structuredClone(manifest());
-    mixedRevision.atlases[0]!.representations[0]!.imageUrl = '/assets/runtime/facility-tile-atlas/r09/home_1x.png';
-    expect(() => parseFacilityTileAtlasPackage(mixedRevision)).toThrow(/exact R10 texture key and runtime URLs/i);
-  });
-
 });

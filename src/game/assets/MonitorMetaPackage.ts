@@ -1,8 +1,8 @@
 import type { RuntimeAssetResolution } from './RuntimeAssetContract';
 
-export const MONITOR_META_MANIFEST_URL = '/assets/runtime/monitor-meta/r01/monitor-meta-r01.manifest.json';
-export const MONITOR_META_MANIFEST_CACHE_KEY = 'llm.monitor-meta::manifest::monitor-meta-r01';
-export const MONITOR_META_MANIFEST_SHA256 = 'A3E10791E897D7106D59DFBB96A17B847EB7F77FB9A08BD09879BCB64B923D2E';
+export const MONITOR_META_MANIFEST_URL = '/assets/runtime/monitor-meta/r02/monitor-meta-r02.manifest.json';
+export const MONITOR_META_MANIFEST_CACHE_KEY = 'llm.monitor-meta::manifest::monitor-meta-r02';
+export const MONITOR_META_MANIFEST_SHA256 = '50EDF66F073E85B28259CF3A986171C1E4C56EDDE8A602C74C998B7F055B9170';
 export const MONITOR_META_PACKAGE_REGISTRY_KEY = 'monitor-meta-runtime-package';
 
 export const MONITOR_META_VIEW_IDS = ['monitor-close', 'monitor-mid', 'room-wide'] as const;
@@ -41,7 +41,7 @@ export interface MonitorMetaView {
 export interface MonitorMetaPackage {
   readonly schemaVersion: '1.0.0';
   readonly recordType: 'monitor-meta-package';
-  readonly packageRevision: 'monitor-meta-r01';
+  readonly packageRevision: 'monitor-meta-r02';
   readonly status: 'first-pass-integrated';
   readonly viewsById: Readonly<Record<MonitorMetaViewId, MonitorMetaView>>;
 }
@@ -63,6 +63,12 @@ export interface MonitorMetaPreloadPlan {
   readonly titleRoom: MonitorMetaPreloadImage;
 }
 
+export type MonitorMetaTitlePreloadPlan = MonitorMetaPreloadPlan;
+
+export interface MonitorMetaEndingPreloadPlan {
+  readonly images: readonly MonitorMetaPreloadImage[];
+}
+
 const AUTHORITY_SHA256 = '6454991CE5583DACCD379D4D8434D805B4B9C477467ECBBC3376FCDA0B314928';
 const VIEW_ROLES: Readonly<Record<MonitorMetaViewId, string>> = {
   'monitor-close': 'title-and-screen-threshold',
@@ -70,8 +76,11 @@ const VIEW_ROLES: Readonly<Record<MonitorMetaViewId, string>> = {
   'room-wide': 'bright-starter-home-workstation-reveal',
 };
 
-const MONITOR_META_PRELOAD_FRAMES: readonly (readonly [MonitorMetaViewId, MonitorMetaState])[] = [
+const MONITOR_META_TITLE_FRAMES: readonly (readonly [MonitorMetaViewId, MonitorMetaState])[] = [
   ['monitor-close', 'live'],
+];
+
+const MONITOR_META_ENDING_FRAMES: readonly (readonly [MonitorMetaViewId, MonitorMetaState])[] = [
   ['monitor-mid', 'live'],
   ['room-wide', 'live'],
   ['room-wide', 'black'],
@@ -102,7 +111,7 @@ export function parseMonitorMetaPackage(value: unknown): MonitorMetaPackage {
   ], 'monitor meta manifest');
   literal(root.schemaVersion, '1.0.0', 'schemaVersion');
   literal(root.recordType, 'monitor-meta-package', 'recordType');
-  literal(root.packageRevision, 'monitor-meta-r01', 'packageRevision');
+  literal(root.packageRevision, 'monitor-meta-r02', 'packageRevision');
   literal(root.status, 'first-pass-integrated', 'status');
   literal(root.authoritySha256, AUTHORITY_SHA256, 'authoritySha256');
   tuple(root.logicalCanvas1x, [1280, 720], 'logicalCanvas1x');
@@ -127,14 +136,45 @@ export function parseMonitorMetaPackage(value: unknown): MonitorMetaPackage {
   return {
     schemaVersion: '1.0.0',
     recordType: 'monitor-meta-package',
-    packageRevision: 'monitor-meta-r01',
+    packageRevision: 'monitor-meta-r02',
     status: 'first-pass-integrated',
     viewsById: Object.freeze(viewsById),
   };
 }
 
 export function createMonitorMetaPreloadPlan(runtimePackage: MonitorMetaPackage, resolution: RuntimeAssetResolution): MonitorMetaPreloadPlan {
-  const images = MONITOR_META_PRELOAD_FRAMES.map(([viewId, state]) => {
+  const title = createMonitorMetaTitlePreloadPlan(runtimePackage, resolution);
+  const ending = createMonitorMetaEndingPreloadPlan(runtimePackage, resolution);
+  return { images: [...title.images, ...ending.images], titleRoom: title.titleRoom };
+}
+
+export function createMonitorMetaTitlePreloadPlan(
+  runtimePackage: MonitorMetaPackage,
+  resolution: RuntimeAssetResolution,
+): MonitorMetaTitlePreloadPlan {
+  const images = createMonitorMetaImages(runtimePackage, resolution, MONITOR_META_TITLE_FRAMES);
+  const titleRoom = images[0];
+  if (titleRoom === undefined || titleRoom.viewId !== 'monitor-close' || titleRoom.state !== 'live') {
+    throw new Error('Monitor meta title preload plan is missing monitor-close/live.');
+  }
+  return { images, titleRoom };
+}
+
+export function createMonitorMetaEndingPreloadPlan(
+  runtimePackage: MonitorMetaPackage,
+  resolution: RuntimeAssetResolution,
+): MonitorMetaEndingPreloadPlan {
+  const images = createMonitorMetaImages(runtimePackage, resolution, MONITOR_META_ENDING_FRAMES);
+  if (images.length !== 3) throw new Error('Monitor meta ending preload plan must contain exactly three images.');
+  return { images };
+}
+
+function createMonitorMetaImages(
+  runtimePackage: MonitorMetaPackage,
+  resolution: RuntimeAssetResolution,
+  frames: readonly (readonly [MonitorMetaViewId, MonitorMetaState])[],
+): MonitorMetaPreloadImage[] {
+  return frames.map(([viewId, state]) => {
     const representation = runtimePackage.viewsById[viewId].representations
       .find((candidate) => candidate.state === state && candidate.resolution === resolution);
     if (representation === undefined) throw new Error(`Missing ${viewId} ${state} ${resolution} monitor representation.`);
@@ -150,9 +190,6 @@ export function createMonitorMetaPreloadPlan(runtimePackage: MonitorMetaPackage,
       displayScale: representation.displayScale,
     };
   });
-  const titleRoom = images.find((image) => image.viewId === 'monitor-close' && image.state === 'live');
-  if (titleRoom === undefined) throw new Error('Monitor meta preload plan is missing the title-room image.');
-  return { images, titleRoom };
 }
 
 export function resolveMonitorMetaProjection(
@@ -168,7 +205,7 @@ export function resolveMonitorMetaProjection(
 }
 
 export function assertMonitorMetaTextureDimensions(
-  plan: MonitorMetaPreloadPlan,
+  plan: Pick<MonitorMetaPreloadPlan, 'images'> | MonitorMetaEndingPreloadPlan,
   getDimensions: (textureKey: string) => readonly [number, number] | undefined,
 ): void {
   for (const image of plan.images) {
@@ -302,11 +339,21 @@ function parseView(value: unknown, context: string): MonitorMetaView {
   finiteTuple(record.screenCenter1x, 2, `${context}.screenCenter1x`);
   const safeAreaRect1x = rectangle(record.safeAreaRect1x, `${context}.safeAreaRect1x`);
   parsePowerLed(record.powerLed1x, `${context}.powerLed1x`);
-  if (!Array.isArray(record.representations) || record.representations.length !== 4) throw new Error(`${context}.representations must contain four entries.`);
+  const requiredStates: readonly MonitorMetaState[] = viewId === 'room-wide'
+    ? MONITOR_META_STATES
+    : ['live'];
+  const requiredRepresentationCount = requiredStates.length * 2;
+  if (!Array.isArray(record.representations) || record.representations.length !== requiredRepresentationCount) {
+    throw new Error(`${context}.representations must contain exactly the shipping state and resolution pairs.`);
+  }
   const representations = record.representations.map((entry, index) => parseRepresentation(entry, viewId, `${context}.representations[${index}]`));
   const identities = representations.map((entry) => `${entry.state}:${entry.resolution}`);
-  if (new Set(identities).size !== 4 || MONITOR_META_STATES.some((state) => !(['1x', '2x'] as const).every((resolution) => identities.includes(`${state}:${resolution}`)))) {
+  if (new Set(identities).size !== requiredRepresentationCount
+    || requiredStates.some((state) => !(['1x', '2x'] as const).every((resolution) => identities.includes(`${state}:${resolution}`)))) {
     throw new Error(`${context}.representations must provide unique state and resolution pairs.`);
+  }
+  if (representations.some(({ state }) => !requiredStates.includes(state))) {
+    throw new Error(`${context}.representations include a non-shipping monitor state.`);
   }
   return { viewId, screenRect1x, safeAreaRect1x, representations };
 }
@@ -354,16 +401,15 @@ function parseRepresentation(value: unknown, viewId: MonitorMetaViewId, context:
 
 function representationIdentity(viewId: MonitorMetaViewId, state: MonitorMetaState, resolution: RuntimeAssetResolution): { textureKey: string; publicUrl: string } {
   if (viewId === 'monitor-close' && state === 'live') return {
-    textureKey: `llm.presentation::monitor-meta/room::monitor-meta-r01::${resolution}`,
-    publicUrl: `/assets/runtime/monitor-meta/r01/monitor-meta-room_${resolution}.png`,
+    textureKey: `llm.presentation::monitor-meta/room::monitor-meta-r02::${resolution}`,
+    publicUrl: `/assets/runtime/monitor-meta/r02/monitor-meta-room_${resolution}.webp`,
   };
-  if (viewId === 'monitor-close') return {
-    textureKey: `llm.presentation::monitor-meta/monitor-close/black::monitor-meta-r01::${resolution}`,
-    publicUrl: `/assets/runtime/monitor-meta/r01/monitor-meta-room_black_${resolution}.png`,
-  };
+  if ((viewId === 'monitor-close' || viewId === 'monitor-mid') && state !== 'live') {
+    throw new Error(`${viewId}/${state} is not part of the shipping monitor package.`);
+  }
   return {
-    textureKey: `llm.presentation::monitor-meta/${viewId}/${state}::monitor-meta-r01::${resolution}`,
-    publicUrl: `/assets/runtime/monitor-meta/r01/monitor-meta-${viewId}_${state}_${resolution}.png`,
+    textureKey: `llm.presentation::monitor-meta/${viewId}/${state}::monitor-meta-r02::${resolution}`,
+    publicUrl: `/assets/runtime/monitor-meta/r02/monitor-meta-${viewId}_${state}_${resolution}.webp`,
   };
 }
 

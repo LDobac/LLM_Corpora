@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import licenseText from '../../../public/assets/runtime/audio/third-party/singularity/oga-2023-06-23/LICENSE-AUDIO?raw';
-import upstreamManifestText from '../../../public/assets/runtime/audio/third-party/singularity/oga-2023-06-23/upstream-manifest.json?raw';
+import licenseText from '../../../public/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/LICENSE-AUDIO?raw';
+import upstreamManifestText from '../../../public/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/upstream-manifest.json?raw';
 import { sha256Hex } from './RuntimeAssetIntegrity';
 import {
   BACKGROUND_MUSIC_PACKAGE,
+  BackgroundMusicBackgroundLoadGate,
+  createBackgroundMusicBackgroundLoadPlan,
   createBackgroundMusicPreloadPlan,
 } from './BackgroundMusicPackage';
 
@@ -26,7 +28,7 @@ describe('background music package', () => {
       title: 'Singularity',
       variant: 'Calm',
       author: 'Vitalezzz',
-      version: 'oga-2023-06-23',
+      version: 'oga-2023-06-23-runtime-r02',
       license: 'CC0-1.0',
       sourceUrl: 'https://opengameart.org/content/singularity-0',
       authoredVolume: 0.3,
@@ -39,13 +41,53 @@ describe('background music package', () => {
 
   it('preloads Ogg first with MP3 fallback as one retained instance', () => {
     expect(createBackgroundMusicPreloadPlan()).toEqual([{
-      key: 'bgm.singularity.oga-2023-06-23.calm',
+      key: 'bgm.singularity.oga-2023-06-23.runtime-r02.calm',
       urls: [
-        '/assets/runtime/audio/third-party/singularity/oga-2023-06-23/singularity-calm.ogg',
-        '/assets/runtime/audio/third-party/singularity/oga-2023-06-23/singularity-calm.mp3',
+        '/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/singularity-calm.ogg',
+        '/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/singularity-calm.mp3',
       ],
       instances: 1,
     }]);
+  });
+
+  it('selects one supported source for deferred integrity-checked loading', () => {
+    expect(createBackgroundMusicBackgroundLoadPlan({ ogg: true, mp3: true })).toEqual({
+      key: 'bgm.singularity.oga-2023-06-23.runtime-r02.calm',
+      binaryKey: 'integrity.bgm.singularity.oga-2023-06-23.runtime-r02.calm',
+      url: '/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/singularity-calm.ogg',
+      sha256: 'E5F8E3477582C1AC5E0399D637A2145F602DCD05C6B437F88EFB1829EB8CB444',
+      mimeType: 'audio/ogg',
+      instances: 1,
+    });
+    expect(createBackgroundMusicBackgroundLoadPlan({ ogg: false, mp3: true })).toEqual({
+      key: 'bgm.singularity.oga-2023-06-23.runtime-r02.calm',
+      binaryKey: 'integrity.bgm.singularity.oga-2023-06-23.runtime-r02.calm',
+      url: '/assets/runtime/audio/third-party/singularity/oga-2023-06-23/runtime-r02/singularity-calm.mp3',
+      sha256: '63AA5AE31F1F08D40BF72D367480E6EE2572351F22D9ACB5937D70F74E8FC131',
+      mimeType: 'audio/mpeg',
+      instances: 1,
+    });
+  });
+
+  it('fails closed when the browser supports neither approved source', () => {
+    expect(() => createBackgroundMusicBackgroundLoadPlan({ ogg: false, mp3: false }))
+      .toThrow('does not support an approved Ogg or MP3 source');
+  });
+
+  it('allows exactly one background request and stays fail-closed after an error', () => {
+    const failed = new BackgroundMusicBackgroundLoadGate();
+    expect(failed.begin()).toBe(true);
+    expect(failed.begin()).toBe(false);
+    expect(failed.fail()).toBe(true);
+    expect(failed.begin()).toBe(false);
+    expect(failed.complete()).toBe(false);
+    expect(failed.state).toBe('failed');
+
+    const ready = new BackgroundMusicBackgroundLoadGate();
+    expect(ready.begin()).toBe(true);
+    expect(ready.complete()).toBe(true);
+    expect(ready.begin()).toBe(false);
+    expect(ready.state).toBe('ready');
   });
 
   it('matches the preserved manifest and both runtime files byte-for-byte', async () => {
